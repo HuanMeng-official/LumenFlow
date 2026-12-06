@@ -16,14 +16,14 @@ LumenFlow (Chinese: 流光) is a Flutter-based AI chat application for Android, 
 
 ### AI and Providers
 
-- **13 platform types**: OpenAI, Claude, Google Gemini, DeepSeek, Kimi, MiniMax, Zhipu AI, SiliconFlow, Xiaomi MiMo, Grok, OpenRouter, LM Studio, and Other (OpenAI-compatible).
-- **Multi-platform management**: independent endpoint, API key, model list, default model, and enabled state for each platform.
-- **Model refresh**: fetch available models from supported provider APIs and select a default.
-- **Streaming responses**: incremental answer and reasoning output.
-- **Thinking mode**: expose reasoning summaries where the provider supports them.
+- **13 platform types on 4 unified protocols**: OpenAI, Claude, Google Gemini, DeepSeek, Kimi, MiniMax, Zhipu AI, SiliconFlow, Xiaomi MiMo, Grok, OpenRouter, LM Studio, and Other (OpenAI-compatible) all share one protocol stack for streaming chat, multimodal inputs, tool calling, memory updates, and title generation.
+- **Multi-platform management**: independent endpoint, API key (optional for local `LM Studio` and `Other` endpoints), model list, default model, and enabled state for each platform.
+- **Model refresh**: fetch available models from supported provider APIs (using `x-goog-api-key` for Gemini and `api-key` for Xiaomi MiMo) and select a default.
+- **Streaming responses**: incremental answer and reasoning output across all platforms.
+- **Thinking mode**: exposes reasoning summaries and adapts request parameters per provider (e.g., OpenAI reasoning effort, Claude adaptive thinking + `output_config.effort`, Gemini `thinking_level`, Grok `reasoning_effort`, DeepSeek/Zhipu/Kimi/MiMo/MiniMax/SiliconFlow thinking controls).
 - **Claude prompt caching**: stable system prompts are sent as content blocks with `cache_control: ephemeral`.
-- **Auto title generation**: title new conversations from recent messages.
-- **Retry and cancellation**: exponential backoff for transient HTTP failures and cancellation tokens for streaming/tool loops.
+- **Auto title generation**: title new conversations from recent messages via the unified protocol layer.
+- **Retry and cancellation**: exponential backoff retries transient HTTP 429/5xx/529, network/timeout failures, and pre-output SSE error frames (such as 503/529/429); stream cancellation triggers a `CancellationToken` to abort retry waits, SSE reads, and tool executions immediately.
 
 ### Tool Calling and MCP
 
@@ -31,7 +31,7 @@ LumenFlow (Chinese: 流光) is a Flutter-based AI chat application for Android, 
 - **User profile tool**: when the model needs the user's name, gender, or birthday, it calls `builtin__get_user_profile` on demand. The built-in system prompt does not embed these personal details.
 - **MCP tools**: connect Streamable HTTP MCP servers, discover their tools, and expose them to the model.
 - **Unified tool loop**: `AgentRunner` alternates model turns and tool executions with a bounded iteration budget.
-- **Attachment-aware tool mode**: text attachments are listed in a compact manifest with request-scoped ids, and `builtin__read_attachment` reads their content on demand with paging. Tool-enabled chats keep the tool request path when text files are attached.
+- **Multimodal + tool calling**: text attachments are listed in a compact manifest with request-scoped ids and read on demand via `builtin__read_attachment`, while binary media (images, PDF, audio, video) are encoded as provider-native content parts on the same request—so mixed attachments and tool calls work together in the same turn.
 - **Sequential tool calls**: when one model turn contains multiple function calls, they are executed in order and the results are returned together.
 - **Visible tool activity**: each AI turn records its tool calls inside the expandable reasoning section, including arguments and results. The record is persisted with the message and stays available after switching conversations.
 - **Protocol-aware adapters**:
@@ -57,8 +57,8 @@ LumenFlow (Chinese: 流光) is a Flutter-based AI chat application for Android, 
 
 - **SQLite storage** with foreign keys, indexes, and transactions.
 - **Conversation management**: history, message search, edit, regenerate, resubmit, delete, and per-conversation settings.
-- **Attachments**: images, video, audio, PDF, and text extraction.
-- **Export formats**: TXT, JSON, PDF, and `.lumenflow` archives. JSON and `.lumenflow` conversation exports include rolling memory and pending notes; `.lumenflow` can embed the active character card and its attachments.
+- **Attachments**: images, video, audio, PDF, and text extraction via a unified `AttachmentEncoder` (50 MB total / 25 MB binary / 10 MB text limits).
+- **Export formats**: TXT, JSON, PDF, and `.lumenflow` archives. JSON and `.lumenflow` conversation exports include rolling memory and pending notes; `.lumenflow` can embed the active character card (including `world_info.json`, `growth.json`, avatars, illustrations, and stage images) and conversation attachments.
 - **Conversation import**: `.lumenflow` v2 archives and raw conversation JSON. An embedded character card can recreate a missing local preset after confirmation. Imported memory is restored with remapped message IDs.
   - [LumenFlow format specification](./LumenFlowFormatSpecification.md)
 - **PDF export**: CJK-safe PDFs using embedded Noto Sans SC; fonts are subset per document.
@@ -69,7 +69,7 @@ LumenFlow (Chinese: 流光) is a Flutter-based AI chat application for Android, 
 - **Cupertino-style UI** with light/dark/system themes.
 - **User profiles** with avatar, name, gender, and birthday.
 - **Prompt presets and role-play**: localized built-in cards plus user-imported XML, TXT, and `.lumenflow` cards; editable metadata, world info with an activation preview, avatars and full-body illustrations, language/tag filters, token estimates, duplicate detection, and conversation snapshots.
-- **Character card generator**: a local web page with character fields, advanced world info editing and activation tests, entry search/bulk actions, multi-draft storage, metadata/avatar/illustration handling, a visual card preview, and `.lumenflow` export.
+- **Character card generator**: a local web page with character fields, advanced world info editing and activation tests, character growth blueprint and stage-image editing, entry search/bulk actions, multi-draft storage (IndexedDB with `localStorage` fallback), metadata/avatar/illustration handling, a visual card preview, and `.lumenflow` export.
 - **Markdown extras**: fenced code with Night Owl syntax highlighting, copy/download actions, inline-code styling, and inline/block math rendering.
 - **Adaptive layout**: two-column desktop workspace that falls back to a single column when the window is narrow.
 - **Local notifications**; Android live-update support.
@@ -111,27 +111,30 @@ lib/
 ├── ai/
 │   ├── agent/
 │   │   └── agent_runner.dart         # Model ↔ tool execution loop
-│   ├── contracts/                    # Provider-neutral request/message/tool/event types
+│   ├── contracts/                    # Provider-neutral request/message/content-part/tool/event/cancellation types
 │   ├── mcp/                          # MCP client, models, and tool manager
 │   ├── providers/
+│   │   ├── ai_provider_factory.dart  # Single factory mapping all 13 platform types to 4 protocols
 │   │   ├── chat_completions_profile.dart
 │   │   ├── chat_completions_tool_provider.dart
 │   │   ├── responses_tool_provider.dart
 │   │   ├── claude_tool_provider.dart
 │   │   └── gemini_tool_provider.dart
-│   ├── tools/                        # Built-in time, calculator, text, memory-note, and recall tools
+│   ├── tools/                        # Built-in time, calculator, text, attachment, memory-note, and recall tools
 │   └── transport/
+│       ├── attachment_encoder.dart   # Unified multimodal & text attachment encoder
 │       └── sse_decoder.dart          # Incremental SSE parser
 ├── controllers/
 │   ├── chat_screen_controller.dart   # Interface between desktop shell and embedded chat
 │   └── chat_send_controller.dart     # One streaming send lifecycle
 ├── l10n/                             # ARB files and generated localizations
-├── models/                           # Conversation, message, attachment, memory, platform, profile, preset, world-info models
-├── providers/                        # Per-platform chat/streaming providers
+├── models/                           # Conversation, message, attachment, memory, platform, profile, preset, world-info, growth models
 ├── screens/                          # Chat, conversations, settings, tools, profiles, preset management, world-info preview, memory viewer
 ├── services/
-│   ├── ai_service.dart               # Provider selection and standard chat path
-│   ├── tool_chat_service.dart        # Tool-capable provider turn
+│   ├── ai_service.dart               # Unified AI entry point (chat, multimodal, tools, memory update, title generation)
+│   ├── tool_chat_service.dart        # Bridges AIService and AgentRunner with stream-bound CancellationToken
+│   ├── platform_model_fetcher.dart   # Platform model-list discovery
+│   ├── character_growth_engine.dart  # Character growth state transitions and prompt overlay evaluation
 │   ├── conversation_database.dart    # SQLite schema and persistence
 │   ├── conversation_service.dart     # Conversation CRUD and export/import
 │   ├── conversation_archive_payload.dart # Conversation `.lumenflow` payload builder/parser
@@ -188,17 +191,19 @@ LumenFlow uses a layered, local-first architecture:
 ```text
 UI (screens/widgets)
         │
-        ├── ChatSendController ──► AIService ──► lib/providers/* ──► HTTP
-        │
-        └── ToolChatService ──► AgentRunner ──► protocol tool provider
-                                      │                │
-                                      └── AIToolExecutor (built-in + MCP)
+        └── ChatSendController ──► AIService ──► AttachmentEncoder
+                                       │
+                                       └── ToolChatService (CancellationToken)
+                                               │
+                                               └── AgentRunner ──► AIProviderFactory (4 protocol providers) ──► HTTP
+                                                       │
+                                                       └── AIToolExecutor (built-in + MCP)
 ```
 
 - **UI layer**: Cupertino-style screens and reusable widgets.
-- **Application layer**: `AIService` selects a provider from the active platform; `ChatSendController` owns a single send/stream lifecycle.
-- **Tool layer**: `ToolChatService` and `AgentRunner` run the model/tool loop. `CompositeToolExecutor` merges built-in tools and enabled MCP tools.
-- **Protocol layer**: each provider family has a dedicated streaming/tool adapter with its own request and event mapping.
+- **Application layer**: `AIService` prepares system prompts, history, attachments (`AttachmentEncoder`), and tools, and maps protocol errors to localized messages; `ChatSendController` owns a single send/stream lifecycle.
+- **Execution & tool layer**: `ToolChatService` binds stream cancellation to a `CancellationToken` and runs `AgentRunner` for both streaming chat and single-turn aggregations (`sendMessage`, memory updates, title generation). `CompositeToolExecutor` merges built-in tools and enabled MCP tools.
+- **Protocol layer**: `AIProviderFactory` maps all 13 platforms onto 4 streaming/multimodal/tool adapters (`ChatCompletionsToolProvider`, `ResponsesToolProvider`, `ClaudeToolProvider`, `GeminiToolProvider`), each with unified pre-output retry and incremental SSE decoding.
 - **Data layer**: SQLite for conversations/messages/attachments/memory; `SettingsService` for configuration and active-platform resolution.
 - **Memory layer**: `MemoryService` validates coverage/fingerprints, rolls old messages into `ConversationMemory`, merges active `remember_note` notes, and appends a `<memory>` block to the end of the system prompt. `MemoryRecallService` provides local, on-demand search over older messages and the full ledger. The ledger lives in SQLite and travels with conversation exports.
 - **Archive layer**: `LumenflowArchive` reads and writes v2 ZIP containers with a manifest, size limits, path checks, and SHA-256 verification. `ConversationArchivePayload` builds and parses conversation payloads; `WorldInfoService` parses, activates, and formats world info; `AvatarService` validates and normalizes PNG avatars.
@@ -207,10 +212,10 @@ UI (screens/widgets)
 
 ### Provider Protocol Adapters
 
-- **Chat Completions**: OpenAI-compatible `chat/completions` streaming plus `tool_calls` / `tool` messages.
-- **Responses API**: typed output items, `function_call` / `function_call_output`, item IDs, and completion deduplication.
-- **Claude Messages**: `tool_use` / `tool_result`, content-block replay for thinking/signatures, and streaming input JSON deltas.
-- **Gemini Interactions**: `/v1beta/interactions`, step events, thought summaries, function calls, and stateful continuation via `previous_interaction_id` + `function_result`.
+- **Chat Completions**: OpenAI-compatible `chat/completions` streaming, `tool_calls` / `tool` messages, multimodal `image_url` (plus Zhipu `video_url` and PDF `file_url`), `reasoning_content` replay on tool-call turns, and platform-specific profiles (DeepSeek thinking/effort, Kimi K2.5+/K3 temperature omission, MiniMax top-level `reasoning_split` + incremental `reasoning_details` dedup + `(0, 1]` temperature clamping, Zhipu GLM-5.3/5.4+ mandatory thinking + `[0, 1]` clamping, SiliconFlow `enable_thinking` / `thinking_budget`, Xiaomi MiMo `api-key` header + explicit thinking toggle, and clean generic `Other`).
+- **Responses API**: typed output items, multimodal `input_image` and PDF `input_file`, `function_call` / `function_call_output`, item IDs, completion deduplication, OpenAI reasoning-model temperature omission, xAI Grok `reasoning_effort` with `reasoning.encrypted_content` replay across tool turns, OpenRouter `X-Title` attribution header, and optional-auth LM Studio.
+- **Claude Messages**: `tool_use` / `tool_result`, native image (`jpeg`/`png`/`gif`/`webp`) and PDF (`document`) blocks, automatic coalescing of consecutive same-role turns and leading-user normalization, adaptive thinking (`thinking.type=adaptive` + `output_config.effort`) and legacy `budget_tokens`, `cache_control: ephemeral` on system prompts, thinking/signature block replay, streaming input JSON deltas, and `overloaded_error` (529) retry.
+- **Gemini Interactions**: `/v1beta/interactions`, `x-goog-api-key` auth, step events (`step.start`/`step.delta`/`step.stop`), thought summaries, native `image`/`video`/`audio`/`document` parts, function calls, stateful continuation via `previous_interaction_id` + `function_result`, and automatic `store: false` on tool-free turns.
 
 ## Configuration
 
@@ -262,9 +267,9 @@ Role-play presets pair a small metadata record with an optional character-card b
 - Editable metadata covers name, description, author, version, icon, language, and tags. The import dialog shows a token estimate and warns above 4,000/8,000 tokens.
 - World info supports a background plus keyword-activated entries with per-entry positions/depth, recursion, inclusion groups, probability, sticky/cooldown windows, token budgets, and minimum activations. The app's activation preview shows matched/skipped entries with reasons and metadata; editing happens in the bundled generator.
 - PNG avatars are normalized to at most 1024 px and 2 MB. PNG illustrations are normalized to at most 2048 px and 8 MB. A missing or invalid avatar falls back to the selected preset icon; a missing or invalid illustration shows the no-illustration placeholder.
-- Duplicate detection uses a SHA-256 hash of normalized card content, combined with world info when present; importing a duplicate requires confirmation.
+- Duplicate detection uses a SHA-256 hash of normalized card content, combined with world info and growth config when present; importing a duplicate requires confirmation.
 - Presets can be duplicated, exported, deleted, and filtered by language or tag.
-- User data lives in `user_prompts/`: `user_presets.json` plus card files. Imported `.lumenflow` cards use a `<preset-id>/` directory with `character.xml`, optional `world_info.json`, optional `avatar.png`, and optional `illustration.png`; direct XML/TXT imports use flat files.
+- User data lives in `user_prompts/`: `user_presets.json` plus card files. Imported `.lumenflow` cards use a `<preset-id>/` directory with `character.xml`, optional `world_info.json`, optional `growth.json`, optional `avatar.png`, optional `illustration.png`, and optional `stages/<stage-id>/*`; direct XML/TXT imports use flat files.
 
 ### Prompt assembly
 
@@ -272,7 +277,7 @@ Role-play presets pair a small metadata record with an optional character-card b
 - Replies default to the UI language and follow the user's input language. A selected card's own language and tone remain part of its prompt.
 - Prompts are not interpolated with `${userProfile.*}` values. When a card needs the user's name, gender, or birthday, it should call `builtin__get_user_profile`.
 
-The character-card generator is a local web page that can be served by the app (`HttpServerService`, loopback ports 5050–5059) or launched standalone with `python open_generator.py` from the project root. It edits character fields and world info, tests world-info activation against sample conversations, searches and bulk-manages entries, stores multiple drafts in IndexedDB, handles metadata, avatar, and full-body illustration, previews the rendered card, and exports a `.lumenflow` archive.
+The character-card generator is a local web page that can be served by the app (`HttpServerService`, loopback ports 5050–5059) or launched standalone with `python open_generator.py` from the project root. It edits character fields, world info, and character growth blueprints (stages, metrics, transitions, and stage images), tests world-info activation against sample conversations, searches and bulk-manages entries, stores multiple drafts in IndexedDB (with `localStorage` fallback), handles metadata, avatar, and full-body illustration, previews the rendered card, and exports a `.lumenflow` archive.
 
 ## Data Storage
 
@@ -289,8 +294,8 @@ User presets live next to the database in `user_prompts/`:
 
 - `user_presets.json` — preset metadata.
 - `<preset-id>.xml` / `.txt` — flat card bodies from direct XML/TXT import.
-- `<preset-id>.world_info.json` / `<preset-id>.avatar.png` / `<preset-id>.illustration.png` — optional flat sidecars.
-- `<preset-id>/character.xml`, `<preset-id>/world_info.json`, `<preset-id>/avatar.png`, `<preset-id>/illustration.png` — card directory used by `.lumenflow` import.
+- `<preset-id>.world_info.json` / `<preset-id>.growth.json` / `<preset-id>.avatar.png` / `<preset-id>.illustration.png` — optional flat sidecars.
+- `<preset-id>/character.xml`, `<preset-id>/world_info.json`, `<preset-id>/growth.json`, `<preset-id>/avatar.png`, `<preset-id>/illustration.png`, `<preset-id>/stages/<stage-id>/*` — card directory used by `.lumenflow` import.
 
 All conversation data, API keys, and profiles stay on the device. Use the settings export feature if you want a backup.
 
@@ -358,12 +363,12 @@ This repository does not include any distribution certificates. macOS and iOS ar
 
 ## Error Handling
 
-- Network failures, timeouts, TLS/socket errors, and HTTP 429/5xx are retried with exponential backoff where safe.
+- Network failures, timeouts, TLS/socket errors, HTTP 429/5xx/529, and pre-output SSE transient errors (e.g., 503/529/429) are retried with exponential backoff before any output is emitted.
 - Tool-call failures are returned to the model as tool results instead of aborting the whole turn when possible.
-- Provider errors are mapped to localized messages for supported locales.
+- Provider errors (including streaming protocol `AIError`s) are caught and mapped to localized messages for supported locales.
 - Preset load problems (corrupt JSON, invalid entries, missing or unreadable cards) are collected and shown in the preset manager instead of aborting startup.
-- `.lumenflow` imports reject unsafe paths, wrong formats, size mismatches, and SHA-256 mismatches. A bad world info file, avatar, or illustration is skipped with a localized warning instead of failing the whole character card.
-- Cancellation is propagated to streaming reads and tool execution.
+- `.lumenflow` imports reject unsafe paths, wrong formats, size mismatches, and SHA-256 mismatches. A bad world info file, growth config, avatar, or illustration is skipped with a localized warning instead of failing the whole character card.
+- Stream cancellation propagates through `CancellationToken` to retry waits, SSE reads, and tool execution.
 
 ## License
 
