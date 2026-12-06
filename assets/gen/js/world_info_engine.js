@@ -343,6 +343,10 @@
                         ) {
                             continue;
                         }
+                        if (isCoolingDown(entry, scanTiming(entry, messages))) {
+                            reasons.set(entry.id, 'cooldown');
+                            continue;
+                        }
                         if (!passesProbability(entry, scanText)) {
                             reasons.set(entry.id, 'probability');
                             continue;

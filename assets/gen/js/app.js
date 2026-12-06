@@ -313,6 +313,9 @@
             if (data.worldInfo) {
                 window.LFWorldInfo.setData(data.worldInfo);
             }
+            if (data.growth && window.LFGrowth) {
+                window.LFGrowth.setDraftState(data.growth);
+            }
             if (typeof data.avatarDataUrl === 'string' &&
                 data.avatarDataUrl.startsWith('data:image/png')) {
                 avatarDataUrl = data.avatarDataUrl;
@@ -321,7 +324,7 @@
                 data.illustrationDataUrl.startsWith('data:image/png')) {
                 illustrationDataUrl = data.illustrationDataUrl;
             }
-            if (['character', 'worldinfo', 'meta', 'export'].includes(data.tab)) {
+            if (['character', 'worldinfo', 'growth', 'meta', 'export'].includes(data.tab)) {
                 activeTab = data.tab;
             }
             if (data.InternalMonologue || data.EmotionalDepth ||
@@ -354,10 +357,27 @@
     }
 
     function saveToLocalStorage() {
+        const growthDraft = window.LFGrowth
+            ? window.LFGrowth.getDraftState()
+            : null;
+        let growthForStorage = growthDraft;
+        if (growthDraft && growthDraft.stageImages) {
+            const imagesSize = JSON.stringify(growthDraft.stageImages).length;
+            if (imagesSize >= 1500000) {
+                growthForStorage = {
+                    enabled: growthDraft.enabled,
+                    data: growthDraft.data,
+                    stageImages: {},
+                };
+            }
+        }
         const data = Object.assign(
             { lang: currentLang, tab: activeTab },
             collectCharacterFields(),
-            { worldInfo: window.LFWorldInfo.getData() }
+            {
+                worldInfo: window.LFWorldInfo.getData(),
+                growth: growthForStorage,
+            }
         );
         if (avatarDataUrl && avatarDataUrl.length < 800000) {
             data.avatarDataUrl = avatarDataUrl;
@@ -439,7 +459,7 @@
             }
             return {
                 lang: UI[legacy.lang] ? legacy.lang : 'zh',
-                tab: ['character', 'worldinfo', 'meta', 'export'].includes(
+                tab: ['character', 'worldinfo', 'growth', 'meta', 'export'].includes(
                     legacy.tab
                 )
                     ? legacy.tab
@@ -452,6 +472,7 @@
                     ),
                 fields,
                 worldInfo,
+                growth: legacy.growth || null,
                 avatarDataUrl:
                     typeof legacy.avatarDataUrl === 'string'
                         ? legacy.avatarDataUrl
