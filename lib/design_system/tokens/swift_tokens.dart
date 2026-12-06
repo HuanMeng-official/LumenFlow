@@ -86,24 +86,24 @@ abstract final class SwiftColors {
     switch (tier) {
       case SwiftMaterialTier.ultraThin:
         return dark
-            ? const Color(0xFF1C1C22).withValues(alpha: 0.56)
-            : const Color(0xFFFFFFFF).withValues(alpha: 0.62);
+            ? const Color(0xFF1E1E24).withValues(alpha: 0.32)
+            : const Color(0xFFFFFFFF).withValues(alpha: 0.30);
       case SwiftMaterialTier.thin:
         return dark
-            ? const Color(0xFF1B1B21).withValues(alpha: 0.68)
-            : const Color(0xFFF9F9FB).withValues(alpha: 0.72);
+            ? const Color(0xFF1D1D23).withValues(alpha: 0.40)
+            : const Color(0xFFFFFFFF).withValues(alpha: 0.38);
       case SwiftMaterialTier.regular:
         return dark
-            ? const Color(0xFF1A1A20).withValues(alpha: 0.78)
-            : const Color(0xFFF8F8FA).withValues(alpha: 0.80);
+            ? const Color(0xFF1C1C22).withValues(alpha: 0.46)
+            : const Color(0xFFFDFDFF).withValues(alpha: 0.44);
       case SwiftMaterialTier.sidebar:
         return dark
-            ? const Color(0xFF16161B).withValues(alpha: 0.82)
-            : const Color(0xFFF4F4F7).withValues(alpha: 0.84);
+            ? const Color(0xFF17171D).withValues(alpha: 0.54)
+            : const Color(0xFFF6F6FA).withValues(alpha: 0.54);
       case SwiftMaterialTier.elevated:
         return dark
-            ? const Color(0xFF222229).withValues(alpha: 0.86)
-            : const Color(0xFFFFFFFF).withValues(alpha: 0.90);
+            ? const Color(0xFF24242C).withValues(alpha: 0.50)
+            : const Color(0xFFFFFFFF).withValues(alpha: 0.48);
     }
   }
 
@@ -114,24 +114,24 @@ abstract final class SwiftColors {
     final dark = isDark(context);
     switch (tier) {
       case SwiftMaterialTier.ultraThin:
-        return dark ? 18 : 16;
+        return dark ? 10 : 9;
       case SwiftMaterialTier.thin:
-        return dark ? 22 : 20;
+        return dark ? 12 : 11;
       case SwiftMaterialTier.regular:
-        return dark ? 26 : 24;
+        return dark ? 14 : 12;
       case SwiftMaterialTier.sidebar:
-        return dark ? 24 : 22;
+        return dark ? 16 : 14;
       case SwiftMaterialTier.elevated:
-        return dark ? 30 : 26;
+        return dark ? 15 : 13;
     }
   }
 
   // --- 光学边缘与分割线 ---
 
-  /// 悬浮表面顶部/外缘镜面高光内描边（暗色模式下塑造立体层级）
+  /// 悬浮表面顶部/外缘镜面高光内描边（亮色模拟玻璃折射亮边，暗色塑造立体层级）
   static Color specularRim(BuildContext context) => isDark(context)
-      ? const Color(0xFFFFFFFF).withValues(alpha: 0.11)
-      : const Color(0xFFFFFFFF).withValues(alpha: 0.75);
+      ? const Color(0xFFFFFFFF).withValues(alpha: 0.16)
+      : const Color(0xFFFFFFFF).withValues(alpha: 0.72);
 
   /// 极细发丝分割线（0.5px）
   static Color hairline(BuildContext context) => isDark(context)

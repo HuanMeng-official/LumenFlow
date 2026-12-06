@@ -66,7 +66,7 @@ class _SwiftSheetRoute<T> extends PopupRoute<T> {
   });
 
   @override
-  Color? get barrierColor => CupertinoColors.black.withValues(alpha: 0.36);
+  Color? get barrierColor => CupertinoColors.black.withValues(alpha: 0.24);
 
   @override
   bool get barrierDismissible => isDismissible;
@@ -310,7 +310,7 @@ class _SwiftModalWindowRoute<T> extends PopupRoute<T> {
   });
 
   @override
-  Color? get barrierColor => CupertinoColors.black.withValues(alpha: 0.34);
+  Color? get barrierColor => CupertinoColors.black.withValues(alpha: 0.24);
 
   @override
   String? get barrierLabel => 'Dismiss modal';

@@ -1,10 +1,9 @@
-import 'dart:ui' show ImageFilter;
-
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../motion/swift_haptics.dart';
 import '../motion/swift_spring.dart';
 import '../tokens/swift_tokens.dart';
+import 'swift_material_surface.dart';
 
 /// 移动端 TabBar 单项配置
 class SwiftTabItem {
@@ -86,7 +85,7 @@ class SwiftTabBar extends StatelessWidget {
     if (enableBlur) {
       bar = ClipRect(
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+          filter: buildSwiftGlassFilter(sigma),
           child: bar,
         ),
       );
@@ -273,7 +272,7 @@ class SwiftNavigationBar extends StatelessWidget {
     if (enableBlur && scrolledUnder) {
       bar = ClipRect(
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+          filter: buildSwiftGlassFilter(sigma),
           child: bar,
         ),
       );
