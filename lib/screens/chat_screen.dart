@@ -1387,31 +1387,29 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final textController = TextEditingController(text: message.content);
 
     try {
-      // 显示编辑对话框
-      final editedContent = await showCupertinoDialog<String>(
+      final editedContent = await showSwiftAlertDialog<String>(
         context: context,
-        builder: (context) => CupertinoAlertDialog(
-          title: Text(l10n.editMessageDialogTitle),
-          content: CupertinoTextField(
-            controller: textController,
-            placeholder: l10n.editMessageHint,
-            maxLines: 5,
-            minLines: 1,
-            autofocus: true,
-          ),
-          actions: [
-            CupertinoDialogAction(
-              child: Text(l10n.cancel),
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-            CupertinoDialogAction(
-              child: Text(l10n.confirmEdit),
-              onPressed: () {
-                Navigator.of(context).pop(textController.text.trim());
-              },
-            ),
-          ],
+        title: l10n.editMessageDialogTitle,
+        content: SwiftDialogTextField(
+          controller: textController,
+          placeholder: l10n.editMessageHint,
+          maxLines: 5,
+          minLines: 1,
+          autofocus: true,
         ),
+        actions: [
+          SwiftDialogAction(
+            label: l10n.cancel,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+          SwiftDialogAction(
+            label: l10n.confirmEdit,
+            isDefault: true,
+            onPressed: () {
+              Navigator.of(context).pop(textController.text.trim());
+            },
+          ),
+        ],
       );
 
       if (editedContent != null &&
@@ -1420,7 +1418,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         await _resubmitMessage(message, editedContent);
       }
     } finally {
-      textController.dispose();
+      // 等待弹窗退场淡出动画结束后再释放控制器，避免退场帧读取已释放的 controller
+      Future<void>.delayed(
+        const Duration(milliseconds: 300),
+        textController.dispose,
+      );
     }
   }
 
@@ -1461,22 +1463,21 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final l10n = AppLocalizations.of(context)!;
 
     // 确认对话框
-    final confirmed = await showCupertinoDialog<bool>(
+    final confirmed = await showSwiftAlertDialog<bool>(
       context: context,
-      builder: (context) => CupertinoAlertDialog(
-        title: Text(l10n.regenerateResponse),
-        content: Text(l10n.regenerateConfirm),
-        actions: [
-          CupertinoDialogAction(
-            child: Text(l10n.cancel),
-            onPressed: () => Navigator.of(context).pop(false),
-          ),
-          CupertinoDialogAction(
-            child: Text(l10n.confirm),
-            onPressed: () => Navigator.of(context).pop(true),
-          ),
-        ],
-      ),
+      title: l10n.regenerateResponse,
+      message: l10n.regenerateConfirm,
+      actions: [
+        SwiftDialogAction(
+          label: l10n.cancel,
+          onPressed: () => Navigator.of(context).pop(false),
+        ),
+        SwiftDialogAction(
+          label: l10n.confirm,
+          isDefault: true,
+          onPressed: () => Navigator.of(context).pop(true),
+        ),
+      ],
     );
 
     if (confirmed != true) {
@@ -1616,23 +1617,21 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   /// 删除单条消息。
   Future<void> _deleteMessage(Message message) async {
     final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showCupertinoDialog<bool>(
+    final confirmed = await showSwiftAlertDialog<bool>(
       context: context,
-      builder: (context) => CupertinoAlertDialog(
-        title: Text(l10n.deleteMessage),
-        content: Text(l10n.deleteMessageConfirm),
-        actions: [
-          CupertinoDialogAction(
-            child: Text(l10n.cancel),
-            onPressed: () => Navigator.pop(context, false),
-          ),
-          CupertinoDialogAction(
-            isDestructiveAction: true,
-            child: Text(l10n.delete),
-            onPressed: () => Navigator.pop(context, true),
-          ),
-        ],
-      ),
+      title: l10n.deleteMessage,
+      message: l10n.deleteMessageConfirm,
+      actions: [
+        SwiftDialogAction(
+          label: l10n.cancel,
+          onPressed: () => Navigator.pop(context, false),
+        ),
+        SwiftDialogAction(
+          label: l10n.delete,
+          isDestructive: true,
+          onPressed: () => Navigator.pop(context, true),
+        ),
+      ],
     );
     if (confirmed != true) return;
 
@@ -1668,25 +1667,24 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   /// 提供选项：取消或跳转到设置界面
   void _showConfigurationDialog() {
     final l10n = AppLocalizations.of(context)!;
-    showCupertinoDialog(
+    showSwiftAlertDialog<void>(
       context: context,
-      builder: (context) => CupertinoAlertDialog(
-        title: Text(l10n.needConfiguration),
-        content: Text(l10n.configureAPIPrompt),
-        actions: [
-          CupertinoDialogAction(
-            child: Text(l10n.cancel),
-            onPressed: () => Navigator.pop(context),
-          ),
-          CupertinoDialogAction(
-            child: Text(l10n.goToSettings),
-            onPressed: () {
-              Navigator.pop(context);
-              _openSettings();
-            },
-          ),
-        ],
-      ),
+      title: l10n.needConfiguration,
+      message: l10n.configureAPIPrompt,
+      actions: [
+        SwiftDialogAction(
+          label: l10n.cancel,
+          onPressed: () => Navigator.pop(context),
+        ),
+        SwiftDialogAction(
+          label: l10n.goToSettings,
+          isDefault: true,
+          onPressed: () {
+            Navigator.pop(context);
+            _openSettings();
+          },
+        ),
+      ],
     );
   }
 
@@ -1737,40 +1735,37 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   /// 显示确认对话框，用户确认后清空消息列表并保存对话
   Future<void> _clearCurrentConversation() async {
     final l10n = AppLocalizations.of(context)!;
-    showCupertinoDialog(
+    final confirmed = await showSwiftAlertDialog<bool>(
       context: context,
-      builder: (context) => CupertinoAlertDialog(
-        title: Text(l10n.clearConversation),
-        content: Text(l10n.clearConversationConfirm),
-        actions: [
-          CupertinoDialogAction(
-            child: Text(l10n.cancel),
-            onPressed: () => Navigator.pop(context),
-          ),
-          CupertinoDialogAction(
-            isDestructiveAction: true,
-            child: Text(l10n.delete),
-            onPressed: () async {
-              Navigator.pop(context);
-              final conversationId = _currentConversation?.id;
-              setState(() {
-                _messages.clear();
-                _messageKeys.clear();
-                _currentMemory = null;
-                _stageTransitionBanner = null;
-                _memoryRevision++;
-              });
-              if (conversationId != null) {
-                await _conversationService.deleteConversationMemory(
-                  conversationId,
-                );
-              }
-              await _saveCurrentConversation();
-            },
-          ),
-        ],
-      ),
+      title: l10n.clearConversation,
+      message: l10n.clearConversationConfirm,
+      actions: [
+        SwiftDialogAction(
+          label: l10n.cancel,
+          onPressed: () => Navigator.pop(context, false),
+        ),
+        SwiftDialogAction(
+          label: l10n.delete,
+          isDestructive: true,
+          onPressed: () => Navigator.pop(context, true),
+        ),
+      ],
     );
+    if (confirmed != true || !mounted) return;
+    final conversationId = _currentConversation?.id;
+    setState(() {
+      _messages.clear();
+      _messageKeys.clear();
+      _currentMemory = null;
+      _stageTransitionBanner = null;
+      _memoryRevision++;
+    });
+    if (conversationId != null) {
+      await _conversationService.deleteConversationMemory(
+        conversationId,
+      );
+    }
+    await _saveCurrentConversation();
   }
 
   @override
@@ -1785,30 +1780,108 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         : null;
 
     /// 构建聊天界面布局
-    /// 包含：导航栏、消息列表、输入框、配置提示等组件
-    final chatBody = Stack(
-      children: [
-        // 背景层
-        if (_backgroundImagePath.isNotEmpty)
-          Positioned.fill(
-            child: Opacity(
-              opacity: _backgroundImageOpacity,
-              child: Image.file(File(_backgroundImagePath), fit: BoxFit.cover),
-            ),
-          ),
+    /// 包含：背景层、可透底滚入顶栏与输入胶囊背后的消息列表、以及悬浮磨砂输入区。
+    final chatBody = Builder(
+      builder: (innerContext) {
+        final mediaPadding = MediaQuery.paddingOf(innerContext);
+        final topInset = widget.embedded ? 52.0 : mediaPadding.top;
+        final bottomReserve = (isWide ? 136.0 : 128.0) + mediaPadding.bottom;
 
-        // 对话正文层
-        SafeArea(
-          child: Column(
-            children: [
-              if (!_isConfigured)
-                Container(
-                  width: double.infinity,
+        return Stack(
+          children: [
+            // 背景层
+            if (_backgroundImagePath.isNotEmpty)
+              Positioned.fill(
+                child: Opacity(
+                  opacity: _backgroundImageOpacity,
+                  child: Image.file(
+                    File(_backgroundImagePath),
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
+
+            // 消息列表层（铺满全高，自然滚入顶栏与悬浮输入胶囊背后呈现毛玻璃模糊）
+            Positioned.fill(
+              child: _messages.isEmpty
+                  ? Padding(
+                      padding: EdgeInsets.only(
+                        top: topInset,
+                        bottom: bottomReserve,
+                      ),
+                      child: _buildEmptyState(),
+                    )
+                  : ListView.builder(
+                      controller: _scrollController,
+                      padding: EdgeInsets.fromLTRB(
+                        isWide ? 24 : 16,
+                        topInset + 14 + (!_isConfigured ? 44 : 0),
+                        isWide ? 24 : 16,
+                        bottomReserve,
+                      ),
+                      itemCount: _messages.length + (_isLoading ? 1 : 0),
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      addAutomaticKeepAlives: false,
+                      addRepaintBoundaries: true,
+                      scrollCacheExtent: ScrollCacheExtent.pixels(500),
+                      itemBuilder: (context, index) {
+                        if (index == _messages.length && _isLoading) {
+                          return const TypingIndicator();
+                        }
+                        final message = _messages[index];
+                        return MessageBubble(
+                          key: _messageKeys.putIfAbsent(
+                            message.id,
+                            () => GlobalKey(),
+                          ),
+                          message: message,
+                          userProfile: _userProfile,
+                          activePreset: activePreset,
+                          activeStageId: _activeStageIdForPreset(activePreset),
+                          assistantName: _currentModel,
+                          onEdit: _editUserMessage,
+                          onRegenerate: _regenerateAiResponse,
+                          onResubmit: (msg) =>
+                              _resubmitMessage(msg, msg.content),
+                          onVariantChanged: _switchMessageVariant,
+                          onDelete: _deleteMessage,
+                          onContinue: index == _messages.length - 1 &&
+                                  !message.isUser &&
+                                  !_isGenerating
+                              ? _continueGeneration
+                              : null,
+                          onFork: _forkConversation,
+                        );
+                      },
+                    ),
+            ),
+
+            // 桌面端悬浮磨砂顶栏（让对话内容可从顶栏下方透出模糊）
+            if (widget.embedded)
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: _buildDesktopTopBar(innerContext),
+              ),
+
+            // 未配置 API 提示条
+            if (!_isConfigured)
+              Positioned(
+                top: topInset,
+                left: 0,
+                right: 0,
+                child: SwiftMaterialSurface(
+                  tier: SwiftMaterialTier.thin,
+                  radius: 0,
+                  showBorder: false,
+                  colorOverride: CupertinoColors.systemYellow.withValues(
+                    alpha: SwiftColors.isDark(innerContext) ? 0.20 : 0.18,
+                  ),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
-                    vertical: 10,
+                    vertical: 9,
                   ),
-                  color: CupertinoColors.systemYellow.withValues(alpha: 0.16),
                   child: Center(
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(
@@ -1828,275 +1901,230 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                               style: TextStyle(
                                 fontSize: 13.5,
                                 fontFamilyFallback: cjkFallback,
-                                color: AppTokens.label(context),
+                                color: SwiftColors.label(innerContext),
                               ),
                             ),
                           ),
-                          CupertinoButton(
-                            padding: EdgeInsets.zero,
-                            minimumSize: const Size(0, 28),
+                          SwiftButton(
+                            label: l10n.settingsButton,
+                            compact: true,
+                            style: SwiftButtonStyle.tinted,
                             onPressed: _openSettings,
-                            child: Text(
-                              l10n.settingsButton,
-                              style: const TextStyle(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
                           ),
                         ],
                       ),
                     ),
                   ),
                 ),
-              Expanded(
-                child: _messages.isEmpty
-                    ? _buildEmptyState()
-                    : ListView.builder(
-                        controller: _scrollController,
-                        padding: EdgeInsets.fromLTRB(
-                          isWide ? 24 : 16,
-                          16,
-                          isWide ? 24 : 16,
-                          16,
-                        ),
-                        itemCount: _messages.length + (_isLoading ? 1 : 0),
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        addAutomaticKeepAlives: true,
-                        addRepaintBoundaries: true,
-                        scrollCacheExtent: ScrollCacheExtent.pixels(500),
-                        itemBuilder: (context, index) {
-                          if (index == _messages.length && _isLoading) {
-                            return const TypingIndicator();
-                          }
-                          final message = _messages[index];
-                          return MessageBubble(
-                            key: _messageKeys.putIfAbsent(
-                              message.id,
-                              () => GlobalKey(),
-                            ),
-                            message: message,
-                            userProfile: _userProfile,
-                            activePreset: activePreset,
-                            activeStageId: _activeStageIdForPreset(activePreset),
-                            assistantName: _currentModel,
-                            onEdit: _editUserMessage,
-                            onRegenerate: _regenerateAiResponse,
-                            onResubmit: (msg) =>
-                                _resubmitMessage(msg, msg.content),
-                            onVariantChanged: _switchMessageVariant,
-                            onDelete: _deleteMessage,
-                            onContinue:
-                                index == _messages.length - 1 &&
-                                    !message.isUser &&
-                                    !_isGenerating
-                                ? _continueGeneration
-                                : null,
-                            onFork: _forkConversation,
-                          );
-                        },
-                      ),
               ),
-              if (_stageTransitionBanner != null)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppTokens.accentSoft(context),
-                    border: Border(
-                      top: BorderSide(
-                        color: AppTokens.separator(context),
-                        width: 0.5,
+
+            // 底部悬浮区（阶段提示、记忆状态与磨砂输入胶囊，直接浮于消息列表上方）
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_stageTransitionBanner != null)
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        isWide ? 20 : 12,
+                        0,
+                        isWide ? 20 : 12,
+                        6,
                       ),
-                    ),
-                  ),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: AppTokens.chatMaxWidth,
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            CupertinoIcons.flag_fill,
-                            size: 14,
-                            color: AppTokens.accent(context),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            maxWidth: AppTokens.chatMaxWidth,
                           ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onTap: () {
-                                setState(() {
-                                  _stageTransitionBanner = null;
-                                  if (isWide) {
-                                    _inspectorTab = 0;
-                                    _inspectorOpen = true;
-                                  }
-                                });
-                                if (!isWide) {
-                                  _openMemoryViewer();
-                                }
-                              },
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      _stageTransitionBanner!,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w500,
-                                        color: AppTokens.accent(context),
-                                        fontFamilyFallback: cjkFallback,
-                                      ),
+                          child: SwiftMaterialSurface(
+                            tier: SwiftMaterialTier.regular,
+                            radius: SwiftRadius.sm,
+                            showShadow: true,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  CupertinoIcons.flag_fill,
+                                  size: 14,
+                                  color: SwiftColors.accent(innerContext),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: GestureDetector(
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: () {
+                                      setState(() {
+                                        _stageTransitionBanner = null;
+                                        if (isWide) {
+                                          _inspectorTab = 0;
+                                          _inspectorOpen = true;
+                                        }
+                                      });
+                                      if (!isWide) {
+                                        _openMemoryViewer();
+                                      }
+                                    },
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            _stageTransitionBanner!,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w500,
+                                              color: SwiftColors.accent(
+                                                innerContext,
+                                              ),
+                                              fontFamilyFallback: cjkFallback,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Icon(
+                                          CupertinoIcons.chevron_right,
+                                          size: 13,
+                                          color: SwiftColors.accent(
+                                            innerContext,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
-                                  const SizedBox(width: 4),
-                                  Icon(
-                                    CupertinoIcons.chevron_right,
-                                    size: 13,
-                                    color: AppTokens.accent(context),
+                                ),
+                                const SizedBox(width: 6),
+                                SwiftButton(
+                                  icon: CupertinoIcons.xmark,
+                                  iconSize: 12.5,
+                                  compact: true,
+                                  padding: const EdgeInsets.all(3),
+                                  tintColor: SwiftColors.labelSecondary(
+                                    innerContext,
                                   ),
-                                ],
-                              ),
+                                  onPressed: () {
+                                    setState(() {
+                                      _stageTransitionBanner = null;
+                                    });
+                                  },
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(width: 6),
-                          CupertinoButton(
-                            padding: const EdgeInsets.all(2),
-                            minimumSize: const Size(22, 22),
-                            onPressed: () {
-                              setState(() {
-                                _stageTransitionBanner = null;
-                              });
-                            },
-                            child: Icon(
-                              CupertinoIcons.xmark,
-                              size: 13,
-                              color: AppTokens.labelSecondary(context),
+                        ),
+                      ),
+                    ),
+                  if (_memoryStatus != null)
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        isWide ? 20 : 12,
+                        0,
+                        isWide ? 20 : 12,
+                        6,
+                      ),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            maxWidth: AppTokens.chatMaxWidth,
+                          ),
+                          child: SwiftMaterialSurface(
+                            tier: SwiftMaterialTier.regular,
+                            radius: SwiftRadius.sm,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 7,
+                            ),
+                            child: Row(
+                              children: [
+                                const CupertinoActivityIndicator(radius: 7),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    _memoryStatus!,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      color: SwiftColors.labelSecondary(
+                                        innerContext,
+                                      ),
+                                      fontFamilyFallback: cjkFallback,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ],
+                        ),
                       ),
                     ),
+                  ChatInput(
+                    onSendMessage: (content, attachments) =>
+                        _sendMessage(content, attachments: attachments),
+                    onStopGenerating: _stopGenerating,
+                    onAttachmentsSelected: _handleAttachmentsSelected,
+                    enabled: _isConfigured,
+                    thinkingMode: _thinkingMode,
+                    onThinkingModeChanged: _handleThinkingModeChanged,
+                    promptPresetEnabled: _promptPresetEnabled,
+                    onPromptPresetEnabledChanged:
+                        _handlePromptPresetEnabledChanged,
+                    currentPresetId: _currentPresetId,
+                    onPresetSelected: _handlePresetSelected,
+                    presets: _presets,
+                    currentPresetUnavailable: _isCurrentPresetUnavailable,
+                    onShowModelSelector: _showModelSelector,
+                    currentModelName: _currentModel,
+                    isGenerating: _isGenerating,
                   ),
-                ),
-              if (_memoryStatus != null)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 7,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppTokens.sidebarBg(context),
-                    border: Border(
-                      top: BorderSide(
-                        color: AppTokens.separator(context),
-                        width: 0.5,
-                      ),
-                    ),
-                  ),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: AppTokens.chatMaxWidth,
-                      ),
-                      child: Row(
-                        children: [
-                          const CupertinoActivityIndicator(radius: 7),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              _memoryStatus!,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                color: AppTokens.labelSecondary(context),
-                                fontFamilyFallback: cjkFallback,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ChatInput(
-                onSendMessage: (content, attachments) =>
-                    _sendMessage(content, attachments: attachments),
-                onStopGenerating: _stopGenerating,
-                onAttachmentsSelected: _handleAttachmentsSelected,
-                enabled: _isConfigured,
-                thinkingMode: _thinkingMode,
-                onThinkingModeChanged: _handleThinkingModeChanged,
-                promptPresetEnabled: _promptPresetEnabled,
-                onPromptPresetEnabledChanged: _handlePromptPresetEnabledChanged,
-                currentPresetId: _currentPresetId,
-                onPresetSelected: _handlePresetSelected,
-                presets: _presets,
-                currentPresetUnavailable: _isCurrentPresetUnavailable,
-                onShowModelSelector: _showModelSelector,
-                currentModelName: _currentModel,
-                isGenerating: _isGenerating,
+                ],
               ),
-            ],
-          ),
-        ),
-      ],
+            ),
+          ],
+        );
+      },
     );
 
     if (widget.embedded) {
       return SafeArea(
         bottom: false,
         child: ColoredBox(
-          color: AppTokens.bg(context),
-          child: Column(
+          color: SwiftColors.canvas(context),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _buildDesktopTopBar(context),
-              Expanded(
-                child: MediaQuery.removePadding(
-                  context: context,
-                  removeTop: true,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(child: chatBody),
-                      AnimatedSize(
-                        duration: SwiftMotion.reduced(context)
-                            ? Duration.zero
-                            : SwiftSpring.smooth.approximateDuration,
-                        curve: SwiftSpring.smooth.approximateCurve,
-                        alignment: Alignment.centerLeft,
-                        child: _inspectorOpen
-                            ? Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Container(
-                                    width: 0.5,
-                                    color: SwiftColors.hairline(context),
-                                  ),
-                                  SizedBox(
-                                    width: 348,
-                                    child: _buildInspectorDrawer(
-                                      context,
-                                      l10n,
-                                      activePreset,
-                                    ),
-                                  ),
-                                ],
-                              )
-                            : const SizedBox.shrink(),
-                      ),
-                    ],
-                  ),
-                ),
+              Expanded(child: chatBody),
+              AnimatedSize(
+                duration: SwiftMotion.reduced(context)
+                    ? Duration.zero
+                    : SwiftSpring.smooth.approximateDuration,
+                curve: SwiftSpring.smooth.approximateCurve,
+                alignment: Alignment.centerLeft,
+                child: _inspectorOpen
+                    ? Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 0.5,
+                            color: SwiftColors.hairline(context),
+                          ),
+                          SizedBox(
+                            width: 348,
+                            child: _buildInspectorDrawer(
+                              context,
+                              l10n,
+                              activePreset,
+                            ),
+                          ),
+                        ],
+                      )
+                    : const SizedBox.shrink(),
               ),
             ],
           ),
@@ -2105,32 +2133,30 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
 
     return CupertinoPageScaffold(
-      backgroundColor: AppTokens.bg(context),
+      backgroundColor: SwiftColors.canvas(context),
       navigationBar: _buildMobileNavigationBar(context),
       child: chatBody,
     );
   }
 
-  CupertinoNavigationBar _buildMobileNavigationBar(BuildContext context) {
+  ObstructingPreferredSizeWidget _buildMobileNavigationBar(
+    BuildContext context,
+  ) {
     final l10n = AppLocalizations.of(context)!;
     final canPop = Navigator.of(context).canPop();
     final fontFallback =
         cjkFontFallbackForLocale(Localizations.maybeLocaleOf(context));
 
-    return CupertinoNavigationBar(
-      backgroundColor: SwiftColors.materialFill(
-        context,
-        SwiftMaterialTier.regular,
-      ),
-      previousPageTitle: canPop
-          ? (widget.previousPageTitle ?? l10n.conversations)
-          : null,
+    return buildSwiftNavigationBar(
+      context,
       leading: canPop
-          ? null
-          : CupertinoButton(
-              padding: EdgeInsets.zero,
+          ? const SwiftBackButton()
+          : SwiftButton(
+              icon: CupertinoIcons.chat_bubble_2,
+              iconSize: 20,
+              compact: true,
+              tintColor: SwiftColors.accent(context),
               onPressed: _openConversationList,
-              child: const Icon(CupertinoIcons.chat_bubble_2),
             ),
       middle: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -2160,7 +2186,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w400,
-                        color: AppTokens.labelSecondary(context),
+                        color: SwiftColors.labelSecondary(context),
                       ),
                     ),
                   ),
@@ -2168,7 +2194,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                   Icon(
                     CupertinoIcons.chevron_down,
                     size: 10,
-                    color: AppTokens.labelTertiary(context),
+                    color: SwiftColors.labelTertiary(context),
                   ),
                 ],
               ),
@@ -2178,29 +2204,31 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CupertinoButton(
-            padding: EdgeInsets.zero,
+          SwiftButton(
+            icon: CupertinoIcons.search,
+            iconSize: 19,
+            compact: true,
+            tintColor: _messages.isEmpty
+                ? SwiftColors.labelTertiary(context)
+                : SwiftColors.accent(context),
             onPressed: _messages.isEmpty ? null : _openMessageSearch,
-            child: const Icon(CupertinoIcons.search, size: 20),
           ),
           if (_currentConversation != null)
-            CupertinoButton(
-              padding: const EdgeInsets.only(left: 10),
+            SwiftButton(
+              icon: CupertinoIcons.square_stack_3d_up,
+              iconSize: 19,
+              compact: true,
+              tintColor: SwiftColors.accent(context),
               onPressed: _openMemoryViewer,
-              child: const Icon(CupertinoIcons.square_stack_3d_up, size: 20),
             ),
-          CupertinoButton(
-            padding: const EdgeInsets.only(left: 10),
+          SwiftButton(
+            icon: CupertinoIcons.ellipsis,
+            iconSize: 19,
+            compact: true,
+            tintColor: SwiftColors.accent(context),
             onPressed: () => _showMoreOptions(),
-            child: const Icon(CupertinoIcons.ellipsis, size: 20),
           ),
         ],
-      ),
-      border: Border(
-        bottom: BorderSide(
-          color: AppTokens.separator(context),
-          width: 0.5,
-        ),
       ),
     );
   }
@@ -2210,19 +2238,22 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final fontFallback =
         cjkFontFallbackForLocale(Localizations.maybeLocaleOf(context));
 
-    return Container(
-      height: 52,
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      decoration: BoxDecoration(
-        color: SwiftColors.canvas(context),
-        border: Border(
-          bottom: BorderSide(
-            color: SwiftColors.hairline(context),
-            width: 0.5,
+    return SwiftMaterialSurface(
+      tier: SwiftMaterialTier.regular,
+      radius: 0,
+      showBorder: false,
+      child: Container(
+        height: 52,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: SwiftColors.hairline(context),
+              width: 0.5,
+            ),
           ),
         ),
-      ),
-      child: Row(
+        child: Row(
         children: [
           if (widget.leadingDesktopWidget != null) ...[
             widget.leadingDesktopWidget!,
@@ -2328,6 +2359,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             ),
           ),
         ],
+      ),
       ),
     );
   }
@@ -2732,18 +2764,17 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final l10n = AppLocalizations.of(context)!;
 
     if (currentPlatform == null) {
-      await showCupertinoDialog<void>(
+      await showSwiftAlertDialog<void>(
         context: context,
-        builder: (dialogContext) => CupertinoAlertDialog(
-          title: Text(l10n.needConfiguration),
-          content: Text(l10n.configureAPIPrompt),
-          actions: [
-            CupertinoDialogAction(
-              child: Text(l10n.ok),
-              onPressed: () => Navigator.pop(dialogContext),
-            ),
-          ],
-        ),
+        title: l10n.needConfiguration,
+        message: l10n.configureAPIPrompt,
+        actions: [
+          SwiftDialogAction(
+            label: l10n.ok,
+            isDefault: true,
+            onPressed: () => Navigator.pop(context),
+          ),
+        ],
       );
       return;
     }
@@ -2751,18 +2782,17 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final availableModels = currentPlatform.availableModels;
 
     if (availableModels.isEmpty) {
-      await showCupertinoDialog<void>(
+      await showSwiftAlertDialog<void>(
         context: context,
-        builder: (dialogContext) => CupertinoAlertDialog(
-          title: Text(l10n.noModelsAvailable),
-          content: Text(l10n.configureAPIPrompt),
-          actions: [
-            CupertinoDialogAction(
-              child: Text(l10n.ok),
-              onPressed: () => Navigator.pop(dialogContext),
-            ),
-          ],
-        ),
+        title: l10n.noModelsAvailable,
+        message: l10n.configureAPIPrompt,
+        actions: [
+          SwiftDialogAction(
+            label: l10n.ok,
+            isDefault: true,
+            onPressed: () => Navigator.pop(context),
+          ),
+        ],
       );
       return;
     }
@@ -2788,46 +2818,43 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       return;
     }
 
-    showCupertinoModalPopup(
+    showSwiftActionSheet<void>(
       context: context,
-      builder: (sheetContext) => CupertinoActionSheet(
-        title: Text(l10n.currentModel),
-        message: Text(currentPlatform.name),
-        actions: availableModels.map((model) {
-          return CupertinoActionSheetAction(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(_getModelIcon(currentPlatform.type), size: 19),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    model,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+      title: l10n.currentModel,
+      message: currentPlatform.name,
+      actions: availableModels.map((model) {
+        final isSelected = model == currentPlatform.defaultModel;
+        return SwiftActionSheetAction(
+          isDefault: isSelected,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(_getModelIcon(currentPlatform.type), size: 19),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  model,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                if (model == currentPlatform.defaultModel) ...[
-                  const SizedBox(width: 8),
-                  Icon(
-                    CupertinoIcons.checkmark_alt,
-                    color: AppTokens.accent(sheetContext),
-                    size: 19,
-                  ),
-                ],
+              ),
+              if (isSelected) ...[
+                const SizedBox(width: 8),
+                Icon(
+                  CupertinoIcons.checkmark_alt,
+                  color: SwiftColors.accent(context),
+                  size: 19,
+                ),
               ],
-            ),
-            onPressed: () {
-              Navigator.pop(sheetContext);
-              _selectModel(model);
-            },
-          );
-        }).toList(),
-        cancelButton: CupertinoActionSheetAction(
-          child: Text(l10n.cancel),
-          onPressed: () => Navigator.pop(sheetContext),
-        ),
-      ),
+            ],
+          ),
+          onPressed: () {
+            Navigator.pop(context);
+            _selectModel(model);
+          },
+        );
+      }).toList(),
+      cancelLabel: l10n.cancel,
     );
   }
 
@@ -2910,100 +2937,93 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       return;
     }
 
-    showCupertinoModalPopup(
+    final primaryColor = SwiftColors.accent(context);
+    final destructiveColor = SwiftColors.red(context);
+    showSwiftActionSheet<void>(
       context: context,
-      builder: (sheetContext) {
-        final primaryColor = AppTokens.accent(sheetContext);
-        final destructiveColor = AppTokens.red(sheetContext);
-        return CupertinoActionSheet(
-          actions: [
-            CupertinoActionSheetAction(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(CupertinoIcons.settings, size: 20, color: primaryColor),
-                  const SizedBox(width: 8),
-                  Text(l10n.settings),
-                ],
-              ),
-              onPressed: () {
-                Navigator.pop(sheetContext);
-                _openSettings();
-              },
-            ),
-            if (_currentConversation != null)
-              CupertinoActionSheetAction(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      CupertinoIcons.square_list,
-                      size: 20,
-                      color: primaryColor,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(l10n.viewMemory),
-                  ],
-                ),
-                onPressed: () {
-                  Navigator.pop(sheetContext);
-                  _openMemoryViewer();
-                },
-              ),
-            CupertinoActionSheetAction(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(CupertinoIcons.photo, size: 20, color: primaryColor),
-                  const SizedBox(width: 8),
-                  Text(l10n.chatBackground),
-                ],
-              ),
-              onPressed: () {
-                Navigator.pop(sheetContext);
-                _openBackgroundAppearance();
-              },
-            ),
-            CupertinoActionSheetAction(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    CupertinoIcons.arrow_down_doc,
-                    size: 20,
-                    color: primaryColor,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(l10n.exportConversation),
-                ],
-              ),
-              onPressed: () {
-                Navigator.pop(sheetContext);
-                _showExportFormatDialog();
-              },
-            ),
-            CupertinoActionSheetAction(
-              isDestructiveAction: true,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(CupertinoIcons.clear, size: 20, color: destructiveColor),
-                  const SizedBox(width: 8),
-                  Text(l10n.clearConversation),
-                ],
-              ),
-              onPressed: () {
-                Navigator.pop(sheetContext);
-                _clearCurrentConversation();
-              },
-            ),
-          ],
-          cancelButton: CupertinoActionSheetAction(
-            child: Text(l10n.cancel),
-            onPressed: () => Navigator.pop(sheetContext),
+      actions: [
+        SwiftActionSheetAction(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(CupertinoIcons.settings, size: 19, color: primaryColor),
+              const SizedBox(width: 8),
+              Text(l10n.settings),
+            ],
           ),
-        );
-      },
+          onPressed: () {
+            Navigator.pop(context);
+            _openSettings();
+          },
+        ),
+        if (_currentConversation != null)
+          SwiftActionSheetAction(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  CupertinoIcons.square_list,
+                  size: 19,
+                  color: primaryColor,
+                ),
+                const SizedBox(width: 8),
+                Text(l10n.viewMemory),
+              ],
+            ),
+            onPressed: () {
+              Navigator.pop(context);
+              _openMemoryViewer();
+            },
+          ),
+        SwiftActionSheetAction(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(CupertinoIcons.photo, size: 19, color: primaryColor),
+              const SizedBox(width: 8),
+              Text(l10n.chatBackground),
+            ],
+          ),
+          onPressed: () {
+            Navigator.pop(context);
+            _openBackgroundAppearance();
+          },
+        ),
+        SwiftActionSheetAction(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                CupertinoIcons.arrow_down_doc,
+                size: 19,
+                color: primaryColor,
+              ),
+              const SizedBox(width: 8),
+              Text(l10n.exportConversation),
+            ],
+          ),
+          onPressed: () {
+            Navigator.pop(context);
+            _showExportFormatDialog();
+          },
+        ),
+        SwiftActionSheetAction(
+          isDestructive: true,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(CupertinoIcons.clear, size: 19, color: destructiveColor),
+              const SizedBox(width: 8),
+              Text(l10n.clearConversation),
+            ],
+          ),
+          onPressed: () {
+            Navigator.pop(context);
+            _clearCurrentConversation();
+          },
+        ),
+      ],
+      cancelLabel: l10n.cancel,
     );
   }
 
@@ -3032,61 +3052,58 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   void _showExportFormatDialog() {
     final l10n = AppLocalizations.of(context)!;
     var includePresetCard = false;
-    showCupertinoModalPopup(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setSheetState) {
-          void export(String format) {
-            Navigator.pop(context);
-            _exportCurrentConversation(
-              format,
-              includePresetSnapshot:
-                  includePresetCard &&
-                  (format == 'json' || format == 'lumenflow'),
-            );
-          }
+    void export(String format) {
+      Navigator.pop(context);
+      _exportCurrentConversation(
+        format,
+        includePresetSnapshot:
+            includePresetCard && (format == 'json' || format == 'lumenflow'),
+      );
+    }
 
-          return CupertinoActionSheet(
-            title: Text(l10n.exportFormat),
-            message: Text(l10n.includePresetCardHint),
-            actions: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Row(
-                  children: [
-                    Expanded(child: Text(l10n.includePresetCard)),
-                    CupertinoSwitch(
-                      value: includePresetCard,
-                      onChanged: (value) =>
-                          setSheetState(() => includePresetCard = value),
-                    ),
-                  ],
+    showSwiftActionSheet<void>(
+      context: context,
+      title: l10n.exportFormat,
+      message: l10n.includePresetCardHint,
+      header: StatefulBuilder(
+        builder: (headerContext, setSheetState) => Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.includePresetCard,
+                  style: SwiftTypography.subheadline(headerContext),
                 ),
               ),
-              CupertinoActionSheetAction(
-                child: Text(l10n.exportFormatTxt),
-                onPressed: () => export('txt'),
-              ),
-              CupertinoActionSheetAction(
-                child: Text(l10n.exportFormatJson),
-                onPressed: () => export('json'),
-              ),
-              CupertinoActionSheetAction(
-                child: Text(l10n.exportFormatLumenflow),
-                onPressed: () => export('lumenflow'),
-              ),
-              CupertinoActionSheetAction(
-                child: Text(l10n.exportFormatPdf),
-                onPressed: () => export('pdf'),
+              SwiftToggle(
+                value: includePresetCard,
+                onChanged: (value) =>
+                    setSheetState(() => includePresetCard = value),
               ),
             ],
-            cancelButton: CupertinoActionSheetAction(
-              child: Text(l10n.cancel),
-              onPressed: () => Navigator.pop(context),
-            ),
-          );
-        },
+          ),
+        ),
       ),
+      actions: [
+        SwiftActionSheetAction(
+          label: l10n.exportFormatTxt,
+          onPressed: () => export('txt'),
+        ),
+        SwiftActionSheetAction(
+          label: l10n.exportFormatJson,
+          onPressed: () => export('json'),
+        ),
+        SwiftActionSheetAction(
+          label: l10n.exportFormatLumenflow,
+          onPressed: () => export('lumenflow'),
+        ),
+        SwiftActionSheetAction(
+          label: l10n.exportFormatPdf,
+          onPressed: () => export('pdf'),
+        ),
+      ],
+      cancelLabel: l10n.cancel,
     );
   }
 
@@ -3096,18 +3113,17 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }) async {
     final l10n = AppLocalizations.of(context)!;
     if (_currentConversation == null) {
-      showCupertinoDialog(
+      showSwiftAlertDialog<void>(
         context: context,
-        builder: (context) => CupertinoAlertDialog(
-          title: Text(l10n.exportConversationFailed),
-          content: const Text('当前没有对话可以导出'),
-          actions: [
-            CupertinoDialogAction(
-              child: Text(l10n.ok),
-              onPressed: () => Navigator.pop(context),
-            ),
-          ],
-        ),
+        title: l10n.exportConversationFailed,
+        message: '当前没有对话可以导出',
+        actions: [
+          SwiftDialogAction(
+            label: l10n.ok,
+            isDefault: true,
+            onPressed: () => Navigator.pop(context),
+          ),
+        ],
       );
       return;
     }
@@ -3176,34 +3192,32 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           content = l10n.exportLocation(locationName, filePath);
         }
 
-        showCupertinoDialog(
+        showSwiftAlertDialog<void>(
           context: context,
-          builder: (context) => CupertinoAlertDialog(
-            title: Text(l10n.exportConversationSuccess),
-            content: Text(content),
-            actions: [
-              CupertinoDialogAction(
-                child: Text(l10n.ok),
-                onPressed: () => Navigator.pop(context),
-              ),
-            ],
-          ),
+          title: l10n.exportConversationSuccess,
+          message: content,
+          actions: [
+            SwiftDialogAction(
+              label: l10n.ok,
+              isDefault: true,
+              onPressed: () => Navigator.pop(context),
+            ),
+          ],
         );
       }
     } catch (e) {
       if (mounted) {
-        showCupertinoDialog(
+        showSwiftAlertDialog<void>(
           context: context,
-          builder: (context) => CupertinoAlertDialog(
-            title: Text(l10n.exportConversationFailed),
-            content: Text(l10n.exportConversationError(e.toString())),
-            actions: [
-              CupertinoDialogAction(
-                child: Text(l10n.ok),
-                onPressed: () => Navigator.pop(context),
-              ),
-            ],
-          ),
+          title: l10n.exportConversationFailed,
+          message: l10n.exportConversationError(e.toString()),
+          actions: [
+            SwiftDialogAction(
+              label: l10n.ok,
+              isDefault: true,
+              onPressed: () => Navigator.pop(context),
+            ),
+          ],
         );
       }
     }

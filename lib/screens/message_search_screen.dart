@@ -48,38 +48,51 @@ class _MessageSearchScreenState extends State<MessageSearchScreen> {
         context,
         middle: Text(l10n.searchMessages),
       ),
-      child: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: AppTokens.chatMaxWidth),
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
-                  child: CupertinoSearchTextField(
-                    controller: _controller,
-                    autofocus: true,
-                    placeholder: l10n.searchMessages,
-                    backgroundColor: AppTokens.fill(context),
-                    borderRadius: BorderRadius.circular(10),
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontFamilyFallback: fontFallback,
-                      color: AppTokens.label(context),
+      child: Builder(
+        builder: (innerContext) {
+          final topInset = MediaQuery.paddingOf(innerContext).top;
+          final bottomInset = MediaQuery.paddingOf(innerContext).bottom;
+          return Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: AppTokens.chatMaxWidth,
+              ),
+              child: Column(
+                children: [
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(16, topInset + 12, 16, 6),
+                    child: CupertinoSearchTextField(
+                      controller: _controller,
+                      autofocus: true,
+                      placeholder: l10n.searchMessages,
+                      backgroundColor: AppTokens.fill(context),
+                      borderRadius: BorderRadius.circular(10),
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontFamilyFallback: fontFallback,
+                        color: AppTokens.label(context),
+                      ),
+                      placeholderStyle: TextStyle(
+                        fontSize: 15,
+                        fontFamilyFallback: fontFallback,
+                        color: AppTokens.labelTertiary(context),
+                      ),
+                      onChanged: (value) => setState(() => _query = value),
                     ),
-                    placeholderStyle: TextStyle(
-                      fontSize: 15,
-                      fontFamilyFallback: fontFallback,
-                      color: AppTokens.labelTertiary(context),
-                    ),
-                    onChanged: (value) => setState(() => _query = value),
                   ),
-                ),
-                Expanded(child: _buildResults(context, l10n, fontFallback)),
-              ],
+                  Expanded(
+                    child: _buildResults(
+                      context,
+                      l10n,
+                      fontFallback,
+                      bottomInset: bottomInset,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }
@@ -87,8 +100,9 @@ class _MessageSearchScreenState extends State<MessageSearchScreen> {
   Widget _buildResults(
     BuildContext context,
     AppLocalizations l10n,
-    List<String> fontFallback,
-  ) {
+    List<String> fontFallback, {
+    double bottomInset = 0,
+  }) {
     if (_query.trim().isEmpty) {
       return Center(
         child: Text(
@@ -117,7 +131,7 @@ class _MessageSearchScreenState extends State<MessageSearchScreen> {
     }
 
     return ListView.separated(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: EdgeInsets.fromLTRB(16, 8, 16, 16 + bottomInset),
       itemCount: results.length,
       separatorBuilder: (_, _) => Container(
         height: 0.5,

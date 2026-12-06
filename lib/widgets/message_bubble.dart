@@ -168,35 +168,33 @@ class __CodeBlockWithCopyButtonState extends State<_CodeBlockWithCopyButton> {
 
   void _showCopySuccessToast(String message) {
     final l10n = AppLocalizations.of(widget.context)!;
-    showCupertinoDialog(
+    showSwiftAlertDialog<void>(
       context: widget.context,
-      builder: (context) => CupertinoAlertDialog(
-        title: Text(l10n.copySuccessTitle),
-        content: Text(message),
-        actions: [
-          CupertinoDialogAction(
-            child: Text(l10n.ok),
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-        ],
-      ),
+      title: l10n.copySuccessTitle,
+      message: message,
+      actions: [
+        SwiftDialogAction(
+          label: l10n.ok,
+          isDefault: true,
+          onPressed: () => Navigator.of(widget.context).pop(),
+        ),
+      ],
     );
   }
 
   void _showCopyErrorToast(String message) {
     final l10n = AppLocalizations.of(widget.context)!;
-    showCupertinoDialog(
+    showSwiftAlertDialog<void>(
       context: widget.context,
-      builder: (context) => CupertinoAlertDialog(
-        title: Text(l10n.error),
-        content: Text(message),
-        actions: [
-          CupertinoDialogAction(
-            child: Text(l10n.ok),
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-        ],
-      ),
+      title: l10n.error,
+      message: message,
+      actions: [
+        SwiftDialogAction(
+          label: l10n.ok,
+          isDefault: true,
+          onPressed: () => Navigator.of(widget.context).pop(),
+        ),
+      ],
     );
   }
 
@@ -219,18 +217,17 @@ class __CodeBlockWithCopyButtonState extends State<_CodeBlockWithCopyButton> {
   }
 
   void _showActionToast(String title, String message) {
-    showCupertinoDialog(
+    showSwiftAlertDialog<void>(
       context: widget.context,
-      builder: (context) => CupertinoAlertDialog(
-        title: Text(title),
-        content: Text(message),
-        actions: [
-          CupertinoDialogAction(
-            child: Text(AppLocalizations.of(widget.context)!.ok),
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-        ],
-      ),
+      title: title,
+      message: message,
+      actions: [
+        SwiftDialogAction(
+          label: AppLocalizations.of(widget.context)!.ok,
+          isDefault: true,
+          onPressed: () => Navigator.of(widget.context).pop(),
+        ),
+      ],
     );
   }
 
@@ -341,24 +338,21 @@ class __CodeBlockWithCopyButtonState extends State<_CodeBlockWithCopyButton> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-              child: SelectableRegion(
-                selectionControls: cupertinoTextSelectionControls,
-                child: HighlightView(
-                  widget.codeContent,
-                  language: widget.language,
-                  padding: EdgeInsets.zero,
-                  theme: codeHighlightTheme(brightness),
-                  textStyle: TextStyle(
-                    fontSize: 14.5,
-                    height: 1.45,
-                    fontFamily: 'JetBrains Mono',
-                    fontFamilyFallback: [
-                      'SF Mono',
-                      'Courier',
-                      'monospace',
-                      ...cjkFallback,
-                    ],
-                  ),
+              child: HighlightView(
+                widget.codeContent,
+                language: widget.language,
+                padding: EdgeInsets.zero,
+                theme: codeHighlightTheme(brightness),
+                textStyle: TextStyle(
+                  fontSize: 14.5,
+                  height: 1.45,
+                  fontFamily: 'JetBrains Mono',
+                  fontFamilyFallback: [
+                    'SF Mono',
+                    'Courier',
+                    'monospace',
+                    ...cjkFallback,
+                  ],
                 ),
               ),
             ),
@@ -447,195 +441,179 @@ class _MessageBubbleState extends State<MessageBubble>
   void _showMessageMenu() {
     final l10n = AppLocalizations.of(context)!;
 
-    showCupertinoModalPopup(
+    final primaryColor = SwiftColors.accent(context);
+    final destructiveColor = SwiftColors.red(context);
+    showSwiftActionSheet<void>(
       context: context,
-      builder: (context) {
-        final primaryColor = CupertinoTheme.of(context).primaryColor;
-        return CupertinoActionSheet(
-          title: Text(l10n.messageOptions),
-          message: widget.message.isUser ? Text(l10n.editMessageHint) : null,
-          actions: [
-            CupertinoActionSheetAction(
-              onPressed: () {
-                Navigator.of(context).pop();
-                _copyMessageToClipboard();
-              },
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    CupertinoIcons.doc_on_clipboard,
-                    size: 18,
-                    color: primaryColor,
-                  ),
-                  SizedBox(width: 8),
-                  Text(l10n.copyMessage),
-                ],
+      title: l10n.messageOptions,
+      message: widget.message.isUser ? l10n.editMessageHint : null,
+      actions: [
+        SwiftActionSheetAction(
+          onPressed: () {
+            Navigator.of(context).pop();
+            _copyMessageToClipboard();
+          },
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                CupertinoIcons.doc_on_clipboard,
+                size: 18,
+                color: primaryColor,
               ),
-            ),
-            if (widget.message.isUser && widget.onEdit != null)
-              CupertinoActionSheetAction(
-                onPressed: () {
-                  Navigator.of(context).pop();
-                  widget.onEdit!(widget.message);
-                },
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(CupertinoIcons.pencil, size: 18, color: primaryColor),
-                    SizedBox(width: 8),
-                    Text(l10n.editMessage),
-                  ],
-                ),
-              ),
-            if (widget.message.isUser && widget.onResubmit != null)
-              CupertinoActionSheetAction(
-                onPressed: () {
-                  Navigator.of(context).pop();
-                  widget.onResubmit!(widget.message);
-                },
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(CupertinoIcons.refresh, size: 18, color: primaryColor),
-                    SizedBox(width: 8),
-                    Text(l10n.resubmit),
-                  ],
-                ),
-              ),
-            if (!widget.message.isUser && widget.onRegenerate != null)
-              CupertinoActionSheetAction(
-                onPressed: () {
-                  Navigator.of(context).pop();
-                  widget.onRegenerate!(widget.message);
-                },
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      CupertinoIcons.arrow_clockwise,
-                      size: 18,
-                      color: primaryColor,
-                    ),
-                    SizedBox(width: 8),
-                    Text(l10n.regenerateResponse),
-                  ],
-                ),
-              ),
-            if (!widget.message.isUser && widget.onContinue != null)
-              CupertinoActionSheetAction(
-                onPressed: () {
-                  Navigator.of(context).pop();
-                  widget.onContinue!(widget.message);
-                },
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      CupertinoIcons.arrow_right_square,
-                      size: 18,
-                      color: primaryColor,
-                    ),
-                    SizedBox(width: 8),
-                    Text(l10n.continueGeneration),
-                  ],
-                ),
-              ),
-            if (widget.onFork != null)
-              CupertinoActionSheetAction(
-                onPressed: () {
-                  Navigator.of(context).pop();
-                  widget.onFork!(widget.message);
-                },
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      CupertinoIcons.arrow_branch,
-                      size: 18,
-                      color: primaryColor,
-                    ),
-                    SizedBox(width: 8),
-                    Text(l10n.forkConversation),
-                  ],
-                ),
-              ),
-            if (widget.onDelete != null)
-              CupertinoActionSheetAction(
-                isDestructiveAction: true,
-                onPressed: () {
-                  Navigator.of(context).pop();
-                  widget.onDelete!(widget.message);
-                },
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      CupertinoIcons.delete,
-                      size: 18,
-                      color: CupertinoColors.systemRed.resolveFrom(context),
-                    ),
-                    SizedBox(width: 8),
-                    Text(l10n.deleteMessage),
-                  ],
-                ),
-              ),
-          ],
-          cancelButton: CupertinoActionSheetAction(
+              const SizedBox(width: 8),
+              Text(l10n.copyMessage),
+            ],
+          ),
+        ),
+        if (widget.message.isUser && widget.onEdit != null)
+          SwiftActionSheetAction(
             onPressed: () {
               Navigator.of(context).pop();
+              widget.onEdit!(widget.message);
             },
-            child: Text(l10n.cancel),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(CupertinoIcons.pencil, size: 18, color: primaryColor),
+                const SizedBox(width: 8),
+                Text(l10n.editMessage),
+              ],
+            ),
           ),
-        );
-      },
+        if (widget.message.isUser && widget.onResubmit != null)
+          SwiftActionSheetAction(
+            onPressed: () {
+              Navigator.of(context).pop();
+              widget.onResubmit!(widget.message);
+            },
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(CupertinoIcons.refresh, size: 18, color: primaryColor),
+                const SizedBox(width: 8),
+                Text(l10n.resubmit),
+              ],
+            ),
+          ),
+        if (!widget.message.isUser && widget.onRegenerate != null)
+          SwiftActionSheetAction(
+            onPressed: () {
+              Navigator.of(context).pop();
+              widget.onRegenerate!(widget.message);
+            },
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  CupertinoIcons.arrow_clockwise,
+                  size: 18,
+                  color: primaryColor,
+                ),
+                const SizedBox(width: 8),
+                Text(l10n.regenerateResponse),
+              ],
+            ),
+          ),
+        if (!widget.message.isUser && widget.onContinue != null)
+          SwiftActionSheetAction(
+            onPressed: () {
+              Navigator.of(context).pop();
+              widget.onContinue!(widget.message);
+            },
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  CupertinoIcons.arrow_right_square,
+                  size: 18,
+                  color: primaryColor,
+                ),
+                const SizedBox(width: 8),
+                Text(l10n.continueGeneration),
+              ],
+            ),
+          ),
+        if (widget.onFork != null)
+          SwiftActionSheetAction(
+            onPressed: () {
+              Navigator.of(context).pop();
+              widget.onFork!(widget.message);
+            },
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  CupertinoIcons.arrow_branch,
+                  size: 18,
+                  color: primaryColor,
+                ),
+                const SizedBox(width: 8),
+                Text(l10n.forkConversation),
+              ],
+            ),
+          ),
+        if (widget.onDelete != null)
+          SwiftActionSheetAction(
+            isDestructive: true,
+            onPressed: () {
+              Navigator.of(context).pop();
+              widget.onDelete!(widget.message);
+            },
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  CupertinoIcons.delete,
+                  size: 18,
+                  color: destructiveColor,
+                ),
+                const SizedBox(width: 8),
+                Text(l10n.deleteMessage),
+              ],
+            ),
+          ),
+      ],
+      cancelLabel: l10n.cancel,
     );
   }
 
   // 显示复制成功提示
   void _showCopySuccessToast(String message) {
     final l10n = AppLocalizations.of(context)!;
-    // 使用 Cupertino 风格的提示
-    showCupertinoDialog(
+    showSwiftAlertDialog<void>(
       context: context,
-      builder: (context) => CupertinoAlertDialog(
-        title: Text(l10n.copySuccessTitle),
-        content: Text(message),
-        actions: [
-          CupertinoDialogAction(
-            child: Text(l10n.ok),
-            onPressed: () {
-              Navigator.of(context).pop();
-            },
-          ),
-        ],
-      ),
+      title: l10n.copySuccessTitle,
+      message: message,
+      actions: [
+        SwiftDialogAction(
+          label: l10n.ok,
+          isDefault: true,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ],
     );
   }
 
   // 显示复制错误提示
   void _showCopyErrorToast(String message) {
     final l10n = AppLocalizations.of(context)!;
-    // 使用 Cupertino 风格的提示
-    showCupertinoDialog(
+    showSwiftAlertDialog<void>(
       context: context,
-      builder: (context) => CupertinoAlertDialog(
-        title: Text(l10n.copyFailedTitle),
-        content: Text(message),
-        actions: [
-          CupertinoDialogAction(
-            child: Text(l10n.ok),
-            onPressed: () {
-              Navigator.of(context).pop();
-            },
-          ),
-        ],
-      ),
+      title: l10n.copyFailedTitle,
+      message: message,
+      actions: [
+        SwiftDialogAction(
+          label: l10n.ok,
+          isDefault: true,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ],
     );
   }
 
   @override
-  bool get wantKeepAlive => true;
+  bool get wantKeepAlive => false;
 
   @override
   void didUpdateWidget(covariant MessageBubble oldWidget) {

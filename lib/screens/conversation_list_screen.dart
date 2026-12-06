@@ -184,23 +184,21 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
 
       Future<bool> confirmPresetImport(String name) async {
         if (!mounted) return false;
-        final confirmed = await showCupertinoDialog<bool>(
+        final confirmed = await showSwiftAlertDialog<bool>(
           context: context,
-          builder: (dialogContext) => CupertinoAlertDialog(
-            title: Text(l10n.importPresetSnapshotTitle),
-            content: Text(l10n.importPresetSnapshotMessage(name)),
-            actions: [
-              CupertinoDialogAction(
-                child: Text(l10n.cancel),
-                onPressed: () => Navigator.pop(dialogContext, false),
-              ),
-              CupertinoDialogAction(
-                isDefaultAction: true,
-                child: Text(l10n.importButton),
-                onPressed: () => Navigator.pop(dialogContext, true),
-              ),
-            ],
-          ),
+          title: l10n.importPresetSnapshotTitle,
+          message: l10n.importPresetSnapshotMessage(name),
+          actions: [
+            SwiftDialogAction(
+              label: l10n.cancel,
+              onPressed: () => Navigator.pop(context, false),
+            ),
+            SwiftDialogAction(
+              label: l10n.importButton,
+              isDefault: true,
+              onPressed: () => Navigator.pop(context, true),
+            ),
+          ],
         );
         return confirmed == true;
       }
@@ -228,33 +226,31 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
       await _loadConversations();
 
       if (!mounted) return;
-      showCupertinoDialog(
+      showSwiftAlertDialog<void>(
         context: context,
-        builder: (context) => CupertinoAlertDialog(
-          title: Text(l10n.importSuccess),
-          content: Text(l10n.conversationImportSuccess),
-          actions: [
-            CupertinoDialogAction(
-              child: Text(l10n.ok),
-              onPressed: () => Navigator.pop(context),
-            ),
-          ],
-        ),
+        title: l10n.importSuccess,
+        message: l10n.conversationImportSuccess,
+        actions: [
+          SwiftDialogAction(
+            label: l10n.ok,
+            isDefault: true,
+            onPressed: () => Navigator.pop(context),
+          ),
+        ],
       );
     } catch (e) {
       if (!mounted) return;
-      showCupertinoDialog(
+      showSwiftAlertDialog<void>(
         context: context,
-        builder: (context) => CupertinoAlertDialog(
-          title: Text(l10n.conversationImportFailed),
-          content: Text(lumenflowErrorMessage(e, l10n)),
-          actions: [
-            CupertinoDialogAction(
-              child: Text(l10n.ok),
-              onPressed: () => Navigator.pop(context),
-            ),
-          ],
-        ),
+        title: l10n.conversationImportFailed,
+        message: lumenflowErrorMessage(e, l10n),
+        actions: [
+          SwiftDialogAction(
+            label: l10n.ok,
+            isDefault: true,
+            onPressed: () => Navigator.pop(context),
+          ),
+        ],
       );
     }
   }
@@ -287,33 +283,30 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
 
   Future<void> _deleteConversation(Conversation conversation) async {
     final l10n = AppLocalizations.of(context)!;
-    showCupertinoDialog(
+    final confirmed = await showSwiftAlertDialog<bool>(
       context: context,
-      builder: (context) => CupertinoAlertDialog(
-        title: Text(l10n.deleteConversation),
-        content: Text(l10n.deleteConversationConfirm(conversation.title)),
-        actions: [
-          CupertinoDialogAction(
-            child: Text(l10n.cancel),
-            onPressed: () => Navigator.pop(context),
-          ),
-          CupertinoDialogAction(
-            isDestructiveAction: true,
-            child: Text(l10n.delete),
-            onPressed: () async {
-              final wasCurrent = conversation.id == _currentConversationId;
-              Navigator.pop(context);
-              await _conversationService.deleteConversation(conversation.id);
-              await _loadConversations();
-
-              if (wasCurrent) {
-                widget.onConversationSelected(null);
-              }
-            },
-          ),
-        ],
-      ),
+      title: l10n.deleteConversation,
+      message: l10n.deleteConversationConfirm(conversation.title),
+      actions: [
+        SwiftDialogAction(
+          label: l10n.cancel,
+          onPressed: () => Navigator.pop(context, false),
+        ),
+        SwiftDialogAction(
+          label: l10n.delete,
+          isDestructive: true,
+          onPressed: () => Navigator.pop(context, true),
+        ),
+      ],
     );
+    if (confirmed != true) return;
+    final wasCurrent = conversation.id == _currentConversationId;
+    await _conversationService.deleteConversation(conversation.id);
+    await _loadConversations();
+
+    if (wasCurrent) {
+      widget.onConversationSelected(null);
+    }
   }
 
   Future<void> _togglePinned(Conversation conversation) async {
@@ -331,45 +324,40 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
     );
 
     try {
-      await showCupertinoDialog(
+      final saved = await showSwiftAlertDialog<bool>(
         context: context,
-        builder: (dialogContext) => CupertinoAlertDialog(
-          title: Text(l10n.editConversationTitle),
-          content: Padding(
-            padding: const EdgeInsets.only(top: 16),
-            child: SizedBox(
-              width: MediaQuery.of(dialogContext).size.width * 0.8,
-              child: CupertinoTextField(
-                controller: controller,
-                placeholder: l10n.enterConversationTitle,
-              ),
-            ),
-          ),
-          actions: [
-            CupertinoDialogAction(
-              child: Text(l10n.cancel),
-              onPressed: () => Navigator.pop(dialogContext),
-            ),
-            CupertinoDialogAction(
-              child: Text(l10n.save),
-              onPressed: () async {
-                if (controller.text.trim().isNotEmpty) {
-                  await _conversationService.updateConversationTitle(
-                    conversation.id,
-                    controller.text.trim(),
-                  );
-                  await _loadConversations();
-                }
-                if (dialogContext.mounted) {
-                  Navigator.pop(dialogContext);
-                }
-              },
-            ),
-          ],
+        title: l10n.editConversationTitle,
+        content: SwiftDialogTextField(
+          controller: controller,
+          autofocus: true,
+          placeholder: l10n.enterConversationTitle,
+          onSubmitted: (_) => Navigator.pop(context, true),
         ),
+        actions: [
+          SwiftDialogAction(
+            label: l10n.cancel,
+            onPressed: () => Navigator.pop(context, false),
+          ),
+          SwiftDialogAction(
+            label: l10n.save,
+            isDefault: true,
+            onPressed: () => Navigator.pop(context, true),
+          ),
+        ],
       );
+      if (saved == true && controller.text.trim().isNotEmpty) {
+        await _conversationService.updateConversationTitle(
+          conversation.id,
+          controller.text.trim(),
+        );
+        await _loadConversations();
+      }
     } finally {
-      controller.dispose();
+      // 等待弹窗退场淡出动画结束后再释放控制器，避免退场帧读取已释放的 controller
+      Future<void>.delayed(
+        const Duration(milliseconds: 300),
+        controller.dispose,
+      );
     }
   }
 
@@ -419,7 +407,9 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
           ],
         ),
       ),
-      child: SafeArea(child: listBody),
+      child: Builder(
+        builder: (innerContext) => _buildListBody(innerContext),
+      ),
     );
   }
 
@@ -481,6 +471,53 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
     final recent = _conversations
         .where((c) => !c.isPinned)
         .toList(growable: false);
+
+    if (!widget.compact) {
+      final mediaPadding = MediaQuery.paddingOf(context);
+      final searchBox = !_isLoading
+          ? Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+              child: CupertinoSearchTextField(
+                controller: _searchController,
+                onChanged: _onSearchChanged,
+                placeholder: l10n.searchConversations,
+                backgroundColor: SwiftColors.fill(context),
+                borderRadius: BorderRadius.circular(10),
+                style: TextStyle(
+                  fontSize: 15,
+                  color: SwiftColors.label(context),
+                ),
+                placeholderStyle: TextStyle(
+                  fontSize: 15,
+                  color: SwiftColors.labelTertiary(context),
+                ),
+              ),
+            )
+          : null;
+
+      if (_isLoading) {
+        return const Center(child: CupertinoActivityIndicator());
+      }
+      if (_conversations.isEmpty) {
+        return Padding(
+          padding: mediaPadding,
+          child: Column(
+            children: [
+              ?searchBox,
+              Expanded(child: _buildEmptyState()),
+            ],
+          ),
+        );
+      }
+      return _buildMobileGroupedList(
+        context,
+        l10n,
+        pinned: pinned,
+        recent: recent,
+        highlightId: highlightId,
+        header: searchBox,
+      );
+    }
 
     return Column(
       children: [
@@ -664,6 +701,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
     required List<Conversation> pinned,
     required List<Conversation> recent,
     required String? highlightId,
+    Widget? header,
   }) {
     Widget groupCard(List<Conversation> items) {
       return Padding(
@@ -698,8 +736,8 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
     }
 
     return ListView(
-      padding: const EdgeInsets.only(bottom: 24),
       children: [
+        ?header,
         if (pinned.isNotEmpty) ...[
           _buildSectionTitle(context, l10n.pinnedConversations, false),
           groupCard(pinned),
@@ -708,6 +746,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
           _buildSectionTitle(context, l10n.recentConversations, false),
           groupCard(recent),
         ],
+        const SizedBox(height: 24),
       ],
     );
   }
@@ -921,158 +960,148 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
       return;
     }
 
-    showCupertinoModalPopup(
+    final primaryColor = SwiftColors.accent(context);
+    final destructiveColor = SwiftColors.red(context);
+    showSwiftActionSheet<void>(
       context: context,
-      builder: (context) {
-        final primaryColor = AppTokens.accent(context);
-        final destructiveColor = AppTokens.red(context);
-        return CupertinoActionSheet(
-          title: Text(conversation.title),
-          actions: [
-            CupertinoActionSheetAction(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(CupertinoIcons.pencil, size: 20, color: primaryColor),
-                  const SizedBox(width: 8),
-                  Text(l10n.editTitle),
-                ],
-              ),
-              onPressed: () {
-                Navigator.pop(context);
-                _editConversationTitle(conversation);
-              },
-            ),
-            CupertinoActionSheetAction(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    conversation.isPinned
-                        ? CupertinoIcons.pin_slash
-                        : CupertinoIcons.pin,
-                    size: 20,
-                    color: primaryColor,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    conversation.isPinned
-                        ? l10n.unpinConversation
-                        : l10n.pinConversation,
-                  ),
-                ],
-              ),
-              onPressed: () {
-                Navigator.pop(context);
-                _togglePinned(conversation);
-              },
-            ),
-            CupertinoActionSheetAction(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    CupertinoIcons.arrow_down_doc,
-                    size: 20,
-                    color: primaryColor,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(l10n.exportConversation),
-                ],
-              ),
-              onPressed: () {
-                Navigator.pop(context);
-                _showExportFormatDialog(conversation);
-              },
-            ),
-            CupertinoActionSheetAction(
-              isDestructiveAction: true,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    CupertinoIcons.delete,
-                    size: 20,
-                    color: destructiveColor,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(l10n.deleteConversation2),
-                ],
-              ),
-              onPressed: () {
-                Navigator.pop(context);
-                _deleteConversation(conversation);
-              },
-            ),
-          ],
-          cancelButton: CupertinoActionSheetAction(
-            child: Text(l10n.cancel),
-            onPressed: () => Navigator.pop(context),
+      title: conversation.title,
+      actions: [
+        SwiftActionSheetAction(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(CupertinoIcons.pencil, size: 19, color: primaryColor),
+              const SizedBox(width: 8),
+              Text(l10n.editTitle),
+            ],
           ),
-        );
-      },
+          onPressed: () {
+            Navigator.pop(context);
+            _editConversationTitle(conversation);
+          },
+        ),
+        SwiftActionSheetAction(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                conversation.isPinned
+                    ? CupertinoIcons.pin_slash
+                    : CupertinoIcons.pin,
+                size: 19,
+                color: primaryColor,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                conversation.isPinned
+                    ? l10n.unpinConversation
+                    : l10n.pinConversation,
+              ),
+            ],
+          ),
+          onPressed: () {
+            Navigator.pop(context);
+            _togglePinned(conversation);
+          },
+        ),
+        SwiftActionSheetAction(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                CupertinoIcons.arrow_down_doc,
+                size: 19,
+                color: primaryColor,
+              ),
+              const SizedBox(width: 8),
+              Text(l10n.exportConversation),
+            ],
+          ),
+          onPressed: () {
+            Navigator.pop(context);
+            _showExportFormatDialog(conversation);
+          },
+        ),
+        SwiftActionSheetAction(
+          isDestructive: true,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                CupertinoIcons.delete,
+                size: 19,
+                color: destructiveColor,
+              ),
+              const SizedBox(width: 8),
+              Text(l10n.deleteConversation2),
+            ],
+          ),
+          onPressed: () {
+            Navigator.pop(context);
+            _deleteConversation(conversation);
+          },
+        ),
+      ],
+      cancelLabel: l10n.cancel,
     );
   }
 
   void _showExportFormatDialog(Conversation conversation) {
     final l10n = AppLocalizations.of(context)!;
     var includePresetCard = false;
-    showCupertinoModalPopup(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setSheetState) {
-          void export(String format) {
-            Navigator.pop(context);
-            _exportConversation(
-              conversation,
-              format,
-              includePresetSnapshot:
-                  includePresetCard &&
-                  (format == 'json' || format == 'lumenflow'),
-            );
-          }
+    void export(String format) {
+      Navigator.pop(context);
+      _exportConversation(
+        conversation,
+        format,
+        includePresetSnapshot:
+            includePresetCard && (format == 'json' || format == 'lumenflow'),
+      );
+    }
 
-          return CupertinoActionSheet(
-            title: Text(l10n.exportFormat),
-            message: Text(l10n.includePresetCardHint),
-            actions: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Row(
-                  children: [
-                    Expanded(child: Text(l10n.includePresetCard)),
-                    CupertinoSwitch(
-                      value: includePresetCard,
-                      onChanged: (value) =>
-                          setSheetState(() => includePresetCard = value),
-                    ),
-                  ],
+    showSwiftActionSheet<void>(
+      context: context,
+      title: l10n.exportFormat,
+      message: l10n.includePresetCardHint,
+      header: StatefulBuilder(
+        builder: (headerContext, setSheetState) => Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.includePresetCard,
+                  style: SwiftTypography.subheadline(headerContext),
                 ),
               ),
-              CupertinoActionSheetAction(
-                child: Text(l10n.exportFormatTxt),
-                onPressed: () => export('txt'),
-              ),
-              CupertinoActionSheetAction(
-                child: Text(l10n.exportFormatJson),
-                onPressed: () => export('json'),
-              ),
-              CupertinoActionSheetAction(
-                child: Text(l10n.exportFormatLumenflow),
-                onPressed: () => export('lumenflow'),
-              ),
-              CupertinoActionSheetAction(
-                child: Text(l10n.exportFormatPdf),
-                onPressed: () => export('pdf'),
+              SwiftToggle(
+                value: includePresetCard,
+                onChanged: (value) =>
+                    setSheetState(() => includePresetCard = value),
               ),
             ],
-            cancelButton: CupertinoActionSheetAction(
-              child: Text(l10n.cancel),
-              onPressed: () => Navigator.pop(context),
-            ),
-          );
-        },
+          ),
+        ),
       ),
+      actions: [
+        SwiftActionSheetAction(
+          label: l10n.exportFormatTxt,
+          onPressed: () => export('txt'),
+        ),
+        SwiftActionSheetAction(
+          label: l10n.exportFormatJson,
+          onPressed: () => export('json'),
+        ),
+        SwiftActionSheetAction(
+          label: l10n.exportFormatLumenflow,
+          onPressed: () => export('lumenflow'),
+        ),
+        SwiftActionSheetAction(
+          label: l10n.exportFormatPdf,
+          onPressed: () => export('pdf'),
+        ),
+      ],
+      cancelLabel: l10n.cancel,
     );
   }
 

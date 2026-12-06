@@ -132,22 +132,19 @@ class _ChatInputState extends State<ChatInput> {
     final l10n = AppLocalizations.of(context)!;
     void handlePresetTap(PromptPreset preset) {
       if (preset.isBroken) {
-        showCupertinoDialog<void>(
+        showSwiftAlertDialog<void>(
           context: context,
-          builder: (dialogContext) => CupertinoAlertDialog(
-            title: Text(preset.name),
-            content: Text(
-              l10n.presetBrokenReason(
-                preset.brokenReason ?? l10n.presetBrokenLabel,
-              ),
-            ),
-            actions: [
-              CupertinoDialogAction(
-                child: Text(l10n.ok),
-                onPressed: () => Navigator.pop(dialogContext),
-              ),
-            ],
+          title: preset.name,
+          message: l10n.presetBrokenReason(
+            preset.brokenReason ?? l10n.presetBrokenLabel,
           ),
+          actions: [
+            SwiftDialogAction(
+              label: l10n.ok,
+              isDefault: true,
+              onPressed: () => Navigator.pop(context),
+            ),
+          ],
         );
         return;
       }
@@ -189,113 +186,106 @@ class _ChatInputState extends State<ChatInput> {
       return;
     }
 
-    showCupertinoModalPopup(
+    final primaryColor = SwiftColors.accent(context);
+    showSwiftActionSheet<void>(
       context: context,
-      builder: (sheetContext) {
-        final primaryColor = AppTokens.accent(sheetContext);
-        return CupertinoActionSheet(
-          title: Text(l10n.selectPresetRole),
-          message: Text(l10n.selectPresetRoleMessage),
-          actions: [
-            for (final preset in widget.presets)
-              CupertinoActionSheetAction(
-                onPressed: () {
-                  Navigator.pop(sheetContext);
-                  handlePresetTap(preset);
-                },
-                child: Row(
-                  children: [
-                    PresetAvatar(
-                      preset: preset,
-                      size: 28,
-                      iconColor: preset.isBroken
-                          ? CupertinoColors.systemGrey2
-                          : primaryColor,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+      title: l10n.selectPresetRole,
+      message: l10n.selectPresetRoleMessage,
+      actions: [
+        for (final preset in widget.presets)
+          SwiftActionSheetAction(
+            onPressed: () {
+              Navigator.pop(context);
+              handlePresetTap(preset);
+            },
+            child: Row(
+              children: [
+                PresetAvatar(
+                  preset: preset,
+                  size: 28,
+                  iconColor: preset.isBroken
+                      ? CupertinoColors.systemGrey2
+                      : primaryColor,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
                         children: [
-                          Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  preset.name,
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w500,
-                                    color: preset.isBroken
-                                        ? CupertinoColors.systemGrey2
-                                        : null,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              if (preset.author.isNotEmpty) ...[
-                                const SizedBox(width: 4),
-                                Flexible(
-                                  child: Text(
-                                    preset.author,
-                                    style: const TextStyle(
-                                      fontSize: 13,
-                                      color: CupertinoColors.systemGrey,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            preset.description,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: preset.isBroken
-                                  ? CupertinoColors.systemGrey2
-                                  : CupertinoColors.systemGrey,
-                            ),
-                          ),
-                          if (preset.isBroken)
-                            Text(
-                              l10n.presetBrokenLabel,
+                          Flexible(
+                            child: Text(
+                              preset.name,
                               style: TextStyle(
-                                fontSize: 12,
-                                color: AppTokens.red(sheetContext),
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                                color: preset.isBroken
+                                    ? CupertinoColors.systemGrey2
+                                    : SwiftColors.label(context),
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          if (preset.author.isNotEmpty) ...[
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                preset.author,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: SwiftColors.labelSecondary(context),
+                                ),
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
+                          ],
                         ],
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    if (widget.promptPresetEnabled &&
-                        widget.currentPresetId == preset.id)
-                      Icon(
-                        CupertinoIcons.checkmark_alt,
-                        color: primaryColor,
+                      const SizedBox(height: 2),
+                      Text(
+                        preset.description,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: preset.isBroken
+                              ? CupertinoColors.systemGrey2
+                              : SwiftColors.labelSecondary(context),
+                        ),
                       ),
-                  ],
+                      if (preset.isBroken)
+                        Text(
+                          l10n.presetBrokenLabel,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: SwiftColors.red(context),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-            if (widget.promptPresetEnabled)
-              CupertinoActionSheetAction(
-                isDestructiveAction: true,
-                onPressed: () {
-                  Navigator.pop(sheetContext);
-                  widget.onPromptPresetEnabledChanged?.call(false);
-                },
-                child: Text(l10n.closePresetMode),
-              ),
-          ],
-          cancelButton: CupertinoActionSheetAction(
-            onPressed: () => Navigator.pop(sheetContext),
-            child: Text(l10n.cancel),
+                const SizedBox(width: 8),
+                if (widget.promptPresetEnabled &&
+                    widget.currentPresetId == preset.id)
+                  Icon(
+                    CupertinoIcons.checkmark_alt,
+                    color: primaryColor,
+                  ),
+              ],
+            ),
           ),
-        );
-      },
+        if (widget.promptPresetEnabled)
+          SwiftActionSheetAction(
+            label: l10n.closePresetMode,
+            isDestructive: true,
+            onPressed: () {
+              Navigator.pop(context);
+              widget.onPromptPresetEnabledChanged?.call(false);
+            },
+          ),
+      ],
+      cancelLabel: l10n.cancel,
     );
   }
 
@@ -318,39 +308,37 @@ class _ChatInputState extends State<ChatInput> {
 
   void _showErrorDialog(String title, String message) {
     final l10n = AppLocalizations.of(context)!;
-    showCupertinoDialog(
+    showSwiftAlertDialog<void>(
       context: context,
-      builder: (context) => CupertinoAlertDialog(
-        title: Text(title),
-        content: Text(message),
-        actions: [
-          CupertinoDialogAction(
-            child: Text(l10n.ok),
-            onPressed: () => Navigator.pop(context),
-          ),
-        ],
-      ),
+      title: title,
+      message: message,
+      actions: [
+        SwiftDialogAction(
+          label: l10n.ok,
+          isDefault: true,
+          onPressed: () => Navigator.pop(context),
+        ),
+      ],
     );
   }
 
   Future<bool> _showWarningDialog(String title, String message) async {
     final l10n = AppLocalizations.of(context)!;
-    final result = await showCupertinoDialog<bool>(
+    final result = await showSwiftAlertDialog<bool>(
       context: context,
-      builder: (context) => CupertinoAlertDialog(
-        title: Text(title),
-        content: Text(message),
-        actions: [
-          CupertinoDialogAction(
-            child: Text(l10n.cancel),
-            onPressed: () => Navigator.pop(context, false),
-          ),
-          CupertinoDialogAction(
-            child: Text(l10n.continueAction),
-            onPressed: () => Navigator.pop(context, true),
-          ),
-        ],
-      ),
+      title: title,
+      message: message,
+      actions: [
+        SwiftDialogAction(
+          label: l10n.cancel,
+          onPressed: () => Navigator.pop(context, false),
+        ),
+        SwiftDialogAction(
+          label: l10n.continueAction,
+          isDefault: true,
+          onPressed: () => Navigator.pop(context, true),
+        ),
+      ],
     );
     return result ?? false;
   }
