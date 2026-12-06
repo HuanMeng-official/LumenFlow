@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:file_picker/file_picker.dart';
 
+import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../services/file_service.dart';
 import '../services/ai_service.dart';
@@ -465,12 +466,15 @@ class _ChatInputState extends State<ChatInput> {
     if (!_canSend) return;
 
     if (widget.isGenerating) {
+      SwiftHaptics.medium();
       // 正在生成时，点击按钮停止生成
       if (widget.onStopGenerating != null) {
         widget.onStopGenerating!();
       }
       return;
     }
+
+    SwiftHaptics.light();
 
     // 发送前校验角色预设；不可用时中止并保留输入框草稿。
     if (widget.promptPresetEnabled &&
@@ -513,38 +517,42 @@ class _ChatInputState extends State<ChatInput> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (_attachments.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: _attachments
-                          .map(
-                            (attachment) => AttachmentPreviewChip(
-                              attachment: attachment,
-                              sizeLabel:
-                                  _formatFileSize(attachment.fileSize ?? 0),
-                              onRemove: () => _removeAttachment(attachment),
-                            ),
-                          )
-                          .toList(),
-                    ),
-                  ),
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 140),
-                  decoration: BoxDecoration(
-                    color: AppTokens.sidebarBg(context),
-                    borderRadius: BorderRadius.circular(
-                      AppTokens.radiusComposer,
-                    ),
-                    border: Border.all(
-                      color: _isFocused
-                          ? accent.withValues(alpha: 0.72)
-                          : AppTokens.separator(context),
-                      width: _isFocused ? 1.0 : 0.5,
-                    ),
-                  ),
+                AnimatedSize(
+                  duration: SwiftMotion.reduced(context)
+                      ? Duration.zero
+                      : SwiftSpring.smooth.approximateDuration,
+                  curve: SwiftSpring.smooth.approximateCurve,
+                  alignment: Alignment.bottomLeft,
+                  child: _attachments.isEmpty
+                      ? const SizedBox.shrink()
+                      : Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: _attachments
+                                .map(
+                                  (attachment) => AttachmentPreviewChip(
+                                    attachment: attachment,
+                                    sizeLabel: _formatFileSize(
+                                      attachment.fileSize ?? 0,
+                                    ),
+                                    onRemove: () =>
+                                        _removeAttachment(attachment),
+                                  ),
+                                )
+                                .toList(),
+                          ),
+                        ),
+                ),
+                SwiftMaterialSurface(
+                  tier: SwiftMaterialTier.elevated,
+                  radius: SwiftRadius.lg,
+                  showShadow: true,
+                  borderWidth: _isFocused ? 1.2 : 0.5,
+                  borderColorOverride: _isFocused
+                      ? SwiftColors.accentBorder(context)
+                      : null,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -568,13 +576,13 @@ class _ChatInputState extends State<ChatInput> {
                           fontSize: 15.5,
                           height: 1.4,
                           fontFamilyFallback: fontFallback,
-                          color: AppTokens.labelTertiary(context),
+                          color: SwiftColors.labelTertiary(context),
                         ),
                         style: TextStyle(
                           fontSize: 15.5,
                           height: 1.45,
                           fontFamilyFallback: fontFallback,
-                          color: AppTokens.label(context),
+                          color: SwiftColors.label(context),
                         ),
                         cursorColor: accent,
                       ),
@@ -588,26 +596,27 @@ class _ChatInputState extends State<ChatInput> {
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    CupertinoButton(
-                                      padding: EdgeInsets.zero,
-                                      minimumSize: const Size(32, 32),
+                                    SwiftPressable(
                                       onPressed:
                                           widget.enabled ? _pickFile : null,
-                                      child: Container(
+                                      pressedScale: 0.90,
+                                      radius: SwiftRadius.concentric(
+                                        SwiftRadius.lg,
+                                        7,
+                                      ),
+                                      backgroundColor: SwiftColors.fill(context),
+                                      enableHaptic: true,
+                                      child: SizedBox(
                                         width: 30,
                                         height: 30,
-                                        decoration: BoxDecoration(
-                                          color: AppTokens.fill(context),
-                                          shape: BoxShape.circle,
-                                        ),
                                         child: Icon(
                                           CupertinoIcons.plus,
                                           size: 16,
                                           color: widget.enabled
-                                              ? AppTokens.labelSecondary(
+                                              ? SwiftColors.labelSecondary(
                                                   context,
                                                 )
-                                              : AppTokens.labelTertiary(
+                                              : SwiftColors.labelTertiary(
                                                   context,
                                                 ),
                                         ),
@@ -628,32 +637,7 @@ class _ChatInputState extends State<ChatInput> {
                               ),
                             ),
                             const SizedBox(width: 8),
-                            CupertinoButton(
-                              padding: EdgeInsets.zero,
-                              minimumSize: const Size(32, 32),
-                              onPressed: _canSend ? _sendMessage : null,
-                              child: Container(
-                                width: 32,
-                                height: 32,
-                                decoration: BoxDecoration(
-                                  color: _canSend
-                                      ? (widget.isGenerating
-                                          ? AppTokens.red(context)
-                                          : accent)
-                                      : AppTokens.fill(context),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Icon(
-                                  widget.isGenerating
-                                      ? CupertinoIcons.stop_fill
-                                      : CupertinoIcons.arrow_up,
-                                  size: widget.isGenerating ? 14 : 17,
-                                  color: _canSend
-                                      ? CupertinoColors.white
-                                      : AppTokens.labelTertiary(context),
-                                ),
-                              ),
-                            ),
+                            _buildSendMorphButton(context, accent),
                           ],
                         ),
                       ),
@@ -668,25 +652,75 @@ class _ChatInputState extends State<ChatInput> {
     );
   }
 
+  Widget _buildSendMorphButton(BuildContext context, Color accent) {
+    final generating = widget.isGenerating;
+    final reduced = SwiftMotion.reduced(context);
+    final bg = _canSend
+        ? (generating ? SwiftColors.red(context) : accent)
+        : SwiftColors.fill(context);
+    final fg =
+        _canSend ? CupertinoColors.white : SwiftColors.labelTertiary(context);
+
+    return SwiftPressable(
+      onPressed: _canSend ? _sendMessage : null,
+      pressedScale: 0.88,
+      radius: generating ? 10 : 16,
+      child: AnimatedContainer(
+        duration: reduced
+            ? Duration.zero
+            : SwiftSpring.bouncy.approximateDuration,
+        curve: SwiftSpring.bouncy.approximateCurve,
+        width: 32,
+        height: 32,
+        decoration: SwiftShape.decoration(
+          radius: generating ? 10 : 16,
+          color: bg,
+        ),
+        child: Center(
+          child: AnimatedSwitcher(
+            duration: reduced
+                ? Duration.zero
+                : const Duration(milliseconds: 200),
+            switchInCurve: Curves.easeOutBack,
+            switchOutCurve: Curves.easeIn,
+            transitionBuilder: (child, animation) {
+              return ScaleTransition(
+                scale: animation,
+                child: FadeTransition(opacity: animation, child: child),
+              );
+            },
+            child: Icon(
+              generating ? CupertinoIcons.stop_fill : CupertinoIcons.arrow_up,
+              key: ValueKey(generating),
+              size: generating ? 13.5 : 17,
+              color: fg,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildThinkingPill(BuildContext context, AppLocalizations l10n) {
     final active = widget.thinkingMode;
     final fgColor = !widget.enabled
-        ? AppTokens.labelTertiary(context)
-        : (active ? AppTokens.accent(context) : AppTokens.labelSecondary(context));
+        ? SwiftColors.labelTertiary(context)
+        : (active
+            ? SwiftColors.accent(context)
+            : SwiftColors.labelSecondary(context));
 
-    return CupertinoButton(
-      padding: EdgeInsets.zero,
-      minimumSize: const Size(0, 30),
+    return SwiftPressable(
       onPressed: widget.enabled && widget.onThinkingModeChanged != null
           ? () => widget.onThinkingModeChanged!(!widget.thinkingMode)
           : null,
-      child: Container(
+      pressedScale: 0.94,
+      radius: SwiftRadius.concentric(SwiftRadius.lg, 7),
+      backgroundColor:
+          active ? SwiftColors.accentFill(context) : SwiftColors.fillSoft(context),
+      enableHaptic: true,
+      padding: const EdgeInsets.symmetric(horizontal: 11),
+      child: SizedBox(
         height: 30,
-        padding: const EdgeInsets.symmetric(horizontal: 11),
-        decoration: BoxDecoration(
-          color: active ? AppTokens.accentSoft(context) : AppTokens.fillSoft(context),
-          borderRadius: BorderRadius.circular(15),
-        ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -694,10 +728,11 @@ class _ChatInputState extends State<ChatInput> {
             const SizedBox(width: 5),
             Text(
               l10n.deepThinking,
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+              style: SwiftTypography.footnote(
+                context,
                 color: fgColor,
+              ).copyWith(
+                fontWeight: active ? FontWeight.w600 : FontWeight.w500,
               ),
             ),
           ],
@@ -711,58 +746,59 @@ class _ChatInputState extends State<ChatInput> {
         widget.promptPresetEnabled && widget.currentPresetId.isNotEmpty;
     final unavailable = active && widget.currentPresetUnavailable;
     final fgColor = !widget.enabled
-        ? AppTokens.labelTertiary(context)
+        ? SwiftColors.labelTertiary(context)
         : unavailable
-        ? AppTokens.red(context)
-        : (active
-              ? AppTokens.accent(context)
-              : AppTokens.labelSecondary(context));
+            ? SwiftColors.red(context)
+            : (active
+                ? SwiftColors.accent(context)
+                : SwiftColors.labelSecondary(context));
     final bgColor = unavailable
-        ? AppTokens.red(context).withValues(alpha: 0.14)
+        ? SwiftColors.red(context).withValues(alpha: 0.14)
         : (active
-              ? AppTokens.accentSoft(context)
-              : AppTokens.fillSoft(context));
+            ? SwiftColors.accentFill(context)
+            : SwiftColors.fillSoft(context));
     final label = active
         ? (unavailable
-              ? l10n.presetUnavailableBadge
-              : _getPresetName(widget.currentPresetId))
+            ? l10n.presetUnavailableBadge
+            : _getPresetName(widget.currentPresetId))
         : l10n.rolePlay;
 
     return Builder(
-      builder: (pillContext) => CupertinoButton(
-        padding: EdgeInsets.zero,
-        minimumSize: const Size(0, 30),
+      builder: (pillContext) => SwiftPressable(
         onPressed: widget.enabled
             ? () => _showPresetMenu(anchorContext: pillContext)
             : null,
-        child: Container(
-          height: 30,
-          constraints: const BoxConstraints(maxWidth: 168),
-          padding: const EdgeInsets.symmetric(horizontal: 11),
-          decoration: BoxDecoration(
-            color: bgColor,
-            borderRadius: BorderRadius.circular(15),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(CupertinoIcons.person_fill, size: 14, color: fgColor),
-              const SizedBox(width: 5),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-                    color: fgColor,
+        pressedScale: 0.95,
+        radius: SwiftRadius.concentric(SwiftRadius.lg, 7),
+        backgroundColor: bgColor,
+        enableHaptic: true,
+        padding: const EdgeInsets.symmetric(horizontal: 11),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 168, minHeight: 30),
+          child: SizedBox(
+            height: 30,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(CupertinoIcons.person_fill, size: 14, color: fgColor),
+                const SizedBox(width: 5),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: SwiftTypography.footnote(
+                      context,
+                      color: fgColor,
+                    ).copyWith(
+                      fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 3),
-              Icon(CupertinoIcons.chevron_down, size: 11, color: fgColor),
-            ],
+                const SizedBox(width: 3),
+                Icon(CupertinoIcons.chevron_down, size: 11, color: fgColor),
+              ],
+            ),
           ),
         ),
       ),

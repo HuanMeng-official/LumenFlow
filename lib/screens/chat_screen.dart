@@ -7,6 +7,7 @@ import 'dart:async';
 import '../ai/tools/builtin_memory_recall_tool.dart';
 import '../controllers/chat_send_controller.dart';
 import '../controllers/chat_screen_controller.dart';
+import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../models/character_growth.dart';
 import '../models/conversation_memory.dart';
@@ -69,6 +70,7 @@ class ChatScreen extends StatefulWidget {
     this.initialConversationId,
     this.previousPageTitle,
     this.conversationService,
+    this.leadingDesktopWidget,
   });
 
   /// 桌面嵌入模式：不渲染移动端导航栏。
@@ -83,6 +85,9 @@ class ChatScreen extends StatefulWidget {
 
   /// 测试注入；生产环境使用默认单例。
   final ConversationService? conversationService;
+
+  /// 桌面端顶栏左侧可选插槽（例如侧栏收起时的展开按钮）。
+  final Widget? leadingDesktopWidget;
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
@@ -2063,20 +2068,32 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Expanded(child: chatBody),
-                      if (_inspectorOpen) ...[
-                        Container(
-                          width: 0.5,
-                          color: AppTokens.separator(context),
-                        ),
-                        SizedBox(
-                          width: 348,
-                          child: _buildInspectorDrawer(
-                            context,
-                            l10n,
-                            activePreset,
-                          ),
-                        ),
-                      ],
+                      AnimatedSize(
+                        duration: SwiftMotion.reduced(context)
+                            ? Duration.zero
+                            : SwiftSpring.smooth.approximateDuration,
+                        curve: SwiftSpring.smooth.approximateCurve,
+                        alignment: Alignment.centerLeft,
+                        child: _inspectorOpen
+                            ? Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 0.5,
+                                    color: SwiftColors.hairline(context),
+                                  ),
+                                  SizedBox(
+                                    width: 348,
+                                    child: _buildInspectorDrawer(
+                                      context,
+                                      l10n,
+                                      activePreset,
+                                    ),
+                                  ),
+                                ],
+                              )
+                            : const SizedBox.shrink(),
+                      ),
                     ],
                   ),
                 ),
@@ -2101,7 +2118,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         cjkFontFallbackForLocale(Localizations.maybeLocaleOf(context));
 
     return CupertinoNavigationBar(
-      backgroundColor: AppTokens.bg(context),
+      backgroundColor: SwiftColors.materialFill(
+        context,
+        SwiftMaterialTier.regular,
+      ),
       previousPageTitle: canPop
           ? (widget.previousPageTitle ?? l10n.conversations)
           : null,
@@ -2192,30 +2212,35 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
     return Container(
       height: 52,
-      padding: const EdgeInsets.symmetric(horizontal: 18),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        color: AppTokens.bg(context),
+        color: SwiftColors.canvas(context),
         border: Border(
           bottom: BorderSide(
-            color: AppTokens.separator(context),
+            color: SwiftColors.hairline(context),
             width: 0.5,
           ),
         ),
       ),
       child: Row(
         children: [
+          if (widget.leadingDesktopWidget != null) ...[
+            widget.leadingDesktopWidget!,
+            const SizedBox(width: 6),
+          ],
           Expanded(
             child: Align(
               alignment: Alignment.centerLeft,
               child: Builder(
-                builder: (anchorContext) => CupertinoButton(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  minimumSize: const Size(0, 32),
+                builder: (anchorContext) => SwiftPressable(
                   onPressed: () =>
                       _showModelSelector(anchorContext: anchorContext),
+                  radius: SwiftRadius.xs,
+                  pressedScale: 0.98,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 5,
+                  ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -2230,7 +2255,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                             fontSize: 14.5,
                             fontWeight: FontWeight.w600,
                             fontFamilyFallback: fontFallback,
-                            color: AppTokens.label(context),
+                            color: SwiftColors.label(context),
                           ),
                         ),
                       ),
@@ -2241,7 +2266,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                             '·',
                             style: TextStyle(
                               fontSize: 14,
-                              color: AppTokens.labelTertiary(context),
+                              color: SwiftColors.labelTertiary(context),
                             ),
                           ),
                         ),
@@ -2253,7 +2278,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w500,
-                              color: AppTokens.labelSecondary(context),
+                              color: SwiftColors.labelSecondary(context),
                             ),
                           ),
                         ),
@@ -2261,7 +2286,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                         Icon(
                           CupertinoIcons.chevron_down,
                           size: 11,
-                          color: AppTokens.labelTertiary(context),
+                          color: SwiftColors.labelTertiary(context),
                         ),
                       ],
                     ],
@@ -2270,42 +2295,36 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               ),
             ),
           ),
-          CupertinoButton(
-            padding: const EdgeInsets.all(6),
-            minimumSize: const Size(30, 30),
+          SwiftButton(
+            icon: CupertinoIcons.search,
+            iconSize: 16.5,
+            compact: true,
+            tintColor: _messages.isEmpty
+                ? SwiftColors.labelTertiary(context)
+                : SwiftColors.labelSecondary(context),
             onPressed: _messages.isEmpty ? null : _openMessageSearch,
-            child: Icon(
-              CupertinoIcons.search,
-              size: 17,
-              color: _messages.isEmpty
-                  ? AppTokens.labelTertiary(context)
-                  : AppTokens.labelSecondary(context),
-            ),
           ),
           const SizedBox(width: 4),
-          CupertinoButton(
-            padding: const EdgeInsets.all(6),
-            minimumSize: const Size(30, 30),
+          SwiftButton(
+            icon: CupertinoIcons.sidebar_right,
+            iconSize: 16.5,
+            compact: true,
+            style: _inspectorOpen
+                ? SwiftButtonStyle.tinted
+                : SwiftButtonStyle.plain,
+            tintColor: _inspectorOpen
+                ? SwiftColors.accent(context)
+                : SwiftColors.labelSecondary(context),
             onPressed: () => setState(() => _inspectorOpen = !_inspectorOpen),
-            child: Icon(
-              CupertinoIcons.sidebar_right,
-              size: 17,
-              color: _inspectorOpen
-                  ? AppTokens.accent(context)
-                  : AppTokens.labelSecondary(context),
-            ),
           ),
           const SizedBox(width: 4),
           Builder(
-            builder: (anchorContext) => CupertinoButton(
-              padding: const EdgeInsets.all(6),
-              minimumSize: const Size(30, 30),
+            builder: (anchorContext) => SwiftButton(
+              icon: CupertinoIcons.ellipsis,
+              iconSize: 17.5,
+              compact: true,
+              tintColor: SwiftColors.labelSecondary(context),
               onPressed: () => _showMoreOptions(anchorContext: anchorContext),
-              child: Icon(
-                CupertinoIcons.ellipsis,
-                size: 18,
-                color: AppTokens.labelSecondary(context),
-              ),
             ),
           ),
         ],
@@ -2343,31 +2362,22 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               children: [
                 if (hasWorldInfo)
                   Expanded(
-                    child: CupertinoSlidingSegmentedControl<int>(
-                      groupValue: effectiveTab,
-                      children: {
-                        0: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: Text(
-                            l10n.memoryViewerTitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 12),
-                          ),
+                    child: SwiftSegmentedControl<int>(
+                      selected: effectiveTab,
+                      height: 30,
+                      radius: 9,
+                      items: [
+                        SwiftSegmentItem(
+                          value: 0,
+                          label: l10n.memoryViewerTitle,
                         ),
-                        1: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: Text(
-                            l10n.worldInfo,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 12),
-                          ),
+                        SwiftSegmentItem(
+                          value: 1,
+                          label: l10n.worldInfo,
                         ),
-                      },
-                      onValueChanged: (value) {
-                        if (value != null) setState(() => _inspectorTab = value);
-                      },
+                      ],
+                      onChanged: (value) =>
+                          setState(() => _inspectorTab = value),
                     ),
                   )
                 else
@@ -2378,23 +2388,19 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                           : l10n.memoryViewerTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
-                        color: AppTokens.label(context),
+                      style: SwiftTypography.subheadline(
+                        context,
+                        weight: FontWeight.w600,
                       ),
                     ),
                   ),
                 const SizedBox(width: 6),
-                CupertinoButton(
-                  padding: const EdgeInsets.all(4),
-                  minimumSize: const Size(26, 26),
+                SwiftButton(
+                  icon: CupertinoIcons.xmark,
+                  iconSize: 13.5,
+                  compact: true,
+                  tintColor: SwiftColors.labelSecondary(context),
                   onPressed: () => setState(() => _inspectorOpen = false),
-                  child: Icon(
-                    CupertinoIcons.xmark,
-                    size: 14,
-                    color: AppTokens.labelSecondary(context),
-                  ),
                 ),
               ],
             ),

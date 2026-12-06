@@ -2,11 +2,10 @@ import 'dart:io';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 
+import '../design_system/design_system.dart';
 import '../models/attachment.dart';
 
-/// 输入框上方的待发送附件预览。
-///
-/// 所有颜色都按当前 Brightness 解析，避免暗色模式下出现浅色底 + 浅色文字。
+/// 输入框上方的待发送附件预览（连续超椭圆卡片 + `SwiftButton` 关闭交互）。
 class AttachmentPreviewChip extends StatelessWidget {
   const AttachmentPreviewChip({
     super.key,
@@ -21,19 +20,9 @@ class AttachmentPreviewChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = CupertinoTheme.of(context).brightness == Brightness.dark;
-    final surface = isDark
-        ? CupertinoColors.systemGrey6.darkColor
-        : CupertinoColors.systemGrey6.color;
-    final secondary = isDark
-        ? CupertinoColors.systemGrey.darkColor
-        : CupertinoColors.systemGrey.color;
-    final border = isDark
-        ? CupertinoColors.systemGrey4.darkColor
-        : CupertinoColors.systemGrey4.color;
-    final label = isDark
-        ? CupertinoColors.label.darkColor
-        : CupertinoColors.label.color;
+    final secondary = SwiftColors.labelSecondary(context);
+    final border = SwiftColors.hairline(context);
+    final label = SwiftColors.label(context);
 
     final isImage = attachment.type == AttachmentType.image;
     final hasLocalFile =
@@ -41,11 +30,12 @@ class AttachmentPreviewChip extends StatelessWidget {
 
     return Container(
       key: const ValueKey('attachment-preview-surface'),
-      margin: const EdgeInsets.only(right: 8, bottom: 8),
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: surface,
-        borderRadius: BorderRadius.circular(12),
+      margin: const EdgeInsets.only(right: 6, bottom: 4),
+      padding: const EdgeInsets.fromLTRB(8, 7, 6, 7),
+      decoration: SwiftShape.decoration(
+        radius: SwiftRadius.sm,
+        color: SwiftColors.surface(context),
+        side: BorderSide(color: border, width: 0.5),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -53,31 +43,59 @@ class AttachmentPreviewChip extends StatelessWidget {
           if (isImage && hasLocalFile)
             _buildImageThumbnail(attachment.filePath!, border, secondary)
           else
-            Icon(
-              _getAttachmentIcon(attachment.type),
-              size: 16,
-              color: secondary,
+            Container(
+              width: 32,
+              height: 32,
+              decoration: SwiftShape.decoration(
+                radius: 8,
+                color: SwiftColors.fillSoft(context),
+              ),
+              child: Icon(
+                _getAttachmentIcon(attachment.type),
+                size: 16,
+                color: secondary,
+              ),
             ),
           const SizedBox(width: 8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(
-                width: MediaQuery.of(context).size.width * 0.15,
-                child: Text(
-                  attachment.fileName,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, color: label),
-                ),
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: (MediaQuery.sizeOf(context).width * 0.25).clamp(
+                80.0,
+                160.0,
               ),
-              Text(sizeLabel, style: TextStyle(fontSize: 10, color: secondary)),
-            ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  attachment.fileName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: SwiftTypography.footnote(
+                    context,
+                    color: label,
+                  ).copyWith(fontSize: 12, fontWeight: FontWeight.w500),
+                ),
+                Text(
+                  sizeLabel,
+                  style: SwiftTypography.caption(
+                    context,
+                    color: secondary,
+                  ).copyWith(fontSize: 10.5),
+                ),
+              ],
+            ),
           ),
-          const SizedBox(width: 8),
-          CupertinoButton(
-            padding: EdgeInsets.zero,
+          const SizedBox(width: 6),
+          SwiftButton(
+            icon: CupertinoIcons.xmark,
+            iconSize: 12.5,
+            compact: true,
+            radius: SwiftRadius.pill,
+            padding: const EdgeInsets.all(5),
+            tintColor: secondary,
             onPressed: onRemove,
-            child: Icon(CupertinoIcons.xmark, size: 14, color: secondary),
           ),
         ],
       ),
@@ -90,14 +108,14 @@ class AttachmentPreviewChip extends StatelessWidget {
     Color fallbackColor,
   ) {
     return Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: borderColor, width: 1),
+      width: 36,
+      height: 36,
+      decoration: SwiftShape.decoration(
+        radius: 7,
+        side: BorderSide(color: borderColor, width: 0.5),
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(6),
+      child: SwiftSquircleClip(
+        radius: 7,
         child: Image.file(
           File(filePath),
           fit: BoxFit.cover,

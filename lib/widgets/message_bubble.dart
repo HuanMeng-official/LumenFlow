@@ -10,6 +10,7 @@ import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter/services.dart';
 import 'package:markdown/markdown.dart' as md;
 
+import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../models/message.dart';
 import '../models/attachment.dart';
@@ -240,24 +241,37 @@ class __CodeBlockWithCopyButtonState extends State<_CodeBlockWithCopyButton> {
     Color? color,
   }) {
     final foreground =
-        color ??
-        (widget.brightness == Brightness.dark
-            ? CupertinoColors.systemGrey.darkColor
-            : CupertinoColors.systemGrey.color);
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 36),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 14, color: foreground),
-            const SizedBox(width: 4),
-            Text(label, style: TextStyle(fontSize: 12, color: foreground)),
-          ],
-        ),
+        color ?? SwiftColors.labelSecondary(context);
+    return SwiftPressable(
+      onPressed: onTap,
+      pressedScale: 0.94,
+      radius: SwiftRadius.xs,
+      enableHaptic: true,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 180),
+            transitionBuilder: (child, anim) =>
+                ScaleTransition(scale: anim, child: child),
+            child: Icon(
+              icon,
+              key: ValueKey(icon),
+              size: 13.5,
+              color: foreground,
+            ),
+          ),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: SwiftTypography.caption(
+              context,
+              color: foreground,
+              tabularFigures: false,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -270,88 +284,86 @@ class __CodeBlockWithCopyButtonState extends State<_CodeBlockWithCopyButton> {
       Localizations.maybeLocaleOf(context),
     );
 
-    return Container(
-      clipBehavior: Clip.hardEdge,
-      decoration: BoxDecoration(
-        color: brightness == Brightness.dark
-            ? const Color(0xFF1E1E1E)
-            : const Color(0xFFF6F8FA),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
+    return SwiftSquircleClip(
+      radius: SwiftRadius.sm,
+      child: DecoratedBox(
+        decoration: SwiftShape.decoration(
+          radius: SwiftRadius.sm,
           color: brightness == Brightness.dark
-              ? const Color(0xFF404040)
-              : const Color(0xFFD0D7DE),
-          width: 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: brightness == Brightness.dark
-                ? CupertinoColors.black.withAlpha(120)
-                : CupertinoColors.systemGrey.withAlpha(40),
-            blurRadius: 12,
-            offset: const Offset(0, 3),
+              ? const Color(0xFF1A1A1F)
+              : const Color(0xFFF6F7FA),
+          side: BorderSide(
+            color: SwiftColors.hairline(context),
+            width: 0.5,
           ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // 顶部工具条：左侧语言名，右侧复制/下载，避免遮住单行代码。
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 2, 6, 0),
-            child: Row(
-              children: [
-                Text(
-                  widget.language == 'plaintext' ? 'text' : widget.language,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: brightness == Brightness.dark
-                        ? CupertinoColors.systemGrey.darkColor
-                        : CupertinoColors.systemGrey.color,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // 顶部工具条：左侧语言名，右侧复制/下载，避免遮住单行代码。
+            Container(
+              padding: const EdgeInsets.fromLTRB(14, 4, 6, 4),
+              decoration: BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(
+                    color: SwiftColors.hairline(context),
+                    width: 0.5,
                   ),
                 ),
-                const Spacer(),
-                _buildAction(
-                  icon: _isCopied
-                      ? CupertinoIcons.checkmark_alt
-                      : CupertinoIcons.doc_on_clipboard,
-                  label: _isCopied ? l10n.copied : l10n.copyCode,
-                  onTap: _copyCodeToClipboard,
-                  color: _isCopied ? CupertinoColors.systemGreen : null,
-                ),
-                const SizedBox(width: 2),
-                _buildAction(
-                  icon: CupertinoIcons.arrow_down_to_line,
-                  label: l10n.downloadCode,
-                  onTap: _downloadCode,
-                ),
-              ],
+              ),
+              child: Row(
+                children: [
+                  Text(
+                    widget.language == 'plaintext' ? 'text' : widget.language,
+                    style: SwiftTypography.caption(
+                      context,
+                      color: SwiftColors.labelSecondary(context),
+                      tabularFigures: false,
+                    ),
+                  ),
+                  const Spacer(),
+                  _buildAction(
+                    icon: _isCopied
+                        ? CupertinoIcons.checkmark_alt
+                        : CupertinoIcons.doc_on_clipboard,
+                    label: _isCopied ? l10n.copied : l10n.copyCode,
+                    onTap: _copyCodeToClipboard,
+                    color: _isCopied ? SwiftColors.green(context) : null,
+                  ),
+                  const SizedBox(width: 2),
+                  _buildAction(
+                    icon: CupertinoIcons.arrow_down_to_line,
+                    label: l10n.downloadCode,
+                    onTap: _downloadCode,
+                  ),
+                ],
+              ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 2, 16, 16),
-            child: SelectableRegion(
-              selectionControls: cupertinoTextSelectionControls,
-              child: HighlightView(
-                widget.codeContent,
-                language: widget.language,
-                padding: EdgeInsets.zero,
-                theme: codeHighlightTheme(brightness),
-                textStyle: TextStyle(
-                  fontSize: 15,
-                  height: 1.4,
-                  fontFamily: 'JetBrains Mono',
-                  fontFamilyFallback: [
-                    'SF Mono',
-                    'Courier',
-                    'monospace',
-                    ...cjkFallback,
-                  ],
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              child: SelectableRegion(
+                selectionControls: cupertinoTextSelectionControls,
+                child: HighlightView(
+                  widget.codeContent,
+                  language: widget.language,
+                  padding: EdgeInsets.zero,
+                  theme: codeHighlightTheme(brightness),
+                  textStyle: TextStyle(
+                    fontSize: 14.5,
+                    height: 1.45,
+                    fontFamily: 'JetBrains Mono',
+                    fontFamilyFallback: [
+                      'SF Mono',
+                      'Courier',
+                      'monospace',
+                      ...cjkFallback,
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -766,19 +778,16 @@ class _MessageBubbleState extends State<MessageBubble>
 
   Widget _buildMessageOptionsButton(Brightness brightness) {
     final color = widget.message.isUser
-        ? CupertinoColors.white.withValues(alpha: 0.8)
-        : (brightness == Brightness.dark
-              ? CupertinoColors.systemGrey.darkColor
-              : CupertinoColors.systemGrey.color);
+        ? CupertinoColors.white.withValues(alpha: 0.85)
+        : SwiftColors.labelSecondary(context);
 
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: _showMessageMenu,
-      child: SizedBox(
-        width: 20,
-        height: 20,
-        child: Icon(CupertinoIcons.ellipsis, size: 16, color: color),
-      ),
+    return SwiftPressable(
+      onPressed: _showMessageMenu,
+      pressedScale: 0.90,
+      radius: 6,
+      enableHaptic: true,
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+      child: Icon(CupertinoIcons.ellipsis, size: 15, color: color),
     );
   }
 
@@ -949,11 +958,28 @@ class _MessageBubbleState extends State<MessageBubble>
                                     )
                                   : EdgeInsets.zero,
                               decoration: widget.message.isUser
-                                  ? BoxDecoration(
-                                      color: AppTokens.accent(context),
-                                      borderRadius: BorderRadius.circular(
-                                        AppTokens.radiusBubble,
+                                  ? SwiftShape.decoration(
+                                      radius: AppTokens.radiusBubble,
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topCenter,
+                                        end: Alignment.bottomCenter,
+                                        colors: [
+                                          SwiftColors.accent(context),
+                                          Color.lerp(
+                                            SwiftColors.accent(context),
+                                            const Color(0xFF0055D4),
+                                            0.18,
+                                          )!,
+                                        ],
                                       ),
+                                      shadows: [
+                                        BoxShadow(
+                                          color: SwiftColors.accent(context)
+                                              .withValues(alpha: 0.22),
+                                          blurRadius: 12,
+                                          offset: const Offset(0, 4),
+                                        ),
+                                      ],
                                     )
                                   : null,
                               child: Column(
@@ -961,318 +987,232 @@ class _MessageBubbleState extends State<MessageBubble>
                                 children: [
                                   if (!widget.message.isUser &&
                                       (hasReasoning || hasToolCalls))
-                                    Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        GestureDetector(
-                                          behavior: HitTestBehavior.opaque,
-                                          onTap: () {
-                                            setState(() {
-                                              _isReasoningExpanded =
-                                                  !_isReasoningExpanded;
-                                            });
-                                          },
-                                          child: Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                              vertical: 5,
+                                    Padding(
+                                      padding: const EdgeInsets.only(bottom: 12),
+                                      child: SwiftDisclosureGroup(
+                                        isExpanded: _isReasoningExpanded,
+                                        onChanged: (expanded) {
+                                          setState(() {
+                                            _isReasoningExpanded = expanded;
+                                          });
+                                        },
+                                        radius: SwiftRadius.sm,
+                                        header: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(
+                                              hasReasoning
+                                                  ? CupertinoIcons.lightbulb
+                                                  : CupertinoIcons.wrench,
+                                              size: 14.5,
+                                              color: SwiftColors.accent(
+                                                context,
+                                              ),
                                             ),
-                                            child: Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                Icon(
-                                                  hasReasoning
-                                                      ? CupertinoIcons.lightbulb
-                                                      : CupertinoIcons.wrench,
-                                                  size: 14.5,
-                                                  color: AppTokens.accent(
-                                                    context,
-                                                  ),
-                                                ),
-                                                const SizedBox(width: 6),
-                                                Text(
-                                                  hasReasoning
-                                                      ? l10n.reasoningDone
-                                                      : l10n.toolCallsLabel,
-                                                  style: TextStyle(
-                                                    fontSize: 13.5,
-                                                    fontWeight: FontWeight.w500,
-                                                    color:
-                                                        AppTokens.labelSecondary(
-                                                          context,
-                                                        ),
-                                                  ),
-                                                ),
-                                                if (toolCalls.any(
-                                                  (call) => call.running,
-                                                )) ...[
-                                                  const SizedBox(width: 6),
-                                                  const CupertinoActivityIndicator(
-                                                    radius: 6,
-                                                  ),
-                                                ],
-                                                const SizedBox(width: 4),
-                                                Icon(
-                                                  _isReasoningExpanded
-                                                      ? CupertinoIcons
-                                                            .chevron_down
-                                                      : CupertinoIcons
-                                                            .chevron_right,
-                                                  size: 12.5,
-                                                  color:
-                                                      AppTokens.labelTertiary(
-                                                        context,
-                                                      ),
-                                                ),
-                                              ],
+                                            const SizedBox(width: 6),
+                                            Flexible(
+                                              child: Text(
+                                                hasReasoning
+                                                    ? l10n.reasoningDone
+                                                    : l10n.toolCallsLabel,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style:
+                                                    SwiftTypography.subheadline(
+                                                      context,
+                                                      color: SwiftColors
+                                                          .labelSecondary(
+                                                            context,
+                                                          ),
+                                                      weight: FontWeight.w500,
+                                                    ),
+                                              ),
                                             ),
-                                          ),
+                                            if (toolCalls.any(
+                                              (call) => call.running,
+                                            )) ...[
+                                              const SizedBox(width: 8),
+                                              const CupertinoActivityIndicator(
+                                                radius: 6,
+                                              ),
+                                            ],
+                                          ],
                                         ),
-                                        if (hasToolCalls)
-                                          AnimatedCrossFade(
-                                            duration: const Duration(
-                                              milliseconds: 200,
-                                            ),
-                                            crossFadeState: _isReasoningExpanded
-                                                ? CrossFadeState.showSecond
-                                                : CrossFadeState.showFirst,
-                                            firstChild: const SizedBox.shrink(),
-                                            secondChild: Container(
-                                              margin: const EdgeInsets.only(
-                                                left: 6,
-                                                top: 4,
-                                                bottom: 4,
-                                              ),
-                                              padding: const EdgeInsets.only(
-                                                left: 12,
-                                                right: 4,
-                                              ),
-                                              decoration: BoxDecoration(
-                                                border: Border(
-                                                  left: BorderSide(
-                                                    color: AppTokens.separator(
-                                                      context,
-                                                    ),
-                                                    width: 1.5,
-                                                  ),
+                                        content: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            if (hasToolCalls)
+                                              Padding(
+                                                padding: EdgeInsets.only(
+                                                  bottom: hasReasoning ? 8 : 0,
                                                 ),
-                                              ),
-                                              child: Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  for (final call in toolCalls)
-                                                    _ToolCallView(
-                                                      call: call,
-                                                      l10n: l10n,
-                                                      fallback: cjkFallback,
-                                                    ),
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-                                        if (hasReasoning)
-                                          AnimatedCrossFade(
-                                            duration: const Duration(
-                                              milliseconds: 200,
-                                            ),
-                                            crossFadeState: _isReasoningExpanded
-                                                ? CrossFadeState.showSecond
-                                                : CrossFadeState.showFirst,
-                                            firstChild: const SizedBox.shrink(),
-                                            secondChild: Container(
-                                              margin: const EdgeInsets.only(
-                                                left: 6,
-                                                top: 4,
-                                                bottom: 8,
-                                              ),
-                                              padding: const EdgeInsets.only(
-                                                left: 12,
-                                                right: 4,
-                                              ),
-                                              decoration: BoxDecoration(
-                                                border: Border(
-                                                  left: BorderSide(
-                                                    color: AppTokens.separator(
-                                                      context,
-                                                    ),
-                                                    width: 1.5,
-                                                  ),
-                                                ),
-                                              ),
-                                              child: SelectableRegion(
-                                                selectionControls:
-                                                    cupertinoTextSelectionControls,
-                                                child: MathMarkdownBody(
-                                                  data: widget
-                                                      .message
-                                                      .reasoningContent!,
-                                              builders: {
-                                                'pre': CodeBlockBuilder(
-                                                  context,
-                                                  brightness,
-                                                ),
-                                              },
-                                              styleSheet: MarkdownStyleSheet(
-                                                p: materialTheme
-                                                    .textTheme
-                                                    .bodyMedium!
-                                                    .copyWith(
-                                                      fontSize: 13,
-                                                      height: 1.6,
-                                                      color:
-                                                          brightness ==
-                                                              Brightness.dark
-                                                          ? CupertinoColors
-                                                                .systemGrey2
-                                                                .darkColor
-                                                          : CupertinoColors
-                                                                .systemGrey
-                                                                .color,
-                                                    ),
-                                                code: codeFallback(
-                                                  inlineCodeStyle(
-                                                    brightness: brightness,
-                                                    fontSize: 12,
-                                                  ),
-                                                ),
-                                                codeblockPadding:
-                                                    const EdgeInsets.all(12),
-                                                codeblockDecoration:
-                                                    BoxDecoration(
-                                                      color:
-                                                          brightness ==
-                                                              Brightness.dark
-                                                          ? const Color(
-                                                              0xFF1E1E1E,
-                                                            )
-                                                          : const Color(
-                                                              0xFFF8F9FA,
-                                                            ),
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                            10,
-                                                          ),
-                                                      border: Border.all(
-                                                        color:
-                                                            brightness ==
-                                                                Brightness.dark
-                                                            ? const Color(
-                                                                0xFF404040,
-                                                              )
-                                                            : const Color(
-                                                                0xFFE0E0E0,
-                                                              ),
-                                                        width: 1,
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    for (final call
+                                                        in toolCalls)
+                                                      _ToolCallView(
+                                                        call: call,
+                                                        l10n: l10n,
+                                                        fallback: cjkFallback,
                                                       ),
-                                                      boxShadow: [
-                                                        BoxShadow(
-                                                          color:
-                                                              brightness ==
-                                                                  Brightness
-                                                                      .dark
-                                                              ? CupertinoColors
-                                                                    .black
-                                                                    .withAlpha(
-                                                                      100,
-                                                                    )
-                                                              : CupertinoColors
-                                                                    .systemGrey
-                                                                    .withAlpha(
-                                                                      30,
+                                                  ],
+                                                ),
+                                              ),
+                                            if (hasReasoning)
+                                              Container(
+                                                padding: const EdgeInsets.only(
+                                                  left: 10,
+                                                ),
+                                                decoration: BoxDecoration(
+                                                  border: Border(
+                                                    left: BorderSide(
+                                                      color:
+                                                          SwiftColors.hairline(
+                                                            context,
+                                                          ),
+                                                      width: 1.5,
+                                                    ),
+                                                  ),
+                                                ),
+                                                child: SelectableRegion(
+                                                  selectionControls:
+                                                      cupertinoTextSelectionControls,
+                                                  child: MathMarkdownBody(
+                                                    data: widget
+                                                        .message
+                                                        .reasoningContent!,
+                                                    builders: {
+                                                      'pre': CodeBlockBuilder(
+                                                        context,
+                                                        brightness,
+                                                      ),
+                                                    },
+                                                    styleSheet:
+                                                        MarkdownStyleSheet(
+                                                          p: materialTheme
+                                                              .textTheme
+                                                              .bodyMedium!
+                                                              .copyWith(
+                                                                fontSize: 13,
+                                                                height: 1.6,
+                                                                color: SwiftColors
+                                                                    .labelSecondary(
+                                                                      context,
                                                                     ),
-                                                          blurRadius: 8,
-                                                          offset: const Offset(
-                                                            0,
-                                                            2,
+                                                              ),
+                                                          code: codeFallback(
+                                                            inlineCodeStyle(
+                                                              brightness:
+                                                                  brightness,
+                                                              fontSize: 12,
+                                                            ),
                                                           ),
+                                                          codeblockPadding:
+                                                              const EdgeInsets.all(
+                                                                12,
+                                                              ),
+                                                          codeblockDecoration:
+                                                              BoxDecoration(
+                                                                color:
+                                                                    brightness ==
+                                                                        Brightness
+                                                                            .dark
+                                                                    ? const Color(
+                                                                        0xFF1A1A1F,
+                                                                      )
+                                                                    : const Color(
+                                                                        0xFFF6F7FA,
+                                                                      ),
+                                                                borderRadius:
+                                                                    BorderRadius.circular(
+                                                                      10,
+                                                                    ),
+                                                                border: Border.all(
+                                                                  color: SwiftColors
+                                                                      .hairline(
+                                                                        context,
+                                                                      ),
+                                                                  width: 0.5,
+                                                                ),
+                                                              ),
+                                                          blockquote:
+                                                              materialTheme
+                                                                  .textTheme
+                                                                  .bodyMedium!
+                                                                  .copyWith(
+                                                                    fontSize:
+                                                                        13,
+                                                                    fontStyle:
+                                                                        FontStyle
+                                                                            .italic,
+                                                                    color: SwiftColors
+                                                                        .labelSecondary(
+                                                                          context,
+                                                                        ),
+                                                                  ),
+                                                          tableHead:
+                                                              materialTheme
+                                                                  .textTheme
+                                                                  .bodyMedium!
+                                                                  .copyWith(
+                                                                    fontSize:
+                                                                        13,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w600,
+                                                                    color:
+                                                                        reasoningTableTextColor,
+                                                                  ),
+                                                          tableBody:
+                                                              materialTheme
+                                                                  .textTheme
+                                                                  .bodyMedium!
+                                                                  .copyWith(
+                                                                    fontSize:
+                                                                        13,
+                                                                    color:
+                                                                        reasoningTableTextColor,
+                                                                  ),
+                                                          tableBorder:
+                                                              markdownTableBorder,
+                                                          blockquoteDecoration:
+                                                              BoxDecoration(
+                                                                color: SwiftColors
+                                                                    .fillSoft(
+                                                                      context,
+                                                                    ),
+                                                                borderRadius:
+                                                                    BorderRadius.circular(
+                                                                      6,
+                                                                    ),
+                                                                border: Border(
+                                                                  left: BorderSide(
+                                                                    color: SwiftColors
+                                                                        .accent(
+                                                                          context,
+                                                                        ),
+                                                                    width: 2.5,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                          blockquotePadding:
+                                                              const EdgeInsets.only(
+                                                                left: 12,
+                                                                top: 6,
+                                                                bottom: 6,
+                                                                right: 6,
+                                                              ),
                                                         ),
-                                                      ],
-                                                    ),
-                                                blockquote: materialTheme
-                                                    .textTheme
-                                                    .bodyMedium!
-                                                    .copyWith(
-                                                      fontSize: 13,
-                                                      fontStyle:
-                                                          FontStyle.italic,
-                                                      color:
-                                                          brightness ==
-                                                              Brightness.dark
-                                                          ? CupertinoColors
-                                                                .systemGrey2
-                                                                .darkColor
-                                                          : CupertinoColors
-                                                                .systemGrey
-                                                                .color,
-                                                    ),
-                                                tableHead: materialTheme
-                                                    .textTheme
-                                                    .bodyMedium!
-                                                    .copyWith(
-                                                      fontSize: 13,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                      color:
-                                                          reasoningTableTextColor,
-                                                    ),
-                                                tableBody: materialTheme
-                                                    .textTheme
-                                                    .bodyMedium!
-                                                    .copyWith(
-                                                      fontSize: 13,
-                                                      color:
-                                                          reasoningTableTextColor,
-                                                    ),
-                                                tableBorder:
-                                                    markdownTableBorder,
-                                                blockquoteDecoration:
-                                                    BoxDecoration(
-                                                      color:
-                                                          brightness ==
-                                                              Brightness.dark
-                                                          ? CupertinoColors
-                                                                .systemGrey5
-                                                                .darkColor
-                                                                .withAlpha(128)
-                                                          : CupertinoColors
-                                                                .systemGrey6
-                                                                .color,
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                            4,
-                                                          ),
-                                                      border: Border(
-                                                        left: BorderSide(
-                                                          color:
-                                                              brightness ==
-                                                                  Brightness
-                                                                      .dark
-                                                              ? CupertinoColors
-                                                                    .systemBlue
-                                                                    .darkColor
-                                                              : CupertinoColors
-                                                                    .systemBlue
-                                                                    .color,
-                                                          width: 3,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                blockquotePadding:
-                                                    const EdgeInsets.only(
-                                                      left: 12,
-                                                      top: 6,
-                                                      bottom: 6,
-                                                      right: 6,
-                                                    ),
+                                                  ),
+                                                ),
                                               ),
-                                            ),
-                                          ),
+                                          ],
                                         ),
                                       ),
-                                    const SizedBox(height: 12),
-                                  ],
-                                ),
+                                    ),
                               SelectableRegion(
                                 selectionControls:
                                     cupertinoTextSelectionControls,
@@ -1798,130 +1738,135 @@ class _ToolCallViewState extends State<_ToolCallView> {
       ...widget.fallback,
     ];
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: hasDetails
-                ? () => setState(() => _expanded = !_expanded)
-                : null,
-            child: Row(
-              children: [
-                Icon(CupertinoIcons.wrench, size: 14, color: secondaryColor),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    call.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      color: labelColor,
-                      fontFamilyFallback: widget.fallback,
-                    ),
-                  ),
-                ),
-                if (call.running)
-                  const CupertinoActivityIndicator(radius: 6)
-                else
-                  Icon(
-                    call.isError
-                        ? CupertinoIcons.xmark_circle_fill
-                        : CupertinoIcons.checkmark_circle_fill,
-                    size: 14,
-                    color: statusColor,
-                  ),
-                if (hasDetails) ...[
-                  const SizedBox(width: 4),
-                  Icon(
-                    _expanded
-                        ? CupertinoIcons.chevron_up
-                        : CupertinoIcons.chevron_down,
-                    size: 12,
-                    color: secondaryColor,
-                  ),
-                ],
-              ],
+    final headerRow = Row(
+      children: [
+        Icon(CupertinoIcons.wrench, size: 13.5, color: secondaryColor),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            call.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              color: labelColor,
+              fontFamilyFallback: widget.fallback,
             ),
           ),
-          if (call.running && !hasDetails)
-            Padding(
-              padding: const EdgeInsets.only(left: 20, top: 2),
-              child: Text(
-                l10n.toolCallRunning,
-                style: TextStyle(fontSize: 12, color: secondaryColor),
-              ),
-            ),
-          if (_expanded && hasDetails)
-            Container(
-              width: double.infinity,
-              margin: const EdgeInsets.only(top: 6, left: 20),
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: brightness == Brightness.dark
-                    ? CupertinoColors.systemGrey5.darkColor
-                    : CupertinoColors.systemGrey6.color,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (arguments.trim().isNotEmpty) ...[
-                    Text(
-                      l10n.toolArguments,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: secondaryColor,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    SelectableText(
-                      arguments,
+        ),
+        if (call.running)
+          const CupertinoActivityIndicator(radius: 6)
+        else
+          Icon(
+            call.isError
+                ? CupertinoIcons.xmark_circle_fill
+                : CupertinoIcons.checkmark_circle_fill,
+            size: 14,
+            color: statusColor,
+          ),
+      ],
+    );
+
+    if (!hasDetails) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          decoration: SwiftShape.decoration(
+            radius: 10,
+            color: SwiftColors.surface(context),
+            side: BorderSide(color: SwiftColors.hairline(context), width: 0.5),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              headerRow,
+              if (call.running)
+                Padding(
+                  padding: const EdgeInsets.only(left: 20, top: 2),
+                  child: Text(
+                    l10n.toolCallRunning,
+                    style: TextStyle(fontSize: 12, color: secondaryColor),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: SwiftDisclosureGroup(
+        isExpanded: _expanded,
+        onChanged: (v) => setState(() => _expanded = v),
+        radius: 10,
+        backgroundColor: SwiftColors.surface(context),
+        headerPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+        contentPadding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+        header: headerRow,
+        content: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(10),
+          decoration: SwiftShape.decoration(
+            radius: 8,
+            color: SwiftColors.fillSoft(context),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (arguments.trim().isNotEmpty) ...[
+                Text(
+                  l10n.toolArguments,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: secondaryColor,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                SelectableText(
+                  arguments,
+                  style: TextStyle(
+                    fontSize: 12,
+                    height: 1.4,
+                    color: labelColor,
+                    fontFamily: 'JetBrains Mono',
+                    fontFamilyFallback: monospaceFallback,
+                  ),
+                ),
+              ],
+              if (result != null) ...[
+                if (arguments.trim().isNotEmpty) const SizedBox(height: 8),
+                Text(
+                  l10n.toolResult,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: call.isError ? errorColor : secondaryColor,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 260),
+                  child: SingleChildScrollView(
+                    child: SelectableText(
+                      result.isEmpty ? l10n.toolResultEmpty : result,
                       style: TextStyle(
                         fontSize: 12,
                         height: 1.4,
-                        color: labelColor,
+                        color: call.isError ? errorColor : labelColor,
                         fontFamily: 'JetBrains Mono',
                         fontFamilyFallback: monospaceFallback,
                       ),
                     ),
-                  ],
-                  if (result != null) ...[
-                    if (arguments.trim().isNotEmpty) const SizedBox(height: 8),
-                    Text(
-                      l10n.toolResult,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: call.isError ? errorColor : secondaryColor,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxHeight: 260),
-                      child: SingleChildScrollView(
-                        child: SelectableText(
-                          result.isEmpty ? l10n.toolResultEmpty : result,
-                          style: TextStyle(
-                            fontSize: 12,
-                            height: 1.4,
-                            color: call.isError ? errorColor : labelColor,
-                            fontFamily: 'JetBrains Mono',
-                            fontFamilyFallback: monospaceFallback,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-        ],
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }

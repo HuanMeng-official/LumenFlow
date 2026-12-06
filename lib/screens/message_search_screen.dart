@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:intl/intl.dart';
 
+import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../models/message.dart';
 import '../utils/app_theme.dart';
@@ -42,16 +43,10 @@ class _MessageSearchScreenState extends State<MessageSearchScreen> {
         cjkFontFallbackForLocale(Localizations.maybeLocaleOf(context));
 
     return CupertinoPageScaffold(
-      backgroundColor: AppTokens.bg(context),
-      navigationBar: CupertinoNavigationBar(
-        backgroundColor: AppTokens.bg(context),
+      backgroundColor: SwiftColors.canvas(context),
+      navigationBar: buildSwiftNavigationBar(
+        context,
         middle: Text(l10n.searchMessages),
-        border: Border(
-          bottom: BorderSide(
-            color: AppTokens.separator(context),
-            width: 0.5,
-          ),
-        ),
       ),
       child: SafeArea(
         child: Center(
@@ -135,63 +130,63 @@ class _MessageSearchScreenState extends State<MessageSearchScreen> {
             ? message.content.trim()
             : (message.reasoningContent ?? '').trim();
 
-        return GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => Navigator.pop(context, message.id),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    color: message.isUser
-                        ? AppTokens.accentSoft(context)
-                        : AppTokens.fill(context),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    message.isUser
-                        ? CupertinoIcons.person_fill
-                        : CupertinoIcons.chat_bubble_text,
-                    size: 15,
-                    color: message.isUser
-                        ? AppTokens.accent(context)
-                        : AppTokens.labelSecondary(context),
-                  ),
+        return SwiftPressable(
+          onPressed: () => Navigator.pop(context, message.id),
+          radius: SwiftRadius.sm,
+          pressedScale: 0.985,
+          enableHaptic: true,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: message.isUser
+                      ? SwiftColors.accentFill(context)
+                      : SwiftColors.fill(context),
+                  shape: BoxShape.circle,
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        snippet,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 14.5,
-                          height: 1.4,
-                          fontFamilyFallback: fontFallback,
-                          color: AppTokens.label(context),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${message.isUser ? l10n.user : l10n.aiAssistant} · '
-                        '${DateFormat('MM-dd HH:mm').format(message.timestamp)}',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppTokens.labelTertiary(context),
-                        ),
-                      ),
-                    ],
-                  ),
+                child: Icon(
+                  message.isUser
+                      ? CupertinoIcons.person_fill
+                      : CupertinoIcons.chat_bubble_text,
+                  size: 15,
+                  color: message.isUser
+                      ? SwiftColors.accent(context)
+                      : SwiftColors.labelSecondary(context),
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      snippet,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14.5,
+                        height: 1.4,
+                        fontFamilyFallback: fontFallback,
+                        color: SwiftColors.label(context),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${message.isUser ? l10n.user : l10n.aiAssistant} · '
+                      '${DateFormat('MM-dd HH:mm').format(message.timestamp)}',
+                      style: SwiftTypography.caption(
+                        context,
+                        color: SwiftColors.labelTertiary(context),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         );
       },

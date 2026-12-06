@@ -5,6 +5,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../models/conversation.dart';
 import '../services/conversation_service.dart';
@@ -393,30 +394,29 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
 
     final l10n = AppLocalizations.of(context)!;
     return CupertinoPageScaffold(
-      backgroundColor: AppTokens.groupedBg(context),
-      navigationBar: CupertinoNavigationBar(
-        backgroundColor: AppTokens.bg(context),
+      backgroundColor: SwiftColors.groupedCanvas(context),
+      navigationBar: buildSwiftNavigationBar(
+        context,
         middle: Text(l10n.conversations),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CupertinoButton(
-              padding: EdgeInsets.zero,
+            SwiftButton(
+              icon: CupertinoIcons.folder_open,
+              iconSize: 19,
+              compact: true,
+              tintColor: SwiftColors.labelSecondary(context),
               onPressed: _importConversation,
-              child: const Icon(CupertinoIcons.folder_open, size: 21),
             ),
-            CupertinoButton(
-              padding: const EdgeInsets.only(left: 10),
+            const SizedBox(width: 2),
+            SwiftButton(
+              icon: CupertinoIcons.square_pencil,
+              iconSize: 19.5,
+              compact: true,
+              tintColor: SwiftColors.accent(context),
               onPressed: _createNewConversation,
-              child: const Icon(CupertinoIcons.square_pencil, size: 21),
             ),
           ],
-        ),
-        border: Border(
-          bottom: BorderSide(
-            color: AppTokens.separator(context),
-            width: 0.5,
-          ),
         ),
       ),
       child: SafeArea(child: listBody),
@@ -582,19 +582,19 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
     final fontFallback =
         cjkFontFallbackForLocale(Localizations.maybeLocaleOf(context));
 
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => _selectConversation(conversation),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 120),
-        margin: const EdgeInsets.symmetric(vertical: 1.5),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 1.5),
+      child: SwiftPressable(
+        onPressed: () => _selectConversation(conversation),
+        radius: SwiftRadius.xs,
+        pressedScale: 0.985,
+        backgroundColor: isSelected
+            ? SwiftColors.accentFill(context)
+            : CupertinoColors.transparent,
+        hoverColor: isSelected
+            ? SwiftColors.accentFill(context)
+            : SwiftColors.hoverFill(context),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? AppTokens.rowActive(context)
-              : CupertinoColors.transparent,
-          borderRadius: BorderRadius.circular(AppTokens.radiusSm),
-        ),
         child: Row(
           children: [
             Expanded(
@@ -607,11 +607,12 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 13.5,
-                      fontWeight: isSelected
-                          ? FontWeight.w600
-                          : FontWeight.w500,
+                      fontWeight:
+                          isSelected ? FontWeight.w600 : FontWeight.w500,
                       fontFamilyFallback: fontFallback,
-                      color: AppTokens.label(context),
+                      color: isSelected
+                          ? SwiftColors.accent(context)
+                          : SwiftColors.label(context),
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -621,9 +622,9 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
                         : _formatDate(conversation.updatedAt),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      color: AppTokens.labelTertiary(context),
+                    style: SwiftTypography.caption(
+                      context,
+                      color: SwiftColors.labelTertiary(context),
                     ),
                   ),
                 ],
@@ -635,21 +636,19 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
                 child: Icon(
                   CupertinoIcons.pin_fill,
                   size: 12,
-                  color: AppTokens.accent(context),
+                  color: SwiftColors.accent(context),
                 ),
               ),
             Builder(
-              builder: (buttonContext) => CupertinoButton(
+              builder: (buttonContext) => SwiftButton(
+                icon: CupertinoIcons.ellipsis,
+                iconSize: 14.5,
+                compact: true,
                 padding: const EdgeInsets.all(4),
-                minimumSize: const Size(24, 24),
+                tintColor: SwiftColors.labelSecondary(context),
                 onPressed: () => _showConversationOptions(
                   conversation,
                   anchorContext: buttonContext,
-                ),
-                child: Icon(
-                  CupertinoIcons.ellipsis,
-                  size: 15,
-                  color: AppTokens.labelSecondary(context),
                 ),
               ),
             ),
@@ -667,25 +666,33 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
     required String? highlightId,
   }) {
     Widget groupCard(List<Conversation> items) {
-      return Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16),
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: AppTokens.elevatedSurface(context),
-          borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        ),
-        child: Column(
-          children: [
-            for (var i = 0; i < items.length; i++) ...[
-              _buildMobileRow(context, items[i], items[i].id == highlightId),
-              if (i < items.length - 1)
-                Container(
-                  height: 0.5,
-                  margin: const EdgeInsets.only(left: 70),
-                  color: AppTokens.separator(context),
-                ),
-            ],
-          ],
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: DecoratedBox(
+          decoration: SwiftShape.decoration(
+            radius: SwiftRadius.sm,
+            color: SwiftColors.surface(context),
+            side: BorderSide(
+              color: SwiftColors.hairline(context),
+              width: 0.5,
+            ),
+          ),
+          child: SwiftSquircleClip(
+            radius: SwiftRadius.sm,
+            child: Column(
+              children: [
+                for (var i = 0; i < items.length; i++) ...[
+                  _buildMobileRow(context, items[i], items[i].id == highlightId),
+                  if (i < items.length - 1)
+                    Container(
+                      height: 0.5,
+                      margin: const EdgeInsets.only(left: 70),
+                      color: AppTokens.separator(context),
+                    ),
+                ],
+              ],
+            ),
+          ),
         ),
       );
     }
@@ -716,14 +723,17 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
         conversation.promptPresetEnabled &&
         conversation.promptPresetId.isNotEmpty;
 
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => _selectConversation(conversation),
+    return SwiftPressable(
+      onPressed: () => _selectConversation(conversation),
       onLongPress: () => _showConversationOptions(conversation),
-      child: Container(
-        color: isSelected ? AppTokens.rowActive(context) : null,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-        child: Row(
+      pressedScale: 0.992,
+      radius: 0,
+      enableHaptic: true,
+      backgroundColor: isSelected
+          ? SwiftColors.accentFill(context)
+          : CupertinoColors.transparent,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      child: Row(
           children: [
             Container(
               width: 42,
@@ -818,12 +828,11 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
               Icon(
                 CupertinoIcons.chevron_right,
                 size: 15,
-                color: AppTokens.labelTertiary(context),
+                color: SwiftColors.labelTertiary(context),
               ),
           ],
         ),
-      ),
-    );
+      );
   }
 
   Widget _buildEmptyState() {
@@ -1154,34 +1163,32 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
           content = l10n.exportLocation(locationName, filePath);
         }
 
-        showCupertinoDialog(
+        showSwiftAlertDialog<void>(
           context: context,
-          builder: (context) => CupertinoAlertDialog(
-            title: Text(l10n.exportConversationSuccess),
-            content: Text(content),
-            actions: [
-              CupertinoDialogAction(
-                child: Text(l10n.ok),
-                onPressed: () => Navigator.pop(context),
-              ),
-            ],
-          ),
+          title: l10n.exportConversationSuccess,
+          message: content,
+          actions: [
+            SwiftDialogAction(
+              label: l10n.ok,
+              isDefault: true,
+              onPressed: () => Navigator.pop(context),
+            ),
+          ],
         );
       }
     } catch (e) {
       if (mounted) {
-        showCupertinoDialog(
+        showSwiftAlertDialog<void>(
           context: context,
-          builder: (context) => CupertinoAlertDialog(
-            title: Text(l10n.exportConversationFailed),
-            content: Text(l10n.exportConversationError(e.toString())),
-            actions: [
-              CupertinoDialogAction(
-                child: Text(l10n.ok),
-                onPressed: () => Navigator.pop(context),
-              ),
-            ],
-          ),
+          title: l10n.exportConversationFailed,
+          message: l10n.exportConversationError(e.toString()),
+          actions: [
+            SwiftDialogAction(
+              label: l10n.ok,
+              isDefault: true,
+              onPressed: () => Navigator.pop(context),
+            ),
+          ],
         );
       }
     }
