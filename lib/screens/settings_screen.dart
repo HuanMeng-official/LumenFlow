@@ -58,9 +58,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         context,
         middle: Text(l10n.settings),
       ),
-      child: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.only(bottom: 32),
+      child: Builder(
+        builder: (innerContext) => ListView(
+          padding: MediaQuery.paddingOf(innerContext) +
+              const EdgeInsets.only(bottom: 32),
           children: [
             SettingsSection(
               title: '',

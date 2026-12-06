@@ -139,7 +139,6 @@ class _CreditsScreenState extends State<CreditsScreen> {
       previousPageTitle: widget.previousPageTitle,
       embedded: widget.embedded,
       child: ListView(
-        padding: const EdgeInsets.only(bottom: 32),
         children: [
           SettingsSection(
             title: l10n.contributors,
@@ -149,6 +148,7 @@ class _CreditsScreenState extends State<CreditsScreen> {
                 _buildContributorTile(context, contributor, l10n),
             ],
           ),
+          const SizedBox(height: 32),
         ],
       ),
     );

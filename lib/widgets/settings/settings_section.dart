@@ -24,6 +24,10 @@ class SettingsSection extends StatelessWidget {
     final horizontalMargin =
         margin ?? const EdgeInsets.symmetric(horizontal: 16);
     final isDark = SwiftColors.isDark(context);
+    final inModal = ModalRoute.of(context) is PopupRoute;
+    final cardColor = inModal
+        ? SwiftColors.surface(context).withValues(alpha: isDark ? 0.72 : 0.78)
+        : SwiftColors.surface(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -46,7 +50,7 @@ class SettingsSection extends StatelessWidget {
           child: DecoratedBox(
             decoration: SwiftShape.decoration(
               radius: SwiftRadius.sm,
-              color: SwiftColors.surface(context),
+              color: cardColor,
               side: BorderSide(
                 color: isDark
                     ? SwiftColors.specularRim(context)

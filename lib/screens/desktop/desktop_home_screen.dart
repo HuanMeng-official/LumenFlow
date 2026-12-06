@@ -428,33 +428,47 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
           Expanded(
             child: Stack(
               children: [
-                IndexedStack(
-                  index: _sidebarTab,
-                  children: [
-                    ChatScreen(
-                      embedded: true,
-                      controller: _chatController,
-                      leadingDesktopWidget: _sidebarOpen
-                          ? null
-                          : SwiftButton(
-                              icon: CupertinoIcons.sidebar_left,
-                              iconSize: 16.5,
-                              compact: true,
-                              tintColor: SwiftColors.labelSecondary(context),
-                              onPressed: _toggleSidebar,
-                            ),
-                      onConversationChanged: _handleConversationChanged,
-                      onConversationListChanged: _refreshSidebar,
-                      onOpenSettings: () => _openSettings(
-                        initialCategory: DesktopSettingsCategory.providers,
-                      ),
-                      onOpenBackgroundAppearance: () => _openSettings(
-                        initialCategory: DesktopSettingsCategory.appearance,
+                // 保持 ChatScreen 始终参与布局（不使用会触发 Offstage 的 IndexedStack），
+                // 避免后台流式输出或列表更新时 SelectableRegion 触发 RenderParagraph 未布局断言。
+                Positioned.fill(
+                  child: IgnorePointer(
+                    ignoring: _sidebarTab != 0,
+                    child: ExcludeFocus(
+                      excluding: _sidebarTab != 0,
+                      child: ExcludeSemantics(
+                        excluding: _sidebarTab != 0,
+                        child: ChatScreen(
+                          embedded: true,
+                          controller: _chatController,
+                          leadingDesktopWidget: _sidebarOpen
+                              ? null
+                              : SwiftButton(
+                                  icon: CupertinoIcons.sidebar_left,
+                                  iconSize: 16.5,
+                                  compact: true,
+                                  tintColor: SwiftColors.labelSecondary(
+                                    context,
+                                  ),
+                                  onPressed: _toggleSidebar,
+                                ),
+                          onConversationChanged: _handleConversationChanged,
+                          onConversationListChanged: _refreshSidebar,
+                          onOpenSettings: () => _openSettings(
+                            initialCategory: DesktopSettingsCategory.providers,
+                          ),
+                          onOpenBackgroundAppearance: () => _openSettings(
+                            initialCategory: DesktopSettingsCategory.appearance,
+                          ),
+                        ),
                       ),
                     ),
-                    _buildPresetMainStage(context, l10n),
-                  ],
+                  ),
                 ),
+                // 仅在切换到角色预设页时挂载详情舞台，避免 Offstage 内的 ReadOnlyMarkdown 报错
+                if (_sidebarTab == 1)
+                  Positioned.fill(
+                    child: _buildPresetMainStage(context, l10n),
+                  ),
                 // 角色预设视图且侧栏收起时，左上角浮现磨砂展开胶囊
                 if (!_sidebarOpen && _sidebarTab != 0)
                   Positioned(

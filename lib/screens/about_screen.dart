@@ -57,7 +57,6 @@ class _AboutScreenState extends State<AboutScreen> {
           final buildDate = snapshot.data?['buildDate'] ?? '';
 
           return ListView(
-            padding: const EdgeInsets.only(bottom: 36),
             children: [
               _buildAppHeader(context, l10n, version),
               SettingsSection(
@@ -118,6 +117,7 @@ class _AboutScreenState extends State<AboutScreen> {
                 ],
               ),
               _buildCopyrightFooter(context, l10n),
+              const SizedBox(height: 36),
             ],
           );
         },

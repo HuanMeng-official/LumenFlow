@@ -232,7 +232,6 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen> {
       previousPageTitle: widget.previousPageTitle,
       embedded: widget.embedded,
       child: ListView(
-        padding: const EdgeInsets.only(bottom: 32),
         children: [
           SettingsSection(
             title: l10n.notificationSettings,
@@ -282,6 +281,7 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen> {
               ),
             ],
           ),
+          const SizedBox(height: 32),
         ],
       ),
     );

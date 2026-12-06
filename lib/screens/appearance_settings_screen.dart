@@ -298,7 +298,6 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
       previousPageTitle: widget.previousPageTitle,
       embedded: widget.embedded,
       child: ListView(
-        padding: const EdgeInsets.only(bottom: 32),
         children: [
           SettingsSection(
             title: l10n.appearance,
@@ -425,6 +424,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
               ),
             ],
           ),
+          const SizedBox(height: 32),
         ],
       ),
     );
@@ -481,36 +481,29 @@ class _LanguageDropdownTileState extends State<_LanguageDropdownTile> {
       return;
     }
 
-    await showCupertinoModalPopup<void>(
+    await showSwiftActionSheet<void>(
       context: context,
-      builder: (sheetContext) => CupertinoActionSheet(
-        title: Text(widget.title),
-        message: widget.subtitle != null ? Text(widget.subtitle!) : null,
-        actions: [
-          for (final entry in _options.entries)
-            CupertinoActionSheetAction(
-              onPressed: () {
-                Navigator.pop(sheetContext);
-                widget.onChanged?.call(entry.key);
-              },
-              child: Text(
-                entry.value,
-                style: TextStyle(
-                  color: widget.value == entry.key
-                      ? AppTokens.accent(sheetContext)
-                      : AppTokens.label(sheetContext),
-                ),
+      title: widget.title,
+      message: widget.subtitle,
+      actions: [
+        for (final entry in _options.entries)
+          SwiftActionSheetAction(
+            isDefault: widget.value == entry.key,
+            onPressed: () {
+              Navigator.pop(context);
+              widget.onChanged?.call(entry.key);
+            },
+            child: Text(
+              entry.value,
+              style: TextStyle(
+                color: widget.value == entry.key
+                    ? SwiftColors.accent(context)
+                    : SwiftColors.label(context),
               ),
             ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(sheetContext),
-          child: Text(
-            l10n.cancel,
-            style: TextStyle(color: AppTokens.red(sheetContext)),
           ),
-        ),
-      ),
+      ],
+      cancelLabel: l10n.cancel,
     );
   }
 

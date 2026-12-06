@@ -186,6 +186,7 @@ class _ConversationSettingsScreenState
                 ),
             ],
           ),
+          const SizedBox(height: 32),
         ],
       ),
     );

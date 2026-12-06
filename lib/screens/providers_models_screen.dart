@@ -8,7 +8,6 @@ import '../l10n/app_localizations.dart';
 import '../models/ai_platform.dart';
 import '../services/platform_model_fetcher.dart';
 import '../services/settings_service.dart';
-import '../utils/app_theme.dart';
 import '../utils/platform_utils.dart';
 import '../widgets/desktop/desktop_popover.dart';
 import '../widgets/settings/settings_input_tile.dart';
@@ -354,35 +353,31 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
       return;
     }
 
-    await showCupertinoModalPopup<void>(
+    await showSwiftActionSheet<void>(
       context: context,
-      builder: (sheetContext) => CupertinoActionSheet(
-        title: Text(l10n.defaultModelLabel),
-        actions: [
-          for (final model in models)
-            CupertinoActionSheetAction(
-              onPressed: () {
-                Navigator.pop(sheetContext);
-                _setDefaultModel(platform, model);
-              },
-              child: Text(
-                model,
-                style: TextStyle(
-                  color: model == platform.defaultModel
-                      ? AppTokens.accent(sheetContext)
-                      : AppTokens.label(sheetContext),
-                  fontWeight: model == platform.defaultModel
-                      ? FontWeight.w600
-                      : FontWeight.w400,
-                ),
+      title: l10n.defaultModelLabel,
+      actions: [
+        for (final model in models)
+          SwiftActionSheetAction(
+            isDefault: model == platform.defaultModel,
+            onPressed: () {
+              Navigator.pop(context);
+              _setDefaultModel(platform, model);
+            },
+            child: Text(
+              model,
+              style: TextStyle(
+                color: model == platform.defaultModel
+                    ? SwiftColors.accent(context)
+                    : SwiftColors.label(context),
+                fontWeight: model == platform.defaultModel
+                    ? FontWeight.w600
+                    : FontWeight.w400,
               ),
             ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(sheetContext),
-          child: Text(l10n.cancel),
-        ),
-      ),
+          ),
+      ],
+      cancelLabel: l10n.cancel,
     );
   }
 
@@ -427,7 +422,6 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
       previousPageTitle: widget.previousPageTitle,
       embedded: widget.embedded,
       child: ListView(
-        padding: const EdgeInsets.only(bottom: 32),
         children: [
           SettingsSection(
             title: l10n.platformAndModel,
@@ -816,6 +810,7 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
               ],
             ),
           ],
+          const SizedBox(height: 32),
         ],
       ),
     );

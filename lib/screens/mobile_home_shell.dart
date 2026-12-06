@@ -95,6 +95,32 @@ class _MobileHomeShellState extends State<MobileHomeShell> {
     }
   }
 
+  Widget _buildTabLayer({required bool active, required Widget child}) {
+    // 使用 Visibility(maintainSize: true) 替代 Offstage/IndexedStack，
+    // 隐藏 Tab 跳过绘制与交互但保持正常布局，避免子页内 SelectableRegion 触发未布局断言。
+    return Positioned.fill(
+      child: IgnorePointer(
+        ignoring: !active,
+        child: ExcludeFocus(
+          excluding: !active,
+          child: ExcludeSemantics(
+            excluding: !active,
+            child: TickerMode(
+              enabled: active,
+              child: Visibility(
+                visible: active,
+                maintainState: true,
+                maintainAnimation: true,
+                maintainSize: true,
+                child: child,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -113,27 +139,35 @@ class _MobileHomeShellState extends State<MobileHomeShell> {
           Positioned.fill(
             child: MediaQuery(
               data: tabContentMediaQuery,
-              child: IndexedStack(
-                index: _currentIndex,
+              child: Stack(
                 children: [
-                  CupertinoTabView(
-                    builder: (_) => ValueListenableBuilder<int>(
-                      valueListenable: _conversationRefreshNotifier,
-                      builder: (_, refreshToken, _) => ConversationListScreen(
-                        isRootTab: true,
-                        service: _conversationService,
-                        refreshToken: refreshToken,
-                        onConversationSelected: _openConversation,
+                  _buildTabLayer(
+                    active: _currentIndex == 0,
+                    child: CupertinoTabView(
+                      builder: (_) => ValueListenableBuilder<int>(
+                        valueListenable: _conversationRefreshNotifier,
+                        builder: (_, refreshToken, _) => ConversationListScreen(
+                          isRootTab: true,
+                          service: _conversationService,
+                          refreshToken: refreshToken,
+                          onConversationSelected: _openConversation,
+                        ),
                       ),
                     ),
                   ),
-                  CupertinoTabView(
-                    builder: (_) => PresetManagementScreen(
-                      onStartChatWithPreset: _startChatWithPreset,
+                  _buildTabLayer(
+                    active: _currentIndex == 1,
+                    child: CupertinoTabView(
+                      builder: (_) => PresetManagementScreen(
+                        onStartChatWithPreset: _startChatWithPreset,
+                      ),
                     ),
                   ),
-                  CupertinoTabView(
-                    builder: (_) => const SettingsScreen(),
+                  _buildTabLayer(
+                    active: _currentIndex == 2,
+                    child: CupertinoTabView(
+                      builder: (_) => const SettingsScreen(),
+                    ),
                   ),
                 ],
               ),

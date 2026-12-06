@@ -143,7 +143,9 @@ class _DesktopSettingsScreenState extends State<DesktopSettingsScreen> {
       children: [
         Container(
           width: 228,
-          color: SwiftColors.sidebarOpaque(context),
+          color: widget.inModal
+              ? SwiftColors.sidebarOpaque(context).withValues(alpha: 0.34)
+              : SwiftColors.sidebarOpaque(context),
           child: SafeArea(
             right: false,
             top: !widget.inModal,
@@ -272,7 +274,9 @@ class _DesktopSettingsScreenState extends State<DesktopSettingsScreen> {
         ),
         Expanded(
           child: ColoredBox(
-            color: SwiftColors.groupedCanvas(context),
+            color: widget.inModal
+                ? SwiftColors.groupedCanvas(context).withValues(alpha: 0.44)
+                : SwiftColors.groupedCanvas(context),
             child: AnimatedSwitcher(
               duration: reduced
                   ? SwiftMotion.reducedDuration

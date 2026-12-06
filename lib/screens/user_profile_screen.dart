@@ -217,42 +217,37 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     final cameraAvailable =
         !isIosSimulator && _imagePicker.supportsImageSource(ImageSource.camera);
 
-    showCupertinoModalPopup<void>(
+    showSwiftActionSheet<void>(
       context: context,
-      builder: (sheetContext) => CupertinoActionSheet(
-        title: Text(l10n.selectAvatar),
-        actions: [
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(sheetContext);
-              _pickImage(ImageSource.gallery);
-            },
-            child: Text(l10n.selectFromGallery),
-          ),
-          if (cameraAvailable)
-            CupertinoActionSheetAction(
-              onPressed: () {
-                Navigator.pop(sheetContext);
-                _pickImage(ImageSource.camera);
-              },
-              child: Text(l10n.takePhoto),
-            ),
-          if ((_userProfile?.avatarPath?.isNotEmpty ?? false) ||
-              (_userProfile?.avatarEmoji?.isNotEmpty ?? false))
-            CupertinoActionSheetAction(
-              isDestructiveAction: true,
-              onPressed: () {
-                Navigator.pop(sheetContext);
-                _resetAvatar();
-              },
-              child: Text(l10n.clear),
-            ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(sheetContext),
-          child: Text(l10n.cancel),
+      title: l10n.selectAvatar,
+      actions: [
+        SwiftActionSheetAction(
+          label: l10n.selectFromGallery,
+          onPressed: () {
+            Navigator.pop(context);
+            _pickImage(ImageSource.gallery);
+          },
         ),
-      ),
+        if (cameraAvailable)
+          SwiftActionSheetAction(
+            label: l10n.takePhoto,
+            onPressed: () {
+              Navigator.pop(context);
+              _pickImage(ImageSource.camera);
+            },
+          ),
+        if ((_userProfile?.avatarPath?.isNotEmpty ?? false) ||
+            (_userProfile?.avatarEmoji?.isNotEmpty ?? false))
+          SwiftActionSheetAction(
+            label: l10n.clear,
+            isDestructive: true,
+            onPressed: () {
+              Navigator.pop(context);
+              _resetAvatar();
+            },
+          ),
+      ],
+      cancelLabel: l10n.cancel,
     );
   }
 
@@ -294,7 +289,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       previousPageTitle: widget.previousPageTitle,
       embedded: widget.embedded,
       child: ListView(
-        padding: const EdgeInsets.only(bottom: 32),
         children: [
           const SizedBox(height: 24),
           Center(
@@ -431,6 +425,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               ),
             ],
           ),
+          const SizedBox(height: 32),
         ],
       ),
     );

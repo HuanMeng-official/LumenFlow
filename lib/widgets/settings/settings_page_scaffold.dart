@@ -30,63 +30,67 @@ class SettingsPageScaffold extends StatelessWidget {
     if (!embedded) {
       return CupertinoPageScaffold(
         backgroundColor: groupedBg,
-        navigationBar: CupertinoNavigationBar(
-          backgroundColor: SwiftColors.materialFill(
-            context,
-            SwiftMaterialTier.regular,
-          ),
-          previousPageTitle: previousPageTitle,
+        navigationBar: buildSwiftNavigationBar(
+          context,
           middle: Text(title),
           trailing: trailing,
-          border: Border(
-            bottom: BorderSide(
-              color: SwiftColors.hairline(context),
-              width: 0.5,
-            ),
-          ),
         ),
-        child: SafeArea(child: child),
+        child: child,
       );
     }
 
+    final inModal = ModalRoute.of(context) is PopupRoute;
+    final mediaQuery = MediaQuery.of(context);
+    final embeddedMediaQuery = mediaQuery.copyWith(
+      padding: mediaQuery.padding.copyWith(top: 52),
+    );
+
     return ColoredBox(
-      color: groupedBg,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      color: inModal ? CupertinoColors.transparent : groupedBg,
+      child: Stack(
         children: [
-          Container(
-            height: 52,
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            decoration: BoxDecoration(
-              color: SwiftColors.canvas(context),
-              border: Border(
-                bottom: BorderSide(
-                  color: SwiftColors.hairline(context),
-                  width: 0.5,
-                ),
-              ),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    embeddedTitle ?? title,
-                    style: SwiftTypography.headline(context).copyWith(
-                      fontSize: 16.5,
-                    ),
-                  ),
-                ),
-                ?trailing,
-              ],
-            ),
-          ),
-          Expanded(
-            child: SafeArea(
-              top: false,
+          Positioned.fill(
+            child: MediaQuery(
+              data: embeddedMediaQuery,
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 720),
                   child: child,
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: SwiftMaterialSurface(
+              tier: SwiftMaterialTier.regular,
+              radius: 0,
+              showBorder: false,
+              child: Container(
+                height: 52,
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(
+                      color: SwiftColors.hairline(context),
+                      width: 0.5,
+                    ),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        embeddedTitle ?? title,
+                        style: SwiftTypography.headline(context).copyWith(
+                          fontSize: 16.5,
+                        ),
+                      ),
+                    ),
+                    ?trailing,
+                  ],
                 ),
               ),
             ),

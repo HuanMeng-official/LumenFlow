@@ -451,7 +451,6 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
       previousPageTitle: widget.previousPageTitle,
       embedded: widget.embedded,
       child: ListView(
-        padding: const EdgeInsets.only(bottom: 32),
         children: [
           SettingsSection(
             title: l10n.memoryTools,
@@ -645,6 +644,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
               ),
             ],
           ),
+          const SizedBox(height: 32),
         ],
       ),
     );
