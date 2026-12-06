@@ -1,6 +1,8 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart' as material;
 
+import '../design_system/tokens/swift_tokens.dart';
+
 /// 全局主题亮度通知器
 final ValueNotifier<Brightness> appBrightness = ValueNotifier(Brightness.light);
 
@@ -66,64 +68,51 @@ abstract final class AppTokens {
       CupertinoTheme.of(context).brightness == Brightness.dark;
 
   /// 主阅读/对话画布背景
-  static Color bg(BuildContext context) =>
-      isDark(context) ? const Color(0xFF141416) : const Color(0xFFFFFFFF);
+  static Color bg(BuildContext context) => SwiftColors.canvas(context);
 
   /// 设置与检视分组底层背景（iOS/macOS systemGroupedBackground）
   static Color groupedBg(BuildContext context) =>
-      isDark(context) ? const Color(0xFF0A0A0C) : const Color(0xFFF2F2F7);
+      SwiftColors.groupedCanvas(context);
 
   /// 桌面端侧栏与输入框底色
   static Color sidebarBg(BuildContext context) =>
-      isDark(context) ? const Color(0xFF1C1C1E) : const Color(0xFFF5F5F7);
+      SwiftColors.sidebarOpaque(context);
 
   /// 分组卡片 / 弹出浮层表面
   static Color elevatedSurface(BuildContext context) =>
-      isDark(context) ? const Color(0xFF1C1C1E) : const Color(0xFFFFFFFF);
+      SwiftColors.surface(context);
 
   /// 次级填充（搜索框、分段底层）
-  static Color fill(BuildContext context) => isDark(context)
-      ? const Color(0x38787880)
-      : const Color(0x1C767680);
+  static Color fill(BuildContext context) => SwiftColors.fill(context);
 
   /// 极轻悬浮 / 内嵌输入框底色
-  static Color fillSoft(BuildContext context) => isDark(context)
-      ? const Color(0x24787880)
-      : const Color(0x0F767680);
+  static Color fillSoft(BuildContext context) => SwiftColors.fillSoft(context);
 
   /// 侧栏列表选中态高亮
   static Color rowActive(BuildContext context) =>
-      accent(context).withValues(alpha: isDark(context) ? 0.20 : 0.12);
+      SwiftColors.accentFill(context);
 
   /// 0.5px 细分隔线
-  static Color separator(BuildContext context) => isDark(context)
-      ? const Color(0x6B545458)
-      : const Color(0x263C3C43);
+  static Color separator(BuildContext context) => SwiftColors.hairline(context);
 
   /// 主文本 / 次文本 / 弱文本
-  static Color label(BuildContext context) =>
-      isDark(context) ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
+  static Color label(BuildContext context) => SwiftColors.label(context);
 
-  static Color labelSecondary(BuildContext context) => isDark(context)
-      ? const Color(0xA6EBEBF5)
-      : const Color(0xA63C3C43);
+  static Color labelSecondary(BuildContext context) =>
+      SwiftColors.labelSecondary(context);
 
-  static Color labelTertiary(BuildContext context) => isDark(context)
-      ? const Color(0x61EBEBF5)
-      : const Color(0x663C3C43);
+  static Color labelTertiary(BuildContext context) =>
+      SwiftColors.labelTertiary(context);
 
   /// 主强调色与功能色
-  static Color accent(BuildContext context) =>
-      isDark(context) ? const Color(0xFF0A84FF) : const Color(0xFF007AFF);
+  static Color accent(BuildContext context) => SwiftColors.accent(context);
 
   static Color accentSoft(BuildContext context) =>
-      accent(context).withValues(alpha: isDark(context) ? 0.18 : 0.11);
+      SwiftColors.accentFill(context);
 
-  static Color green(BuildContext context) =>
-      isDark(context) ? const Color(0xFF30D158) : const Color(0xFF34C759);
+  static Color green(BuildContext context) => SwiftColors.green(context);
 
-  static Color red(BuildContext context) =>
-      isDark(context) ? const Color(0xFFFF453A) : const Color(0xFFFF3B30);
+  static Color red(BuildContext context) => SwiftColors.red(context);
 
   // 4px 间距比例尺
   static const double space4 = 4;
@@ -162,9 +151,9 @@ CupertinoThemeData buildAppTheme(Brightness brightness, Locale locale) {
     primaryColor: primary,
     brightness: brightness,
     scaffoldBackgroundColor:
-        isDark ? const Color(0xFF141416) : CupertinoColors.white,
+        isDark ? const Color(0xFF0E0E11) : const Color(0xFFFBFBFD),
     barBackgroundColor:
-        isDark ? const Color(0xFF1C1C1E) : const Color(0xFFF5F5F7),
+        isDark ? const Color(0xFF16161A) : const Color(0xFFF3F3F6),
     textTheme: CupertinoTextThemeData(
       primaryColor: primary,
       textStyle: withFallback(baseTextTheme.textStyle),
