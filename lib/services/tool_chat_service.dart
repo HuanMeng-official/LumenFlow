@@ -1,20 +1,25 @@
+import 'dart:async';
+
 import '../ai/agent/agent_runner.dart';
-import '../ai/contracts/ai_error.dart';
+import '../ai/contracts/ai_content_part.dart';
 import '../ai/contracts/ai_message.dart';
 import '../ai/contracts/ai_request.dart';
 import '../ai/contracts/ai_stream_event.dart';
 import '../ai/contracts/ai_tool.dart';
 import '../ai/contracts/ai_tool_executor.dart';
-import '../ai/providers/chat_completions_profile.dart';
+import '../ai/contracts/cancellation_token.dart';
+import '../ai/providers/ai_provider_factory.dart';
 import '../ai/providers/chat_completions_tool_provider.dart';
-import '../ai/providers/claude_tool_provider.dart';
-import '../ai/providers/gemini_tool_provider.dart';
-import '../ai/providers/responses_tool_provider.dart';
 import '../models/active_platform_config.dart';
 import '../models/message.dart';
 
-/// Runs a tool-capable provider turn and emits the legacy map protocol
-/// consumed by [ChatSendController].
+/// Unified execution bridge between [AIService] and the four protocol providers
+/// (`ChatCompletionsToolProvider`, `ResponsesToolProvider`,
+/// `ClaudeToolProvider`, `GeminiToolProvider`).
+///
+/// Handles both multimodal turns and multi-step tool calling, and wires stream
+/// cancellation directly into [CancellationToken] so stopping a response
+/// immediately aborts in-flight HTTP retries, SSE reads, and tool calls.
 class ToolChatService {
   ToolChatService({
     required this.executor,
@@ -30,6 +35,7 @@ class ToolChatService {
   Stream<Map<String, dynamic>> run({
     required ActivePlatformConfig config,
     required String message,
+    List<AIContentPart> userParts = const [],
     required List<Message> history,
     required String systemPrompt,
     required double temperature,
@@ -37,17 +43,164 @@ class ToolChatService {
     required bool thinkingMode,
     required bool enableHistory,
     required int historyContextLength,
-  }) async* {
-    final provider = _providerFactory?.call(config) ?? _createProvider(config);
+    CancellationToken? cancellationToken,
+  }) {
+    final token = cancellationToken ?? CancellationToken();
+    final controller = StreamController<Map<String, dynamic>>();
+    StreamSubscription<AIStreamEvent>? innerSubscription;
 
-    final messages = <AIMessage>[AIMessage.system(systemPrompt)];
+    controller.onListen = () {
+      try {
+        final provider =
+            _providerFactory?.call(config) ??
+            AIProviderFactory.create(config.apiType);
+
+        final request = _buildRequest(
+          config: config,
+          message: message,
+          userParts: userParts,
+          history: history,
+          systemPrompt: systemPrompt,
+          temperature: temperature,
+          maxTokens: maxTokens,
+          thinkingMode: thinkingMode,
+          enableHistory: enableHistory,
+          historyContextLength: historyContextLength,
+          cancellationToken: token,
+        );
+
+        final runner = AgentRunner(
+          provider: provider,
+          executor: executor,
+          maxIterations: maxIterations,
+        );
+
+        innerSubscription = runner.run(request).listen(
+          (event) {
+            if (controller.isClosed) return;
+            if (event is AIReasoningDelta) {
+              controller.add({'type': 'reasoning', 'content': event.text});
+            } else if (event is AIAnswerDelta) {
+              controller.add({'type': 'answer', 'content': event.text});
+            } else if (event is AIToolCallsComplete) {
+              for (final call in event.calls) {
+                controller.add({
+                  'type': 'tool_call',
+                  'id': call.id,
+                  'name': call.name,
+                  'arguments': call.argumentsJson,
+                });
+              }
+            } else if (event is AIToolResultEvent) {
+              controller.add({
+                'type': 'tool_result',
+                'id': event.call.id,
+                'name': event.result.name,
+                'content': event.result.content,
+                'isError': event.result.isError,
+              });
+            }
+          },
+          onError: (Object error, StackTrace stackTrace) {
+            if (!controller.isClosed) {
+              controller.addError(error, stackTrace);
+            }
+          },
+          onDone: () {
+            if (!controller.isClosed) {
+              controller.close();
+            }
+          },
+        );
+      } catch (error, stackTrace) {
+        if (!controller.isClosed) {
+          controller.addError(error, stackTrace);
+          controller.close();
+        }
+      }
+    };
+
+    controller.onCancel = () {
+      token.cancel();
+      final sub = innerSubscription;
+      innerSubscription = null;
+      if (sub != null) {
+        unawaited(sub.cancel());
+      }
+    };
+
+    return controller.stream;
+  }
+
+  /// Runs a single-turn (tool-free or tool-capable) request and collects the
+  /// aggregated `reasoningContent` and `content`.
+  Future<Map<String, dynamic>> runToCompletion({
+    required ActivePlatformConfig config,
+    required String message,
+    List<AIContentPart> userParts = const [],
+    required List<Message> history,
+    required String systemPrompt,
+    required double temperature,
+    required int maxTokens,
+    required bool thinkingMode,
+    required bool enableHistory,
+    required int historyContextLength,
+    CancellationToken? cancellationToken,
+  }) async {
+    final reasoning = StringBuffer();
+    final content = StringBuffer();
+
+    await for (final event in run(
+      config: config,
+      message: message,
+      userParts: userParts,
+      history: history,
+      systemPrompt: systemPrompt,
+      temperature: temperature,
+      maxTokens: maxTokens,
+      thinkingMode: thinkingMode,
+      enableHistory: enableHistory,
+      historyContextLength: historyContextLength,
+      cancellationToken: cancellationToken,
+    )) {
+      final type = event['type'];
+      final chunk = event['content']?.toString() ?? '';
+      if (type == 'reasoning' && chunk.isNotEmpty) {
+        reasoning.write(chunk);
+      } else if (type == 'answer' && chunk.isNotEmpty) {
+        content.write(chunk);
+      }
+    }
+
+    return {
+      'reasoningContent': reasoning.toString().trim(),
+      'content': content.toString().trim(),
+    };
+  }
+
+  AIRequest _buildRequest({
+    required ActivePlatformConfig config,
+    required String message,
+    required List<AIContentPart> userParts,
+    required List<Message> history,
+    required String systemPrompt,
+    required double temperature,
+    required int maxTokens,
+    required bool thinkingMode,
+    required bool enableHistory,
+    required int historyContextLength,
+    required CancellationToken cancellationToken,
+  }) {
+    final messages = <AIMessage>[
+      if (systemPrompt.isNotEmpty) AIMessage.system(systemPrompt),
+    ];
 
     if (enableHistory) {
       final filtered = history
           .where(
-            (message) =>
-                message.status != MessageStatus.error &&
-                message.content.trim().isNotEmpty,
+            (msg) =>
+                msg.status != MessageStatus.error &&
+                msg.content.trim().isNotEmpty,
           )
           .toList();
 
@@ -70,9 +223,12 @@ class ToolChatService {
       }
     }
 
-    messages.add(AIMessage.user(message));
+    messages.add(AIMessage.user(message, parts: userParts));
 
-    final request = AIRequest(
+    final sortedTools = List<AIToolDefinition>.from(executor.tools)
+      ..sort((a, b) => a.name.compareTo(b.name));
+
+    return AIRequest(
       model: config.model,
       endpoint: config.endpoint,
       apiKey: config.apiKey,
@@ -81,64 +237,9 @@ class ToolChatService {
       maxTokens: maxTokens,
       thinkingMode: thinkingMode,
       // 工具定义位于提示词前缀最前部，按名称排序保证跨请求字节稳定。
-      tools: List<AIToolDefinition>.from(executor.tools)
-        ..sort((a, b) => a.name.compareTo(b.name)),
-      toolChoice: AIToolChoice.auto,
-    );
-
-    final runner = AgentRunner(
-      provider: provider,
-      executor: executor,
-      maxIterations: maxIterations,
-    );
-
-    await for (final event in runner.run(request)) {
-      if (event is AIReasoningDelta) {
-        yield {'type': 'reasoning', 'content': event.text};
-      } else if (event is AIAnswerDelta) {
-        yield {'type': 'answer', 'content': event.text};
-      } else if (event is AIToolCallsComplete) {
-        for (final call in event.calls) {
-          yield {
-            'type': 'tool_call',
-            'id': call.id,
-            'name': call.name,
-            'arguments': call.argumentsJson,
-          };
-        }
-      } else if (event is AIToolResultEvent) {
-        yield {
-          'type': 'tool_result',
-          'id': event.call.id,
-          'name': event.result.name,
-          'content': event.result.content,
-          'isError': event.result.isError,
-        };
-      }
-    }
-  }
-
-  AIStreamingProvider _createProvider(ActivePlatformConfig config) {
-    final chatProfile = ChatCompletionsProfiles.forType(config.apiType);
-    if (chatProfile != null) {
-      return ChatCompletionsToolProvider(profile: chatProfile);
-    }
-
-    final responsesProfile = ResponsesToolProfiles.forType(config.apiType);
-    if (responsesProfile != null) {
-      return ResponsesToolProvider(profile: responsesProfile);
-    }
-
-    if (config.apiType == 'claude') {
-      return ClaudeToolProvider();
-    }
-    if (config.apiType == 'gemini') {
-      return GeminiToolProvider();
-    }
-
-    throw AIError(
-      type: AIErrorType.unsupported,
-      message: 'Platform ${config.apiType} does not support tools',
+      tools: sortedTools,
+      toolChoice: sortedTools.isEmpty ? AIToolChoice.none : AIToolChoice.auto,
+      cancellationToken: cancellationToken,
     );
   }
 }

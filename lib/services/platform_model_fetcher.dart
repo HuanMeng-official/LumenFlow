@@ -1,16 +1,21 @@
 import 'dart:convert';
 import 'dart:io';
 
+import '../ai/providers/claude_tool_provider.dart';
 import '../models/ai_platform.dart';
-import '../providers/claude_provider.dart';
 
 /// 从 AI 平台接口拉取可用模型 ID 列表的共享辅助工具。
 Future<List<String>> fetchPlatformModelsFromApi(AIPlatform platform) async {
-  final client = HttpClient();
+  final client = HttpClient()..connectionTimeout = const Duration(seconds: 20);
+  var normalizedEndpoint = platform.endpoint.trim();
+  while (normalizedEndpoint.endsWith('/')) {
+    normalizedEndpoint =
+        normalizedEndpoint.substring(0, normalizedEndpoint.length - 1);
+  }
 
   try {
     if (platform.type == 'gemini') {
-      var endpoint = platform.endpoint;
+      var endpoint = normalizedEndpoint;
       final modelsIndex = endpoint.indexOf('/models/');
       if (modelsIndex >= 0) {
         endpoint = endpoint.substring(0, modelsIndex);
@@ -27,8 +32,11 @@ Future<List<String>> fetchPlatformModelsFromApi(AIPlatform platform) async {
       if (endpoint.endsWith('/models')) {
         endpoint = endpoint.substring(0, endpoint.length - '/models'.length);
       }
-      final modelsUrl = '$endpoint/models?key=${platform.apiKey}';
+      final modelsUrl = '$endpoint/models';
       final request = await client.getUrl(Uri.parse(modelsUrl));
+      if (platform.apiKey.isNotEmpty) {
+        request.headers.add('x-goog-api-key', platform.apiKey);
+      }
       final response = await request.close();
       final responseBody = await response.transform(utf8.decoder).join();
 
@@ -72,9 +80,11 @@ Future<List<String>> fetchPlatformModelsFromApi(AIPlatform platform) async {
     }
 
     if (platform.type == 'zhipu') {
-      final modelsUrl = '${platform.endpoint}/models';
+      final modelsUrl = '$normalizedEndpoint/models';
       final request = await client.getUrl(Uri.parse(modelsUrl));
-      request.headers.add('Authorization', 'Bearer ${platform.apiKey}');
+      if (platform.apiKey.isNotEmpty) {
+        request.headers.add('Authorization', 'Bearer ${platform.apiKey}');
+      }
       final response = await request.close();
       final responseBody = await response.transform(utf8.decoder).join();
 
@@ -91,14 +101,13 @@ Future<List<String>> fetchPlatformModelsFromApi(AIPlatform platform) async {
     }
 
     if (platform.type == 'claude') {
-      var endpoint = platform.endpoint;
-      if (endpoint.endsWith('/')) {
-        endpoint = endpoint.substring(0, endpoint.length - 1);
-      }
-      final modelsUrl = '$endpoint/models';
+      final modelsUrl = '$normalizedEndpoint/models';
       final request = await client.getUrl(Uri.parse(modelsUrl));
       request.headers.add('X-Api-Key', platform.apiKey);
-      request.headers.add('anthropic-version', ClaudeProvider.anthropicVersion);
+      request.headers.add(
+        'anthropic-version',
+        ClaudeToolProvider.defaultAnthropicVersion,
+      );
       request.headers.add('Content-Type', 'application/json');
 
       final response = await request.close();
@@ -121,14 +130,19 @@ Future<List<String>> fetchPlatformModelsFromApi(AIPlatform platform) async {
 
     // OpenAI 兼容端点格式
     final String modelsUrl;
-    if (platform.endpoint.endsWith('/v1') ||
-        platform.endpoint.contains('/v1/')) {
-      modelsUrl = '${platform.endpoint}/models';
+    if (normalizedEndpoint.endsWith('/v1') ||
+        normalizedEndpoint.contains('/v1/')) {
+      modelsUrl = '$normalizedEndpoint/models';
     } else {
-      modelsUrl = '${platform.endpoint}/v1/models';
+      modelsUrl = '$normalizedEndpoint/v1/models';
     }
     final request = await client.getUrl(Uri.parse(modelsUrl));
-    request.headers.add('Authorization', 'Bearer ${platform.apiKey}');
+    if (platform.apiKey.isNotEmpty) {
+      request.headers.add('Authorization', 'Bearer ${platform.apiKey}');
+      if (platform.type == 'xiaomimimo') {
+        request.headers.add('api-key', platform.apiKey);
+      }
+    }
 
     final response = await request.close();
     final responseBody = await response.transform(utf8.decoder).join();

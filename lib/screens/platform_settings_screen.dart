@@ -5,7 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../l10n/app_localizations.dart';
 import '../models/ai_platform.dart';
 import '../services/settings_service.dart';
-import '../providers/claude_provider.dart';
+import '../ai/providers/claude_tool_provider.dart';
 import '../widgets/settings/settings_page_scaffold.dart';
 
 /// 模型与平台配置界面
@@ -798,7 +798,7 @@ class _PlatformSettingsScreenState extends State<PlatformSettingsScreen> {
         request.headers.add('X-Api-Key', platform.apiKey);
         request.headers.add(
           'anthropic-version',
-          ClaudeProvider.anthropicVersion,
+          ClaudeToolProvider.defaultAnthropicVersion,
         );
         request.headers.add('Content-Type', 'application/json');
 

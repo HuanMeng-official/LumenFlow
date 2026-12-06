@@ -4,6 +4,31 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 
+import '../ai/contracts/ai_content_part.dart';
+import '../ai/contracts/ai_error.dart';
+import '../ai/contracts/ai_tool_executor.dart';
+import '../ai/mcp/mcp_client.dart';
+import '../ai/mcp/mcp_models.dart';
+import '../ai/mcp/mcp_tool_manager.dart';
+import '../ai/providers/ai_provider_factory.dart';
+import '../ai/tools/attachment_tool_context.dart';
+import '../ai/tools/builtin_calculator_tool.dart';
+import '../ai/tools/builtin_date_math_tool.dart';
+import '../ai/tools/builtin_lunar_calendar_tool.dart';
+import '../ai/tools/builtin_memory_note_tool.dart';
+import '../ai/tools/builtin_memory_recall_tool.dart';
+import '../ai/tools/builtin_read_attachment_tool.dart';
+import '../ai/tools/builtin_text_tools.dart';
+import '../ai/tools/builtin_time_tool.dart';
+import '../ai/tools/builtin_unit_convert_tool.dart';
+import '../ai/tools/builtin_user_profile_tool.dart';
+import '../ai/tools/composite_tool_executor.dart';
+import '../ai/transport/attachment_encoder.dart';
+import '../l10n/app_localizations.dart';
+import '../models/active_platform_config.dart';
+import '../models/attachment.dart';
+import '../models/message.dart';
+import '../utils/ai_tools/time_utils.dart';
 import 'memory_policy.dart';
 import 'memory_service.dart';
 import 'settings_service.dart';
@@ -11,64 +36,27 @@ import 'system_prompt_builder.dart';
 import 'tool_chat_service.dart';
 import 'version_service.dart';
 import 'world_info_service.dart';
-import '../ai/contracts/ai_error.dart';
-import '../ai/contracts/ai_tool_executor.dart';
-import '../ai/mcp/mcp_client.dart';
-import '../ai/mcp/mcp_models.dart';
-import '../ai/mcp/mcp_tool_manager.dart';
-import '../ai/providers/chat_completions_profile.dart';
-import '../ai/providers/responses_tool_provider.dart';
-import '../ai/tools/attachment_tool_context.dart';
-import '../ai/tools/builtin_calculator_tool.dart';
-import '../ai/tools/builtin_date_math_tool.dart';
-import '../ai/tools/builtin_memory_note_tool.dart';
-import '../ai/tools/builtin_memory_recall_tool.dart';
-import '../ai/tools/builtin_lunar_calendar_tool.dart';
-import '../ai/tools/builtin_read_attachment_tool.dart';
-import '../ai/tools/builtin_text_tools.dart';
-import '../ai/tools/builtin_time_tool.dart';
-import '../ai/tools/builtin_user_profile_tool.dart';
-import '../ai/tools/builtin_unit_convert_tool.dart';
-import '../ai/tools/composite_tool_executor.dart';
-import '../models/message.dart';
-import '../models/attachment.dart';
-import '../providers/ai_provider.dart';
-import '../providers/openai_provider.dart';
-import '../providers/gemini_provider.dart';
-import '../providers/deepseek_provider.dart';
-import '../providers/claude_provider.dart';
-import '../providers/siliconflow_provider.dart';
-import '../providers/minimax_provider.dart';
-import '../providers/zhipu_provider.dart';
-import '../providers/kimi_provider.dart';
-import '../providers/lmstudio_provider.dart';
-import '../providers/other_provider.dart';
-import '../providers/grok_provider.dart';
-import '../providers/openrouter_provider.dart';
-import '../providers/xiaomimimo_provider.dart';
-import '../l10n/app_localizations.dart';
-import '../utils/ai_tools/time_utils.dart';
 
-/// AI服务类，负责处理与AI模型的通信
-/// 支持文本对话、文件附件处理、流式输出等功能
-/// 提供统一的接口供聊天界面调用，隐藏不同API的差异
+/// AI 服务入口：统一封装所有 13 个平台的多模态对话、工具调用、记忆更新与标题生成。
 ///
-/// 重构说明：
-/// - 使用 Provider 模式将不同 API 的实现分离
-/// - 通过工厂模式根据 API 类型选择对应的 Provider
-/// - 简化了主服务类的职责，主要负责配置管理和 Provider 选择
+/// 底层全部收口到 [AIProviderFactory] 管理的 4 套协议层 Provider
+///（Chat Completions / Responses / Claude Messages / Gemini Interactions），
+/// 不再维护平行的直连实现，保证多模态附件与工具调用可在同一轮内协同工作。
 class AIService {
   AIService({
     SettingsService? settingsService,
     VersionService? versionService,
+    AttachmentEncoder? attachmentEncoder,
     this._toolManagerFactory,
     this._toolChatServiceFactory,
     this.toolRefreshInterval = const Duration(seconds: 30),
   }) : _settingsService = settingsService ?? SettingsService(),
-       _versionService = versionService ?? VersionService();
+       _versionService = versionService ?? VersionService(),
+       _attachmentEncoder = attachmentEncoder ?? AttachmentEncoder();
 
   final SettingsService _settingsService;
   final VersionService _versionService;
+  final AttachmentEncoder _attachmentEncoder;
   final McpToolManager Function(List<McpServerConfig> servers)?
   _toolManagerFactory;
   final ToolChatService Function(AIToolExecutor executor)?
@@ -76,84 +64,13 @@ class AIService {
   final Duration toolRefreshInterval;
   String? _cachedAppVersion;
 
-  /// Provider 缓存
-  AIProvider? _cachedProvider;
-
-  /// 静态常量（为了向后兼容，从 AIProvider 重新导出）
-  static const int maxFileSizeForBase64 = AIProvider.maxFileSizeForBase64;
+  /// 静态常量（从统一附件编码器导出，保持向后兼容）
+  static const int maxFileSizeForBase64 =
+      AttachmentEncoder.maxFileSizeForBase64;
   static const int maxFileSizeForTextExtraction =
-      AIProvider.maxFileSizeForTextExtraction;
-  static const int maxTotalAttachmentsSize = AIProvider.maxTotalAttachmentsSize;
-
-  /// 获取 AI Provider 实例（工厂方法）
-  ///
-  /// 根据 API 类型返回对应的 Provider 实例，使用缓存避免重复创建
-  /// 当 API 配置变更时，需要重新创建 Provider 实例
-  Future<AIProvider> _getProvider() async {
-    final apiType = await _settingsService.getApiType();
-
-    // 如果缓存的 provider 类型匹配且配置未变化，直接返回
-    if (_cachedProvider != null) {
-      bool typeMatches =
-          (apiType == 'gemini' && _cachedProvider is GeminiProvider) ||
-          (apiType == 'deepseek' && _cachedProvider is DeepSeekProvider) ||
-          (apiType == 'claude' && _cachedProvider is ClaudeProvider) ||
-          (apiType == 'siliconflow' &&
-              _cachedProvider is SiliconFlowProvider) ||
-          (apiType == 'minimax' && _cachedProvider is MiniMaxProvider) ||
-          (apiType == 'zhipu' && _cachedProvider is ZhiPuProvider) ||
-          (apiType == 'kimi' && _cachedProvider is KimiProvider) ||
-          (apiType == 'lmstudio' && _cachedProvider is LMStudioProvider) ||
-          (apiType == 'other' && _cachedProvider is OtherProvider) ||
-          (apiType == 'openai' && _cachedProvider is OpenAIProvider) ||
-          (apiType == 'grok' && _cachedProvider is GrokProvider) ||
-          (apiType == 'xiaomimimo' && _cachedProvider is XiaoMiMiMoProvider) ||
-          (apiType == 'openrouter' && _cachedProvider is OpenRouterProvider);
-
-      // 如果类型匹配，且配置未变更，使用缓存
-      // 注意：这里需要比较配置，但由于 Provider 内部每次都会重新读取设置，
-      // 我们可以简化逻辑，只在类型变化时重建
-      if (typeMatches && _cachedApiType == apiType) {
-        return _cachedProvider!;
-      }
-    }
-
-    // 创建新的 provider 实例
-    if (apiType == 'gemini') {
-      _cachedProvider = GeminiProvider();
-    } else if (apiType == 'deepseek') {
-      _cachedProvider = DeepSeekProvider();
-    } else if (apiType == 'claude') {
-      _cachedProvider = ClaudeProvider();
-    } else if (apiType == 'siliconflow') {
-      _cachedProvider = SiliconFlowProvider();
-    } else if (apiType == 'minimax') {
-      _cachedProvider = MiniMaxProvider();
-    } else if (apiType == 'zhipu') {
-      _cachedProvider = ZhiPuProvider();
-    } else if (apiType == 'kimi') {
-      _cachedProvider = KimiProvider();
-    } else if (apiType == 'lmstudio') {
-      _cachedProvider = LMStudioProvider();
-    } else if (apiType == 'other') {
-      _cachedProvider = OtherProvider();
-    } else if (apiType == 'grok') {
-      _cachedProvider = GrokProvider();
-    } else if (apiType == 'openrouter') {
-      _cachedProvider = OpenRouterProvider();
-    } else if (apiType == 'xiaomimimo') {
-      _cachedProvider = XiaoMiMiMoProvider();
-    } else {
-      _cachedProvider = OpenAIProvider();
-    }
-
-    // 记录当前 API 类型，用于缓存比较
-    _cachedApiType = apiType;
-    return _cachedProvider!;
-  }
-
-  // 缓存的 API 类型，用于检测配置变化
-  String? _cachedApiType;
+      AttachmentEncoder.maxFileSizeForTextExtraction;
+  static const int maxTotalAttachmentsSize =
+      AttachmentEncoder.maxTotalAttachmentsSize;
 
   McpToolManager? _toolManager;
   String? _toolManagerSignature;
@@ -164,14 +81,7 @@ class AIService {
   @visibleForTesting
   Future<McpToolManager?> loadToolManagerForTest() => _loadToolManager();
 
-  bool _supportsTools(String apiType) {
-    return ChatCompletionsProfiles.forType(apiType) != null ||
-        ResponsesToolProfiles.supports(apiType) ||
-        apiType == 'claude' ||
-        apiType == 'gemini';
-  }
-
-  /// 合并内置工具与 MCP 工具，供工具调用路径使用。
+  /// 合并内置工具与 MCP 工具。
   AIToolExecutor buildToolExecutor({
     required bool timeEnabled,
     required bool calculatorEnabled,
@@ -395,21 +305,24 @@ class AIService {
     return l10n.baseSystemPromptLanguageRule(languageName);
   }
 
-  /// 发送消息到AI模型（同步方式）
-  ///
-  /// 参数:
-  ///   message - 用户输入的文本消息
-  ///   chatHistory - 聊天历史记录（用于上下文）
-  ///   attachments - 附件列表（可选，默认为空）
-  ///   thinkingMode - 是否启用思考模式
-  ///   presetSystemPrompt - 预设系统提示词
-  ///   l10n - 国际化对象
-  /// 返回值:
-  ///   返回一个`Map<String, dynamic>`，包含AI模型的响应
-  ///   - 'reasoningContent': 思考过程内容（如果有）
-  ///   - 'content': 最终回答内容
-  /// 异常:
-  ///   抛出Exception当API密钥未配置或网络请求失败时
+  Future<ActivePlatformConfig> _getVerifiedPlatformConfig(
+    AppLocalizations l10n,
+  ) async {
+    final config = await _settingsService.getActivePlatformConfig();
+    if (config.apiKey.isEmpty &&
+        config.apiType != 'lmstudio' &&
+        config.apiType != 'other') {
+      throw Exception(l10n.configureApiKeyFirst);
+    }
+    return config;
+  }
+
+  ToolChatService _createToolChatService(AIToolExecutor executor) {
+    return _toolChatServiceFactory?.call(executor) ??
+        ToolChatService(executor: executor);
+  }
+
+  /// 发送消息到AI模型（同步聚合方式，走统一协议层）
   Future<Map<String, dynamic>> sendMessage(
     String message,
     List<Message> chatHistory, {
@@ -423,14 +336,12 @@ class AIService {
     String memoryBlock = '',
     required AppLocalizations l10n,
   }) async {
-    final apiKey = await _settingsService.getApiKey();
-    if (apiKey.isEmpty) {
-      throw Exception(l10n.configureApiKeyFirst);
-    }
-
-    final provider = await _getProvider();
+    final config = await _getVerifiedPlatformConfig(l10n);
     final temperature = await _settingsService.getTemperature();
     final maxTokens = await _settingsService.getMaxTokens();
+    final enableHistory = await _settingsService.getEnableHistory();
+    final historyContextLength = await _settingsService
+        .getHistoryContextLength();
     final systemPrompt = await _buildSystemPrompt(
       presetSystemPrompt,
       l10n,
@@ -446,21 +357,29 @@ class AIService {
       notice: l10n.worldInfoInjectionNotice,
     );
 
-    // 根据设置决定是否添加当前时间信息到用户消息
-    final messageToSend = addTimeToPrompt
+    final messageWithTime = addTimeToPrompt
         ? '$message\n\n${l10n.currentTime}${TimeUtils.now()}'
         : message;
 
     try {
-      return await provider.sendMessage(
-        message: messageToSend,
-        chatHistory: effectiveHistory,
+      final encoded = await _attachmentEncoder.encode(
+        message: messageWithTime,
         attachments: attachments,
+        l10n: l10n,
+        useTextAttachmentTool: false,
+      );
+      final service = _createToolChatService(CompositeToolExecutor(const []));
+      return await service.runToCompletion(
+        config: config,
+        message: encoded.text,
+        userParts: encoded.parts,
+        history: effectiveHistory,
         systemPrompt: systemPrompt,
         temperature: temperature,
         maxTokens: maxTokens,
         thinkingMode: thinkingMode,
-        l10n: l10n,
+        enableHistory: enableHistory,
+        historyContextLength: historyContextLength,
       );
     } catch (e) {
       throw _handleError(e, l10n);
@@ -469,30 +388,26 @@ class AIService {
 
   /// 生成一次记忆更新结果。
   ///
-  /// 使用当前激活平台的非流式接口。待总结的消息块由调用方序列化进
-  /// [userPrompt]，[chatHistory] 故意传空，避免被 provider 的
-  /// `historyContextLength` 二次截断。
+  /// 待总结的消息块由调用方序列化进 [userPrompt]，`enableHistory` 故意关闭，
+  /// 避免被 `historyContextLength` 二次截断。
   Future<String> generateMemoryUpdate({
     required String systemPrompt,
     required String userPrompt,
     required AppLocalizations l10n,
   }) async {
-    final apiKey = await _settingsService.getApiKey();
-    if (apiKey.isEmpty) {
-      throw Exception(l10n.configureApiKeyFirst);
-    }
-
-    final provider = await _getProvider();
+    final config = await _getVerifiedPlatformConfig(l10n);
     try {
-      final response = await provider.sendMessage(
+      final service = _createToolChatService(CompositeToolExecutor(const []));
+      final response = await service.runToCompletion(
+        config: config,
         message: userPrompt,
-        chatHistory: const [],
-        attachments: const [],
+        history: const [],
         systemPrompt: systemPrompt,
         temperature: MemoryPolicy.updateTemperature,
         maxTokens: MemoryPolicy.maxUpdateTokens,
         thinkingMode: false,
-        l10n: l10n,
+        enableHistory: false,
+        historyContextLength: 0,
       );
       return (response['content'] as String? ?? '').trim();
     } catch (e) {
@@ -502,18 +417,8 @@ class AIService {
 
   /// 发送消息到AI模型（流式方式）
   ///
-  /// 参数:
-  ///   message - 用户输入的文本消息
-  ///   chatHistory - 聊天历史记录（用于上下文）
-  ///   attachments - 附件列表（可选，默认为空）
-  ///   thinkingMode - 是否启用思考模式
-  ///   presetSystemPrompt - 预设系统提示词
-  ///   l10n - 国际化对象
-  /// 返回值:
-  ///   返回一个`Stream<Map<String, dynamic>>`，实时输出AI模型的响应片段
-  ///   Map包含 'type' 和 'content' 字段，type可以是 'reasoning' 或 'answer'
-  /// 异常:
-  ///   抛出Exception当API密钥未配置或网络请求失败时
+  /// 所有 13 个平台统一走 [ToolChatService] -> [AgentRunner] -> 协议层 Provider，
+  /// 同时支持多模态附件（图片/PDF/音视频）与内置/MCP 工具在同一轮内协同工作。
   Stream<Map<String, dynamic>> sendMessageStreaming(
     String message,
     List<Message> chatHistory, {
@@ -529,13 +434,12 @@ class AIService {
     MemoryRecallHandler? memoryRecallHandler,
     required AppLocalizations l10n,
   }) async* {
-    final apiKey = await _settingsService.getApiKey();
-    if (apiKey.isEmpty) {
-      throw Exception(l10n.configureApiKeyFirst);
-    }
-
+    final config = await _getVerifiedPlatformConfig(l10n);
     final temperature = await _settingsService.getTemperature();
     final maxTokens = await _settingsService.getMaxTokens();
+    final enableHistory = await _settingsService.getEnableHistory();
+    final historyContextLength = await _settingsService
+        .getHistoryContextLength();
     final systemPrompt = await _buildSystemPrompt(
       presetSystemPrompt,
       l10n,
@@ -554,12 +458,16 @@ class AIService {
     );
 
     try {
-      final config = await _settingsService.getActivePlatformConfig();
-      final attachmentContext = AttachmentToolContext.fromTextAttachments(
-        attachments,
+      final supportsTools = AIProviderFactory.supportsTools(config.apiType);
+      final encoded = await _attachmentEncoder.encode(
+        message: message,
+        attachments: attachments,
+        l10n: l10n,
+        useTextAttachmentTool: supportsTools,
       );
-      if ((attachments.isEmpty || attachmentContext != null) &&
-          _supportsTools(config.apiType)) {
+
+      AIToolExecutor executor = CompositeToolExecutor(const []);
+      if (supportsTools) {
         final servers = await _settingsService.getMcpServers();
         if (servers.any((server) => server.enabled)) {
           yield {'type': 'tool_status', 'message': '正在发现 MCP 工具...'};
@@ -587,7 +495,8 @@ class AIService {
             .getBuiltinLunarCalendarEnabled();
         final userProfileEnabled = await _settingsService
             .getBuiltinUserProfileEnabled();
-        final executor = buildToolExecutor(
+
+        executor = buildToolExecutor(
           timeEnabled: addTimeToPrompt,
           calculatorEnabled: calculatorEnabled,
           textToolsEnabled: textToolsEnabled,
@@ -595,90 +504,100 @@ class AIService {
           unitConvertEnabled: unitConvertEnabled,
           lunarCalendarEnabled: lunarCalendarEnabled,
           userProfileEnabled: userProfileEnabled,
-          attachmentContext: attachmentContext,
+          attachmentContext: encoded.textToolContext,
           manager: manager,
           memoryNoteSink: memoryNoteSink,
           memoryRecallHandler: memoryRecallHandler,
         );
-        if (executor.tools.isNotEmpty) {
-          final enableHistory = await _settingsService.getEnableHistory();
-          final historyContextLength = await _settingsService
-              .getHistoryContextLength();
-          final toolService =
-              _toolChatServiceFactory?.call(executor) ??
-              ToolChatService(executor: executor);
-          final toolMessage = attachmentContext == null
-              ? message
-              : message.trim().isEmpty
-              ? attachmentContext.manifest
-              : '$message\n\n${attachmentContext.manifest}';
-          yield* toolService.run(
-            config: config,
-            // 时间由内置工具提供，工具路径不再把时间拼进用户消息。
-            message: toolMessage,
-            history: effectiveHistory,
-            systemPrompt: systemPrompt,
-            temperature: temperature,
-            maxTokens: maxTokens,
-            thinkingMode: thinkingMode,
-            enableHistory: enableHistory,
-            historyContextLength: historyContextLength,
-          );
-          return;
+      }
+
+      // 启用了时间注入但当前未挂载时间工具时，将当前时间附在用户文本末尾。
+      final hasTimeTool = executor.tools.any(
+        (tool) => tool.name == 'builtin__get_time',
+      );
+      var finalText = encoded.text;
+      var finalParts = encoded.parts;
+      if (addTimeToPrompt && !hasTimeTool) {
+        final timeLine = '${l10n.currentTime}${TimeUtils.now()}';
+        finalText = finalText.isEmpty ? timeLine : '$finalText\n\n$timeLine';
+        if (finalParts.isNotEmpty) {
+          finalParts = [
+            ...finalParts,
+            AITextPart(timeLine),
+          ];
         }
       }
 
-      // 工具调用不可用时（非文本附件或不支持工具的模型）保留提示词时间兜底。
-      final messageToSend = addTimeToPrompt
-          ? '$message\n\n${l10n.currentTime}${TimeUtils.now()}'
-          : message;
-
-      final provider = await _getProvider();
-      yield* provider.sendMessageStreaming(
-        message: messageToSend,
-        chatHistory: effectiveHistory,
-        attachments: attachments,
+      final toolService = _createToolChatService(executor);
+      await for (final event in toolService.run(
+        config: config,
+        message: finalText,
+        userParts: finalParts,
+        history: effectiveHistory,
         systemPrompt: systemPrompt,
         temperature: temperature,
         maxTokens: maxTokens,
         thinkingMode: thinkingMode,
-        l10n: l10n,
-      );
+        enableHistory: enableHistory,
+        historyContextLength: historyContextLength,
+      )) {
+        yield event;
+      }
     } catch (e) {
       throw _handleError(e, l10n);
     }
   }
 
-  /// 生成对话标题
-  ///
-  /// 参数:
-  ///   messages - 对话消息列表
-  ///   l10n - 国际化对象
-  /// 返回值:
-  ///   生成的对话标题（简短摘要）
-  /// 异常:
-  ///   抛出Exception当API密钥未配置或网络请求失败时
+  /// 生成对话标题（走统一协议层）
   Future<String> generateConversationTitle(
     List<Message> messages, {
     required AppLocalizations l10n,
   }) async {
-    final apiKey = await _settingsService.getApiKey();
-    if (apiKey.isEmpty) {
-      throw Exception(l10n.configureApiKeyFirst);
-    }
+    final config = await _getVerifiedPlatformConfig(l10n);
 
-    final provider = await _getProvider();
+    final summaryMessages = messages.take(6).toList();
+    final conversationSummary = summaryMessages
+        .map((msg) {
+          final role = msg.isUser ? l10n.providerUser : l10n.providerAi;
+          return '$role: ${msg.content.trim()}';
+        })
+        .join('\n');
 
     try {
-      return await provider.generateConversationTitle(messages, l10n: l10n);
+      final service = _createToolChatService(CompositeToolExecutor(const []));
+      final response = await service.runToCompletion(
+        config: config,
+        message: l10n.providerTitleGenUserPrompt(conversationSummary),
+        history: const [],
+        systemPrompt: l10n.providerTitleGenSystemPrompt,
+        temperature: 0.3,
+        // 强制思考模型（Gemini 4 / Grok 4.7 / Claude 5 / Kimi K3 / GLM 5.4 / MiniMax M3）
+        // 的输出上限包含内部推理 token，给足余量避免标题被思考耗尽。
+        maxTokens: config.apiType == 'gemini' ? 512 : 256,
+        thinkingMode: false,
+        enableHistory: false,
+        historyContextLength: 0,
+      );
+
+      var title = (response['content'] as String? ?? '').trim();
+      if (title.startsWith('"') ||
+          title.startsWith("'") ||
+          title.startsWith('|')) {
+        title = title.substring(1);
+      }
+      if (title.endsWith('"') || title.endsWith("'") || title.endsWith('|')) {
+        title = title.substring(0, title.length - 1);
+      }
+      if (title.length > 20) {
+        title = '${title.substring(0, 20)}...';
+      }
+      return title;
     } catch (e) {
       throw _handleError(e, l10n);
     }
   }
 
-  /// 统一错误处理
-  ///
-  /// 将各种错误转换为用户友好的异常消息
+  /// 统一错误处理：将底层协议异常与网络错误转换为本地化提示。
   Exception _handleError(dynamic e, AppLocalizations l10n) {
     if (e is AIError) {
       switch (e.type) {
@@ -697,14 +616,17 @@ class AIService {
             ),
           );
         case AIErrorType.invalidResponse:
-          return Exception(l10n.providerInvalidResponseFormat);
+          return Exception(
+            e.statusCode != null
+                ? l10n.providerApiError(e.message, e.statusCode!)
+                : l10n.providerInvalidResponseFormat,
+          );
         case AIErrorType.unsupported:
         case AIErrorType.cancelled:
           return Exception(e.message);
       }
     }
 
-    // 如果已经是 API 错误，直接重新抛出
     if (e.toString().contains('API错误: ') ||
         e.toString().contains('API Error: ') ||
         e.toString().contains('Gemini API错误: ') ||
@@ -712,7 +634,6 @@ class AIService {
       return e as Exception;
     }
 
-    // 根据错误类型提供更详细的错误信息
     final errorMsg = e.toString();
     if (errorMsg.contains('timeout') || errorMsg.contains('Timeout')) {
       return Exception(l10n.requestTimeout(e.toString()));

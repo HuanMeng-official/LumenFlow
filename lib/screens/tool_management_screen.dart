@@ -2,8 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../ai/mcp/mcp_client.dart';
 import '../ai/mcp/mcp_models.dart';
-import '../ai/providers/chat_completions_profile.dart';
-import '../ai/providers/responses_tool_provider.dart';
+import '../ai/providers/ai_provider_factory.dart';
 import '../l10n/app_localizations.dart';
 import '../services/settings_service.dart';
 import '../services/version_service.dart';
@@ -259,10 +258,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
   }
 
   bool get _platformSupportsTools =>
-      ChatCompletionsProfiles.forType(_activePlatformType) != null ||
-      ResponsesToolProfiles.supports(_activePlatformType) ||
-      _activePlatformType == 'claude' ||
-      _activePlatformType == 'gemini';
+      AIProviderFactory.supportsTools(_activePlatformType);
 
   Widget _memoryToolTile(
     BuildContext context, {
