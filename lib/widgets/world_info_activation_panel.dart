@@ -305,29 +305,23 @@ class _WorldInfoTriggerTesterState extends State<WorldInfoTriggerTester> {
       return;
     }
 
-    await showCupertinoModalPopup<void>(
+    await showSwiftActionSheet<void>(
       context: context,
-      builder: (sheetContext) => CupertinoActionSheet(
-        title: Text(l10n.growthSimulatorStage),
-        actions: [
-          for (final stage in growth.stages)
-            CupertinoActionSheetAction(
-              onPressed: () {
-                Navigator.pop(sheetContext);
-                selectStage(stage);
-              },
-              child: Text(
-                '${stage.name}'
+      title: l10n.growthSimulatorStage,
+      actions: [
+        for (final stage in growth.stages)
+          SwiftActionSheetAction(
+            isDefault: stage.id == _simStageId,
+            label: '${stage.name}'
                 '${stage.isEnding ? ' · ${l10n.growthEndingBadge}' : ''}'
                 '${stage.id == _simStageId ? ' ✓' : ''}',
-              ),
-            ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(sheetContext),
-          child: Text(l10n.cancel),
-        ),
-      ),
+            onPressed: () {
+              Navigator.pop(context);
+              selectStage(stage);
+            },
+          ),
+      ],
+      cancelLabel: l10n.cancel,
     );
   }
 

@@ -67,8 +67,14 @@ class _PresetDetailViewState extends State<PresetDetailView> {
     final l10n = AppLocalizations.of(context)!;
 
     if (!widget.wide) {
+      final mediaPadding = MediaQuery.paddingOf(context);
       return SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          12 + mediaPadding.top,
+          16,
+          28 + mediaPadding.bottom,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -952,52 +958,47 @@ class _PresetDetailPageState extends State<PresetDetailPage> {
 
   Future<void> _showMoreMenu() async {
     final l10n = AppLocalizations.of(context)!;
-    await showCupertinoModalPopup<void>(
+    await showSwiftActionSheet<void>(
       context: context,
-      builder: (sheetContext) => CupertinoActionSheet(
-        actions: [
-          if (_preset.isUserPreset && widget.onEdit != null)
-            CupertinoActionSheetAction(
-              onPressed: () {
-                Navigator.pop(sheetContext);
-                widget.onEdit!(_preset);
-              },
-              child: Text(l10n.editPreset),
-            ),
-          if (widget.onDuplicate != null)
-            CupertinoActionSheetAction(
-              onPressed: () {
-                Navigator.pop(sheetContext);
-                widget.onDuplicate!(_preset);
-              },
-              child: Text(l10n.presetDuplicate),
-            ),
-          if (widget.onExport != null)
-            CupertinoActionSheetAction(
-              onPressed: () {
-                Navigator.pop(sheetContext);
-                widget.onExport!(_preset);
-              },
-              child: Text(l10n.presetExport),
-            ),
-          if (_preset.isUserPreset && widget.onDelete != null)
-            CupertinoActionSheetAction(
-              isDestructiveAction: true,
-              onPressed: () async {
-                Navigator.pop(sheetContext);
-                final deleted = await widget.onDelete!(_preset);
-                if (deleted && mounted) {
-                  Navigator.of(context).pop();
-                }
-              },
-              child: Text(l10n.delete),
-            ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(sheetContext),
-          child: Text(l10n.cancel),
-        ),
-      ),
+      actions: [
+        if (_preset.isUserPreset && widget.onEdit != null)
+          SwiftActionSheetAction(
+            label: l10n.editPreset,
+            onPressed: () {
+              Navigator.pop(context);
+              widget.onEdit!(_preset);
+            },
+          ),
+        if (widget.onDuplicate != null)
+          SwiftActionSheetAction(
+            label: l10n.presetDuplicate,
+            onPressed: () {
+              Navigator.pop(context);
+              widget.onDuplicate!(_preset);
+            },
+          ),
+        if (widget.onExport != null)
+          SwiftActionSheetAction(
+            label: l10n.presetExport,
+            onPressed: () {
+              Navigator.pop(context);
+              widget.onExport!(_preset);
+            },
+          ),
+        if (_preset.isUserPreset && widget.onDelete != null)
+          SwiftActionSheetAction(
+            label: l10n.delete,
+            isDestructive: true,
+            onPressed: () async {
+              Navigator.pop(context);
+              final deleted = await widget.onDelete!(_preset);
+              if (deleted && mounted) {
+                Navigator.of(context).pop();
+              }
+            },
+          ),
+      ],
+      cancelLabel: l10n.cancel,
     );
   }
 
@@ -1023,44 +1024,61 @@ class _PresetDetailPageState extends State<PresetDetailPage> {
           onPressed: _showMoreMenu,
         ),
       ),
-      child: Column(
-        children: [
-          Expanded(
-            child: SafeArea(
-              bottom: widget.onStartChat == null,
-              child: PresetDetailView(
-                preset: _preset,
-                wide: false,
-                showHeaderActions: false,
-              ),
-            ),
-          ),
-          if (widget.onStartChat != null)
-            SwiftMaterialSurface(
-              tier: SwiftMaterialTier.regular,
-              radius: 0,
-              showBorder: false,
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-              child: SafeArea(
-                top: false,
-                child: SizedBox(
-                  width: double.infinity,
-                  child: SwiftButton(
-                    label: l10n.startChat,
-                    icon: CupertinoIcons.chat_bubble_text_fill,
-                    style: SwiftButtonStyle.filled,
-                    radius: SwiftRadius.pill,
-                    enableHaptic: true,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                      widget.onStartChat!();
-                    },
+      child: Builder(
+        builder: (innerContext) {
+          final mq = MediaQuery.of(innerContext);
+          final detailMediaQuery = widget.onStartChat == null
+              ? mq
+              : mq.copyWith(
+                  padding: mq.padding.copyWith(
+                    bottom: mq.padding.bottom + 72,
+                  ),
+                );
+          return Stack(
+            children: [
+              Positioned.fill(
+                child: MediaQuery(
+                  data: detailMediaQuery,
+                  child: PresetDetailView(
+                    preset: _preset,
+                    wide: false,
+                    showHeaderActions: false,
                   ),
                 ),
               ),
-            ),
-        ],
+              if (widget.onStartChat != null)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: SwiftMaterialSurface(
+                    tier: SwiftMaterialTier.regular,
+                    radius: 0,
+                    showBorder: false,
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+                    child: SafeArea(
+                      top: false,
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: SwiftButton(
+                          label: l10n.startChat,
+                          icon: CupertinoIcons.chat_bubble_text_fill,
+                          style: SwiftButtonStyle.filled,
+                          radius: SwiftRadius.pill,
+                          enableHaptic: true,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          onPressed: () {
+                            Navigator.of(context).pop();
+                            widget.onStartChat!();
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
       ),
     );
   }

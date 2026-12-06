@@ -134,7 +134,6 @@ class _PresetEditScreenState extends State<PresetEditScreen> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 720),
           child: ListView(
-            padding: const EdgeInsets.only(bottom: 32),
             children: [
               SettingsSection(
                 title: l10n.presetEditTitle,
@@ -157,6 +156,7 @@ class _PresetEditScreenState extends State<PresetEditScreen> {
                   ),
                 ],
               ),
+              const SizedBox(height: 32),
             ],
           ),
         ),
@@ -373,7 +373,6 @@ class _PresetImportScreenState extends State<PresetImportScreen> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 720),
           child: ListView(
-            padding: const EdgeInsets.only(bottom: 32),
             children: [
               SettingsSection(
                 title: l10n.importPresetDialogTitle,
@@ -419,6 +418,7 @@ class _PresetImportScreenState extends State<PresetImportScreen> {
                       ),
                   ],
                 ),
+              const SizedBox(height: 32),
             ],
           ),
         ),

@@ -152,7 +152,25 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
           onPressed: _isLoading ? null : _reload,
         ),
       ),
-      child: SafeArea(child: body),
+      child: Builder(
+        builder: (innerContext) => _isLoading
+            ? const Center(child: CupertinoActivityIndicator())
+            : widget.roleplayMode
+                ? _buildRoleplay(
+                    innerContext,
+                    l10n,
+                    memory ?? ConversationMemory.empty(),
+                    _pendingNotes,
+                  )
+                : ((memory == null || memory.isEmpty) && _pendingNotes.isEmpty)
+                    ? _buildEmpty(innerContext, l10n)
+                    : _buildContent(
+                        innerContext,
+                        l10n,
+                        memory ?? ConversationMemory.empty(),
+                        _pendingNotes,
+                      ),
+      ),
     );
   }
 
@@ -325,10 +343,13 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
       ),
     );
 
+    final mediaPadding =
+        widget.embedded ? EdgeInsets.zero : MediaQuery.paddingOf(context);
     return ListView(
-      padding: widget.embedded
-          ? const EdgeInsets.fromLTRB(12, 12, 12, 8)
-          : const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      padding: (widget.embedded
+              ? const EdgeInsets.fromLTRB(12, 12, 12, 8)
+              : const EdgeInsets.fromLTRB(16, 16, 16, 8)) +
+          mediaPadding,
       children: children,
     );
   }
@@ -395,29 +416,23 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
       return;
     }
 
-    await showCupertinoModalPopup<void>(
+    await showSwiftActionSheet<void>(
       context: context,
-      builder: (sheetContext) => CupertinoActionSheet(
-        title: Text(l10n.growthSwitchStageTitle),
-        actions: [
-          for (final stage in config.stages)
-            CupertinoActionSheetAction(
-              onPressed: () {
-                Navigator.pop(sheetContext);
-                selectStage(stage);
-              },
-              child: Text(
-                '${stage.name}'
+      title: l10n.growthSwitchStageTitle,
+      actions: [
+        for (final stage in config.stages)
+          SwiftActionSheetAction(
+            isDefault: stage.id == currentStage.id,
+            label: '${stage.name}'
                 '${stage.isEnding ? ' · ${l10n.growthEndingBadge}' : ''}'
                 '${stage.id == currentStage.id ? ' ✓' : ''}',
-              ),
-            ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(sheetContext),
-          child: Text(l10n.cancel),
-        ),
-      ),
+            onPressed: () {
+              Navigator.pop(context);
+              selectStage(stage);
+            },
+          ),
+      ],
+      cancelLabel: l10n.cancel,
     );
   }
 
@@ -683,10 +698,13 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
       ),
     );
 
+    final mediaPadding =
+        widget.embedded ? EdgeInsets.zero : MediaQuery.paddingOf(context);
     return ListView(
-      padding: widget.embedded
-          ? const EdgeInsets.fromLTRB(12, 12, 12, 8)
-          : const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      padding: (widget.embedded
+              ? const EdgeInsets.fromLTRB(12, 12, 12, 8)
+              : const EdgeInsets.fromLTRB(16, 16, 16, 8)) +
+          mediaPadding,
       children: children,
     );
   }

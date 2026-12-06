@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../models/preset_import_result.dart';
 import '../models/prompt_preset.dart';
@@ -31,18 +32,17 @@ class PresetUiActions {
   }) async {
     if (!context.mounted) return;
     final l10n = AppLocalizations.of(context)!;
-    await showCupertinoDialog<void>(
+    await showSwiftAlertDialog<void>(
       context: context,
-      builder: (dialogContext) => CupertinoAlertDialog(
-        title: Text(title),
-        content: Text(message),
-        actions: [
-          CupertinoDialogAction(
-            child: Text(l10n.ok),
-            onPressed: () => Navigator.pop(dialogContext),
-          ),
-        ],
-      ),
+      title: title,
+      message: message,
+      actions: [
+        SwiftDialogAction(
+          label: l10n.ok,
+          isDefault: true,
+          onPressed: () => Navigator.pop(context),
+        ),
+      ],
     );
   }
 
@@ -278,23 +278,21 @@ class PresetUiActions {
     PromptPreset preset,
   ) async {
     final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showCupertinoDialog<bool>(
+    final confirmed = await showSwiftAlertDialog<bool>(
       context: context,
-      builder: (dialogContext) => CupertinoAlertDialog(
-        title: Text(l10n.deletePresetDialogTitle),
-        content: Text(l10n.deletePresetConfirm(preset.name)),
-        actions: [
-          CupertinoDialogAction(
-            child: Text(l10n.cancel),
-            onPressed: () => Navigator.pop(dialogContext, false),
-          ),
-          CupertinoDialogAction(
-            isDestructiveAction: true,
-            child: Text(l10n.delete),
-            onPressed: () => Navigator.pop(dialogContext, true),
-          ),
-        ],
-      ),
+      title: l10n.deletePresetDialogTitle,
+      message: l10n.deletePresetConfirm(preset.name),
+      actions: [
+        SwiftDialogAction(
+          label: l10n.cancel,
+          onPressed: () => Navigator.pop(context, false),
+        ),
+        SwiftDialogAction(
+          label: l10n.delete,
+          isDestructive: true,
+          onPressed: () => Navigator.pop(context, true),
+        ),
+      ],
     );
     if (confirmed != true) return false;
     try {
@@ -330,22 +328,21 @@ class PresetUiActions {
   static Future<void> launchRoleCardGenerator(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
     if (!_httpServerService.isRunning) {
-      final confirmed = await showCupertinoDialog<bool>(
+      final confirmed = await showSwiftAlertDialog<bool>(
         context: context,
-        builder: (dialogContext) => CupertinoAlertDialog(
-          title: Text(l10n.httpServerNotRunningTitle),
-          content: Text(l10n.httpServerNotRunningMessage),
-          actions: [
-            CupertinoDialogAction(
-              child: Text(l10n.cancel),
-              onPressed: () => Navigator.pop(dialogContext, false),
-            ),
-            CupertinoDialogAction(
-              child: Text(l10n.startServerButton),
-              onPressed: () => Navigator.pop(dialogContext, true),
-            ),
-          ],
-        ),
+        title: l10n.httpServerNotRunningTitle,
+        message: l10n.httpServerNotRunningMessage,
+        actions: [
+          SwiftDialogAction(
+            label: l10n.cancel,
+            onPressed: () => Navigator.pop(context, false),
+          ),
+          SwiftDialogAction(
+            label: l10n.startServerButton,
+            isDefault: true,
+            onPressed: () => Navigator.pop(context, true),
+          ),
+        ],
       );
       if (confirmed != true) return;
       if (!context.mounted) return;

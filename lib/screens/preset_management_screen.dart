@@ -394,7 +394,31 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
           onPressed: _handleImport,
         ),
       ),
-      child: SafeArea(child: body),
+      child: Builder(
+        builder: (innerContext) => _isLoading
+            ? const Center(child: CupertinoActivityIndicator())
+            : _errorMessage != null
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(
+                        _errorMessage!,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: SwiftColors.labelSecondary(innerContext),
+                        ),
+                      ),
+                    ),
+                  )
+                : _buildGalleryBody(
+                    innerContext,
+                    l10n,
+                    builtIn: builtIn,
+                    userPresets: userPresets,
+                    hasAnyPresets: hasAnyPresets,
+                    hasActiveFilter: hasActiveFilter,
+                  ),
+      ),
     );
   }
 
@@ -630,8 +654,11 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
     required bool hasAnyPresets,
     required bool hasActiveFilter,
   }) {
+    final mediaPadding = MediaQuery.paddingOf(context);
     return CustomScrollView(
       slivers: [
+        if (!widget.embedded && mediaPadding.top > 0)
+          SliverToBoxAdapter(child: SizedBox(height: mediaPadding.top)),
         if (_issues.isNotEmpty)
           SliverToBoxAdapter(child: _buildIssuesBanner(l10n)),
         if (hasAnyPresets)
@@ -693,7 +720,9 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
           ),
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.only(bottom: 32),
+            padding: EdgeInsets.only(
+              bottom: 32 + (widget.embedded ? 0 : mediaPadding.bottom),
+            ),
             child: SettingsSection(
               title: l10n.httpServerSwitchLabel,
               footer: l10n.httpServerDescription,
