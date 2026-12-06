@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
+import '../contracts/ai_content_part.dart';
 import '../contracts/ai_error.dart';
 import '../contracts/ai_message.dart';
 import '../contracts/ai_request.dart';
@@ -18,6 +19,7 @@ class _ToolCallBuilder {
   String? id;
   String name = '';
   final StringBuffer arguments = StringBuffer();
+  bool streamingArguments = false;
 }
 
 /// Streams a Gemini Interactions request with client tools.
@@ -54,148 +56,191 @@ class GeminiToolProvider
     request.cancellationToken?.throwIfCancelled();
 
     final client = _clientFactory();
-    final decoder = SseDecoder();
-    final stepTypes = <int, String>{};
-    final builders = <int, _ToolCallBuilder>{};
-    final answer = StringBuffer();
-    final reasoning = StringBuffer();
-    var sawEvent = false;
-
     try {
-      final response = await _sendWithRetry(client, request);
-      final contentType =
-          (response.headers['content-type'] ??
-                  response.headers['Content-Type'] ??
-                  '')
-              .toLowerCase();
+      for (var attempt = 0; ; attempt++) {
+        request.cancellationToken?.throwIfCancelled();
 
-      if (contentType.contains('application/json')) {
-        final body = await response.stream.bytesToString().timeout(
-          streamingTimeout,
-        );
-        yield* _parseNonStreamingBody(body);
-        _markToolResultsSent(request.messages);
-        return;
-      }
+        final decoder = SseDecoder();
+        final stepTypes = <int, String>{};
+        final builders = <int, _ToolCallBuilder>{};
+        final answer = StringBuffer();
+        final reasoning = StringBuffer();
+        var sawEvent = false;
+        var hasYielded = false;
 
-      if (contentType.isNotEmpty &&
-          !contentType.contains('text/event-stream')) {
-        throw AIError(
-          type: AIErrorType.invalidResponse,
-          message: 'Unexpected response content type: $contentType',
-        );
-      }
+        try {
+          final response = await _sendOnce(client, request);
+          final contentType =
+              (response.headers['content-type'] ??
+                      response.headers['Content-Type'] ??
+                      '')
+                  .toLowerCase();
 
-      final iterator = StreamIterator<String>(
-        response.stream.timeout(streamingTimeout).transform(utf8.decoder),
-      );
-
-      try {
-        while (true) {
-          final hasNext = await _nextOrCancel(
-            iterator,
-            request.cancellationToken,
-          );
-          if (!hasNext) break;
-
-          for (final event in decoder.add(iterator.current)) {
-            final data = event.data.trim();
-            if (data.isEmpty) continue;
-            if (data == '[DONE]') {
-              yield* _emitToolCalls(builders);
-              _markToolResultsSent(request.messages);
-              return;
-            }
-
-            sawEvent = true;
-            final parsed = _parseEvent(
-              data,
-              event.event,
-              stepTypes,
-              builders,
-              answer,
-              reasoning,
+          if (contentType.contains('application/json')) {
+            final body = await response.stream.bytesToString().timeout(
+              streamingTimeout,
             );
-            for (final parsedEvent in parsed.events) {
-              yield parsedEvent;
+            await for (final event in _parseNonStreamingBody(body)) {
+              hasYielded = true;
+              yield event;
             }
-            if (parsed.terminal) {
-              yield* _emitToolCalls(builders);
-              _markToolResultsSent(request.messages);
-              return;
-            }
-          }
-        }
-
-        for (final event in decoder.flush()) {
-          final data = event.data.trim();
-          if (data.isEmpty || data == '[DONE]') continue;
-          sawEvent = true;
-          final parsed = _parseEvent(
-            data,
-            event.event,
-            stepTypes,
-            builders,
-            answer,
-            reasoning,
-          );
-          for (final parsedEvent in parsed.events) {
-            yield parsedEvent;
-          }
-          if (parsed.terminal) {
-            yield* _emitToolCalls(builders);
             _markToolResultsSent(request.messages);
             return;
           }
-        }
 
-        if (!sawEvent) {
-          throw const AIError(
-            type: AIErrorType.invalidResponse,
-            message: 'Stream ended before any event was received',
+          if (contentType.isNotEmpty &&
+              !contentType.contains('text/event-stream')) {
+            throw AIError(
+              type: AIErrorType.invalidResponse,
+              message: 'Unexpected response content type: $contentType',
+            );
+          }
+
+          final iterator = StreamIterator<String>(
+            response.stream.timeout(streamingTimeout).transform(utf8.decoder),
           );
-        }
 
-        yield* _emitToolCalls(builders);
-        _markToolResultsSent(request.messages);
-      } finally {
-        await iterator.cancel();
+          try {
+            while (true) {
+              final hasNext = await _nextOrCancel(
+                iterator,
+                request.cancellationToken,
+              );
+              if (!hasNext) break;
+
+              for (final event in decoder.add(iterator.current)) {
+                final data = event.data.trim();
+                if (data.isEmpty) continue;
+                if (data == '[DONE]') {
+                  await for (final callEvent in _emitToolCalls(builders)) {
+                    hasYielded = true;
+                    yield callEvent;
+                  }
+                  _markToolResultsSent(request.messages);
+                  return;
+                }
+
+                sawEvent = true;
+                final parsed = _parseEvent(
+                  data,
+                  event.event,
+                  stepTypes,
+                  builders,
+                  answer,
+                  reasoning,
+                );
+                for (final parsedEvent in parsed.events) {
+                  hasYielded = true;
+                  yield parsedEvent;
+                }
+                if (parsed.terminal) {
+                  await for (final callEvent in _emitToolCalls(builders)) {
+                    hasYielded = true;
+                    yield callEvent;
+                  }
+                  _markToolResultsSent(request.messages);
+                  return;
+                }
+              }
+            }
+
+            for (final event in decoder.flush()) {
+              final data = event.data.trim();
+              if (data.isEmpty || data == '[DONE]') continue;
+              sawEvent = true;
+              final parsed = _parseEvent(
+                data,
+                event.event,
+                stepTypes,
+                builders,
+                answer,
+                reasoning,
+              );
+              for (final parsedEvent in parsed.events) {
+                hasYielded = true;
+                yield parsedEvent;
+              }
+              if (parsed.terminal) {
+                await for (final callEvent in _emitToolCalls(builders)) {
+                  hasYielded = true;
+                  yield callEvent;
+                }
+                _markToolResultsSent(request.messages);
+                return;
+              }
+            }
+
+            if (!sawEvent) {
+              throw const AIError(
+                type: AIErrorType.invalidResponse,
+                message: 'Stream ended before any event was received',
+              );
+            }
+
+            throw const AIError(
+              type: AIErrorType.invalidResponse,
+              message: 'Stream ended before completion',
+            );
+          } finally {
+            await iterator.cancel();
+          }
+        } catch (error) {
+          final aiError = _normalizeStreamError(error);
+          // 尚未向调用方输出任何内容前，遇到可重试错误（含 SSE 首帧 503/429）自动退避重试。
+          if (!hasYielded && aiError.isRetryable && attempt < maxRetries) {
+            await _waitRetryDelay(attempt, request.cancellationToken);
+            continue;
+          }
+          throw aiError;
+        }
       }
-    } on AIError {
-      rethrow;
-    } on TimeoutException catch (error) {
-      throw AIError(
+    } finally {
+      client.close();
+    }
+  }
+
+  AIError _normalizeStreamError(Object error) {
+    if (error is AIError) return error;
+    if (error is TimeoutException) {
+      return AIError(
         type: AIErrorType.timeout,
         message: error.message ?? 'Streaming timed out',
         cause: error,
       );
-    } on SocketException catch (error) {
-      throw AIError(
+    }
+    if (error is SocketException) {
+      return AIError(
         type: AIErrorType.network,
         message: error.message,
         cause: error,
       );
-    } on http.ClientException catch (error) {
-      throw AIError(
+    }
+    if (error is http.ClientException) {
+      return AIError(
         type: AIErrorType.network,
         message: error.message,
         cause: error,
       );
-    } on FormatException catch (error) {
-      throw AIError(
+    }
+    if (error is FormatException) {
+      return AIError(
         type: AIErrorType.invalidResponse,
         message: error.message,
         cause: error,
       );
-    } catch (error) {
-      throw AIError(
+    }
+    if (error is TypeError) {
+      return AIError(
         type: AIErrorType.invalidResponse,
         message: error.toString(),
         cause: error,
       );
-    } finally {
-      client.close();
     }
+    return AIError(
+      type: AIErrorType.invalidResponse,
+      message: error.toString(),
+      cause: error,
+    );
   }
 
   ({List<AIStreamEvent> events, bool terminal}) _parseEvent(
@@ -308,10 +353,12 @@ class GeminiToolProvider
           final partial =
               deltaMap['partial_arguments'] ?? deltaMap['arguments'];
           if (partial is String) {
-            builders
-                .putIfAbsent(index, _ToolCallBuilder.new)
-                .arguments
-                .write(partial);
+            final builder = builders.putIfAbsent(index, _ToolCallBuilder.new);
+            if (!builder.streamingArguments) {
+              builder.arguments.clear();
+              builder.streamingArguments = true;
+            }
+            builder.arguments.write(partial);
           }
         } else if (deltaType == 'thought_summary' || deltaType == 'thought') {
           final texts = _extractTexts(deltaMap['content']).toList();
@@ -363,6 +410,7 @@ class GeminiToolProvider
         return (events: const [], terminal: true);
 
       case 'interaction.completed':
+      case 'interaction.complete':
         final completed = map['interaction'];
         final status = completed is Map
             ? completed['status']?.toString() ?? ''
@@ -542,7 +590,7 @@ class GeminiToolProvider
       'model': _normalizeModel(request.model),
       'input': built.input,
       'stream': true,
-      'store': true,
+      'store': request.tools.isNotEmpty,
       if (built.system.isNotEmpty) 'system_instruction': built.system,
       'generation_config': {
         'max_output_tokens': _effectiveMaxTokens(request.maxTokens),
@@ -587,9 +635,7 @@ class GeminiToolProvider
           case AIMessageRole.user:
             input.add({
               'type': 'user_input',
-              'content': [
-                {'type': 'text', 'text': message.content},
-              ],
+              'content': _encodeGeminiUserParts(message),
             });
           case AIMessageRole.assistant:
             if (message.content.trim().isNotEmpty) {
@@ -640,14 +686,46 @@ class GeminiToolProvider
           index > lastToolIndex) {
         input.add({
           'type': 'user_input',
-          'content': [
-            {'type': 'text', 'text': message.content},
-          ],
+          'content': _encodeGeminiUserParts(message),
         });
       }
     }
 
     return (input: input, system: system.toString());
+  }
+
+  List<Map<String, dynamic>> _encodeGeminiUserParts(AIMessage message) {
+    if (!message.hasMedia) {
+      return [
+        {'type': 'text', 'text': message.content},
+      ];
+    }
+    final content = <Map<String, dynamic>>[];
+    for (final part in message.parts) {
+      switch (part) {
+        case AITextPart(:final text):
+          if (text.isNotEmpty) {
+            content.add({'type': 'text', 'text': text});
+          }
+        case AIMediaPart():
+          final geminiType = switch (part.mediaType) {
+            AIMediaType.image => 'image',
+            AIMediaType.video => 'video',
+            AIMediaType.audio => 'audio',
+            AIMediaType.pdf => 'document',
+          };
+          content.add({
+            'type': geminiType,
+            'mime_type': part.mimeType,
+            if (part.base64Data.isNotEmpty) 'data': part.base64Data,
+            if (part.base64Data.isEmpty && part.hasHttpUrl) 'uri': part.url!,
+          });
+      }
+    }
+    if (content.isEmpty) {
+      content.add({'type': 'text', 'text': message.content});
+    }
+    return content;
   }
 
   int _effectiveMaxTokens(int maxTokens) {
@@ -771,101 +849,82 @@ class GeminiToolProvider
     ]);
   }
 
-  Future<http.StreamedResponse> _sendWithRetry(
+  Future<http.StreamedResponse> _sendOnce(
     http.Client client,
     AIRequest request,
   ) async {
-    Object? lastError;
+    try {
+      final response = await client
+          .send(_buildRequest(request))
+          .timeout(connectionTimeout);
 
-    for (var attempt = 0; attempt <= maxRetries; attempt++) {
-      request.cancellationToken?.throwIfCancelled();
-
-      try {
-        final response = await client
-            .send(_buildRequest(request))
-            .timeout(connectionTimeout);
-
-        if (response.statusCode == 200) {
-          return response;
-        }
-
-        final body = await response.stream
-            .transform(utf8.decoder)
-            .join()
-            .timeout(connectionTimeout);
-        final error = _errorFromResponse(response.statusCode, body);
-
-        if (!error.isRetryable || attempt == maxRetries) {
-          throw error;
-        }
-        lastError = error;
-      } on AIError catch (error) {
-        if (!error.isRetryable || attempt == maxRetries) rethrow;
-        lastError = error;
-      } on TimeoutException catch (error) {
-        lastError = AIError(
-          type: AIErrorType.timeout,
-          message: 'Connection timed out',
-          cause: error,
-        );
-      } on SocketException catch (error) {
-        lastError = AIError(
-          type: AIErrorType.network,
-          message: error.message,
-          cause: error,
-        );
-      } on http.ClientException catch (error) {
-        lastError = AIError(
-          type: AIErrorType.network,
-          message: error.message,
-          cause: error,
-        );
-      } on FormatException catch (error) {
-        throw AIError(
-          type: AIErrorType.invalidResponse,
-          message: error.message,
-          cause: error,
-        );
-      } on TypeError catch (error) {
-        throw AIError(
-          type: AIErrorType.invalidResponse,
-          message: error.toString(),
-          cause: error,
-        );
-      } catch (error) {
-        lastError = AIError(
-          type: AIErrorType.network,
-          message: error.toString(),
-          cause: error,
-        );
+      if (response.statusCode == 200) {
+        return response;
       }
 
-      if (attempt < maxRetries && retryBaseDelay > Duration.zero) {
-        final delay = retryBaseDelay * (1 << attempt);
-        final token = request.cancellationToken;
-        if (token == null) {
-          await Future<void>.delayed(delay);
-        } else {
-          token.throwIfCancelled();
-          await Future.any<void>([
-            Future<void>.delayed(delay),
-            token.whenCancelled.then<void>((_) {
-              throw const AIError(
-                type: AIErrorType.cancelled,
-                message: 'Request cancelled',
-              );
-            }),
-          ]);
-        }
-      }
+      final body = await response.stream
+          .transform(utf8.decoder)
+          .join()
+          .timeout(connectionTimeout);
+      throw _errorFromResponse(response.statusCode, body);
+    } on AIError {
+      rethrow;
+    } on TimeoutException catch (error) {
+      throw AIError(
+        type: AIErrorType.timeout,
+        message: 'Connection timed out',
+        cause: error,
+      );
+    } on SocketException catch (error) {
+      throw AIError(
+        type: AIErrorType.network,
+        message: error.message,
+        cause: error,
+      );
+    } on http.ClientException catch (error) {
+      throw AIError(
+        type: AIErrorType.network,
+        message: error.message,
+        cause: error,
+      );
+    } on FormatException catch (error) {
+      throw AIError(
+        type: AIErrorType.invalidResponse,
+        message: error.message,
+        cause: error,
+      );
+    } on TypeError catch (error) {
+      throw AIError(
+        type: AIErrorType.invalidResponse,
+        message: error.toString(),
+        cause: error,
+      );
+    } catch (error) {
+      throw AIError(
+        type: AIErrorType.network,
+        message: error.toString(),
+        cause: error,
+      );
     }
+  }
 
-    final error = lastError;
-    if (error is AIError) throw error;
-    throw AIError(
-      type: AIErrorType.network,
-      message: error?.toString() ?? 'Request failed',
-    );
+  Future<void> _waitRetryDelay(int attempt, CancellationToken? token) async {
+    if (retryBaseDelay <= Duration.zero) return;
+    final delay = retryBaseDelay * (1 << attempt);
+    if (token == null) {
+      await Future<void>.delayed(delay);
+      return;
+    }
+    token.throwIfCancelled();
+    await Future.any<void>([
+      Future<void>.delayed(delay),
+      token.whenCancelled.then<void>((_) {
+        throw const AIError(
+          type: AIErrorType.cancelled,
+          message: 'Request cancelled',
+        );
+      }),
+    ]);
   }
 
   AIError _errorFromPayload(dynamic error) {
@@ -873,7 +932,7 @@ class GeminiToolProvider
       final message = error['message']?.toString() ?? 'Provider error';
       final code = error['code'];
       final status = error['status']?.toString() ?? '';
-      final numericCode = code is num ? code.toInt() : null;
+      var numericCode = code is num ? code.toInt() : null;
 
       final AIErrorType type;
       if (numericCode == 401 ||
@@ -883,10 +942,12 @@ class GeminiToolProvider
         type = AIErrorType.authentication;
       } else if (numericCode == 429 || status == 'RESOURCE_EXHAUSTED') {
         type = AIErrorType.rateLimit;
+        numericCode ??= 429;
       } else if ((numericCode != null && numericCode >= 500) ||
           status == 'INTERNAL' ||
           status == 'UNAVAILABLE') {
         type = AIErrorType.server;
+        numericCode ??= status == 'UNAVAILABLE' ? 503 : 500;
       } else {
         type = AIErrorType.invalidResponse;
       }

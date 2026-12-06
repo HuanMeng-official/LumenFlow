@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
+import '../contracts/ai_content_part.dart';
 import '../contracts/ai_error.dart';
 import '../contracts/ai_message.dart';
 import '../contracts/ai_request.dart';
@@ -11,7 +12,16 @@ import '../contracts/ai_stream_event.dart';
 import '../contracts/ai_tool.dart';
 import '../contracts/cancellation_token.dart';
 import '../transport/sse_decoder.dart';
-import 'chat_completions_tool_provider.dart' show AIStreamingProvider;
+import 'chat_completions_tool_provider.dart'
+    show AIStreamingProvider, ResettableStreamingProvider;
+
+bool _openAiSupportsTemperature(AIRequest request) {
+  if (request.thinkingMode) return false;
+  return !RegExp(
+    r'^(o[134]($|-)|gpt-[56]($|[.-]))',
+    caseSensitive: false,
+  ).hasMatch(request.model.trim());
+}
 
 /// Per-platform differences for the OpenAI Responses protocol.
 class ResponsesToolProfile {
@@ -19,6 +29,8 @@ class ResponsesToolProfile {
     required this.id,
     required this.useInstructions,
     this.reasoningBuilder,
+    this.extraBodyBuilder,
+    this.temperatureSupported,
     this.extraHeaders = const {},
   });
 
@@ -29,10 +41,20 @@ class ResponsesToolProfile {
   final bool useInstructions;
 
   final Map<String, dynamic> Function(AIRequest request)? reasoningBuilder;
+  final Map<String, dynamic> Function(AIRequest request)? extraBodyBuilder;
+  final bool Function(AIRequest request)? temperatureSupported;
   final Map<String, String> extraHeaders;
 
   Map<String, dynamic> reasoning(AIRequest request) {
     return reasoningBuilder?.call(request) ?? const {};
+  }
+
+  Map<String, dynamic> extraBody(AIRequest request) {
+    return extraBodyBuilder?.call(request) ?? const {};
+  }
+
+  bool supportsTemperature(AIRequest request) {
+    return temperatureSupported?.call(request) ?? true;
   }
 }
 
@@ -40,6 +62,7 @@ class ResponsesToolProfiles {
   static final ResponsesToolProfile openai = ResponsesToolProfile(
     id: 'openai',
     useInstructions: true,
+    temperatureSupported: _openAiSupportsTemperature,
     reasoningBuilder: (request) => request.thinkingMode
         ? const {'effort': 'medium', 'summary': 'auto'}
         : const {},
@@ -49,13 +72,18 @@ class ResponsesToolProfiles {
     id: 'grok',
     // Grok accepts system/user/assistant in any order inside `input`.
     useInstructions: false,
+    extraBodyBuilder: (request) => {
+      'reasoning_effort': request.thinkingMode ? 'high' : 'low',
+      'include': const ['reasoning.encrypted_content'],
+    },
   );
 
   static final ResponsesToolProfile openrouter = ResponsesToolProfile(
     id: 'openrouter',
     useInstructions: true,
+    extraHeaders: const {'X-Title': 'LumenFlow'},
     reasoningBuilder: (request) => request.thinkingMode
-        ? const {'effort': 'medium', 'summary': 'auto', 'enabled': true}
+        ? const {'effort': 'medium', 'summary': 'auto'}
         : const {},
   );
 
@@ -99,7 +127,8 @@ class _ToolCallBuilder {
 }
 
 /// Streams a Responses API request with function tools.
-class ResponsesToolProvider implements AIStreamingProvider {
+class ResponsesToolProvider
+    implements AIStreamingProvider, ResettableStreamingProvider {
   ResponsesToolProvider({
     required this.profile,
     http.Client Function()? clientFactory,
@@ -116,154 +145,217 @@ class ResponsesToolProvider implements AIStreamingProvider {
   final Duration retryBaseDelay;
   final int maxRetries;
 
+  /// Encrypted reasoning items captured from the previous turn, keyed by the
+  /// first `call_id` of the tool calls they preceded, so multi-turn tool loops
+  /// (xAI Grok-4 / OpenAI) replay them unchanged.
+  final Map<String, List<Map<String, dynamic>>> _reasoningByFirstCallId = {};
+
+  @override
+  void resetState() {
+    _reasoningByFirstCallId.clear();
+  }
+
   @override
   Stream<AIStreamEvent> stream(AIRequest request) async* {
     request.cancellationToken?.throwIfCancelled();
 
     final client = _clientFactory();
-    final builders = <Object, _ToolCallBuilder>{};
-    final indexToKey = <int, Object>{};
-    final decoder = SseDecoder();
-    final answer = StringBuffer();
-    final reasoning = StringBuffer();
-    var sawTerminal = false;
-
     try {
-      final response = await _sendWithRetry(client, request);
-      final contentType =
-          (response.headers['content-type'] ??
-                  response.headers['Content-Type'] ??
-                  '')
-              .toLowerCase();
+      for (var attempt = 0; ; attempt++) {
+        request.cancellationToken?.throwIfCancelled();
 
-      if (contentType.contains('application/json')) {
-        final body = await response.stream
-            .bytesToString()
-            .timeout(streamingTimeout);
-        yield* _parseNonStreamingBody(body);
-        return;
-      }
+        final builders = <Object, _ToolCallBuilder>{};
+        final indexToKey = <int, Object>{};
+        final reasoningItems = <Map<String, dynamic>>[];
+        final decoder = SseDecoder();
+        final answer = StringBuffer();
+        final reasoning = StringBuffer();
+        var sawTerminal = false;
+        var hasYielded = false;
 
-      if (contentType.isNotEmpty &&
-          !contentType.contains('text/event-stream')) {
-        throw AIError(
-          type: AIErrorType.invalidResponse,
-          message: 'Unexpected response content type: $contentType',
-        );
-      }
+        try {
+          final response = await _sendOnce(client, request);
+          final contentType =
+              (response.headers['content-type'] ??
+                      response.headers['Content-Type'] ??
+                      '')
+                  .toLowerCase();
 
-      final iterator = StreamIterator<String>(
-        response.stream.timeout(streamingTimeout).transform(utf8.decoder),
-      );
-
-      try {
-        while (true) {
-          final hasNext = await _nextOrCancel(
-            iterator,
-            request.cancellationToken,
-          );
-          if (!hasNext) break;
-
-          for (final event in decoder.add(iterator.current)) {
-            final data = event.data.trim();
-            if (data.isEmpty) continue;
-
-            if (data == '[DONE]') {
-              sawTerminal = true;
-              yield* _emitToolCalls(builders);
-              return;
+          if (contentType.contains('application/json')) {
+            final body = await response.stream
+                .bytesToString()
+                .timeout(streamingTimeout);
+            await for (final event in _parseNonStreamingBody(body)) {
+              hasYielded = true;
+              yield event;
             }
-
-            final parsed = _parseEvent(
-              data,
-              event.event,
-              builders,
-              indexToKey,
-              answer,
-              reasoning,
-            );
-            for (final parsedEvent in parsed.events) {
-              yield parsedEvent;
-            }
-            if (parsed.terminal) {
-              sawTerminal = true;
-              yield* _emitToolCalls(builders);
-              return;
-            }
+            return;
           }
-        }
 
-        for (final event in decoder.flush()) {
-          final data = event.data.trim();
-          if (data.isEmpty) continue;
+          if (contentType.isNotEmpty &&
+              !contentType.contains('text/event-stream')) {
+            throw AIError(
+              type: AIErrorType.invalidResponse,
+              message: 'Unexpected response content type: $contentType',
+            );
+          }
 
-          if (data == '[DONE]') {
-            sawTerminal = true;
+          final iterator = StreamIterator<String>(
+            response.stream.timeout(streamingTimeout).transform(utf8.decoder),
+          );
+
+          try {
+            while (true) {
+              final hasNext = await _nextOrCancel(
+                iterator,
+                request.cancellationToken,
+              );
+              if (!hasNext) break;
+
+              for (final event in decoder.add(iterator.current)) {
+                final data = event.data.trim();
+                if (data.isEmpty) continue;
+
+                if (data == '[DONE]') {
+                  sawTerminal = true;
+                  await for (final callEvent in _emitToolCalls(
+                    builders,
+                    reasoningItems,
+                  )) {
+                    hasYielded = true;
+                    yield callEvent;
+                  }
+                  return;
+                }
+
+                final parsed = _parseEvent(
+                  data,
+                  event.event,
+                  builders,
+                  indexToKey,
+                  reasoningItems,
+                  answer,
+                  reasoning,
+                );
+                for (final parsedEvent in parsed.events) {
+                  hasYielded = true;
+                  yield parsedEvent;
+                }
+                if (parsed.terminal) {
+                  sawTerminal = true;
+                  await for (final callEvent in _emitToolCalls(
+                    builders,
+                    reasoningItems,
+                  )) {
+                    hasYielded = true;
+                    yield callEvent;
+                  }
+                  return;
+                }
+              }
+            }
+
+            for (final event in decoder.flush()) {
+              final data = event.data.trim();
+              if (data.isEmpty) continue;
+
+              if (data == '[DONE]') {
+                sawTerminal = true;
+                continue;
+              }
+
+              final parsed = _parseEvent(
+                data,
+                event.event,
+                builders,
+                indexToKey,
+                reasoningItems,
+                answer,
+                reasoning,
+              );
+              for (final parsedEvent in parsed.events) {
+                hasYielded = true;
+                yield parsedEvent;
+              }
+              if (parsed.terminal) {
+                sawTerminal = true;
+              }
+            }
+
+            if (!sawTerminal) {
+              throw const AIError(
+                type: AIErrorType.invalidResponse,
+                message: 'Stream ended before completion',
+              );
+            }
+
+            await for (final callEvent in _emitToolCalls(
+              builders,
+              reasoningItems,
+            )) {
+              hasYielded = true;
+              yield callEvent;
+            }
+            return;
+          } finally {
+            await iterator.cancel();
+          }
+        } catch (error) {
+          final aiError = _normalizeStreamError(error);
+          if (!hasYielded && aiError.isRetryable && attempt < maxRetries) {
+            await _waitRetryDelay(attempt, request.cancellationToken);
             continue;
           }
-
-          final parsed = _parseEvent(
-            data,
-            event.event,
-            builders,
-            indexToKey,
-            answer,
-            reasoning,
-          );
-          for (final parsedEvent in parsed.events) {
-            yield parsedEvent;
-          }
-          if (parsed.terminal) {
-            sawTerminal = true;
-          }
+          throw aiError;
         }
-
-        if (!sawTerminal) {
-          throw const AIError(
-            type: AIErrorType.invalidResponse,
-            message: 'Stream ended before completion',
-          );
-        }
-
-        yield* _emitToolCalls(builders);
-      } finally {
-        await iterator.cancel();
       }
-    } on AIError {
-      rethrow;
-    } on TimeoutException catch (error) {
-      throw AIError(
+    } finally {
+      client.close();
+    }
+  }
+
+  AIError _normalizeStreamError(Object error) {
+    if (error is AIError) return error;
+    if (error is TimeoutException) {
+      return AIError(
         type: AIErrorType.timeout,
         message: error.message ?? 'Streaming timed out',
         cause: error,
       );
-    } on SocketException catch (error) {
-      throw AIError(
+    }
+    if (error is SocketException) {
+      return AIError(
         type: AIErrorType.network,
         message: error.message,
         cause: error,
       );
-    } on http.ClientException catch (error) {
-      throw AIError(
+    }
+    if (error is http.ClientException) {
+      return AIError(
         type: AIErrorType.network,
         message: error.message,
         cause: error,
       );
-    } on FormatException catch (error) {
-      throw AIError(
+    }
+    if (error is FormatException) {
+      return AIError(
         type: AIErrorType.invalidResponse,
         message: error.message,
         cause: error,
       );
-    } catch (error) {
-      throw AIError(
+    }
+    if (error is TypeError) {
+      return AIError(
         type: AIErrorType.invalidResponse,
         message: error.toString(),
         cause: error,
       );
-    } finally {
-      client.close();
     }
+    return AIError(
+      type: AIErrorType.invalidResponse,
+      message: error.toString(),
+      cause: error,
+    );
   }
 
   ({List<AIStreamEvent> events, bool terminal}) _parseEvent(
@@ -271,6 +363,7 @@ class ResponsesToolProvider implements AIStreamingProvider {
     String? eventName,
     Map<Object, _ToolCallBuilder> builders,
     Map<int, Object> indexToKey,
+    List<Map<String, dynamic>> reasoningItems,
     StringBuffer answer,
     StringBuffer reasoning,
   ) {
@@ -318,12 +411,19 @@ class ResponsesToolProvider implements AIStreamingProvider {
       case 'response.output_item.done':
         final item = map['item'];
         if (item is Map) {
+          final itemMap = item.cast<String, dynamic>();
           _handleOutputItem(
             map,
-            item.cast<String, dynamic>(),
+            itemMap,
             builders,
             indexToKey,
           );
+          if (type == 'response.output_item.done' &&
+              itemMap['type'] == 'reasoning' &&
+              itemMap['encrypted_content'] is String &&
+              (itemMap['encrypted_content'] as String).isNotEmpty) {
+            _recordReasoningItem(reasoningItems, itemMap);
+          }
         }
         return (events: const [], terminal: false);
       case 'response.function_call_arguments.delta':
@@ -349,6 +449,7 @@ class ResponsesToolProvider implements AIStreamingProvider {
           map['response'] ?? map,
           builders,
           indexToKey,
+          reasoningItems,
           answer,
           reasoning,
         );
@@ -464,6 +565,7 @@ class ResponsesToolProvider implements AIStreamingProvider {
     dynamic rawResponse,
     Map<Object, _ToolCallBuilder> builders,
     Map<int, Object> indexToKey,
+    List<Map<String, dynamic>> reasoningItems,
     StringBuffer answer,
     StringBuffer reasoning,
   ) {
@@ -498,6 +600,10 @@ class ResponsesToolProvider implements AIStreamingProvider {
           _collectMessageParts(item, completedAnswer, completedReasoning);
         case 'reasoning':
           _collectReasoningParts(item, completedReasoning);
+          if (item['encrypted_content'] is String &&
+              (item['encrypted_content'] as String).isNotEmpty) {
+            _recordReasoningItem(reasoningItems, item);
+          }
       }
     }
 
@@ -652,6 +758,7 @@ class ResponsesToolProvider implements AIStreamingProvider {
 
     final builders = <Object, _ToolCallBuilder>{};
     final indexToKey = <int, Object>{};
+    final reasoningItems = <Map<String, dynamic>>[];
     final answer = StringBuffer();
     final reasoning = StringBuffer();
 
@@ -672,6 +779,10 @@ class ResponsesToolProvider implements AIStreamingProvider {
           _collectMessageParts(item, answer, reasoning);
         case 'reasoning':
           _collectReasoningParts(item, reasoning);
+          if (item['encrypted_content'] is String &&
+              (item['encrypted_content'] as String).isNotEmpty) {
+            _recordReasoningItem(reasoningItems, item);
+          }
       }
     }
 
@@ -688,11 +799,31 @@ class ResponsesToolProvider implements AIStreamingProvider {
     if (answer.isNotEmpty) {
       yield AIAnswerDelta(answer.toString());
     }
-    yield* _emitToolCalls(builders);
+    yield* _emitToolCalls(builders, reasoningItems);
+  }
+
+  void _recordReasoningItem(
+    List<Map<String, dynamic>> target,
+    Map<String, dynamic> item,
+  ) {
+    final encrypted = item['encrypted_content'];
+    if (encrypted is! String || encrypted.isEmpty) return;
+    final alreadyRecorded = target.any(
+      (existing) => existing['encrypted_content'] == encrypted,
+    );
+    if (alreadyRecorded) return;
+    target.add({
+      'type': 'reasoning',
+      if (item['id'] is String && (item['id'] as String).isNotEmpty)
+        'id': item['id'],
+      'summary': item['summary'] is List ? item['summary'] : const <dynamic>[],
+      'encrypted_content': encrypted,
+    });
   }
 
   Stream<AIStreamEvent> _emitToolCalls(
     Map<Object, _ToolCallBuilder> builders,
+    List<Map<String, dynamic>> reasoningItems,
   ) async* {
     final calls = <AIToolCall>[];
     var index = 0;
@@ -738,6 +869,10 @@ class ResponsesToolProvider implements AIStreamingProvider {
     }
 
     if (calls.isNotEmpty) {
+      if (reasoningItems.isNotEmpty) {
+        _reasoningByFirstCallId[calls.first.id] =
+            List<Map<String, dynamic>>.from(reasoningItems);
+      }
       yield AIToolCallsComplete(calls);
     }
   }
@@ -795,101 +930,82 @@ class ResponsesToolProvider implements AIStreamingProvider {
     ]);
   }
 
-  Future<http.StreamedResponse> _sendWithRetry(
+  Future<http.StreamedResponse> _sendOnce(
     http.Client client,
     AIRequest request,
   ) async {
-    Object? lastError;
+    try {
+      final response = await client
+          .send(_buildRequest(request))
+          .timeout(connectionTimeout);
 
-    for (var attempt = 0; attempt <= maxRetries; attempt++) {
-      request.cancellationToken?.throwIfCancelled();
-
-      try {
-        final response = await client
-            .send(_buildRequest(request))
-            .timeout(connectionTimeout);
-
-        if (response.statusCode == 200) {
-          return response;
-        }
-
-        final body = await response.stream
-            .transform(utf8.decoder)
-            .join()
-            .timeout(connectionTimeout);
-        final error = _errorFromResponse(response.statusCode, body);
-
-        if (!error.isRetryable || attempt == maxRetries) {
-          throw error;
-        }
-        lastError = error;
-      } on AIError catch (error) {
-        if (!error.isRetryable || attempt == maxRetries) rethrow;
-        lastError = error;
-      } on TimeoutException catch (error) {
-        lastError = AIError(
-          type: AIErrorType.timeout,
-          message: 'Connection timed out',
-          cause: error,
-        );
-      } on SocketException catch (error) {
-        lastError = AIError(
-          type: AIErrorType.network,
-          message: error.message,
-          cause: error,
-        );
-      } on http.ClientException catch (error) {
-        lastError = AIError(
-          type: AIErrorType.network,
-          message: error.message,
-          cause: error,
-        );
-      } on FormatException catch (error) {
-        throw AIError(
-          type: AIErrorType.invalidResponse,
-          message: error.message,
-          cause: error,
-        );
-      } on TypeError catch (error) {
-        throw AIError(
-          type: AIErrorType.invalidResponse,
-          message: error.toString(),
-          cause: error,
-        );
-      } catch (error) {
-        lastError = AIError(
-          type: AIErrorType.network,
-          message: error.toString(),
-          cause: error,
-        );
+      if (response.statusCode == 200) {
+        return response;
       }
 
-      if (attempt < maxRetries && retryBaseDelay > Duration.zero) {
-        final delay = retryBaseDelay * (1 << attempt);
-        final token = request.cancellationToken;
-        if (token == null) {
-          await Future<void>.delayed(delay);
-        } else {
-          token.throwIfCancelled();
-          await Future.any<void>([
-            Future<void>.delayed(delay),
-            token.whenCancelled.then<void>((_) {
-              throw const AIError(
-                type: AIErrorType.cancelled,
-                message: 'Request cancelled',
-              );
-            }),
-          ]);
-        }
-      }
+      final body = await response.stream
+          .transform(utf8.decoder)
+          .join()
+          .timeout(connectionTimeout);
+      throw _errorFromResponse(response.statusCode, body);
+    } on AIError {
+      rethrow;
+    } on TimeoutException catch (error) {
+      throw AIError(
+        type: AIErrorType.timeout,
+        message: 'Connection timed out',
+        cause: error,
+      );
+    } on SocketException catch (error) {
+      throw AIError(
+        type: AIErrorType.network,
+        message: error.message,
+        cause: error,
+      );
+    } on http.ClientException catch (error) {
+      throw AIError(
+        type: AIErrorType.network,
+        message: error.message,
+        cause: error,
+      );
+    } on FormatException catch (error) {
+      throw AIError(
+        type: AIErrorType.invalidResponse,
+        message: error.message,
+        cause: error,
+      );
+    } on TypeError catch (error) {
+      throw AIError(
+        type: AIErrorType.invalidResponse,
+        message: error.toString(),
+        cause: error,
+      );
+    } catch (error) {
+      throw AIError(
+        type: AIErrorType.network,
+        message: error.toString(),
+        cause: error,
+      );
     }
+  }
 
-    final error = lastError;
-    if (error is AIError) throw error;
-    throw AIError(
-      type: AIErrorType.network,
-      message: error?.toString() ?? 'Request failed',
-    );
+  Future<void> _waitRetryDelay(int attempt, CancellationToken? token) async {
+    if (retryBaseDelay <= Duration.zero) return;
+    final delay = retryBaseDelay * (1 << attempt);
+    if (token == null) {
+      await Future<void>.delayed(delay);
+      return;
+    }
+    token.throwIfCancelled();
+    await Future.any<void>([
+      Future<void>.delayed(delay),
+      token.whenCancelled.then<void>((_) {
+        throw const AIError(
+          type: AIErrorType.cancelled,
+          message: 'Request cancelled',
+        );
+      }),
+    ]);
   }
 
   http.Request _buildRequest(AIRequest request) {
@@ -907,13 +1023,15 @@ class ResponsesToolProvider implements AIStreamingProvider {
     final body = <String, dynamic>{
       'model': request.model,
       'input': input.items,
-      'temperature': request.temperature,
+      if (profile.supportsTemperature(request))
+        'temperature': request.temperature,
       'max_output_tokens': request.maxTokens,
       'stream': true,
       if (input.instructions.isNotEmpty) 'instructions': input.instructions,
       if (request.tools.isNotEmpty) 'tools': _buildTools(request.tools),
       if (request.tools.isNotEmpty)
         'tool_choice': _toolChoice(request.toolChoice),
+      ...profile.extraBody(request),
     };
 
     final reasoning = profile.reasoning(request);
@@ -943,8 +1061,20 @@ class ResponsesToolProvider implements AIStreamingProvider {
             items.add({'role': 'system', 'content': message.content});
           }
         case AIMessageRole.user:
-          items.add({'role': 'user', 'content': message.content});
+          items.add({
+            'role': 'user',
+            'content': message.hasMedia
+                ? _encodeResponsesUserParts(message.parts)
+                : message.content,
+          });
         case AIMessageRole.assistant:
+          if (message.toolCalls.isNotEmpty) {
+            final savedReasoning =
+                _reasoningByFirstCallId[message.toolCalls.first.id];
+            if (savedReasoning != null) {
+              items.addAll(savedReasoning);
+            }
+          }
           if (message.content.trim().isNotEmpty) {
             items.add({'role': 'assistant', 'content': message.content});
           }
@@ -967,6 +1097,49 @@ class ResponsesToolProvider implements AIStreamingProvider {
     }
 
     return (items: items, instructions: instructions.toString());
+  }
+
+  List<Map<String, dynamic>> _encodeResponsesUserParts(
+    List<AIContentPart> parts,
+  ) {
+    final encoded = <Map<String, dynamic>>[];
+    for (final part in parts) {
+      switch (part) {
+        case AITextPart(:final text):
+          if (text.isNotEmpty) {
+            encoded.add({'type': 'input_text', 'text': text});
+          }
+        case AIMediaPart():
+          switch (part.mediaType) {
+            case AIMediaType.image:
+              encoded.add({
+                'type': 'input_image',
+                'image_url': part.effectiveUrl,
+              });
+            case AIMediaType.pdf:
+              if (part.hasHttpUrl && part.base64Data.isEmpty) {
+                encoded.add({
+                  'type': 'input_file',
+                  'file_url': part.url!,
+                });
+              } else {
+                encoded.add({
+                  'type': 'input_file',
+                  'filename': part.fileName ?? 'document.pdf',
+                  'file_data': part.dataUrl,
+                });
+              }
+            case AIMediaType.audio:
+            case AIMediaType.video:
+              encoded.add({
+                'type': 'input_text',
+                'text':
+                    '[Unsupported ${part.mediaType.name} attachment: ${part.fileName ?? part.mimeType}]',
+              });
+          }
+      }
+    }
+    return encoded;
   }
 
   List<Map<String, dynamic>> _buildTools(List<AIToolDefinition> tools) {

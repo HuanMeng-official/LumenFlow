@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import '../contracts/ai_content_part.dart';
 import '../contracts/ai_error.dart';
 import '../contracts/ai_message.dart';
 import '../contracts/ai_request.dart';
@@ -29,13 +30,15 @@ class _ToolCallBuilder {
 /// Streams an Anthropic Messages request with client tools.
 class ClaudeToolProvider
     implements AIStreamingProvider, ResettableStreamingProvider {
+  static const String defaultAnthropicVersion = '2026-10-21';
+
   ClaudeToolProvider({
     http.Client Function()? clientFactory,
     this.connectionTimeout = const Duration(seconds: 30),
     this.streamingTimeout = const Duration(minutes: 5),
     this.retryBaseDelay = const Duration(seconds: 1),
     this.maxRetries = 3,
-    this.anthropicVersion = '2026-10-21',
+    this.anthropicVersion = defaultAnthropicVersion,
   }) : _clientFactory = clientFactory ?? http.Client.new;
 
   final http.Client Function() _clientFactory;
@@ -59,161 +62,196 @@ class ClaudeToolProvider
     request.cancellationToken?.throwIfCancelled();
 
     final client = _clientFactory();
-    final decoder = SseDecoder();
-    final blocks = <int, Map<String, dynamic>>{};
-    final builders = <int, _ToolCallBuilder>{};
-    final answer = StringBuffer();
-    final reasoning = StringBuffer();
-    var sawTerminal = false;
-
     try {
-      final response = await _sendWithRetry(client, request);
-      final contentType =
-          (response.headers['content-type'] ??
-                  response.headers['Content-Type'] ??
-                  '')
-              .toLowerCase();
+      for (var attempt = 0; ; attempt++) {
+        request.cancellationToken?.throwIfCancelled();
 
-      if (contentType.contains('application/json')) {
-        final body = await response.stream.bytesToString().timeout(
-          streamingTimeout,
-        );
-        yield* _parseNonStreamingBody(body);
-        return;
-      }
+        final decoder = SseDecoder();
+        final blocks = <int, Map<String, dynamic>>{};
+        final builders = <int, _ToolCallBuilder>{};
+        final answer = StringBuffer();
+        final reasoning = StringBuffer();
+        var sawTerminal = false;
+        var hasYielded = false;
 
-      if (contentType.isNotEmpty &&
-          !contentType.contains('text/event-stream')) {
-        throw AIError(
-          type: AIErrorType.invalidResponse,
-          message: 'Unexpected response content type: $contentType',
-        );
-      }
+        try {
+          final response = await _sendOnce(client, request);
+          final contentType =
+              (response.headers['content-type'] ??
+                      response.headers['Content-Type'] ??
+                      '')
+                  .toLowerCase();
 
-      final iterator = StreamIterator<String>(
-        response.stream.timeout(streamingTimeout).transform(utf8.decoder),
-      );
-
-      try {
-        while (true) {
-          final hasNext = await _nextOrCancel(
-            iterator,
-            request.cancellationToken,
-          );
-          if (!hasNext) break;
-
-          for (final event in decoder.add(iterator.current)) {
-            final data = event.data.trim();
-            if (data.isEmpty) continue;
-
-            if (data == '[DONE]') {
-              sawTerminal = true;
-              final calls = _buildToolCalls(builders, blocks);
-              _pendingAssistantBlocks = _buildAssistantBlocks(blocks);
-              if (calls.isNotEmpty) {
-                yield AIToolCallsComplete(calls);
-              }
-              return;
-            }
-
-            final parsed = _parseEvent(
-              data,
-              event.event,
-              blocks,
-              builders,
-              answer,
-              reasoning,
+          if (contentType.contains('application/json')) {
+            final body = await response.stream.bytesToString().timeout(
+              streamingTimeout,
             );
-            for (final parsedEvent in parsed.events) {
-              yield parsedEvent;
+            await for (final event in _parseNonStreamingBody(body)) {
+              hasYielded = true;
+              yield event;
             }
-            if (parsed.terminal) {
-              sawTerminal = true;
-              final calls = _buildToolCalls(builders, blocks);
-              _pendingAssistantBlocks = _buildAssistantBlocks(blocks);
-              if (calls.isNotEmpty) {
-                yield AIToolCallsComplete(calls);
-              }
-              return;
-            }
+            return;
           }
-        }
 
-        for (final event in decoder.flush()) {
-          final data = event.data.trim();
-          if (data.isEmpty) continue;
+          if (contentType.isNotEmpty &&
+              !contentType.contains('text/event-stream')) {
+            throw AIError(
+              type: AIErrorType.invalidResponse,
+              message: 'Unexpected response content type: $contentType',
+            );
+          }
 
-          if (data == '[DONE]') {
-            sawTerminal = true;
+          final iterator = StreamIterator<String>(
+            response.stream.timeout(streamingTimeout).transform(utf8.decoder),
+          );
+
+          try {
+            while (true) {
+              final hasNext = await _nextOrCancel(
+                iterator,
+                request.cancellationToken,
+              );
+              if (!hasNext) break;
+
+              for (final event in decoder.add(iterator.current)) {
+                final data = event.data.trim();
+                if (data.isEmpty) continue;
+
+                if (data == '[DONE]') {
+                  sawTerminal = true;
+                  final calls = _buildToolCalls(builders, blocks);
+                  _pendingAssistantBlocks = _buildAssistantBlocks(blocks);
+                  if (calls.isNotEmpty) {
+                    hasYielded = true;
+                    yield AIToolCallsComplete(calls);
+                  }
+                  return;
+                }
+
+                final parsed = _parseEvent(
+                  data,
+                  event.event,
+                  blocks,
+                  builders,
+                  answer,
+                  reasoning,
+                );
+                for (final parsedEvent in parsed.events) {
+                  hasYielded = true;
+                  yield parsedEvent;
+                }
+                if (parsed.terminal) {
+                  sawTerminal = true;
+                  final calls = _buildToolCalls(builders, blocks);
+                  _pendingAssistantBlocks = _buildAssistantBlocks(blocks);
+                  if (calls.isNotEmpty) {
+                    hasYielded = true;
+                    yield AIToolCallsComplete(calls);
+                  }
+                  return;
+                }
+              }
+            }
+
+            for (final event in decoder.flush()) {
+              final data = event.data.trim();
+              if (data.isEmpty) continue;
+
+              if (data == '[DONE]') {
+                sawTerminal = true;
+                continue;
+              }
+
+              final parsed = _parseEvent(
+                data,
+                event.event,
+                blocks,
+                builders,
+                answer,
+                reasoning,
+              );
+              for (final parsedEvent in parsed.events) {
+                hasYielded = true;
+                yield parsedEvent;
+              }
+              if (parsed.terminal) {
+                sawTerminal = true;
+              }
+            }
+
+            if (!sawTerminal) {
+              throw const AIError(
+                type: AIErrorType.invalidResponse,
+                message: 'Stream ended before completion',
+              );
+            }
+
+            final calls = _buildToolCalls(builders, blocks);
+            _pendingAssistantBlocks = _buildAssistantBlocks(blocks);
+            if (calls.isNotEmpty) {
+              hasYielded = true;
+              yield AIToolCallsComplete(calls);
+            }
+            return;
+          } finally {
+            await iterator.cancel();
+          }
+        } catch (error) {
+          final aiError = _normalizeStreamError(error);
+          if (!hasYielded && aiError.isRetryable && attempt < maxRetries) {
+            await _waitRetryDelay(attempt, request.cancellationToken);
             continue;
           }
-
-          final parsed = _parseEvent(
-            data,
-            event.event,
-            blocks,
-            builders,
-            answer,
-            reasoning,
-          );
-          for (final parsedEvent in parsed.events) {
-            yield parsedEvent;
-          }
-          if (parsed.terminal) {
-            sawTerminal = true;
-          }
+          throw aiError;
         }
-
-        if (!sawTerminal) {
-          throw const AIError(
-            type: AIErrorType.invalidResponse,
-            message: 'Stream ended before completion',
-          );
-        }
-
-        final calls = _buildToolCalls(builders, blocks);
-        _pendingAssistantBlocks = _buildAssistantBlocks(blocks);
-        if (calls.isNotEmpty) {
-          yield AIToolCallsComplete(calls);
-        }
-      } finally {
-        await iterator.cancel();
       }
-    } on AIError {
-      rethrow;
-    } on TimeoutException catch (error) {
-      throw AIError(
+    } finally {
+      client.close();
+    }
+  }
+
+  AIError _normalizeStreamError(Object error) {
+    if (error is AIError) return error;
+    if (error is TimeoutException) {
+      return AIError(
         type: AIErrorType.timeout,
         message: error.message ?? 'Streaming timed out',
         cause: error,
       );
-    } on SocketException catch (error) {
-      throw AIError(
+    }
+    if (error is SocketException) {
+      return AIError(
         type: AIErrorType.network,
         message: error.message,
         cause: error,
       );
-    } on http.ClientException catch (error) {
-      throw AIError(
+    }
+    if (error is http.ClientException) {
+      return AIError(
         type: AIErrorType.network,
         message: error.message,
         cause: error,
       );
-    } on FormatException catch (error) {
-      throw AIError(
+    }
+    if (error is FormatException) {
+      return AIError(
         type: AIErrorType.invalidResponse,
         message: error.message,
         cause: error,
       );
-    } catch (error) {
-      throw AIError(
+    }
+    if (error is TypeError) {
+      return AIError(
         type: AIErrorType.invalidResponse,
         message: error.toString(),
         cause: error,
       );
-    } finally {
-      client.close();
     }
+    return AIError(
+      type: AIErrorType.invalidResponse,
+      message: error.toString(),
+      cause: error,
+    );
   }
 
   ({List<AIStreamEvent> events, bool terminal}) _parseEvent(
@@ -520,6 +558,7 @@ class ClaudeToolProvider
       'max_tokens': request.maxTokens,
       if (!request.thinkingMode && !_usesAdaptiveThinking(request.model))
         'temperature': request.temperature,
+      ..._thinkingFields(request.model, request.thinkingMode, request.maxTokens),
       'messages': messages.messages,
       'stream': true,
       if (messages.system.isNotEmpty)
@@ -539,6 +578,23 @@ class ClaudeToolProvider
     return httpRequest;
   }
 
+  Map<String, dynamic> _thinkingFields(
+    String model,
+    bool thinkingMode,
+    int maxTokens,
+  ) {
+    if (_usesAdaptiveThinking(model)) {
+      return {
+        if (thinkingMode) 'thinking': {'type': 'adaptive'},
+        'output_config': {'effort': thinkingMode ? 'high' : 'low'},
+      };
+    }
+    if (!thinkingMode || maxTokens <= 1024) return const {};
+    return {
+      'thinking': {'type': 'enabled', 'budget_tokens': 1024},
+    };
+  }
+
   ({List<Map<String, dynamic>> messages, String system}) _buildMessages(
     AIRequest request,
   ) {
@@ -555,27 +611,27 @@ class ClaudeToolProvider
           system.write(message.content);
           index++;
         case AIMessageRole.user:
-          messages.add({
-            'role': 'user',
-            'content': [
-              {'type': 'text', 'text': message.content},
-            ],
-          });
+          _appendClaudeMessage(
+            messages,
+            role: 'user',
+            blocks: _encodeClaudeUserParts(message),
+          );
           index++;
         case AIMessageRole.assistant:
           final pending = _pendingAssistantBlocks;
           if (message.toolCalls.isEmpty) {
             if (message.content.trim().isNotEmpty) {
-              messages.add({
-                'role': 'assistant',
-                'content': [
+              _appendClaudeMessage(
+                messages,
+                role: 'assistant',
+                blocks: [
                   {'type': 'text', 'text': message.content},
                 ],
-              });
+              );
             }
           } else if (pending != null &&
               _blocksMatch(pending, message.toolCalls)) {
-            messages.add({'role': 'assistant', 'content': pending});
+            _appendClaudeMessage(messages, role: 'assistant', blocks: pending);
             _pendingAssistantBlocks = null;
           } else {
             final content = <Map<String, dynamic>>[];
@@ -590,7 +646,7 @@ class ClaudeToolProvider
                 'input': _decodeArguments(call.argumentsJson),
               });
             }
-            messages.add({'role': 'assistant', 'content': content});
+            _appendClaudeMessage(messages, role: 'assistant', blocks: content);
           }
           index++;
         case AIMessageRole.tool:
@@ -606,11 +662,96 @@ class ClaudeToolProvider
             });
             index++;
           }
-          messages.add({'role': 'user', 'content': content});
+          _appendClaudeMessage(messages, role: 'user', blocks: content);
       }
     }
 
+    // Anthropic Messages API requires the conversation to begin with a `user`
+    // turn; drop any orphaned leading assistant turns.
+    while (messages.isNotEmpty && messages.first['role'] != 'user') {
+      messages.removeAt(0);
+    }
+
     return (messages: messages, system: system.toString());
+  }
+
+  /// Appends [blocks] under [role], merging into the previous message when it
+  /// shares the same role so Anthropic's strict alternating-roles rule is
+  /// always satisfied (e.g. with `at_depth` world info or skipped error turns).
+  void _appendClaudeMessage(
+    List<Map<String, dynamic>> messages, {
+    required String role,
+    required List<Map<String, dynamic>> blocks,
+  }) {
+    if (blocks.isEmpty) return;
+    if (messages.isNotEmpty && messages.last['role'] == role) {
+      final existing = messages.last['content'] as List<Map<String, dynamic>>;
+      existing.addAll(blocks);
+      return;
+    }
+    messages.add({
+      'role': role,
+      'content': List<Map<String, dynamic>>.from(blocks),
+    });
+  }
+
+  static const Set<String> _claudeSupportedImageMimes = {
+    'image/jpeg',
+    'image/png',
+    'image/gif',
+    'image/webp',
+  };
+
+  List<Map<String, dynamic>> _encodeClaudeUserParts(AIMessage message) {
+    if (!message.hasMedia) {
+      return [
+        {'type': 'text', 'text': message.content},
+      ];
+    }
+    final blocks = <Map<String, dynamic>>[];
+    for (final part in message.parts) {
+      switch (part) {
+        case AITextPart(:final text):
+          if (text.isNotEmpty) {
+            blocks.add({'type': 'text', 'text': text});
+          }
+        case AIMediaPart():
+          if (part.mediaType == AIMediaType.image &&
+              _claudeSupportedImageMimes.contains(part.mimeType.toLowerCase())) {
+            blocks.add({
+              'type': 'image',
+              'source': part.hasHttpUrl && part.base64Data.isEmpty
+                  ? {'type': 'url', 'url': part.url!}
+                  : {
+                      'type': 'base64',
+                      'media_type': part.mimeType.toLowerCase(),
+                      'data': part.base64Data,
+                    },
+            });
+          } else if (part.mediaType == AIMediaType.pdf) {
+            blocks.add({
+              'type': 'document',
+              'source': part.hasHttpUrl && part.base64Data.isEmpty
+                  ? {'type': 'url', 'url': part.url!}
+                  : {
+                      'type': 'base64',
+                      'media_type': 'application/pdf',
+                      'data': part.base64Data,
+                    },
+            });
+          } else {
+            blocks.add({
+              'type': 'text',
+              'text':
+                  '[Unsupported attachment for Claude: ${part.fileName ?? part.mimeType}]',
+            });
+          }
+      }
+    }
+    if (blocks.isEmpty) {
+      blocks.add({'type': 'text', 'text': message.content});
+    }
+    return blocks;
   }
 
   bool _blocksMatch(List<Map<String, dynamic>> blocks, List<AIToolCall> calls) {
@@ -711,8 +852,16 @@ class ClaudeToolProvider
       } else if (numericCode == 429 || type.contains('rate_limit')) {
         errorType = AIErrorType.rateLimit;
       } else if ((numericCode != null && numericCode >= 500) ||
-          type.contains('server')) {
+          type.contains('server') ||
+          type.contains('overloaded')) {
         errorType = AIErrorType.server;
+        final resolvedCode =
+            numericCode ?? (type.contains('overloaded') ? 529 : 500);
+        return AIError(
+          type: errorType,
+          message: message,
+          statusCode: resolvedCode,
+        );
       } else {
         errorType = AIErrorType.invalidResponse;
       }
@@ -749,101 +898,82 @@ class ClaudeToolProvider
     ]);
   }
 
-  Future<http.StreamedResponse> _sendWithRetry(
+  Future<http.StreamedResponse> _sendOnce(
     http.Client client,
     AIRequest request,
   ) async {
-    Object? lastError;
+    try {
+      final response = await client
+          .send(_buildRequest(request))
+          .timeout(connectionTimeout);
 
-    for (var attempt = 0; attempt <= maxRetries; attempt++) {
-      request.cancellationToken?.throwIfCancelled();
-
-      try {
-        final response = await client
-            .send(_buildRequest(request))
-            .timeout(connectionTimeout);
-
-        if (response.statusCode == 200) {
-          return response;
-        }
-
-        final body = await response.stream
-            .transform(utf8.decoder)
-            .join()
-            .timeout(connectionTimeout);
-        final error = _errorFromResponse(response.statusCode, body);
-
-        if (!error.isRetryable || attempt == maxRetries) {
-          throw error;
-        }
-        lastError = error;
-      } on AIError catch (error) {
-        if (!error.isRetryable || attempt == maxRetries) rethrow;
-        lastError = error;
-      } on TimeoutException catch (error) {
-        lastError = AIError(
-          type: AIErrorType.timeout,
-          message: 'Connection timed out',
-          cause: error,
-        );
-      } on SocketException catch (error) {
-        lastError = AIError(
-          type: AIErrorType.network,
-          message: error.message,
-          cause: error,
-        );
-      } on http.ClientException catch (error) {
-        lastError = AIError(
-          type: AIErrorType.network,
-          message: error.message,
-          cause: error,
-        );
-      } on FormatException catch (error) {
-        throw AIError(
-          type: AIErrorType.invalidResponse,
-          message: error.message,
-          cause: error,
-        );
-      } on TypeError catch (error) {
-        throw AIError(
-          type: AIErrorType.invalidResponse,
-          message: error.toString(),
-          cause: error,
-        );
-      } catch (error) {
-        lastError = AIError(
-          type: AIErrorType.network,
-          message: error.toString(),
-          cause: error,
-        );
+      if (response.statusCode == 200) {
+        return response;
       }
 
-      if (attempt < maxRetries && retryBaseDelay > Duration.zero) {
-        final delay = retryBaseDelay * (1 << attempt);
-        final token = request.cancellationToken;
-        if (token == null) {
-          await Future<void>.delayed(delay);
-        } else {
-          token.throwIfCancelled();
-          await Future.any<void>([
-            Future<void>.delayed(delay),
-            token.whenCancelled.then<void>((_) {
-              throw const AIError(
-                type: AIErrorType.cancelled,
-                message: 'Request cancelled',
-              );
-            }),
-          ]);
-        }
-      }
+      final body = await response.stream
+          .transform(utf8.decoder)
+          .join()
+          .timeout(connectionTimeout);
+      throw _errorFromResponse(response.statusCode, body);
+    } on AIError {
+      rethrow;
+    } on TimeoutException catch (error) {
+      throw AIError(
+        type: AIErrorType.timeout,
+        message: 'Connection timed out',
+        cause: error,
+      );
+    } on SocketException catch (error) {
+      throw AIError(
+        type: AIErrorType.network,
+        message: error.message,
+        cause: error,
+      );
+    } on http.ClientException catch (error) {
+      throw AIError(
+        type: AIErrorType.network,
+        message: error.message,
+        cause: error,
+      );
+    } on FormatException catch (error) {
+      throw AIError(
+        type: AIErrorType.invalidResponse,
+        message: error.message,
+        cause: error,
+      );
+    } on TypeError catch (error) {
+      throw AIError(
+        type: AIErrorType.invalidResponse,
+        message: error.toString(),
+        cause: error,
+      );
+    } catch (error) {
+      throw AIError(
+        type: AIErrorType.network,
+        message: error.toString(),
+        cause: error,
+      );
     }
+  }
 
-    final error = lastError;
-    if (error is AIError) throw error;
-    throw AIError(
-      type: AIErrorType.network,
-      message: error?.toString() ?? 'Request failed',
-    );
+  Future<void> _waitRetryDelay(int attempt, CancellationToken? token) async {
+    if (retryBaseDelay <= Duration.zero) return;
+    final delay = retryBaseDelay * (1 << attempt);
+    if (token == null) {
+      await Future<void>.delayed(delay);
+      return;
+    }
+    token.throwIfCancelled();
+    await Future.any<void>([
+      Future<void>.delayed(delay),
+      token.whenCancelled.then<void>((_) {
+        throw const AIError(
+          type: AIErrorType.cancelled,
+          message: 'Request cancelled',
+        );
+      }),
+    ]);
   }
 
   AIError _errorFromResponse(int statusCode, String body) {

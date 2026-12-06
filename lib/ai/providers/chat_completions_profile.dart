@@ -1,7 +1,8 @@
 import '../contracts/ai_request.dart';
 
 typedef ChatFieldsBuilder = Map<String, dynamic> Function(AIRequest request);
-typedef ChatTemperatureBuilder = double Function(AIRequest request);
+typedef ChatTemperatureBuilder = double? Function(AIRequest request);
+typedef ChatHeadersBuilder = Map<String, String> Function(AIRequest request);
 typedef ChatReasoningReader = String? Function(Map<String, dynamic> delta);
 
 String? defaultReasoningReader(Map<String, dynamic> delta) {
@@ -23,13 +24,23 @@ class ChatCompletionsProfile {
   final ChatFieldsBuilder? thinkingFieldsBuilder;
   final ChatFieldsBuilder? extraFieldsBuilder;
   final ChatTemperatureBuilder? temperatureBuilder;
+  final ChatHeadersBuilder? headersBuilder;
   final ChatReasoningReader? reasoningReader;
 
   /// Whether assistant history must replay `reasoning_content`.
   final bool replaysReasoningContent;
 
+  /// When true, only replay `reasoning_content` if non-empty (safer for
+  /// multi-model aggregators / generic OpenAI-compatible servers).
+  final bool omitEmptyReasoningReplay;
+
   /// Some providers reject `tool_choice` while thinking is enabled.
   final bool supportsToolChoiceWithThinking;
+
+  /// Multimodal capability flags for OpenAI Chat Completions variants.
+  final bool supportsVideoUrl;
+  final bool supportsFileUrl;
+  final bool supportsInputAudio;
 
   const ChatCompletionsProfile({
     required this.id,
@@ -39,9 +50,14 @@ class ChatCompletionsProfile {
     this.thinkingFieldsBuilder,
     this.extraFieldsBuilder,
     this.temperatureBuilder,
+    this.headersBuilder,
     this.reasoningReader,
     this.replaysReasoningContent = false,
+    this.omitEmptyReasoningReplay = false,
     this.supportsToolChoiceWithThinking = true,
+    this.supportsVideoUrl = false,
+    this.supportsFileUrl = false,
+    this.supportsInputAudio = false,
   });
 
   Map<String, dynamic> thinkingFields(AIRequest request) {
@@ -52,8 +68,15 @@ class ChatCompletionsProfile {
     return extraFieldsBuilder?.call(request) ?? const {};
   }
 
-  double temperature(AIRequest request) {
-    return temperatureBuilder?.call(request) ?? request.temperature;
+  double? temperature(AIRequest request) {
+    if (temperatureBuilder != null) {
+      return temperatureBuilder!(request);
+    }
+    return request.temperature;
+  }
+
+  Map<String, String> extraHeaders(AIRequest request) {
+    return headersBuilder?.call(request) ?? const {};
   }
 
   String? reasoningDelta(Map<String, dynamic> delta) {
@@ -68,8 +91,17 @@ Map<String, dynamic> _deepSeekThinking(AIRequest request) {
   };
 }
 
+bool _isKimiFixedTemperatureModel(String model) {
+  final lower = model.toLowerCase();
+  return lower.startsWith('kimi-k3') ||
+      lower.startsWith('kimi-k2.5') ||
+      lower.startsWith('kimi-k2.6') ||
+      lower.startsWith('kimi-k2.7') ||
+      lower.contains('kimi-k2-thinking');
+}
+
 Map<String, dynamic> _kimiThinking(AIRequest request) {
-  if (request.model.startsWith('kimi-k3')) {
+  if (request.model.toLowerCase().startsWith('kimi-k3')) {
     return {
       'reasoning_effort': request.thinkingMode ? 'high' : 'low',
     };
@@ -79,19 +111,41 @@ Map<String, dynamic> _kimiThinking(AIRequest request) {
   };
 }
 
+double? _kimiTemperature(AIRequest request) {
+  // Kimi K2.5+/K3 models reject custom temperature values with 400
+  // invalid_request_error; omitting temperature lets the server apply the
+  // model's required value.
+  if (_isKimiFixedTemperatureModel(request.model)) {
+    return null;
+  }
+  return request.temperature;
+}
+
 Map<String, dynamic> _minimaxThinking(AIRequest request) {
-  return {
-    'thinking': {'type': 'adaptive'},
-    'reasoning_effort': request.thinkingMode ? 'high' : 'low',
-  };
+  final lower = request.model.toLowerCase();
+  if (lower.startsWith('minimax-m3') || lower.startsWith('minimax-m4')) {
+    return {
+      'thinking': {'type': 'adaptive'},
+      'reasoning_effort': request.thinkingMode ? 'high' : 'low',
+      'reasoning_split': true,
+    };
+  }
+  return request.thinkingMode ? const {'reasoning_split': true} : const {};
+}
+
+double _minimaxTemperature(AIRequest request) {
+  // MiniMax OpenAI-compatible API requires temperature in (0.0, 1.0].
+  if (request.temperature <= 0) return 0.01;
+  if (request.temperature > 1.0) return 1.0;
+  return request.temperature;
 }
 
 String? _minimaxReasoning(Map<String, dynamic> delta) {
-  final content = delta['reasoning_content'];
-  if (content is String && content.isNotEmpty) return content;
+  final standard = defaultReasoningReader(delta);
+  if (standard != null) return standard;
 
   final details = delta['reasoning_details'];
-  if (details is List) {
+  if (details is List && details.isNotEmpty) {
     final buffer = StringBuffer();
     for (final item in details) {
       if (item is Map) {
@@ -103,12 +157,15 @@ String? _minimaxReasoning(Map<String, dynamic> delta) {
     }
     if (buffer.isNotEmpty) return buffer.toString();
   }
-
   return null;
 }
 
+bool _isZhipuAlwaysThinkingModel(String model) {
+  return RegExp(r'^glm-(5\.[3-9]|[6-9])', caseSensitive: false).hasMatch(model);
+}
+
 Map<String, dynamic> _zhipuThinking(AIRequest request) {
-  if (request.model.startsWith('glm-5.3')) {
+  if (_isZhipuAlwaysThinkingModel(request.model)) {
     return {
       'thinking': {'type': 'enabled'},
       'reasoning_effort': request.thinkingMode ? 'high' : 'low',
@@ -119,11 +176,23 @@ Map<String, dynamic> _zhipuThinking(AIRequest request) {
   };
 }
 
-Map<String, dynamic> _enableThinkingFields(AIRequest request) {
+double _zhipuTemperature(AIRequest request) {
+  // Zhipu BigModel API requires temperature in [0.0, 1.0].
+  return request.temperature.clamp(0.0, 1.0).toDouble();
+}
+
+Map<String, dynamic> _siliconFlowThinking(AIRequest request) {
   return {
     'enable_thinking': request.thinkingMode,
-    'thinking_budget': 4096,
+    if (request.thinkingMode) 'thinking_budget': 4096,
   };
+}
+
+Map<String, dynamic> _otherThinking(AIRequest request) {
+  // Generic OpenAI-compatible gateways often reject non-standard fields in
+  // default mode; only send enable_thinking when the user explicitly opts in.
+  if (!request.thinkingMode) return const {};
+  return const {'enable_thinking': true};
 }
 
 Map<String, dynamic> _samplingFields(AIRequest request) {
@@ -134,10 +203,14 @@ Map<String, dynamic> _samplingFields(AIRequest request) {
 }
 
 Map<String, dynamic> _mimoThinking(AIRequest request) {
-  if (!request.thinkingMode) return const {};
   return {
-    'thinking': {'type': 'enabled'},
+    'thinking': {'type': request.thinkingMode ? 'enabled' : 'disabled'},
   };
+}
+
+Map<String, String> _mimoHeaders(AIRequest request) {
+  if (request.apiKey.isEmpty) return const {};
+  return {'api-key': request.apiKey};
 }
 
 class ChatCompletionsProfiles {
@@ -151,36 +224,49 @@ class ChatCompletionsProfiles {
   static final ChatCompletionsProfile kimi = ChatCompletionsProfile(
     id: 'kimi',
     thinkingFieldsBuilder: _kimiThinking,
+    temperatureBuilder: _kimiTemperature,
+    replaysReasoningContent: true,
   );
 
   static final ChatCompletionsProfile minimax = ChatCompletionsProfile(
     id: 'minimax',
     tokenField: 'max_completion_tokens',
     thinkingFieldsBuilder: _minimaxThinking,
+    temperatureBuilder: _minimaxTemperature,
     reasoningReader: _minimaxReasoning,
+    replaysReasoningContent: true,
   );
 
   static final ChatCompletionsProfile zhipu = ChatCompletionsProfile(
     id: 'zhipu',
     thinkingFieldsBuilder: _zhipuThinking,
+    temperatureBuilder: _zhipuTemperature,
+    replaysReasoningContent: true,
+    supportsVideoUrl: true,
+    supportsFileUrl: true,
   );
 
   static final ChatCompletionsProfile siliconflow = ChatCompletionsProfile(
     id: 'siliconflow',
-    thinkingFieldsBuilder: _enableThinkingFields,
+    thinkingFieldsBuilder: _siliconFlowThinking,
     extraFieldsBuilder: _samplingFields,
+    replaysReasoningContent: true,
+    omitEmptyReasoningReplay: true,
   );
 
   static final ChatCompletionsProfile other = ChatCompletionsProfile(
     id: 'other',
-    thinkingFieldsBuilder: _enableThinkingFields,
-    extraFieldsBuilder: _samplingFields,
+    thinkingFieldsBuilder: _otherThinking,
+    replaysReasoningContent: true,
+    omitEmptyReasoningReplay: true,
   );
 
   static final ChatCompletionsProfile xiaomimimo = ChatCompletionsProfile(
     id: 'xiaomimimo',
     tokenField: 'max_completion_tokens',
     thinkingFieldsBuilder: _mimoThinking,
+    headersBuilder: _mimoHeaders,
+    replaysReasoningContent: true,
   );
 
   static ChatCompletionsProfile? forType(String type) {
