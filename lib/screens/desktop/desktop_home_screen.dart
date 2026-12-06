@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../../controllers/chat_screen_controller.dart';
+import '../../design_system/design_system.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/prompt_preset.dart';
 import '../../models/user_profile.dart';
@@ -8,7 +9,6 @@ import '../../services/conversation_service.dart';
 import '../../services/preset_repository.dart';
 import '../../services/preset_ui_actions.dart';
 import '../../services/user_service.dart';
-import '../../utils/app_theme.dart';
 import '../../utils/conversation_utils.dart';
 import '../../widgets/desktop/sidebar_footer.dart';
 import '../../widgets/preset_detail_view.dart';
@@ -17,7 +17,7 @@ import '../conversation_list_screen.dart';
 import '../preset_management_screen.dart';
 import 'desktop_settings_screen.dart';
 
-/// 桌面端两栏工作区（260px 侧栏 `对话 | 角色预设` + 统一主舞台）。
+/// 桌面端两栏工作区（macOS NavigationSplitView 风格：可弹簧折叠的 264px 侧栏 + 主舞台）。
 class DesktopHomeScreen extends StatefulWidget {
   const DesktopHomeScreen({super.key});
 
@@ -25,7 +25,8 @@ class DesktopHomeScreen extends StatefulWidget {
   State<DesktopHomeScreen> createState() => _DesktopHomeScreenState();
 }
 
-class _DesktopHomeScreenState extends State<DesktopHomeScreen> {
+class _DesktopHomeScreenState extends State<DesktopHomeScreen>
+    with SingleTickerProviderStateMixin {
   final ChatScreenController _chatController = ChatScreenController();
   final ConversationListController _conversationListController =
       ConversationListController();
@@ -33,7 +34,12 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen> {
   final PresetRepository _presetRepository = PresetRepository.instance;
   final UserService _userService = UserService();
 
+  late final AnimationController _sidebarController;
+
+  static const double _sidebarWidth = 264;
+
   int _sidebarTab = 0; // 0: 对话, 1: 角色预设
+  bool _sidebarOpen = true;
   String? _currentConversationId;
   String? _selectedPresetId;
   int _sidebarRefreshToken = 0;
@@ -42,6 +48,10 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen> {
   @override
   void initState() {
     super.initState();
+    _sidebarController = AnimationController.unbounded(
+      vsync: this,
+      value: 1.0,
+    );
     _presetRepository.addListener(_onPresetsChanged);
     _presetRepository.ensureLoaded();
     _loadUserProfile();
@@ -49,8 +59,18 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen> {
 
   @override
   void dispose() {
+    _sidebarController.dispose();
     _presetRepository.removeListener(_onPresetsChanged);
     super.dispose();
+  }
+
+  void _toggleSidebar() {
+    setState(() => _sidebarOpen = !_sidebarOpen);
+    _sidebarController.animateSpringTo(
+      _sidebarOpen ? 1.0 : 0.0,
+      spring: SwiftSpring.smooth,
+      reducedMotion: SwiftMotion.reduced(context),
+    );
   }
 
   void _onPresetsChanged() {
@@ -136,14 +156,16 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen> {
   }
 
   Future<void> _openSettings({
-    DesktopSettingsCategory initialCategory =
-        DesktopSettingsCategory.providers,
+    DesktopSettingsCategory initialCategory = DesktopSettingsCategory.providers,
   }) async {
-    await Navigator.push(
-      context,
-      CupertinoPageRoute(
-        builder: (context) =>
-            DesktopSettingsScreen(initialCategory: initialCategory),
+    await showSwiftModalWindow<void>(
+      context: context,
+      maxWidth: 940,
+      maxHeight: 660,
+      showCloseButton: false,
+      builder: (_) => DesktopSettingsScreen(
+        initialCategory: initialCategory,
+        inModal: true,
       ),
     );
     _chatController.refreshConfiguration();
@@ -161,93 +183,82 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen> {
       children: [
         Container(
           height: 52,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
-                color: AppTokens.separator(context),
+                color: SwiftColors.hairline(context),
                 width: 0.5,
               ),
             ),
           ),
           child: Row(
             children: [
+              SwiftButton(
+                icon: CupertinoIcons.sidebar_left,
+                iconSize: 16.5,
+                compact: true,
+                tintColor: SwiftColors.labelSecondary(context),
+                onPressed: _toggleSidebar,
+              ),
+              const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   'LumenFlow',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
+                  style: SwiftTypography.headline(context).copyWith(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: AppTokens.label(context),
                   ),
                 ),
               ),
               if (_sidebarTab == 0) ...[
-                CupertinoButton(
-                  padding: const EdgeInsets.all(5),
-                  minimumSize: const Size(28, 28),
+                SwiftButton(
+                  icon: CupertinoIcons.folder_open,
+                  iconSize: 16,
+                  compact: true,
+                  tintColor: SwiftColors.labelSecondary(context),
                   onPressed: () =>
                       _conversationListController.importConversation(),
-                  child: Icon(
-                    CupertinoIcons.folder_open,
-                    size: 16.5,
-                    color: AppTokens.labelSecondary(context),
-                  ),
                 ),
                 const SizedBox(width: 2),
-                CupertinoButton(
-                  padding: const EdgeInsets.all(5),
-                  minimumSize: const Size(28, 28),
+                SwiftButton(
+                  icon: CupertinoIcons.square_pencil,
+                  iconSize: 17,
+                  compact: true,
+                  tintColor: SwiftColors.accent(context),
                   onPressed: () =>
                       _conversationListController.createNewConversation(),
-                  child: Icon(
-                    CupertinoIcons.square_pencil,
-                    size: 17.5,
-                    color: AppTokens.accent(context),
-                  ),
                 ),
               ] else
-                CupertinoButton(
-                  padding: const EdgeInsets.all(5),
-                  minimumSize: const Size(28, 28),
+                SwiftButton(
+                  icon: CupertinoIcons.plus,
+                  iconSize: 17.5,
+                  compact: true,
+                  tintColor: SwiftColors.accent(context),
                   onPressed: _importPreset,
-                  child: Icon(
-                    CupertinoIcons.plus,
-                    size: 18,
-                    color: AppTokens.accent(context),
-                  ),
                 ),
             ],
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(10, 10, 10, 2),
-          child: CupertinoSlidingSegmentedControl<int>(
-            groupValue: _sidebarTab,
-            children: {
-              0: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: Text(
-                  l10n.conversations,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12.5),
-                ),
+          padding: const EdgeInsets.fromLTRB(10, 10, 10, 4),
+          child: SwiftSegmentedControl<int>(
+            selected: _sidebarTab,
+            height: 32,
+            radius: 10,
+            items: [
+              SwiftSegmentItem(
+                value: 0,
+                label: l10n.conversations,
               ),
-              1: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: Text(
-                  l10n.characters,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12.5),
-                ),
+              SwiftSegmentItem(
+                value: 1,
+                label: l10n.characters,
               ),
-            },
-            onValueChanged: (value) {
-              if (value == null) return;
+            ],
+            onChanged: (value) {
               setState(() {
                 _sidebarTab = value;
                 if (value == 1) _ensureSelectedPreset();
@@ -263,7 +274,7 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen> {
     final preset = _resolveSelectedPreset();
     if (preset == null) {
       return ColoredBox(
-        color: AppTokens.bg(context),
+        color: SwiftColors.canvas(context),
         child: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -271,17 +282,22 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen> {
               Icon(
                 CupertinoIcons.person_2,
                 size: 48,
-                color: AppTokens.labelTertiary(context),
+                color: SwiftColors.labelTertiary(context),
               ),
               const SizedBox(height: 12),
               Text(
                 l10n.noPresetsAvailable,
-                style: TextStyle(color: AppTokens.labelSecondary(context)),
+                style: SwiftTypography.subheadline(
+                  context,
+                  color: SwiftColors.labelSecondary(context),
+                ),
               ),
               const SizedBox(height: 16),
-              CupertinoButton.filled(
+              SwiftButton(
+                label: l10n.importButton,
+                icon: CupertinoIcons.plus,
+                style: SwiftButtonStyle.filled,
                 onPressed: _importPreset,
-                child: Text(l10n.importButton),
               ),
             ],
           ),
@@ -290,7 +306,7 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen> {
     }
 
     return ColoredBox(
-      color: AppTokens.bg(context),
+      color: SwiftColors.canvas(context),
       child: PresetDetailView(
         key: ValueKey(preset.id),
         preset: preset,
@@ -329,83 +345,134 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen> {
     final l10n = AppLocalizations.of(context)!;
     final selectedPreset = _resolveSelectedPreset();
 
-    return ColoredBox(
-      color: AppTokens.bg(context),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 260,
-            child: ColoredBox(
-              color: AppTokens.sidebarBg(context),
-              child: SafeArea(
-                bottom: false,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+    final sidebarContent = SizedBox(
+      width: _sidebarWidth,
+      child: ColoredBox(
+        color: SwiftColors.sidebarOpaque(context),
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildSidebarHeader(context, l10n),
+              Expanded(
+                child: IndexedStack(
+                  index: _sidebarTab,
                   children: [
-                    _buildSidebarHeader(context, l10n),
-                    Expanded(
-                      child: IndexedStack(
-                        index: _sidebarTab,
-                        children: [
-                          ConversationListScreen(
-                            embedded: true,
-                            compact: true,
-                            showEmbeddedHeader: false,
-                            controller: _conversationListController,
-                            refreshToken: _sidebarRefreshToken,
-                            selectedConversationId: _currentConversationId,
-                            onConversationSelected: _handleConversationSelected,
-                          ),
-                          PresetManagementScreen(
-                            embedded: true,
-                            sidebarOnly: true,
-                            selectedPresetId: selectedPreset?.id,
-                            onPresetSelected: (preset) {
-                              setState(() => _selectedPresetId = preset.id);
-                            },
-                            onStartChatWithPreset: _startChatWithPreset,
-                          ),
-                        ],
-                      ),
+                    ConversationListScreen(
+                      embedded: true,
+                      compact: true,
+                      showEmbeddedHeader: false,
+                      controller: _conversationListController,
+                      refreshToken: _sidebarRefreshToken,
+                      selectedConversationId: _currentConversationId,
+                      onConversationSelected: _handleConversationSelected,
                     ),
-                    SidebarFooter(
-                      userProfile: _userProfile,
-                      onOpenProfile: () => _openSettings(
-                        initialCategory: DesktopSettingsCategory.profile,
-                      ),
-                      onOpenSettings: () => _openSettings(
-                        initialCategory: DesktopSettingsCategory.providers,
-                      ),
+                    PresetManagementScreen(
+                      embedded: true,
+                      sidebarOnly: true,
+                      selectedPresetId: selectedPreset?.id,
+                      onPresetSelected: (preset) {
+                        setState(() => _selectedPresetId = preset.id);
+                      },
+                      onStartChatWithPreset: _startChatWithPreset,
                     ),
                   ],
                 ),
               ),
-            ),
+              SidebarFooter(
+                userProfile: _userProfile,
+                onOpenProfile: () => _openSettings(
+                  initialCategory: DesktopSettingsCategory.profile,
+                ),
+                onOpenSettings: () => _openSettings(
+                  initialCategory: DesktopSettingsCategory.providers,
+                ),
+              ),
+            ],
           ),
-          Container(
-            width: 0.5,
-            color: Color.alphaBlend(
-              AppTokens.separator(context),
-              AppTokens.bg(context),
-            ),
-          ),
-          Expanded(
-            child: IndexedStack(
-              index: _sidebarTab,
-              children: [
-                ChatScreen(
-                  embedded: true,
-                  controller: _chatController,
-                  onConversationChanged: _handleConversationChanged,
-                  onConversationListChanged: _refreshSidebar,
-                  onOpenSettings: () => _openSettings(
-                    initialCategory: DesktopSettingsCategory.providers,
-                  ),
-                  onOpenBackgroundAppearance: () => _openSettings(
-                    initialCategory: DesktopSettingsCategory.appearance,
+        ),
+      ),
+    );
+
+    return ColoredBox(
+      color: SwiftColors.canvas(context),
+      child: Row(
+        children: [
+          AnimatedBuilder(
+            animation: _sidebarController,
+            builder: (context, child) {
+              final t = _sidebarController.value.clamp(0.0, 1.0);
+              if (t <= 0.002 && !_sidebarOpen) {
+                return const SizedBox.shrink();
+              }
+              return ClipRect(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  widthFactor: t,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      child!,
+                      Container(
+                        width: 0.5,
+                        color: SwiftColors.hairline(context),
+                      ),
+                    ],
                   ),
                 ),
-                _buildPresetMainStage(context, l10n),
+              );
+            },
+            child: sidebarContent,
+          ),
+          Expanded(
+            child: Stack(
+              children: [
+                IndexedStack(
+                  index: _sidebarTab,
+                  children: [
+                    ChatScreen(
+                      embedded: true,
+                      controller: _chatController,
+                      leadingDesktopWidget: _sidebarOpen
+                          ? null
+                          : SwiftButton(
+                              icon: CupertinoIcons.sidebar_left,
+                              iconSize: 16.5,
+                              compact: true,
+                              tintColor: SwiftColors.labelSecondary(context),
+                              onPressed: _toggleSidebar,
+                            ),
+                      onConversationChanged: _handleConversationChanged,
+                      onConversationListChanged: _refreshSidebar,
+                      onOpenSettings: () => _openSettings(
+                        initialCategory: DesktopSettingsCategory.providers,
+                      ),
+                      onOpenBackgroundAppearance: () => _openSettings(
+                        initialCategory: DesktopSettingsCategory.appearance,
+                      ),
+                    ),
+                    _buildPresetMainStage(context, l10n),
+                  ],
+                ),
+                // 角色预设视图且侧栏收起时，左上角浮现磨砂展开胶囊
+                if (!_sidebarOpen && _sidebarTab != 0)
+                  Positioned(
+                    top: 10,
+                    left: 12,
+                    child: SwiftMaterialSurface(
+                      tier: SwiftMaterialTier.regular,
+                      radius: SwiftRadius.xs,
+                      showShadow: true,
+                      child: SwiftButton(
+                        icon: CupertinoIcons.sidebar_left,
+                        iconSize: 16.5,
+                        compact: true,
+                        tintColor: SwiftColors.label(context),
+                        onPressed: _toggleSidebar,
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),

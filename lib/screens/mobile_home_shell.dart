@@ -1,9 +1,9 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
+import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../models/prompt_preset.dart';
 import '../services/conversation_service.dart';
-import '../utils/app_theme.dart';
 import 'chat_screen.dart';
 import 'conversation_list_screen.dart';
 import 'preset_management_screen.dart';
@@ -11,7 +11,8 @@ import 'settings_screen.dart';
 
 /// 移动端三栏底部 Tab 根外壳（对话 · 角色 · 设置）。
 ///
-/// 会话列表与角色详情采用原生 iOS Push 导航推入根导航栈，进入聊天线程后自动隐藏底部 Tab 栏。
+/// 采用半透明磨砂 `SwiftTabBar` + `SwiftSpring.bouncy` 图标轻弹与触觉反馈，
+/// 列表滚动可自然透出底栏下方；进入聊天线程后推入根导航栈自动隐藏底部 Tab 栏。
 class MobileHomeShell extends StatefulWidget {
   const MobileHomeShell({super.key, this.conversationService});
 
@@ -22,16 +23,15 @@ class MobileHomeShell extends StatefulWidget {
 }
 
 class _MobileHomeShellState extends State<MobileHomeShell> {
-  final CupertinoTabController _tabController = CupertinoTabController();
   late final ConversationService _conversationService =
       widget.conversationService ?? ConversationService();
   final ValueNotifier<int> _conversationRefreshNotifier = ValueNotifier<int>(0);
+  int _currentIndex = 0;
   bool _isPushingChat = false;
 
   @override
   void dispose() {
     _conversationRefreshNotifier.dispose();
-    _tabController.dispose();
     super.dispose();
   }
 
@@ -78,7 +78,7 @@ class _MobileHomeShellState extends State<MobileHomeShell> {
       );
       if (!mounted) return;
       _refreshConversations();
-      _tabController.index = 0;
+      setState(() => _currentIndex = 0);
       await Navigator.of(context, rootNavigator: true).push(
         CupertinoPageRoute<void>(
           builder: (_) => ChatScreen(
@@ -98,57 +98,79 @@ class _MobileHomeShellState extends State<MobileHomeShell> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final mediaQuery = MediaQuery.of(context);
+    // 让列表自然滚过半透明磨砂底栏下方，同时保留底部安全边距
+    final tabContentMediaQuery = mediaQuery.copyWith(
+      padding: mediaQuery.padding.copyWith(
+        bottom: mediaQuery.padding.bottom + 54,
+      ),
+    );
 
-    return CupertinoTabScaffold(
-      controller: _tabController,
-      backgroundColor: AppTokens.bg(context),
-      tabBar: CupertinoTabBar(
-        backgroundColor: AppTokens.bg(context),
-        activeColor: AppTokens.accent(context),
-        inactiveColor: AppTokens.labelSecondary(context),
-        border: Border(
-          top: BorderSide(
-            color: AppTokens.separator(context),
-            width: 0.5,
+    return ColoredBox(
+      color: SwiftColors.canvas(context),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: MediaQuery(
+              data: tabContentMediaQuery,
+              child: IndexedStack(
+                index: _currentIndex,
+                children: [
+                  CupertinoTabView(
+                    builder: (_) => ValueListenableBuilder<int>(
+                      valueListenable: _conversationRefreshNotifier,
+                      builder: (_, refreshToken, _) => ConversationListScreen(
+                        isRootTab: true,
+                        service: _conversationService,
+                        refreshToken: refreshToken,
+                        onConversationSelected: _openConversation,
+                      ),
+                    ),
+                  ),
+                  CupertinoTabView(
+                    builder: (_) => PresetManagementScreen(
+                      onStartChatWithPreset: _startChatWithPreset,
+                    ),
+                  ),
+                  CupertinoTabView(
+                    builder: (_) => const SettingsScreen(),
+                  ),
+                ],
+              ),
+            ),
           ),
-        ),
-        items: [
-          BottomNavigationBarItem(
-            icon: const Icon(CupertinoIcons.chat_bubble_2),
-            activeIcon: const Icon(CupertinoIcons.chat_bubble_2_fill),
-            label: l10n.conversations,
-          ),
-          BottomNavigationBarItem(
-            icon: const Icon(CupertinoIcons.person_2),
-            activeIcon: const Icon(CupertinoIcons.person_2_fill),
-            label: l10n.characters,
-          ),
-          BottomNavigationBarItem(
-            icon: const Icon(CupertinoIcons.gear_alt),
-            activeIcon: const Icon(CupertinoIcons.gear_alt_fill),
-            label: l10n.settings,
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: SwiftTabBar(
+              currentIndex: _currentIndex,
+              onTap: (index) {
+                if (_currentIndex != index) {
+                  setState(() => _currentIndex = index);
+                }
+              },
+              items: [
+                SwiftTabItem(
+                  icon: CupertinoIcons.chat_bubble_2,
+                  activeIcon: CupertinoIcons.chat_bubble_2_fill,
+                  label: l10n.conversations,
+                ),
+                SwiftTabItem(
+                  icon: CupertinoIcons.person_2,
+                  activeIcon: CupertinoIcons.person_2_fill,
+                  label: l10n.characters,
+                ),
+                SwiftTabItem(
+                  icon: CupertinoIcons.gear_alt,
+                  activeIcon: CupertinoIcons.gear_alt_fill,
+                  label: l10n.settings,
+                ),
+              ],
+            ),
           ),
         ],
       ),
-      tabBuilder: (context, index) {
-        return CupertinoTabView(
-          builder: (tabContext) => switch (index) {
-            0 => ValueListenableBuilder<int>(
-              valueListenable: _conversationRefreshNotifier,
-              builder: (_, refreshToken, _) => ConversationListScreen(
-                isRootTab: true,
-                service: _conversationService,
-                refreshToken: refreshToken,
-                onConversationSelected: _openConversation,
-              ),
-            ),
-            1 => PresetManagementScreen(
-              onStartChatWithPreset: _startChatWithPreset,
-            ),
-            _ => const SettingsScreen(),
-          },
-        );
-      },
     );
   }
 }
