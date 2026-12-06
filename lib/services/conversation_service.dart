@@ -581,14 +581,21 @@ class ConversationService {
           );
           final xml = characterArchive.files['character/character.xml'];
           if (xml != null) {
+            final stageFiles = <String, List<int>>{
+              for (final entry in characterArchive.files.entries)
+                if (entry.key.startsWith('character/stages/'))
+                  entry.key: entry.value,
+            };
             character = CharacterArchiveFiles(
               meta: characterArchive.files['character/meta.json'],
               xml: xml,
               worldInfo:
                   characterArchive.files['character/world_info.json'],
+              growth: characterArchive.files['character/growth.json'],
               avatar: characterArchive.files['character/avatar.png'],
               illustration:
                   characterArchive.files['character/illustration.png'],
+              stageFiles: stageFiles,
             );
           }
         } catch (error) {
@@ -1101,37 +1108,7 @@ class ConversationService {
     String title,
     String language,
   ) {
-    final files = <LumenflowArchiveFile>[
-      if (character.meta != null)
-        LumenflowArchiveFile(
-          path: 'character/meta.json',
-          role: 'meta',
-          bytes: character.meta!,
-        ),
-      LumenflowArchiveFile(
-        path: 'character/character.xml',
-        role: 'character',
-        bytes: character.xml,
-      ),
-      if (character.worldInfo != null)
-        LumenflowArchiveFile(
-          path: 'character/world_info.json',
-          role: 'world_info',
-          bytes: character.worldInfo!,
-        ),
-      if (character.avatar != null)
-        LumenflowArchiveFile(
-          path: 'character/avatar.png',
-          role: 'avatar',
-          bytes: character.avatar!,
-        ),
-      if (character.illustration != null)
-        LumenflowArchiveFile(
-          path: 'character/illustration.png',
-          role: 'illustration',
-          bytes: character.illustration!,
-        ),
-    ];
+    final files = character.toArchiveFiles();
     final manifest = LumenflowManifest(
       type: LumenflowArchiveType.characterCard,
       created: DateTime.now().toUtc(),

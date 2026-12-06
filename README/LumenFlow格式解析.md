@@ -41,8 +41,13 @@ conversation.lumenflow
     ├── meta.json
     ├── character.xml
     ├── world_info.json           # 可选
+    ├── growth.json               # 可选
     ├── avatar.png                # 可选
-    └── illustration.png          # 可选
+    ├── illustration.png          # 可选
+    └── stages/                   # 可选，阶段专属图片
+        └── <stage_id>/
+            ├── avatar.png        # 可选
+            └── illustration.png  # 可选
 ```
 
 ### 2.3 独立角色卡
@@ -54,8 +59,13 @@ character.lumenflow
     ├── meta.json
     ├── character.xml
     ├── world_info.json           # 可选
+    ├── growth.json               # 可选
     ├── avatar.png                # 可选
-    └── illustration.png          # 可选
+    ├── illustration.png          # 可选
+    └── stages/                   # 可选，阶段专属图片
+        └── <stage_id>/
+            ├── avatar.png        # 可选
+            └── illustration.png  # 可选
 ```
 
 ## 3. manifest.json
@@ -109,8 +119,11 @@ character.lumenflow
 | `meta` | `character/meta.json` |
 | `character` | `character/character.xml` |
 | `world_info` | `character/world_info.json` |
+| `growth` | `character/growth.json` |
 | `avatar` | `character/avatar.png` |
 | `illustration` | `character/illustration.png` |
+| `stage_avatar` | `character/stages/<stage_id>/avatar.png` |
+| `stage_illustration` | `character/stages/<stage_id>/illustration.png` |
 
 ## 4. 安全与上限
 
@@ -251,6 +264,10 @@ match：`substring` / `word` / `regex`。
 - 编码后超过 **8 MB** 时，依次降到 **1024**、**768**、**512**。
 - 仍然超过 8 MB 则拒绝。
 - 立绘损坏时忽略，角色卡仍可导入并显示“无立绘”占位。
+
+### 5.8 character/growth.json 与 character/stages/
+
+可选的角色成长蓝图配置（`_format: "lumenflow_character_growth"`、`_version: 1`），定义亲密度语义与初始值、自定义数值维度（最多 4 个）、成长阶段节点（1–20 个，有且仅有一个初始阶段）、阶段人格覆盖层及跃迁条件。可选的阶段专属 PNG 位于 `character/stages/<stage_id>/avatar.png`（`role: stage_avatar`）和 `character/stages/<stage_id>/illustration.png`（`role: stage_illustration`），遵循与 `avatar.png` / `illustration.png` 相同的尺寸与大小规范。运行时成长进度按会话独立保存在 `conversation/conversation.json` 的 `memory` 中，角色卡蓝图本身保持只读纯净。
 
 ## 6. 世界书激活
 

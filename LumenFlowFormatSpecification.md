@@ -41,8 +41,13 @@ conversation.lumenflow
     ├── meta.json
     ├── character.xml
     ├── world_info.json           # optional
+    ├── growth.json               # optional
     ├── avatar.png                # optional
-    └── illustration.png          # optional
+    ├── illustration.png          # optional
+    └── stages/                   # optional stage-specific images
+        └── <stage_id>/
+            ├── avatar.png        # optional
+            └── illustration.png  # optional
 ```
 
 ### 2.3 Standalone character card
@@ -54,8 +59,13 @@ character.lumenflow
     ├── meta.json
     ├── character.xml
     ├── world_info.json           # optional
+    ├── growth.json               # optional
     ├── avatar.png                # optional
-    └── illustration.png          # optional
+    ├── illustration.png          # optional
+    └── stages/                   # optional stage-specific images
+        └── <stage_id>/
+            ├── avatar.png        # optional
+            └── illustration.png  # optional
 ```
 
 ## 3. manifest.json
@@ -109,8 +119,11 @@ Each `files` entry has `path`, `role`, `size`, and `sha256`. The reader exposes 
 | `meta` | `character/meta.json` |
 | `character` | `character/character.xml` |
 | `world_info` | `character/world_info.json` |
+| `growth` | `character/growth.json` |
 | `avatar` | `character/avatar.png` |
 | `illustration` | `character/illustration.png` |
+| `stage_avatar` | `character/stages/<stage_id>/avatar.png` |
+| `stage_illustration` | `character/stages/<stage_id>/illustration.png` |
 
 ## 4. Security and limits
 
@@ -251,6 +264,10 @@ Match modes: `substring`, `word`, `regex`.
 - If the encoded PNG exceeds **8 MB**, it is downsampled to **1024**, **768**, then **512**.
 - If it is still over 8 MB, the illustration is rejected.
 - A corrupt illustration is ignored; the card remains importable and shows the no-illustration placeholder.
+
+### 5.8 character/growth.json and character/stages/
+
+Optional character growth blueprint (`_format: "lumenflow_character_growth"`, `_version: 1`) defining custom metrics (up to 4), intimacy settings, growth stages (1–20, with exactly one initial stage), stage persona overlays, and transition conditions. Optional stage-specific PNG images live under `character/stages/<stage_id>/avatar.png` (`role: stage_avatar`) and `character/stages/<stage_id>/illustration.png` (`role: stage_illustration`) and follow the same PNG size/dimension validation rules as `avatar.png` and `illustration.png`. Runtime growth progress is stored per conversation inside `conversation/conversation.json` (`memory`), keeping the character blueprint immutable.
 
 ## 6. World info activation
 
