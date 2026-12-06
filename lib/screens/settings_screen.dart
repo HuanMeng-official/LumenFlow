@@ -1,9 +1,9 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
+import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../models/user_profile.dart';
 import '../services/user_service.dart';
-import '../utils/app_theme.dart';
 import '../widgets/avatar_widget.dart';
 import '../widgets/settings/settings_navigation_tile.dart';
 import '../widgets/settings/settings_section.dart';
@@ -53,16 +53,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final profile = _userProfile;
 
     return CupertinoPageScaffold(
-      backgroundColor: AppTokens.groupedBg(context),
-      navigationBar: CupertinoNavigationBar(
-        backgroundColor: AppTokens.bg(context),
+      backgroundColor: SwiftColors.groupedCanvas(context),
+      navigationBar: buildSwiftNavigationBar(
+        context,
         middle: Text(l10n.settings),
-        border: Border(
-          bottom: BorderSide(
-            color: AppTokens.separator(context),
-            width: 0.5,
-          ),
-        ),
       ),
       child: SafeArea(
         child: ListView(
@@ -71,71 +65,65 @@ class _SettingsScreenState extends State<SettingsScreen> {
             SettingsSection(
               title: '',
               children: [
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => _pushScreen(
+                SwiftPressable(
+                  onPressed: () => _pushScreen(
                     UserProfileScreen(previousPageTitle: l10n.settings),
                   ),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    child: Row(
-                      children: [
-                        if (profile != null)
-                          AvatarWidget(userProfile: profile, size: 52)
-                        else
-                          Container(
-                            width: 52,
-                            height: 52,
-                            decoration: BoxDecoration(
-                              color: AppTokens.fill(context),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              CupertinoIcons.person_fill,
-                              size: 26,
-                              color: AppTokens.labelSecondary(context),
-                            ),
+                  pressedScale: 0.992,
+                  radius: 0,
+                  enableHaptic: true,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  child: Row(
+                    children: [
+                      if (profile != null)
+                        AvatarWidget(userProfile: profile, size: 52)
+                      else
+                        Container(
+                          width: 52,
+                          height: 52,
+                          decoration: BoxDecoration(
+                            color: SwiftColors.fill(context),
+                            shape: BoxShape.circle,
                           ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                (profile?.username.isNotEmpty ?? false)
-                                    ? profile!.username
-                                    : l10n.userProfile,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppTokens.label(context),
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                l10n.userProfileSummarySubtitle,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  color: AppTokens.labelSecondary(context),
-                                ),
-                              ),
-                            ],
+                          child: Icon(
+                            CupertinoIcons.person_fill,
+                            size: 26,
+                            color: SwiftColors.labelSecondary(context),
                           ),
                         ),
-                        Icon(
-                          CupertinoIcons.chevron_right,
-                          size: 16,
-                          color: AppTokens.labelTertiary(context),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              (profile?.username.isNotEmpty ?? false)
+                                  ? profile!.username
+                                  : l10n.userProfile,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: SwiftTypography.headline(context)
+                                  .copyWith(fontSize: 17),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              l10n.userProfileSummarySubtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: SwiftTypography.footnote(context),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                      Icon(
+                        CupertinoIcons.chevron_right,
+                        size: 15,
+                        color: SwiftColors.labelTertiary(context),
+                      ),
+                    ],
                   ),
                 ),
               ],

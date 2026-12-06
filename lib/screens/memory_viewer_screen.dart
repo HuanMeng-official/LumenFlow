@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:intl/intl.dart';
 
+import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../models/character_growth.dart';
 import '../models/conversation.dart';
@@ -135,16 +136,20 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
     }
 
     return CupertinoPageScaffold(
-      navigationBar: CupertinoNavigationBar(
+      backgroundColor: SwiftColors.groupedCanvas(context),
+      navigationBar: buildSwiftNavigationBar(
+        context,
         middle: Text(
           widget.roleplayMode
               ? l10n.memoryViewerRoleplayTitle
               : l10n.memoryViewerTitle,
         ),
-        trailing: CupertinoButton(
-          padding: EdgeInsets.zero,
+        trailing: SwiftButton(
+          icon: CupertinoIcons.refresh,
+          iconSize: 18,
+          compact: true,
+          tintColor: SwiftColors.accent(context),
           onPressed: _isLoading ? null : _reload,
-          child: const Icon(CupertinoIcons.refresh),
         ),
       ),
       child: SafeArea(child: body),
@@ -422,23 +427,21 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
     CharacterGrowthConfig config,
     RoleplayMemory currentRoleplay,
   ) async {
-    final confirmed = await showCupertinoDialog<bool>(
+    final confirmed = await showSwiftAlertDialog<bool>(
       context: context,
-      builder: (dialogContext) => CupertinoAlertDialog(
-        title: Text(l10n.growthResetTitle),
-        content: Text(l10n.growthResetConfirm),
-        actions: [
-          CupertinoDialogAction(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l10n.cancel),
-          ),
-          CupertinoDialogAction(
-            isDestructiveAction: true,
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(l10n.confirm),
-          ),
-        ],
-      ),
+      title: l10n.growthResetTitle,
+      message: l10n.growthResetConfirm,
+      actions: [
+        SwiftDialogAction(
+          label: l10n.cancel,
+          onPressed: () => Navigator.pop(context, false),
+        ),
+        SwiftDialogAction(
+          label: l10n.confirm,
+          isDestructive: true,
+          onPressed: () => Navigator.pop(context, true),
+        ),
+      ],
     );
     if (confirmed != true) return;
     final reset = CharacterGrowthEngine.resetGrowth(config, currentRoleplay);
@@ -1221,7 +1224,7 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
                 ),
               ),
               const SizedBox(width: 12),
-              CupertinoSwitch(
+              SwiftToggle(
                 value: roleplay.growthLocked,
                 onChanged: (value) {
                   final next = CharacterGrowthEngine.setGrowthLocked(
@@ -1239,23 +1242,24 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
             margin: const EdgeInsets.symmetric(vertical: 8),
             color: separator,
           ),
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => _confirmResetGrowth(context, l10n, config, roleplay),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Row(
-                children: [
-                  Text(
-                    l10n.growthResetAction,
-                    style: TextStyle(
-                      fontSize: 14.5,
-                      color: AppTokens.red(context),
-                      fontFamilyFallback: fallback,
-                    ),
+          SwiftPressable(
+            onPressed: () => _confirmResetGrowth(context, l10n, config, roleplay),
+            pressedScale: 0.985,
+            radius: 8,
+            enableHaptic: true,
+            hoverColor: SwiftColors.red(context).withValues(alpha: 0.08),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
+            child: Row(
+              children: [
+                Text(
+                  l10n.growthResetAction,
+                  style: TextStyle(
+                    fontSize: 14.5,
+                    color: SwiftColors.red(context),
+                    fontFamilyFallback: fallback,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ],
@@ -1271,18 +1275,10 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
     final fallback = cjkFontFallbackForLocale(
       Localizations.maybeLocaleOf(context),
     );
-    return Container(
-      width: double.infinity,
+    return SwiftCard(
+      radius: SwiftRadius.md,
       margin: const EdgeInsets.only(bottom: 12),
       padding: EdgeInsets.all(widget.embedded ? 13 : 16),
-      decoration: BoxDecoration(
-        color: AppTokens.elevatedSurface(context),
-        borderRadius: BorderRadius.circular(AppTokens.radiusLg),
-        border: Border.all(
-          color: AppTokens.separator(context),
-          width: 0.5,
-        ),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1308,24 +1304,16 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
     required List<(String, String)> rows,
     required List<String> fallback,
   }) {
-    final secondary = AppTokens.labelSecondary(context);
-    final labelColor = AppTokens.label(context);
-    final separator = AppTokens.separator(context);
+    final secondary = SwiftColors.labelSecondary(context);
+    final labelColor = SwiftColors.label(context);
+    final separator = SwiftColors.hairline(context);
 
-    return Container(
-      width: double.infinity,
+    return SwiftCard(
+      radius: SwiftRadius.md,
       margin: const EdgeInsets.only(bottom: 12),
       padding: EdgeInsets.symmetric(
         horizontal: widget.embedded ? 14 : 16,
         vertical: 4,
-      ),
-      decoration: BoxDecoration(
-        color: AppTokens.elevatedSurface(context),
-        borderRadius: BorderRadius.circular(AppTokens.radiusLg),
-        border: Border.all(
-          color: separator,
-          width: 0.5,
-        ),
       ),
       child: Column(
         children: [
@@ -1556,17 +1544,9 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
               ),
             ),
           ),
-          Container(
-            width: double.infinity,
+          SwiftCard(
+            radius: SwiftRadius.sm,
             padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: AppTokens.elevatedSurface(context),
-              borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-              border: Border.all(
-                color: AppTokens.separator(context),
-                width: 0.5,
-              ),
-            ),
             child: child,
           ),
         ],

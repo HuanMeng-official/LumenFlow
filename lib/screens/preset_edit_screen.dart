@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:path/path.dart' as path;
 
+import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../models/preset_import_result.dart';
 import '../models/prompt_preset.dart';
@@ -87,18 +88,17 @@ class _PresetEditScreenState extends State<PresetEditScreen> {
       }
     } catch (error) {
       if (mounted) {
-        await showCupertinoDialog<void>(
+        await showSwiftAlertDialog<void>(
           context: context,
-          builder: (dialogContext) => CupertinoAlertDialog(
-            title: Text(l10n.error),
-            content: Text(l10n.importFailedError(error.toString())),
-            actions: [
-              CupertinoDialogAction(
-                child: Text(l10n.ok),
-                onPressed: () => Navigator.pop(dialogContext),
-              ),
-            ],
-          ),
+          title: l10n.error,
+          message: l10n.importFailedError(error.toString()),
+          actions: [
+            SwiftDialogAction(
+              label: l10n.ok,
+              isDefault: true,
+              onPressed: () => Navigator.pop(context),
+            ),
+          ],
         );
       }
     } finally {
@@ -115,14 +115,19 @@ class _PresetEditScreenState extends State<PresetEditScreen> {
     return SettingsPageScaffold(
       title: l10n.presetEditTitle,
       previousPageTitle: widget.previousPageTitle ?? widget.preset.name,
-      trailing: CupertinoButton(
-        padding: EdgeInsets.zero,
+      trailing: SwiftButton(
+        compact: true,
+        style: SwiftButtonStyle.tinted,
         onPressed: _isSaving ? null : _save,
         child: _isSaving
             ? const CupertinoActivityIndicator(radius: 8)
             : Text(
                 l10n.presetSave,
-                style: const TextStyle(fontWeight: FontWeight.w600),
+                style: SwiftTypography.subheadline(
+                  context,
+                  color: SwiftColors.accent(context),
+                  weight: FontWeight.w600,
+                ),
               ),
       ),
       child: Center(
@@ -264,24 +269,21 @@ class _PresetImportScreenState extends State<PresetImportScreen> {
       );
     } on PresetDuplicateException catch (duplicate) {
       if (!mounted) return null;
-      final confirmed = await showCupertinoDialog<bool>(
+      final confirmed = await showSwiftAlertDialog<bool>(
         context: context,
-        builder: (duplicateContext) => CupertinoAlertDialog(
-          title: Text(l10n.presetImportDuplicateTitle),
-          content: Text(
-            l10n.presetImportDuplicateMessage(duplicate.existing.name),
+        title: l10n.presetImportDuplicateTitle,
+        message: l10n.presetImportDuplicateMessage(duplicate.existing.name),
+        actions: [
+          SwiftDialogAction(
+            label: l10n.cancel,
+            onPressed: () => Navigator.pop(context, false),
           ),
-          actions: [
-            CupertinoDialogAction(
-              child: Text(l10n.cancel),
-              onPressed: () => Navigator.pop(duplicateContext, false),
-            ),
-            CupertinoDialogAction(
-              child: Text(l10n.presetImportAnyway),
-              onPressed: () => Navigator.pop(duplicateContext, true),
-            ),
-          ],
-        ),
+          SwiftDialogAction(
+            label: l10n.presetImportAnyway,
+            isDefault: true,
+            onPressed: () => Navigator.pop(context, true),
+          ),
+        ],
       );
       if (confirmed == true) {
         return _runImport(allowDuplicate: true);
@@ -306,20 +308,17 @@ class _PresetImportScreenState extends State<PresetImportScreen> {
       }
     } catch (error) {
       if (mounted) {
-        await showCupertinoDialog<void>(
+        await showSwiftAlertDialog<void>(
           context: context,
-          builder: (dialogContext) => CupertinoAlertDialog(
-            title: Text(l10n.error),
-            content: Text(
-              l10n.importFailedError(lumenflowErrorMessage(error, l10n)),
+          title: l10n.error,
+          message: l10n.importFailedError(lumenflowErrorMessage(error, l10n)),
+          actions: [
+            SwiftDialogAction(
+              label: l10n.ok,
+              isDefault: true,
+              onPressed: () => Navigator.pop(context),
             ),
-            actions: [
-              CupertinoDialogAction(
-                child: Text(l10n.ok),
-                onPressed: () => Navigator.pop(dialogContext),
-              ),
-            ],
-          ),
+          ],
         );
       }
     } finally {
@@ -355,14 +354,19 @@ class _PresetImportScreenState extends State<PresetImportScreen> {
     return SettingsPageScaffold(
       title: l10n.importPresetDialogTitle,
       previousPageTitle: widget.previousPageTitle ?? l10n.characters,
-      trailing: CupertinoButton(
-        padding: EdgeInsets.zero,
+      trailing: SwiftButton(
+        compact: true,
+        style: SwiftButtonStyle.tinted,
         onPressed: _isImporting ? null : _submit,
         child: _isImporting
             ? const CupertinoActivityIndicator(radius: 8)
             : Text(
                 l10n.importButton,
-                style: const TextStyle(fontWeight: FontWeight.w600),
+                style: SwiftTypography.subheadline(
+                  context,
+                  color: SwiftColors.accent(context),
+                  weight: FontWeight.w600,
+                ),
               ),
       ),
       child: Center(

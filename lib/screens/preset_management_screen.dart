@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
+import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../models/preset_load_result.dart';
 import '../models/prompt_preset.dart';
@@ -229,25 +230,28 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
   }
 
   Widget _filterChip(String label, bool selected, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.only(right: 6),
+    return Padding(
+      padding: const EdgeInsets.only(right: 6),
+      child: SwiftPressable(
+        onPressed: onTap,
+        pressedScale: 0.94,
+        radius: SwiftRadius.pill,
+        enableHaptic: true,
+        backgroundColor: selected
+            ? SwiftColors.accentFill(context)
+            : SwiftColors.fill(context),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(
-          color: selected
-              ? AppTokens.accentSoft(context)
-              : AppTokens.fill(context),
-          borderRadius: BorderRadius.circular(14),
-        ),
         child: Text(
           label,
-          style: TextStyle(
+          style: SwiftTypography.caption(
+            context,
+            color: selected
+                ? SwiftColors.accent(context)
+                : SwiftColors.labelSecondary(context),
+            tabularFigures: false,
+          ).copyWith(
             fontSize: 12,
             fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-            color: selected
-                ? AppTokens.accent(context)
-                : AppTokens.labelSecondary(context),
           ),
         ),
       ),
@@ -378,20 +382,16 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
     }
 
     return CupertinoPageScaffold(
-      backgroundColor: AppTokens.groupedBg(context),
-      navigationBar: CupertinoNavigationBar(
-        backgroundColor: AppTokens.bg(context),
+      backgroundColor: SwiftColors.groupedCanvas(context),
+      navigationBar: buildSwiftNavigationBar(
+        context,
         middle: Text(l10n.characters),
-        trailing: CupertinoButton(
-          padding: EdgeInsets.zero,
+        trailing: SwiftButton(
+          icon: CupertinoIcons.plus,
+          iconSize: 20,
+          compact: true,
+          tintColor: SwiftColors.accent(context),
           onPressed: _handleImport,
-          child: const Icon(CupertinoIcons.plus),
-        ),
-        border: Border(
-          bottom: BorderSide(
-            color: AppTokens.separator(context),
-            width: 0.5,
-          ),
         ),
       ),
       child: SafeArea(child: body),
@@ -503,20 +503,19 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
                   ],
                 ),
               ),
-              if (_isHttpServerRunning && _httpServerUrl != null)
-                CupertinoButton(
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  minimumSize: const Size(24, 24),
+              if (_isHttpServerRunning && _httpServerUrl != null) ...[
+                SwiftButton(
+                  icon: CupertinoIcons.arrow_up_right_square,
+                  iconSize: 16,
+                  compact: true,
+                  tintColor: SwiftColors.accent(context),
                   onPressed: () => PresetUiActions.launchRoleCardGenerator(
                     context,
                   ),
-                  child: Icon(
-                    CupertinoIcons.arrow_up_right_square,
-                    size: 16,
-                    color: AppTokens.accent(context),
-                  ),
                 ),
-              CupertinoSwitch(
+                const SizedBox(width: 4),
+              ],
+              SwiftToggle(
                 value: _isHttpServerRunning,
                 onChanged: (_) => PresetUiActions.toggleHttpServer(context),
               ),
@@ -547,25 +546,25 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
     final fontFallback =
         cjkFontFallbackForLocale(Localizations.maybeLocaleOf(context));
 
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () {
-        if (widget.onPresetSelected != null) {
-          widget.onPresetSelected!(preset);
-        } else {
-          _openMobileDetail(preset);
-        }
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 120),
-        margin: const EdgeInsets.symmetric(vertical: 1.5),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 1.5),
+      child: SwiftPressable(
+        onPressed: () {
+          if (widget.onPresetSelected != null) {
+            widget.onPresetSelected!(preset);
+          } else {
+            _openMobileDetail(preset);
+          }
+        },
+        radius: SwiftRadius.xs,
+        pressedScale: 0.985,
+        backgroundColor: isSelected
+            ? SwiftColors.accentFill(context)
+            : CupertinoColors.transparent,
+        hoverColor: isSelected
+            ? SwiftColors.accentFill(context)
+            : SwiftColors.hoverFill(context),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? AppTokens.rowActive(context)
-              : CupertinoColors.transparent,
-          borderRadius: BorderRadius.circular(AppTokens.radiusSm),
-        ),
         child: Row(
           children: [
             PresetAvatar(preset: preset, size: 36, showBorder: true),
@@ -588,32 +587,16 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
                                 : FontWeight.w500,
                             fontFamilyFallback: fontFallback,
                             color: preset.isBroken
-                                ? AppTokens.labelTertiary(context)
-                                : AppTokens.label(context),
+                                ? SwiftColors.labelTertiary(context)
+                                : (isSelected
+                                    ? SwiftColors.accent(context)
+                                    : SwiftColors.label(context)),
                           ),
                         ),
                       ),
                       if (preset.hasGrowth) ...[
                         const SizedBox(width: 5),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 5,
-                            vertical: 1.5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppTokens.accentSoft(context),
-                            borderRadius: BorderRadius.circular(5),
-                          ),
-                          child: Text(
-                            l10n.growthBadgeLabel,
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w600,
-                              color: AppTokens.accent(context),
-                              fontFamilyFallback: fontFallback,
-                            ),
-                          ),
-                        ),
+                        SwiftBadge(label: l10n.growthBadgeLabel),
                       ],
                     ],
                   ),
@@ -626,7 +609,7 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
                       style: TextStyle(
                         fontSize: 11.5,
                         fontFamilyFallback: fontFallback,
-                        color: AppTokens.labelSecondary(context),
+                        color: SwiftColors.labelSecondary(context),
                       ),
                     ),
                   ],
@@ -728,20 +711,14 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
                     padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
                     child: SizedBox(
                       width: double.infinity,
-                      child: CupertinoButton(
-                        color: AppTokens.accentSoft(context),
-                        borderRadius: BorderRadius.circular(10),
+                      child: SwiftButton(
+                        label: l10n.openGeneratorButton,
+                        icon: CupertinoIcons.arrow_up_right_square,
+                        style: SwiftButtonStyle.tinted,
+                        radius: 10,
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         onPressed: () =>
                             PresetUiActions.launchRoleCardGenerator(context),
-                        child: Text(
-                          l10n.openGeneratorButton,
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: AppTokens.accent(context),
-                          ),
-                        ),
                       ),
                     ),
                   ),
@@ -813,126 +790,98 @@ class _PortraitPresetCard extends StatelessWidget {
     final fontFallback =
         cjkFontFallbackForLocale(Localizations.maybeLocaleOf(context));
 
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: AppTokens.elevatedSurface(context),
-          borderRadius: BorderRadius.circular(AppTokens.radiusLg),
-          border: Border.all(
-            color: AppTokens.separator(context),
-            width: 0.5,
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: Container(
-                color: AppTokens.fillSoft(context),
-                child: illustration != null
-                    ? Image(
-                        image: illustration,
-                        fit: BoxFit.cover,
-                        alignment: Alignment.topCenter,
-                        errorBuilder: (_, _, _) => Center(
-                          child: PresetAvatar(
-                            preset: preset,
-                            size: 54,
-                            showBorder: true,
-                          ),
-                        ),
-                      )
-                    : Center(
+    return SwiftCard(
+      radius: SwiftRadius.md,
+      onPressed: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: Container(
+              color: SwiftColors.fillSoft(context),
+              child: illustration != null
+                  ? Image(
+                      image: illustration,
+                      fit: BoxFit.cover,
+                      alignment: Alignment.topCenter,
+                      errorBuilder: (_, _, _) => Center(
                         child: PresetAvatar(
                           preset: preset,
                           size: 54,
                           showBorder: true,
                         ),
                       ),
-              ),
+                    )
+                  : Center(
+                      child: PresetAvatar(
+                        preset: preset,
+                        size: 54,
+                        showBorder: true,
+                      ),
+                    ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 11),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          preset.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            fontFamilyFallback: fontFallback,
-                            color: preset.isBroken
-                                ? AppTokens.labelTertiary(context)
-                                : AppTokens.label(context),
-                          ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 11),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        preset.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          fontFamilyFallback: fontFallback,
+                          color: preset.isBroken
+                              ? SwiftColors.labelTertiary(context)
+                              : SwiftColors.label(context),
                         ),
                       ),
-                      if (preset.hasGrowth) ...[
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 5.5,
-                            vertical: 1.5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppTokens.accentSoft(context),
-                            borderRadius: BorderRadius.circular(5),
-                          ),
-                          child: Text(
-                            l10n.growthBadgeLabel,
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w600,
-                              color: AppTokens.accent(context),
-                              fontFamilyFallback: fontFallback,
-                            ),
-                          ),
-                        ),
-                        if (preset.language != null) const SizedBox(width: 5),
-                      ],
-                      if (preset.language != null)
-                        Text(
-                          preset.language!.toUpperCase(),
-                          style: TextStyle(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w600,
-                            color: AppTokens.labelTertiary(context),
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    preset.isBroken
-                        ? l10n.presetBrokenLabel
-                        : (preset.description.trim().isNotEmpty
-                            ? preset.description
-                            : (preset.author.trim().isNotEmpty
-                                ? preset.author
-                                : 'v${preset.version}')),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12,
-                      height: 1.35,
-                      fontFamilyFallback: fontFallback,
-                      color: preset.isBroken
-                          ? AppTokens.red(context)
-                          : AppTokens.labelSecondary(context),
                     ),
+                    if (preset.hasGrowth) ...[
+                      SwiftBadge(label: l10n.growthBadgeLabel),
+                      if (preset.language != null) const SizedBox(width: 5),
+                    ],
+                    if (preset.language != null)
+                      Text(
+                        preset.language!.toUpperCase(),
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w600,
+                          color: SwiftColors.labelTertiary(context),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  preset.isBroken
+                      ? l10n.presetBrokenLabel
+                      : (preset.description.trim().isNotEmpty
+                          ? preset.description
+                          : (preset.author.trim().isNotEmpty
+                              ? preset.author
+                              : 'v${preset.version}')),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    height: 1.35,
+                    fontFamilyFallback: fontFallback,
+                    color: preset.isBroken
+                        ? SwiftColors.red(context)
+                        : SwiftColors.labelSecondary(context),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

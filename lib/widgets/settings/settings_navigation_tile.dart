@@ -1,8 +1,8 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
-import '../../utils/app_theme.dart';
+import '../../design_system/design_system.dart';
 
-/// 设置页面导航跳转组件（支持 iOS 系统设置风格圆角彩色徽标）
+/// 设置页面导航跳转组件（SwiftUI InsetGrouped 行 + 超椭圆彩色徽标 + 悬停按压反馈）。
 class SettingsNavigationTile extends StatelessWidget {
   final String title;
   final String? subtitle;
@@ -25,46 +25,65 @@ class SettingsNavigationTile extends StatelessWidget {
         ? Container(
             width: 28,
             height: 28,
-            decoration: BoxDecoration(
+            decoration: SwiftShape.decoration(
+              radius: 7.5,
               color: badgeColor,
-              borderRadius: BorderRadius.circular(7),
             ),
             child: Icon(
               icon,
-              size: 16,
+              size: 15.5,
               color: CupertinoColors.white,
             ),
           )
         : Icon(
             icon,
-            color: AppTokens.accent(context),
+            size: 20,
+            color: SwiftColors.accent(context),
           );
 
-    return CupertinoListTile(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      leading: leading,
-      title: Text(
-        title,
-        style: TextStyle(
-          fontSize: 15.5,
-          color: AppTokens.label(context),
-        ),
+    return SwiftPressable(
+      onPressed: onTap,
+      pressedScale: 0.992,
+      radius: 0,
+      enableHaptic: true,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+      child: Row(
+        children: [
+          leading,
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: SwiftTypography.body(context).copyWith(
+                    fontSize: 15.5,
+                    height: 1.32,
+                  ),
+                ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle!,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: SwiftTypography.footnote(context).copyWith(
+                      fontSize: 12.5,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Icon(
+            CupertinoIcons.chevron_right,
+            size: 15,
+            color: SwiftColors.labelTertiary(context),
+          ),
+        ],
       ),
-      subtitle: subtitle != null
-          ? Text(
-              subtitle!,
-              style: TextStyle(
-                fontSize: 12.5,
-                color: AppTokens.labelSecondary(context),
-              ),
-            )
-          : null,
-      trailing: Icon(
-        CupertinoIcons.chevron_right,
-        size: 16,
-        color: AppTokens.labelTertiary(context),
-      ),
-      onTap: onTap,
     );
   }
 }

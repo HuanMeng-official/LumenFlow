@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../models/ai_platform.dart';
 import '../services/platform_model_fetcher.dart';
@@ -308,23 +309,21 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
 
   Future<void> _deletePlatform(AIPlatform platform) async {
     final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showCupertinoDialog<bool>(
+    final confirmed = await showSwiftAlertDialog<bool>(
       context: context,
-      builder: (dialogContext) => CupertinoAlertDialog(
-        title: Text(l10n.deletePlatform),
-        content: Text(l10n.deletePlatformConfirm(platform.name)),
-        actions: [
-          CupertinoDialogAction(
-            child: Text(l10n.cancel),
-            onPressed: () => Navigator.pop(dialogContext, false),
-          ),
-          CupertinoDialogAction(
-            isDestructiveAction: true,
-            child: Text(l10n.delete),
-            onPressed: () => Navigator.pop(dialogContext, true),
-          ),
-        ],
-      ),
+      title: l10n.deletePlatform,
+      message: l10n.deletePlatformConfirm(platform.name),
+      actions: [
+        SwiftDialogAction(
+          label: l10n.cancel,
+          onPressed: () => Navigator.pop(context, false),
+        ),
+        SwiftDialogAction(
+          label: l10n.delete,
+          isDestructive: true,
+          onPressed: () => Navigator.pop(context, true),
+        ),
+      ],
     );
     if (confirmed != true) return;
     await _settingsService.deletePlatform(platform.id);
@@ -389,18 +388,17 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
 
   void _showNotice(String title, String message) {
     final l10n = AppLocalizations.of(context)!;
-    showCupertinoDialog<void>(
+    showSwiftAlertDialog<void>(
       context: context,
-      builder: (dialogContext) => CupertinoAlertDialog(
-        title: Text(title),
-        content: Text(message),
-        actions: [
-          CupertinoDialogAction(
-            child: Text(l10n.ok),
-            onPressed: () => Navigator.pop(dialogContext),
-          ),
-        ],
-      ),
+      title: title,
+      message: message,
+      actions: [
+        SwiftDialogAction(
+          label: l10n.ok,
+          isDefault: true,
+          onPressed: () => Navigator.pop(context),
+        ),
+      ],
     );
   }
 
@@ -460,40 +458,40 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                             isCurrent: p.id == _currentPlatformId,
                             onTap: () => _selectPlatform(p),
                           ),
-                        GestureDetector(
-                          onTap: () {
-                            final defaults = AIPlatform.createDefaultPlatform(
-                              _newPlatformType,
-                            );
-                            _newNameController.text = defaults.name;
-                            _newEndpointController.text = defaults.endpoint;
-                            setState(() {
-                              _isAddingPlatform = !_isAddingPlatform;
-                            });
-                          },
-                          child: Container(
-                            width: tileWidth,
-                            height: 44,
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
-                            decoration: BoxDecoration(
+                        SizedBox(
+                          width: tileWidth,
+                          height: 44,
+                          child: SwiftPressable(
+                            onPressed: () {
+                              final defaults = AIPlatform.createDefaultPlatform(
+                                _newPlatformType,
+                              );
+                              _newNameController.text = defaults.name;
+                              _newEndpointController.text = defaults.endpoint;
+                              setState(() {
+                                _isAddingPlatform = !_isAddingPlatform;
+                              });
+                            },
+                            pressedScale: 0.96,
+                            radius: 11,
+                            enableHaptic: true,
+                            backgroundColor: _isAddingPlatform
+                                ? SwiftColors.accentFill(context)
+                                : SwiftColors.fillSoft(context),
+                            borderSide: BorderSide(
                               color: _isAddingPlatform
-                                  ? AppTokens.accentSoft(context)
-                                  : AppTokens.fillSoft(context),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: _isAddingPlatform
-                                    ? AppTokens.accent(context)
-                                    : CupertinoColors.transparent,
-                                width: 1,
-                              ),
+                                  ? SwiftColors.accent(context)
+                                  : SwiftColors.hairline(context),
+                              width: _isAddingPlatform ? 1.0 : 0.5,
                             ),
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Icon(
                                   CupertinoIcons.add,
                                   size: 16,
-                                  color: AppTokens.accent(context),
+                                  color: SwiftColors.accent(context),
                                 ),
                                 const SizedBox(width: 6),
                                 Flexible(
@@ -501,11 +499,11 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                                     l10n.addPlatform,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w500,
-                                      color: AppTokens.accent(context),
-                                    ),
+                                    style: SwiftTypography.subheadline(
+                                      context,
+                                      color: SwiftColors.accent(context),
+                                      weight: FontWeight.w500,
+                                    ).copyWith(fontSize: 13),
                                   ),
                                 ),
                               ],
@@ -526,7 +524,12 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
             SettingsSection(
               title: '${selected.name} · ${l10n.apiType}',
               children: [
-                Container(
+                SwiftPressable(
+                  onPressed: selected.id == _currentPlatformId
+                      ? null
+                      : () => _setActivePlatform(selected),
+                  pressedScale: 0.995,
+                  radius: 0,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 12,
@@ -536,14 +539,14 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                       Expanded(
                         child: Text(
                           l10n.enablePlatform,
-                          style: TextStyle(
-                            fontSize: 16,
+                          style: SwiftTypography.body(context).copyWith(
+                            fontSize: 15.5,
                             fontWeight: FontWeight.w500,
-                            color: AppTokens.label(context),
+                            height: 1.32,
                           ),
                         ),
                       ),
-                      CupertinoSwitch(
+                      SwiftToggle(
                         value: selected.id == _currentPlatformId,
                         onChanged: (value) {
                           if (value) _setActivePlatform(selected);
@@ -581,20 +584,24 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                   onChanged: (_) => _schedulePlatformSave(),
                 ),
                 if (_platforms.length > 1)
-                  CupertinoButton(
+                  SwiftPressable(
+                    onPressed: () => _deletePlatform(selected),
+                    pressedScale: 0.992,
+                    radius: 0,
+                    enableHaptic: true,
+                    hoverColor: SwiftColors.red(context).withValues(alpha: 0.08),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 13,
                     ),
-                    onPressed: () => _deletePlatform(selected),
                     child: Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
                         l10n.deletePlatform,
-                        style: TextStyle(
-                          fontSize: 15.5,
-                          color: AppTokens.red(context),
-                        ),
+                        style: SwiftTypography.body(
+                          context,
+                          color: SwiftColors.red(context),
+                        ).copyWith(fontSize: 15.5),
                       ),
                     ),
                   ),
@@ -604,59 +611,64 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
             SettingsSection(
               title: l10n.availableModels,
               children: [
-                GestureDetector(
+                SwiftPressable(
                   key: _defaultModelAnchorKey,
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => _pickDefaultModel(selected),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 13,
-                    ),
-                    child: Row(
-                      children: [
-                        Text(
-                          l10n.defaultModelLabel,
-                          style: TextStyle(
-                            fontSize: 15.5,
-                            fontWeight: FontWeight.w500,
-                            color: AppTokens.label(context),
-                          ),
+                  onPressed: () => _pickDefaultModel(selected),
+                  pressedScale: 0.992,
+                  radius: 0,
+                  enableHaptic: true,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 13,
+                  ),
+                  child: Row(
+                    children: [
+                      Text(
+                        l10n.defaultModelLabel,
+                        style: SwiftTypography.body(context).copyWith(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w500,
+                          height: 1.32,
                         ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  selected.defaultModel.isEmpty
-                                      ? l10n.noModelSelected
-                                      : selected.defaultModel,
-                                  textAlign: TextAlign.right,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: AppTokens.accent(context),
-                                  ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                selected.defaultModel.isEmpty
+                                    ? l10n.noModelSelected
+                                    : selected.defaultModel,
+                                textAlign: TextAlign.right,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: SwiftTypography.subheadline(
+                                  context,
+                                  color: SwiftColors.accent(context),
+                                  weight: FontWeight.w500,
                                 ),
                               ),
-                              const SizedBox(width: 4),
-                              Icon(
-                                CupertinoIcons.chevron_up_chevron_down,
-                                size: 14,
-                                color: AppTokens.labelSecondary(context),
-                              ),
-                            ],
-                          ),
+                            ),
+                            const SizedBox(width: 4),
+                            Icon(
+                              CupertinoIcons.chevron_up_chevron_down,
+                              size: 14,
+                              color: SwiftColors.labelSecondary(context),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
                 for (final model in selected.availableModels)
-                  Container(
+                  SwiftPressable(
+                    onPressed: () => _setDefaultModel(selected, model),
+                    pressedScale: 0.994,
+                    radius: 0,
+                    enableHaptic: true,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 10,
@@ -664,35 +676,28 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                     child: Row(
                       children: [
                         Expanded(
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () => _setDefaultModel(selected, model),
-                            child: Text(
-                              model,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 14.5,
-                                fontWeight: model == selected.defaultModel
-                                    ? FontWeight.w600
-                                    : FontWeight.w400,
-                                color: model == selected.defaultModel
-                                    ? AppTokens.accent(context)
-                                    : AppTokens.label(context),
-                              ),
-                            ),
+                          child: Text(
+                            model,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: SwiftTypography.subheadline(
+                              context,
+                              color: model == selected.defaultModel
+                                  ? SwiftColors.accent(context)
+                                  : SwiftColors.label(context),
+                              weight: model == selected.defaultModel
+                                  ? FontWeight.w600
+                                  : FontWeight.w400,
+                            ).copyWith(fontSize: 14.5),
                           ),
                         ),
                         if (selected.availableModels.length > 1)
-                          CupertinoButton(
-                            padding: const EdgeInsets.all(4),
-                            minimumSize: const Size(32, 32),
+                          SwiftButton(
+                            icon: CupertinoIcons.minus_circle,
+                            iconSize: 17.5,
+                            compact: true,
+                            tintColor: SwiftColors.red(context),
                             onPressed: () => _removeModel(selected, model),
-                            child: Icon(
-                              CupertinoIcons.minus_circle,
-                              size: 18,
-                              color: AppTokens.red(context),
-                            ),
                           ),
                       ],
                     ),
@@ -713,48 +718,53 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                                 vertical: 9,
                               ),
                               decoration: BoxDecoration(
-                                color: AppTokens.fillSoft(context),
-                                borderRadius: BorderRadius.circular(8),
+                                color: SwiftColors.fillSoft(context),
+                                borderRadius: BorderRadius.circular(10),
                               ),
                               onSubmitted: (_) => _addCustomModel(selected),
                             ),
                           ),
                           const SizedBox(width: 8),
-                          CupertinoButton(
+                          SwiftButton(
+                            label: l10n.add,
+                            style: SwiftButtonStyle.filled,
+                            radius: 10,
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
+                              horizontal: 16,
                               vertical: 9,
                             ),
-                            color: AppTokens.accent(context),
-                            borderRadius: BorderRadius.circular(8),
                             onPressed: () => _addCustomModel(selected),
-                            child: Text(
-                              l10n.add,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                color: CupertinoColors.white,
-                              ),
-                            ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 10),
-                      CupertinoButton(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        color: AppTokens.fillSoft(context),
-                        borderRadius: BorderRadius.circular(8),
+                      SwiftButton(
+                        style: SwiftButtonStyle.tinted,
+                        radius: 10,
+                        padding: const EdgeInsets.symmetric(vertical: 9),
                         onPressed: _isRefreshingModels
                             ? null
                             : () => _refreshModels(selected),
                         child: _isRefreshingModels
                             ? const CupertinoActivityIndicator()
-                            : Text(
-                                l10n.refreshModels,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w500,
-                                  color: AppTokens.accent(context),
-                                ),
+                            : Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    CupertinoIcons.refresh,
+                                    size: 14.5,
+                                    color: SwiftColors.accent(context),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    l10n.refreshModels,
+                                    style: SwiftTypography.subheadline(
+                                      context,
+                                      color: SwiftColors.accent(context),
+                                      weight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
                               ),
                       ),
                     ],
@@ -822,8 +832,8 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
             runSpacing: 8,
             children: [
               for (final type in _availablePlatformTypes)
-                GestureDetector(
-                  onTap: () {
+                SwiftPressable(
+                  onPressed: () {
                     final defaults = AIPlatform.createDefaultPlatform(type);
                     setState(() {
                       _newPlatformType = type;
@@ -831,27 +841,28 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                       _newEndpointController.text = defaults.endpoint;
                     });
                   },
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: _newPlatformType == type
-                          ? AppTokens.accentSoft(context)
-                          : AppTokens.fillSoft(context),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: _newPlatformType == type
-                            ? AppTokens.accent(context)
-                            : CupertinoColors.transparent,
-                      ),
-                    ),
+                  pressedScale: 0.92,
+                  radius: 10,
+                  enableHaptic: true,
+                  backgroundColor: _newPlatformType == type
+                      ? SwiftColors.accentFill(context)
+                      : SwiftColors.fillSoft(context),
+                  borderSide: BorderSide(
+                    color: _newPlatformType == type
+                        ? SwiftColors.accent(context)
+                        : SwiftColors.hairline(context),
+                    width: _newPlatformType == type ? 1.0 : 0.5,
+                  ),
+                  padding: const EdgeInsets.all(8),
+                  child: SizedBox(
+                    width: 24,
+                    height: 24,
                     child: SvgPicture.asset(
                       _svgPathForType(type),
                       colorFilter: ColorFilter.mode(
                         _newPlatformType == type
-                            ? AppTokens.accent(context)
-                            : AppTokens.label(context),
+                            ? SwiftColors.accent(context)
+                            : SwiftColors.label(context),
                         BlendMode.srcIn,
                       ),
                     ),
@@ -882,28 +893,22 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
           child: Row(
             children: [
               Expanded(
-                child: CupertinoButton(
-                  color: AppTokens.fill(context),
-                  borderRadius: BorderRadius.circular(10),
+                child: SwiftButton(
+                  label: l10n.cancel,
+                  style: SwiftButtonStyle.glass,
+                  radius: 10,
                   padding: const EdgeInsets.symmetric(vertical: 11),
                   onPressed: () => setState(() => _isAddingPlatform = false),
-                  child: Text(
-                    l10n.cancel,
-                    style: TextStyle(color: AppTokens.label(context)),
-                  ),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: CupertinoButton(
-                  color: AppTokens.accent(context),
-                  borderRadius: BorderRadius.circular(10),
+                child: SwiftButton(
+                  label: l10n.addPlatform,
+                  style: SwiftButtonStyle.filled,
+                  radius: 10,
                   padding: const EdgeInsets.symmetric(vertical: 11),
                   onPressed: _createNewPlatform,
-                  child: Text(
-                    l10n.addPlatform,
-                    style: const TextStyle(color: CupertinoColors.white),
-                  ),
                 ),
               ),
             ],
@@ -934,27 +939,27 @@ class _PlatformGridChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = isSelected
-        ? AppTokens.accent(context)
-        : AppTokens.label(context);
+        ? SwiftColors.accent(context)
+        : SwiftColors.label(context);
 
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: width,
-        height: 44,
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        decoration: BoxDecoration(
+    return SizedBox(
+      width: width,
+      height: 44,
+      child: SwiftPressable(
+        onPressed: onTap,
+        pressedScale: 0.96,
+        radius: 11,
+        enableHaptic: true,
+        backgroundColor: isSelected
+            ? SwiftColors.accentFill(context)
+            : SwiftColors.fillSoft(context),
+        borderSide: BorderSide(
           color: isSelected
-              ? AppTokens.accentSoft(context)
-              : AppTokens.fillSoft(context),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: isSelected
-                ? AppTokens.accent(context)
-                : CupertinoColors.transparent,
-            width: 1,
-          ),
+              ? SwiftColors.accent(context)
+              : SwiftColors.hairline(context),
+          width: isSelected ? 1.0 : 0.5,
         ),
+        padding: const EdgeInsets.symmetric(horizontal: 10),
         child: Row(
           children: [
             SizedBox(
@@ -971,18 +976,18 @@ class _PlatformGridChip extends StatelessWidget {
                 platform.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                style: SwiftTypography.subheadline(
+                  context,
                   color: fg,
-                ),
+                  weight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                ).copyWith(fontSize: 13),
               ),
             ),
             if (isCurrent)
               Icon(
                 CupertinoIcons.checkmark_alt_circle_fill,
                 size: 14,
-                color: AppTokens.green(context),
+                color: SwiftColors.green(context),
               ),
           ],
         ),

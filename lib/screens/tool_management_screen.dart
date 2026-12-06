@@ -3,6 +3,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import '../ai/mcp/mcp_client.dart';
 import '../ai/mcp/mcp_models.dart';
 import '../ai/providers/ai_provider_factory.dart';
+import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../services/settings_service.dart';
 import '../services/version_service.dart';
@@ -184,23 +185,21 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
 
   Future<void> _deleteServer(McpServerConfig server) async {
     final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showCupertinoDialog<bool>(
+    final confirmed = await showSwiftAlertDialog<bool>(
       context: context,
-      builder: (dialogContext) => CupertinoAlertDialog(
-        title: Text(l10n.deleteMcpServer),
-        content: Text(server.name),
-        actions: [
-          CupertinoDialogAction(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l10n.cancel),
-          ),
-          CupertinoDialogAction(
-            isDestructiveAction: true,
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(l10n.delete),
-          ),
-        ],
-      ),
+      title: l10n.deleteMcpServer,
+      message: server.name,
+      actions: [
+        SwiftDialogAction(
+          label: l10n.cancel,
+          onPressed: () => Navigator.pop(context, false),
+        ),
+        SwiftDialogAction(
+          label: l10n.delete,
+          isDestructive: true,
+          onPressed: () => Navigator.pop(context, true),
+        ),
+      ],
     );
     if (confirmed != true) return;
     final updated = _servers.where((item) => item.id != server.id).toList();
@@ -242,18 +241,17 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
 
   void _showNotice(String title, String message) {
     final l10n = AppLocalizations.of(context)!;
-    showCupertinoDialog<void>(
+    showSwiftAlertDialog<void>(
       context: context,
-      builder: (dialogContext) => CupertinoAlertDialog(
-        title: Text(title),
-        content: Text(message),
-        actions: [
-          CupertinoDialogAction(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(l10n.ok),
-          ),
-        ],
-      ),
+      title: title,
+      message: message,
+      actions: [
+        SwiftDialogAction(
+          label: l10n.ok,
+          isDefault: true,
+          onPressed: () => Navigator.pop(context),
+        ),
+      ],
     );
   }
 
@@ -295,13 +293,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
             ),
           ),
           const SizedBox(width: 12),
-          Text(
-            l10n.memoryToolsAuto,
-            style: TextStyle(
-              fontSize: 13,
-              color: AppTokens.labelSecondary(context),
-            ),
-          ),
+          SwiftBadge(label: l10n.memoryToolsAuto),
         ],
       ),
     );
@@ -312,9 +304,10 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 6, 12, 12),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppTokens.fillSoft(context),
-        borderRadius: BorderRadius.circular(10),
+      decoration: SwiftShape.decoration(
+        radius: 12,
+        color: SwiftColors.fillSoft(context),
+        side: BorderSide(color: SwiftColors.hairline(context), width: 0.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -324,7 +317,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
             placeholder: l10n.mcpServerName,
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
             decoration: BoxDecoration(
-              color: AppTokens.elevatedSurface(context),
+              color: SwiftColors.surface(context),
               borderRadius: BorderRadius.circular(8),
             ),
           ),
@@ -335,7 +328,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
             keyboardType: TextInputType.url,
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
             decoration: BoxDecoration(
-              color: AppTokens.elevatedSurface(context),
+              color: SwiftColors.surface(context),
               borderRadius: BorderRadius.circular(8),
             ),
           ),
@@ -345,25 +338,18 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
             children: [
               Text(
                 l10n.mcpHeadersTitle,
-                style: TextStyle(
-                  fontSize: 12.5,
+                style: SwiftTypography.footnote(context).copyWith(
                   fontWeight: FontWeight.w500,
-                  color: AppTokens.labelSecondary(context),
                 ),
               ),
-              CupertinoButton(
-                padding: EdgeInsets.zero,
-                minimumSize: const Size(24, 24),
+              SwiftButton(
+                label: '+ ${l10n.addHeader}',
+                compact: true,
+                style: SwiftButtonStyle.tinted,
+                fontSize: 12,
                 onPressed: () {
                   setState(() => _headerDrafts.add(_HeaderDraft('', '')));
                 },
-                child: Text(
-                  '+ ${l10n.addHeader}',
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    color: AppTokens.accent(context),
-                  ),
-                ),
               ),
             ],
           ),
@@ -380,7 +366,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
                       vertical: 7,
                     ),
                     decoration: BoxDecoration(
-                      color: AppTokens.elevatedSurface(context),
+                      color: SwiftColors.surface(context),
                       borderRadius: BorderRadius.circular(7),
                     ),
                   ),
@@ -395,25 +381,23 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
                       vertical: 7,
                     ),
                     decoration: BoxDecoration(
-                      color: AppTokens.elevatedSurface(context),
+                      color: SwiftColors.surface(context),
                       borderRadius: BorderRadius.circular(7),
                     ),
                   ),
                 ),
-                CupertinoButton(
-                  padding: const EdgeInsets.only(left: 4),
-                  minimumSize: const Size(28, 28),
+                const SizedBox(width: 4),
+                SwiftButton(
+                  icon: CupertinoIcons.minus_circle,
+                  iconSize: 17,
+                  compact: true,
+                  tintColor: SwiftColors.red(context),
                   onPressed: () {
                     setState(() {
                       final removed = _headerDrafts.removeAt(i);
                       removed.dispose();
                     });
                   },
-                  child: Icon(
-                    CupertinoIcons.minus_circle,
-                    size: 17,
-                    color: AppTokens.red(context),
-                  ),
                 ),
               ],
             ),
@@ -422,45 +406,25 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
           Row(
             children: [
               if (original != null)
-                CupertinoButton(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                SwiftButton(
+                  label: l10n.delete,
+                  compact: true,
+                  style: SwiftButtonStyle.destructive,
                   onPressed: () => _deleteServer(original),
-                  child: Text(
-                    l10n.delete,
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      color: AppTokens.red(context),
-                    ),
-                  ),
                 ),
               const Spacer(),
-              CupertinoButton(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
+              SwiftButton(
+                label: l10n.cancel,
+                compact: true,
+                tintColor: SwiftColors.labelSecondary(context),
                 onPressed: _cancelEditServer,
-                child: Text(
-                  l10n.cancel,
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    color: AppTokens.labelSecondary(context),
-                  ),
-                ),
               ),
               const SizedBox(width: 6),
-              CupertinoButton(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 7,
-                ),
-                color: AppTokens.accent(context),
-                borderRadius: BorderRadius.circular(8),
+              SwiftButton(
+                label: l10n.save,
+                compact: true,
+                style: SwiftButtonStyle.filled,
                 onPressed: () => _saveDraftServer(original: original),
-                child: Text(
-                  l10n.save,
-                  style: const TextStyle(
-                    fontSize: 13.5,
-                    color: CupertinoColors.white,
-                  ),
-                ),
               ),
             ],
           ),
@@ -621,18 +585,15 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
                               ),
                             ),
                           ),
-                          CupertinoButton(
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                          SwiftButton(
+                            label: l10n.mcpTestConnection,
+                            compact: true,
+                            style: SwiftButtonStyle.tinted,
+                            fontSize: 12.5,
                             onPressed: () => _testConnection(server),
-                            child: Text(
-                              l10n.mcpTestConnection,
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: AppTokens.accent(context),
-                              ),
-                            ),
                           ),
-                          CupertinoSwitch(
+                          const SizedBox(width: 8),
+                          SwiftToggle(
                             value: server.enabled,
                             onChanged: (value) async {
                               final updated = _servers
@@ -662,21 +623,23 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
                   _buildMcpEditor(context, original: server),
               ],
               if (_isCreatingNew) _buildMcpEditor(context),
-              CupertinoButton(
+              SwiftPressable(
+                onPressed: () => _beginEditServer(null),
+                pressedScale: 0.992,
+                radius: 0,
+                enableHaptic: true,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 13,
                 ),
-                onPressed: () => _beginEditServer(null),
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
                     '+ ${l10n.addMcpServer}',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                      color: AppTokens.accent(context),
-                    ),
+                    style: SwiftTypography.body(
+                      context,
+                      color: SwiftColors.accent(context),
+                    ).copyWith(fontSize: 15, fontWeight: FontWeight.w500),
                   ),
                 ),
               ),

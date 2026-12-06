@@ -1,11 +1,12 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
+import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../utils/app_theme.dart';
 import '../utils/preset_sections.dart';
 import 'read_only_markdown.dart';
 
-/// 只读的角色卡段落列表：按标签分组，正文按 Markdown 渲染。
+/// 只读的角色卡段落列表：按标签分组，超椭圆分组卡片 + Markdown 渲染。
 class PresetSectionsView extends StatelessWidget {
   const PresetSectionsView({
     super.key,
@@ -24,17 +25,14 @@ class PresetSectionsView extends StatelessWidget {
     final fallback = cjkFontFallbackForLocale(
       Localizations.maybeLocaleOf(context),
     );
-    final surface = CupertinoColors.systemGrey6.resolveFrom(context);
-    final labelColor = CupertinoColors.label.resolveFrom(context);
+    final labelColor = SwiftColors.label(context);
 
     if (sections.isEmpty) {
-      return Container(
-        width: double.infinity,
+      return SwiftCard(
+        radius: SwiftRadius.sm,
+        color: SwiftColors.fillSoft(context),
+        showBorder: false,
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: surface,
-          borderRadius: BorderRadius.circular(10),
-        ),
         child: Text(emptyText),
       );
     }
@@ -42,14 +40,10 @@ class PresetSectionsView extends StatelessWidget {
     return Column(
       children: [
         for (final section in sections)
-          Container(
-            width: double.infinity,
+          SwiftCard(
+            radius: SwiftRadius.sm,
             margin: const EdgeInsets.only(bottom: 10),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: surface,
-              borderRadius: BorderRadius.circular(10),
-            ),
+            padding: const EdgeInsets.all(13),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

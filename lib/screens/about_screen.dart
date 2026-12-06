@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../services/version_service.dart';
 import '../utils/app_theme.dart';
@@ -136,29 +137,36 @@ class _AboutScreenState extends State<AboutScreen> {
       padding: const EdgeInsets.fromLTRB(24, 28, 24, 10),
       child: Column(
         children: [
-          Container(
-            width: 76,
-            height: 76,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: AppTokens.separator(context),
+          DecoratedBox(
+            decoration: SwiftShape.decoration(
+              radius: 18,
+              side: BorderSide(
+                color: SwiftColors.hairline(context),
                 width: 0.5,
               ),
+              shadows: [
+                BoxShadow(
+                  color: SwiftColors.ambientShadow(context),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
+                ),
+              ],
             ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(18),
+            child: SwiftSquircleClip(
+              radius: 18,
               child: Image.asset(
                 'assets/logo.png',
                 fit: BoxFit.cover,
                 width: 76,
                 height: 76,
                 errorBuilder: (_, _, _) => Container(
-                  color: AppTokens.accentSoft(context),
+                  width: 76,
+                  height: 76,
+                  color: SwiftColors.accentFill(context),
                   child: Icon(
                     CupertinoIcons.chat_bubble_2_fill,
                     size: 36,
-                    color: AppTokens.accent(context),
+                    color: SwiftColors.accent(context),
                   ),
                 ),
               ),
@@ -171,7 +179,7 @@ class _AboutScreenState extends State<AboutScreen> {
               fontSize: 24,
               fontWeight: FontWeight.w700,
               fontFamilyFallback: fontFallback,
-              color: AppTokens.label(context),
+              color: SwiftColors.label(context),
             ),
           ),
           const SizedBox(height: 4),
@@ -181,24 +189,14 @@ class _AboutScreenState extends State<AboutScreen> {
             style: TextStyle(
               fontSize: 13.5,
               fontFamilyFallback: fontFallback,
-              color: AppTokens.labelSecondary(context),
+              color: SwiftColors.labelSecondary(context),
             ),
           ),
           const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 3.5),
-            decoration: BoxDecoration(
-              color: AppTokens.fill(context),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(
-              'v$version',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                color: AppTokens.labelSecondary(context),
-              ),
-            ),
+          SwiftBadge(
+            label: 'v$version',
+            color: SwiftColors.labelSecondary(context),
+            backgroundColor: SwiftColors.fill(context),
           ),
         ],
       ),
@@ -245,46 +243,46 @@ class _AboutScreenState extends State<AboutScreen> {
         cjkFontFallbackForLocale(Localizations.maybeLocaleOf(context));
     final accent = AppTokens.accent(context);
 
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: _openDeveloperLink,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 15.5,
-                fontWeight: FontWeight.w500,
-                fontFamilyFallback: fontFallback,
-                color: AppTokens.label(context),
-              ),
+    return SwiftPressable(
+      onPressed: _openDeveloperLink,
+      pressedScale: 0.992,
+      radius: 0,
+      enableHaptic: true,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 15.5,
+              fontWeight: FontWeight.w500,
+              fontFamilyFallback: fontFallback,
+              color: SwiftColors.label(context),
             ),
-            const SizedBox(width: 12),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  value,
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w500,
-                    fontFamilyFallback: fontFallback,
-                    color: accent,
-                  ),
-                ),
-                const SizedBox(width: 4),
-                Icon(
-                  CupertinoIcons.arrow_up_right_square,
-                  size: 15,
+          ),
+          const SizedBox(width: 12),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                value,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  fontFamilyFallback: fontFallback,
                   color: accent,
                 ),
-              ],
-            ),
-          ],
-        ),
+              ),
+              const SizedBox(width: 4),
+              Icon(
+                CupertinoIcons.arrow_up_right_square,
+                size: 15,
+                color: accent,
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -306,11 +304,11 @@ class _AboutScreenState extends State<AboutScreen> {
           Container(
             width: 28,
             height: 28,
-            decoration: BoxDecoration(
-              color: AppTokens.accentSoft(context),
-              borderRadius: BorderRadius.circular(7),
+            decoration: SwiftShape.decoration(
+              radius: 7.5,
+              color: SwiftColors.accentFill(context),
             ),
-            child: Icon(icon, size: 15, color: AppTokens.accent(context)),
+            child: Icon(icon, size: 15, color: SwiftColors.accent(context)),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -384,16 +382,10 @@ class _AboutScreenState extends State<AboutScreen> {
       child: Column(
         children: [
           Center(
-            child: Container(
+            child: SwiftCard(
+              radius: SwiftRadius.sm,
+              color: CupertinoColors.white,
               padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: CupertinoColors.white,
-                borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                border: Border.all(
-                  color: AppTokens.separator(context),
-                  width: 0.5,
-                ),
-              ),
               child: Image.asset(
                 'assets/collection_code.png',
                 width: qrSize,

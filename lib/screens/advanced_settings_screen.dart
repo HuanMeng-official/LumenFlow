@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:cupertino_ui/cupertino_ui.dart';
+import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../services/settings_service.dart';
 import '../utils/file_save_utils.dart';
@@ -123,34 +124,32 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen> {
           content = l10n.exportLocation(locationName, result.filePath);
         }
 
-        showCupertinoDialog(
+        showSwiftAlertDialog<void>(
           context: context,
-          builder: (context) => CupertinoAlertDialog(
-            title: Text(l10n.exportSuccess),
-            content: Text(content),
-            actions: [
-              CupertinoDialogAction(
-                child: Text(l10n.ok),
-                onPressed: () => Navigator.pop(context),
-              ),
-            ],
-          ),
+          title: l10n.exportSuccess,
+          message: content,
+          actions: [
+            SwiftDialogAction(
+              label: l10n.ok,
+              isDefault: true,
+              onPressed: () => Navigator.pop(context),
+            ),
+          ],
         );
       }
     } catch (e) {
       if (mounted) {
-        showCupertinoDialog(
+        showSwiftAlertDialog<void>(
           context: context,
-          builder: (context) => CupertinoAlertDialog(
-            title: Text(l10n.exportFailed),
-            content: Text(l10n.exportError(e.toString())),
-            actions: [
-              CupertinoDialogAction(
-                child: Text(l10n.ok),
-                onPressed: () => Navigator.pop(context),
-              ),
-            ],
-          ),
+          title: l10n.exportFailed,
+          message: l10n.exportError(e.toString()),
+          actions: [
+            SwiftDialogAction(
+              label: l10n.ok,
+              isDefault: true,
+              onPressed: () => Navigator.pop(context),
+            ),
+          ],
         );
       }
     }
@@ -169,41 +168,38 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen> {
 
         if (!mounted) return;
         final l10n = AppLocalizations.of(context)!;
-        final bool? confirmed = await showCupertinoDialog<bool>(
+        final bool? confirmed = await showSwiftAlertDialog<bool>(
           context: context,
-          builder: (context) => CupertinoAlertDialog(
-            title: Text(l10n.importSettings),
-            content: Text(l10n.importSettingsConfirm),
-            actions: [
-              CupertinoDialogAction(
-                child: Text(l10n.cancel),
-                onPressed: () => Navigator.pop(context, false),
-              ),
-              CupertinoDialogAction(
-                isDestructiveAction: true,
-                child: Text(l10n.importSettings),
-                onPressed: () => Navigator.pop(context, true),
-              ),
-            ],
-          ),
+          title: l10n.importSettings,
+          message: l10n.importSettingsConfirm,
+          actions: [
+            SwiftDialogAction(
+              label: l10n.cancel,
+              onPressed: () => Navigator.pop(context, false),
+            ),
+            SwiftDialogAction(
+              label: l10n.importSettings,
+              isDestructive: true,
+              onPressed: () => Navigator.pop(context, true),
+            ),
+          ],
         );
 
         if (confirmed == true) {
           await _settingsService.importSettingsArchive(bytes);
 
           if (mounted) {
-            showCupertinoDialog(
+            showSwiftAlertDialog<void>(
               context: context,
-              builder: (context) => CupertinoAlertDialog(
-                title: Text(l10n.importSuccess),
-                content: Text(l10n.settingsImported),
-                actions: [
-                  CupertinoDialogAction(
-                    child: Text(l10n.ok),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
-              ),
+              title: l10n.importSuccess,
+              message: l10n.settingsImported,
+              actions: [
+                SwiftDialogAction(
+                  label: l10n.ok,
+                  isDefault: true,
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ],
             );
           }
         }
@@ -211,18 +207,17 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen> {
     } catch (e) {
       if (mounted) {
         final l10n = AppLocalizations.of(context)!;
-        showCupertinoDialog(
+        showSwiftAlertDialog<void>(
           context: context,
-          builder: (context) => CupertinoAlertDialog(
-            title: Text(l10n.importFailed),
-            content: Text(l10n.importError(lumenflowErrorMessage(e, l10n))),
-            actions: [
-              CupertinoDialogAction(
-                child: Text(l10n.ok),
-                onPressed: () => Navigator.pop(context),
-              ),
-            ],
-          ),
+          title: l10n.importFailed,
+          message: l10n.importError(lumenflowErrorMessage(e, l10n)),
+          actions: [
+            SwiftDialogAction(
+              label: l10n.ok,
+              isDefault: true,
+              onPressed: () => Navigator.pop(context),
+            ),
+          ],
         );
       }
     }

@@ -4,6 +4,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
+import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../models/user_profile.dart';
 import '../services/user_service.dart';
@@ -100,57 +101,53 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     final initialDate =
         _birthday ?? DateTime.now().subtract(const Duration(days: 18 * 365));
 
-    await showCupertinoModalPopup<void>(
+    await showSwiftSheet<void>(
       context: context,
-      builder: (popupContext) => Container(
-        height: 300,
-        color: AppTokens.elevatedSurface(popupContext),
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: AppTokens.separator(popupContext),
-                    width: 0.5,
-                  ),
+      detents: const [SwiftSheetDetent.medium],
+      builder: (popupContext) => Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  color: SwiftColors.hairline(popupContext),
+                  width: 0.5,
                 ),
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  CupertinoButton(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    onPressed: () => Navigator.pop(popupContext),
-                    child: Text(l10n.cancel),
-                  ),
-                  Text(
-                    l10n.selectBirthday,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  CupertinoButton(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    onPressed: () => Navigator.pop(popupContext),
-                    child: Text(l10n.confirm),
-                  ),
-                ],
-              ),
             ),
-            Expanded(
-              child: CupertinoDatePicker(
-                mode: CupertinoDatePickerMode.date,
-                initialDateTime: initialDate,
-                minimumDate: DateTime(1900),
-                maximumDate: DateTime.now(),
-                onDateTimeChanged: _onBirthdayChanged,
-              ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                SwiftButton(
+                  label: l10n.cancel,
+                  compact: true,
+                  tintColor: SwiftColors.labelSecondary(popupContext),
+                  onPressed: () => Navigator.pop(popupContext),
+                ),
+                Text(
+                  l10n.selectBirthday,
+                  style: SwiftTypography.headline(popupContext),
+                ),
+                SwiftButton(
+                  label: l10n.confirm,
+                  compact: true,
+                  style: SwiftButtonStyle.tinted,
+                  onPressed: () => Navigator.pop(popupContext),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+          Expanded(
+            child: CupertinoDatePicker(
+              mode: CupertinoDatePickerMode.date,
+              initialDateTime: initialDate,
+              minimumDate: DateTime(1900),
+              maximumDate: DateTime.now(),
+              onDateTimeChanged: _onBirthdayChanged,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -261,18 +258,17 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
 
   void _showErrorDialog(String title, String message) {
     final l10n = AppLocalizations.of(context)!;
-    showCupertinoDialog<void>(
+    showSwiftAlertDialog<void>(
       context: context,
-      builder: (dialogContext) => CupertinoAlertDialog(
-        title: Text(title),
-        content: Text(message),
-        actions: [
-          CupertinoDialogAction(
-            child: Text(l10n.ok),
-            onPressed: () => Navigator.pop(dialogContext),
-          ),
-        ],
-      ),
+      title: title,
+      message: message,
+      actions: [
+        SwiftDialogAction(
+          label: l10n.ok,
+          isDefault: true,
+          onPressed: () => Navigator.pop(context),
+        ),
+      ],
     );
   }
 
@@ -304,22 +300,20 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           Center(
             child: Column(
               children: [
-                CupertinoButton(
-                  padding: EdgeInsets.zero,
+                SwiftPressable(
                   onPressed: _showAvatarOptions,
+                  pressedScale: 0.94,
+                  radius: SwiftRadius.pill,
+                  enableHaptic: true,
                   child: AvatarWidget(userProfile: _userProfile!, size: 88),
                 ),
-                const SizedBox(height: 6),
-                CupertinoButton(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                const SizedBox(height: 8),
+                SwiftButton(
+                  label: l10n.tapToChangeAvatar,
+                  compact: true,
+                  style: SwiftButtonStyle.tinted,
+                  radius: SwiftRadius.pill,
                   onPressed: _showAvatarOptions,
-                  child: Text(
-                    l10n.tapToChangeAvatar,
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      color: AppTokens.accent(context),
-                    ),
-                  ),
                 ),
               ],
             ),
@@ -366,82 +360,73 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    CupertinoSlidingSegmentedControl<String>(
-                      groupValue: (_gender == 'male' || _gender == 'female')
-                          ? _gender
-                          : null,
-                      children: {
-                        'male': Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                          child: Text(
-                            l10n.male,
-                            style: const TextStyle(fontSize: 13),
-                          ),
-                        ),
-                        'female': Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                          child: Text(
-                            l10n.female,
-                            style: const TextStyle(fontSize: 13),
-                          ),
-                        ),
-                      },
-                      onValueChanged: _onGenderChanged,
+                    SizedBox(
+                      width: 152,
+                      child: SwiftSegmentedControl<String>(
+                        selected: (_gender == 'male' || _gender == 'female')
+                            ? _gender
+                            : null,
+                        height: 32,
+                        radius: 9,
+                        items: [
+                          SwiftSegmentItem(value: 'male', label: l10n.male),
+                          SwiftSegmentItem(value: 'female', label: l10n.female),
+                        ],
+                        onChanged: _onGenderChanged,
+                      ),
                     ),
                   ],
                 ),
               ),
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: _showBirthdayPicker,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 14,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l10n.birthday,
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w500,
-                                color: AppTokens.label(context),
-                              ),
+              SwiftPressable(
+                onPressed: _showBirthdayPicker,
+                pressedScale: 0.992,
+                radius: 0,
+                enableHaptic: true,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.birthday,
+                            style: SwiftTypography.body(context).copyWith(
+                              fontSize: 15.5,
+                              fontWeight: FontWeight.w500,
+                              height: 1.32,
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              l10n.birthdayHint,
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: AppTokens.labelSecondary(context),
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            l10n.birthdayHint,
+                            style: SwiftTypography.footnote(context)
+                                .copyWith(fontSize: 12.5),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 12),
-                      Text(
-                        formattedBirthday,
-                        style: TextStyle(
-                          fontSize: 14.5,
-                          color: _birthday != null
-                              ? AppTokens.label(context)
-                              : AppTokens.labelSecondary(context),
-                        ),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      formattedBirthday,
+                      style: SwiftTypography.subheadline(
+                        context,
+                        color: _birthday != null
+                            ? SwiftColors.label(context)
+                            : SwiftColors.labelSecondary(context),
                       ),
-                      const SizedBox(width: 4),
-                      Icon(
-                        CupertinoIcons.chevron_right,
-                        size: 16,
-                        color: AppTokens.labelTertiary(context),
-                      ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 4),
+                    Icon(
+                      CupertinoIcons.chevron_right,
+                      size: 15,
+                      color: SwiftColors.labelTertiary(context),
+                    ),
+                  ],
                 ),
               ),
             ],

@@ -1,13 +1,8 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
-import '../../utils/app_theme.dart';
+import '../../design_system/design_system.dart';
 
-/// 设置页面开关组件
-///
-/// 提供统一的开关样式，包括：
-/// - 标题和副标题
-/// - CupertinoSwitch开关控件
-/// - 自动布局
+/// 设置页面开关组件（采用 `SwiftToggle` 按压拉伸物理弹簧开关 + 整行悬停与点击交互）。
 class SettingsSwitchTile extends StatelessWidget {
   final String title;
   final bool value;
@@ -24,12 +19,14 @@ class SettingsSwitchTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final brightness = CupertinoTheme.of(context).brightness;
-    final fontFallback =
-        cjkFontFallbackForLocale(Localizations.maybeLocaleOf(context));
-
-    return Container(
-      padding: const EdgeInsets.all(16),
+    return SwiftPressable(
+      onPressed: () {
+        SwiftHaptics.light();
+        onChanged(!value);
+      },
+      pressedScale: 0.995,
+      radius: 0,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
       child: Row(
         children: [
           Expanded(
@@ -38,25 +35,18 @@ class SettingsSwitchTile extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: TextStyle(
-                    fontSize: 16,
+                  style: SwiftTypography.body(context).copyWith(
+                    fontSize: 15.5,
                     fontWeight: FontWeight.w500,
-                    fontFamilyFallback: fontFallback,
-                    color: brightness == Brightness.dark
-                        ? CupertinoColors.label.darkColor
-                        : CupertinoColors.label.color,
+                    height: 1.32,
                   ),
                 ),
                 if (subtitle != null) ...[
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 3),
                   Text(
                     subtitle!,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontFamilyFallback: fontFallback,
-                      color: brightness == Brightness.dark
-                          ? CupertinoColors.systemGrey.darkColor
-                          : CupertinoColors.systemGrey,
+                    style: SwiftTypography.footnote(context).copyWith(
+                      fontSize: 12.5,
                     ),
                   ),
                 ],
@@ -64,9 +54,10 @@ class SettingsSwitchTile extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 16),
-          CupertinoSwitch(
+          SwiftToggle(
             value: value,
             onChanged: onChanged,
+            semanticLabel: title,
           ),
         ],
       ),

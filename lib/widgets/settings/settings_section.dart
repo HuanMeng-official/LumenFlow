@@ -1,8 +1,8 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
-import '../../utils/app_theme.dart';
+import '../../design_system/design_system.dart';
 
-/// 设置分组容器组件（原生 Apple 分组卡片风格：纯表面圆角容器 + 0.5px 内分割线）
+/// 设置分组容器组件（SwiftUI InsetGrouped 风格：连续曲率超椭圆卡片 + 0.5px 内分割线）。
 class SettingsSection extends StatelessWidget {
   final String title;
   final List<Widget> children;
@@ -21,9 +21,9 @@ class SettingsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fontFallback =
-        cjkFontFallbackForLocale(Localizations.maybeLocaleOf(context));
-    final horizontalMargin = margin ?? const EdgeInsets.symmetric(horizontal: 16);
+    final horizontalMargin =
+        margin ?? const EdgeInsets.symmetric(horizontal: 16);
+    final isDark = SwiftColors.isDark(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -33,25 +33,33 @@ class SettingsSection extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(28, 18, 20, 6),
             child: Text(
               title,
-              style: TextStyle(
-                fontSize: 12.5,
-                fontFamilyFallback: fontFallback,
-                color: AppTokens.labelSecondary(context),
-                fontWeight: FontWeight.w500,
-              ),
+              style: SwiftTypography.footnote(
+                context,
+                color: SwiftColors.labelSecondary(context),
+              ).copyWith(fontWeight: FontWeight.w500),
             ),
           )
         else
           const SizedBox(height: 16),
-        Container(
-          margin: horizontalMargin,
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            color: AppTokens.elevatedSurface(context),
-            borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-          ),
-          child: Column(
-            children: _addDividers(context, children),
+        Padding(
+          padding: horizontalMargin,
+          child: DecoratedBox(
+            decoration: SwiftShape.decoration(
+              radius: SwiftRadius.sm,
+              color: SwiftColors.surface(context),
+              side: BorderSide(
+                color: isDark
+                    ? SwiftColors.specularRim(context)
+                    : SwiftColors.hairline(context),
+                width: 0.5,
+              ),
+            ),
+            child: SwiftSquircleClip(
+              radius: SwiftRadius.sm,
+              child: Column(
+                children: _addDividers(context, children),
+              ),
+            ),
           ),
         ),
         if (footer != null && footer!.isNotEmpty)
@@ -59,12 +67,10 @@ class SettingsSection extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(28, 6, 20, 2),
             child: Text(
               footer!,
-              style: TextStyle(
-                fontSize: 12,
-                height: 1.4,
-                fontFamilyFallback: fontFallback,
-                color: AppTokens.labelSecondary(context),
-              ),
+              style: SwiftTypography.footnote(
+                context,
+                color: SwiftColors.labelSecondary(context),
+              ).copyWith(fontSize: 12, height: 1.4),
             ),
           ),
       ],
@@ -80,7 +86,7 @@ class SettingsSection extends StatelessWidget {
           Container(
             margin: const EdgeInsets.only(left: 16),
             height: 0.5,
-            color: AppTokens.separator(context),
+            color: SwiftColors.hairline(context),
           ),
         );
       }

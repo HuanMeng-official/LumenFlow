@@ -1,10 +1,10 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
-import '../../utils/app_theme.dart';
+import '../../design_system/design_system.dart';
 
 /// 设置子页面的统一外壳。
 ///
-/// 移动端保留 `CupertinoPageScaffold` 和分组底色；桌面嵌入模式渲染 52px 细分隔顶栏。
+/// 移动端采用磨砂半透明导航栏与分组底色；桌面嵌入模式渲染 52px 细分隔顶栏。
 class SettingsPageScaffold extends StatelessWidget {
   final String title;
   final String? embeddedTitle;
@@ -25,19 +25,22 @@ class SettingsPageScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final groupedBg = AppTokens.groupedBg(context);
+    final groupedBg = SwiftColors.groupedCanvas(context);
 
     if (!embedded) {
       return CupertinoPageScaffold(
         backgroundColor: groupedBg,
         navigationBar: CupertinoNavigationBar(
-          backgroundColor: AppTokens.bg(context),
+          backgroundColor: SwiftColors.materialFill(
+            context,
+            SwiftMaterialTier.regular,
+          ),
           previousPageTitle: previousPageTitle,
           middle: Text(title),
           trailing: trailing,
           border: Border(
             bottom: BorderSide(
-              color: AppTokens.separator(context),
+              color: SwiftColors.hairline(context),
               width: 0.5,
             ),
           ),
@@ -55,10 +58,10 @@ class SettingsPageScaffold extends StatelessWidget {
             height: 52,
             padding: const EdgeInsets.symmetric(horizontal: 20),
             decoration: BoxDecoration(
-              color: AppTokens.bg(context),
+              color: SwiftColors.canvas(context),
               border: Border(
                 bottom: BorderSide(
-                  color: AppTokens.separator(context),
+                  color: SwiftColors.hairline(context),
                   width: 0.5,
                 ),
               ),
@@ -68,10 +71,8 @@ class SettingsPageScaffold extends StatelessWidget {
                 Expanded(
                   child: Text(
                     embeddedTitle ?? title,
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w600,
-                      color: AppTokens.label(context),
+                    style: SwiftTypography.headline(context).copyWith(
+                      fontSize: 16.5,
                     ),
                   ),
                 ),

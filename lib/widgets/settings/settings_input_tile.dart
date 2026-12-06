@@ -1,13 +1,9 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
-/// 设置页面输入框组件
-///
-/// 提供统一的输入框样式，包括：
-/// - 标题和副标题
-/// - 帮助按钮
-/// - 密码可见性切换
-/// - 自动输入类型支持
-class SettingsInputTile extends StatelessWidget {
+import '../../design_system/design_system.dart';
+
+/// 设置页面输入框组件（超椭圆输入底衬 + 语义聚焦边环 + SwiftButton 辅助操作）。
+class SettingsInputTile extends StatefulWidget {
   final String title;
   final TextEditingController controller;
   final String placeholder;
@@ -38,11 +34,36 @@ class SettingsInputTile extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final brightness = CupertinoTheme.of(context).brightness;
+  State<SettingsInputTile> createState() => _SettingsInputTileState();
+}
 
-    return Container(
-      padding: const EdgeInsets.all(16),
+class _SettingsInputTileState extends State<SettingsInputTile> {
+  final FocusNode _focusNode = FocusNode();
+  bool _focused = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode.addListener(_onFocusChange);
+  }
+
+  void _onFocusChange() {
+    if (mounted && _focused != _focusNode.hasFocus) {
+      setState(() => _focused = _focusNode.hasFocus);
+    }
+  }
+
+  @override
+  void dispose() {
+    _focusNode.removeListener(_onFocusChange);
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -50,70 +71,81 @@ class SettingsInputTile extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 16,
+                  widget.title,
+                  style: SwiftTypography.body(context).copyWith(
+                    fontSize: 15,
                     fontWeight: FontWeight.w500,
-                    color: brightness == Brightness.dark
-                        ? CupertinoColors.label.darkColor
-                        : CupertinoColors.label.color,
+                    height: 1.28,
                   ),
                 ),
               ),
-              if (showHelpButton)
-                CupertinoButton(
-                  padding: EdgeInsets.zero,
-                  onPressed: onHelpPressed,
-                  child: const Icon(
-                    CupertinoIcons.question_circle,
-                    size: 20,
-                    color: CupertinoColors.systemBlue,
-                  ),
+              if (widget.showHelpButton)
+                SwiftButton(
+                  icon: CupertinoIcons.question_circle,
+                  iconSize: 17,
+                  compact: true,
+                  padding: const EdgeInsets.all(3),
+                  tintColor: SwiftColors.accent(context),
+                  onPressed: widget.onHelpPressed,
                 ),
             ],
           ),
-          if (subtitle != null) ...[
-            const SizedBox(height: 4),
+          if (widget.subtitle != null) ...[
+            const SizedBox(height: 3),
             Text(
-              subtitle!,
-              style: TextStyle(
-                fontSize: 13,
-                color: brightness == Brightness.dark
-                    ? CupertinoColors.systemGrey.darkColor
-                    : CupertinoColors.systemGrey,
-              ),
+              widget.subtitle!,
+              style: SwiftTypography.footnote(context).copyWith(fontSize: 12.5),
             ),
           ],
-          const SizedBox(height: 12),
-          CupertinoTextField(
-            controller: controller,
-            placeholder: placeholder,
-            obscureText: obscureText,
-            keyboardType: keyboardType,
-            maxLines: obscureText ? 1 : maxLines,
-            onChanged: onChanged,
-            suffix: showVisibilityToggle
-                ? CupertinoButton(
-                    padding: EdgeInsets.zero,
-                    onPressed: onVisibilityToggle,
-                    child: Icon(
-                      obscureText
-                          ? CupertinoIcons.eye
-                          : CupertinoIcons.eye_slash,
-                      size: 20,
-                      color: brightness == Brightness.dark
-                          ? CupertinoColors.systemGrey.darkColor
-                          : CupertinoColors.systemGrey,
-                    ),
-                  )
-                : null,
-            decoration: BoxDecoration(
-              color: brightness == Brightness.dark
-                  ? CupertinoColors.systemGrey6.darkColor
-                  : CupertinoColors.systemGrey6.color,
-              borderRadius: BorderRadius.circular(8),
+          const SizedBox(height: 8),
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 140),
+            decoration: SwiftShape.decoration(
+              radius: 10,
+              color: SwiftColors.fillSoft(context),
+              side: BorderSide(
+                color: _focused
+                    ? SwiftColors.accentBorder(context)
+                    : SwiftColors.hairline(context),
+                width: _focused ? 1.2 : 0.5,
+              ),
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: CupertinoTextField(
+              focusNode: _focusNode,
+              controller: widget.controller,
+              placeholder: widget.placeholder,
+              obscureText: widget.obscureText,
+              keyboardType: widget.keyboardType,
+              maxLines: widget.obscureText ? 1 : widget.maxLines,
+              onChanged: widget.onChanged,
+              cursorColor: SwiftColors.accent(context),
+              style: SwiftTypography.body(context).copyWith(
+                fontSize: 15,
+                height: 1.35,
+              ),
+              placeholderStyle: SwiftTypography.body(
+                context,
+                color: SwiftColors.labelTertiary(context),
+              ).copyWith(fontSize: 15, height: 1.35),
+              suffix: widget.showVisibilityToggle
+                  ? Padding(
+                      padding: const EdgeInsets.only(right: 4),
+                      child: SwiftButton(
+                        icon: widget.obscureText
+                            ? CupertinoIcons.eye
+                            : CupertinoIcons.eye_slash,
+                        iconSize: 17,
+                        compact: true,
+                        tintColor: SwiftColors.labelSecondary(context),
+                        onPressed: widget.onVisibilityToggle,
+                      ),
+                    )
+                  : null,
+              decoration: const BoxDecoration(
+                color: CupertinoColors.transparent,
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            ),
           ),
         ],
       ),

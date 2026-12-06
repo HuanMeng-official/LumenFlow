@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
+import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../models/character_growth.dart';
 import '../models/prompt_preset.dart';
@@ -162,46 +163,28 @@ class _PresetDetailViewState extends State<PresetDetailView> {
               label: l10n.exportAction,
               onPressed: widget.onExport!,
             ),
-          if (widget.onDelete != null)
-            CupertinoButton(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              minimumSize: const Size(0, 32),
+          if (widget.onDelete != null) ...[
+            const SizedBox(width: 2),
+            SwiftButton(
+              label: l10n.delete,
+              compact: true,
+              style: SwiftButtonStyle.destructive,
+              fontSize: 13,
               onPressed: widget.onDelete,
-              child: Text(
-                l10n.delete,
-                style: TextStyle(
-                  fontSize: 13,
-                  color: AppTokens.red(context),
-                ),
-              ),
             ),
+          ],
           if (widget.onStartChat != null) ...[
             const SizedBox(width: 8),
-            CupertinoButton(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              minimumSize: const Size(0, 32),
-              color: AppTokens.accent(context),
-              borderRadius: BorderRadius.circular(16),
+            SwiftButton(
+              label: l10n.startChat,
+              icon: CupertinoIcons.chat_bubble_text_fill,
+              iconSize: 13,
+              fontSize: 13,
+              compact: true,
+              radius: SwiftRadius.pill,
+              style: SwiftButtonStyle.filled,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
               onPressed: widget.onStartChat,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    CupertinoIcons.chat_bubble_text_fill,
-                    size: 13,
-                    color: CupertinoColors.white,
-                  ),
-                  const SizedBox(width: 5),
-                  Text(
-                    l10n.startChat,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: CupertinoColors.white,
-                    ),
-                  ),
-                ],
-              ),
             ),
           ],
         ],
@@ -214,17 +197,12 @@ class _PresetDetailViewState extends State<PresetDetailView> {
     required String label,
     required VoidCallback onPressed,
   }) {
-    return CupertinoButton(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      minimumSize: const Size(0, 32),
+    return SwiftButton(
+      label: label,
+      compact: true,
+      fontSize: 13,
+      tintColor: SwiftColors.accent(context),
       onPressed: onPressed,
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 13,
-          color: AppTokens.accent(context),
-        ),
-      ),
     );
   }
 
@@ -237,14 +215,14 @@ class _PresetDetailViewState extends State<PresetDetailView> {
       _preset,
       stageId: _effectivePreviewStageId,
     );
-    final panel = ClipRRect(
-      borderRadius: BorderRadius.circular(14),
+    final panel = SwiftSquircleClip(
+      radius: 16,
       child: Container(
-        decoration: BoxDecoration(
-          color: AppTokens.fillSoft(context),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: AppTokens.separator(context),
+        decoration: SwiftShape.decoration(
+          radius: 16,
+          color: SwiftColors.fillSoft(context),
+          side: BorderSide(
+            color: SwiftColors.hairline(context),
             width: 0.5,
           ),
         ),
@@ -430,50 +408,31 @@ class _PresetDetailViewState extends State<PresetDetailView> {
           ),
         ],
         const SizedBox(height: 18),
-        SizedBox(
-          width: double.infinity,
-          child: CupertinoSlidingSegmentedControl<int>(
-            groupValue: _tabIndex,
-            children: {
-              0: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                child: Text(
-                  l10n.presetOverview,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 13),
-                ),
-              ),
-              1: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                child: Text(
-                  l10n.worldInfo,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 13),
-                ),
-              ),
-              2: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                child: Text(
-                  l10n.worldInfoTriggerTest,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 13),
-                ),
-              ),
-            },
-            onValueChanged: (value) {
-              if (value != null) setState(() => _tabIndex = value);
+        SwiftSegmentedControl<int>(
+          selected: _tabIndex,
+          height: 34,
+          radius: 10,
+          items: [
+            SwiftSegmentItem(value: 0, label: l10n.presetOverview),
+            SwiftSegmentItem(value: 1, label: l10n.worldInfo),
+            SwiftSegmentItem(value: 2, label: l10n.worldInfoTriggerTest),
+          ],
+          onChanged: (value) => setState(() => _tabIndex = value),
+        ),
+        const SizedBox(height: 16),
+        AnimatedSwitcher(
+          duration: SwiftMotion.reduced(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 180),
+          child: KeyedSubtree(
+            key: ValueKey(_tabIndex),
+            child: switch (_tabIndex) {
+              1 => _worldInfoTab(context, l10n),
+              2 => _triggerTestTab(context, l10n),
+              _ => _overviewTab(context, l10n, sections, fallback),
             },
           ),
         ),
-        const SizedBox(height: 16),
-        switch (_tabIndex) {
-          1 => _worldInfoTab(context, l10n),
-          2 => _triggerTestTab(context, l10n),
-          _ => _overviewTab(context, l10n, sections, fallback),
-        },
       ],
     );
   }
@@ -602,7 +561,7 @@ class _PresetDetailViewState extends State<PresetDetailView> {
             ),
           ),
           const SizedBox(width: 12),
-          CupertinoSwitch(
+          SwiftToggle(
             value: _revealSpoilers,
             onChanged: (value) => setState(() {
               _revealSpoilers = value;
@@ -1047,21 +1006,21 @@ class _PresetDetailPageState extends State<PresetDetailPage> {
     final l10n = AppLocalizations.of(context)!;
 
     return CupertinoPageScaffold(
-      backgroundColor: AppTokens.bg(context),
-      navigationBar: CupertinoNavigationBar(
-        backgroundColor: AppTokens.bg(context),
+      backgroundColor: SwiftColors.canvas(context),
+      navigationBar: buildSwiftNavigationBar(
+        context,
         previousPageTitle: l10n.characters,
-        middle: Text(_preset.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-        trailing: CupertinoButton(
-          padding: EdgeInsets.zero,
-          onPressed: _showMoreMenu,
-          child: const Icon(CupertinoIcons.ellipsis),
+        middle: Text(
+          _preset.name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
-        border: Border(
-          bottom: BorderSide(
-            color: AppTokens.separator(context),
-            width: 0.5,
-          ),
+        trailing: SwiftButton(
+          icon: CupertinoIcons.ellipsis,
+          iconSize: 18,
+          compact: true,
+          tintColor: SwiftColors.labelSecondary(context),
+          onPressed: _showMoreMenu,
         ),
       ),
       child: Column(
@@ -1077,28 +1036,26 @@ class _PresetDetailPageState extends State<PresetDetailPage> {
             ),
           ),
           if (widget.onStartChat != null)
-            Container(
+            SwiftMaterialSurface(
+              tier: SwiftMaterialTier.regular,
+              radius: 0,
+              showBorder: false,
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-              decoration: BoxDecoration(
-                color: AppTokens.bg(context),
-                border: Border(
-                  top: BorderSide(
-                    color: AppTokens.separator(context),
-                    width: 0.5,
-                  ),
-                ),
-              ),
               child: SafeArea(
                 top: false,
                 child: SizedBox(
                   width: double.infinity,
-                  child: CupertinoButton.filled(
-                    borderRadius: BorderRadius.circular(22),
+                  child: SwiftButton(
+                    label: l10n.startChat,
+                    icon: CupertinoIcons.chat_bubble_text_fill,
+                    style: SwiftButtonStyle.filled,
+                    radius: SwiftRadius.pill,
+                    enableHaptic: true,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
                     onPressed: () {
                       Navigator.of(context).pop();
                       widget.onStartChat!();
                     },
-                    child: Text(l10n.startChat),
                   ),
                 ),
               ),

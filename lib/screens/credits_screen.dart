@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
+import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../utils/app_theme.dart';
 import '../widgets/settings/settings_page_scaffold.dart';
@@ -64,7 +65,8 @@ class _CreditsScreenState extends State<CreditsScreen> {
         cjkFontFallbackForLocale(Localizations.maybeLocaleOf(context));
     final roleText = _roleLabel(contributor.roleKey, l10n);
 
-    return Padding(
+    return SwiftPressable(
+      radius: 0,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
         children: [
@@ -74,7 +76,7 @@ class _CreditsScreenState extends State<CreditsScreen> {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               border: Border.all(
-                color: AppTokens.separator(context),
+                color: SwiftColors.hairline(context),
                 width: 0.5,
               ),
             ),
@@ -87,11 +89,11 @@ class _CreditsScreenState extends State<CreditsScreen> {
                 errorBuilder: (_, _, _) => Container(
                   width: 42,
                   height: 42,
-                  color: AppTokens.fill(context),
+                  color: SwiftColors.fill(context),
                   child: Icon(
                     CupertinoIcons.person_fill,
                     size: 20,
-                    color: AppTokens.labelSecondary(context),
+                    color: SwiftColors.labelSecondary(context),
                   ),
                 ),
               ),
@@ -108,7 +110,7 @@ class _CreditsScreenState extends State<CreditsScreen> {
                     fontSize: 15.5,
                     fontWeight: FontWeight.w600,
                     fontFamilyFallback: fontFallback,
-                    color: AppTokens.label(context),
+                    color: SwiftColors.label(context),
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -117,7 +119,7 @@ class _CreditsScreenState extends State<CreditsScreen> {
                   style: TextStyle(
                     fontSize: 13.5,
                     fontFamilyFallback: fontFallback,
-                    color: AppTokens.labelSecondary(context),
+                    color: SwiftColors.labelSecondary(context),
                   ),
                 ),
               ],

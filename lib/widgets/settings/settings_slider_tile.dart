@@ -1,11 +1,8 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
-/// 设置页面滑块组件
-///
-/// 提供统一的滑块样式，包括：
-/// - 标题和当前值显示
-/// - 副标题说明
-/// - 自定义范围和刻度
+import '../../design_system/design_system.dart';
+
+/// 设置页面滑块组件（采用 `SwiftSlider` 物理拖拽滑块与等宽数字数值徽标）。
 class SettingsSliderTile extends StatelessWidget {
   final String title;
   final double value;
@@ -34,64 +31,53 @@ class SettingsSliderTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final brightness = CupertinoTheme.of(context).brightness;
+    final valueText = '${value.toStringAsFixed(decimalPlaces)}$valueSuffix';
 
-    return Container(
-      padding: const EdgeInsets.all(16),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (showValueInRow)
-            Row(
-              children: [
-                Text(
+          Row(
+            children: [
+              Expanded(
+                child: Text(
                   title,
-                  style: TextStyle(
-                    fontSize: 16,
+                  style: SwiftTypography.body(context).copyWith(
+                    fontSize: 15.5,
                     fontWeight: FontWeight.w500,
-                    color: brightness == Brightness.dark
-                        ? CupertinoColors.label.darkColor
-                        : CupertinoColors.label.color,
+                    height: 1.32,
                   ),
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  '(${value.toStringAsFixed(decimalPlaces)}$valueSuffix)',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: brightness == Brightness.dark
-                        ? CupertinoColors.systemGrey.darkColor
-                        : CupertinoColors.systemGrey,
-                  ),
-                ),
-              ],
-            )
-          else
-            Text(
-              '$title (${value.toStringAsFixed(decimalPlaces)}$valueSuffix)',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                color: brightness == Brightness.dark
-                    ? CupertinoColors.label.darkColor
-                    : CupertinoColors.label.color,
               ),
-            ),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: SwiftShape.decoration(
+                  radius: 7,
+                  color: SwiftColors.accentFill(context),
+                ),
+                child: Text(
+                  valueText,
+                  style: SwiftTypography.caption(
+                    context,
+                    color: SwiftColors.accent(context),
+                    tabularFigures: true,
+                  ).copyWith(fontSize: 12, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
           if (subtitle != null) ...[
             const SizedBox(height: 4),
             Text(
               subtitle!,
-              style: TextStyle(
-                fontSize: 13,
-                color: brightness == Brightness.dark
-                    ? CupertinoColors.systemGrey.darkColor
-                    : CupertinoColors.systemGrey,
-              ),
+              style: SwiftTypography.footnote(context).copyWith(fontSize: 12.5),
             ),
           ],
-          const SizedBox(height: 12),
-          CupertinoSlider(
-            value: value,
+          const SizedBox(height: 10),
+          SwiftSlider(
+            value: value.clamp(min, max),
             min: min,
             max: max,
             divisions: divisions,

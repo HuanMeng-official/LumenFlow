@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:image_picker/image_picker.dart';
+import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../services/settings_service.dart';
 import '../utils/app_theme.dart';
@@ -131,18 +132,17 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
 
   void _showRestartDialog() {
     final l10n = AppLocalizations.of(context)!;
-    showCupertinoDialog(
+    showSwiftAlertDialog<void>(
       context: context,
-      builder: (context) => CupertinoAlertDialog(
-        title: Text(l10n.languageChanged),
-        content: Text(l10n.restartAppToApplyLanguage),
-        actions: [
-          CupertinoDialogAction(
-            child: Text(l10n.ok),
-            onPressed: () => Navigator.pop(context),
-          ),
-        ],
-      ),
+      title: l10n.languageChanged,
+      message: l10n.restartAppToApplyLanguage,
+      actions: [
+        SwiftDialogAction(
+          label: l10n.ok,
+          isDefault: true,
+          onPressed: () => Navigator.pop(context),
+        ),
+      ],
     );
   }
 
@@ -217,18 +217,17 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
       }
     } catch (e) {
       if (mounted) {
-        showCupertinoDialog(
+        showSwiftAlertDialog<void>(
           context: context,
-          builder: (context) => CupertinoAlertDialog(
-            title: Text(l10n.error),
-            content: Text(l10n.selectImageFailed),
-            actions: [
-              CupertinoDialogAction(
-                child: Text(l10n.ok),
-                onPressed: () => Navigator.pop(context),
-              ),
-            ],
-          ),
+          title: l10n.error,
+          message: l10n.selectImageFailed,
+          actions: [
+            SwiftDialogAction(
+              label: l10n.ok,
+              isDefault: true,
+              onPressed: () => Navigator.pop(context),
+            ),
+          ],
         );
       }
     }
@@ -237,24 +236,21 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
   Future<void> _clearBackgroundImage() async {
     final l10n = AppLocalizations.of(context)!;
 
-    // 显示确认对话框
-    final confirmed = await showCupertinoDialog<bool>(
+    final confirmed = await showSwiftAlertDialog<bool>(
       context: context,
-      builder: (context) => CupertinoAlertDialog(
-        title: Text(l10n.clearBackgroundImage),
-        content: Text(l10n.clearBackgroundImageConfirm),
-        actions: [
-          CupertinoDialogAction(
-            child: Text(l10n.cancel),
-            onPressed: () => Navigator.pop(context, false),
-          ),
-          CupertinoDialogAction(
-            isDestructiveAction: true,
-            child: Text(l10n.delete),
-            onPressed: () => Navigator.pop(context, true),
-          ),
-        ],
-      ),
+      title: l10n.clearBackgroundImage,
+      message: l10n.clearBackgroundImageConfirm,
+      actions: [
+        SwiftDialogAction(
+          label: l10n.cancel,
+          onPressed: () => Navigator.pop(context, false),
+        ),
+        SwiftDialogAction(
+          label: l10n.delete,
+          isDestructive: true,
+          onPressed: () => Navigator.pop(context, true),
+        ),
+      ],
     );
 
     if (confirmed == true) {
@@ -354,29 +350,28 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
                           ),
                         ),
                         const SizedBox(width: 12),
-                        CupertinoSlidingSegmentedControl<String>(
-                          groupValue: currentMode,
-                          children: {
-                            'light': Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 8),
-                              child: Text(
-                                l10n.lightMode,
-                                style: const TextStyle(fontSize: 13),
+                        SizedBox(
+                          width: 156,
+                          child: SwiftSegmentedControl<String>(
+                            selected: currentMode,
+                            height: 32,
+                            radius: 9,
+                            items: [
+                              SwiftSegmentItem(
+                                value: 'light',
+                                label: l10n.lightMode,
                               ),
-                            ),
-                            'dark': Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 8),
-                              child: Text(
-                                l10n.darkMode,
-                                style: const TextStyle(fontSize: 13),
+                              SwiftSegmentItem(
+                                value: 'dark',
+                                label: l10n.darkMode,
                               ),
-                            ),
-                          },
-                          onValueChanged: (value) {
-                            if (value != null && !_followSystemTheme) {
-                              _onAppThemeChanged(value);
-                            }
-                          },
+                            ],
+                            onChanged: (value) {
+                              if (!_followSystemTheme) {
+                                _onAppThemeChanged(value);
+                              }
+                            },
+                          ),
                         ),
                       ],
                     ),
@@ -409,13 +404,11 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
                 icon: CupertinoIcons.photo,
                 onTap: _handleSelectBackgroundImage,
                 trailing: _backgroundImagePath.isNotEmpty
-                    ? CupertinoButton(
-                        padding: EdgeInsets.zero,
+                    ? SwiftButton(
+                        label: l10n.clear,
+                        compact: true,
+                        style: SwiftButtonStyle.destructive,
                         onPressed: _handleClearBackgroundImage,
-                        child: Text(
-                          l10n.clear,
-                          style: TextStyle(color: AppTokens.red(context)),
-                        ),
                       )
                     : null,
               ),
@@ -525,55 +518,54 @@ class _LanguageDropdownTileState extends State<_LanguageDropdownTile> {
   Widget build(BuildContext context) {
     final currentLabel = _options[widget.value] ?? widget.value;
 
-    return GestureDetector(
+    return SwiftPressable(
       key: _anchorKey,
-      behavior: HitTestBehavior.opaque,
-      onTap: widget.onChanged != null ? _pickLanguage : null,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    widget.title,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                      color: AppTokens.label(context),
-                    ),
+      onPressed: widget.onChanged != null ? _pickLanguage : null,
+      pressedScale: 0.992,
+      radius: 0,
+      enableHaptic: true,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  widget.title,
+                  style: SwiftTypography.body(context).copyWith(
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w500,
+                    height: 1.32,
                   ),
-                  if (widget.subtitle != null) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      widget.subtitle!,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: AppTokens.labelSecondary(context),
-                      ),
-                    ),
-                  ],
+                ),
+                if (widget.subtitle != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    widget.subtitle!,
+                    style: SwiftTypography.footnote(context)
+                        .copyWith(fontSize: 12.5),
+                  ),
                 ],
-              ),
+              ],
             ),
-            const SizedBox(width: 12),
-            Text(
-              currentLabel,
-              style: TextStyle(
-                fontSize: 14.5,
-                color: AppTokens.accent(context),
-              ),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            currentLabel,
+            style: SwiftTypography.subheadline(
+              context,
+              color: SwiftColors.accent(context),
+              weight: FontWeight.w500,
             ),
-            const SizedBox(width: 4),
-            Icon(
-              CupertinoIcons.chevron_up_chevron_down,
-              size: 14,
-              color: AppTokens.labelSecondary(context),
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(width: 4),
+          Icon(
+            CupertinoIcons.chevron_up_chevron_down,
+            size: 14,
+            color: SwiftColors.labelSecondary(context),
+          ),
+        ],
       ),
     );
   }
