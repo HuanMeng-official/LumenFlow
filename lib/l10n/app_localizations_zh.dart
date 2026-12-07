@@ -2113,4 +2113,48 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get premiumLiquidGlassDesc => '在 Windows 与 Linux 上启用完整 3D 透镜折射着色器，开启或启动后预热时可能短暂卡顿';
+
+  @override
+  String get builtinWebSearch => '网页搜索与抓取';
+
+  @override
+  String get builtinWebSearchDesc => '通过 DeepSeek API 进行实时联网搜索与网页正文抓取';
+
+  @override
+  String get webSearchConfigTitle => '网页搜索与抓取设置';
+
+  @override
+  String get webSearchConfigDesc => '使用 DeepSeek 官方搜索与抓取 API（/v1/tools/search 与 /v1/tools/fetch）为对话模型提供联网检索和 Markdown 正文提取。';
+
+  @override
+  String get webSearchApiKeyLabel => 'DeepSeek API Key';
+
+  @override
+  String get webSearchApiKeyPlaceholder => '输入 DeepSeek API Key (sk-...)';
+
+  @override
+  String get webSearchConfigured => '已配置 DeepSeek API Key';
+
+  @override
+  String get webSearchNotConfigured => '未配置 DeepSeek API Key';
+
+  @override
+  String get webSearchConfigureButton => '配置';
+
+  @override
+  String get webSearchFillFromPlatform => '从 DeepSeek 平台填入';
+
+  @override
+  String get webSearchTestConnection => '测试连接';
+
+  @override
+  String get webSearchTesting => '测试中...';
+
+  @override
+  String webSearchTestSuccess(int count) {
+    return '连接成功，返回 $count 条搜索结果';
+  }
+
+  @override
+  String get webSearchApiKeyRequired => '请先填写 DeepSeek API Key';
 }

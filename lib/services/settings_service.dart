@@ -45,6 +45,8 @@ class SettingsService {
   static const String _builtinLunarCalendarKey =
       'builtin_lunar_calendar_enabled';
   static const String _builtinUserProfileKey = 'builtin_user_profile_enabled';
+  static const String _builtinWebSearchKey = 'builtin_web_search_enabled';
+  static const String _builtinWebSearchApiKeyKey = 'builtin_web_search_api_key';
   // 多平台配置相关的key
   static const String _platformsKey = 'ai_platforms';
   static const String _currentPlatformIdKey = 'current_platform_id';
@@ -73,6 +75,8 @@ class SettingsService {
   static const bool defaultBuiltinUnitConvertEnabled = true;
   static const bool defaultBuiltinLunarCalendarEnabled = true;
   static const bool defaultBuiltinUserProfileEnabled = true;
+  static const bool defaultBuiltinWebSearchEnabled = false;
+  static const String defaultBuiltinWebSearchApiKey = '';
 
   static const String defaultEndpoint = 'https://api.openai.com/v1';
   static const String defaultModel = 'gpt-6.1-sol';
@@ -471,6 +475,30 @@ class SettingsService {
     await prefs.setBool(_builtinUserProfileKey, enabled);
   }
 
+  /// 是否启用内置网页搜索与抓取工具（DeepSeek Search & Fetch API）。
+  Future<bool> getBuiltinWebSearchEnabled() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_builtinWebSearchKey) ??
+        defaultBuiltinWebSearchEnabled;
+  }
+
+  Future<void> setBuiltinWebSearchEnabled(bool enabled) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_builtinWebSearchKey, enabled);
+  }
+
+  /// 内置网页搜索与抓取工具专用的 DeepSeek API Key。
+  Future<String> getBuiltinWebSearchApiKey() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_builtinWebSearchApiKeyKey) ??
+        defaultBuiltinWebSearchApiKey;
+  }
+
+  Future<void> setBuiltinWebSearchApiKey(String apiKey) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_builtinWebSearchApiKeyKey, apiKey.trim());
+  }
+
   /// 导出所有设置为JSON格式的Map
   /// 返回包含所有设置键值对的Map
   Future<Map<String, dynamic>> exportSettingsToJson() async {
@@ -530,6 +558,11 @@ class SettingsService {
     settings[_builtinUserProfileKey] =
         prefs.getBool(_builtinUserProfileKey) ??
         defaultBuiltinUserProfileEnabled;
+    settings[_builtinWebSearchKey] =
+        prefs.getBool(_builtinWebSearchKey) ?? defaultBuiltinWebSearchEnabled;
+    settings[_builtinWebSearchApiKeyKey] =
+        prefs.getString(_builtinWebSearchApiKeyKey) ??
+        defaultBuiltinWebSearchApiKey;
     settings[_backgroundImagePathKey] =
         prefs.getString(_backgroundImagePathKey) ?? defaultBackgroundImagePath;
     settings[_backgroundImageOpacityKey] =
@@ -707,6 +740,18 @@ class SettingsService {
       await prefs.setBool(
         _builtinUserProfileKey,
         settings[_builtinUserProfileKey] as bool,
+      );
+    }
+    if (settings.containsKey(_builtinWebSearchKey)) {
+      await prefs.setBool(
+        _builtinWebSearchKey,
+        settings[_builtinWebSearchKey] as bool,
+      );
+    }
+    if (settings.containsKey(_builtinWebSearchApiKeyKey)) {
+      await prefs.setString(
+        _builtinWebSearchApiKeyKey,
+        (settings[_builtinWebSearchApiKeyKey] as String).trim(),
       );
     }
     if (settings.containsKey(_builtinUnitConvertKey)) {

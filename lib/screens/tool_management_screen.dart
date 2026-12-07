@@ -3,6 +3,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import '../ai/mcp/mcp_client.dart';
 import '../ai/mcp/mcp_models.dart';
 import '../ai/providers/ai_provider_factory.dart';
+import '../ai/tools/builtin_web_search_tool.dart';
 import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../services/settings_service.dart';
@@ -38,6 +39,9 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
   bool _builtinLunarCalendar =
       SettingsService.defaultBuiltinLunarCalendarEnabled;
   bool _builtinUserProfile = SettingsService.defaultBuiltinUserProfileEnabled;
+  bool _builtinWebSearch = SettingsService.defaultBuiltinWebSearchEnabled;
+  String _webSearchApiKey = SettingsService.defaultBuiltinWebSearchApiKey;
+  String _detectedDeepSeekPlatformKey = '';
 
   List<McpServerConfig> _servers = const [];
   String _activePlatformType = '';
@@ -83,6 +87,19 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
         await _settingsService.getBuiltinLunarCalendarEnabled();
     final builtinUserProfile =
         await _settingsService.getBuiltinUserProfileEnabled();
+    final builtinWebSearch =
+        await _settingsService.getBuiltinWebSearchEnabled();
+    final webSearchApiKey = await _settingsService.getBuiltinWebSearchApiKey();
+    final platforms = await _settingsService.getPlatforms();
+    String detectedDeepSeekKey = '';
+    for (final platform in platforms) {
+      final isDeepSeek = platform.type.toLowerCase() == 'deepseek' ||
+          platform.endpoint.toLowerCase().contains('api.deepseek.com');
+      if (isDeepSeek && platform.apiKey.trim().isNotEmpty) {
+        detectedDeepSeekKey = platform.apiKey.trim();
+        break;
+      }
+    }
     final servers = await _settingsService.getMcpServers();
     final config = await _settingsService.getActivePlatformConfig();
 
@@ -95,6 +112,9 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
       _builtinUnitConvert = builtinUnitConvert;
       _builtinLunarCalendar = builtinLunarCalendar;
       _builtinUserProfile = builtinUserProfile;
+      _builtinWebSearch = builtinWebSearch;
+      _webSearchApiKey = webSearchApiKey;
+      _detectedDeepSeekPlatformKey = detectedDeepSeekKey;
       _servers = servers;
       _activePlatformType = config.apiType;
       _isLoading = false;
@@ -257,6 +277,133 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
 
   bool get _platformSupportsTools =>
       AIProviderFactory.supportsTools(_activePlatformType);
+
+  Future<void> _handleWebSearchToggle(bool value) async {
+    if (value && _webSearchApiKey.trim().isEmpty) {
+      await _openWebSearchConfig(enableAfterSave: true);
+      return;
+    }
+    setState(() => _builtinWebSearch = value);
+    await _settingsService.setBuiltinWebSearchEnabled(value);
+  }
+
+  Future<void> _openWebSearchConfig({bool enableAfterSave = false}) async {
+    final l10n = AppLocalizations.of(context)!;
+    final savedKey = await showSwiftModalWindow<String>(
+      context: context,
+      title: l10n.webSearchConfigTitle,
+      maxWidth: 460,
+      maxHeight: 380,
+      showCloseButton: true,
+      builder: (_) => _WebSearchConfigModal(
+        initialApiKey: _webSearchApiKey,
+        suggestedPlatformKey: _detectedDeepSeekPlatformKey,
+      ),
+    );
+    if (savedKey == null || !mounted) return;
+
+    final trimmed = savedKey.trim();
+    await _settingsService.setBuiltinWebSearchApiKey(trimmed);
+    var nextEnabled = _builtinWebSearch;
+    if (trimmed.isEmpty) {
+      nextEnabled = false;
+      await _settingsService.setBuiltinWebSearchEnabled(false);
+    } else if (enableAfterSave) {
+      nextEnabled = true;
+      await _settingsService.setBuiltinWebSearchEnabled(true);
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _webSearchApiKey = trimmed;
+      _builtinWebSearch = nextEnabled;
+    });
+  }
+
+  Widget _buildWebSearchTile(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final hasKey = _webSearchApiKey.trim().isNotEmpty;
+    final statusColor =
+        hasKey ? SwiftColors.green(context) : SwiftColors.labelSecondary(context);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _openWebSearchConfig,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.builtinWebSearch,
+                    style: TextStyle(
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w500,
+                      color: AppTokens.label(context),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    l10n.builtinWebSearchDesc,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: AppTokens.labelSecondary(context),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 6.5,
+                        height: 6.5,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: statusColor,
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                      Flexible(
+                        child: Text(
+                          hasKey
+                              ? l10n.webSearchConfigured
+                              : l10n.webSearchNotConfigured,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w500,
+                            color: statusColor,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          SwiftButton(
+            label: l10n.webSearchConfigureButton,
+            compact: true,
+            style: SwiftButtonStyle.tinted,
+            fontSize: 12.5,
+            onPressed: _openWebSearchConfig,
+          ),
+          const SizedBox(width: 8),
+          SwiftToggle(
+            value: _builtinWebSearch && hasKey,
+            onChanged: _handleWebSearchToggle,
+          ),
+        ],
+      ),
+    );
+  }
 
   Widget _memoryToolTile(
     BuildContext context, {
@@ -459,6 +606,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
           SettingsSection(
             title: l10n.promptTools,
             children: [
+              _buildWebSearchTile(context),
               SettingsSwitchTile(
                 title: l10n.addTimeToPrompt,
                 value: _addTimeToPrompt,
@@ -634,6 +782,225 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
             ],
           ),
           const SizedBox(height: 32),
+        ],
+      ),
+    );
+  }
+}
+
+class _WebSearchConfigModal extends StatefulWidget {
+  final String initialApiKey;
+  final String suggestedPlatformKey;
+
+  const _WebSearchConfigModal({
+    required this.initialApiKey,
+    required this.suggestedPlatformKey,
+  });
+
+  @override
+  State<_WebSearchConfigModal> createState() => _WebSearchConfigModalState();
+}
+
+class _WebSearchConfigModalState extends State<_WebSearchConfigModal> {
+  late final TextEditingController _apiKeyController;
+  bool _obscureText = true;
+  bool _isTesting = false;
+  String? _statusMessage;
+  bool _statusIsError = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _apiKeyController = TextEditingController(text: widget.initialApiKey);
+  }
+
+  @override
+  void dispose() {
+    _apiKeyController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _testConnection() async {
+    final l10n = AppLocalizations.of(context)!;
+    final key = _apiKeyController.text.trim();
+    if (key.isEmpty) {
+      setState(() {
+        _statusMessage = l10n.webSearchApiKeyRequired;
+        _statusIsError = true;
+      });
+      return;
+    }
+
+    setState(() {
+      _isTesting = true;
+      _statusMessage = null;
+      _statusIsError = false;
+    });
+
+    final client = DeepSeekSearchClient(
+      apiKey: key,
+      timeout: const Duration(seconds: 12),
+    );
+    try {
+      final result = await client.search(query: 'DeepSeek', count: 1);
+      final count = (result['count'] as int?) ?? 0;
+      if (!mounted) return;
+      setState(() {
+        _isTesting = false;
+        _statusMessage = l10n.webSearchTestSuccess(count);
+        _statusIsError = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isTesting = false;
+        _statusMessage = e.toString();
+        _statusIsError = true;
+      });
+    } finally {
+      client.close();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final canFillFromPlatform = widget.suggestedPlatformKey.isNotEmpty &&
+        _apiKeyController.text.trim() != widget.suggestedPlatformKey;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    l10n.webSearchConfigDesc,
+                    style: SwiftTypography.footnote(context).copyWith(
+                      fontSize: 13,
+                      height: 1.45,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.webSearchApiKeyLabel,
+                          style: SwiftTypography.subheadline(
+                            context,
+                            weight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      if (canFillFromPlatform)
+                        SwiftButton(
+                          label: l10n.webSearchFillFromPlatform,
+                          compact: true,
+                          radius: SwiftRadius.pill,
+                          style: SwiftButtonStyle.tinted,
+                          fontSize: 12,
+                          onPressed: () {
+                            setState(() {
+                              _apiKeyController.text =
+                                  widget.suggestedPlatformKey;
+                              _statusMessage = null;
+                            });
+                          },
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  SwiftTextField(
+                    controller: _apiKeyController,
+                    placeholder: l10n.webSearchApiKeyPlaceholder,
+                    obscureText: _obscureText,
+                    maxLines: 1,
+                    radius: 12,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    onChanged: (_) {
+                      if (_statusMessage != null ||
+                          widget.suggestedPlatformKey.isNotEmpty) {
+                        setState(() => _statusMessage = null);
+                      }
+                    },
+                    suffixIcon: Icon(
+                      _obscureText
+                          ? CupertinoIcons.eye
+                          : CupertinoIcons.eye_slash,
+                      size: 16,
+                      color: SwiftColors.labelSecondary(context),
+                    ),
+                    onSuffixTap: () =>
+                        setState(() => _obscureText = !_obscureText),
+                  ),
+                  if (_statusMessage != null) ...[
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 8,
+                      ),
+                      decoration: SwiftShape.decoration(
+                        radius: 10,
+                        color: (_statusIsError
+                                ? SwiftColors.red(context)
+                                : SwiftColors.green(context))
+                            .withValues(alpha: 0.12),
+                      ),
+                      child: Text(
+                        _statusMessage!,
+                        maxLines: 4,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          height: 1.35,
+                          color: _statusIsError
+                              ? SwiftColors.red(context)
+                              : SwiftColors.green(context),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              SwiftButton(
+                label: _isTesting
+                    ? l10n.webSearchTesting
+                    : l10n.webSearchTestConnection,
+                compact: true,
+                style: SwiftButtonStyle.tinted,
+                onPressed: _isTesting ? null : _testConnection,
+              ),
+              const Spacer(),
+              SwiftButton(
+                label: l10n.cancel,
+                compact: true,
+                tintColor: SwiftColors.labelSecondary(context),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+              const SizedBox(width: 8),
+              SwiftButton(
+                label: l10n.save,
+                compact: true,
+                style: SwiftButtonStyle.filled,
+                onPressed: () =>
+                    Navigator.of(context).pop(_apiKeyController.text.trim()),
+              ),
+            ],
+          ),
         ],
       ),
     );

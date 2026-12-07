@@ -22,6 +22,7 @@ import '../ai/tools/builtin_text_tools.dart';
 import '../ai/tools/builtin_time_tool.dart';
 import '../ai/tools/builtin_unit_convert_tool.dart';
 import '../ai/tools/builtin_user_profile_tool.dart';
+import '../ai/tools/builtin_web_search_tool.dart';
 import '../ai/tools/composite_tool_executor.dart';
 import '../ai/transport/attachment_encoder.dart';
 import '../l10n/app_localizations.dart';
@@ -90,11 +91,14 @@ class AIService {
     required bool unitConvertEnabled,
     required bool lunarCalendarEnabled,
     bool userProfileEnabled = true,
+    bool webSearchEnabled = false,
+    String webSearchApiKey = '',
     AttachmentToolContext? attachmentContext,
     McpToolManager? manager,
     MemoryNoteSink? memoryNoteSink,
     MemoryRecallHandler? memoryRecallHandler,
   }) {
+    final trimmedWebSearchKey = webSearchApiKey.trim();
     return CompositeToolExecutor([
       if (timeEnabled) BuiltInTimeTool(),
       if (calculatorEnabled) BuiltInCalculatorTool(),
@@ -106,6 +110,10 @@ class AIService {
       if (unitConvertEnabled) BuiltInUnitConvertTool(),
       if (lunarCalendarEnabled) BuiltInLunarCalendarTool(),
       if (userProfileEnabled) BuiltInUserProfileTool(),
+      if (webSearchEnabled && trimmedWebSearchKey.isNotEmpty) ...[
+        BuiltInWebSearchTool(apiKey: trimmedWebSearchKey),
+        BuiltInWebFetchTool(apiKey: trimmedWebSearchKey),
+      ],
       if (attachmentContext != null)
         BuiltInReadAttachmentTool(context: attachmentContext),
       if (memoryNoteSink != null) MemoryNoteTool(sink: memoryNoteSink),
@@ -495,6 +503,10 @@ class AIService {
             .getBuiltinLunarCalendarEnabled();
         final userProfileEnabled = await _settingsService
             .getBuiltinUserProfileEnabled();
+        final webSearchEnabled = await _settingsService
+            .getBuiltinWebSearchEnabled();
+        final webSearchApiKey = await _settingsService
+            .getBuiltinWebSearchApiKey();
 
         executor = buildToolExecutor(
           timeEnabled: addTimeToPrompt,
@@ -504,6 +516,8 @@ class AIService {
           unitConvertEnabled: unitConvertEnabled,
           lunarCalendarEnabled: lunarCalendarEnabled,
           userProfileEnabled: userProfileEnabled,
+          webSearchEnabled: webSearchEnabled,
+          webSearchApiKey: webSearchApiKey,
           attachmentContext: encoded.textToolContext,
           manager: manager,
           memoryNoteSink: memoryNoteSink,

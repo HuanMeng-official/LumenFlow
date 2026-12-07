@@ -4014,6 +4014,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enable full 3D lens refraction shaders on Windows and Linux. May cause a brief stutter when toggling or warming up after launch.'**
   String get premiumLiquidGlassDesc;
+
+  /// No description provided for @builtinWebSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Web Search & Fetch'**
+  String get builtinWebSearch;
+
+  /// No description provided for @builtinWebSearchDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the live web and fetch page Markdown via DeepSeek API'**
+  String get builtinWebSearchDesc;
+
+  /// No description provided for @webSearchConfigTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Web Search & Fetch Settings'**
+  String get webSearchConfigTitle;
+
+  /// No description provided for @webSearchConfigDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses DeepSeek official Search & Fetch APIs (/v1/tools/search and /v1/tools/fetch) to give models live web search and Markdown page extraction.'**
+  String get webSearchConfigDesc;
+
+  /// No description provided for @webSearchApiKeyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'DeepSeek API Key'**
+  String get webSearchApiKeyLabel;
+
+  /// No description provided for @webSearchApiKeyPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter DeepSeek API Key (sk-...)'**
+  String get webSearchApiKeyPlaceholder;
+
+  /// No description provided for @webSearchConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'DeepSeek API Key configured'**
+  String get webSearchConfigured;
+
+  /// No description provided for @webSearchNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'DeepSeek API Key not configured'**
+  String get webSearchNotConfigured;
+
+  /// No description provided for @webSearchConfigureButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure'**
+  String get webSearchConfigureButton;
+
+  /// No description provided for @webSearchFillFromPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill from DeepSeek platform'**
+  String get webSearchFillFromPlatform;
+
+  /// No description provided for @webSearchTestConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Test Connection'**
+  String get webSearchTestConnection;
+
+  /// No description provided for @webSearchTesting.
+  ///
+  /// In en, this message translates to:
+  /// **'Testing...'**
+  String get webSearchTesting;
+
+  /// No description provided for @webSearchTestSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected successfully ({count} results returned)'**
+  String webSearchTestSuccess(int count);
+
+  /// No description provided for @webSearchApiKeyRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a DeepSeek API Key first'**
+  String get webSearchApiKeyRequired;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -2113,4 +2113,48 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get premiumLiquidGlassDesc => 'Activa los sombreadores completos de refracción 3D en Windows y Linux. Puede causar una breve pausa al activarlo o justo tras iniciar.';
+
+  @override
+  String get builtinWebSearch => 'Búsqueda y obtención web';
+
+  @override
+  String get builtinWebSearchDesc => 'Busca en la web en tiempo real y extrae páginas en Markdown con la API de DeepSeek';
+
+  @override
+  String get webSearchConfigTitle => 'Configuración de búsqueda y obtención web';
+
+  @override
+  String get webSearchConfigDesc => 'Utiliza las API oficiales de DeepSeek (/v1/tools/search y /v1/tools/fetch) para ofrecer búsqueda en vivo y extracción de contenido en Markdown.';
+
+  @override
+  String get webSearchApiKeyLabel => 'Clave API de DeepSeek';
+
+  @override
+  String get webSearchApiKeyPlaceholder => 'Introduce la clave API de DeepSeek (sk-...)';
+
+  @override
+  String get webSearchConfigured => 'Clave API de DeepSeek configurada';
+
+  @override
+  String get webSearchNotConfigured => 'Clave API de DeepSeek sin configurar';
+
+  @override
+  String get webSearchConfigureButton => 'Configurar';
+
+  @override
+  String get webSearchFillFromPlatform => 'Rellenar desde la plataforma DeepSeek';
+
+  @override
+  String get webSearchTestConnection => 'Probar conexión';
+
+  @override
+  String get webSearchTesting => 'Probando...';
+
+  @override
+  String webSearchTestSuccess(int count) {
+    return 'Conexión exitosa ($count resultados devueltos)';
+  }
+
+  @override
+  String get webSearchApiKeyRequired => 'Introduce primero una clave API de DeepSeek';
 }

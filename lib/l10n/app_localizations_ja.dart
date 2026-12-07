@@ -2113,4 +2113,48 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get premiumLiquidGlassDesc => 'Windows と Linux で完全な 3D レンズ屈折シェーダーを有効にします。切り替え時や起動直後のウォームアップ時にわずかな引っかかりが生じる場合があります。';
+
+  @override
+  String get builtinWebSearch => 'Web検索と取得';
+
+  @override
+  String get builtinWebSearchDesc => 'DeepSeek API でリアルタイムの Web 検索とページ本文抽出を行う';
+
+  @override
+  String get webSearchConfigTitle => 'Web検索と取得の設定';
+
+  @override
+  String get webSearchConfigDesc => 'DeepSeek 公式の検索・取得 API（/v1/tools/search および /v1/tools/fetch）を使用して、モデルに最新情報の検索と Markdown 本文取得を提供します。';
+
+  @override
+  String get webSearchApiKeyLabel => 'DeepSeek API Key';
+
+  @override
+  String get webSearchApiKeyPlaceholder => 'DeepSeek API Key を入力 (sk-...)';
+
+  @override
+  String get webSearchConfigured => 'DeepSeek API Key 設定済み';
+
+  @override
+  String get webSearchNotConfigured => 'DeepSeek API Key 未設定';
+
+  @override
+  String get webSearchConfigureButton => '設定';
+
+  @override
+  String get webSearchFillFromPlatform => 'DeepSeek プラットフォームから入力';
+
+  @override
+  String get webSearchTestConnection => '接続テスト';
+
+  @override
+  String get webSearchTesting => 'テスト中...';
+
+  @override
+  String webSearchTestSuccess(int count) {
+    return '接続成功（$count 件の検索結果を取得）';
+  }
+
+  @override
+  String get webSearchApiKeyRequired => '先に DeepSeek API Key を入力してください';
 }

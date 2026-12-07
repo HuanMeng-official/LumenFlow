@@ -1221,5 +1221,26 @@
     }
   },
   "premiumLiquidGlass": "高階立體琉璃折射",
-  "premiumLiquidGlassDesc": "於 Windows 與 Linux 啟全套立體透鏡著色器，初啟或切換時或有須臾遲滯"
+  "premiumLiquidGlassDesc": "於 Windows 與 Linux 啟全套立體透鏡著色器，初啟或切換時或有須臾遲滯",
+  "builtinWebSearch": "網頁檢索與擷取",
+  "builtinWebSearchDesc": "藉 DeepSeek API 即時檢索萬維網並擷取正文",
+  "webSearchConfigTitle": "網頁檢索與擷取設定",
+  "webSearchConfigDesc": "調用 DeepSeek 官設檢索與擷取接口（/v1/tools/search 及 /v1/tools/fetch），為模型供即時檢索與 Markdown 正文提取。",
+  "webSearchApiKeyLabel": "DeepSeek API 密鑰",
+  "webSearchApiKeyPlaceholder": "入 DeepSeek API 密鑰 (sk-...)",
+  "webSearchConfigured": "已備 DeepSeek API 密鑰",
+  "webSearchNotConfigured": "未備 DeepSeek API 密鑰",
+  "webSearchConfigureButton": "設定",
+  "webSearchFillFromPlatform": "自 DeepSeek 平台填入",
+  "webSearchTestConnection": "驗通",
+  "webSearchTesting": "方驗...",
+  "webSearchTestSuccess": "已通，得檢索結果 {count} 條",
+  "@webSearchTestSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "webSearchApiKeyRequired": "請先填 DeepSeek API 密鑰"
 }

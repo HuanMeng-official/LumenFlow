@@ -1251,5 +1251,26 @@
     }
   },
   "premiumLiquidGlass": "Premium 3D Liquid Glass",
-  "premiumLiquidGlassDesc": "Enable full 3D lens refraction shaders on Windows and Linux. May cause a brief stutter when toggling or warming up after launch."
+  "premiumLiquidGlassDesc": "Enable full 3D lens refraction shaders on Windows and Linux. May cause a brief stutter when toggling or warming up after launch.",
+  "builtinWebSearch": "Web Search & Fetch",
+  "builtinWebSearchDesc": "Search the live web and fetch page Markdown via DeepSeek API",
+  "webSearchConfigTitle": "Web Search & Fetch Settings",
+  "webSearchConfigDesc": "Uses DeepSeek official Search & Fetch APIs (/v1/tools/search and /v1/tools/fetch) to give models live web search and Markdown page extraction.",
+  "webSearchApiKeyLabel": "DeepSeek API Key",
+  "webSearchApiKeyPlaceholder": "Enter DeepSeek API Key (sk-...)",
+  "webSearchConfigured": "DeepSeek API Key configured",
+  "webSearchNotConfigured": "DeepSeek API Key not configured",
+  "webSearchConfigureButton": "Configure",
+  "webSearchFillFromPlatform": "Fill from DeepSeek platform",
+  "webSearchTestConnection": "Test Connection",
+  "webSearchTesting": "Testing...",
+  "webSearchTestSuccess": "Connected successfully ({count} results returned)",
+  "@webSearchTestSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "webSearchApiKeyRequired": "Please enter a DeepSeek API Key first"
 }

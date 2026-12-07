@@ -1221,5 +1221,26 @@
     }
   },
   "premiumLiquidGlass": "高度な 3D リキッドガラス屈折",
-  "premiumLiquidGlassDesc": "Windows と Linux で完全な 3D レンズ屈折シェーダーを有効にします。切り替え時や起動直後のウォームアップ時にわずかな引っかかりが生じる場合があります。"
+  "premiumLiquidGlassDesc": "Windows と Linux で完全な 3D レンズ屈折シェーダーを有効にします。切り替え時や起動直後のウォームアップ時にわずかな引っかかりが生じる場合があります。",
+  "builtinWebSearch": "Web検索と取得",
+  "builtinWebSearchDesc": "DeepSeek API でリアルタイムの Web 検索とページ本文抽出を行う",
+  "webSearchConfigTitle": "Web検索と取得の設定",
+  "webSearchConfigDesc": "DeepSeek 公式の検索・取得 API（/v1/tools/search および /v1/tools/fetch）を使用して、モデルに最新情報の検索と Markdown 本文取得を提供します。",
+  "webSearchApiKeyLabel": "DeepSeek API Key",
+  "webSearchApiKeyPlaceholder": "DeepSeek API Key を入力 (sk-...)",
+  "webSearchConfigured": "DeepSeek API Key 設定済み",
+  "webSearchNotConfigured": "DeepSeek API Key 未設定",
+  "webSearchConfigureButton": "設定",
+  "webSearchFillFromPlatform": "DeepSeek プラットフォームから入力",
+  "webSearchTestConnection": "接続テスト",
+  "webSearchTesting": "テスト中...",
+  "webSearchTestSuccess": "接続成功（{count} 件の検索結果を取得）",
+  "@webSearchTestSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "webSearchApiKeyRequired": "先に DeepSeek API Key を入力してください"
 }

@@ -2113,4 +2113,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get premiumLiquidGlassDesc => 'Enable full 3D lens refraction shaders on Windows and Linux. May cause a brief stutter when toggling or warming up after launch.';
+
+  @override
+  String get builtinWebSearch => 'Web Search & Fetch';
+
+  @override
+  String get builtinWebSearchDesc => 'Search the live web and fetch page Markdown via DeepSeek API';
+
+  @override
+  String get webSearchConfigTitle => 'Web Search & Fetch Settings';
+
+  @override
+  String get webSearchConfigDesc => 'Uses DeepSeek official Search & Fetch APIs (/v1/tools/search and /v1/tools/fetch) to give models live web search and Markdown page extraction.';
+
+  @override
+  String get webSearchApiKeyLabel => 'DeepSeek API Key';
+
+  @override
+  String get webSearchApiKeyPlaceholder => 'Enter DeepSeek API Key (sk-...)';
+
+  @override
+  String get webSearchConfigured => 'DeepSeek API Key configured';
+
+  @override
+  String get webSearchNotConfigured => 'DeepSeek API Key not configured';
+
+  @override
+  String get webSearchConfigureButton => 'Configure';
+
+  @override
+  String get webSearchFillFromPlatform => 'Fill from DeepSeek platform';
+
+  @override
+  String get webSearchTestConnection => 'Test Connection';
+
+  @override
+  String get webSearchTesting => 'Testing...';
+
+  @override
+  String webSearchTestSuccess(int count) {
+    return 'Connected successfully ($count results returned)';
+  }
+
+  @override
+  String get webSearchApiKeyRequired => 'Please enter a DeepSeek API Key first';
 }

@@ -2113,4 +2113,48 @@ class AppLocalizationsLzh extends AppLocalizations {
 
   @override
   String get premiumLiquidGlassDesc => '於 Windows 與 Linux 啟全套立體透鏡著色器，初啟或切換時或有須臾遲滯';
+
+  @override
+  String get builtinWebSearch => '網頁檢索與擷取';
+
+  @override
+  String get builtinWebSearchDesc => '藉 DeepSeek API 即時檢索萬維網並擷取正文';
+
+  @override
+  String get webSearchConfigTitle => '網頁檢索與擷取設定';
+
+  @override
+  String get webSearchConfigDesc => '調用 DeepSeek 官設檢索與擷取接口（/v1/tools/search 及 /v1/tools/fetch），為模型供即時檢索與 Markdown 正文提取。';
+
+  @override
+  String get webSearchApiKeyLabel => 'DeepSeek API 密鑰';
+
+  @override
+  String get webSearchApiKeyPlaceholder => '入 DeepSeek API 密鑰 (sk-...)';
+
+  @override
+  String get webSearchConfigured => '已備 DeepSeek API 密鑰';
+
+  @override
+  String get webSearchNotConfigured => '未備 DeepSeek API 密鑰';
+
+  @override
+  String get webSearchConfigureButton => '設定';
+
+  @override
+  String get webSearchFillFromPlatform => '自 DeepSeek 平台填入';
+
+  @override
+  String get webSearchTestConnection => '驗通';
+
+  @override
+  String get webSearchTesting => '方驗...';
+
+  @override
+  String webSearchTestSuccess(int count) {
+    return '已通，得檢索結果 $count 條';
+  }
+
+  @override
+  String get webSearchApiKeyRequired => '請先填 DeepSeek API 密鑰';
 }

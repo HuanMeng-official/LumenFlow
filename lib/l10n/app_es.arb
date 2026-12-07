@@ -1221,5 +1221,26 @@
     }
   },
   "premiumLiquidGlass": "Vidrio líquido 3D avanzado",
-  "premiumLiquidGlassDesc": "Activa los sombreadores completos de refracción 3D en Windows y Linux. Puede causar una breve pausa al activarlo o justo tras iniciar."
+  "premiumLiquidGlassDesc": "Activa los sombreadores completos de refracción 3D en Windows y Linux. Puede causar una breve pausa al activarlo o justo tras iniciar.",
+  "builtinWebSearch": "Búsqueda y obtención web",
+  "builtinWebSearchDesc": "Busca en la web en tiempo real y extrae páginas en Markdown con la API de DeepSeek",
+  "webSearchConfigTitle": "Configuración de búsqueda y obtención web",
+  "webSearchConfigDesc": "Utiliza las API oficiales de DeepSeek (/v1/tools/search y /v1/tools/fetch) para ofrecer búsqueda en vivo y extracción de contenido en Markdown.",
+  "webSearchApiKeyLabel": "Clave API de DeepSeek",
+  "webSearchApiKeyPlaceholder": "Introduce la clave API de DeepSeek (sk-...)",
+  "webSearchConfigured": "Clave API de DeepSeek configurada",
+  "webSearchNotConfigured": "Clave API de DeepSeek sin configurar",
+  "webSearchConfigureButton": "Configurar",
+  "webSearchFillFromPlatform": "Rellenar desde la plataforma DeepSeek",
+  "webSearchTestConnection": "Probar conexión",
+  "webSearchTesting": "Probando...",
+  "webSearchTestSuccess": "Conexión exitosa ({count} resultados devueltos)",
+  "@webSearchTestSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "webSearchApiKeyRequired": "Introduce primero una clave API de DeepSeek"
 }
