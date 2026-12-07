@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/gestures.dart';
 
 import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
@@ -43,9 +44,35 @@ class PresetDetailView extends StatefulWidget {
 }
 
 class _PresetDetailViewState extends State<PresetDetailView> {
+  final ScrollController _wideDetailScrollController = ScrollController();
   int _tabIndex = 0;
   bool _revealSpoilers = false;
   String? _previewStageId;
+
+  @override
+  void dispose() {
+    _wideDetailScrollController.dispose();
+    super.dispose();
+  }
+
+  void _forwardWideScrollSignal(PointerSignalEvent event) {
+    if (event is! PointerScrollEvent) return;
+    if (!_wideDetailScrollController.hasClients) return;
+    final delta = event.scrollDelta.dy;
+    if (delta == 0.0) return;
+    final position = _wideDetailScrollController.position;
+    final target = (position.pixels + delta).clamp(
+      position.minScrollExtent,
+      position.maxScrollExtent,
+    );
+    if (target != position.pixels) {
+      GestureBinding.instance.pointerSignalResolver.register(event, (_) {
+        if (_wideDetailScrollController.hasClients) {
+          _wideDetailScrollController.position.pointerScroll(delta);
+        }
+      });
+    }
+  }
 
   PromptPreset get _preset => widget.preset;
 
@@ -101,13 +128,18 @@ class _PresetDetailViewState extends State<PresetDetailView> {
             children: [
               SizedBox(
                 width: 320,
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(16, topInset, 0, 16),
-                  child: _illustrationPanel(context, l10n, wide: true),
+                child: Listener(
+                  behavior: HitTestBehavior.translucent,
+                  onPointerSignal: _forwardWideScrollSignal,
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(16, topInset, 0, 16),
+                    child: _illustrationPanel(context, l10n, wide: true),
+                  ),
                 ),
               ),
               Expanded(
                 child: SingleChildScrollView(
+                  controller: _wideDetailScrollController,
                   padding: EdgeInsets.fromLTRB(22, topInset, 22, 28),
                   child: _details(context, l10n),
                 ),

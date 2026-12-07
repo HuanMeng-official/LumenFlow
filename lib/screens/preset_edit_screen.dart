@@ -139,36 +139,31 @@ class _PresetEditScreenState extends State<PresetEditScreen> {
                 ).copyWith(fontSize: 13),
               ),
       ),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
-          child: ListView(
+      child: ListView(
+        children: [
+          SettingsSection(
+            title: widget.embedded ? '' : l10n.presetEditTitle,
             children: [
-              SettingsSection(
-                title: widget.embedded ? '' : l10n.presetEditTitle,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: PresetMetadataFields(
-                      nameController: _nameController,
-                      descriptionController: _descriptionController,
-                      authorController: _authorController,
-                      versionController: _versionController,
-                      tagsController: _tagsController,
-                      selectedIcon: _selectedIcon,
-                      language: _language,
-                      onIconChanged: (value) =>
-                          setState(() => _selectedIcon = value),
-                      onLanguageChanged: (value) =>
-                          setState(() => _language = value),
-                    ),
-                  ),
-                ],
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: PresetMetadataFields(
+                  nameController: _nameController,
+                  descriptionController: _descriptionController,
+                  authorController: _authorController,
+                  versionController: _versionController,
+                  tagsController: _tagsController,
+                  selectedIcon: _selectedIcon,
+                  language: _language,
+                  onIconChanged: (value) =>
+                      setState(() => _selectedIcon = value),
+                  onLanguageChanged: (value) =>
+                      setState(() => _language = value),
+                ),
               ),
-              const SizedBox(height: 32),
             ],
           ),
-        ),
+          const SizedBox(height: 32),
+        ],
       ),
     );
   }
@@ -387,59 +382,54 @@ class _PresetImportScreenState extends State<PresetImportScreen> {
                 ).copyWith(fontSize: 13),
               ),
       ),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
-          child: ListView(
+      child: ListView(
+        children: [
+          SettingsSection(
+            title: widget.embedded ? '' : l10n.importPresetDialogTitle,
+            footer: l10n.presetTokenEstimate(tokens),
             children: [
-              SettingsSection(
-                title: widget.embedded ? '' : l10n.importPresetDialogTitle,
-                footer: l10n.presetTokenEstimate(tokens),
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: PresetMetadataFields(
-                      nameController: _nameController,
-                      descriptionController: _descriptionController,
-                      authorController: _authorController,
-                      versionController: _versionController,
-                      tagsController: _tagsController,
-                      selectedIcon: _selectedIcon,
-                      language: _language,
-                      onIconChanged: (value) =>
-                          setState(() => _selectedIcon = value),
-                      onLanguageChanged: (value) =>
-                          setState(() => _language = value),
-                    ),
-                  ),
-                ],
-              ),
-              if (warnings.isNotEmpty)
-                SettingsSection(
-                  title: l10n.presetIssuesTitle,
-                  children: [
-                    for (final warning in warnings)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 11,
-                        ),
-                        child: Text(
-                          warning,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: warning == l10n.presetTokenStrongWarning
-                                ? AppTokens.red(context)
-                                : CupertinoColors.systemOrange,
-                          ),
-                        ),
-                      ),
-                  ],
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: PresetMetadataFields(
+                  nameController: _nameController,
+                  descriptionController: _descriptionController,
+                  authorController: _authorController,
+                  versionController: _versionController,
+                  tagsController: _tagsController,
+                  selectedIcon: _selectedIcon,
+                  language: _language,
+                  onIconChanged: (value) =>
+                      setState(() => _selectedIcon = value),
+                  onLanguageChanged: (value) =>
+                      setState(() => _language = value),
                 ),
-              const SizedBox(height: 32),
+              ),
             ],
           ),
-        ),
+          if (warnings.isNotEmpty)
+            SettingsSection(
+              title: l10n.presetIssuesTitle,
+              children: [
+                for (final warning in warnings)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 11,
+                    ),
+                    child: Text(
+                      warning,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: warning == l10n.presetTokenStrongWarning
+                            ? AppTokens.red(context)
+                            : CupertinoColors.systemOrange,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          const SizedBox(height: 32),
+        ],
       ),
     );
   }

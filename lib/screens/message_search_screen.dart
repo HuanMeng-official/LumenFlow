@@ -88,28 +88,28 @@ class _MessageSearchScreenState extends State<MessageSearchScreen> {
           builder: (innerContext) {
             final topInset = MediaQuery.paddingOf(innerContext).top;
             final bottomInset = MediaQuery.paddingOf(innerContext).bottom;
-            return Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: AppTokens.chatMaxWidth,
-                ),
-                child: Column(
-                  children: [
-                    Padding(
+            return Column(
+              children: [
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: AppTokens.chatMaxWidth,
+                    ),
+                    child: Padding(
                       padding: EdgeInsets.fromLTRB(16, topInset + 14, 16, 8),
                       child: _buildSearchField(context, l10n, fontFallback),
                     ),
-                    Expanded(
-                      child: _buildResults(
-                        context,
-                        l10n,
-                        fontFallback,
-                        bottomInset: bottomInset,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+                Expanded(
+                  child: _buildResults(
+                    context,
+                    l10n,
+                    fontFallback,
+                    bottomInset: bottomInset,
+                  ),
+                ),
+              ],
             );
           },
         ),
@@ -153,10 +153,15 @@ class _MessageSearchScreenState extends State<MessageSearchScreen> {
     return ListView.separated(
       padding: EdgeInsets.fromLTRB(16, 8, 16, 16 + bottomInset),
       itemCount: results.length,
-      separatorBuilder: (_, _) => Container(
-        height: 0.5,
-        margin: const EdgeInsets.only(left: 44),
-        color: AppTokens.separator(context),
+      separatorBuilder: (_, _) => Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: AppTokens.chatMaxWidth),
+          child: Container(
+            height: 0.5,
+            margin: const EdgeInsets.only(left: 44),
+            color: AppTokens.separator(context),
+          ),
+        ),
       ),
       itemBuilder: (context, index) {
         final message = results[index];
@@ -164,63 +169,68 @@ class _MessageSearchScreenState extends State<MessageSearchScreen> {
             ? message.content.trim()
             : (message.reasoningContent ?? '').trim();
 
-        return SwiftPressable(
-          onPressed: () => Navigator.pop(context, message.id),
-          radius: SwiftRadius.sm,
-          pressedScale: 0.985,
-          enableHaptic: true,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: message.isUser
-                      ? SwiftColors.accentFill(context)
-                      : SwiftColors.fill(context),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  message.isUser
-                      ? CupertinoIcons.person_fill
-                      : CupertinoIcons.chat_bubble_text,
-                  size: 15,
-                  color: message.isUser
-                      ? SwiftColors.accent(context)
-                      : SwiftColors.labelSecondary(context),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      snippet,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 14.5,
-                        height: 1.4,
-                        fontFamilyFallback: fontFallback,
-                        color: SwiftColors.label(context),
-                      ),
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: AppTokens.chatMaxWidth),
+            child: SwiftPressable(
+              onPressed: () => Navigator.pop(context, message.id),
+              radius: SwiftRadius.sm,
+              pressedScale: 0.985,
+              enableHaptic: true,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: message.isUser
+                          ? SwiftColors.accentFill(context)
+                          : SwiftColors.fill(context),
+                      shape: BoxShape.circle,
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${message.isUser ? l10n.user : l10n.aiAssistant} · '
-                      '${DateFormat('MM-dd HH:mm').format(message.timestamp)}',
-                      style: SwiftTypography.caption(
-                        context,
-                        color: SwiftColors.labelTertiary(context),
-                      ),
+                    child: Icon(
+                      message.isUser
+                          ? CupertinoIcons.person_fill
+                          : CupertinoIcons.chat_bubble_text,
+                      size: 15,
+                      color: message.isUser
+                          ? SwiftColors.accent(context)
+                          : SwiftColors.labelSecondary(context),
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          snippet,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 14.5,
+                            height: 1.4,
+                            fontFamilyFallback: fontFallback,
+                            color: SwiftColors.label(context),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${message.isUser ? l10n.user : l10n.aiAssistant} · '
+                          '${DateFormat('MM-dd HH:mm').format(message.timestamp)}',
+                          style: SwiftTypography.caption(
+                            context,
+                            color: SwiftColors.labelTertiary(context),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         );
       },

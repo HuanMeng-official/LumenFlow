@@ -33,61 +33,66 @@ class SettingsSection extends StatelessWidget {
             ? SwiftColors.specularRim(context)
             : SwiftColors.hairline(context));
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (title.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(28, 18, 20, 6),
-            child: Text(
-              title,
-              style: SwiftTypography.footnote(
-                context,
-                color: SwiftColors.labelSecondary(context),
-              ).copyWith(fontWeight: FontWeight.w500),
-            ),
-          )
-        else
-          const SizedBox(height: 16),
-        Padding(
-          padding: horizontalMargin,
-          child: DecoratedBox(
-            decoration: SwiftShape.decoration(
-              radius: SwiftRadius.md,
-              color: cardColor,
-              side: BorderSide(
-                color: cardBorderColor,
-                width: 0.5,
-              ),
-              shadows: [
-                if (!isDark && !inGlass)
-                  BoxShadow(
-                    color: const Color(0xFF000000).withValues(alpha: 0.03),
-                    blurRadius: 10,
-                    offset: const Offset(0, 2),
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 720),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (title.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(28, 18, 20, 6),
+                child: Text(
+                  title,
+                  style: SwiftTypography.footnote(
+                    context,
+                    color: SwiftColors.labelSecondary(context),
+                  ).copyWith(fontWeight: FontWeight.w500),
+                ),
+              )
+            else
+              const SizedBox(height: 16),
+            Padding(
+              padding: horizontalMargin,
+              child: DecoratedBox(
+                decoration: SwiftShape.decoration(
+                  radius: SwiftRadius.md,
+                  color: cardColor,
+                  side: BorderSide(
+                    color: cardBorderColor,
+                    width: 0.5,
                   ),
-              ],
-            ),
-            child: SwiftSquircleClip(
-              radius: SwiftRadius.md,
-              child: Column(
-                children: _addDividers(context, children),
+                  shadows: [
+                    if (!isDark && !inGlass)
+                      BoxShadow(
+                        color: const Color(0xFF000000).withValues(alpha: 0.03),
+                        blurRadius: 10,
+                        offset: const Offset(0, 2),
+                      ),
+                  ],
+                ),
+                child: SwiftSquircleClip(
+                  radius: SwiftRadius.md,
+                  child: Column(
+                    children: _addDividers(context, children),
+                  ),
+                ),
               ),
             ),
-          ),
+            if (footer != null && footer!.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(28, 6, 20, 2),
+                child: Text(
+                  footer!,
+                  style: SwiftTypography.footnote(
+                    context,
+                    color: SwiftColors.labelSecondary(context),
+                  ).copyWith(fontSize: 12, height: 1.4),
+                ),
+              ),
+          ],
         ),
-        if (footer != null && footer!.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(28, 6, 20, 2),
-            child: Text(
-              footer!,
-              style: SwiftTypography.footnote(
-                context,
-                color: SwiftColors.labelSecondary(context),
-              ).copyWith(fontSize: 12, height: 1.4),
-            ),
-          ),
-      ],
+      ),
     );
   }
 

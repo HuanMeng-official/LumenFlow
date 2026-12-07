@@ -91,14 +91,7 @@ class SettingsPageScaffold extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           headerBar,
-          Expanded(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 720),
-                child: child,
-              ),
-            ),
-          ),
+          Expanded(child: child),
         ],
       );
     }
@@ -110,12 +103,7 @@ class SettingsPageScaffold extends StatelessWidget {
           Positioned.fill(
             child: MediaQuery(
               data: embeddedMediaQuery,
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 720),
-                  child: child,
-                ),
-              ),
+              child: child,
             ),
           ),
           Positioned(

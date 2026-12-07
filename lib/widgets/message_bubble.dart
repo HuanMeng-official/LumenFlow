@@ -1837,6 +1837,7 @@ class _ToolCallViewState extends State<_ToolCallView> {
                 const SizedBox(height: 4),
                 SelectableText(
                   arguments,
+                  scrollPhysics: const NeverScrollableScrollPhysics(),
                   style: TextStyle(
                     fontSize: 12,
                     height: 1.4,
@@ -1862,6 +1863,7 @@ class _ToolCallViewState extends State<_ToolCallView> {
                   child: SingleChildScrollView(
                     child: SelectableText(
                       result.isEmpty ? l10n.toolResultEmpty : result,
+                      scrollPhysics: const NeverScrollableScrollPhysics(),
                       style: TextStyle(
                         fontSize: 12,
                         height: 1.4,

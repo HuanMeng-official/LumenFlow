@@ -137,7 +137,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   Timer? _setStateTimer; // 批量setState定时器
   bool _pendingStateUpdate = false; // 是否有待处理的state更新
-  bool _isUserScrolling = false; // 用户是否正在手动滚动
+  bool _autoScrollToBottom = true; // 是否贴底自动跟随（鼠标滚轮或手势上滑后立即释放）
+  bool _isProgrammaticScroll = false; // 区分代码自动滚底与用户手动滚动
   VoidCallback? _scrollListener; // 滚动监听器
 
   // AI生成控制相关变量
@@ -170,9 +171,17 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       refreshConfiguration: () => unawaited(_checkConfiguration()),
     );
 
-    // 监听用户滚动状态
+    // 根据用户距底部的实际距离维护贴底状态，避免鼠标滚轮瞬间结束
+    // isScrollingNotifier 后仍被自动滚底强行拉回底部。
     _scrollListener = () {
-      _isUserScrolling = _scrollController.position.isScrollingNotifier.value;
+      if (!_scrollController.hasClients || _isProgrammaticScroll) return;
+      final position = _scrollController.position;
+      final distanceFromBottom = position.maxScrollExtent - position.pixels;
+      if (distanceFromBottom > 48.0) {
+        _autoScrollToBottom = false;
+      } else if (distanceFromBottom <= 24.0) {
+        _autoScrollToBottom = true;
+      }
     };
     _scrollController.addListener(_scrollListener!);
 
@@ -371,7 +380,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
       await _conversationService.setCurrentConversationId(fullConversation.id);
       widget.onConversationChanged?.call(fullConversation.id);
-      _scrollToBottom();
+      _scrollToBottom(force: true);
     } finally {
       _isLoadingConversation = false;
     }
@@ -441,18 +450,27 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   /// 滚动消息列表到底部
   ///
-  /// 使用ScrollController滚动到最大滚动位置
-  /// 添加平滑动画效果（300毫秒，easeOut曲线）
-  /// 如果用户正在手动滚动，则跳过自动滚动
-  void _scrollToBottom() {
+  /// 仅当用户当前处于贴底跟随状态（或显式 `force: true`）时触发，
+  /// 用户用鼠标滚轮或拖拽向上浏览历史时不会再强行弹回底部。
+  void _scrollToBottom({bool force = false}) {
+    if (force) {
+      _autoScrollToBottom = true;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scrollController.hasClients && !_isUserScrolling) {
-        _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOut,
-        );
-      }
+      if (!mounted || !_scrollController.hasClients) return;
+      if (!force && !_autoScrollToBottom) return;
+      final target = _scrollController.position.maxScrollExtent;
+      if ((target - _scrollController.position.pixels).abs() < 1.0) return;
+      _isProgrammaticScroll = true;
+      _scrollController
+          .animateTo(
+            target,
+            duration: const Duration(milliseconds: 260),
+            curve: Curves.easeOut,
+          )
+          .whenComplete(() {
+            _isProgrammaticScroll = false;
+          });
     });
   }
 
@@ -1084,7 +1102,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       });
     }
 
-    _scrollToBottom();
+    _scrollToBottom(force: true);
     await _saveCurrentConversation();
 
     // 启动Android 16 Live Update通知（如果可用）
