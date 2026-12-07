@@ -3,6 +3,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../motion/swift_haptics.dart';
 import '../tokens/swift_tokens.dart';
+import 'swift_material_surface.dart';
 
 /// 分段控件单项描述
 class SwiftSegmentItem<T> {
@@ -65,7 +66,7 @@ class SwiftSegmentedControl<T> extends StatelessWidget {
       height: height,
       borderRadius: radius >= 900 ? GlassDefaults.capsuleRadius : radius,
       useOwnLayer: true,
-      quality: GlassQuality.premium,
+      quality: resolveSwiftGlassQuality(context),
       selectedTextStyle: SwiftTypography.subheadline(
         context,
         color: SwiftColors.label(context),

@@ -1219,5 +1219,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "premiumLiquidGlass": "Vidrio líquido 3D avanzado",
+  "premiumLiquidGlassDesc": "Activa los sombreadores completos de refracción 3D en Windows y Linux. Puede causar una breve pausa al activarlo o justo tras iniciar."
 }

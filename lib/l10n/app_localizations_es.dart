@@ -2107,4 +2107,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get growthLockedBadge => 'Bloqueado';
+
+  @override
+  String get premiumLiquidGlass => 'Vidrio líquido 3D avanzado';
+
+  @override
+  String get premiumLiquidGlassDesc => 'Activa los sombreadores completos de refracción 3D en Windows y Linux. Puede causar una breve pausa al activarlo o justo tras iniciar.';
 }

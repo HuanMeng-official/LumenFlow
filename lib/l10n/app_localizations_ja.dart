@@ -2107,4 +2107,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get growthLockedBadge => 'ロック中';
+
+  @override
+  String get premiumLiquidGlass => '高度な 3D リキッドガラス屈折';
+
+  @override
+  String get premiumLiquidGlassDesc => 'Windows と Linux で完全な 3D レンズ屈折シェーダーを有効にします。切り替え時や起動直後のウォームアップ時にわずかな引っかかりが生じる場合があります。';
 }

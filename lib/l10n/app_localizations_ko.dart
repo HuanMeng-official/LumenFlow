@@ -2107,4 +2107,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get growthLockedBadge => '잠금됨';
+
+  @override
+  String get premiumLiquidGlass => '고급 3D 리퀴드 글래스 굴절';
+
+  @override
+  String get premiumLiquidGlassDesc => 'Windows 및 Linux에서 전체 3D 렌즈 굴절 셰이더를 활성화합니다. 전환 시나 실행 직후 예열 중 잠시 버벅임이 발생할 수 있습니다.';
 }

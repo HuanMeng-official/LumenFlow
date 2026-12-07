@@ -30,6 +30,7 @@ class SettingsService {
   static const String _localeKey = 'locale';
   static const String _notificationEnabledKey = 'notification_enabled';
   static const String _liveUpdateEnabledKey = 'live_update_enabled';
+  static const String _premiumLiquidGlassKey = 'premium_liquid_glass_enabled';
   // 聊天背景设置相关的key
   static const String _backgroundImagePathKey = 'background_image_path';
   static const String _backgroundImageOpacityKey = 'background_image_opacity';
@@ -59,6 +60,7 @@ class SettingsService {
   static const String defaultLocale = 'zh';
   static const bool defaultNotificationEnabled = true;
   static const bool defaultLiveUpdateEnabled = true;
+  static const bool defaultPremiumLiquidGlassEnabled = false;
   // 聊天背景设置默认值
   static const String defaultBackgroundImagePath = '';
   static const double defaultBackgroundImageOpacity = 0.15;
@@ -342,6 +344,17 @@ class SettingsService {
     await prefs.setBool(_liveUpdateEnabledKey, enabled);
   }
 
+  Future<bool> getPremiumLiquidGlassEnabled() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_premiumLiquidGlassKey) ??
+        defaultPremiumLiquidGlassEnabled;
+  }
+
+  Future<void> setPremiumLiquidGlassEnabled(bool enabled) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_premiumLiquidGlassKey, enabled);
+  }
+
   Future<String> getBackgroundImagePath() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString(_backgroundImagePathKey) ??
@@ -497,6 +510,9 @@ class SettingsService {
         prefs.getBool(_notificationEnabledKey) ?? defaultNotificationEnabled;
     settings[_liveUpdateEnabledKey] =
         prefs.getBool(_liveUpdateEnabledKey) ?? defaultLiveUpdateEnabled;
+    settings[_premiumLiquidGlassKey] =
+        prefs.getBool(_premiumLiquidGlassKey) ??
+        defaultPremiumLiquidGlassEnabled;
     settings[_addTimeToPromptKey] =
         prefs.getBool(_addTimeToPromptKey) ?? defaultAddTimeToPrompt;
     settings[_builtinCalculatorKey] =
@@ -655,6 +671,12 @@ class SettingsService {
       await prefs.setBool(
         _liveUpdateEnabledKey,
         settings[_liveUpdateEnabledKey] as bool,
+      );
+    }
+    if (settings.containsKey(_premiumLiquidGlassKey)) {
+      await prefs.setBool(
+        _premiumLiquidGlassKey,
+        settings[_premiumLiquidGlassKey] as bool,
       );
     }
     if (settings.containsKey(_addTimeToPromptKey)) {

@@ -1,9 +1,80 @@
 import 'dart:ui' show ColorFilter, ImageFilter;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../tokens/swift_tokens.dart';
+
+/// 当前是否为默认使用 ANGLE/OpenGLES 后端的桌面平台（Windows / Linux）。
+///
+/// 这些平台默认采用 `GlassQuality.standard` 以保障毫秒级冷启动，同时支持在外观设置中
+/// 手动开启「高级 3D 液态玻璃折射」升级到 `GlassQuality.premium`。
+bool get isDesktopAngleGlassPlatform =>
+    !kIsWeb &&
+    (defaultTargetPlatform == TargetPlatform.windows ||
+        defaultTargetPlatform == TargetPlatform.linux);
+
+/// Windows / Linux 上用户是否主动开启了高级 3D 液态玻璃折射（`GlassQuality.premium`）。
+///
+/// 冷启动首帧始终以 `false` 渲染以确保秒开不白屏；若用户已保存开启，首帧上屏后会在后台
+/// 预热完多通道着色器再自动置为 `true` 平滑升级。
+final ValueNotifier<bool> desktopPremiumGlass = ValueNotifier<bool>(false);
+
+/// 将 [desktopPremiumGlass] 注入整棵组件树，使切换 2D/3D 液态玻璃时无需重建应用根节点。
+class SwiftGlassQualityScope extends InheritedNotifier<ValueNotifier<bool>> {
+  SwiftGlassQualityScope({
+    super.key,
+    ValueNotifier<bool>? notifier,
+    required super.child,
+  }) : super(notifier: notifier ?? desktopPremiumGlass);
+
+  static bool premiumOverrideOf(BuildContext context) {
+    final scope =
+        context.dependOnInheritedWidgetOfExactType<SwiftGlassQualityScope>();
+    return scope?.notifier?.value ?? desktopPremiumGlass.value;
+  }
+}
+
+/// 解析当前平台与作用域允许的最高液态玻璃渲染质量。
+///
+/// - iOS / macOS / Android（原生 Metal / Vulkan）默认启用 `GlassQuality.premium`；
+/// - Windows / Linux（Impeller ANGLE OpenGLESSDF）默认使用 `GlassQuality.standard`，
+///   当用户通过 [desktopPremiumGlass] 主动开启高级 3D 折射时返回 `GlassQuality.premium`；
+/// - Web 始终限制在 `GlassQuality.standard`；
+/// - 若上层存在 `GlassAdaptiveScope` 且未处于桌面手动高级覆盖模式，则进一步受限于自适应帧率上限。
+GlassQuality resolveSwiftGlassQuality(
+  BuildContext context, {
+  GlassQuality desired = GlassQuality.premium,
+}) {
+  if (desired == GlassQuality.minimal) return GlassQuality.minimal;
+
+  if (isDesktopAngleGlassPlatform) {
+    final premiumEnabled = SwiftGlassQualityScope.premiumOverrideOf(context);
+    if (premiumEnabled) {
+      return GlassQuality.premium;
+    }
+    return GlassQuality.standard;
+  }
+
+  GlassQuality resolved = desired;
+  if (kIsWeb && resolved == GlassQuality.premium) {
+    resolved = GlassQuality.standard;
+  }
+
+  final scopeQuality = GlassAdaptiveScopeData.maybeOf(context)?.effectiveQuality;
+  if (scopeQuality != null) {
+    if (scopeQuality == GlassQuality.minimal) {
+      return GlassQuality.minimal;
+    }
+    if (scopeQuality == GlassQuality.standard &&
+        resolved == GlassQuality.premium) {
+      return GlassQuality.standard;
+    }
+  }
+  return resolved;
+}
 
 /// 标识当前子树直接承载在半透明 Liquid Glass 表面之上（如侧栏检视器、独立悬浮模态窗等）。
 ///
@@ -114,7 +185,115 @@ class SwiftMaterialSurface extends StatelessWidget {
     return resolved.topLeft.x;
   }
 
-  LiquidGlassSettings _buildGlassSettings(bool isDark) {
+  LiquidGlassSettings _buildStandardGlassSettings(
+    bool isDark,
+    List<BoxShadow> baseShadows,
+  ) {
+    // 为 2D 轻量着色器（Windows / Linux / Web `GlassQuality.standard`）专门校准的晶透配方：
+    // 不设 `frost` / `rimLight` 以避免 `_withoutNativeMaterial` 二次叠加，同时把 `thickness`
+    // 校准至 `kThicknessReference (10.0)` 附近并配以 Rec.709 饱和度实时高斯模糊，
+    // 兼顾毫秒级冷启动与通透苹果液态玻璃质感。
+    LiquidGlassSettings tuned;
+    switch (tier) {
+      case SwiftMaterialTier.ultraThin:
+        tuned = LiquidGlassSettings(
+          glassColor: isDark
+              ? const Color(0x16FFFFFF)
+              : const Color(0x24FFFFFF),
+          blur: 7.0,
+          thickness: 9.5,
+          refractiveIndex: 1.24,
+          lightAngle: GlassDefaults.lightAngle,
+          lightIntensity: isDark ? 0.45 : 0.56,
+          ambientStrength: isDark ? 0.06 : 0.12,
+          fresnelStrength: isDark ? 0.50 : 0.62,
+          chromaticAberration: 0.04,
+          saturation: isDark ? 1.25 : 1.35,
+          edgeAbsorption: isDark ? 0.02 : 0.008,
+          shadowElevation: showShadow ? 0.7 : 0.0,
+          shadow: showShadow ? baseShadows : const <BoxShadow>[],
+        );
+      case SwiftMaterialTier.thin:
+        tuned = LiquidGlassSettings(
+          glassColor: isDark
+              ? const Color(0x1CFFFFFF)
+              : const Color(0x2AFFFFFF),
+          blur: 9.0,
+          thickness: 10.0,
+          refractiveIndex: 1.26,
+          lightAngle: GlassDefaults.lightAngle,
+          lightIntensity: isDark ? 0.48 : 0.60,
+          ambientStrength: isDark ? 0.08 : 0.14,
+          fresnelStrength: isDark ? 0.54 : 0.66,
+          chromaticAberration: 0.05,
+          saturation: isDark ? 1.26 : 1.38,
+          edgeAbsorption: isDark ? 0.02 : 0.01,
+          shadowElevation: showShadow ? 0.8 : 0.0,
+          shadow: showShadow ? baseShadows : const <BoxShadow>[],
+        );
+      case SwiftMaterialTier.regular:
+        tuned = LiquidGlassSettings(
+          glassColor: isDark
+              ? const Color(0x20FFFFFF)
+              : const Color(0x32FFFFFF),
+          blur: 10.5,
+          thickness: 10.5,
+          refractiveIndex: 1.28,
+          lightAngle: GlassDefaults.lightAngle,
+          lightIntensity: isDark ? 0.52 : 0.64,
+          ambientStrength: isDark ? 0.08 : 0.15,
+          fresnelStrength: isDark ? 0.58 : 0.70,
+          chromaticAberration: 0.05,
+          saturation: isDark ? 1.28 : 1.40,
+          edgeAbsorption: isDark ? 0.02 : 0.01,
+          shadowElevation: showShadow ? 0.85 : 0.0,
+          shadow: showShadow ? baseShadows : const <BoxShadow>[],
+        );
+      case SwiftMaterialTier.sidebar:
+        tuned = LiquidGlassSettings(
+          glassColor: isDark
+              ? const Color(0x2C1A1B22)
+              : const Color(0x52FFFFFF),
+          blur: 16.0,
+          thickness: 9.5,
+          refractiveIndex: 1.22,
+          lightAngle: GlassDefaults.lightAngle,
+          lightIntensity: isDark ? 0.40 : 0.54,
+          ambientStrength: isDark ? 0.08 : 0.16,
+          fresnelStrength: isDark ? 0.42 : 0.56,
+          chromaticAberration: 0.03,
+          saturation: isDark ? 1.25 : 1.35,
+          edgeAbsorption: isDark ? 0.02 : 0.008,
+          shadowElevation: showShadow ? 0.90 : 0.0,
+          shadow: showShadow ? baseShadows : const <BoxShadow>[],
+        );
+      case SwiftMaterialTier.elevated:
+        tuned = LiquidGlassSettings(
+          glassColor: isDark
+              ? const Color(0x281E2028)
+              : const Color(0x3AFFFFFF),
+          blur: 12.0,
+          thickness: 11.5,
+          refractiveIndex: 1.30,
+          lightAngle: GlassDefaults.lightAngle,
+          lightIntensity: isDark ? 0.55 : 0.68,
+          ambientStrength: isDark ? 0.10 : 0.16,
+          fresnelStrength: isDark ? 0.60 : 0.74,
+          chromaticAberration: 0.06,
+          saturation: isDark ? 1.30 : 1.42,
+          edgeAbsorption: isDark ? 0.02 : 0.01,
+          shadowElevation: showShadow ? 1.0 : 0.0,
+          shadow: showShadow ? baseShadows : const <BoxShadow>[],
+        );
+    }
+
+    if (colorOverride != null) {
+      tuned = tuned.copyWith(glassColor: colorOverride);
+    }
+    return tuned;
+  }
+
+  LiquidGlassSettings _buildGlassSettings(bool isDark, GlassQuality quality) {
     final baseShadows = isDark
         ? const <BoxShadow>[]
         : const <BoxShadow>[
@@ -129,6 +308,10 @@ class SwiftMaterialSurface extends StatelessWidget {
               offset: Offset(0, 1),
             ),
           ];
+
+    if (quality != GlassQuality.premium) {
+      return _buildStandardGlassSettings(isDark, baseShadows);
+    }
 
     // 真正的 Apple Liquid Glass 光学配方：低雾度高通透 + 球面折射倒角 + Fresnel 镜面高光 + 微色散，
     // 彻底告别厚重乳白雾面塑料感。
@@ -344,10 +527,11 @@ class SwiftMaterialSurface extends StatelessWidget {
       ),
     );
 
+    final glassQuality = resolveSwiftGlassQuality(context);
     Widget glass = AdaptiveGlass(
       shape: shape,
-      settings: _buildGlassSettings(isDark),
-      quality: GlassQuality.premium,
+      settings: _buildGlassSettings(isDark, glassQuality),
+      quality: glassQuality,
       useOwnLayer: true,
       clipBehavior: Clip.antiAlias,
       allowElevation: tier == SwiftMaterialTier.elevated,

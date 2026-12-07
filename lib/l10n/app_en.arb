@@ -1249,5 +1249,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "premiumLiquidGlass": "Premium 3D Liquid Glass",
+  "premiumLiquidGlassDesc": "Enable full 3D lens refraction shaders on Windows and Linux. May cause a brief stutter when toggling or warming up after launch."
 }

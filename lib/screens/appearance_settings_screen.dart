@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../services/settings_service.dart';
@@ -42,6 +43,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
   bool _isLoading = true;
   bool _followSystemTheme = SettingsService.defaultFollowSystemTheme;
   String _appTheme = SettingsService.defaultAppTheme;
+  bool _premiumLiquidGlass = SettingsService.defaultPremiumLiquidGlassEnabled;
   String _locale = SettingsService.defaultLocale;
   // 聊天背景设置
   String _backgroundImagePath = SettingsService.defaultBackgroundImagePath;
@@ -72,6 +74,8 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
   Future<void> _loadSettings() async {
     final followSystemTheme = await _settingsService.getFollowSystemTheme();
     final appTheme = await _settingsService.getAppTheme();
+    final premiumLiquidGlass =
+        await _settingsService.getPremiumLiquidGlassEnabled();
     final locale = await _settingsService.getLocale();
     final backgroundImagePath = await _settingsService.getBackgroundImagePath();
     final backgroundImageOpacity = await _settingsService.getBackgroundImageOpacity();
@@ -80,6 +84,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
     setState(() {
       _followSystemTheme = followSystemTheme;
       _appTheme = appTheme;
+      _premiumLiquidGlass = premiumLiquidGlass;
       _locale = locale;
       _backgroundImagePath = backgroundImagePath;
       _backgroundImageOpacity = backgroundImageOpacity;
@@ -105,6 +110,29 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
     });
     await _settingsService.setAppTheme(newValue);
     _updateAppBrightness();
+  }
+
+  /// 实时保存 Windows / Linux 高级 3D 液态玻璃折射开关
+  Future<void> _onPremiumLiquidGlassChanged(bool value) async {
+    setState(() {
+      _premiumLiquidGlass = value;
+    });
+    await _settingsService.setPremiumLiquidGlassEnabled(value);
+    if (!value) {
+      desktopPremiumGlass.value = false;
+      return;
+    }
+    try {
+      await LiquidGlassWidgets.initialize(
+        warmUpMode: GlassWarmUpMode.always,
+        enablePerformanceMonitor: false,
+      );
+    } catch (e) {
+      debugPrint('预热高级 3D 液态玻璃着色器失败: $e');
+    }
+    if (mounted && _premiumLiquidGlass) {
+      desktopPremiumGlass.value = true;
+    }
   }
 
   /// 实时保存语言设置
@@ -377,6 +405,13 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
                   ),
                 ),
               ),
+              if (isDesktopAngleGlassPlatform)
+                SettingsSwitchTile(
+                  title: l10n.premiumLiquidGlass,
+                  subtitle: l10n.premiumLiquidGlassDesc,
+                  value: _premiumLiquidGlass,
+                  onChanged: _onPremiumLiquidGlassChanged,
+                ),
             ],
           ),
           SettingsSection(

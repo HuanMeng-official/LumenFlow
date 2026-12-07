@@ -53,7 +53,9 @@ class SwiftTabBar extends StatelessWidget {
       ],
       selectedIndex: safeIndex,
       onTabSelected: onTap,
-      quality: enableBlur ? GlassQuality.premium : GlassQuality.minimal,
+      quality: enableBlur
+          ? resolveSwiftGlassQuality(context)
+          : GlassQuality.minimal,
       selectedIconColor: SwiftColors.accent(context),
       selectedLabelColor: SwiftColors.accent(context),
       unselectedIconColor: SwiftColors.labelSecondary(context),

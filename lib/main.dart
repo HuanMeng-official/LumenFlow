@@ -5,6 +5,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     as flutter_l10n;
+import 'package:lumen_flow/design_system/design_system.dart';
 import 'package:lumen_flow/l10n/fallback_localizations.dart';
 import 'package:window_manager/window_manager.dart';
 import 'l10n/app_localizations.dart';
@@ -14,37 +15,42 @@ import 'services/live_update_service.dart';
 import 'screens/adaptive_home.dart';
 import 'utils/app_theme.dart';
 
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-
-  // 初始化通知服务
-  // 通知初始化失败不应阻止应用启动（否则窗口会一直黑屏）
-  final notificationService = NotificationService();
+Future<void> _initDesktopWindow() async {
+  if (!(Platform.isWindows || Platform.isLinux || Platform.isMacOS)) return;
   try {
-    await notificationService.initialize();
-  } catch (e) {
-    debugPrint('通知服务初始化失败: $e');
-  }
-
-  if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
     await windowManager.ensureInitialized();
+    if (Platform.isWindows) {
+      // Windows 原生 runner 已在创建阶段按 1120×760 居中初始化，
+      // 并通过 SetNextFrameCallback 等待首帧渲染完成后再显示窗口，避免提前弹出空白白屏窗口。
+      await windowManager.setMinimumSize(const Size(900, 600));
+      if (!await windowManager.isVisible()) {
+        await windowManager.show();
+      }
+      await windowManager.focus();
+      return;
+    }
 
-    WindowOptions windowOptions = WindowOptions(
+    const windowOptions = WindowOptions(
       size: Size(1120, 760),
       minimumSize: Size(900, 600),
       center: true,
       skipTaskbar: false,
     );
-    windowManager.waitUntilReadyToShow(windowOptions, () async {
+    await windowManager.waitUntilReadyToShow(windowOptions, () async {
       await windowManager.show();
       await windowManager.focus();
     });
+  } catch (e) {
+    debugPrint('桌面窗口初始化失败: $e');
   }
+}
 
-  // 初始化Live Update服务
-  final liveUpdateService = LiveUpdateService();
-  await liveUpdateService.initialize();
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
 
+  // 启动首帧前仅读取主题偏好，避免首帧闪白或主题跳变；
+  // 通知（WinRT COM）、Live Update、窗口管理与着色器预热均延后至首帧后异步执行，
+  // 彻底消除冷启动阻塞。
   final settingsService = SettingsService();
   try {
     final bool followSystemTheme = await settingsService.getFollowSystemTheme();
@@ -62,25 +68,59 @@ void main() async {
   }
 
   runApp(
-    LiquidGlassWidgets.wrap(
-      theme: const GlassThemeData.ios27(),
-      brightnessResolver: (context) => CupertinoTheme.maybeBrightnessOf(context),
-      child: const MyApp(),
+    SwiftGlassQualityScope(
+      child: LiquidGlassWidgets.wrap(
+        theme: const GlassThemeData.ios27(),
+        // Windows / Linux 的质量分级由 SwiftGlassQualityScope 与外观设置中的
+        // 「高级 3D 液态玻璃折射」开关控制，避免 GlassAdaptiveScope 静态锁死 standard。
+        adaptiveQuality: !isDesktopAngleGlassPlatform,
+        brightnessResolver: (context) =>
+            CupertinoTheme.maybeBrightnessOf(context),
+        child: const MyApp(),
+      ),
     ),
   );
 
-  // 首帧上屏后再异步预热着色器，彻底消除启动白屏等待；
-  // 预热完成前 AdaptiveGlass 会自动以实时磨砂兜底并无缝切换至完整折射着色器。
+  // 首帧上屏后再异步执行非关键初始化与着色器预热，彻底消除启动白屏等待。
   WidgetsBinding.instance.addPostFrameCallback((_) {
+    unawaited(_initDesktopWindow());
+    unawaited(_warmUpLiquidGlass(settingsService));
     unawaited(
-      LiquidGlassWidgets.initialize(
-        warmUpMode: GlassWarmUpMode.auto,
-        enablePerformanceMonitor: false,
-      ).catchError((Object e) {
-        debugPrint('Liquid Glass 着色器后台预热失败，继续使用磨砂兜底: $e');
+      NotificationService().initialize().catchError((Object e) {
+        debugPrint('通知服务初始化失败: $e');
+      }),
+    );
+    unawaited(
+      LiveUpdateService().initialize().catchError((Object e) {
+        debugPrint('Live Update 初始化失败: $e');
       }),
     );
   });
+}
+
+Future<void> _warmUpLiquidGlass(SettingsService settingsService) async {
+  bool enableDesktopPremium = false;
+  if (isDesktopAngleGlassPlatform) {
+    try {
+      enableDesktopPremium =
+          await settingsService.getPremiumLiquidGlassEnabled();
+    } catch (_) {
+      enableDesktopPremium = false;
+    }
+  }
+  try {
+    await LiquidGlassWidgets.initialize(
+      warmUpMode: enableDesktopPremium
+          ? GlassWarmUpMode.always
+          : GlassWarmUpMode.auto,
+      enablePerformanceMonitor: false,
+    );
+  } catch (e) {
+    debugPrint('Liquid Glass 着色器后台预热失败，继续使用磨砂兜底: $e');
+  }
+  if (enableDesktopPremium) {
+    desktopPremiumGlass.value = true;
+  }
 }
 
 class MyApp extends StatefulWidget {
