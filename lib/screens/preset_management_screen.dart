@@ -356,7 +356,7 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
     }
 
     final body = _isLoading
-        ? const Center(child: CupertinoActivityIndicator())
+        ? const Center(child: SwiftLoadingIndicator())
         : _errorMessage != null
             ? Center(
                 child: Padding(
@@ -383,41 +383,67 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
 
     return CupertinoPageScaffold(
       backgroundColor: SwiftColors.groupedCanvas(context),
-      navigationBar: buildSwiftNavigationBar(
-        context,
-        middle: Text(l10n.characters),
-        trailing: SwiftButton(
-          icon: CupertinoIcons.plus,
-          iconSize: 20,
-          compact: true,
-          tintColor: SwiftColors.accent(context),
-          onPressed: _handleImport,
-        ),
-      ),
-      child: Builder(
-        builder: (innerContext) => _isLoading
-            ? const Center(child: CupertinoActivityIndicator())
-            : _errorMessage != null
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Text(
-                        _errorMessage!,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: SwiftColors.labelSecondary(innerContext),
+      child: DecoratedBox(
+        decoration: SwiftColors.atmosphericDecoration(context),
+        child: Builder(
+          builder: (innerContext) {
+            final topPadding = MediaQuery.paddingOf(innerContext).top;
+            return Stack(
+              children: [
+                Positioned.fill(
+                  child: _isLoading
+                      ? const Center(child: SwiftLoadingIndicator())
+                      : _errorMessage != null
+                          ? Center(
+                              child: Padding(
+                                padding: const EdgeInsets.all(24),
+                                child: Text(
+                                  _errorMessage!,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: SwiftColors.labelSecondary(
+                                      innerContext,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            )
+                          : _buildGalleryBody(
+                              innerContext,
+                              l10n,
+                              builtIn: builtIn,
+                              userPresets: userPresets,
+                              hasAnyPresets: hasAnyPresets,
+                              hasActiveFilter: hasActiveFilter,
+                            ),
+                ),
+                Positioned(
+                  top: topPadding + 8,
+                  right: 16,
+                  child: SwiftMaterialSurface(
+                    tier: SwiftMaterialTier.elevated,
+                    radius: SwiftRadius.pill,
+                    showBorder: true,
+                    showShadow: true,
+                    child: SizedBox(
+                      width: 40,
+                      height: 40,
+                      child: Center(
+                        child: SwiftButton(
+                          icon: CupertinoIcons.plus,
+                          iconSize: 19,
+                          compact: true,
+                          tintColor: SwiftColors.accent(innerContext),
+                          onPressed: _handleImport,
                         ),
                       ),
                     ),
-                  )
-                : _buildGalleryBody(
-                    innerContext,
-                    l10n,
-                    builtIn: builtIn,
-                    userPresets: userPresets,
-                    hasAnyPresets: hasAnyPresets,
-                    hasActiveFilter: hasActiveFilter,
                   ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -431,7 +457,7 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
     required bool hasActiveFilter,
   }) {
     if (_isLoading) {
-      return const Center(child: CupertinoActivityIndicator());
+      return const Center(child: SwiftLoadingIndicator());
     }
     if (_errorMessage != null) {
       return Center(
@@ -657,8 +683,19 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
     final mediaPadding = MediaQuery.paddingOf(context);
     return CustomScrollView(
       slivers: [
-        if (!widget.embedded && mediaPadding.top > 0)
-          SliverToBoxAdapter(child: SizedBox(height: mediaPadding.top)),
+        if (!widget.embedded)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(20, mediaPadding.top + 12, 72, 6),
+              child: Text(
+                l10n.characters,
+                style: SwiftTypography.largeTitle(context).copyWith(
+                  fontSize: 32,
+                  letterSpacing: -0.6,
+                ),
+              ),
+            ),
+          ),
         if (_issues.isNotEmpty)
           SliverToBoxAdapter(child: _buildIssuesBanner(l10n)),
         if (hasAnyPresets)
@@ -744,7 +781,7 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
                         label: l10n.openGeneratorButton,
                         icon: CupertinoIcons.arrow_up_right_square,
                         style: SwiftButtonStyle.tinted,
-                        radius: 10,
+                        radius: SwiftRadius.pill,
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         onPressed: () =>
                             PresetUiActions.launchRoleCardGenerator(context),
@@ -819,98 +856,106 @@ class _PortraitPresetCard extends StatelessWidget {
     final fontFallback =
         cjkFontFallbackForLocale(Localizations.maybeLocaleOf(context));
 
-    return SwiftCard(
-      radius: SwiftRadius.md,
+    return SwiftPressable(
       onPressed: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: Container(
-              color: SwiftColors.fillSoft(context),
-              child: illustration != null
-                  ? Image(
-                      image: illustration,
-                      fit: BoxFit.cover,
-                      alignment: Alignment.topCenter,
-                      errorBuilder: (_, _, _) => Center(
+      radius: SwiftRadius.lg,
+      pressedScale: 0.975,
+      enableHaptic: true,
+      child: SwiftMaterialSurface(
+        tier: SwiftMaterialTier.sidebar,
+        radius: SwiftRadius.lg,
+        showBorder: true,
+        showShadow: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: Container(
+                color: SwiftColors.fillSoft(context),
+                child: illustration != null
+                    ? Image(
+                        image: illustration,
+                        fit: BoxFit.cover,
+                        alignment: Alignment.topCenter,
+                        errorBuilder: (_, _, _) => Center(
+                          child: PresetAvatar(
+                            preset: preset,
+                            size: 54,
+                            showBorder: true,
+                          ),
+                        ),
+                      )
+                    : Center(
                         child: PresetAvatar(
                           preset: preset,
                           size: 54,
                           showBorder: true,
                         ),
                       ),
-                    )
-                  : Center(
-                      child: PresetAvatar(
-                        preset: preset,
-                        size: 54,
-                        showBorder: true,
-                      ),
-                    ),
+              ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 11),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        preset.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          fontFamilyFallback: fontFallback,
-                          color: preset.isBroken
-                              ? SwiftColors.labelTertiary(context)
-                              : SwiftColors.label(context),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 11),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          preset.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            fontFamilyFallback: fontFallback,
+                            color: preset.isBroken
+                                ? SwiftColors.labelTertiary(context)
+                                : SwiftColors.label(context),
+                          ),
                         ),
                       ),
-                    ),
-                    if (preset.hasGrowth) ...[
-                      SwiftBadge(label: l10n.growthBadgeLabel),
-                      if (preset.language != null) const SizedBox(width: 5),
+                      if (preset.hasGrowth) ...[
+                        SwiftBadge(label: l10n.growthBadgeLabel),
+                        if (preset.language != null) const SizedBox(width: 5),
+                      ],
+                      if (preset.language != null)
+                        Text(
+                          preset.language!.toUpperCase(),
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w600,
+                            color: SwiftColors.labelTertiary(context),
+                          ),
+                        ),
                     ],
-                    if (preset.language != null)
-                      Text(
-                        preset.language!.toUpperCase(),
-                        style: TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w600,
-                          color: SwiftColors.labelTertiary(context),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  preset.isBroken
-                      ? l10n.presetBrokenLabel
-                      : (preset.description.trim().isNotEmpty
-                          ? preset.description
-                          : (preset.author.trim().isNotEmpty
-                              ? preset.author
-                              : 'v${preset.version}')),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    height: 1.35,
-                    fontFamilyFallback: fontFallback,
-                    color: preset.isBroken
-                        ? SwiftColors.red(context)
-                        : SwiftColors.labelSecondary(context),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 3),
+                  Text(
+                    preset.isBroken
+                        ? l10n.presetBrokenLabel
+                        : (preset.description.trim().isNotEmpty
+                            ? preset.description
+                            : (preset.author.trim().isNotEmpty
+                                ? preset.author
+                                : 'v${preset.version}')),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      height: 1.35,
+                      fontFamilyFallback: fontFallback,
+                      color: preset.isBroken
+                          ? SwiftColors.red(context)
+                          : SwiftColors.labelSecondary(context),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

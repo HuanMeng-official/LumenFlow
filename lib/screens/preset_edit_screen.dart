@@ -24,10 +24,12 @@ class PresetEditScreen extends StatefulWidget {
     super.key,
     required this.preset,
     this.previousPageTitle,
+    this.embedded = false,
   });
 
   final PromptPreset preset;
   final String? previousPageTitle;
+  final bool embedded;
 
   @override
   State<PresetEditScreen> createState() => _PresetEditScreenState();
@@ -115,19 +117,26 @@ class _PresetEditScreenState extends State<PresetEditScreen> {
     return SettingsPageScaffold(
       title: l10n.presetEditTitle,
       previousPageTitle: widget.previousPageTitle ?? widget.preset.name,
+      embedded: widget.embedded,
       trailing: SwiftButton(
         compact: true,
-        style: SwiftButtonStyle.tinted,
+        style: SwiftButtonStyle.filled,
+        radius: SwiftRadius.pill,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         onPressed: _isSaving ? null : _save,
         child: _isSaving
-            ? const CupertinoActivityIndicator(radius: 8)
+            ? const SwiftLoadingIndicator(
+                size: 16,
+                strokeWidth: 2,
+                color: CupertinoColors.white,
+              )
             : Text(
                 l10n.presetSave,
                 style: SwiftTypography.subheadline(
                   context,
-                  color: SwiftColors.accent(context),
+                  color: CupertinoColors.white,
                   weight: FontWeight.w600,
-                ),
+                ).copyWith(fontSize: 13),
               ),
       ),
       child: Center(
@@ -136,7 +145,7 @@ class _PresetEditScreenState extends State<PresetEditScreen> {
           child: ListView(
             children: [
               SettingsSection(
-                title: l10n.presetEditTitle,
+                title: widget.embedded ? '' : l10n.presetEditTitle,
                 children: [
                   Padding(
                     padding: const EdgeInsets.all(16),
@@ -176,6 +185,7 @@ class PresetImportScreen extends StatefulWidget {
     this.archivePreview,
     this.onValidationError,
     this.previousPageTitle,
+    this.embedded = false,
   });
 
   final File sourceFile;
@@ -186,6 +196,7 @@ class PresetImportScreen extends StatefulWidget {
   final Future<void> Function(PresetValidationResult validation)?
   onValidationError;
   final String? previousPageTitle;
+  final bool embedded;
 
   @override
   State<PresetImportScreen> createState() => _PresetImportScreenState();
@@ -354,19 +365,26 @@ class _PresetImportScreenState extends State<PresetImportScreen> {
     return SettingsPageScaffold(
       title: l10n.importPresetDialogTitle,
       previousPageTitle: widget.previousPageTitle ?? l10n.characters,
+      embedded: widget.embedded,
       trailing: SwiftButton(
         compact: true,
-        style: SwiftButtonStyle.tinted,
+        style: SwiftButtonStyle.filled,
+        radius: SwiftRadius.pill,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         onPressed: _isImporting ? null : _submit,
         child: _isImporting
-            ? const CupertinoActivityIndicator(radius: 8)
+            ? const SwiftLoadingIndicator(
+                size: 16,
+                strokeWidth: 2,
+                color: CupertinoColors.white,
+              )
             : Text(
                 l10n.importButton,
                 style: SwiftTypography.subheadline(
                   context,
-                  color: SwiftColors.accent(context),
+                  color: CupertinoColors.white,
                   weight: FontWeight.w600,
-                ),
+                ).copyWith(fontSize: 13),
               ),
       ),
       child: Center(
@@ -375,7 +393,7 @@ class _PresetImportScreenState extends State<PresetImportScreen> {
           child: ListView(
             children: [
               SettingsSection(
-                title: l10n.importPresetDialogTitle,
+                title: widget.embedded ? '' : l10n.importPresetDialogTitle,
                 footer: l10n.presetTokenEstimate(tokens),
                 children: [
                   Padding(

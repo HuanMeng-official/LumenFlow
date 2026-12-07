@@ -66,7 +66,7 @@ class _SwiftSheetRoute<T> extends PopupRoute<T> {
   });
 
   @override
-  Color? get barrierColor => CupertinoColors.black.withValues(alpha: 0.24);
+  Color? get barrierColor => CupertinoColors.black.withValues(alpha: 0.18);
 
   @override
   bool get barrierDismissible => isDismissible;
@@ -218,12 +218,29 @@ class _SwiftSheetContainerState extends State<_SwiftSheetContainer>
               ? _fractionController.value *
                   Curves.easeIn.transform(widget.routeAnimation.value)
               : _fractionController.value;
-          final height = (screenHeight * fraction).clamp(0.0, screenHeight);
+          final visibleHeight =
+              (screenHeight * fraction).clamp(0.0, screenHeight);
+          final minLayoutHeight =
+              (screenHeight * widget.detents.first.fraction)
+                  .clamp(160.0, screenHeight);
+          // 展开/收起或下拉关闭低于最低档位时保持内部布局高度不变，改为整体向下位移，
+          // 彻底避免高度逼近 0 时内部 Column / Header 出现 RenderFlex overflow。
+          final layoutHeight =
+              visibleHeight < minLayoutHeight ? minLayoutHeight : visibleHeight;
+          final translateY = (layoutHeight - visibleHeight).clamp(
+            0.0,
+            layoutHeight,
+          );
 
-          return SizedBox(
-            width: double.infinity,
-            height: height,
-            child: child,
+          return ClipRect(
+            child: Transform.translate(
+              offset: Offset(0, translateY),
+              child: SizedBox(
+                width: double.infinity,
+                height: layoutHeight,
+                child: child,
+              ),
+            ),
           );
         },
         child: SwiftMaterialSurface(
@@ -310,7 +327,7 @@ class _SwiftModalWindowRoute<T> extends PopupRoute<T> {
   });
 
   @override
-  Color? get barrierColor => CupertinoColors.black.withValues(alpha: 0.24);
+  Color? get barrierColor => CupertinoColors.black.withValues(alpha: 0.09);
 
   @override
   String? get barrierLabel => 'Dismiss modal';
@@ -434,63 +451,66 @@ class _SwiftModalWindowOverlayState extends State<_SwiftModalWindowOverlay>
                 radius: SwiftRadius.xl,
                 enableBlur: widget.enableBlur,
                 showShadow: true,
-                child: Stack(
-                  children: [
-                    Positioned.fill(
-                      child: Column(
-                        children: [
-                          if (widget.title != null)
-                            Container(
-                              height: 52,
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 20),
-                              decoration: BoxDecoration(
-                                border: Border(
-                                  bottom: BorderSide(
-                                    color: SwiftColors.hairline(context),
-                                    width: 0.5,
+                child: SwiftGlassScope(
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: Column(
+                          children: [
+                            if (widget.title != null)
+                              Container(
+                                height: 54,
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 20),
+                                decoration: BoxDecoration(
+                                  border: Border(
+                                    bottom: BorderSide(
+                                      color: SwiftColors.hairline(context),
+                                      width: 0.5,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      widget.title!,
-                                      style: SwiftTypography.headline(context),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        widget.title!,
+                                        style:
+                                            SwiftTypography.headline(context),
+                                      ),
                                     ),
-                                  ),
-                                  if (widget.showCloseButton)
-                                    SwiftButton(
-                                      icon: CupertinoIcons.xmark,
-                                      iconSize: 15,
-                                      compact: true,
-                                      style: SwiftButtonStyle.glass,
-                                      radius: SwiftRadius.pill,
-                                      onPressed: () =>
-                                          Navigator.of(context).maybePop(),
-                                    ),
-                                ],
+                                    if (widget.showCloseButton)
+                                      SwiftButton(
+                                        icon: CupertinoIcons.xmark,
+                                        iconSize: 15,
+                                        compact: true,
+                                        style: SwiftButtonStyle.glass,
+                                        radius: SwiftRadius.pill,
+                                        onPressed: () =>
+                                            Navigator.of(context).maybePop(),
+                                      ),
+                                  ],
+                                ),
                               ),
-                            ),
-                          Expanded(child: widget.child),
-                        ],
-                      ),
-                    ),
-                    if (widget.title == null && widget.showCloseButton)
-                      Positioned(
-                        top: 12,
-                        right: 12,
-                        child: SwiftButton(
-                          icon: CupertinoIcons.xmark,
-                          iconSize: 14,
-                          compact: true,
-                          style: SwiftButtonStyle.glass,
-                          radius: SwiftRadius.pill,
-                          onPressed: () => Navigator.of(context).maybePop(),
+                            Expanded(child: widget.child),
+                          ],
                         ),
                       ),
-                  ],
+                      if (widget.title == null && widget.showCloseButton)
+                        Positioned(
+                          top: 12,
+                          right: 14,
+                          child: SwiftButton(
+                            icon: CupertinoIcons.xmark,
+                            iconSize: 14,
+                            compact: true,
+                            style: SwiftButtonStyle.glass,
+                            radius: SwiftRadius.pill,
+                            onPressed: () => Navigator.of(context).maybePop(),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),

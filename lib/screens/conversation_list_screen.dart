@@ -367,7 +367,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
 
     if (widget.embedded) {
       return ColoredBox(
-        color: AppTokens.sidebarBg(context),
+        color: CupertinoColors.transparent,
         child: SafeArea(
           bottom: false,
           child: Column(
@@ -380,35 +380,56 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
       );
     }
 
-    final l10n = AppLocalizations.of(context)!;
     return CupertinoPageScaffold(
       backgroundColor: SwiftColors.groupedCanvas(context),
-      navigationBar: buildSwiftNavigationBar(
-        context,
-        middle: Text(l10n.conversations),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SwiftButton(
-              icon: CupertinoIcons.folder_open,
-              iconSize: 19,
-              compact: true,
-              tintColor: SwiftColors.labelSecondary(context),
-              onPressed: _importConversation,
-            ),
-            const SizedBox(width: 2),
-            SwiftButton(
-              icon: CupertinoIcons.square_pencil,
-              iconSize: 19.5,
-              compact: true,
-              tintColor: SwiftColors.accent(context),
-              onPressed: _createNewConversation,
-            ),
-          ],
+      child: DecoratedBox(
+        decoration: SwiftColors.atmosphericDecoration(context),
+        child: Builder(
+          builder: (innerContext) {
+            final topPadding = MediaQuery.paddingOf(innerContext).top;
+            return Stack(
+              children: [
+                Positioned.fill(
+                  child: _buildListBody(innerContext),
+                ),
+                Positioned(
+                  top: topPadding + 8,
+                  right: 16,
+                  child: SwiftMaterialSurface(
+                    tier: SwiftMaterialTier.elevated,
+                    radius: SwiftRadius.pill,
+                    showBorder: true,
+                    showShadow: true,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 5,
+                      vertical: 3,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SwiftButton(
+                          icon: CupertinoIcons.folder_open,
+                          iconSize: 18,
+                          compact: true,
+                          tintColor: SwiftColors.label(innerContext),
+                          onPressed: _importConversation,
+                        ),
+                        const SizedBox(width: 2),
+                        SwiftButton(
+                          icon: CupertinoIcons.square_pencil,
+                          iconSize: 18.5,
+                          compact: true,
+                          tintColor: SwiftColors.accent(innerContext),
+                          onPressed: _createNewConversation,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
-      ),
-      child: Builder(
-        builder: (innerContext) => _buildListBody(innerContext),
       ),
     );
   }
@@ -433,26 +454,20 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
             ),
           ),
-          CupertinoButton(
-            padding: EdgeInsets.zero,
-            minimumSize: const Size(28, 28),
+          SwiftButton(
+            icon: CupertinoIcons.folder_open,
+            iconSize: 17,
+            compact: true,
+            tintColor: SwiftColors.labelSecondary(context),
             onPressed: _importConversation,
-            child: Icon(
-              CupertinoIcons.folder_open,
-              size: 17,
-              color: AppTokens.labelSecondary(context),
-            ),
           ),
           const SizedBox(width: 4),
-          CupertinoButton(
-            padding: EdgeInsets.zero,
-            minimumSize: const Size(28, 28),
+          SwiftButton(
+            icon: CupertinoIcons.square_pencil,
+            iconSize: 18,
+            compact: true,
+            tintColor: SwiftColors.accent(context),
             onPressed: _createNewConversation,
-            child: Icon(
-              CupertinoIcons.square_pencil,
-              size: 18,
-              color: AppTokens.accent(context),
-            ),
           ),
         ],
       ),
@@ -474,36 +489,43 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
 
     if (!widget.compact) {
       final mediaPadding = MediaQuery.paddingOf(context);
-      final searchBox = !_isLoading
-          ? Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
-              child: CupertinoSearchTextField(
+      final mobileHeader = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 10, 108, 4),
+            child: Text(
+              l10n.conversations,
+              style: SwiftTypography.largeTitle(context).copyWith(
+                fontSize: 32,
+                letterSpacing: -0.6,
+              ),
+            ),
+          ),
+          if (!_isLoading)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              child: SwiftSearchBar(
                 controller: _searchController,
                 onChanged: _onSearchChanged,
                 placeholder: l10n.searchConversations,
-                backgroundColor: SwiftColors.fill(context),
-                borderRadius: BorderRadius.circular(10),
-                style: TextStyle(
-                  fontSize: 15,
-                  color: SwiftColors.label(context),
-                ),
-                placeholderStyle: TextStyle(
-                  fontSize: 15,
-                  color: SwiftColors.labelTertiary(context),
-                ),
+                height: 42,
+                fontSize: 15,
+                elevated: true,
               ),
-            )
-          : null;
+            ),
+        ],
+      );
 
       if (_isLoading) {
-        return const Center(child: CupertinoActivityIndicator());
+        return const Center(child: SwiftLoadingIndicator());
       }
       if (_conversations.isEmpty) {
         return Padding(
           padding: mediaPadding,
           child: Column(
             children: [
-              ?searchBox,
+              mobileHeader,
               Expanded(child: _buildEmptyState()),
             ],
           ),
@@ -515,7 +537,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
         pinned: pinned,
         recent: recent,
         highlightId: highlightId,
-        header: searchBox,
+        header: mobileHeader,
       );
     }
 
@@ -526,25 +548,18 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
             padding: widget.embedded
                 ? const EdgeInsets.fromLTRB(10, 10, 10, 6)
                 : const EdgeInsets.fromLTRB(16, 12, 16, 6),
-            child: CupertinoSearchTextField(
+            child: SwiftSearchBar(
               controller: _searchController,
               onChanged: _onSearchChanged,
               placeholder: l10n.searchConversations,
-              backgroundColor: AppTokens.fill(context),
-              borderRadius: BorderRadius.circular(10),
-              style: TextStyle(
-                fontSize: widget.compact ? 13 : 15,
-                color: AppTokens.label(context),
-              ),
-              placeholderStyle: TextStyle(
-                fontSize: widget.compact ? 13 : 15,
-                color: AppTokens.labelTertiary(context),
-              ),
+              height: widget.compact ? 36 : 42,
+              fontSize: widget.compact ? 13 : 15,
+              elevated: !widget.embedded,
             ),
           ),
         Expanded(
           child: _isLoading
-              ? const Center(child: CupertinoActivityIndicator())
+              ? const Center(child: SwiftLoadingIndicator())
               : _conversations.isEmpty
               ? _buildEmptyState()
               : widget.compact
@@ -853,15 +868,13 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
                 ],
               ),
             ),
-            CupertinoButton(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-              minimumSize: const Size(28, 28),
+            SwiftButton(
+              icon: CupertinoIcons.ellipsis,
+              iconSize: 17,
+              compact: true,
+              radius: SwiftRadius.pill,
+              tintColor: SwiftColors.labelSecondary(context),
               onPressed: () => _showConversationOptions(conversation),
-              child: Icon(
-                CupertinoIcons.ellipsis,
-                size: 17,
-                color: AppTokens.labelSecondary(context),
-              ),
             ),
             if (widget.isRootTab)
               Icon(
@@ -908,10 +921,15 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
                 ),
               ),
               const SizedBox(height: 20),
-              CupertinoButton.filled(
-                borderRadius: BorderRadius.circular(20),
+              SwiftButton(
+                label: l10n.newConversation,
+                style: SwiftButtonStyle.filled,
+                radius: SwiftRadius.pill,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 11,
+                ),
                 onPressed: _createNewConversation,
-                child: Text(l10n.newConversation),
               ),
             ],
           ],

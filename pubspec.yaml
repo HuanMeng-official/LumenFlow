@@ -35,6 +35,7 @@ dependencies:
   material_ui: ^1.8.0
   cupertino_ui: ^1.1.4
   charset: ^2.0.1
+  liquid_glass_widgets: ^1.25.3
 
 dev_dependencies:
   flutter_test:

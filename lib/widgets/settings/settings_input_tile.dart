@@ -39,23 +39,9 @@ class SettingsInputTile extends StatefulWidget {
 
 class _SettingsInputTileState extends State<SettingsInputTile> {
   final FocusNode _focusNode = FocusNode();
-  bool _focused = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _focusNode.addListener(_onFocusChange);
-  }
-
-  void _onFocusChange() {
-    if (mounted && _focused != _focusNode.hasFocus) {
-      setState(() => _focused = _focusNode.hasFocus);
-    }
-  }
 
   @override
   void dispose() {
-    _focusNode.removeListener(_onFocusChange);
     _focusNode.dispose();
     super.dispose();
   }
@@ -98,54 +84,26 @@ class _SettingsInputTileState extends State<SettingsInputTile> {
             ),
           ],
           const SizedBox(height: 8),
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 140),
-            decoration: SwiftShape.decoration(
-              radius: 10,
-              color: SwiftColors.fillSoft(context),
-              side: BorderSide(
-                color: _focused
-                    ? SwiftColors.accentBorder(context)
-                    : SwiftColors.hairline(context),
-                width: _focused ? 1.2 : 0.5,
-              ),
-            ),
-            child: CupertinoTextField(
-              focusNode: _focusNode,
-              controller: widget.controller,
-              placeholder: widget.placeholder,
-              obscureText: widget.obscureText,
-              keyboardType: widget.keyboardType,
-              maxLines: widget.obscureText ? 1 : widget.maxLines,
-              onChanged: widget.onChanged,
-              cursorColor: SwiftColors.accent(context),
-              style: SwiftTypography.body(context).copyWith(
-                fontSize: 15,
-                height: 1.35,
-              ),
-              placeholderStyle: SwiftTypography.body(
-                context,
-                color: SwiftColors.labelTertiary(context),
-              ).copyWith(fontSize: 15, height: 1.35),
-              suffix: widget.showVisibilityToggle
-                  ? Padding(
-                      padding: const EdgeInsets.only(right: 4),
-                      child: SwiftButton(
-                        icon: widget.obscureText
-                            ? CupertinoIcons.eye
-                            : CupertinoIcons.eye_slash,
-                        iconSize: 17,
-                        compact: true,
-                        tintColor: SwiftColors.labelSecondary(context),
-                        onPressed: widget.onVisibilityToggle,
-                      ),
-                    )
-                  : null,
-              decoration: const BoxDecoration(
-                color: CupertinoColors.transparent,
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-            ),
+          SwiftTextField(
+            focusNode: _focusNode,
+            controller: widget.controller,
+            placeholder: widget.placeholder,
+            obscureText: widget.obscureText,
+            keyboardType: widget.keyboardType,
+            maxLines: widget.obscureText ? 1 : widget.maxLines,
+            onChanged: widget.onChanged,
+            radius: 12,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            suffixIcon: widget.showVisibilityToggle
+                ? Icon(
+                    widget.obscureText
+                        ? CupertinoIcons.eye
+                        : CupertinoIcons.eye_slash,
+                    size: 17,
+                    color: SwiftColors.labelSecondary(context),
+                  )
+                : null,
+            onSuffixTap: widget.onVisibilityToggle,
           ),
         ],
       ),

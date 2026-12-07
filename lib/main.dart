@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
-    hide GlobalMaterialLocalizations, GlobalCupertinoLocalizations;
+    as flutter_l10n;
 import 'package:lumen_flow/l10n/fallback_localizations.dart';
 import 'package:window_manager/window_manager.dart';
 import 'l10n/app_localizations.dart';
@@ -59,7 +61,26 @@ void main() async {
     // 使用默认亮色模式
   }
 
-  runApp(const MyApp());
+  runApp(
+    LiquidGlassWidgets.wrap(
+      theme: const GlassThemeData.ios27(),
+      brightnessResolver: (context) => CupertinoTheme.maybeBrightnessOf(context),
+      child: const MyApp(),
+    ),
+  );
+
+  // 首帧上屏后再异步预热着色器，彻底消除启动白屏等待；
+  // 预热完成前 AdaptiveGlass 会自动以实时磨砂兜底并无缝切换至完整折射着色器。
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    unawaited(
+      LiquidGlassWidgets.initialize(
+        warmUpMode: GlassWarmUpMode.auto,
+        enablePerformanceMonitor: false,
+      ).catchError((Object e) {
+        debugPrint('Liquid Glass 着色器后台预热失败，继续使用磨砂兜底: $e');
+      }),
+    );
+  });
 }
 
 class MyApp extends StatefulWidget {
@@ -127,10 +148,12 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
             FallbackMaterialLocalizationsDelegate(),
             FallbackCupertinoLocalizationsDelegate(),
+            FallbackFlutterCupertinoLocalizationsDelegate(),
 
             GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
+            flutter_l10n.GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
+            flutter_l10n.GlobalCupertinoLocalizations.delegate,
           ],
           supportedLocales: const [
             Locale('en'),

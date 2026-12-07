@@ -1,6 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
-import '../motion/swift_haptics.dart';
 import '../motion/swift_spring.dart';
 import '../tokens/swift_tokens.dart';
 import 'swift_material_surface.dart';
@@ -18,11 +18,11 @@ class SwiftTabItem {
   });
 }
 
-/// 原生 SwiftUI 风格磨砂底部标签栏。
+/// iOS 27 Liquid Glass 悬浮毛玻璃底部标签栏（底层委托至 `liquid_glass_widgets` `GlassTabBar.bottom`）。
 ///
-/// 相比静态不透明的 `CupertinoTabBar`：
-/// - 半透明实时磨砂材质 + 顶部 `0.5px` 镜面发丝边；
-/// - 选中 Tab 时图标触发 `SwiftSpring.bouncy` 弹性轻弹并伴随 `selectionClick` 触觉反馈。
+/// 具备苹果原生 iOS 27 完整物理与光学特性：
+/// - 真实 Fragment Shader 边缘折射、定向镜面高光与悬浮玻璃胶囊；
+/// - 选中项配备可拖拽、带果冻形变与放大透镜效果的物理指示器（`IndicatorJelly` + `IndicatorLens`）。
 class SwiftTabBar extends StatelessWidget {
   final List<SwiftTabItem> items;
   final int currentIndex;
@@ -39,164 +39,29 @@ class SwiftTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bottomPadding = MediaQuery.paddingOf(context).bottom;
-    final isDark = SwiftColors.isDark(context);
-    final bg = enableBlur
-        ? SwiftColors.materialFill(context, SwiftMaterialTier.regular)
-        : SwiftColors.sidebarOpaque(context);
-    final sigma = SwiftColors.materialBlurSigma(
-      context,
-      SwiftMaterialTier.regular,
-    );
+    if (items.isEmpty) return const SizedBox.shrink();
+    final safeIndex = currentIndex.clamp(0, items.length - 1);
 
-    Widget bar = Container(
-      padding: EdgeInsets.only(bottom: bottomPadding),
-      decoration: BoxDecoration(
-        color: bg,
-        border: Border(
-          top: BorderSide(
-            color: isDark
-                ? SwiftColors.specularRim(context)
-                : SwiftColors.hairline(context),
-            width: 0.5,
+    return GlassTabBar.bottom(
+      tabs: [
+        for (final item in items)
+          GlassTab(
+            icon: Icon(item.icon),
+            activeIcon: Icon(item.activeIcon),
+            label: item.label,
           ),
-        ),
-      ),
-      child: SizedBox(
-        height: 54,
-        child: Row(
-          children: [
-            for (int i = 0; i < items.length; i++)
-              Expanded(
-                child: _SwiftTabBarButton(
-                  item: items[i],
-                  active: i == currentIndex,
-                  onTap: () {
-                    SwiftHaptics.selection();
-                    onTap(i);
-                  },
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-
-    if (enableBlur) {
-      bar = ClipRect(
-        child: BackdropFilter(
-          filter: buildSwiftGlassFilter(sigma),
-          child: bar,
-        ),
-      );
-    }
-
-    return bar;
-  }
-}
-
-class _SwiftTabBarButton extends StatefulWidget {
-  final SwiftTabItem item;
-  final bool active;
-  final VoidCallback onTap;
-
-  const _SwiftTabBarButton({
-    required this.item,
-    required this.active,
-    required this.onTap,
-  });
-
-  @override
-  State<_SwiftTabBarButton> createState() => _SwiftTabBarButtonState();
-}
-
-class _SwiftTabBarButtonState extends State<_SwiftTabBarButton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _bounceController;
-
-  @override
-  void initState() {
-    super.initState();
-    _bounceController = AnimationController.unbounded(
-      vsync: this,
-      value: 1.0,
-    );
-  }
-
-  @override
-  void didUpdateWidget(covariant _SwiftTabBarButton oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (!oldWidget.active && widget.active) {
-      _playBounce();
-    }
-  }
-
-  void _playBounce() {
-    if (SwiftMotion.reduced(context)) return;
-    _bounceController.value = 0.84;
-    _bounceController.animateSpringTo(
-      1.0,
-      spring: SwiftSpring.bouncy,
-      velocity: 3.2,
-    );
-  }
-
-  @override
-  void dispose() {
-    _bounceController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final color = widget.active
-        ? SwiftColors.accent(context)
-        : SwiftColors.labelSecondary(context);
-
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () {
-        if (widget.active) {
-          _playBounce();
-        }
-        widget.onTap();
-      },
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          AnimatedBuilder(
-            animation: _bounceController,
-            builder: (context, child) {
-              return Transform.scale(
-                scale: _bounceController.value.clamp(0.75, 1.25),
-                child: child,
-              );
-            },
-            child: Icon(
-              widget.active ? widget.item.activeIcon : widget.item.icon,
-              size: 23,
-              color: color,
-            ),
-          ),
-          const SizedBox(height: 2),
-          AnimatedDefaultTextStyle(
-            duration: const Duration(milliseconds: 140),
-            style: SwiftTypography.caption(
-              context,
-              color: color,
-              tabularFigures: false,
-            ).copyWith(
-              fontSize: 10.5,
-              fontWeight: widget.active ? FontWeight.w600 : FontWeight.w500,
-            ),
-            child: Text(
-              widget.item.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
-      ),
+      ],
+      selectedIndex: safeIndex,
+      onTabSelected: onTap,
+      quality: enableBlur ? GlassQuality.premium : GlassQuality.minimal,
+      selectedIconColor: SwiftColors.accent(context),
+      selectedLabelColor: SwiftColors.accent(context),
+      unselectedIconColor: SwiftColors.labelSecondary(context),
+      unselectedLabelColor: SwiftColors.labelSecondary(context),
+      horizontalPadding: 18,
+      verticalPadding: 10,
+      barHeight: 62,
+      barBorderRadius: GlassDefaults.capsuleRadius,
     );
   }
 }
@@ -272,7 +137,10 @@ class SwiftNavigationBar extends StatelessWidget {
     if (enableBlur && scrolledUnder) {
       bar = ClipRect(
         child: BackdropFilter(
-          filter: buildSwiftGlassFilter(sigma),
+          filter: buildSwiftGlassFilter(
+            sigma,
+            isDark: SwiftColors.isDark(context),
+          ),
           child: bar,
         ),
       );

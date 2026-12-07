@@ -114,7 +114,7 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
     final l10n = AppLocalizations.of(context)!;
     final memory = _memory;
     final body = _isLoading
-        ? const Center(child: CupertinoActivityIndicator())
+        ? const Center(child: SwiftLoadingIndicator())
         : widget.roleplayMode
         ? _buildRoleplay(
             context,
@@ -152,9 +152,11 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
           onPressed: _isLoading ? null : _reload,
         ),
       ),
-      child: Builder(
-        builder: (innerContext) => _isLoading
-            ? const Center(child: CupertinoActivityIndicator())
+      child: DecoratedBox(
+        decoration: SwiftColors.atmosphericDecoration(context),
+        child: Builder(
+          builder: (innerContext) => _isLoading
+            ? const Center(child: SwiftLoadingIndicator())
             : widget.roleplayMode
                 ? _buildRoleplay(
                     innerContext,
@@ -170,6 +172,7 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
                         memory ?? ConversationMemory.empty(),
                         _pendingNotes,
                       ),
+      ),
       ),
     );
   }

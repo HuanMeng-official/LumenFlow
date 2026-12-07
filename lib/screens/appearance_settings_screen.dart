@@ -283,7 +283,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
         title: l10n.appearanceAndLanguage,
         previousPageTitle: widget.previousPageTitle,
         embedded: widget.embedded,
-        child: const Center(child: CupertinoActivityIndicator()),
+        child: const Center(child: SwiftLoadingIndicator()),
       );
     }
 
@@ -353,8 +353,8 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
                           width: 156,
                           child: SwiftSegmentedControl<String>(
                             selected: currentMode,
-                            height: 32,
-                            radius: 9,
+                            height: 34,
+                            radius: SwiftRadius.pill,
                             items: [
                               SwiftSegmentItem(
                                 value: 'light',

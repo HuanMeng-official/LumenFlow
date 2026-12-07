@@ -138,158 +138,175 @@ class _DesktopSettingsScreenState extends State<DesktopSettingsScreen> {
     final l10n = AppLocalizations.of(context)!;
     final items = _buildNavItems(l10n);
     final reduced = SwiftMotion.reduced(context);
+    final isDark = SwiftColors.isDark(context);
 
-    final body = Row(
-      children: [
-        Container(
-          width: 228,
-          color: widget.inModal
-              ? SwiftColors.sidebarOpaque(context).withValues(alpha: 0.34)
-              : SwiftColors.sidebarOpaque(context),
-          child: SafeArea(
-            right: false,
-            top: !widget.inModal,
-            bottom: !widget.inModal,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+    final sidebarInner = SafeArea(
+      right: false,
+      top: !widget.inModal,
+      bottom: !widget.inModal,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              widget.inModal ? 16 : 12,
+              widget.inModal ? 16 : 12,
+              14,
+              10,
+            ),
+            child: Row(
               children: [
-                Container(
-                  height: 52,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: BoxDecoration(
-                    border: Border(
-                      bottom: BorderSide(
-                        color: SwiftColors.hairline(context),
-                        width: 0.5,
-                      ),
-                    ),
+                if (!widget.inModal) ...[
+                  SwiftButton(
+                    icon: CupertinoIcons.back,
+                    iconSize: 18,
+                    compact: true,
+                    tintColor: SwiftColors.accent(context),
+                    onPressed: () => Navigator.of(context).pop(),
                   ),
-                  child: Row(
-                    children: [
-                      if (!widget.inModal) ...[
-                        SwiftButton(
-                          icon: CupertinoIcons.back,
-                          iconSize: 18,
-                          compact: true,
-                          tintColor: SwiftColors.accent(context),
-                          onPressed: () => Navigator.of(context).pop(),
-                        ),
-                        const SizedBox(width: 4),
-                      ],
-                      Expanded(
-                        child: Text(
-                          l10n.settings,
-                          style: SwiftTypography.headline(context),
-                        ),
-                      ),
-                      if (widget.inModal)
-                        SwiftButton(
-                          icon: CupertinoIcons.xmark,
-                          iconSize: 13.5,
-                          compact: true,
-                          style: SwiftButtonStyle.glass,
-                          radius: SwiftRadius.pill,
-                          onPressed: () => Navigator.of(context).maybePop(),
-                        ),
-                    ],
-                  ),
-                ),
+                  const SizedBox(width: 4),
+                ],
                 Expanded(
-                  child: ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(10, 10, 10, 16),
-                    itemCount: items.length,
-                    itemBuilder: (context, index) {
-                      final item = items[index];
-                      final selected = item.category == _selected;
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 3),
-                        child: SwiftPressable(
-                          onPressed: () {
-                            if (_selected != item.category) {
-                              setState(() => _selected = item.category);
-                            }
-                          },
-                          radius: SwiftRadius.xs,
-                          pressedScale: 0.98,
-                          backgroundColor: selected
-                              ? SwiftColors.accent(context)
-                              : CupertinoColors.transparent,
-                          hoverColor: selected
-                              ? SwiftColors.accent(context)
-                              : SwiftColors.hoverFill(context),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 8,
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 24,
-                                height: 24,
-                                decoration: SwiftShape.decoration(
-                                  radius: 6.5,
-                                  color: selected
-                                      ? CupertinoColors.white.withValues(
-                                          alpha: 0.22,
-                                        )
-                                      : item.badgeColor,
-                                ),
-                                child: Icon(
-                                  item.icon,
-                                  size: 13.5,
-                                  color: CupertinoColors.white,
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  item.label,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: SwiftTypography.subheadline(
-                                    context,
-                                    color: selected
-                                        ? CupertinoColors.white
-                                        : SwiftColors.label(context),
-                                    weight: selected
-                                        ? FontWeight.w600
-                                        : FontWeight.w500,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
+                  child: Text(
+                    l10n.settings,
+                    style: SwiftTypography.title2(context).copyWith(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.4,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
-        ),
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.fromLTRB(10, 2, 10, 14),
+              itemCount: items.length,
+              itemBuilder: (context, index) {
+                final item = items[index];
+                final selected = item.category == _selected;
+                final selectedBg = isDark
+                    ? SwiftColors.accent(context).withValues(alpha: 0.24)
+                    : SwiftColors.accent(context).withValues(alpha: 0.14);
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: SwiftPressable(
+                    onPressed: () {
+                      if (_selected != item.category) {
+                        setState(() => _selected = item.category);
+                      }
+                    },
+                    radius: 11,
+                    pressedScale: 0.98,
+                    backgroundColor:
+                        selected ? selectedBg : CupertinoColors.transparent,
+                    hoverColor:
+                        selected ? selectedBg : SwiftColors.hoverFill(context),
+                    borderSide: selected
+                        ? BorderSide(
+                            color: SwiftColors.accent(context)
+                                .withValues(alpha: isDark ? 0.36 : 0.22),
+                            width: 0.5,
+                          )
+                        : null,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 9,
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 26,
+                          height: 26,
+                          decoration: SwiftShape.decoration(
+                            radius: 7.5,
+                            color: item.badgeColor,
+                            shadows: [
+                              BoxShadow(
+                                color: item.badgeColor.withValues(alpha: 0.28),
+                                blurRadius: 6,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Icon(
+                            item.icon,
+                            size: 14,
+                            color: CupertinoColors.white,
+                          ),
+                        ),
+                        const SizedBox(width: 11),
+                        Expanded(
+                          child: Text(
+                            item.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: SwiftTypography.subheadline(
+                              context,
+                              color: selected
+                                  ? SwiftColors.accent(context)
+                                  : SwiftColors.label(context),
+                              weight:
+                                  selected ? FontWeight.w600 : FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+
+    // 原生 macOS 系统设置标准分栏结构：
+    // 左侧导航栏承接整窗 Liquid Glass 透底材质；右侧详情页使用纯净实心分组画布，
+    // 避免在一大块透明玻璃上突兀漂浮白色卡片块。
+    final body = Row(
+      children: [
+        if (widget.inModal)
+          SizedBox(
+            width: 232,
+            child: ColoredBox(
+              color: isDark
+                  ? const Color(0xFF14151B).withValues(alpha: 0.28)
+                  : const Color(0xFFFFFFFF).withValues(alpha: 0.22),
+              child: sidebarInner,
+            ),
+          )
+        else
+          Container(
+            width: 228,
+            color: SwiftColors.sidebarOpaque(context),
+            child: sidebarInner,
+          ),
         Container(
           width: 0.5,
           color: SwiftColors.hairline(context),
         ),
         Expanded(
-          child: ColoredBox(
-            color: widget.inModal
-                ? SwiftColors.groupedCanvas(context).withValues(alpha: 0.44)
-                : SwiftColors.groupedCanvas(context),
-            child: AnimatedSwitcher(
-              duration: reduced
-                  ? SwiftMotion.reducedDuration
-                  : const Duration(milliseconds: 200),
-              switchInCurve: Curves.easeOutCubic,
-              switchOutCurve: Curves.easeIn,
-              transitionBuilder: (child, animation) {
-                return FadeTransition(
-                  opacity: animation,
-                  child: child,
-                );
-              },
-              child: _buildDetailScreen(),
+          child: SwiftGlassScope(
+            enabled: false,
+            child: ColoredBox(
+              color: SwiftColors.groupedCanvas(context),
+              child: AnimatedSwitcher(
+                duration: reduced
+                    ? SwiftMotion.reducedDuration
+                    : const Duration(milliseconds: 200),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeIn,
+                transitionBuilder: (child, animation) {
+                  return FadeTransition(
+                    opacity: animation,
+                    child: child,
+                  );
+                },
+                child: _buildDetailScreen(),
+              ),
             ),
           ),
         ),

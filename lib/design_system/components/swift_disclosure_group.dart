@@ -78,8 +78,15 @@ class _SwiftDisclosureGroupState extends State<SwiftDisclosureGroup>
 
   @override
   Widget build(BuildContext context) {
-    final bg = widget.backgroundColor ?? SwiftColors.fillSoft(context);
-    final border = widget.borderColor ?? SwiftColors.hairline(context);
+    final isDark = SwiftColors.isDark(context);
+    final bg = widget.backgroundColor ??
+        (isDark
+            ? const Color(0xFFFFFFFF).withValues(alpha: 0.06)
+            : const Color(0xFFFFFFFF).withValues(alpha: 0.60));
+    final border = widget.borderColor ??
+        (isDark
+            ? const Color(0xFFFFFFFF).withValues(alpha: 0.12)
+            : const Color(0xFFFFFFFF).withValues(alpha: 0.85));
 
     final chevron = AnimatedBuilder(
       animation: _controller,

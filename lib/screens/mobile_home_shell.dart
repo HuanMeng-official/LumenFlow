@@ -125,10 +125,10 @@ class _MobileHomeShellState extends State<MobileHomeShell> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final mediaQuery = MediaQuery.of(context);
-    // 让列表自然滚过半透明磨砂底栏下方，同时保留底部安全边距
+    // 让列表自然滚过悬浮毛玻璃底栏胶囊下方与四周，同时保留底部安全边距
     final tabContentMediaQuery = mediaQuery.copyWith(
       padding: mediaQuery.padding.copyWith(
-        bottom: mediaQuery.padding.bottom + 54,
+        bottom: mediaQuery.padding.bottom + 84,
       ),
     );
 

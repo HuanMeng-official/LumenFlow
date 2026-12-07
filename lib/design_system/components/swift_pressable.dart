@@ -4,6 +4,7 @@ import '../motion/swift_haptics.dart';
 import '../motion/swift_spring.dart';
 import '../tokens/swift_shape.dart';
 import '../tokens/swift_tokens.dart';
+import 'swift_material_surface.dart';
 
 /// 替代生硬 `CupertinoButton` 透明度硬闪的物理按压原语。
 ///
@@ -50,6 +51,8 @@ class _SwiftPressableState extends State<SwiftPressable>
   late final AnimationController _scaleController;
   bool _hovered = false;
   bool _pressed = false;
+  bool _active = true;
+  bool _reducedMotion = false;
 
   bool get _enabled => widget.onPressed != null || widget.onLongPress != null;
 
@@ -63,19 +66,41 @@ class _SwiftPressableState extends State<SwiftPressable>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reducedMotion = SwiftMotion.reduced(context);
+  }
+
+  @override
+  void activate() {
+    super.activate();
+    _active = true;
+  }
+
+  @override
+  void deactivate() {
+    _active = false;
+    super.deactivate();
+  }
+
+  @override
   void dispose() {
+    _active = false;
     _scaleController.dispose();
     super.dispose();
   }
 
   void _setPressed(bool value) {
     if (_pressed == value) return;
-    setState(() => _pressed = value);
-    final reduced = SwiftMotion.reduced(context);
+    _pressed = value;
+    // 组件卸载/失活过程中 TapGestureRecognizer 会触发自发 onTapCancel，
+    // 此时 element 已处于 inactive 状态，禁止再访问 InheritedWidget 或 setState。
+    if (!_active || !mounted) return;
+    setState(() {});
     _scaleController.animateSpringTo(
       value ? widget.pressedScale : 1.0,
       spring: SwiftSpring.snappy,
-      reducedMotion: reduced,
+      reducedMotion: _reducedMotion,
     );
   }
 
@@ -100,7 +125,7 @@ class _SwiftPressableState extends State<SwiftPressable>
     }
 
     Widget content = AnimatedContainer(
-      duration: SwiftMotion.reduced(context)
+      duration: _reducedMotion
           ? Duration.zero
           : const Duration(milliseconds: 140),
       curve: Curves.easeOut,
@@ -138,10 +163,10 @@ class _SwiftPressableState extends State<SwiftPressable>
     return MouseRegion(
       cursor: _enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
       onEnter: (_) {
-        if (!_hovered) setState(() => _hovered = true);
+        if (_active && mounted && !_hovered) setState(() => _hovered = true);
       },
       onExit: (_) {
-        if (_hovered) setState(() => _hovered = false);
+        if (_active && mounted && _hovered) setState(() => _hovered = false);
       },
       child: GestureDetector(
         behavior: widget.behavior,
@@ -232,14 +257,8 @@ class SwiftButton extends StatelessWidget {
         bg = accent;
         fg = CupertinoColors.white;
       case SwiftButtonStyle.glass:
-        bg = SwiftColors.fillSoft(context);
+        bg = CupertinoColors.transparent;
         fg = tintColor ?? SwiftColors.label(context);
-        border = BorderSide(
-          color: isDark
-              ? SwiftColors.specularRim(context)
-              : SwiftColors.hairline(context),
-          width: 0.5,
-        );
       case SwiftButtonStyle.destructive:
         final red = SwiftColors.red(context);
         bg = red.withValues(alpha: isDark ? 0.18 : 0.10);
@@ -290,7 +309,7 @@ class SwiftButton extends StatelessWidget {
           ],
         );
 
-    return SwiftPressable(
+    final pressable = SwiftPressable(
       onPressed: onPressed,
       pressedScale: isIconOnly ? 0.91 : 0.965,
       radius: effectiveRadius,
@@ -301,5 +320,17 @@ class SwiftButton extends StatelessWidget {
       semanticLabel: semanticLabel ?? label,
       child: inner,
     );
+
+    if (style == SwiftButtonStyle.glass) {
+      return SwiftMaterialSurface(
+        tier: SwiftMaterialTier.thin,
+        radius: effectiveRadius,
+        showBorder: true,
+        showShadow: false,
+        child: pressable,
+      );
+    }
+
+    return pressable;
   }
 }

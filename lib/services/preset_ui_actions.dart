@@ -13,6 +13,7 @@ import '../screens/preset_edit_screen.dart';
 import '../utils/file_save_utils.dart';
 import '../utils/import_file_picker.dart';
 import '../utils/lumenflow_error_messages.dart';
+import '../utils/platform_utils.dart';
 import 'http_server_service.dart';
 import 'preset_repository.dart';
 import 'prompt_service.dart';
@@ -150,6 +151,23 @@ class PresetUiActions {
       }
 
       if (!context.mounted) return null;
+      if (useWideLayout(MediaQuery.sizeOf(context))) {
+        return await showSwiftModalWindow<PromptPreset?>(
+          context: context,
+          maxWidth: 720,
+          maxHeight: 620,
+          showCloseButton: true,
+          builder: (_) => PresetImportScreen(
+            sourceFile: sourceFile,
+            validation: validation,
+            isText: isText,
+            characterArchiveBytes: characterArchiveBytes,
+            archivePreview: archivePreview,
+            onValidationError: (v) => showValidationErrors(context, v),
+            embedded: true,
+          ),
+        );
+      }
       return await Navigator.of(
         context,
         rootNavigator: true,
@@ -181,6 +199,16 @@ class PresetUiActions {
     BuildContext context,
     PromptPreset preset,
   ) async {
+    if (useWideLayout(MediaQuery.sizeOf(context))) {
+      final saved = await showSwiftModalWindow<bool>(
+        context: context,
+        maxWidth: 720,
+        maxHeight: 620,
+        showCloseButton: true,
+        builder: (_) => PresetEditScreen(preset: preset, embedded: true),
+      );
+      return saved == true;
+    }
     final saved = await Navigator.of(context, rootNavigator: true).push<bool>(
       CupertinoPageRoute(builder: (_) => PresetEditScreen(preset: preset)),
     );

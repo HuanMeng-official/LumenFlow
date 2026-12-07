@@ -312,25 +312,19 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CupertinoTextField(
+          SwiftTextField(
             controller: _mcpNameController,
             placeholder: l10n.mcpServerName,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-            decoration: BoxDecoration(
-              color: SwiftColors.surface(context),
-              borderRadius: BorderRadius.circular(8),
-            ),
+            radius: 10,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
           ),
           const SizedBox(height: 8),
-          CupertinoTextField(
+          SwiftTextField(
             controller: _mcpUrlController,
             placeholder: l10n.mcpServerUrl,
             keyboardType: TextInputType.url,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-            decoration: BoxDecoration(
-              color: SwiftColors.surface(context),
-              borderRadius: BorderRadius.circular(8),
-            ),
+            radius: 10,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
           ),
           const SizedBox(height: 10),
           Row(
@@ -345,6 +339,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
               SwiftButton(
                 label: '+ ${l10n.addHeader}',
                 compact: true,
+                radius: SwiftRadius.pill,
                 style: SwiftButtonStyle.tinted,
                 fontSize: 12,
                 onPressed: () {
@@ -358,31 +353,25 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
             Row(
               children: [
                 Expanded(
-                  child: CupertinoTextField(
+                  child: SwiftTextField(
                     controller: _headerDrafts[i].keyController,
                     placeholder: l10n.headerKeyPlaceholder,
+                    radius: 10,
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 7,
-                    ),
-                    decoration: BoxDecoration(
-                      color: SwiftColors.surface(context),
-                      borderRadius: BorderRadius.circular(7),
+                      horizontal: 10,
+                      vertical: 8,
                     ),
                   ),
                 ),
                 const SizedBox(width: 6),
                 Expanded(
-                  child: CupertinoTextField(
+                  child: SwiftTextField(
                     controller: _headerDrafts[i].valueController,
                     placeholder: l10n.headerValuePlaceholder,
+                    radius: 10,
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 7,
-                    ),
-                    decoration: BoxDecoration(
-                      color: SwiftColors.surface(context),
-                      borderRadius: BorderRadius.circular(7),
+                      horizontal: 10,
+                      vertical: 8,
                     ),
                   ),
                 ),
@@ -442,7 +431,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
         title: l10n.toolManagement,
         previousPageTitle: widget.previousPageTitle,
         embedded: widget.embedded,
-        child: const Center(child: CupertinoActivityIndicator()),
+        child: const Center(child: SwiftLoadingIndicator()),
       );
     }
 

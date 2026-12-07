@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
+import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../services/settings_service.dart';
 import '../widgets/settings/settings_input_tile.dart';
@@ -124,7 +125,7 @@ class _ConversationSettingsScreenState
         previousPageTitle: widget.previousPageTitle,
         embeddedTitle: l10n.conversationAndMemory,
         embedded: widget.embedded,
-        child: const Center(child: CupertinoActivityIndicator()),
+        child: const Center(child: SwiftLoadingIndicator()),
       );
     }
 

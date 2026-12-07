@@ -6,11 +6,16 @@ import '../l10n/app_localizations.dart';
 import '../models/message.dart';
 import '../utils/app_theme.dart';
 
-/// 在当前会话内搜索消息正文和思考内容。
+/// 在当前会话内搜索消息正文和思考内容（桌面端以居中 Spotlight 液态玻璃窗弹出，移动端为液态玻璃全屏页）。
 class MessageSearchScreen extends StatefulWidget {
   final List<Message> messages;
+  final bool embedded;
 
-  const MessageSearchScreen({super.key, required this.messages});
+  const MessageSearchScreen({
+    super.key,
+    required this.messages,
+    this.embedded = false,
+  });
 
   @override
   State<MessageSearchScreen> createState() => _MessageSearchScreenState();
@@ -36,63 +41,78 @@ class _MessageSearchScreenState extends State<MessageSearchScreen> {
     }).toList();
   }
 
+  Widget _buildSearchField(
+    BuildContext context,
+    AppLocalizations l10n,
+    List<String> fontFallback,
+  ) {
+    return SwiftSearchBar(
+      controller: _controller,
+      autofocus: true,
+      placeholder: l10n.searchMessages,
+      height: 44,
+      fontSize: 15,
+      fontFamilyFallback: fontFallback,
+      elevated: !widget.embedded,
+      onChanged: (value) => setState(() => _query = value),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final fontFallback =
         cjkFontFallbackForLocale(Localizations.maybeLocaleOf(context));
 
+    if (widget.embedded) {
+      return Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: _buildSearchField(context, l10n, fontFallback),
+          ),
+          Expanded(child: _buildResults(context, l10n, fontFallback)),
+        ],
+      );
+    }
+
     return CupertinoPageScaffold(
-      backgroundColor: SwiftColors.canvas(context),
+      backgroundColor: SwiftColors.groupedCanvas(context),
       navigationBar: buildSwiftNavigationBar(
         context,
         middle: Text(l10n.searchMessages),
       ),
-      child: Builder(
-        builder: (innerContext) {
-          final topInset = MediaQuery.paddingOf(innerContext).top;
-          final bottomInset = MediaQuery.paddingOf(innerContext).bottom;
-          return Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: AppTokens.chatMaxWidth,
-              ),
-              child: Column(
-                children: [
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(16, topInset + 12, 16, 6),
-                    child: CupertinoSearchTextField(
-                      controller: _controller,
-                      autofocus: true,
-                      placeholder: l10n.searchMessages,
-                      backgroundColor: AppTokens.fill(context),
-                      borderRadius: BorderRadius.circular(10),
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontFamilyFallback: fontFallback,
-                        color: AppTokens.label(context),
-                      ),
-                      placeholderStyle: TextStyle(
-                        fontSize: 15,
-                        fontFamilyFallback: fontFallback,
-                        color: AppTokens.labelTertiary(context),
-                      ),
-                      onChanged: (value) => setState(() => _query = value),
+      child: DecoratedBox(
+        decoration: SwiftColors.atmosphericDecoration(context),
+        child: Builder(
+          builder: (innerContext) {
+            final topInset = MediaQuery.paddingOf(innerContext).top;
+            final bottomInset = MediaQuery.paddingOf(innerContext).bottom;
+            return Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: AppTokens.chatMaxWidth,
+                ),
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(16, topInset + 14, 16, 8),
+                      child: _buildSearchField(context, l10n, fontFallback),
                     ),
-                  ),
-                  Expanded(
-                    child: _buildResults(
-                      context,
-                      l10n,
-                      fontFallback,
-                      bottomInset: bottomInset,
+                    Expanded(
+                      child: _buildResults(
+                        context,
+                        l10n,
+                        fontFallback,
+                        bottomInset: bottomInset,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

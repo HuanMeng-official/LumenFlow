@@ -535,9 +535,9 @@ class _ChatInputState extends State<ChatInput> {
                 ),
                 SwiftMaterialSurface(
                   tier: SwiftMaterialTier.elevated,
-                  radius: SwiftRadius.lg,
+                  radius: 26,
                   showShadow: true,
-                  borderWidth: _isFocused ? 1.2 : 0.5,
+                  borderWidth: _isFocused ? 1.2 : 0.75,
                   borderColorOverride: _isFocused
                       ? SwiftColors.accentBorder(context)
                       : null,

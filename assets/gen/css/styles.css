@@ -1,26 +1,36 @@
 :root {
     color-scheme: light dark;
 
-    --bg-page: #f2f2f7;
-    --bg-surface: #ffffff;
-    --bg-segment: rgba(118, 118, 128, 0.12);
-    --bg-segment-selected: #ffffff;
-    --fill-control: rgba(118, 118, 128, 0.12);
-    --fill-control-hover: rgba(118, 118, 128, 0.18);
-    --fill-code: rgba(118, 118, 128, 0.08);
+    /* LumenFlow iOS 26 / macOS 26 Liquid Glass Palette (Light) */
+    --bg-page: #eef1f8;
+    --bg-canvas:
+        radial-gradient(62% 52% at 12% 8%, rgba(120, 174, 255, 0.16) 0%, transparent 62%),
+        radial-gradient(54% 48% at 88% 14%, rgba(164, 198, 255, 0.14) 0%, transparent 60%),
+        radial-gradient(50% 45% at 52% 94%, rgba(142, 184, 255, 0.12) 0%, transparent 60%),
+        linear-gradient(135deg, #eef1f8 0%, #f6f7fb 48%, #ebeff7 100%);
+    --bg-surface: rgba(255, 255, 255, 0.62);
+    --bg-surface-strong: rgba(255, 255, 255, 0.80);
+    --bg-glass-elevated: rgba(255, 255, 255, 0.72);
+    --bg-glass-well: rgba(255, 255, 255, 0.54);
+    --bg-segment: rgba(118, 118, 128, 0.11);
+    --bg-segment-selected: rgba(255, 255, 255, 0.90);
+    --fill-control: rgba(118, 118, 128, 0.085);
+    --fill-control-hover: rgba(118, 118, 128, 0.14);
+    --fill-code: rgba(255, 255, 255, 0.46);
 
-    --label-primary: #000000;
-    --label-secondary: rgba(60, 60, 67, 0.72);
-    --label-tertiary: rgba(60, 60, 67, 0.45);
+    --label-primary: #111318;
+    --label-secondary: rgba(34, 38, 48, 0.68);
+    --label-tertiary: rgba(34, 38, 48, 0.46);
 
-    --card-border: rgba(60, 60, 67, 0.12);
-    --separator: rgba(60, 60, 67, 0.18);
-    --separator-strong: rgba(60, 60, 67, 0.28);
+    --card-border: rgba(255, 255, 255, 0.78);
+    --card-outline: rgba(15, 23, 42, 0.06);
+    --separator: rgba(15, 23, 42, 0.09);
+    --separator-strong: rgba(15, 23, 42, 0.18);
 
     --tint: #007aff;
-    --tint-hover: #0062cc;
+    --tint-hover: #0066d6;
     --tint-soft: rgba(0, 122, 255, 0.12);
-    --tint-soft-strong: rgba(0, 122, 255, 0.18);
+    --tint-soft-strong: rgba(0, 122, 255, 0.20);
 
     --danger: #ff3b30;
     --danger-soft: rgba(255, 59, 48, 0.12);
@@ -28,13 +38,32 @@
     --warning: #ff9500;
     --warning-soft: rgba(255, 149, 0, 0.14);
 
-    --radius-card: 12px;
-    --radius-control: 10px;
-    --radius-small: 8px;
+    --radius-stage: 24px;
+    --radius-card: 20px;
+    --radius-control: 12px;
+    --radius-small: 10px;
+    --radius-pill: 999px;
 
+    --glass-blur: blur(22px) saturate(185%);
+    --glass-blur-elevated: blur(28px) saturate(200%);
+
+    --shadow-glass:
+        inset 0 1px 0 rgba(255, 255, 255, 0.94),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.36),
+        0 10px 30px rgba(15, 23, 42, 0.055),
+        0 2px 6px rgba(15, 23, 42, 0.035),
+        0 0 0 0.5px var(--card-outline);
+    --shadow-glass-pill:
+        inset 0 1px 0 rgba(255, 255, 255, 0.96),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.35),
+        0 6px 18px rgba(15, 23, 42, 0.07),
+        0 1.5px 4px rgba(15, 23, 42, 0.04),
+        0 0 0 0.5px var(--card-outline);
     --shadow-popover:
-        0 12px 32px rgba(0, 0, 0, 0.16),
-        0 0 0 0.5px rgba(0, 0, 0, 0.08);
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 18px 44px rgba(15, 23, 42, 0.14),
+        0 4px 12px rgba(15, 23, 42, 0.06),
+        0 0 0 0.5px rgba(15, 23, 42, 0.08);
 
     --font-ui:
         -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
@@ -60,36 +89,58 @@ html[lang="ko"] {
 
 @media (prefers-color-scheme: dark) {
     :root {
-        --bg-page: #000000;
-        --bg-surface: #1c1c1e;
-        --bg-segment: rgba(118, 118, 128, 0.24);
-        --bg-segment-selected: #636366;
-        --fill-control: rgba(118, 118, 128, 0.24);
-        --fill-control-hover: rgba(118, 118, 128, 0.32);
-        --fill-code: rgba(118, 118, 128, 0.14);
+        /* LumenFlow iOS 26 / macOS 26 Liquid Glass Palette (Dark) */
+        --bg-page: #0a0b10;
+        --bg-canvas:
+            radial-gradient(60% 48% at 14% 8%, rgba(44, 114, 240, 0.16) 0%, transparent 62%),
+            radial-gradient(50% 46% at 86% 18%, rgba(74, 128, 224, 0.11) 0%, transparent 60%),
+            radial-gradient(52% 45% at 50% 96%, rgba(52, 92, 180, 0.10) 0%, transparent 60%),
+            linear-gradient(135deg, #0a0b10 0%, #0e1017 50%, #08090d 100%);
+        --bg-surface: rgba(28, 30, 38, 0.56);
+        --bg-surface-strong: rgba(34, 37, 47, 0.78);
+        --bg-glass-elevated: rgba(32, 35, 45, 0.72);
+        --bg-glass-well: rgba(255, 255, 255, 0.055);
+        --bg-segment: rgba(255, 255, 255, 0.08);
+        --bg-segment-selected: rgba(255, 255, 255, 0.18);
+        --fill-control: rgba(255, 255, 255, 0.075);
+        --fill-control-hover: rgba(255, 255, 255, 0.13);
+        --fill-code: rgba(255, 255, 255, 0.045);
 
-        --label-primary: #ffffff;
-        --label-secondary: rgba(235, 235, 245, 0.6);
-        --label-tertiary: rgba(235, 235, 245, 0.3);
+        --label-primary: #f5f7fc;
+        --label-secondary: rgba(235, 238, 248, 0.66);
+        --label-tertiary: rgba(235, 238, 248, 0.38);
 
-        --card-border: rgba(84, 84, 88, 0.45);
-        --separator: rgba(84, 84, 88, 0.65);
-        --separator-strong: rgba(84, 84, 88, 0.9);
+        --card-border: rgba(255, 255, 255, 0.13);
+        --card-outline: rgba(0, 0, 0, 0.45);
+        --separator: rgba(255, 255, 255, 0.10);
+        --separator-strong: rgba(255, 255, 255, 0.22);
 
         --tint: #0a84ff;
         --tint-hover: #409cff;
-        --tint-soft: rgba(10, 132, 255, 0.18);
-        --tint-soft-strong: rgba(10, 132, 255, 0.28);
+        --tint-soft: rgba(10, 132, 255, 0.20);
+        --tint-soft-strong: rgba(10, 132, 255, 0.32);
 
         --danger: #ff453a;
-        --danger-soft: rgba(255, 69, 58, 0.18);
+        --danger-soft: rgba(255, 69, 58, 0.20);
         --success: #30d158;
         --warning: #ff9f0a;
-        --warning-soft: rgba(255, 159, 10, 0.18);
+        --warning-soft: rgba(255, 159, 10, 0.20);
 
+        --shadow-glass:
+            inset 0 1px 0 rgba(255, 255, 255, 0.16),
+            inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+            0 14px 36px rgba(0, 0, 0, 0.38),
+            0 2px 8px rgba(0, 0, 0, 0.24),
+            0 0 0 0.5px var(--card-outline);
+        --shadow-glass-pill:
+            inset 0 1px 0 rgba(255, 255, 255, 0.20),
+            inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+            0 8px 22px rgba(0, 0, 0, 0.42),
+            0 0 0 0.5px var(--card-outline);
         --shadow-popover:
-            0 16px 40px rgba(0, 0, 0, 0.4),
-            0 0 0 0.5px rgba(255, 255, 255, 0.1);
+            inset 0 1px 0 rgba(255, 255, 255, 0.18),
+            0 20px 48px rgba(0, 0, 0, 0.58),
+            0 0 0 0.5px rgba(255, 255, 255, 0.12);
     }
 }
 
@@ -109,8 +160,11 @@ html {
 
 body {
     margin: 0;
-    padding: 0 20px 64px;
-    background: var(--bg-page);
+    min-height: 100vh;
+    padding: 0 22px 64px;
+    background-color: var(--bg-page);
+    background-image: var(--bg-canvas);
+    background-attachment: fixed;
     color: var(--label-primary);
     font-family: var(--font-ui);
     font-size: 15px;
@@ -144,14 +198,16 @@ body.drag-over .container {
 /* Header */
 
 header {
+    position: relative;
+    z-index: 60;
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
-    gap: 14px 24px;
-    margin-bottom: 24px;
-    padding: 34px 0 20px;
-    border-bottom: 1px solid var(--separator);
+    gap: 14px 20px;
+    margin-bottom: 18px;
+    padding: 26px 0 6px;
+    border-bottom: none;
 }
 
 .brand {
@@ -166,11 +222,12 @@ header {
     flex: 0 0 auto;
     width: 44px;
     height: 44px;
-    border-radius: 11px;
-    background: linear-gradient(145deg, #48a2ff, var(--tint) 58%, #0066d6);
+    border-radius: 13px;
+    background: linear-gradient(145deg, #52acff, var(--tint) 56%, #0062d1);
     box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.32),
-        0 2px 8px rgba(0, 122, 255, 0.24);
+        inset 0 1px 0 rgba(255, 255, 255, 0.52),
+        inset 0 -1px 0 rgba(0, 40, 120, 0.24),
+        0 6px 18px rgba(0, 122, 255, 0.28);
     overflow: hidden;
 }
 
@@ -251,16 +308,23 @@ h1 {
     display: flex;
     align-items: center;
     gap: 7px;
-    height: 34px;
-    padding: 0 12px;
-    border: 1px solid transparent;
-    border-radius: var(--radius-control);
-    background: var(--fill-control);
+    height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-pill);
+    background: var(--bg-glass-elevated);
+    box-shadow: var(--shadow-glass-pill);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
     color: var(--label-secondary);
     cursor: pointer;
     font-size: 12px;
     user-select: none;
-    transition: background-color 0.15s ease;
+    transition: background-color 0.16s ease, transform 0.12s ease;
+}
+
+.token-counter:active {
+    transform: scale(0.97);
 }
 
 .token-counter:focus-visible {
@@ -270,15 +334,17 @@ h1 {
 
 .token-popover {
     position: absolute;
-    top: calc(100% + 8px);
+    top: calc(100% + 10px);
     right: 0;
     z-index: 300;
-    min-width: 250px;
-    padding: 6px;
+    min-width: 260px;
+    padding: 8px;
     border: 1px solid var(--card-border);
-    border-radius: 12px;
-    background: var(--bg-surface);
+    border-radius: 18px;
+    background: var(--bg-glass-elevated);
     box-shadow: var(--shadow-popover);
+    backdrop-filter: var(--glass-blur-elevated);
+    -webkit-backdrop-filter: var(--glass-blur-elevated);
 }
 
 .token-popover-row {
@@ -307,7 +373,22 @@ h1 {
 }
 
 .token-counter:hover {
-    background: var(--fill-control-hover);
+    background: var(--bg-surface-strong);
+}
+
+.header-controls .lf-select-trigger {
+    height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-pill);
+    background: var(--bg-glass-elevated);
+    box-shadow: var(--shadow-glass-pill);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+}
+
+.header-controls .lf-select-trigger:hover {
+    background: var(--bg-surface-strong);
 }
 
 .status-dot {
@@ -343,15 +424,20 @@ h1 {
 /* Drafts */
 
 .draft-bar {
+    position: relative;
+    z-index: 40;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    margin-bottom: 12px;
-    padding: 6px 8px;
+    margin-bottom: 14px;
+    padding: 8px 10px 8px 14px;
     border: 1px solid var(--card-border);
     border-radius: var(--radius-card);
     background: var(--bg-surface);
+    box-shadow: var(--shadow-glass);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
 }
 
 .draft-label {
@@ -441,8 +527,8 @@ h1 {
 
 .draft-actions button {
     min-height: 32px;
-    padding: 0 10px;
-    border-radius: 8px;
+    padding: 0 12px;
+    border-radius: var(--radius-pill);
     font-size: 12px;
 }
 
@@ -460,16 +546,22 @@ h1 {
     color: #ffffff;
 }
 
-/* Tabs: iOS segmented control */
+/* Tabs: iOS 26 Liquid Glass pill segmented control */
 
 .tab-bar {
+    position: relative;
+    z-index: 20;
     display: flex;
-    gap: 2px;
+    gap: 3px;
     margin-bottom: 20px;
-    padding: 3px;
+    padding: 4px;
     overflow-x: auto;
-    border-radius: var(--radius-control);
-    background: var(--bg-segment);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-pill);
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-glass-pill);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
     scrollbar-width: none;
 }
 
@@ -480,11 +572,11 @@ h1 {
 .tab-button {
     flex: 1 1 auto;
     min-width: 0;
-    min-height: 32px;
-    padding: 6px 10px;
+    min-height: 34px;
+    padding: 6px 12px;
     overflow: hidden;
     border: none;
-    border-radius: 7px;
+    border-radius: var(--radius-pill);
     background: transparent;
     color: var(--label-secondary);
     cursor: pointer;
@@ -495,9 +587,10 @@ h1 {
     text-overflow: ellipsis;
     white-space: nowrap;
     transition:
-        background-color 0.15s ease,
-        color 0.15s ease,
-        box-shadow 0.15s ease;
+        background-color 0.18s ease,
+        color 0.18s ease,
+        box-shadow 0.18s ease,
+        transform 0.12s ease;
 }
 
 .tab-button:hover {
@@ -507,8 +600,9 @@ h1 {
 .tab-button.active {
     background: var(--bg-segment-selected);
     box-shadow:
-        0 3px 8px rgba(0, 0, 0, 0.12),
-        0 0 0 0.5px rgba(0, 0, 0, 0.04);
+        inset 0 1px 0 rgba(255, 255, 255, 0.92),
+        0 3px 10px rgba(15, 23, 42, 0.10),
+        0 0 0 0.5px rgba(15, 23, 42, 0.05);
     color: var(--label-primary);
     font-weight: 600;
 }
@@ -539,14 +633,23 @@ h1 {
     }
 }
 
-/* Grouped form cards */
+/* Grouped Liquid Glass form cards */
 
 .form-card {
+    position: relative;
     margin-bottom: 18px;
     overflow: visible;
     border: 1px solid var(--card-border);
     border-radius: var(--radius-card);
     background: var(--bg-surface);
+    box-shadow: var(--shadow-glass);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+}
+
+.form-card:has(.lf-select.is-open),
+.wi-entry:has(.lf-select.is-open) {
+    z-index: 35;
 }
 
 .form-card > * + * {
@@ -620,18 +723,18 @@ input[type="text"],
 input[type="number"],
 textarea {
     width: 100%;
-    padding: 11px 12px;
-    border: 1px solid transparent;
+    padding: 11px 13px;
+    border: 1px solid var(--separator);
     border-radius: var(--radius-control);
-    background: var(--fill-control);
+    background: var(--bg-glass-well);
     color: var(--label-primary);
     font-family: inherit;
     font-size: 15px;
     line-height: 1.4;
     transition:
-        background-color 0.15s ease,
-        border-color 0.15s ease,
-        box-shadow 0.15s ease;
+        background-color 0.16s ease,
+        border-color 0.16s ease,
+        box-shadow 0.16s ease;
 }
 
 input[type="text"]::placeholder,
@@ -643,7 +746,8 @@ textarea::placeholder {
 input[type="text"]:hover,
 input[type="number"]:hover,
 textarea:hover {
-    background: var(--fill-control-hover);
+    background: var(--bg-surface-strong);
+    border-color: var(--separator-strong);
 }
 
 input[type="text"]:focus,
@@ -651,8 +755,8 @@ input[type="number"]:focus,
 textarea:focus {
     border-color: var(--tint);
     outline: none;
-    background: var(--bg-surface);
-    box-shadow: 0 0 0 3px var(--tint-soft);
+    background: var(--bg-surface-strong);
+    box-shadow: 0 0 0 3.5px var(--tint-soft);
 }
 
 input[readonly] {
@@ -681,20 +785,22 @@ textarea.compact {
     min-height: 68px;
 }
 
-/* iOS switch */
+/* iOS 26 Liquid Glass switch */
 
 input[type="checkbox"] {
     position: relative;
     flex: 0 0 auto;
-    width: 46px;
+    width: 50px;
     height: 28px;
     margin: 0;
+    border: 1px solid var(--separator);
     border-radius: 999px;
     appearance: none;
     -webkit-appearance: none;
     background: var(--fill-control-hover);
     cursor: pointer;
-    transition: background-color 0.2s ease;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    transition: background-color 0.22s ease, border-color 0.22s ease;
 }
 
 input[type="checkbox"]::after {
@@ -702,22 +808,34 @@ input[type="checkbox"]::after {
     top: 2px;
     left: 2px;
     width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: #ffffff;
+    height: 22px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.96);
     box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 1),
         0 3px 8px rgba(0, 0, 0, 0.16),
-        0 1px 1px rgba(0, 0, 0, 0.12);
+        0 1px 2px rgba(0, 0, 0, 0.10);
     content: "";
-    transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+    transition:
+        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.16s ease;
+}
+
+input[type="checkbox"]:active::after {
+    width: 28px;
 }
 
 input[type="checkbox"]:checked {
+    border-color: transparent;
     background: var(--success);
 }
 
 input[type="checkbox"]:checked::after {
-    transform: translateX(18px);
+    transform: translateX(20px);
+}
+
+input[type="checkbox"]:checked:active::after {
+    transform: translateX(16px);
 }
 
 input[type="checkbox"]:focus-visible {
@@ -733,24 +851,25 @@ button {
     justify-content: center;
     gap: 8px;
     min-height: 40px;
-    padding: 0 16px;
+    padding: 0 18px;
     border: none;
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-pill);
     cursor: pointer;
     font-family: inherit;
-    font-size: 15px;
+    font-size: 14.5px;
     font-weight: 600;
     line-height: 1.2;
     transition:
-        background-color 0.15s ease,
-        color 0.15s ease,
+        background-color 0.16s ease,
+        color 0.16s ease,
+        box-shadow 0.16s ease,
         opacity 0.15s ease,
-        transform 0.1s ease;
+        transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
     -webkit-tap-highlight-color: transparent;
 }
 
 button:active {
-    transform: scale(0.98);
+    transform: scale(0.965);
 }
 
 button:focus-visible {
@@ -760,9 +879,11 @@ button:focus-visible {
 
 button.primary {
     min-height: 46px;
-    background: var(--tint);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--tint) 88%, #ffffff 12%), var(--tint));
     color: #ffffff;
-    box-shadow: 0 1px 3px rgba(0, 122, 255, 0.24);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.34),
+        0 6px 18px rgba(0, 122, 255, 0.28);
 }
 
 button.primary:hover {
@@ -772,6 +893,7 @@ button.primary:hover {
 button.secondary {
     background: var(--tint-soft);
     color: var(--tint);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 button.secondary:hover {
@@ -806,11 +928,15 @@ button.icon-button.pending {
 /* Advanced disclosure */
 
 details.advanced-options {
+    position: relative;
     margin-bottom: 18px;
     overflow: hidden;
     border: 1px solid var(--card-border);
     border-radius: var(--radius-card);
     background: var(--bg-surface);
+    box-shadow: var(--shadow-glass);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
 }
 
 details.advanced-options summary {
@@ -966,9 +1092,9 @@ select option {
     min-width: 96px;
     height: 34px;
     padding: 7px 12px;
-    border: 1px solid transparent;
+    border: 1px solid var(--separator);
     border-radius: var(--radius-control);
-    background: var(--fill-control);
+    background: var(--bg-glass-well);
     color: var(--label-primary);
     cursor: pointer;
     font-family: inherit;
@@ -976,21 +1102,22 @@ select option {
     line-height: 1.4;
     user-select: none;
     transition:
-        background-color 0.15s ease,
-        border-color 0.15s ease,
-        box-shadow 0.15s ease;
+        background-color 0.16s ease,
+        border-color 0.16s ease,
+        box-shadow 0.16s ease;
 }
 
 .lf-select-trigger:hover {
-    background: var(--fill-control-hover);
+    background: var(--bg-surface-strong);
+    border-color: var(--separator-strong);
 }
 
 .lf-select.is-open .lf-select-trigger,
 .lf-select-trigger:focus-visible {
     border-color: var(--tint);
     outline: none;
-    background: var(--bg-surface);
-    box-shadow: 0 0 0 3px var(--tint-soft);
+    background: var(--bg-surface-strong);
+    box-shadow: 0 0 0 3.5px var(--tint-soft);
 }
 
 .lf-select-value {
@@ -1024,17 +1151,19 @@ select option {
 .lf-select-menu {
     position: absolute;
     z-index: 200;
-    top: calc(100% + 6px);
+    top: calc(100% + 8px);
     left: 0;
     display: none;
     min-width: 100%;
     max-height: 280px;
-    padding: 5px;
+    padding: 6px;
     overflow-y: auto;
     border: 1px solid var(--card-border);
-    border-radius: 12px;
-    background: var(--bg-surface);
+    border-radius: 16px;
+    background: var(--bg-glass-elevated);
     box-shadow: var(--shadow-popover);
+    backdrop-filter: var(--glass-blur-elevated);
+    -webkit-backdrop-filter: var(--glass-blur-elevated);
 }
 
 .lf-select.is-open .lf-select-menu {
@@ -1118,20 +1247,20 @@ select option {
     align-items: center;
     gap: 6px;
     min-height: 44px;
-    padding: 5px 8px;
-    border: 1px solid transparent;
+    padding: 5px 10px;
+    border: 1px solid var(--separator);
     border-radius: var(--radius-control);
-    background: var(--fill-control);
+    background: var(--bg-glass-well);
     transition:
-        background-color 0.15s ease,
-        border-color 0.15s ease,
-        box-shadow 0.15s ease;
+        background-color 0.16s ease,
+        border-color 0.16s ease,
+        box-shadow 0.16s ease;
 }
 
 .tag-editor:focus-within {
     border-color: var(--tint);
-    background: var(--bg-surface);
-    box-shadow: 0 0 0 3px var(--tint-soft);
+    background: var(--bg-surface-strong);
+    box-shadow: 0 0 0 3.5px var(--tint-soft);
 }
 
 .tag-chips {
@@ -1205,9 +1334,9 @@ input.tag-input:focus {
     width: 38px;
     min-height: 38px;
     padding: 0;
-    border: 1px solid transparent;
-    border-radius: 9px;
-    background: var(--fill-control);
+    border: 1px solid var(--separator);
+    border-radius: 50%;
+    background: var(--bg-glass-well);
     color: var(--label-secondary);
 }
 
@@ -1274,8 +1403,8 @@ input.tag-input:focus {
 
 .wi-header .secondary {
     min-height: 32px;
-    padding: 0 10px;
-    border-radius: 8px;
+    padding: 0 12px;
+    border-radius: var(--radius-pill);
     font-size: 12px;
 }
 
@@ -1288,6 +1417,9 @@ input.tag-input:focus {
     border: 1px solid var(--card-border);
     border-radius: var(--radius-card);
     background: var(--bg-surface);
+    box-shadow: var(--shadow-glass);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
     color: var(--label-tertiary);
     font-size: 13px;
     text-align: center;
@@ -1309,19 +1441,22 @@ input.tag-input:focus {
 .wi-search {
     flex: 1;
     min-width: 0;
-    height: 36px;
-    padding: 8px 12px;
-    border: 1px solid transparent;
-    border-radius: var(--radius-control);
-    background: var(--fill-control);
+    height: 38px;
+    padding: 8px 16px;
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-pill);
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-glass-pill);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
     color: var(--label-primary);
     font-family: inherit;
     font-size: 13px;
     outline: none;
     transition:
-        background-color 0.15s ease,
-        border-color 0.15s ease,
-        box-shadow 0.15s ease;
+        background-color 0.16s ease,
+        border-color 0.16s ease,
+        box-shadow 0.16s ease;
     -webkit-appearance: none;
     appearance: none;
 }
@@ -1331,13 +1466,13 @@ input.tag-input:focus {
 }
 
 .wi-search:hover {
-    background: var(--fill-control-hover);
+    background: var(--bg-surface-strong);
 }
 
 .wi-search:focus {
     border-color: var(--tint);
-    background: var(--bg-surface);
-    box-shadow: 0 0 0 3px var(--tint-soft);
+    background: var(--bg-surface-strong);
+    box-shadow: 0 0 0 3.5px var(--tint-soft);
 }
 
 .wi-filter-count {
@@ -1425,9 +1560,9 @@ input.tag-input:focus {
 
 .wi-text-button {
     min-height: 30px;
-    padding: 0 7px;
+    padding: 0 10px;
     border: none;
-    border-radius: 7px;
+    border-radius: var(--radius-pill);
     background: transparent;
     color: var(--tint);
     cursor: pointer;
@@ -1473,6 +1608,9 @@ input.tag-input:focus {
     border: 1px solid var(--card-border);
     border-radius: var(--radius-card);
     background: var(--bg-surface);
+    box-shadow: var(--shadow-glass);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
 }
 
 .validation-header {
@@ -1549,14 +1687,18 @@ input.tag-input:focus {
 /* Entries */
 
 .wi-entry {
+    position: relative;
     margin-bottom: 14px;
     padding: 16px;
     border: 1px solid var(--card-border);
     border-radius: var(--radius-card);
     background: var(--bg-surface);
+    box-shadow: var(--shadow-glass);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
     transition:
-        border-color 0.15s ease,
-        box-shadow 0.15s ease;
+        border-color 0.16s ease,
+        box-shadow 0.16s ease;
 }
 
 .wi-entry.is-active {
@@ -1906,8 +2048,8 @@ input[type="checkbox"].wi-select:focus-visible {
 
 .button-row button {
     min-height: 36px;
-    padding: 0 12px;
-    border-radius: 9px;
+    padding: 0 14px;
+    border-radius: var(--radius-pill);
     font-size: 13px;
 }
 
@@ -1958,15 +2100,16 @@ input[type="checkbox"].wi-select:focus-visible {
 .preview-modes {
     display: flex;
     gap: 2px;
-    padding: 2px;
-    border-radius: 9px;
+    padding: 3px;
+    border: 1px solid var(--separator);
+    border-radius: var(--radius-pill);
     background: var(--bg-segment);
 }
 
 .preview-mode {
-    min-height: 26px;
-    padding: 0 9px;
-    border-radius: 7px;
+    min-height: 28px;
+    padding: 0 11px;
+    border-radius: var(--radius-pill);
     background: transparent;
     color: var(--label-secondary);
     cursor: pointer;
@@ -1984,8 +2127,9 @@ input[type="checkbox"].wi-select:focus-visible {
 .preview-mode.active {
     background: var(--bg-segment-selected);
     box-shadow:
-        0 2px 5px rgba(0, 0, 0, 0.1),
-        0 0 0 0.5px rgba(0, 0, 0, 0.04);
+        inset 0 1px 0 rgba(255, 255, 255, 0.92),
+        0 2px 6px rgba(15, 23, 42, 0.10),
+        0 0 0 0.5px rgba(15, 23, 42, 0.04);
     color: var(--label-primary);
     font-weight: 600;
 }
@@ -1997,9 +2141,9 @@ input[type="checkbox"].wi-select:focus-visible {
 
 .preview-actions > button {
     flex: 0 0 auto;
-    min-height: 30px;
-    padding: 0 10px;
-    border-radius: 8px;
+    min-height: 32px;
+    padding: 0 13px;
+    border-radius: var(--radius-pill);
     font-size: 12px;
 }
 
@@ -2023,9 +2167,9 @@ input[type="checkbox"].wi-select:focus-visible {
     margin: 0;
     padding: 16px;
     overflow: auto;
-    border: 1px solid var(--card-border);
-    border-radius: var(--radius-card);
-    background: var(--fill-code);
+    border: 1px solid var(--separator);
+    border-radius: 16px;
+    background: var(--bg-glass-well);
 }
 
 .card-sheet {
@@ -2165,10 +2309,10 @@ input[type="checkbox"].wi-select:focus-visible {
 }
 
 .card-world-entry {
-    padding: 9px 11px;
-    border: 1px solid var(--separator);
-    border-radius: 9px;
-    background: var(--bg-surface);
+    padding: 10px 12px;
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    background: var(--bg-glass-well);
 }
 
 .card-world-entry-title {
@@ -2245,8 +2389,8 @@ input[type="checkbox"].wi-select:focus-visible {
 .activation-test > .secondary {
     align-self: flex-start;
     min-height: 34px;
-    padding: 0 12px;
-    border-radius: 9px;
+    padding: 0 14px;
+    border-radius: var(--radius-pill);
     font-size: 13px;
 }
 
@@ -2263,9 +2407,9 @@ input[type="checkbox"].wi-select:focus-visible {
 
 .test-card {
     overflow: hidden;
-    border: 1px solid var(--separator);
-    border-radius: 10px;
-    background: var(--bg-surface);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    background: var(--bg-glass-well);
 }
 
 .test-card-header {
@@ -2369,8 +2513,8 @@ pre {
     margin: 0;
     padding: 16px;
     overflow: auto;
-    border: 1px solid var(--card-border);
-    border-radius: var(--radius-card);
+    border: 1px solid var(--separator);
+    border-radius: 16px;
     background: var(--fill-code);
     color: var(--label-secondary);
     font-family: var(--font-mono);
@@ -2406,23 +2550,23 @@ pre::-webkit-scrollbar-thumb:hover {
     left: 50%;
     z-index: 9999;
     max-width: calc(100vw - 40px);
-    padding: 9px 16px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 10px 18px;
+    border: 1px solid var(--card-border);
     border-radius: 999px;
-    background: rgba(28, 28, 30, 0.88);
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.22);
-    color: #ffffff;
-    font-size: 13px;
-    font-weight: 500;
+    background: var(--bg-glass-elevated);
+    box-shadow: var(--shadow-popover);
+    color: var(--label-primary);
+    font-size: 13.5px;
+    font-weight: 600;
     opacity: 0;
     pointer-events: none;
-    transform: translateX(-50%) translateY(12px) scale(0.98);
+    transform: translateX(-50%) translateY(12px) scale(0.96);
     transition:
-        opacity 0.18s ease,
-        transform 0.18s cubic-bezier(0.23, 1, 0.32, 1);
+        opacity 0.2s ease,
+        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     visibility: hidden;
-    backdrop-filter: saturate(180%) blur(20px);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: var(--glass-blur-elevated);
+    -webkit-backdrop-filter: var(--glass-blur-elevated);
 }
 
 .toast.show {
@@ -2468,17 +2612,20 @@ pre::-webkit-scrollbar-thumb:hover {
 
     .right-panel.preview-area {
         position: sticky;
-        top: 24px;
+        top: 20px;
         display: flex !important;
         flex-direction: column;
         grid-column: 2;
         grid-row: 1 / span 2;
-        height: calc(100vh - 48px);
-        margin-top: 24px;
+        height: calc(100vh - 40px);
+        margin-top: 20px;
         overflow: hidden;
         border: 1px solid var(--card-border);
-        border-radius: 16px;
+        border-radius: var(--radius-stage);
         background: var(--bg-surface);
+        box-shadow: var(--shadow-glass);
+        backdrop-filter: var(--glass-blur);
+        -webkit-backdrop-filter: var(--glass-blur);
         animation: none;
     }
 
@@ -2513,8 +2660,11 @@ pre::-webkit-scrollbar-thumb:hover {
     .preview-area.active {
         padding: 14px;
         border: 1px solid var(--card-border);
-        border-radius: 16px;
+        border-radius: var(--radius-stage);
         background: var(--bg-surface);
+        box-shadow: var(--shadow-glass);
+        backdrop-filter: var(--glass-blur);
+        -webkit-backdrop-filter: var(--glass-blur);
     }
 
     .preview-area.active pre {
@@ -2667,8 +2817,8 @@ pre::-webkit-scrollbar-thumb:hover {
     margin-top: 12px;
     overflow: hidden;
     border: 1px solid var(--separator);
-    border-radius: var(--radius-control);
-    background: var(--fill-code);
+    border-radius: 14px;
+    background: var(--bg-glass-well);
 }
 
 .wi-unlock-details > summary {
@@ -2795,8 +2945,8 @@ pre::-webkit-scrollbar-thumb:hover {
 
 .growth-subhead > button.secondary {
     min-height: 30px;
-    padding: 0 10px;
-    border-radius: 8px;
+    padding: 0 12px;
+    border-radius: var(--radius-pill);
     font-size: 12px;
 }
 
@@ -2804,8 +2954,8 @@ pre::-webkit-scrollbar-thumb:hover {
     margin-top: 10px;
     padding: 12px;
     border: 1px solid var(--separator);
-    border-radius: var(--radius-control);
-    background: var(--fill-code);
+    border-radius: 14px;
+    background: var(--bg-glass-well);
 }
 
 .growth-transition-card > .form-group:last-child {

@@ -3,9 +3,9 @@ import 'package:flutter/services.dart';
 
 import '../motion/swift_haptics.dart';
 import '../motion/swift_spring.dart';
-import '../tokens/swift_shape.dart';
 import '../tokens/swift_tokens.dart';
 import 'swift_material_surface.dart';
+import 'swift_pressable.dart';
 
 /// SwiftUI Popover 菜单项定义。
 class SwiftPopoverItem {
@@ -192,8 +192,8 @@ class _SwiftPopoverOverlayState extends State<_SwiftPopoverOverlay>
 
   @override
   Widget build(BuildContext context) {
-    const double outerRadius = 14;
-    const double outerPad = 5;
+    const double outerRadius = 22;
+    const double outerPad = 6;
     final innerRadius = SwiftRadius.concentric(outerRadius, outerPad);
 
     return CallbackShortcuts(
@@ -247,32 +247,34 @@ class _SwiftPopoverOverlayState extends State<_SwiftPopoverOverlay>
                     radius: outerRadius,
                     padding: const EdgeInsets.all(outerPad),
                     showShadow: true,
-                    child: SingleChildScrollView(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (final item in widget.items) ...[
-                            if (item.isDividerBefore)
-                              Container(
-                                height: 0.5,
-                                margin: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 4,
+                    child: SwiftGlassScope(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final item in widget.items) ...[
+                              if (item.isDividerBefore)
+                                Container(
+                                  height: 0.5,
+                                  margin: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 4,
+                                  ),
+                                  color: SwiftColors.hairline(context),
                                 ),
-                                color: SwiftColors.hairline(context),
+                              _SwiftPopoverRow(
+                                item: item,
+                                radius: innerRadius,
+                                onSelect: () {
+                                  SwiftHaptics.selection();
+                                  Navigator.of(context).pop();
+                                  item.onTap();
+                                },
                               ),
-                            _SwiftPopoverRow(
-                              item: item,
-                              radius: innerRadius,
-                              onSelect: () {
-                                SwiftHaptics.selection();
-                                Navigator.of(context).pop();
-                                item.onTap();
-                              },
-                            ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
                     ),
                   ),
@@ -286,7 +288,7 @@ class _SwiftPopoverOverlayState extends State<_SwiftPopoverOverlay>
   }
 }
 
-class _SwiftPopoverRow extends StatefulWidget {
+class _SwiftPopoverRow extends StatelessWidget {
   final SwiftPopoverItem item;
   final double radius;
   final VoidCallback onSelect;
@@ -298,99 +300,68 @@ class _SwiftPopoverRow extends StatefulWidget {
   });
 
   @override
-  State<_SwiftPopoverRow> createState() => _SwiftPopoverRowState();
-}
-
-class _SwiftPopoverRowState extends State<_SwiftPopoverRow> {
-  bool _hovered = false;
-  bool _pressed = false;
-
-  @override
   Widget build(BuildContext context) {
-    final item = widget.item;
     final fg = item.isDestructive
         ? SwiftColors.red(context)
         : item.selected
             ? SwiftColors.accent(context)
             : SwiftColors.label(context);
 
-    final Color bg;
-    if (_pressed) {
-      bg = SwiftColors.pressFill(context);
-    } else if (_hovered) {
-      bg = item.isDestructive
-          ? SwiftColors.red(context).withValues(alpha: 0.12)
-          : SwiftColors.hoverFill(context);
-    } else if (item.selected) {
-      bg = SwiftColors.accentFill(context);
-    } else {
-      bg = CupertinoColors.transparent;
-    }
+    final baseBg =
+        item.selected ? SwiftColors.accentFill(context) : CupertinoColors.transparent;
+    final hoverBg = item.isDestructive
+        ? SwiftColors.red(context).withValues(alpha: 0.12)
+        : (item.selected
+            ? SwiftColors.accentFill(context)
+            : SwiftColors.hoverFill(context));
 
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() {
-        _hovered = false;
-        _pressed = false;
-      }),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: (_) => setState(() => _pressed = true),
-        onTapUp: (_) => setState(() => _pressed = false),
-        onTapCancel: () => setState(() => _pressed = false),
-        onTap: widget.onSelect,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 110),
-          curve: Curves.easeOut,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          decoration: SwiftShape.decoration(
-            radius: widget.radius,
-            color: bg,
-          ),
-          child: Row(
-            children: [
-              if (item.icon != null) ...[
-                Icon(item.icon, size: 15.5, color: fg),
-                const SizedBox(width: 9),
-              ],
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      item.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: SwiftTypography.subheadline(
-                        context,
-                        color: fg,
-                        weight:
-                            item.selected ? FontWeight.w600 : FontWeight.w400,
-                      ),
-                    ),
-                    if (item.subtitle != null && item.subtitle!.isNotEmpty)
-                      Text(
-                        item.subtitle!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: SwiftTypography.caption(context),
-                      ),
-                  ],
+    return SwiftPressable(
+      onPressed: onSelect,
+      radius: radius,
+      pressedScale: 0.975,
+      backgroundColor: baseBg,
+      hoverColor: hoverBg,
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8.5),
+      child: Row(
+        children: [
+          if (item.icon != null) ...[
+            Icon(item.icon, size: 15.5, color: fg),
+            const SizedBox(width: 9),
+          ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  item.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: SwiftTypography.subheadline(
+                    context,
+                    color: fg,
+                    weight: item.selected ? FontWeight.w600 : FontWeight.w500,
+                  ),
                 ),
-              ),
-              if (item.selected) ...[
-                const SizedBox(width: 6),
-                Icon(
-                  CupertinoIcons.checkmark,
-                  size: 14,
-                  color: SwiftColors.accent(context),
-                ),
+                if (item.subtitle != null && item.subtitle!.isNotEmpty)
+                  Text(
+                    item.subtitle!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: SwiftTypography.caption(context),
+                  ),
               ],
-            ],
+            ),
           ),
-        ),
+          if (item.selected) ...[
+            const SizedBox(width: 6),
+            Icon(
+              CupertinoIcons.checkmark,
+              size: 14,
+              color: SwiftColors.accent(context),
+            ),
+          ],
+        ],
       ),
     );
   }

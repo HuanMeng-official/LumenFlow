@@ -28,76 +28,77 @@ class AttachmentPreviewChip extends StatelessWidget {
     final hasLocalFile =
         attachment.filePath != null && attachment.filePath!.isNotEmpty;
 
-    return Container(
-      key: const ValueKey('attachment-preview-surface'),
-      margin: const EdgeInsets.only(right: 6, bottom: 4),
-      padding: const EdgeInsets.fromLTRB(8, 7, 6, 7),
-      decoration: SwiftShape.decoration(
-        radius: SwiftRadius.sm,
-        color: SwiftColors.surface(context),
-        side: BorderSide(color: border, width: 0.5),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (isImage && hasLocalFile)
-            _buildImageThumbnail(attachment.filePath!, border, secondary)
-          else
-            Container(
-              width: 32,
-              height: 32,
-              decoration: SwiftShape.decoration(
-                radius: 8,
-                color: SwiftColors.fillSoft(context),
-              ),
-              child: Icon(
-                _getAttachmentIcon(attachment.type),
-                size: 16,
-                color: secondary,
-              ),
-            ),
-          const SizedBox(width: 8),
-          ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: (MediaQuery.sizeOf(context).width * 0.25).clamp(
-                80.0,
-                160.0,
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  attachment.fileName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: SwiftTypography.footnote(
-                    context,
-                    color: label,
-                  ).copyWith(fontSize: 12, fontWeight: FontWeight.w500),
+    return Padding(
+      padding: const EdgeInsets.only(right: 6, bottom: 4),
+      child: SwiftMaterialSurface(
+        key: const ValueKey('attachment-preview-surface'),
+        tier: SwiftMaterialTier.elevated,
+        radius: SwiftRadius.md,
+        showBorder: true,
+        showShadow: true,
+        padding: const EdgeInsets.fromLTRB(8, 7, 6, 7),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (isImage && hasLocalFile)
+              _buildImageThumbnail(attachment.filePath!, border, secondary)
+            else
+              Container(
+                width: 32,
+                height: 32,
+                decoration: SwiftShape.decoration(
+                  radius: 8,
+                  color: SwiftColors.fillSoft(context),
                 ),
-                Text(
-                  sizeLabel,
-                  style: SwiftTypography.caption(
-                    context,
-                    color: secondary,
-                  ).copyWith(fontSize: 10.5),
+                child: Icon(
+                  _getAttachmentIcon(attachment.type),
+                  size: 16,
+                  color: secondary,
                 ),
-              ],
+              ),
+            const SizedBox(width: 8),
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: (MediaQuery.sizeOf(context).width * 0.25).clamp(
+                  80.0,
+                  160.0,
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    attachment.fileName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: SwiftTypography.footnote(
+                      context,
+                      color: label,
+                    ).copyWith(fontSize: 12, fontWeight: FontWeight.w500),
+                  ),
+                  Text(
+                    sizeLabel,
+                    style: SwiftTypography.caption(
+                      context,
+                      color: secondary,
+                    ).copyWith(fontSize: 10.5),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: 6),
-          SwiftButton(
-            icon: CupertinoIcons.xmark,
-            iconSize: 12.5,
-            compact: true,
-            radius: SwiftRadius.pill,
-            padding: const EdgeInsets.all(5),
-            tintColor: secondary,
-            onPressed: onRemove,
-          ),
-        ],
+            const SizedBox(width: 6),
+            SwiftButton(
+              icon: CupertinoIcons.xmark,
+              iconSize: 12.5,
+              compact: true,
+              radius: SwiftRadius.pill,
+              padding: const EdgeInsets.all(5),
+              tintColor: secondary,
+              onPressed: onRemove,
+            ),
+          ],
+        ),
       ),
     );
   }

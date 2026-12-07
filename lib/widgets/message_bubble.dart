@@ -22,6 +22,7 @@ import '../utils/code_download.dart';
 import '../utils/code_highlight_theme.dart';
 import '../utils/file_save_utils.dart';
 import '../utils/markdown_math.dart';
+import '../utils/platform_utils.dart';
 import 'avatar_widget.dart';
 import 'preset_avatar.dart';
 
@@ -242,9 +243,9 @@ class __CodeBlockWithCopyButtonState extends State<_CodeBlockWithCopyButton> {
     return SwiftPressable(
       onPressed: onTap,
       pressedScale: 0.94,
-      radius: SwiftRadius.xs,
+      radius: SwiftRadius.pill,
       enableHaptic: true,
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -281,16 +282,19 @@ class __CodeBlockWithCopyButtonState extends State<_CodeBlockWithCopyButton> {
       Localizations.maybeLocaleOf(context),
     );
 
+    final isDark = brightness == Brightness.dark;
     return SwiftSquircleClip(
-      radius: SwiftRadius.sm,
+      radius: SwiftRadius.md,
       child: DecoratedBox(
         decoration: SwiftShape.decoration(
-          radius: SwiftRadius.sm,
-          color: brightness == Brightness.dark
-              ? const Color(0xFF1A1A1F)
-              : const Color(0xFFF6F7FA),
+          radius: SwiftRadius.md,
+          color: isDark
+              ? const Color(0xFF161822).withValues(alpha: 0.76)
+              : const Color(0xFFFFFFFF).withValues(alpha: 0.68),
           side: BorderSide(
-            color: SwiftColors.hairline(context),
+            color: isDark
+                ? const Color(0xFFFFFFFF).withValues(alpha: 0.12)
+                : const Color(0xFFFFFFFF).withValues(alpha: 0.85),
             width: 0.5,
           ),
         ),
@@ -629,83 +633,92 @@ class _MessageBubbleState extends State<MessageBubble>
     final hasLocalFile =
         attachment.filePath != null && attachment.filePath!.isNotEmpty;
 
-    return GestureDetector(
-      onTap: () {
-        if (isImage && hasLocalFile) {
-          _showImagePreview(attachment.filePath!);
-        }
-      },
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: widget.message.isUser
-              ? CupertinoColors.systemBlue.withValues(alpha: 0.2)
-              : (brightness == Brightness.dark
-                    ? CupertinoColors.systemGrey5.darkColor
-                    : CupertinoColors.systemGrey5.color),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: widget.message.isUser
-                ? CupertinoColors.systemBlue.withValues(alpha: 0.3)
-                : (brightness == Brightness.dark
-                      ? CupertinoColors.systemGrey4.darkColor
-                      : CupertinoColors.systemGrey4.color),
-            width: 1,
-          ),
-        ),
-        child: Row(
-          children: [
-            if (isImage && hasLocalFile)
-              _buildImageThumbnail(attachment.filePath!, brightness)
-            else
-              Icon(
-                _getAttachmentIcon(attachment.type),
-                size: 20,
-                color: widget.message.isUser
-                    ? CupertinoColors.systemBlue
-                    : (brightness == Brightness.dark
-                          ? CupertinoColors.systemGrey.darkColor
-                          : CupertinoColors.systemGrey.color),
-              ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    attachment.fileName,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: widget.message.isUser
-                          ? CupertinoColors.white
-                          : (brightness == Brightness.dark
-                                ? CupertinoColors.label.darkColor
-                                : CupertinoColors.label.color),
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  if (attachment.fileSize != null)
-                    Text(
-                      _formatFileSize(attachment.fileSize!),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: widget.message.isUser
-                            ? CupertinoColors.systemGrey4
-                            : (brightness == Brightness.dark
-                                  ? CupertinoColors.systemGrey.darkColor
-                                  : CupertinoColors.systemGrey.color),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ],
+    final isDark = brightness == Brightness.dark;
+    final onUser = widget.message.isUser;
+    final card = Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(11),
+      decoration: SwiftShape.decoration(
+        radius: SwiftRadius.md,
+        color: onUser
+            ? CupertinoColors.white.withValues(alpha: 0.18)
+            : (isDark
+                ? const Color(0xFFFFFFFF).withValues(alpha: 0.08)
+                : const Color(0xFFFFFFFF).withValues(alpha: 0.64)),
+        side: BorderSide(
+          color: onUser
+              ? CupertinoColors.white.withValues(alpha: 0.32)
+              : (isDark
+                  ? const Color(0xFFFFFFFF).withValues(alpha: 0.14)
+                  : const Color(0xFFFFFFFF).withValues(alpha: 0.85)),
+          width: 0.5,
         ),
       ),
+      child: Row(
+        children: [
+          if (isImage && hasLocalFile)
+            _buildImageThumbnail(attachment.filePath!, brightness)
+          else
+            Container(
+              width: 36,
+              height: 36,
+              decoration: SwiftShape.decoration(
+                radius: 9,
+                color: onUser
+                    ? CupertinoColors.white.withValues(alpha: 0.16)
+                    : SwiftColors.fillSoft(context),
+              ),
+              child: Icon(
+                _getAttachmentIcon(attachment.type),
+                size: 18,
+                color: onUser
+                    ? CupertinoColors.white
+                    : SwiftColors.labelSecondary(context),
+              ),
+            ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  attachment.fileName,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: onUser
+                        ? CupertinoColors.white
+                        : SwiftColors.label(context),
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (attachment.fileSize != null)
+                  Text(
+                    _formatFileSize(attachment.fileSize!),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: onUser
+                          ? CupertinoColors.white.withValues(alpha: 0.78)
+                          : SwiftColors.labelSecondary(context),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
+
+    if (isImage && hasLocalFile) {
+      return SwiftPressable(
+        onPressed: () => _showImagePreview(attachment.filePath!),
+        radius: SwiftRadius.md,
+        pressedScale: 0.98,
+        child: card,
+      );
+    }
+    return card;
   }
 
   Widget _buildVariantControls(Brightness brightness) {
@@ -811,6 +824,20 @@ class _MessageBubbleState extends State<MessageBubble>
   }
 
   void _showImagePreview(String filePath) {
+    if (useWideLayout(MediaQuery.sizeOf(context))) {
+      final l10n = AppLocalizations.of(context)!;
+      showSwiftModalWindow<void>(
+        context: context,
+        title: l10n.imagePreview,
+        maxWidth: 860,
+        maxHeight: 660,
+        builder: (_) => ImagePreviewScreen(
+          imagePath: filePath,
+          embedded: true,
+        ),
+      );
+      return;
+    }
     Navigator.of(context).push(
       CupertinoPageRoute(
         builder: (context) => ImagePreviewScreen(imagePath: filePath),
@@ -974,7 +1001,7 @@ class _MessageBubbleState extends State<MessageBubble>
                                             _isReasoningExpanded = expanded;
                                           });
                                         },
-                                        radius: SwiftRadius.sm,
+                                        radius: SwiftRadius.md,
                                         header: Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
@@ -1010,8 +1037,9 @@ class _MessageBubbleState extends State<MessageBubble>
                                               (call) => call.running,
                                             )) ...[
                                               const SizedBox(width: 8),
-                                              const CupertinoActivityIndicator(
-                                                radius: 6,
+                                              const SwiftLoadingIndicator(
+                                                size: 12,
+                                                strokeWidth: 1.8,
                                               ),
                                             ],
                                           ],
@@ -1734,7 +1762,7 @@ class _ToolCallViewState extends State<_ToolCallView> {
           ),
         ),
         if (call.running)
-          const CupertinoActivityIndicator(radius: 6)
+          const SwiftLoadingIndicator(size: 12, strokeWidth: 1.8)
         else
           Icon(
             call.isError
@@ -1753,8 +1781,11 @@ class _ToolCallViewState extends State<_ToolCallView> {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
           decoration: SwiftShape.decoration(
             radius: 10,
-            color: SwiftColors.surface(context),
-            side: BorderSide(color: SwiftColors.hairline(context), width: 0.5),
+            color: SwiftGlassScope.cardFill(context),
+            side: BorderSide(
+              color: SwiftGlassScope.cardBorder(context),
+              width: 0.5,
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

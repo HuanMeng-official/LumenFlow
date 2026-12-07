@@ -91,6 +91,7 @@ final class SwiftSpring {
 /// 辅助读取系统无障碍「减弱动态效果」设置。
 abstract final class SwiftMotion {
   static bool reduced(BuildContext context) {
+    if (!context.mounted) return false;
     final mq = MediaQuery.maybeOf(context);
     return (mq?.disableAnimations ?? false) || (mq?.accessibleNavigation ?? false);
   }

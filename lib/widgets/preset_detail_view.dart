@@ -20,6 +20,7 @@ class PresetDetailView extends StatefulWidget {
     required this.preset,
     this.wide = false,
     this.showHeaderActions = true,
+    this.leadingDesktopWidget,
     this.onStartChat,
     this.onEdit,
     this.onDuplicate,
@@ -30,6 +31,7 @@ class PresetDetailView extends StatefulWidget {
   final PromptPreset preset;
   final bool wide;
   final bool showHeaderActions;
+  final Widget? leadingDesktopWidget;
   final VoidCallback? onStartChat;
   final VoidCallback? onEdit;
   final VoidCallback? onDuplicate;
@@ -86,30 +88,61 @@ class _PresetDetailViewState extends State<PresetDetailView> {
       );
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    final topInset = widget.showHeaderActions ? 68.0 : 16.0;
+    final topFadeColor = SwiftColors.isDark(context)
+        ? const Color(0xFF0A0B10)
+        : const Color(0xFFF2F4FA);
+
+    return Stack(
       children: [
-        if (widget.showHeaderActions) _desktopHeader(context, l10n),
-        Expanded(
+        Positioned.fill(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SizedBox(
-                width: 310,
+                width: 320,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 0, 20),
+                  padding: EdgeInsets.fromLTRB(16, topInset, 0, 16),
                   child: _illustrationPanel(context, l10n, wide: true),
                 ),
               ),
               Expanded(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
+                  padding: EdgeInsets.fromLTRB(22, topInset, 22, 28),
                   child: _details(context, l10n),
                 ),
               ),
             ],
           ),
         ),
+        if (widget.showHeaderActions) ...[
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 24,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      topFadeColor.withValues(alpha: 0.72),
+                      topFadeColor.withValues(alpha: 0.0),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            top: 10,
+            left: 16,
+            right: 16,
+            child: _desktopHeader(context, l10n),
+          ),
+        ],
       ],
     );
   }
@@ -118,83 +151,119 @@ class _PresetDetailViewState extends State<PresetDetailView> {
     final fontFallback =
         cjkFontFallbackForLocale(Localizations.maybeLocaleOf(context));
 
-    return Container(
-      height: 52,
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      decoration: BoxDecoration(
-        color: AppTokens.bg(context),
-        border: Border(
-          bottom: BorderSide(
-            color: AppTokens.separator(context),
-            width: 0.5,
-          ),
-        ),
-      ),
-      child: Row(
-        children: [
-          PresetAvatar(
-            preset: _preset,
-            stageId: _effectivePreviewStageId,
-            size: 26,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              _preset.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-                fontFamilyFallback: fontFallback,
-                color: AppTokens.label(context),
+    return Row(
+      children: [
+        Expanded(
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: SwiftMaterialSurface(
+              tier: SwiftMaterialTier.elevated,
+              radius: SwiftRadius.pill,
+              showBorder: true,
+              showShadow: true,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (widget.leadingDesktopWidget != null) ...[
+                    widget.leadingDesktopWidget!,
+                    const SizedBox(width: 6),
+                  ],
+                  PresetAvatar(
+                    preset: _preset,
+                    stageId: _effectivePreviewStageId,
+                    size: 24,
+                  ),
+                  const SizedBox(width: 9),
+                  Flexible(
+                    child: Text(
+                      _preset.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w600,
+                        fontFamilyFallback: fontFallback,
+                        color: SwiftColors.label(context),
+                      ),
+                    ),
+                  ),
+                  if (_preset.version.trim().isNotEmpty) ...[
+                    const SizedBox(width: 7),
+                    Text(
+                      _preset.version,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: SwiftColors.labelSecondary(context),
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
           ),
-          if (widget.onEdit != null)
-            _headerIconTextButton(
-              context,
-              label: l10n.editPreset,
-              onPressed: widget.onEdit!,
-            ),
-          if (widget.onDuplicate != null)
-            _headerIconTextButton(
-              context,
-              label: l10n.presetDuplicate,
-              onPressed: widget.onDuplicate!,
-            ),
-          if (widget.onExport != null)
-            _headerIconTextButton(
-              context,
-              label: l10n.exportAction,
-              onPressed: widget.onExport!,
-            ),
-          if (widget.onDelete != null) ...[
-            const SizedBox(width: 2),
-            SwiftButton(
-              label: l10n.delete,
-              compact: true,
-              style: SwiftButtonStyle.destructive,
-              fontSize: 13,
-              onPressed: widget.onDelete,
-            ),
-          ],
-          if (widget.onStartChat != null) ...[
-            const SizedBox(width: 8),
-            SwiftButton(
-              label: l10n.startChat,
-              icon: CupertinoIcons.chat_bubble_text_fill,
-              iconSize: 13,
-              fontSize: 13,
-              compact: true,
-              radius: SwiftRadius.pill,
-              style: SwiftButtonStyle.filled,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-              onPressed: widget.onStartChat,
-            ),
-          ],
-        ],
-      ),
+        ),
+        const SizedBox(width: 10),
+        SwiftMaterialSurface(
+          tier: SwiftMaterialTier.elevated,
+          radius: SwiftRadius.pill,
+          showBorder: true,
+          showShadow: true,
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (widget.onEdit != null)
+                _headerIconTextButton(
+                  context,
+                  label: l10n.editPreset,
+                  onPressed: widget.onEdit!,
+                ),
+              if (widget.onDuplicate != null)
+                _headerIconTextButton(
+                  context,
+                  label: l10n.presetDuplicate,
+                  onPressed: widget.onDuplicate!,
+                ),
+              if (widget.onExport != null)
+                _headerIconTextButton(
+                  context,
+                  label: l10n.exportAction,
+                  onPressed: widget.onExport!,
+                ),
+              if (widget.onDelete != null) ...[
+                const SizedBox(width: 2),
+                SwiftButton(
+                  label: l10n.delete,
+                  compact: true,
+                  radius: SwiftRadius.pill,
+                  style: SwiftButtonStyle.destructive,
+                  fontSize: 13,
+                  onPressed: widget.onDelete,
+                ),
+              ],
+              if (widget.onStartChat != null) ...[
+                const SizedBox(width: 6),
+                SwiftButton(
+                  label: l10n.startChat,
+                  icon: CupertinoIcons.chat_bubble_text_fill,
+                  iconSize: 13,
+                  fontSize: 13,
+                  compact: true,
+                  radius: SwiftRadius.pill,
+                  style: SwiftButtonStyle.filled,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 7,
+                  ),
+                  onPressed: widget.onStartChat,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -206,6 +275,7 @@ class _PresetDetailViewState extends State<PresetDetailView> {
     return SwiftButton(
       label: label,
       compact: true,
+      radius: SwiftRadius.pill,
       fontSize: 13,
       tintColor: SwiftColors.accent(context),
       onPressed: onPressed,
@@ -221,61 +291,65 @@ class _PresetDetailViewState extends State<PresetDetailView> {
       _preset,
       stageId: _effectivePreviewStageId,
     );
-    final panel = SwiftSquircleClip(
-      radius: 16,
-      child: Container(
-        decoration: SwiftShape.decoration(
-          radius: 16,
-          color: SwiftColors.fillSoft(context),
-          side: BorderSide(
-            color: SwiftColors.hairline(context),
-            width: 0.5,
-          ),
-        ),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            if (provider != null)
-              Image(
-                image: provider,
-                fit: wide ? BoxFit.contain : BoxFit.cover,
-                alignment: wide ? Alignment.center : Alignment.topCenter,
-                errorBuilder: (context, error, stackTrace) =>
-                    _illustrationPlaceholder(context, l10n),
-              )
-            else
-              _illustrationPlaceholder(context, l10n),
-            if (provider != null)
-              Positioned(
-                right: 12,
-                bottom: 12,
-                child: CupertinoButton(
-                  padding: EdgeInsets.zero,
-                  onPressed: () => _showFullIllustration(context, provider),
-                  child: Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: AppTokens.elevatedSurface(context)
-                          .withValues(alpha: 0.85),
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: AppTokens.separator(context),
-                        width: 0.5,
-                      ),
-                    ),
-                    child: Icon(
-                      CupertinoIcons.fullscreen,
-                      size: 17,
-                      color: AppTokens.label(context),
-                    ),
+    final innerStack = Stack(
+      fit: StackFit.expand,
+      children: [
+        if (provider != null)
+          Image(
+            image: provider,
+            fit: wide ? BoxFit.contain : BoxFit.cover,
+            alignment: wide ? Alignment.center : Alignment.topCenter,
+            errorBuilder: (context, error, stackTrace) =>
+                _illustrationPlaceholder(context, l10n),
+          )
+        else
+          _illustrationPlaceholder(context, l10n),
+        if (provider != null)
+          Positioned(
+            right: 12,
+            bottom: 12,
+            child: SwiftMaterialSurface(
+              tier: SwiftMaterialTier.elevated,
+              radius: SwiftRadius.pill,
+              showBorder: true,
+              showShadow: true,
+              child: SwiftPressable(
+                onPressed: () => _showFullIllustration(context, provider),
+                radius: SwiftRadius.pill,
+                pressedScale: 0.90,
+                child: SizedBox(
+                  width: 36,
+                  height: 36,
+                  child: Icon(
+                    CupertinoIcons.fullscreen,
+                    size: 16.5,
+                    color: SwiftColors.label(context),
                   ),
                 ),
               ),
-          ],
-        ),
-      ),
+            ),
+          ),
+      ],
     );
+
+    final panel = wide
+        ? SwiftMaterialSurface(
+            tier: SwiftMaterialTier.sidebar,
+            radius: SwiftRadius.lg,
+            showBorder: true,
+            showShadow: true,
+            child: innerStack,
+          )
+        : SwiftSquircleClip(
+            radius: SwiftRadius.lg,
+            child: SwiftMaterialSurface(
+              tier: SwiftMaterialTier.sidebar,
+              radius: SwiftRadius.lg,
+              showBorder: true,
+              showShadow: false,
+              child: innerStack,
+            ),
+          );
 
     return wide ? panel : SizedBox(height: 300, child: panel);
   }
@@ -328,8 +402,8 @@ class _PresetDetailViewState extends State<PresetDetailView> {
       barrierColor: CupertinoColors.black,
       pageBuilder: (dialogContext, _, _) {
         return SizedBox.expand(
-          child: ColoredBox(
-            color: AppTokens.bg(dialogContext),
+          child: DecoratedBox(
+            decoration: SwiftColors.atmosphericDecoration(dialogContext),
             child: Stack(
               children: [
                 Positioned.fill(
@@ -343,15 +417,26 @@ class _PresetDetailViewState extends State<PresetDetailView> {
                   ),
                 ),
                 Positioned(
-                  top: MediaQuery.paddingOf(dialogContext).top + 12,
-                  right: 16,
-                  child: CupertinoButton(
-                    padding: EdgeInsets.zero,
-                    onPressed: () => Navigator.of(dialogContext).pop(),
-                    child: Icon(
-                      CupertinoIcons.xmark_circle_fill,
-                      size: 30,
-                      color: AppTokens.accent(dialogContext),
+                  top: MediaQuery.paddingOf(dialogContext).top + 14,
+                  right: 18,
+                  child: SwiftMaterialSurface(
+                    tier: SwiftMaterialTier.elevated,
+                    radius: SwiftRadius.pill,
+                    showBorder: true,
+                    showShadow: true,
+                    child: SwiftPressable(
+                      onPressed: () => Navigator.of(dialogContext).pop(),
+                      radius: SwiftRadius.pill,
+                      pressedScale: 0.90,
+                      child: SizedBox(
+                        width: 40,
+                        height: 40,
+                        child: Icon(
+                          CupertinoIcons.xmark,
+                          size: 18,
+                          color: SwiftColors.label(dialogContext),
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -416,8 +501,8 @@ class _PresetDetailViewState extends State<PresetDetailView> {
         const SizedBox(height: 18),
         SwiftSegmentedControl<int>(
           selected: _tabIndex,
-          height: 34,
-          radius: 10,
+          height: 36,
+          radius: SwiftRadius.pill,
           items: [
             SwiftSegmentItem(value: 0, label: l10n.presetOverview),
             SwiftSegmentItem(value: 1, label: l10n.worldInfo),
@@ -491,15 +576,8 @@ class _PresetDetailViewState extends State<PresetDetailView> {
         ),
     ];
 
-    return Container(
-      decoration: BoxDecoration(
-        color: AppTokens.elevatedSurface(context),
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(
-          color: AppTokens.separator(context),
-          width: 0.5,
-        ),
-      ),
+    return SwiftCard(
+      radius: SwiftRadius.md,
       child: Column(
         children: [
           for (var i = 0; i < rows.length; i++) ...[
@@ -544,16 +622,9 @@ class _PresetDetailViewState extends State<PresetDetailView> {
     AppLocalizations l10n,
     List<String> fallback,
   ) {
-    return Container(
+    return SwiftCard(
+      radius: SwiftRadius.md,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      decoration: BoxDecoration(
-        color: AppTokens.elevatedSurface(context),
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(
-          color: AppTokens.separator(context),
-          width: 0.5,
-        ),
-      ),
       child: Row(
         children: [
           Expanded(
@@ -612,20 +683,14 @@ class _PresetDetailViewState extends State<PresetDetailView> {
         ? growth.stages
         : <GrowthStage>[growth.initialStage];
 
-    return Container(
-      width: double.infinity,
+    return SwiftCard(
+      radius: SwiftRadius.md,
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppTokens.elevatedSurface(context),
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(
-          color: AppTokens.separator(context),
-          width: 0.5,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
           Row(
             children: [
               Expanded(
@@ -756,6 +821,7 @@ class _PresetDetailViewState extends State<PresetDetailView> {
             ),
           ),
         ],
+      ),
       ),
     );
   }
@@ -1024,61 +1090,68 @@ class _PresetDetailPageState extends State<PresetDetailPage> {
           onPressed: _showMoreMenu,
         ),
       ),
-      child: Builder(
-        builder: (innerContext) {
-          final mq = MediaQuery.of(innerContext);
-          final detailMediaQuery = widget.onStartChat == null
-              ? mq
-              : mq.copyWith(
-                  padding: mq.padding.copyWith(
-                    bottom: mq.padding.bottom + 72,
-                  ),
-                );
-          return Stack(
-            children: [
-              Positioned.fill(
-                child: MediaQuery(
-                  data: detailMediaQuery,
-                  child: PresetDetailView(
-                    preset: _preset,
-                    wide: false,
-                    showHeaderActions: false,
+      child: DecoratedBox(
+        decoration: SwiftColors.atmosphericDecoration(context),
+        child: Builder(
+          builder: (innerContext) {
+            final mq = MediaQuery.of(innerContext);
+            final detailMediaQuery = widget.onStartChat == null
+                ? mq
+                : mq.copyWith(
+                    padding: mq.padding.copyWith(
+                      bottom: mq.padding.bottom + 84,
+                    ),
+                  );
+            return Stack(
+              children: [
+                Positioned.fill(
+                  child: MediaQuery(
+                    data: detailMediaQuery,
+                    child: PresetDetailView(
+                      preset: _preset,
+                      wide: false,
+                      showHeaderActions: false,
+                    ),
                   ),
                 ),
-              ),
-              if (widget.onStartChat != null)
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: SwiftMaterialSurface(
-                    tier: SwiftMaterialTier.regular,
-                    radius: 0,
-                    showBorder: false,
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+                if (widget.onStartChat != null)
+                  Positioned(
+                    left: 18,
+                    right: 18,
+                    bottom: 0,
                     child: SafeArea(
                       top: false,
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: SwiftButton(
-                          label: l10n.startChat,
-                          icon: CupertinoIcons.chat_bubble_text_fill,
-                          style: SwiftButtonStyle.filled,
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: SwiftMaterialSurface(
+                          tier: SwiftMaterialTier.elevated,
                           radius: SwiftRadius.pill,
-                          enableHaptic: true,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          onPressed: () {
-                            Navigator.of(context).pop();
-                            widget.onStartChat!();
-                          },
+                          showBorder: true,
+                          showShadow: true,
+                          padding: const EdgeInsets.all(5),
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: SwiftButton(
+                              label: l10n.startChat,
+                              icon: CupertinoIcons.chat_bubble_text_fill,
+                              style: SwiftButtonStyle.filled,
+                              radius: SwiftRadius.pill,
+                              enableHaptic: true,
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              onPressed: () {
+                                Navigator.of(context).pop();
+                                widget.onStartChat!();
+                              },
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
     );
   }

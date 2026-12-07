@@ -162,7 +162,7 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
       context: context,
       maxWidth: 940,
       maxHeight: 660,
-      showCloseButton: false,
+      showCloseButton: true,
       builder: (_) => DesktopSettingsScreen(
         initialCategory: initialCategory,
         inModal: true,
@@ -246,8 +246,8 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
           padding: const EdgeInsets.fromLTRB(10, 10, 10, 4),
           child: SwiftSegmentedControl<int>(
             selected: _sidebarTab,
-            height: 32,
-            radius: 10,
+            height: 34,
+            radius: SwiftRadius.pill,
             items: [
               SwiftSegmentItem(
                 value: 0,
@@ -271,46 +271,76 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
   }
 
   Widget _buildPresetMainStage(BuildContext context, AppLocalizations l10n) {
+    final stageBackdrop = SwiftColors.atmosphericDecoration(context);
+    final leadingToggle = _sidebarOpen
+        ? null
+        : SwiftButton(
+            icon: CupertinoIcons.sidebar_left,
+            iconSize: 16.5,
+            compact: true,
+            tintColor: SwiftColors.labelSecondary(context),
+            onPressed: _toggleSidebar,
+          );
+
     final preset = _resolveSelectedPreset();
     if (preset == null) {
-      return ColoredBox(
-        color: SwiftColors.canvas(context),
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                CupertinoIcons.person_2,
-                size: 48,
-                color: SwiftColors.labelTertiary(context),
+      return DecoratedBox(
+        decoration: stageBackdrop,
+        child: Stack(
+          children: [
+            Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    CupertinoIcons.person_2,
+                    size: 48,
+                    color: SwiftColors.labelTertiary(context),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    l10n.noPresetsAvailable,
+                    style: SwiftTypography.subheadline(
+                      context,
+                      color: SwiftColors.labelSecondary(context),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  SwiftButton(
+                    label: l10n.importButton,
+                    icon: CupertinoIcons.plus,
+                    style: SwiftButtonStyle.filled,
+                    radius: SwiftRadius.pill,
+                    onPressed: _importPreset,
+                  ),
+                ],
               ),
-              const SizedBox(height: 12),
-              Text(
-                l10n.noPresetsAvailable,
-                style: SwiftTypography.subheadline(
-                  context,
-                  color: SwiftColors.labelSecondary(context),
+            ),
+            if (leadingToggle != null)
+              Positioned(
+                top: 10,
+                left: 16,
+                child: SwiftMaterialSurface(
+                  tier: SwiftMaterialTier.elevated,
+                  radius: SwiftRadius.pill,
+                  showBorder: true,
+                  showShadow: true,
+                  padding: const EdgeInsets.all(4),
+                  child: leadingToggle,
                 ),
               ),
-              const SizedBox(height: 16),
-              SwiftButton(
-                label: l10n.importButton,
-                icon: CupertinoIcons.plus,
-                style: SwiftButtonStyle.filled,
-                onPressed: _importPreset,
-              ),
-            ],
-          ),
+          ],
         ),
       );
     }
 
-    return ColoredBox(
-      color: SwiftColors.canvas(context),
+    return DecoratedBox(
+      decoration: stageBackdrop,
       child: PresetDetailView(
         key: ValueKey(preset.id),
         preset: preset,
         wide: true,
+        leadingDesktopWidget: leadingToggle,
         onStartChat: () => _startChatWithPreset(preset),
         onEdit: preset.isUserPreset
             ? () => PresetUiActions.editPreset(context, preset)
@@ -346,11 +376,14 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
     final selectedPreset = _resolveSelectedPreset();
 
     final sidebarContent = SizedBox(
-      width: _sidebarWidth,
-      child: ColoredBox(
-        color: SwiftColors.sidebarOpaque(context),
-        child: SafeArea(
-          bottom: false,
+      width: _sidebarWidth + 14,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 10, 4, 10),
+        child: SwiftMaterialSurface(
+          tier: SwiftMaterialTier.sidebar,
+          radius: SwiftRadius.lg,
+          showBorder: true,
+          showShadow: true,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -395,8 +428,8 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
       ),
     );
 
-    return ColoredBox(
-      color: SwiftColors.canvas(context),
+    return DecoratedBox(
+      decoration: SwiftColors.atmosphericDecoration(context),
       child: Row(
         children: [
           AnimatedBuilder(
@@ -410,16 +443,7 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
                 child: Align(
                   alignment: Alignment.centerRight,
                   widthFactor: t,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      child!,
-                      Container(
-                        width: 0.5,
-                        color: SwiftColors.hairline(context),
-                      ),
-                    ],
-                  ),
+                  child: child!,
                 ),
               );
             },
@@ -468,24 +492,6 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
                 if (_sidebarTab == 1)
                   Positioned.fill(
                     child: _buildPresetMainStage(context, l10n),
-                  ),
-                // 角色预设视图且侧栏收起时，左上角浮现磨砂展开胶囊
-                if (!_sidebarOpen && _sidebarTab != 0)
-                  Positioned(
-                    top: 10,
-                    left: 12,
-                    child: SwiftMaterialSurface(
-                      tier: SwiftMaterialTier.regular,
-                      radius: SwiftRadius.xs,
-                      showShadow: true,
-                      child: SwiftButton(
-                        icon: CupertinoIcons.sidebar_left,
-                        iconSize: 16.5,
-                        compact: true,
-                        tintColor: SwiftColors.label(context),
-                        onPressed: _toggleSidebar,
-                      ),
-                    ),
                   ),
               ],
             ),

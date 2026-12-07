@@ -67,6 +67,16 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen> {
 
   void _openAbout() {
     final l10n = AppLocalizations.of(context)!;
+    if (widget.embedded) {
+      showSwiftModalWindow<void>(
+        context: context,
+        maxWidth: 680,
+        maxHeight: 600,
+        showCloseButton: true,
+        builder: (_) => const AboutScreen(embedded: true),
+      );
+      return;
+    }
     Navigator.push(
       context,
       CupertinoPageRoute(
@@ -79,6 +89,16 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen> {
 
   void _openCredits() {
     final l10n = AppLocalizations.of(context)!;
+    if (widget.embedded) {
+      showSwiftModalWindow<void>(
+        context: context,
+        maxWidth: 600,
+        maxHeight: 460,
+        showCloseButton: true,
+        builder: (_) => const CreditsScreen(embedded: true),
+      );
+      return;
+    }
     Navigator.push(
       context,
       CupertinoPageRoute(

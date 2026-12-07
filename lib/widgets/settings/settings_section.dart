@@ -24,10 +24,14 @@ class SettingsSection extends StatelessWidget {
     final horizontalMargin =
         margin ?? const EdgeInsets.symmetric(horizontal: 16);
     final isDark = SwiftColors.isDark(context);
-    final inModal = ModalRoute.of(context) is PopupRoute;
-    final cardColor = inModal
-        ? SwiftColors.surface(context).withValues(alpha: isDark ? 0.72 : 0.78)
-        : SwiftColors.surface(context);
+    final inGlass = SwiftGlassScope.of(context);
+    final cardColor =
+        inGlass ? SwiftGlassScope.cardFill(context) : SwiftColors.surface(context);
+    final cardBorderColor = inGlass
+        ? SwiftGlassScope.cardBorder(context)
+        : (isDark
+            ? SwiftColors.specularRim(context)
+            : SwiftColors.hairline(context));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -49,17 +53,23 @@ class SettingsSection extends StatelessWidget {
           padding: horizontalMargin,
           child: DecoratedBox(
             decoration: SwiftShape.decoration(
-              radius: SwiftRadius.sm,
+              radius: SwiftRadius.md,
               color: cardColor,
               side: BorderSide(
-                color: isDark
-                    ? SwiftColors.specularRim(context)
-                    : SwiftColors.hairline(context),
+                color: cardBorderColor,
                 width: 0.5,
               ),
+              shadows: [
+                if (!isDark && !inGlass)
+                  BoxShadow(
+                    color: const Color(0xFF000000).withValues(alpha: 0.03),
+                    blurRadius: 10,
+                    offset: const Offset(0, 2),
+                  ),
+              ],
             ),
             child: SwiftSquircleClip(
-              radius: SwiftRadius.sm,
+              radius: SwiftRadius.md,
               child: Column(
                 children: _addDividers(context, children),
               ),

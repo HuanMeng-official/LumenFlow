@@ -500,24 +500,17 @@ class _WorldInfoTriggerTesterState extends State<WorldInfoTriggerTester> {
             widget.growthConfig!,
             fontFallback,
           ),
-        CupertinoTextField(
+        SwiftTextField(
           controller: _controller,
           placeholder: l10n.worldInfoTestText,
           minLines: widget.compact ? 2 : 3,
           maxLines: widget.compact ? 4 : 5,
+          radius: SwiftRadius.md,
           padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: AppTokens.elevatedSurface(context),
-            borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-            border: Border.all(
-              color: AppTokens.separator(context),
-              width: 0.5,
-            ),
-          ),
           style: TextStyle(
             fontSize: 14,
             fontFamilyFallback: fontFallback,
-            color: AppTokens.label(context),
+            color: SwiftColors.label(context),
           ),
           onChanged: (_) => setState(_runActivation),
         ),

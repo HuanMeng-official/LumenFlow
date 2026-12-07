@@ -5,6 +5,7 @@ import '../motion/swift_haptics.dart';
 import '../motion/swift_spring.dart';
 import '../tokens/swift_shape.dart';
 import '../tokens/swift_tokens.dart';
+import 'swift_controls.dart';
 import 'swift_material_surface.dart';
 import 'swift_pressable.dart';
 
@@ -34,11 +35,15 @@ class SwiftCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = SwiftColors.isDark(context);
-    final bg = color ?? SwiftColors.surface(context);
+    final inGlass = SwiftGlassScope.of(context);
+    final bg = color ??
+        (inGlass ? SwiftGlassScope.cardFill(context) : SwiftColors.surface(context));
     final border = borderColor ??
-        (isDark
-            ? SwiftColors.specularRim(context)
-            : SwiftColors.hairline(context));
+        (inGlass
+            ? SwiftGlassScope.cardBorder(context)
+            : (isDark
+                ? SwiftColors.specularRim(context)
+                : SwiftColors.hairline(context)));
 
     Widget content = DecoratedBox(
       decoration: SwiftShape.decoration(
@@ -98,6 +103,45 @@ class SwiftListRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final rowContent = Row(
+      children: [
+        if (leading != null) ...[
+          leading!,
+          const SizedBox(width: 12),
+        ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              title,
+              if (subtitle != null) ...[
+                const SizedBox(height: 2),
+                subtitle!,
+              ],
+            ],
+          ),
+        ),
+        if (trailing != null) ...[
+          const SizedBox(width: 10),
+          trailing!,
+        ],
+      ],
+    );
+
+    if (onPressed == null && onLongPress == null) {
+      return Container(
+        padding: padding,
+        decoration: SwiftShape.decoration(
+          radius: radius,
+          color: selected
+              ? SwiftColors.accentFill(context)
+              : CupertinoColors.transparent,
+        ),
+        child: rowContent,
+      );
+    }
+
     return SwiftPressable(
       onPressed: onPressed,
       onLongPress: onLongPress,
@@ -110,31 +154,7 @@ class SwiftListRow extends StatelessWidget {
           ? SwiftColors.accentFill(context)
           : SwiftColors.hoverFill(context),
       padding: padding,
-      child: Row(
-        children: [
-          if (leading != null) ...[
-            leading!,
-            const SizedBox(width: 12),
-          ],
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                title,
-                if (subtitle != null) ...[
-                  const SizedBox(height: 2),
-                  subtitle!,
-                ],
-              ],
-            ),
-          ),
-          if (trailing != null) ...[
-            const SizedBox(width: 10),
-            trailing!,
-          ],
-        ],
-      ),
+      child: rowContent,
     );
   }
 }
@@ -212,11 +232,11 @@ class SwiftBackButton extends StatelessWidget {
   }
 }
 
-/// 统一的 Apple Vibrancy 磨砂半透明导航栏（实现 `ObstructingPreferredSizeWidget`）。
+/// 统一的 iOS 26 / macOS 26 悬浮 Liquid Glass 胶囊导航栏（实现 `ObstructingPreferredSizeWidget`）。
 ///
-/// 相比 `CupertinoNavigationBar` 的纯灰高斯模糊：
-/// - 采用 `buildSwiftGlassFilter`（高斯模糊 + 1.45× Vibrancy 鲜活度提亮）与顶部玻璃高光渐变；
-/// - `shouldFullyObstruct` 恒为 `false`，确保列表内容可全出血滚入顶栏玻璃下方；
+/// 相比旧版贴边平铺白条：
+/// - 左侧返回钮、中间标题与右侧操作区各自包裹于真实折射 Liquid Glass 悬浮胶囊中；
+/// - `shouldFullyObstruct` 恒为 `false`，列表与内容可全出血滚至屏幕顶端并从胶囊之间及背后透出折射；
 /// - 始终仅显示纯 `<` 返回图标，不显示冗长上一页文字。
 class SwiftGlassNavigationBar extends StatelessWidget
     implements ObstructingPreferredSizeWidget {
@@ -234,7 +254,7 @@ class SwiftGlassNavigationBar extends StatelessWidget
   });
 
   @override
-  Size get preferredSize => const Size.fromHeight(44.0);
+  Size get preferredSize => const Size.fromHeight(54.0);
 
   @override
   bool shouldFullyObstruct(BuildContext context) => false;
@@ -243,72 +263,115 @@ class SwiftGlassNavigationBar extends StatelessWidget
   Widget build(BuildContext context) {
     final isDark = SwiftColors.isDark(context);
     final topPadding = MediaQuery.paddingOf(context).top;
-    final fillColor = SwiftColors.materialFill(
-      context,
-      SwiftMaterialTier.regular,
-    );
-    final sigma = SwiftColors.materialBlurSigma(
-      context,
-      SwiftMaterialTier.regular,
-    );
     final shouldShowBack = leading == null &&
         automaticallyImplyLeading &&
         (ModalRoute.of(context)?.impliesAppBarDismissal ?? false);
 
-    final topColor = Color.alphaBlend(
-      const Color(0xFFFFFFFF).withValues(alpha: isDark ? 0.06 : 0.16),
-      fillColor,
-    );
-
-    return ClipRect(
-      child: BackdropFilter(
-        filter: buildSwiftGlassFilter(sigma),
-        child: Container(
-          padding: EdgeInsets.only(top: topPadding),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [topColor, fillColor],
+    final Widget? leadingSlot = leading != null
+        ? SwiftMaterialSurface(
+            tier: SwiftMaterialTier.elevated,
+            radius: SwiftRadius.pill,
+            showBorder: true,
+            showShadow: true,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+              child: Center(widthFactor: 1.0, child: leading!),
             ),
-            border: Border(
-              bottom: BorderSide(
-                color: isDark
-                    ? SwiftColors.specularRim(context)
-                    : SwiftColors.hairline(context),
-                width: 0.5,
-              ),
-            ),
-          ),
-          child: SizedBox(
-            height: 44.0,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: IconTheme.merge(
-                data: IconThemeData(
-                  color: SwiftColors.accent(context),
-                  size: 22,
+          )
+        : (shouldShowBack
+            ? SwiftMaterialSurface(
+                tier: SwiftMaterialTier.elevated,
+                radius: SwiftRadius.pill,
+                showBorder: true,
+                showShadow: true,
+                child: const SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: Center(child: SwiftBackButton()),
                 ),
-                child: DefaultTextStyle(
-                  style: SwiftTypography.headline(context).copyWith(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  child: NavigationToolbar(
-                    leading: leading ??
-                        (shouldShowBack ? const SwiftBackButton() : null),
-                    middle: middle,
-                    trailing: trailing,
-                    middleSpacing: 6,
-                  ),
+              )
+            : null);
+
+    final Widget? middleSlot = middle != null
+        ? SwiftMaterialSurface(
+            tier: SwiftMaterialTier.elevated,
+            radius: SwiftRadius.pill,
+            showBorder: true,
+            showShadow: true,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: DefaultTextStyle(
+              style: SwiftTypography.headline(context).copyWith(
+                fontSize: 15.5,
+                fontWeight: FontWeight.w600,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              child: middle!,
+            ),
+          )
+        : null;
+
+    final Widget? trailingSlot = trailing != null
+        ? SwiftMaterialSurface(
+            tier: SwiftMaterialTier.elevated,
+            radius: SwiftRadius.pill,
+            showBorder: true,
+            showShadow: true,
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 34),
+              child: Center(widthFactor: 1.0, child: trailing!),
+            ),
+          )
+        : null;
+
+    return Stack(
+      children: [
+        // 顶边极薄渐隐，避免内容在状态栏边缘硬切同时保持胶囊内清晰折射
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: topPadding + 20,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: isDark
+                      ? [
+                          const Color(0xFF0A0B10).withValues(alpha: 0.78),
+                          const Color(0xFF0A0B10).withValues(alpha: 0.0),
+                        ]
+                      : [
+                          const Color(0xFFEEF1F8).withValues(alpha: 0.78),
+                          const Color(0xFFEEF1F8).withValues(alpha: 0.0),
+                        ],
                 ),
               ),
             ),
           ),
         ),
-      ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(12, topPadding + 6, 12, 6),
+          child: SizedBox(
+            height: 42.0,
+            child: IconTheme.merge(
+              data: IconThemeData(
+                color: SwiftColors.label(context),
+                size: 20,
+              ),
+              child: NavigationToolbar(
+                leading: leadingSlot,
+                middle: middleSlot,
+                trailing: trailingSlot,
+                middleSpacing: 8,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -361,72 +424,35 @@ class SwiftDialogTextField extends StatefulWidget {
 
 class _SwiftDialogTextFieldState extends State<SwiftDialogTextField> {
   final FocusNode _focusNode = FocusNode();
-  bool _focused = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _focusNode.addListener(_onFocusChange);
-  }
-
-  void _onFocusChange() {
-    if (mounted) {
-      setState(() => _focused = _focusNode.hasFocus);
-    }
-  }
 
   @override
   void dispose() {
-    _focusNode.removeListener(_onFocusChange);
     _focusNode.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = SwiftColors.isDark(context);
-    final fillColor = isDark
-        ? const Color(0xFF000000).withValues(alpha: 0.26)
-        : const Color(0xFFFFFFFF).withValues(alpha: 0.36);
-    final idleBorder = isDark
-        ? const Color(0xFFFFFFFF).withValues(alpha: 0.14)
-        : const Color(0xFF3C3C43).withValues(alpha: 0.18);
-
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 140),
-      decoration: SwiftShape.decoration(
-        radius: 8,
-        color: fillColor,
-        side: BorderSide(
-          color: _focused ? SwiftColors.accentBorder(context) : idleBorder,
-          width: _focused ? 1.0 : 0.5,
-        ),
+    return SwiftTextField(
+      controller: widget.controller,
+      focusNode: _focusNode,
+      autofocus: widget.autofocus,
+      placeholder: widget.placeholder,
+      minLines: widget.minLines,
+      maxLines: widget.maxLines,
+      onSubmitted: widget.onSubmitted,
+      radius: 12,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      style: SwiftTypography.body(context).copyWith(
+        fontSize: 14.5,
+        height: 1.35,
       ),
-      child: CupertinoTextField(
-        controller: widget.controller,
-        focusNode: _focusNode,
-        autofocus: widget.autofocus,
-        placeholder: widget.placeholder,
-        minLines: widget.minLines,
-        maxLines: widget.maxLines,
-        onSubmitted: widget.onSubmitted,
-        clearButtonMode: widget.maxLines == 1
-            ? OverlayVisibilityMode.editing
-            : OverlayVisibilityMode.never,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-        decoration: const BoxDecoration(color: CupertinoColors.transparent),
-        cursorColor: SwiftColors.accent(context),
-        style: SwiftTypography.body(context).copyWith(
-          fontSize: 14.5,
-          height: 1.35,
-        ),
-        placeholderStyle: SwiftTypography.body(
-          context,
-          color: SwiftColors.labelTertiary(context),
-        ).copyWith(
-          fontSize: 14.5,
-          height: 1.35,
-        ),
+      placeholderStyle: SwiftTypography.body(
+        context,
+        color: SwiftColors.labelTertiary(context),
+      ).copyWith(
+        fontSize: 14.5,
+        height: 1.35,
       ),
     );
   }
@@ -562,17 +588,24 @@ class _SwiftAlertOverlayState extends State<_SwiftAlertOverlay>
     super.dispose();
   }
 
+  List<SwiftDialogAction> _orderedActions() {
+    final list = widget.actions;
+    if (list.length <= 1) return list;
+    // iOS 26 / macOS 26 上下胶囊确认弹窗约定：主要/危险操作胶囊置顶，取消/次要胶囊置底。
+    final first = list.first;
+    final firstIsSecondary = !first.isDefault && !first.isDestructive;
+    final hasPrimaryLater =
+        list.skip(1).any((a) => a.isDefault || a.isDestructive);
+    if (firstIsSecondary && hasPrimaryLater) {
+      return [...list.skip(1), first];
+    }
+    return list;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final isDark = SwiftColors.isDark(context);
-    final horizontalActions = widget.actions.length == 2;
-    final alertWidth = widget.content != null ? 296.0 : 270.0;
-    final dividerColor = isDark
-        ? const Color(0xFFFFFFFF).withValues(alpha: 0.16)
-        : const Color(0xFF3C3C43).withValues(alpha: 0.22);
-    final surfaceFill = isDark
-        ? const Color(0xFF26262E).withValues(alpha: 0.52)
-        : const Color(0xFFFFFFFF).withValues(alpha: 0.50);
+    final orderedActions = _orderedActions();
+    final alertWidth = widget.content != null ? 324.0 : 306.0;
 
     return CallbackShortcuts(
       bindings: {
@@ -599,101 +632,87 @@ class _SwiftAlertOverlayState extends State<_SwiftAlertOverlay>
                 final double scale;
                 if (reversing) {
                   opacity = Curves.easeOut.transform(widget.routeAnimation.value);
-                  scale = 1.0;
+                  scale = 0.96 + 0.04 * opacity;
                 } else {
                   final p = _springController.value;
                   opacity = p.clamp(0.0, 1.0);
-                  // 原生 iOS Alert 标志性微缩落定：1.10 → 1.0
-                  scale = 1.10 - 0.10 * p;
+                  scale = 0.92 + 0.08 * p;
                 }
                 return Opacity(
                   opacity: opacity,
                   child: Transform.scale(scale: scale, child: child),
                 );
               },
-              child: SizedBox(
-                width: alertWidth,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: alertWidth),
                 child: SwiftMaterialSurface(
                   tier: SwiftMaterialTier.elevated,
-                  radius: 14,
-                  colorOverride: surfaceFill,
+                  radius: 32,
                   showBorder: true,
                   showShadow: true,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 19, 16, 19),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              widget.title,
-                              textAlign: TextAlign.center,
-                              style: SwiftTypography.headline(context).copyWith(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w600,
-                                height: 1.28,
-                              ),
-                            ),
-                            if (widget.message != null &&
-                                widget.message!.isNotEmpty) ...[
-                              const SizedBox(height: 4),
+                  child: SwiftGlassScope(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
                               Text(
-                                widget.message!,
-                                textAlign: TextAlign.center,
-                                style: SwiftTypography.footnote(
-                                  context,
-                                  color: SwiftColors.label(context)
-                                      .withValues(alpha: 0.86),
-                                ).copyWith(fontSize: 13, height: 1.38),
-                              ),
-                            ],
-                            if (widget.content != null) ...[
-                              const SizedBox(height: 12),
-                              widget.content!,
-                            ],
-                          ],
-                        ),
-                      ),
-                      if (widget.actions.isNotEmpty) ...[
-                        Container(height: 0.5, color: dividerColor),
-                        if (horizontalActions)
-                          IntrinsicHeight(
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Expanded(
-                                  child: _SwiftAlertActionCell(
-                                    action: widget.actions[0],
-                                  ),
+                                widget.title,
+                                textAlign: TextAlign.start,
+                                style:
+                                    SwiftTypography.headline(context).copyWith(
+                                  fontSize: 17.5,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: -0.25,
+                                  height: 1.28,
                                 ),
-                                Container(width: 0.5, color: dividerColor),
-                                Expanded(
-                                  child: _SwiftAlertActionCell(
-                                    action: widget.actions[1],
-                                  ),
+                              ),
+                              if (widget.message != null &&
+                                  widget.message!.isNotEmpty) ...[
+                                const SizedBox(height: 6),
+                                Text(
+                                  widget.message!,
+                                  textAlign: TextAlign.start,
+                                  style: SwiftTypography.subheadline(
+                                    context,
+                                    color: SwiftColors.labelSecondary(context),
+                                  ).copyWith(fontSize: 14, height: 1.42),
                                 ),
                               ],
-                            ),
-                          )
-                        else
-                          Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              for (int i = 0; i < widget.actions.length; i++) ...[
-                                if (i > 0)
-                                  Container(height: 0.5, color: dividerColor),
-                                _SwiftAlertActionCell(
-                                  action: widget.actions[i],
-                                ),
+                              if (widget.content != null) ...[
+                                const SizedBox(height: 14),
+                                widget.content!,
                               ],
                             ],
                           ),
+                        ),
+                        if (orderedActions.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                for (int i = 0;
+                                    i < orderedActions.length;
+                                    i++) ...[
+                                  if (i > 0) const SizedBox(height: 8),
+                                  _SwiftAlertActionPill(
+                                    action: orderedActions[i],
+                                    prominentSingle:
+                                        orderedActions.length == 1,
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -705,66 +724,72 @@ class _SwiftAlertOverlayState extends State<_SwiftAlertOverlay>
   }
 }
 
-class _SwiftAlertActionCell extends StatefulWidget {
+class _SwiftAlertActionPill extends StatelessWidget {
   final SwiftDialogAction action;
+  final bool prominentSingle;
 
-  const _SwiftAlertActionCell({required this.action});
-
-  @override
-  State<_SwiftAlertActionCell> createState() => _SwiftAlertActionCellState();
-}
-
-class _SwiftAlertActionCellState extends State<_SwiftAlertActionCell> {
-  bool _pressed = false;
-  bool _hovered = false;
+  const _SwiftAlertActionPill({
+    required this.action,
+    required this.prominentSingle,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final action = widget.action;
-    final Color textColor = action.isDestructive
-        ? SwiftColors.red(context)
-        : SwiftColors.accent(context);
-    final Color bg = _pressed
-        ? SwiftColors.pressFill(context)
-        : (_hovered
-            ? SwiftColors.hoverFill(context)
-            : CupertinoColors.transparent);
+    final isDark = SwiftColors.isDark(context);
+    final isDestructive = action.isDestructive;
+    final isPrimary = !isDestructive && (action.isDefault || prominentSingle);
 
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() {
-        _hovered = false;
-        _pressed = false;
-      }),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: (_) => setState(() => _pressed = true),
-        onTapUp: (_) => setState(() => _pressed = false),
-        onTapCancel: () => setState(() => _pressed = false),
-        onTap: () {
-          if (action.isDestructive) {
-            SwiftHaptics.medium();
-          } else {
-            SwiftHaptics.selection();
-          }
-          action.onPressed?.call();
-        },
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 90),
-          constraints: const BoxConstraints(minHeight: 44),
-          color: bg,
-          alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+    final Color bg;
+    final Color fg;
+    final BorderSide? border;
+
+    if (isDestructive) {
+      bg = SwiftColors.red(context);
+      fg = CupertinoColors.white;
+      border = null;
+    } else if (isPrimary) {
+      bg = SwiftColors.accent(context);
+      fg = CupertinoColors.white;
+      border = null;
+    } else {
+      bg = isDark
+          ? const Color(0xFFFFFFFF).withValues(alpha: 0.11)
+          : const Color(0xFF000000).withValues(alpha: 0.06);
+      fg = SwiftColors.label(context);
+      border = BorderSide(
+        color: isDark
+            ? const Color(0xFFFFFFFF).withValues(alpha: 0.14)
+            : const Color(0xFF000000).withValues(alpha: 0.04),
+        width: 0.5,
+      );
+    }
+
+    return SwiftPressable(
+      onPressed: () {
+        if (isDestructive) {
+          SwiftHaptics.medium();
+        } else {
+          SwiftHaptics.selection();
+        }
+        action.onPressed?.call();
+      },
+      radius: SwiftRadius.pill,
+      pressedScale: 0.97,
+      backgroundColor: bg,
+      borderSide: border,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 22),
+        child: Center(
           child: Text(
             action.label,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
-            style: SwiftTypography.body(context, color: textColor).copyWith(
-              fontSize: 17,
-              height: 1.2,
-              fontWeight: action.isDefault ? FontWeight.w600 : FontWeight.w400,
+            style: SwiftTypography.body(context, color: fg).copyWith(
+              fontSize: 16,
+              height: 1.25,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
@@ -926,12 +951,6 @@ class _SwiftActionSheetOverlayState extends State<_SwiftActionSheetOverlay>
     final dividerColor = isDark
         ? const Color(0xFFFFFFFF).withValues(alpha: 0.16)
         : const Color(0xFF3C3C43).withValues(alpha: 0.22);
-    final surfaceFill = isDark
-        ? const Color(0xFF26262E).withValues(alpha: 0.52)
-        : const Color(0xFFFFFFFF).withValues(alpha: 0.50);
-    final cancelFill = isDark
-        ? const Color(0xFF2A2A33).withValues(alpha: 0.62)
-        : const Color(0xFFFFFFFF).withValues(alpha: 0.62);
     final hasHeader = (widget.title != null && widget.title!.isNotEmpty) ||
         (widget.message != null && widget.message!.isNotEmpty) ||
         widget.header != null;
@@ -981,98 +1000,113 @@ class _SwiftActionSheetOverlayState extends State<_SwiftActionSheetOverlay>
                     children: [
                       SwiftMaterialSurface(
                         tier: SwiftMaterialTier.elevated,
-                        radius: 14,
-                        colorOverride: surfaceFill,
+                        radius: 30,
                         showBorder: true,
                         showShadow: true,
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxHeight: (screenHeight * 0.68).clamp(200.0, 620.0),
-                          ),
-                          child: SingleChildScrollView(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                if (hasHeader)
-                                  Padding(
-                                    padding: const EdgeInsets.fromLTRB(
-                                      16,
-                                      14,
-                                      16,
-                                      13,
-                                    ),
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        if (widget.title != null &&
-                                            widget.title!.isNotEmpty)
-                                          Text(
-                                            widget.title!,
-                                            textAlign: TextAlign.center,
-                                            style: SwiftTypography.footnote(
-                                              context,
-                                              color: SwiftColors.labelSecondary(
-                                                context,
-                                              ),
-                                            ).copyWith(
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                        if (widget.message != null &&
-                                            widget.message!.isNotEmpty) ...[
+                        child: SwiftGlassScope(
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxHeight:
+                                  (screenHeight * 0.68).clamp(200.0, 620.0),
+                            ),
+                            child: SingleChildScrollView(
+                              padding: const EdgeInsets.all(10),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  if (hasHeader) ...[
+                                    Padding(
+                                      padding: const EdgeInsets.fromLTRB(
+                                        12,
+                                        8,
+                                        12,
+                                        10,
+                                      ),
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
                                           if (widget.title != null &&
                                               widget.title!.isNotEmpty)
-                                            const SizedBox(height: 4),
-                                          Text(
-                                            widget.message!,
-                                            textAlign: TextAlign.center,
-                                            style: SwiftTypography.footnote(
-                                              context,
-                                              color: SwiftColors.labelSecondary(
+                                            Text(
+                                              widget.title!,
+                                              textAlign: TextAlign.center,
+                                              style: SwiftTypography.footnote(
                                                 context,
+                                                color:
+                                                    SwiftColors.labelSecondary(
+                                                  context,
+                                                ),
+                                              ).copyWith(
+                                                fontSize: 13.5,
+                                                fontWeight: FontWeight.w600,
                                               ),
-                                            ).copyWith(
-                                              fontSize: 12.5,
-                                              height: 1.35,
                                             ),
-                                          ),
+                                          if (widget.message != null &&
+                                              widget.message!.isNotEmpty) ...[
+                                            if (widget.title != null &&
+                                                widget.title!.isNotEmpty)
+                                              const SizedBox(height: 4),
+                                            Text(
+                                              widget.message!,
+                                              textAlign: TextAlign.center,
+                                              style: SwiftTypography.footnote(
+                                                context,
+                                                color:
+                                                    SwiftColors.labelSecondary(
+                                                  context,
+                                                ),
+                                              ).copyWith(
+                                                fontSize: 12.5,
+                                                height: 1.38,
+                                              ),
+                                            ),
+                                          ],
+                                          if (widget.header != null) ...[
+                                            if ((widget.title != null &&
+                                                    widget.title!.isNotEmpty) ||
+                                                (widget.message != null &&
+                                                    widget.message!
+                                                        .isNotEmpty))
+                                              const SizedBox(height: 10),
+                                            widget.header!,
+                                          ],
                                         ],
-                                        if (widget.header != null) ...[
-                                          if ((widget.title != null &&
-                                                  widget.title!.isNotEmpty) ||
-                                              (widget.message != null &&
-                                                  widget.message!.isNotEmpty))
-                                            const SizedBox(height: 8),
-                                          widget.header!,
-                                        ],
-                                      ],
+                                      ),
                                     ),
-                                  ),
-                                for (int i = 0;
-                                    i < widget.actions.length;
-                                    i++) ...[
-                                  if (hasHeader || i > 0)
-                                    Container(height: 0.5, color: dividerColor),
-                                  _SwiftActionSheetCell(
-                                    action: widget.actions[i],
-                                  ),
+                                    Container(
+                                      height: 0.5,
+                                      margin: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                      ),
+                                      color: dividerColor,
+                                    ),
+                                    const SizedBox(height: 6),
+                                  ],
+                                  for (int i = 0;
+                                      i < widget.actions.length;
+                                      i++) ...[
+                                    if (i > 0) const SizedBox(height: 4),
+                                    _SwiftActionSheetCell(
+                                      action: widget.actions[i],
+                                    ),
+                                  ],
                                 ],
-                              ],
+                              ),
                             ),
                           ),
                         ),
                       ),
                       if (widget.cancelLabel != null) ...[
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 10),
                         SwiftMaterialSurface(
                           tier: SwiftMaterialTier.elevated,
-                          radius: 14,
-                          colorOverride: cancelFill,
+                          radius: SwiftRadius.pill,
                           showBorder: true,
                           showShadow: true,
+                          padding: const EdgeInsets.all(4),
                           child: _SwiftActionSheetCell(
+                            isCancel: true,
                             action: SwiftActionSheetAction(
                               label: widget.cancelLabel!,
                               isDefault: true,
@@ -1094,62 +1128,47 @@ class _SwiftActionSheetOverlayState extends State<_SwiftActionSheetOverlay>
   }
 }
 
-class _SwiftActionSheetCell extends StatefulWidget {
+class _SwiftActionSheetCell extends StatelessWidget {
   final SwiftActionSheetAction action;
+  final bool isCancel;
 
-  const _SwiftActionSheetCell({required this.action});
-
-  @override
-  State<_SwiftActionSheetCell> createState() => _SwiftActionSheetCellState();
-}
-
-class _SwiftActionSheetCellState extends State<_SwiftActionSheetCell> {
-  bool _pressed = false;
-  bool _hovered = false;
+  const _SwiftActionSheetCell({
+    required this.action,
+    this.isCancel = false,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final action = widget.action;
     final Color textColor = action.isDestructive
         ? SwiftColors.red(context)
-        : SwiftColors.accent(context);
-    final Color bg = _pressed
-        ? SwiftColors.pressFill(context)
-        : (_hovered
-            ? SwiftColors.hoverFill(context)
-            : CupertinoColors.transparent);
+        : (isCancel
+            ? SwiftColors.label(context)
+            : (action.isDefault
+                ? SwiftColors.accent(context)
+                : SwiftColors.label(context)));
 
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() {
-        _hovered = false;
-        _pressed = false;
-      }),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: (_) => setState(() => _pressed = true),
-        onTapUp: (_) => setState(() => _pressed = false),
-        onTapCancel: () => setState(() => _pressed = false),
-        onTap: () {
-          if (action.isDestructive) {
-            SwiftHaptics.medium();
-          } else {
-            SwiftHaptics.selection();
-          }
-          action.onPressed?.call();
-        },
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 90),
-          constraints: const BoxConstraints(minHeight: 52),
-          color: bg,
-          alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+    return SwiftPressable(
+      onPressed: () {
+        if (action.isDestructive) {
+          SwiftHaptics.medium();
+        } else {
+          SwiftHaptics.selection();
+        }
+        action.onPressed?.call();
+      },
+      radius: SwiftRadius.pill,
+      pressedScale: 0.975,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 22),
+        child: Center(
           child: DefaultTextStyle(
             style: SwiftTypography.body(context, color: textColor).copyWith(
-              fontSize: 17,
+              fontSize: 16.5,
               height: 1.25,
-              fontWeight: action.isDefault ? FontWeight.w600 : FontWeight.w400,
+              fontWeight: (action.isDefault || isCancel)
+                  ? FontWeight.w600
+                  : FontWeight.w500,
             ),
             child: IconTheme.merge(
               data: IconThemeData(color: textColor, size: 19),

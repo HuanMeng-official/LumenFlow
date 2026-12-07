@@ -65,14 +65,13 @@ class _CreditsScreenState extends State<CreditsScreen> {
         cjkFontFallbackForLocale(Localizations.maybeLocaleOf(context));
     final roleText = _roleLabel(contributor.roleKey, l10n);
 
-    return SwiftPressable(
-      radius: 0,
+    return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
         children: [
           Container(
-            width: 42,
-            height: 42,
+            width: 44,
+            height: 44,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               border: Border.all(
@@ -83,12 +82,12 @@ class _CreditsScreenState extends State<CreditsScreen> {
             child: ClipOval(
               child: Image.asset(
                 contributor.avatarAsset,
-                width: 42,
-                height: 42,
+                width: 44,
+                height: 44,
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => Container(
-                  width: 42,
-                  height: 42,
+                  width: 44,
+                  height: 44,
                   color: SwiftColors.fill(context),
                   child: Icon(
                     CupertinoIcons.person_fill,
@@ -133,6 +132,8 @@ class _CreditsScreenState extends State<CreditsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final fontFallback =
+        cjkFontFallbackForLocale(Localizations.maybeLocaleOf(context));
 
     return SettingsPageScaffold(
       title: l10n.credits,
@@ -140,9 +141,20 @@ class _CreditsScreenState extends State<CreditsScreen> {
       embedded: widget.embedded,
       child: ListView(
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 2),
+            child: Text(
+              l10n.creditsDescription,
+              style: TextStyle(
+                fontSize: 13.5,
+                height: 1.45,
+                fontFamilyFallback: fontFallback,
+                color: SwiftColors.labelSecondary(context),
+              ),
+            ),
+          ),
           SettingsSection(
             title: l10n.contributors,
-            footer: l10n.creditsDescription,
             children: [
               for (final contributor in _contributors)
                 _buildContributorTile(context, contributor, l10n),

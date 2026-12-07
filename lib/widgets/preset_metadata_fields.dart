@@ -34,21 +34,16 @@ class PresetMetadataFields extends StatelessWidget {
     required TextEditingController controller,
     required String placeholder,
   }) {
-    return CupertinoTextField(
+    return SwiftTextField(
       controller: controller,
       placeholder: placeholder,
-      cursorColor: SwiftColors.accent(context),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      radius: 12,
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
       style: SwiftTypography.body(context).copyWith(fontSize: 14.5),
       placeholderStyle: SwiftTypography.body(
         context,
         color: SwiftColors.labelTertiary(context),
       ).copyWith(fontSize: 14.5),
-      decoration: BoxDecoration(
-        color: SwiftColors.fillSoft(context),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: SwiftColors.hairline(context), width: 0.5),
-      ),
     );
   }
 
@@ -148,7 +143,7 @@ class PresetMetadataFields extends StatelessWidget {
               SwiftPressable(
                 onPressed: () => onLanguageChanged(locale),
                 pressedScale: 0.94,
-                radius: 10,
+                radius: SwiftRadius.pill,
                 enableHaptic: true,
                 backgroundColor: language == locale
                     ? SwiftColors.accentFill(context)
@@ -160,8 +155,8 @@ class PresetMetadataFields extends StatelessWidget {
                   width: language == locale ? 1.0 : 0.5,
                 ),
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 5,
+                  horizontal: 12,
+                  vertical: 6,
                 ),
                 child: Text(
                   locale ?? l10n.presetLanguageAny,

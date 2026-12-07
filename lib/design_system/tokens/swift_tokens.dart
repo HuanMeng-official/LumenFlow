@@ -67,6 +67,28 @@ abstract final class SwiftColors {
   static Color groupedCanvas(BuildContext context) =>
       isDark(context) ? const Color(0xFF09090B) : const Color(0xFFF2F2F7);
 
+  /// 全站统一的克制 Apple 呼吸感底纹画布（让悬浮 Liquid Glass 胶囊与面板在任意页面都自然透亮）
+  static BoxDecoration atmosphericDecoration(BuildContext context) {
+    final dark = isDark(context);
+    return BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: dark
+            ? const [
+                Color(0xFF0A0B10),
+                Color(0xFF0E1017),
+                Color(0xFF08090D),
+              ]
+            : const [
+                Color(0xFFEEF1F8),
+                Color(0xFFF6F7FB),
+                Color(0xFFEBEFF7),
+              ],
+      ),
+    );
+  }
+
   /// 标准实体卡片/分组表面
   static Color surface(BuildContext context) =>
       isDark(context) ? const Color(0xFF17171B) : const Color(0xFFFFFFFF);
@@ -86,24 +108,24 @@ abstract final class SwiftColors {
     switch (tier) {
       case SwiftMaterialTier.ultraThin:
         return dark
-            ? const Color(0xFF1E1E24).withValues(alpha: 0.32)
-            : const Color(0xFFFFFFFF).withValues(alpha: 0.30);
+            ? const Color(0xFF1E1E24).withValues(alpha: 0.30)
+            : const Color(0xFFFFFFFF).withValues(alpha: 0.26);
       case SwiftMaterialTier.thin:
         return dark
-            ? const Color(0xFF1D1D23).withValues(alpha: 0.40)
-            : const Color(0xFFFFFFFF).withValues(alpha: 0.38);
+            ? const Color(0xFF1D1D23).withValues(alpha: 0.38)
+            : const Color(0xFFFFFFFF).withValues(alpha: 0.34);
       case SwiftMaterialTier.regular:
         return dark
-            ? const Color(0xFF1C1C22).withValues(alpha: 0.46)
-            : const Color(0xFFFDFDFF).withValues(alpha: 0.44);
+            ? const Color(0xFF1C1C22).withValues(alpha: 0.44)
+            : const Color(0xFFFFFFFF).withValues(alpha: 0.40);
       case SwiftMaterialTier.sidebar:
         return dark
-            ? const Color(0xFF17171D).withValues(alpha: 0.54)
-            : const Color(0xFFF6F6FA).withValues(alpha: 0.54);
+            ? const Color(0xFF1A1A22).withValues(alpha: 0.54)
+            : const Color(0xFFFFFFFF).withValues(alpha: 0.56);
       case SwiftMaterialTier.elevated:
         return dark
-            ? const Color(0xFF24242C).withValues(alpha: 0.50)
-            : const Color(0xFFFFFFFF).withValues(alpha: 0.48);
+            ? const Color(0xFF24242D).withValues(alpha: 0.50)
+            : const Color(0xFFFFFFFF).withValues(alpha: 0.44);
     }
   }
 

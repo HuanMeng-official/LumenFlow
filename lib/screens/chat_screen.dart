@@ -457,13 +457,28 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _openMessageSearch() async {
-    final messageId = await Navigator.push<String>(
-      context,
-      CupertinoPageRoute(
-        builder: (context) =>
-            MessageSearchScreen(messages: List<Message>.from(_messages)),
-      ),
-    );
+    final l10n = AppLocalizations.of(context)!;
+    final snapshot = List<Message>.from(_messages);
+    final String? messageId;
+    if (useWideLayout(MediaQuery.sizeOf(context))) {
+      messageId = await showSwiftModalWindow<String>(
+        context: context,
+        title: l10n.searchMessages,
+        maxWidth: 640,
+        maxHeight: 540,
+        builder: (_) => MessageSearchScreen(
+          messages: snapshot,
+          embedded: true,
+        ),
+      );
+    } else {
+      messageId = await Navigator.push<String>(
+        context,
+        CupertinoPageRoute(
+          builder: (context) => MessageSearchScreen(messages: snapshot),
+        ),
+      );
+    }
 
     if (messageId != null && mounted) {
       await _scrollToMessage(messageId);
@@ -1783,12 +1798,39 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     /// 包含：背景层、可透底滚入顶栏与输入胶囊背后的消息列表、以及悬浮磨砂输入区。
     final chatBody = Builder(
       builder: (innerContext) {
+        final isDark = SwiftColors.isDark(innerContext);
         final mediaPadding = MediaQuery.paddingOf(innerContext);
-        final topInset = widget.embedded ? 52.0 : mediaPadding.top;
+        final topInset = widget.embedded
+            ? 62.0
+            : (mediaPadding.top + 58.0);
         final bottomReserve = (isWide ? 136.0 : 128.0) + mediaPadding.bottom;
 
         return Stack(
           children: [
+            // 移动端柔和冷色呼吸底纹，让悬浮毛玻璃胶囊与卡片在无自定义壁纸时也能呈现层次感
+            if (!widget.embedded && _backgroundImagePath.isEmpty)
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: isDark
+                          ? const [
+                              Color(0xFF0A0B10),
+                              Color(0xFF0E1017),
+                              Color(0xFF08090D),
+                            ]
+                          : const [
+                              Color(0xFFEEF1F8),
+                              Color(0xFFF6F7FB),
+                              Color(0xFFEBEFF7),
+                            ],
+                    ),
+                  ),
+                ),
+              ),
+
             // 背景层
             if (_backgroundImagePath.isNotEmpty)
               Positioned.fill(
@@ -1856,59 +1898,102 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                     ),
             ),
 
-            // 桌面端悬浮磨砂顶栏（让对话内容可从顶栏下方透出模糊）
-            if (widget.embedded)
+            // 顶部极薄边缘渐隐（仅覆盖顶边 22px，既防止文字在顶边硬切，
+            // 又保留完整色彩进入悬浮液态玻璃胶囊发生清晰折射）
+            if (_backgroundImagePath.isEmpty)
               Positioned(
                 top: 0,
                 left: 0,
                 right: 0,
-                child: _buildDesktopTopBar(innerContext),
+                height: (widget.embedded ? 22.0 : mediaPadding.top + 18.0),
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: isDark
+                            ? [
+                                const Color(0xFF0C0E14).withValues(alpha: 0.82),
+                                const Color(0xFF0C0E14).withValues(alpha: 0.0),
+                              ]
+                            : [
+                                const Color(0xFFF2F4FA).withValues(alpha: 0.82),
+                                const Color(0xFFF2F4FA).withValues(alpha: 0.0),
+                              ],
+                      ),
+                    ),
+                  ),
+                ),
               ),
 
-            // 未配置 API 提示条
+            // 悬浮 Liquid Glass 顶栏胶囊（桌面与移动端统一悬浮，消息可从胶囊间与背后滚过）
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: widget.embedded
+                  ? _buildDesktopTopBar(innerContext)
+                  : _buildMobileFloatingTopBar(innerContext),
+            ),
+
+            // 未配置 API 悬浮液态玻璃胶囊提示条
             if (!_isConfigured)
               Positioned(
-                top: topInset,
-                left: 0,
-                right: 0,
-                child: SwiftMaterialSurface(
-                  tier: SwiftMaterialTier.thin,
-                  radius: 0,
-                  showBorder: false,
-                  colorOverride: CupertinoColors.systemYellow.withValues(
-                    alpha: SwiftColors.isDark(innerContext) ? 0.20 : 0.18,
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 9,
-                  ),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: AppTokens.chatMaxWidth,
-                      ),
+                top: topInset + 6,
+                left: isWide ? 20 : 12,
+                right: isWide ? 20 : 12,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: AppTokens.chatMaxWidth,
+                    ),
+                    child: SwiftMaterialSurface(
+                      tier: SwiftMaterialTier.elevated,
+                      radius: SwiftRadius.pill,
+                      showBorder: true,
+                      showShadow: true,
+                      padding: const EdgeInsets.fromLTRB(14, 7, 8, 7),
                       child: Row(
                         children: [
-                          const Icon(
-                            CupertinoIcons.exclamationmark_triangle,
-                            size: 17,
-                            color: CupertinoColors.systemOrange,
+                          Container(
+                            width: 26,
+                            height: 26,
+                            decoration: BoxDecoration(
+                              color: CupertinoColors.systemOrange
+                                  .withValues(alpha: 0.16),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              CupertinoIcons.exclamationmark_triangle_fill,
+                              size: 14,
+                              color: CupertinoColors.systemOrange,
+                            ),
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: 10),
                           Expanded(
                             child: Text(
                               l10n.pleaseConfigureAPI,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontSize: 13.5,
+                                fontWeight: FontWeight.w500,
                                 fontFamilyFallback: cjkFallback,
                                 color: SwiftColors.label(innerContext),
                               ),
                             ),
                           ),
+                          const SizedBox(width: 8),
                           SwiftButton(
                             label: l10n.settingsButton,
                             compact: true,
-                            style: SwiftButtonStyle.tinted,
+                            radius: SwiftRadius.pill,
+                            style: SwiftButtonStyle.filled,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 6,
+                            ),
                             onPressed: _openSettings,
                           ),
                         ],
@@ -1940,11 +2025,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                             maxWidth: AppTokens.chatMaxWidth,
                           ),
                           child: SwiftMaterialSurface(
-                            tier: SwiftMaterialTier.regular,
-                            radius: SwiftRadius.sm,
+                            tier: SwiftMaterialTier.elevated,
+                            radius: SwiftRadius.pill,
+                            showBorder: true,
                             showShadow: true,
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
+                              horizontal: 14,
                               vertical: 8,
                             ),
                             child: Row(
@@ -2034,15 +2120,17 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                             maxWidth: AppTokens.chatMaxWidth,
                           ),
                           child: SwiftMaterialSurface(
-                            tier: SwiftMaterialTier.regular,
-                            radius: SwiftRadius.sm,
+                            tier: SwiftMaterialTier.elevated,
+                            radius: SwiftRadius.pill,
+                            showBorder: true,
+                            showShadow: true,
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
+                              horizontal: 14,
                               vertical: 7,
                             ),
                             child: Row(
                               children: [
-                                const CupertinoActivityIndicator(radius: 7),
+                                const SwiftLoadingIndicator(size: 14, strokeWidth: 2),
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
@@ -2094,73 +2182,86 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (widget.embedded) {
       return SafeArea(
         bottom: false,
-        child: ColoredBox(
-          color: SwiftColors.canvas(context),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(child: chatBody),
-              AnimatedSize(
-                duration: SwiftMotion.reduced(context)
-                    ? Duration.zero
-                    : SwiftSpring.smooth.approximateDuration,
-                curve: SwiftSpring.smooth.approximateCurve,
-                alignment: Alignment.centerLeft,
-                child: _inspectorOpen
-                    ? Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 0.5,
-                            color: SwiftColors.hairline(context),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(child: chatBody),
+            AnimatedSize(
+              duration: SwiftMotion.reduced(context)
+                  ? Duration.zero
+                  : SwiftSpring.smooth.approximateDuration,
+              curve: SwiftSpring.smooth.approximateCurve,
+              alignment: Alignment.centerLeft,
+              child: _inspectorOpen
+                  ? SizedBox(
+                      width: 362,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(4, 10, 10, 10),
+                        child: SwiftMaterialSurface(
+                          tier: SwiftMaterialTier.sidebar,
+                          radius: SwiftRadius.lg,
+                          showBorder: true,
+                          showShadow: true,
+                          child: _buildInspectorDrawer(
+                            context,
+                            l10n,
+                            activePreset,
                           ),
-                          SizedBox(
-                            width: 348,
-                            child: _buildInspectorDrawer(
-                              context,
-                              l10n,
-                              activePreset,
-                            ),
-                          ),
-                        ],
-                      )
-                    : const SizedBox.shrink(),
-              ),
-            ],
-          ),
+                        ),
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+          ],
         ),
       );
     }
 
     return CupertinoPageScaffold(
       backgroundColor: SwiftColors.canvas(context),
-      navigationBar: _buildMobileNavigationBar(context),
       child: chatBody,
     );
   }
 
-  ObstructingPreferredSizeWidget _buildMobileNavigationBar(
-    BuildContext context,
-  ) {
+  Widget _buildMobileFloatingTopBar(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final canPop = Navigator.of(context).canPop();
+    final topPadding = MediaQuery.paddingOf(context).top;
     final fontFallback =
         cjkFontFallbackForLocale(Localizations.maybeLocaleOf(context));
 
-    return buildSwiftNavigationBar(
-      context,
-      leading: canPop
-          ? const SwiftBackButton()
-          : SwiftButton(
-              icon: CupertinoIcons.chat_bubble_2,
-              iconSize: 20,
-              compact: true,
-              tintColor: SwiftColors.accent(context),
-              onPressed: _openConversationList,
-            ),
-      middle: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => _showModelSelector(),
+    final leadingPill = SwiftMaterialSurface(
+      tier: SwiftMaterialTier.elevated,
+      radius: SwiftRadius.pill,
+      showBorder: true,
+      showShadow: true,
+      child: SizedBox(
+        width: 40,
+        height: 40,
+        child: Center(
+          child: canPop
+              ? const SwiftBackButton()
+              : SwiftButton(
+                  icon: CupertinoIcons.chat_bubble_2,
+                  iconSize: 19,
+                  compact: true,
+                  tintColor: SwiftColors.accent(context),
+                  onPressed: _openConversationList,
+                ),
+        ),
+      ),
+    );
+
+    final middlePill = SwiftMaterialSurface(
+      tier: SwiftMaterialTier.elevated,
+      radius: SwiftRadius.pill,
+      showBorder: true,
+      showShadow: true,
+      child: SwiftPressable(
+        onPressed: () => _showModelSelector(),
+        radius: SwiftRadius.pill,
+        pressedScale: 0.96,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -2168,10 +2269,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               _currentTitle.isEmpty ? l10n.aiAssistant : _currentTitle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 15,
+                fontSize: 14,
                 fontWeight: FontWeight.w600,
+                height: 1.2,
                 fontFamilyFallback: fontFallback,
+                color: SwiftColors.label(context),
               ),
             ),
             if (_currentModel.isNotEmpty)
@@ -2184,8 +2288,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w400,
+                        fontSize: 10.5,
+                        height: 1.2,
+                        fontWeight: FontWeight.w500,
                         color: SwiftColors.labelSecondary(context),
                       ),
                     ),
@@ -2193,7 +2298,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                   const SizedBox(width: 2),
                   Icon(
                     CupertinoIcons.chevron_down,
-                    size: 10,
+                    size: 9.5,
                     color: SwiftColors.labelTertiary(context),
                   ),
                 ],
@@ -2201,34 +2306,62 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           ],
         ),
       ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SwiftButton(
-            icon: CupertinoIcons.search,
-            iconSize: 19,
-            compact: true,
-            tintColor: _messages.isEmpty
-                ? SwiftColors.labelTertiary(context)
-                : SwiftColors.accent(context),
-            onPressed: _messages.isEmpty ? null : _openMessageSearch,
-          ),
-          if (_currentConversation != null)
+    );
+
+    final trailingPill = SwiftMaterialSurface(
+      tier: SwiftMaterialTier.elevated,
+      radius: SwiftRadius.pill,
+      showBorder: true,
+      showShadow: true,
+      padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
+      child: SizedBox(
+        height: 36,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
             SwiftButton(
-              icon: CupertinoIcons.square_stack_3d_up,
-              iconSize: 19,
+              icon: CupertinoIcons.search,
+              iconSize: 16.5,
               compact: true,
-              tintColor: SwiftColors.accent(context),
-              onPressed: _openMemoryViewer,
+              padding: const EdgeInsets.all(5.5),
+              tintColor: _messages.isEmpty
+                  ? SwiftColors.labelTertiary(context)
+                  : SwiftColors.label(context),
+              onPressed: _messages.isEmpty ? null : _openMessageSearch,
             ),
-          SwiftButton(
-            icon: CupertinoIcons.ellipsis,
-            iconSize: 19,
-            compact: true,
-            tintColor: SwiftColors.accent(context),
-            onPressed: () => _showMoreOptions(),
-          ),
-        ],
+            if (_currentConversation != null)
+              SwiftButton(
+                icon: CupertinoIcons.square_stack_3d_up,
+                iconSize: 16.5,
+                compact: true,
+                padding: const EdgeInsets.all(5.5),
+                tintColor: SwiftColors.label(context),
+                onPressed: _openMemoryViewer,
+              ),
+            SwiftButton(
+              icon: CupertinoIcons.ellipsis,
+              iconSize: 16.5,
+              compact: true,
+              padding: const EdgeInsets.all(5.5),
+              tintColor: SwiftColors.label(context),
+              onPressed: () => _showMoreOptions(),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(12, topPadding + 6, 12, 6),
+      child: SizedBox(
+        height: 44,
+        child: NavigationToolbar(
+          centerMiddle: true,
+          middleSpacing: 6,
+          leading: leadingPill,
+          middle: middlePill,
+          trailing: trailingPill,
+        ),
       ),
     );
   }
@@ -2238,128 +2371,143 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final fontFallback =
         cjkFontFallbackForLocale(Localizations.maybeLocaleOf(context));
 
-    return SwiftMaterialSurface(
-      tier: SwiftMaterialTier.regular,
-      radius: 0,
-      showBorder: false,
-      child: Container(
-        height: 52,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: SwiftColors.hairline(context),
-              width: 0.5,
-            ),
-          ),
-        ),
-        child: Row(
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 10, 14, 6),
+      child: Row(
         children: [
           if (widget.leadingDesktopWidget != null) ...[
-            widget.leadingDesktopWidget!,
-            const SizedBox(width: 6),
+            SwiftMaterialSurface(
+              tier: SwiftMaterialTier.elevated,
+              radius: SwiftRadius.pill,
+              showBorder: true,
+              showShadow: true,
+              padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 3),
+              child: widget.leadingDesktopWidget!,
+            ),
+            const SizedBox(width: 8),
           ],
           Expanded(
             child: Align(
               alignment: Alignment.centerLeft,
-              child: Builder(
-                builder: (anchorContext) => SwiftPressable(
-                  onPressed: () =>
-                      _showModelSelector(anchorContext: anchorContext),
-                  radius: SwiftRadius.xs,
-                  pressedScale: 0.98,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 5,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          _currentTitle.isEmpty
-                              ? l10n.aiAssistant
-                              : _currentTitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w600,
-                            fontFamilyFallback: fontFallback,
-                            color: SwiftColors.label(context),
-                          ),
-                        ),
-                      ),
-                      if (_currentModel.isNotEmpty) ...[
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 7),
-                          child: Text(
-                            '·',
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: SwiftColors.labelTertiary(context),
-                            ),
-                          ),
-                        ),
+              child: SwiftMaterialSurface(
+                tier: SwiftMaterialTier.elevated,
+                radius: SwiftRadius.pill,
+                showBorder: true,
+                showShadow: true,
+                child: Builder(
+                  builder: (anchorContext) => SwiftPressable(
+                    onPressed: () =>
+                        _showModelSelector(anchorContext: anchorContext),
+                    radius: SwiftRadius.pill,
+                    pressedScale: 0.98,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
                         Flexible(
                           child: Text(
-                            _currentModel,
+                            _currentTitle.isEmpty
+                                ? l10n.aiAssistant
+                                : _currentTitle,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                              color: SwiftColors.labelSecondary(context),
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              fontFamilyFallback: fontFallback,
+                              color: SwiftColors.label(context),
                             ),
                           ),
                         ),
-                        const SizedBox(width: 4),
-                        Icon(
-                          CupertinoIcons.chevron_down,
-                          size: 11,
-                          color: SwiftColors.labelTertiary(context),
-                        ),
+                        if (_currentModel.isNotEmpty) ...[
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 7),
+                            child: Text(
+                              '·',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: SwiftColors.labelTertiary(context),
+                              ),
+                            ),
+                          ),
+                          Flexible(
+                            child: Text(
+                              _currentModel,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w500,
+                                color: SwiftColors.labelSecondary(context),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Icon(
+                            CupertinoIcons.chevron_down,
+                            size: 11,
+                            color: SwiftColors.labelTertiary(context),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-          SwiftButton(
-            icon: CupertinoIcons.search,
-            iconSize: 16.5,
-            compact: true,
-            tintColor: _messages.isEmpty
-                ? SwiftColors.labelTertiary(context)
-                : SwiftColors.labelSecondary(context),
-            onPressed: _messages.isEmpty ? null : _openMessageSearch,
-          ),
-          const SizedBox(width: 4),
-          SwiftButton(
-            icon: CupertinoIcons.sidebar_right,
-            iconSize: 16.5,
-            compact: true,
-            style: _inspectorOpen
-                ? SwiftButtonStyle.tinted
-                : SwiftButtonStyle.plain,
-            tintColor: _inspectorOpen
-                ? SwiftColors.accent(context)
-                : SwiftColors.labelSecondary(context),
-            onPressed: () => setState(() => _inspectorOpen = !_inspectorOpen),
-          ),
-          const SizedBox(width: 4),
-          Builder(
-            builder: (anchorContext) => SwiftButton(
-              icon: CupertinoIcons.ellipsis,
-              iconSize: 17.5,
-              compact: true,
-              tintColor: SwiftColors.labelSecondary(context),
-              onPressed: () => _showMoreOptions(anchorContext: anchorContext),
+          const SizedBox(width: 10),
+          SwiftMaterialSurface(
+            tier: SwiftMaterialTier.elevated,
+            radius: SwiftRadius.pill,
+            showBorder: true,
+            showShadow: true,
+            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SwiftButton(
+                  icon: CupertinoIcons.search,
+                  iconSize: 16,
+                  compact: true,
+                  tintColor: _messages.isEmpty
+                      ? SwiftColors.labelTertiary(context)
+                      : SwiftColors.label(context),
+                  onPressed: _messages.isEmpty ? null : _openMessageSearch,
+                ),
+                const SizedBox(width: 2),
+                SwiftButton(
+                  icon: CupertinoIcons.sidebar_right,
+                  iconSize: 16,
+                  compact: true,
+                  radius: SwiftRadius.pill,
+                  style: _inspectorOpen
+                      ? SwiftButtonStyle.tinted
+                      : SwiftButtonStyle.plain,
+                  tintColor: _inspectorOpen
+                      ? SwiftColors.accent(context)
+                      : SwiftColors.label(context),
+                  onPressed: () =>
+                      setState(() => _inspectorOpen = !_inspectorOpen),
+                ),
+                const SizedBox(width: 2),
+                Builder(
+                  builder: (anchorContext) => SwiftButton(
+                    icon: CupertinoIcons.ellipsis,
+                    iconSize: 17,
+                    compact: true,
+                    tintColor: SwiftColors.label(context),
+                    onPressed: () =>
+                        _showMoreOptions(anchorContext: anchorContext),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
-      ),
       ),
     );
   }
@@ -2375,108 +2523,112 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final hasWorldInfo = worldInfo != null;
     final effectiveTab = hasWorldInfo ? _inspectorTab : 0;
 
-    return ColoredBox(
-      color: AppTokens.sidebarBg(context),
-      child: Column(
-        children: [
-          Container(
-            height: 46,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              border: Border(
-                bottom: BorderSide(
-                  color: AppTokens.separator(context),
-                  width: 0.5,
+    return SwiftGlassScope(
+      child: ColoredBox(
+        color: CupertinoColors.transparent,
+        child: Column(
+          children: [
+            Container(
+              height: 52,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              decoration: BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(
+                    color: SwiftColors.hairline(context),
+                    width: 0.5,
+                  ),
                 ),
               ),
-            ),
-            child: Row(
-              children: [
-                if (hasWorldInfo)
-                  Expanded(
-                    child: SwiftSegmentedControl<int>(
-                      selected: effectiveTab,
-                      height: 30,
-                      radius: 9,
-                      items: [
-                        SwiftSegmentItem(
-                          value: 0,
-                          label: l10n.memoryViewerTitle,
+              child: Row(
+                children: [
+                  if (hasWorldInfo)
+                    Expanded(
+                      child: SwiftSegmentedControl<int>(
+                        selected: effectiveTab,
+                        height: 32,
+                        radius: SwiftRadius.pill,
+                        items: [
+                          SwiftSegmentItem(
+                            value: 0,
+                            label: l10n.memoryViewerTitle,
+                          ),
+                          SwiftSegmentItem(
+                            value: 1,
+                            label: l10n.worldInfo,
+                          ),
+                        ],
+                        onChanged: (value) =>
+                            setState(() => _inspectorTab = value),
+                      ),
+                    )
+                  else
+                    Expanded(
+                      child: Text(
+                        roleplayActive
+                            ? l10n.memoryViewerRoleplayTitle
+                            : l10n.memoryViewerTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: SwiftTypography.headline(context).copyWith(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w700,
                         ),
-                        SwiftSegmentItem(
-                          value: 1,
-                          label: l10n.worldInfo,
-                        ),
-                      ],
-                      onChanged: (value) =>
-                          setState(() => _inspectorTab = value),
-                    ),
-                  )
-                else
-                  Expanded(
-                    child: Text(
-                      roleplayActive
-                          ? l10n.memoryViewerRoleplayTitle
-                          : l10n.memoryViewerTitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: SwiftTypography.subheadline(
-                        context,
-                        weight: FontWeight.w600,
                       ),
                     ),
+                  const SizedBox(width: 8),
+                  SwiftButton(
+                    icon: CupertinoIcons.xmark,
+                    iconSize: 13.5,
+                    compact: true,
+                    style: SwiftButtonStyle.glass,
+                    radius: SwiftRadius.pill,
+                    tintColor: SwiftColors.labelSecondary(context),
+                    onPressed: () => setState(() => _inspectorOpen = false),
                   ),
-                const SizedBox(width: 6),
-                SwiftButton(
-                  icon: CupertinoIcons.xmark,
-                  iconSize: 13.5,
-                  compact: true,
-                  tintColor: SwiftColors.labelSecondary(context),
-                  onPressed: () => setState(() => _inspectorOpen = false),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          Expanded(
-            child: (effectiveTab == 0 || worldInfo == null)
-                ? (_currentConversation == null
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(20),
-                          child: Text(
-                            l10n.memoryViewerEmptyTitle,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: AppTokens.labelSecondary(context),
+            Expanded(
+              child: (effectiveTab == 0 || worldInfo == null)
+                  ? (_currentConversation == null
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(20),
+                            child: Text(
+                              l10n.memoryViewerEmptyTitle,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: AppTokens.labelSecondary(context),
+                              ),
                             ),
                           ),
-                        ),
-                      )
-                    : MemoryViewerScreen(
-                        key: ValueKey(_currentConversation!.id),
-                        conversationId: _currentConversation!.id,
-                        conversationService: _conversationService,
-                        roleplayMode: roleplayActive,
-                        preset: activePreset,
-                        embedded: true,
-                        memoryCompressionEnabled: _memoryCompressionEnabled,
-                        revision: _memoryRevision,
-                        onMemoryChanged: () {
-                          final id = _currentConversation?.id;
-                          if (id != null) {
-                            unawaited(_refreshCurrentMemory(id));
-                          }
-                        },
-                      ))
-                : _buildInspectorWorldInfoList(
-                    context: context,
-                    l10n: l10n,
-                    worldInfo: worldInfo,
-                    growthConfig: activePreset?.growthConfig,
-                  ),
-          ),
-        ],
+                        )
+                      : MemoryViewerScreen(
+                          key: ValueKey(_currentConversation!.id),
+                          conversationId: _currentConversation!.id,
+                          conversationService: _conversationService,
+                          roleplayMode: roleplayActive,
+                          preset: activePreset,
+                          embedded: true,
+                          memoryCompressionEnabled: _memoryCompressionEnabled,
+                          revision: _memoryRevision,
+                          onMemoryChanged: () {
+                            final id = _currentConversation?.id;
+                            if (id != null) {
+                              unawaited(_refreshCurrentMemory(id));
+                            }
+                          },
+                        ))
+                  : _buildInspectorWorldInfoList(
+                      context: context,
+                      l10n: l10n,
+                      worldInfo: worldInfo,
+                      growthConfig: activePreset?.growthConfig,
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -3239,16 +3391,15 @@ class TypingIndicator extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Row(
             children: [
-              Container(
+              SwiftMaterialSurface(
+                tier: SwiftMaterialTier.thin,
+                radius: SwiftRadius.pill,
+                showBorder: true,
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
+                  horizontal: 16,
                   vertical: 10,
                 ),
-                decoration: BoxDecoration(
-                  color: AppTokens.fill(context),
-                  borderRadius: BorderRadius.circular(AppTokens.radiusBubble),
-                ),
-                child: const CupertinoActivityIndicator(radius: 8),
+                child: const SwiftLoadingIndicator(size: 16, strokeWidth: 2.2),
               ),
             ],
           ),

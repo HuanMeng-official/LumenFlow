@@ -1,16 +1,53 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
-import '../motion/swift_haptics.dart';
-import '../motion/swift_spring.dart';
 import '../tokens/swift_tokens.dart';
+import 'swift_material_surface.dart';
+import 'swift_pressable.dart';
 
-/// 原生 SwiftUI `Toggle` 物理弹簧开关。
+/// 交互控件通用晶透 Liquid Glass 光学配方（与 `SwiftMaterialSurface` 一脉相承，通透无乳白塑料感）。
+LiquidGlassSettings swiftControlGlassSettings(
+  BuildContext context, {
+  bool elevated = false,
+}) {
+  final isDark = SwiftColors.isDark(context);
+  return LiquidGlassSettings(
+    glassColor: isDark
+        ? (elevated ? const Color(0x281E2028) : const Color(0x1EFFFFFF))
+        : (elevated ? const Color(0x42FFFFFF) : const Color(0x36FFFFFF)),
+    blur: elevated ? 4.5 : 3.5,
+    frost: elevated ? 2.5 : 2.0,
+    frostOpacity: 0.24,
+    thickness: elevated ? 28 : 22,
+    refractiveIndex: 1.30,
+    lensModel: GlassLensModel.spherical,
+    lightAngle: GlassDefaults.lightAngle,
+    lightIntensity: isDark ? 0.72 : 0.92,
+    ambientStrength: isDark ? 0.08 : 0.16,
+    fresnelStrength: isDark ? 0.58 : 0.70,
+    rimLight: isDark ? 0.90 : 0.98,
+    rimShade: 0.0,
+    chromaticAberration: 0.05,
+    saturation: isDark ? 1.28 : 1.40,
+    edgeAbsorption: isDark ? 0.02 : 0.01,
+    shadowElevation: elevated ? 0.85 : 0.0,
+    shadow: elevated && !isDark
+        ? const [
+            BoxShadow(
+              color: Color(0x12000000),
+              blurRadius: 16,
+              offset: Offset(0, 5),
+            ),
+          ]
+        : const <BoxShadow>[],
+    sizeAdaptive: true,
+  );
+}
+
+/// iOS 27 Liquid Glass 物理弹簧开关（底层委托至 `liquid_glass_widgets` `GlassSwitch`）。
 ///
-/// 还原 iOS / macOS 开关的关键手感：
-/// 1. 按住时白色圆形 Thumb 横向轻微拉伸（Press Stretch）；
-/// 2. 切换位置使用 `SwiftSpring.snappy` 弹簧驱动，支持拖拽越过中线触发；
-/// 3. 移动端附带轻触觉反馈。
-class SwiftToggle extends StatefulWidget {
+/// 还原苹果原生 iOS 27 开关按压抬升放大透镜与果冻弹性跳转手感。
+class SwiftToggle extends StatelessWidget {
   final bool value;
   final ValueChanged<bool>? onChanged;
   final Color? activeColor;
@@ -25,193 +62,24 @@ class SwiftToggle extends StatefulWidget {
   });
 
   @override
-  State<SwiftToggle> createState() => _SwiftToggleState();
-}
-
-class _SwiftToggleState extends State<SwiftToggle>
-    with TickerProviderStateMixin {
-  late final AnimationController _positionController;
-  late final AnimationController _stretchController;
-  bool _dragging = false;
-
-  static const double _width = 48;
-  static const double _height = 28;
-  static const double _padding = 2.5;
-  static const double _thumbBase = _height - _padding * 2;
-  static const double _stretchExtra = 5.0;
-
-  bool get _enabled => widget.onChanged != null;
-
-  @override
-  void initState() {
-    super.initState();
-    _positionController = AnimationController.unbounded(
-      vsync: this,
-      value: widget.value ? 1.0 : 0.0,
-    );
-    _stretchController = AnimationController.unbounded(
-      vsync: this,
-      value: 0.0,
-    );
-  }
-
-  @override
-  void didUpdateWidget(covariant SwiftToggle oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.value != widget.value && !_dragging) {
-      _positionController.animateSpringTo(
-        widget.value ? 1.0 : 0.0,
-        spring: SwiftSpring.snappy,
-        reducedMotion: SwiftMotion.reduced(context),
-      );
-    }
-  }
-
-  @override
-  void dispose() {
-    _positionController.dispose();
-    _stretchController.dispose();
-    super.dispose();
-  }
-
-  void _setStretched(bool stretched) {
-    _stretchController.animateSpringTo(
-      stretched ? 1.0 : 0.0,
-      spring: SwiftSpring.snappy,
-      reducedMotion: SwiftMotion.reduced(context),
-    );
-  }
-
-  void _toggle() {
-    if (!_enabled) return;
-    SwiftHaptics.light();
-    widget.onChanged!(!widget.value);
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final isDark = SwiftColors.isDark(context);
-    final activeTrack = widget.activeColor ?? SwiftColors.green(context);
-    final inactiveTrack = isDark
-        ? const Color(0xFF39393D)
-        : const Color(0xFFE5E5EA);
-
-    return Semantics(
-      toggled: widget.value,
-      enabled: _enabled,
-      label: widget.semanticLabel,
-      child: MouseRegion(
-        cursor: _enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapDown: _enabled ? (_) => _setStretched(true) : null,
-          onTapCancel: _enabled ? () => _setStretched(false) : null,
-          onTapUp: _enabled ? (_) => _setStretched(false) : null,
-          onTap: _enabled ? _toggle : null,
-          onHorizontalDragStart: _enabled
-              ? (_) {
-                  _dragging = true;
-                  _setStretched(true);
-                }
-              : null,
-          onHorizontalDragUpdate: _enabled
-              ? (details) {
-                  final travel = _width - _padding * 2 - _thumbBase;
-                  final next = (_positionController.value +
-                          details.delta.dx / travel)
-                      .clamp(0.0, 1.0);
-                  _positionController.value = next;
-                }
-              : null,
-          onHorizontalDragEnd: _enabled
-              ? (details) {
-                  _dragging = false;
-                  _setStretched(false);
-                  final velocity = details.primaryVelocity ?? 0;
-                  final bool target;
-                  if (velocity.abs() > 160) {
-                    target = velocity > 0;
-                  } else {
-                    target = _positionController.value >= 0.5;
-                  }
-                  _positionController.animateSpringTo(
-                    target ? 1.0 : 0.0,
-                    spring: SwiftSpring.snappy,
-                    reducedMotion: SwiftMotion.reduced(context),
-                  );
-                  if (target != widget.value) {
-                    SwiftHaptics.light();
-                    widget.onChanged!(target);
-                  }
-                }
-              : null,
-          child: AnimatedOpacity(
-            duration: const Duration(milliseconds: 140),
-            opacity: _enabled ? 1.0 : 0.45,
-            child: AnimatedBuilder(
-              animation: Listenable.merge([
-                _positionController,
-                _stretchController,
-              ]),
-              builder: (context, _) {
-                final pos = _positionController.value.clamp(0.0, 1.0);
-                final stretch = _stretchController.value.clamp(0.0, 1.0);
-                final trackColor = Color.lerp(inactiveTrack, activeTrack, pos)!;
-                final thumbWidth = _thumbBase + _stretchExtra * stretch;
-                final travel = _width - _padding * 2 - thumbWidth;
-                final left = _padding + travel * pos;
-
-                return Container(
-                  width: _width,
-                  height: _height,
-                  decoration: BoxDecoration(
-                    color: trackColor,
-                    borderRadius: BorderRadius.circular(_height / 2),
-                  ),
-                  child: Stack(
-                    children: [
-                      Positioned(
-                        left: left,
-                        top: _padding,
-                        width: thumbWidth,
-                        height: _thumbBase,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: CupertinoColors.white,
-                            borderRadius: BorderRadius.circular(_thumbBase / 2),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFF000000)
-                                    .withValues(alpha: 0.16),
-                                blurRadius: 4,
-                                offset: const Offset(0, 1.5),
-                              ),
-                              BoxShadow(
-                                color: const Color(0xFF000000)
-                                    .withValues(alpha: 0.06),
-                                blurRadius: 1,
-                                offset: const Offset(0, 0.5),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-      ),
+    return GlassSwitch(
+      value: value,
+      onChanged: onChanged,
+      activeColor: activeColor ?? SwiftColors.green(context),
+      semanticLabel: semanticLabel,
+      width: 56,
+      height: 28,
+      useOwnLayer: true,
+      quality: GlassQuality.premium,
     );
   }
 }
 
-/// 原生 SwiftUI `Slider` 物理交互滑块。
+/// iOS 27 Liquid Glass 物理交互滑块（底层委托至 `liquid_glass_widgets` `GlassSlider`）。
 ///
-/// 拖拽时轨道微妙增粗、Thumb 弹簧轻弹放大，两端触达时触发轻震动。
-class SwiftSlider extends StatefulWidget {
+/// 拖拽时浮起晶透液态玻璃透镜拇指，带果冻弹性与分段轻震动反馈。
+class SwiftSlider extends StatelessWidget {
   final double value;
   final double min;
   final double max;
@@ -232,189 +100,432 @@ class SwiftSlider extends StatefulWidget {
   });
 
   @override
-  State<SwiftSlider> createState() => _SwiftSliderState();
+  Widget build(BuildContext context) {
+    return GlassSlider(
+      value: value.clamp(min, max),
+      min: min,
+      max: max,
+      divisions: divisions,
+      onChanged: onChanged,
+      onChangeEnd: onChangeEnd,
+      activeColor: activeColor ?? SwiftColors.accent(context),
+      useOwnLayer: true,
+      quality: GlassQuality.premium,
+    );
+  }
 }
 
-class _SwiftSliderState extends State<SwiftSlider>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _activeController;
-  bool _atEdge = false;
+/// iOS 26/27 Liquid Glass 搜索栏（底层使用 `SwiftMaterialSurface` 真着色器折射胶囊，
+/// 克制细边聚焦高亮，避免刺眼蓝色外发光光晕）。
+class SwiftSearchBar extends StatefulWidget {
+  final TextEditingController? controller;
+  final FocusNode? focusNode;
+  final String placeholder;
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+  final bool autofocus;
+  final double height;
+  final double fontSize;
+  final List<String>? fontFamilyFallback;
+  final bool elevated;
 
-  bool get _enabled => widget.onChanged != null && widget.max > widget.min;
+  const SwiftSearchBar({
+    super.key,
+    this.controller,
+    this.focusNode,
+    required this.placeholder,
+    this.onChanged,
+    this.onSubmitted,
+    this.autofocus = false,
+    this.height = 40.0,
+    this.fontSize = 15.0,
+    this.fontFamilyFallback,
+    this.elevated = true,
+  });
+
+  @override
+  State<SwiftSearchBar> createState() => _SwiftSearchBarState();
+}
+
+class _SwiftSearchBarState extends State<SwiftSearchBar> {
+  TextEditingController? _internalController;
+  FocusNode? _internalFocusNode;
+  bool _focused = false;
+  bool _hasText = false;
+
+  TextEditingController get _controller =>
+      widget.controller ?? (_internalController ??= TextEditingController());
+
+  FocusNode get _focusNode =>
+      widget.focusNode ?? (_internalFocusNode ??= FocusNode());
 
   @override
   void initState() {
     super.initState();
-    _activeController = AnimationController.unbounded(vsync: this, value: 0.0);
+    _hasText = _controller.text.isNotEmpty;
+    _controller.addListener(_onTextChanged);
+    _focusNode.addListener(_onFocusChanged);
+  }
+
+  @override
+  void didUpdateWidget(covariant SwiftSearchBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      (oldWidget.controller ?? _internalController)
+          ?.removeListener(_onTextChanged);
+      _hasText = _controller.text.isNotEmpty;
+      _controller.addListener(_onTextChanged);
+    }
+    if (oldWidget.focusNode != widget.focusNode) {
+      (oldWidget.focusNode ?? _internalFocusNode)
+          ?.removeListener(_onFocusChanged);
+      _focused = _focusNode.hasFocus;
+      _focusNode.addListener(_onFocusChanged);
+    }
+  }
+
+  void _onTextChanged() {
+    final next = _controller.text.isNotEmpty;
+    if (mounted && next != _hasText) {
+      setState(() => _hasText = next);
+    }
+  }
+
+  void _onFocusChanged() {
+    if (mounted && _focused != _focusNode.hasFocus) {
+      setState(() => _focused = _focusNode.hasFocus);
+    }
   }
 
   @override
   void dispose() {
-    _activeController.dispose();
+    (widget.controller ?? _internalController)?.removeListener(_onTextChanged);
+    (widget.focusNode ?? _internalFocusNode)?.removeListener(_onFocusChanged);
+    _internalController?.dispose();
+    _internalFocusNode?.dispose();
     super.dispose();
-  }
-
-  void _setActive(bool active) {
-    _activeController.animateSpringTo(
-      active ? 1.0 : 0.0,
-      spring: SwiftSpring.snappy,
-      reducedMotion: SwiftMotion.reduced(context),
-    );
-  }
-
-  double _snap(double normalized) {
-    final clamped = normalized.clamp(0.0, 1.0);
-    if (widget.divisions != null && widget.divisions! > 0) {
-      final step = (clamped * widget.divisions!).round() / widget.divisions!;
-      return widget.min + step * (widget.max - widget.min);
-    }
-    return widget.min + clamped * (widget.max - widget.min);
-  }
-
-  void _updateFromLocalDx(double dx, double width) {
-    if (!_enabled || width <= 0) return;
-    const thumbPad = 12.0;
-    final usable = (width - thumbPad * 2).clamp(1.0, double.infinity);
-    final normalized = ((dx - thumbPad) / usable).clamp(0.0, 1.0);
-    final nextValue = _snap(normalized);
-
-    final nowAtEdge = normalized <= 0.0 || normalized >= 1.0;
-    if (nowAtEdge && !_atEdge) {
-      SwiftHaptics.selection();
-    }
-    _atEdge = nowAtEdge;
-
-    if ((nextValue - widget.value).abs() > 1e-6) {
-      if (widget.divisions != null) {
-        SwiftHaptics.selection();
-      }
-      widget.onChanged!(nextValue);
-    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final normalized = widget.max > widget.min
-        ? ((widget.value - widget.min) / (widget.max - widget.min))
-            .clamp(0.0, 1.0)
-        : 0.0;
-    final activeColor = widget.activeColor ?? SwiftColors.accent(context);
-    final trackBg = SwiftColors.fill(context);
+    final isDark = SwiftColors.isDark(context);
+    final inGlass = SwiftGlassScope.of(context);
+    final Color? fillOverride = widget.elevated
+        ? null
+        : (inGlass
+            ? (isDark
+                ? const Color(0x18FFFFFF)
+                : const Color(0x52FFFFFF))
+            : (isDark
+                ? const Color(0x16FFFFFF)
+                : const Color(0x10111827)));
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth.isFinite ? constraints.maxWidth : 200.0;
-        const thumbPad = 12.0;
-        final usable = (width - thumbPad * 2).clamp(1.0, double.infinity);
-
-        return MouseRegion(
-          cursor: _enabled ? SystemMouseCursors.grab : SystemMouseCursors.basic,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapDown: _enabled
-                ? (d) {
-                    _setActive(true);
-                    _updateFromLocalDx(d.localPosition.dx, width);
-                  }
-                : null,
-            onTapUp: _enabled
-                ? (_) {
-                    _setActive(false);
-                    widget.onChangeEnd?.call(widget.value);
-                  }
-                : null,
-            onHorizontalDragStart: _enabled
-                ? (d) {
-                    _setActive(true);
-                    _updateFromLocalDx(d.localPosition.dx, width);
-                  }
-                : null,
-            onHorizontalDragUpdate: _enabled
-                ? (d) => _updateFromLocalDx(d.localPosition.dx, width)
-                : null,
-            onHorizontalDragEnd: _enabled
-                ? (_) {
-                    _setActive(false);
-                    widget.onChangeEnd?.call(widget.value);
-                  }
-                : null,
-            child: AnimatedOpacity(
-              duration: const Duration(milliseconds: 140),
-              opacity: _enabled ? 1.0 : 0.45,
-              child: SizedBox(
-                height: 32,
-                width: width,
-                child: AnimatedBuilder(
-                  animation: _activeController,
-                  builder: (context, _) {
-                    final a = _activeController.value.clamp(0.0, 1.0);
-                    final trackHeight = 4.0 + 2.5 * a;
-                    final thumbSize = 20.0 + 3.0 * a;
-                    final thumbCenterX = thumbPad + usable * normalized;
-
-                    return Stack(
-                      alignment: Alignment.centerLeft,
-                      children: [
-                        // 底层轨道
-                        Positioned(
-                          left: thumbPad,
-                          right: thumbPad,
-                          child: Container(
-                            height: trackHeight,
-                            decoration: BoxDecoration(
-                              color: trackBg,
-                              borderRadius:
-                                  BorderRadius.circular(trackHeight / 2),
-                            ),
-                          ),
-                        ),
-                        // 激活轨道
-                        Positioned(
-                          left: thumbPad,
-                          width: usable * normalized,
-                          child: Container(
-                            height: trackHeight,
-                            decoration: BoxDecoration(
-                              color: activeColor,
-                              borderRadius:
-                                  BorderRadius.circular(trackHeight / 2),
-                            ),
-                          ),
-                        ),
-                        // 圆形滑钮
-                        Positioned(
-                          left: thumbCenterX - thumbSize / 2,
-                          child: Container(
-                            width: thumbSize,
-                            height: thumbSize,
-                            decoration: BoxDecoration(
-                              color: CupertinoColors.white,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: const Color(0xFF000000)
-                                    .withValues(alpha: 0.06),
-                                width: 0.5,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0xFF000000)
-                                      .withValues(alpha: 0.16 + 0.06 * a),
-                                  blurRadius: 6 + 4 * a,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    );
-                  },
+    return SwiftMaterialSurface(
+      tier: widget.elevated ? SwiftMaterialTier.elevated : SwiftMaterialTier.thin,
+      radius: SwiftRadius.pill,
+      showBorder: true,
+      showShadow: widget.elevated,
+      colorOverride: fillOverride,
+      borderWidth: _focused ? 1.15 : 0.6,
+      borderColorOverride: _focused
+          ? SwiftColors.accent(context).withValues(alpha: isDark ? 0.65 : 0.55)
+          : (widget.elevated ? null : SwiftColors.hairline(context)),
+      child: SizedBox(
+        height: widget.height,
+        child: Row(
+          children: [
+            const SizedBox(width: 12),
+            Icon(
+              CupertinoIcons.search,
+              size: widget.fontSize + 1,
+              color: SwiftColors.labelSecondary(context),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: CupertinoTextField(
+                controller: _controller,
+                focusNode: _focusNode,
+                autofocus: widget.autofocus,
+                placeholder: widget.placeholder,
+                onChanged: widget.onChanged,
+                onSubmitted: widget.onSubmitted,
+                cursorColor: SwiftColors.accent(context),
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                decoration: const BoxDecoration(
+                  color: CupertinoColors.transparent,
+                ),
+                style: TextStyle(
+                  fontSize: widget.fontSize,
+                  fontFamilyFallback: widget.fontFamilyFallback,
+                  color: SwiftColors.label(context),
+                ),
+                placeholderStyle: TextStyle(
+                  fontSize: widget.fontSize,
+                  fontFamilyFallback: widget.fontFamilyFallback,
+                  color: SwiftColors.labelTertiary(context),
                 ),
               ),
             ),
+            if (_hasText)
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: SwiftButton(
+                  icon: CupertinoIcons.xmark_circle_fill,
+                  iconSize: 16,
+                  compact: true,
+                  padding: const EdgeInsets.all(4),
+                  tintColor: SwiftColors.labelTertiary(context),
+                  onPressed: () {
+                    _controller.clear();
+                    widget.onChanged?.call('');
+                  },
+                ),
+              )
+            else
+              const SizedBox(width: 12),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// iOS 26/27 Liquid Glass 文本输入框（基于 `SwiftMaterialSurface` 真折射玻璃容器 +
+/// 清晰未聚焦凹槽对比度 + 克制 1.15px 聚焦细边，彻底告别夸张发光光晕与白底隐身）。
+class SwiftTextField extends StatefulWidget {
+  final TextEditingController? controller;
+  final FocusNode? focusNode;
+  final String? placeholder;
+  final bool obscureText;
+  final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
+  final int? minLines;
+  final int? maxLines;
+  final bool enabled;
+  final bool readOnly;
+  final bool autofocus;
+  final Widget? prefixIcon;
+  final Widget? suffixIcon;
+  final VoidCallback? onSuffixTap;
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+  final TextStyle? style;
+  final TextStyle? placeholderStyle;
+  final EdgeInsetsGeometry padding;
+  final double radius;
+
+  const SwiftTextField({
+    super.key,
+    this.controller,
+    this.focusNode,
+    this.placeholder,
+    this.obscureText = false,
+    this.keyboardType,
+    this.textInputAction,
+    this.minLines,
+    this.maxLines = 1,
+    this.enabled = true,
+    this.readOnly = false,
+    this.autofocus = false,
+    this.prefixIcon,
+    this.suffixIcon,
+    this.onSuffixTap,
+    this.onChanged,
+    this.onSubmitted,
+    this.style,
+    this.placeholderStyle,
+    this.padding = const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+    this.radius = 12,
+  });
+
+  @override
+  State<SwiftTextField> createState() => _SwiftTextFieldState();
+}
+
+class _SwiftTextFieldState extends State<SwiftTextField> {
+  FocusNode? _internalFocusNode;
+  bool _focused = false;
+
+  FocusNode get _focusNode =>
+      widget.focusNode ?? (_internalFocusNode ??= FocusNode());
+
+  @override
+  void initState() {
+    super.initState();
+    _focused = _focusNode.hasFocus;
+    _focusNode.addListener(_onFocusChanged);
+  }
+
+  @override
+  void didUpdateWidget(covariant SwiftTextField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.focusNode != widget.focusNode) {
+      (oldWidget.focusNode ?? _internalFocusNode)
+          ?.removeListener(_onFocusChanged);
+      _focused = _focusNode.hasFocus;
+      _focusNode.addListener(_onFocusChanged);
+    }
+  }
+
+  void _onFocusChanged() {
+    if (mounted && _focused != _focusNode.hasFocus) {
+      setState(() => _focused = _focusNode.hasFocus);
+    }
+  }
+
+  @override
+  void dispose() {
+    (widget.focusNode ?? _internalFocusNode)?.removeListener(_onFocusChanged);
+    _internalFocusNode?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = SwiftColors.isDark(context);
+    final inGlass = SwiftGlassScope.of(context);
+    final effectiveStyle = widget.style ??
+        SwiftTypography.body(context).copyWith(fontSize: 15, height: 1.35);
+    final effectivePlaceholderStyle = widget.placeholderStyle ??
+        SwiftTypography.body(
+          context,
+          color: SwiftColors.labelTertiary(context),
+        ).copyWith(fontSize: effectiveStyle.fontSize ?? 15, height: 1.35);
+
+    // 亮色白卡片上用柔和冷灰半透明玻璃凹槽确保清晰可见；深色或外层玻璃上用通透微亮玻璃层。
+    final Color wellFill = inGlass
+        ? (isDark
+            ? const Color(0x18FFFFFF)
+            : const Color(0x5EFFFFFF))
+        : (isDark
+            ? const Color(0x16FFFFFF)
+            : const Color(0x0F111827));
+    final Color idleBorder = inGlass
+        ? SwiftGlassScope.cardBorder(context)
+        : (isDark
+            ? const Color(0x20FFFFFF)
+            : const Color(0x180F172A));
+    final Color activeBorder = SwiftColors.accent(context).withValues(
+      alpha: isDark ? 0.70 : 0.58,
+    );
+
+    return SwiftMaterialSurface(
+      tier: SwiftMaterialTier.ultraThin,
+      radius: widget.radius,
+      showBorder: true,
+      showShadow: false,
+      colorOverride: wellFill,
+      borderWidth: _focused ? 1.15 : 0.6,
+      borderColorOverride: _focused ? activeBorder : idleBorder,
+      child: Row(
+        crossAxisAlignment: (widget.maxLines ?? 1) > 1
+            ? CrossAxisAlignment.start
+            : CrossAxisAlignment.center,
+        children: [
+          if (widget.prefixIcon != null)
+            Padding(
+              padding: const EdgeInsets.only(left: 12),
+              child: widget.prefixIcon!,
+            ),
+          Expanded(
+            child: CupertinoTextField(
+              controller: widget.controller,
+              focusNode: _focusNode,
+              placeholder: widget.placeholder,
+              obscureText: widget.obscureText,
+              keyboardType: widget.keyboardType,
+              textInputAction: widget.textInputAction,
+              minLines: widget.obscureText ? 1 : widget.minLines,
+              maxLines: widget.obscureText ? 1 : (widget.maxLines ?? 1),
+              enabled: widget.enabled,
+              readOnly: widget.readOnly,
+              autofocus: widget.autofocus,
+              onChanged: widget.onChanged,
+              onSubmitted: widget.onSubmitted,
+              cursorColor: SwiftColors.accent(context),
+              style: effectiveStyle,
+              placeholderStyle: effectivePlaceholderStyle,
+              padding: widget.padding,
+              decoration: const BoxDecoration(
+                color: CupertinoColors.transparent,
+              ),
+            ),
           ),
-        );
-      },
+          if (widget.suffixIcon != null)
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: widget.onSuffixTap != null
+                  ? SwiftPressable(
+                      onPressed: widget.onSuffixTap,
+                      radius: SwiftRadius.pill,
+                      pressedScale: 0.90,
+                      padding: const EdgeInsets.all(6),
+                      child: widget.suffixIcon!,
+                    )
+                  : Padding(
+                      padding: const EdgeInsets.all(6),
+                      child: widget.suffixIcon!,
+                    ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// iOS 26/27 Liquid Glass 环形加载指示器（底层委托至 `liquid_glass_widgets` `GlassProgressIndicator`）。
+class SwiftLoadingIndicator extends StatelessWidget {
+  final double size;
+  final double strokeWidth;
+  final Color? color;
+
+  const SwiftLoadingIndicator({
+    super.key,
+    this.size = 20.0,
+    this.strokeWidth = 2.4,
+    this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GlassProgressIndicator.circular(
+      size: size,
+      strokeWidth: strokeWidth,
+      color: color ?? SwiftColors.accent(context),
+      useOwnLayer: true,
+      quality: GlassQuality.premium,
+      settings: swiftControlGlassSettings(context),
+    );
+  }
+}
+
+/// iOS 26/27 Liquid Glass 日期滚轮选择器（底层委托至 `liquid_glass_widgets` `GlassDatePicker.wheel`）。
+class SwiftDatePicker extends StatelessWidget {
+  final DateTime initialDateTime;
+  final DateTime? minimumDate;
+  final DateTime? maximumDate;
+  final ValueChanged<DateTime>? onDateTimeChanged;
+
+  const SwiftDatePicker({
+    super.key,
+    required this.initialDateTime,
+    this.minimumDate,
+    this.maximumDate,
+    this.onDateTimeChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GlassDatePicker.wheel(
+      initialDateTime: initialDateTime,
+      minimumDate: minimumDate,
+      maximumDate: maximumDate,
+      onDateTimeChanged: onDateTimeChanged,
+      mode: GlassDatePickerMode.date,
+      tintColor: SwiftColors.accent(context),
+      shape: const LiquidRoundedSuperellipse(borderRadius: 20),
+      settings: swiftControlGlassSettings(context),
+      quality: GlassQuality.premium,
     );
   }
 }

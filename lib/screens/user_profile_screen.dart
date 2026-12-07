@@ -9,6 +9,7 @@ import '../l10n/app_localizations.dart';
 import '../models/user_profile.dart';
 import '../services/user_service.dart';
 import '../utils/app_theme.dart';
+import '../utils/platform_utils.dart';
 import '../widgets/avatar_widget.dart';
 import '../widgets/settings/settings_input_tile.dart';
 import '../widgets/settings/settings_page_scaffold.dart';
@@ -100,14 +101,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     final l10n = AppLocalizations.of(context)!;
     final initialDate =
         _birthday ?? DateTime.now().subtract(const Duration(days: 18 * 365));
+    var selectedDate = initialDate;
 
-    await showSwiftSheet<void>(
-      context: context,
-      detents: const [SwiftSheetDetent.medium],
-      builder: (popupContext) => Column(
+    Widget buildPickerBody(BuildContext popupContext) {
+      return Column(
         children: [
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
               border: Border(
                 bottom: BorderSide(
@@ -122,6 +122,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 SwiftButton(
                   label: l10n.cancel,
                   compact: true,
+                  radius: SwiftRadius.pill,
                   tintColor: SwiftColors.labelSecondary(popupContext),
                   onPressed: () => Navigator.pop(popupContext),
                 ),
@@ -132,23 +133,50 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 SwiftButton(
                   label: l10n.confirm,
                   compact: true,
-                  style: SwiftButtonStyle.tinted,
-                  onPressed: () => Navigator.pop(popupContext),
+                  radius: SwiftRadius.pill,
+                  style: SwiftButtonStyle.filled,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 6,
+                  ),
+                  onPressed: () {
+                    Navigator.pop(popupContext);
+                    _onBirthdayChanged(selectedDate);
+                  },
                 ),
               ],
             ),
           ),
           Expanded(
-            child: CupertinoDatePicker(
-              mode: CupertinoDatePickerMode.date,
-              initialDateTime: initialDate,
-              minimumDate: DateTime(1900),
-              maximumDate: DateTime.now(),
-              onDateTimeChanged: _onBirthdayChanged,
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: SwiftDatePicker(
+                initialDateTime: initialDate,
+                minimumDate: DateTime(1900),
+                maximumDate: DateTime.now(),
+                onDateTimeChanged: (date) => selectedDate = date,
+              ),
             ),
           ),
         ],
-      ),
+      );
+    }
+
+    if (useWideLayout(MediaQuery.sizeOf(context))) {
+      await showSwiftModalWindow<void>(
+        context: context,
+        maxWidth: 420,
+        maxHeight: 330,
+        showCloseButton: false,
+        builder: buildPickerBody,
+      );
+      return;
+    }
+
+    await showSwiftSheet<void>(
+      context: context,
+      detents: const [SwiftSheetDetent.medium],
+      builder: buildPickerBody,
     );
   }
 
@@ -276,7 +304,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         title: l10n.userProfile,
         previousPageTitle: widget.previousPageTitle,
         embedded: widget.embedded,
-        child: const Center(child: CupertinoActivityIndicator()),
+        child: const Center(child: SwiftLoadingIndicator()),
       );
     }
 
@@ -360,8 +388,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         selected: (_gender == 'male' || _gender == 'female')
                             ? _gender
                             : null,
-                        height: 32,
-                        radius: 9,
+                        height: 34,
+                        radius: SwiftRadius.pill,
                         items: [
                           SwiftSegmentItem(value: 'male', label: l10n.male),
                           SwiftSegmentItem(value: 'female', label: l10n.female),

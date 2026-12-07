@@ -410,7 +410,7 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
         title: l10n.providersAndModels,
         previousPageTitle: widget.previousPageTitle,
         embedded: widget.embedded,
-        child: const Center(child: CupertinoActivityIndicator()),
+        child: const Center(child: SwiftLoadingIndicator()),
       );
     }
 
@@ -704,16 +704,13 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                       Row(
                         children: [
                           Expanded(
-                            child: CupertinoTextField(
+                            child: SwiftTextField(
                               controller: _customModelController,
                               placeholder: l10n.modelPlaceholder,
+                              radius: SwiftRadius.pill,
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
+                                horizontal: 14,
                                 vertical: 9,
-                              ),
-                              decoration: BoxDecoration(
-                                color: SwiftColors.fillSoft(context),
-                                borderRadius: BorderRadius.circular(10),
                               ),
                               onSubmitted: (_) => _addCustomModel(selected),
                             ),
@@ -722,7 +719,7 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                           SwiftButton(
                             label: l10n.add,
                             style: SwiftButtonStyle.filled,
-                            radius: 10,
+                            radius: SwiftRadius.pill,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 16,
                               vertical: 9,
@@ -734,13 +731,13 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                       const SizedBox(height: 10),
                       SwiftButton(
                         style: SwiftButtonStyle.tinted,
-                        radius: 10,
+                        radius: SwiftRadius.pill,
                         padding: const EdgeInsets.symmetric(vertical: 9),
                         onPressed: _isRefreshingModels
                             ? null
                             : () => _refreshModels(selected),
                         child: _isRefreshingModels
-                            ? const CupertinoActivityIndicator()
+                            ? const SwiftLoadingIndicator()
                             : Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
@@ -891,7 +888,7 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                 child: SwiftButton(
                   label: l10n.cancel,
                   style: SwiftButtonStyle.glass,
-                  radius: 10,
+                  radius: SwiftRadius.pill,
                   padding: const EdgeInsets.symmetric(vertical: 11),
                   onPressed: () => setState(() => _isAddingPlatform = false),
                 ),
@@ -901,7 +898,7 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                 child: SwiftButton(
                   label: l10n.addPlatform,
                   style: SwiftButtonStyle.filled,
-                  radius: 10,
+                  radius: SwiftRadius.pill,
                   padding: const EdgeInsets.symmetric(vertical: 11),
                   onPressed: _createNewPlatform,
                 ),
@@ -936,6 +933,8 @@ class _PlatformGridChip extends StatelessWidget {
     final fg = isSelected
         ? SwiftColors.accent(context)
         : SwiftColors.label(context);
+    final idleBg = SwiftColors.fillSoft(context);
+    final idleBorder = SwiftColors.hairline(context);
 
     return SizedBox(
       width: width,
@@ -947,12 +946,12 @@ class _PlatformGridChip extends StatelessWidget {
         enableHaptic: true,
         backgroundColor: isSelected
             ? SwiftColors.accentFill(context)
-            : SwiftColors.fillSoft(context),
+            : idleBg,
         borderSide: BorderSide(
           color: isSelected
               ? SwiftColors.accent(context)
-              : SwiftColors.hairline(context),
-          width: isSelected ? 1.0 : 0.5,
+              : idleBorder,
+          width: isSelected ? 1.1 : 0.5,
         ),
         padding: const EdgeInsets.symmetric(horizontal: 10),
         child: Row(

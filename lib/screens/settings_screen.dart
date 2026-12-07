@@ -54,16 +54,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     return CupertinoPageScaffold(
       backgroundColor: SwiftColors.groupedCanvas(context),
-      navigationBar: buildSwiftNavigationBar(
-        context,
-        middle: Text(l10n.settings),
-      ),
-      child: Builder(
-        builder: (innerContext) => ListView(
-          padding: MediaQuery.paddingOf(innerContext) +
-              const EdgeInsets.only(bottom: 32),
-          children: [
-            SettingsSection(
+      child: DecoratedBox(
+        decoration: SwiftColors.atmosphericDecoration(context),
+        child: Builder(
+          builder: (innerContext) => ListView(
+            padding: MediaQuery.paddingOf(innerContext) +
+                const EdgeInsets.only(top: 10, bottom: 32),
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+                child: Text(
+                  l10n.settings,
+                  style: SwiftTypography.largeTitle(context).copyWith(
+                    fontSize: 32,
+                    letterSpacing: -0.6,
+                  ),
+                ),
+              ),
+              SettingsSection(
               title: '',
               children: [
                 SwiftPressable(
@@ -176,6 +184,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ],
         ),
+      ),
       ),
     );
   }
