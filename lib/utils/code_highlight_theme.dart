@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_highlight/themes/night-owl.dart';
 
 /// 代码块语法高亮主题。
@@ -10,7 +10,7 @@ Map<String, TextStyle> codeHighlightTheme(Brightness brightness) {
     brightness == Brightness.dark ? nightOwlTheme : nightOwlLightTheme,
   );
   theme['root'] = (theme['root'] ?? const TextStyle()).copyWith(
-    backgroundColor: Colors.transparent,
+    backgroundColor: CupertinoColors.transparent,
   );
   // 代码块统一不使用斜体，保留配色即可。
   return theme.map(

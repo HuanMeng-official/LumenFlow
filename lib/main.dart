@@ -15,31 +15,20 @@ import 'services/live_update_service.dart';
 import 'screens/adaptive_home.dart';
 import 'utils/app_theme.dart';
 
-Future<void> _initDesktopWindow() async {
+void _initDesktopWindow() {
   if (!(Platform.isWindows || Platform.isLinux || Platform.isMacOS)) return;
   try {
-    await windowManager.ensureInitialized();
-    if (Platform.isWindows) {
-      // Windows 原生 runner 已在创建阶段按 1120×760 居中初始化，
-      // 并通过 SetNextFrameCallback 等待首帧渲染完成后再显示窗口，避免提前弹出空白白屏窗口。
-      await windowManager.setMinimumSize(const Size(900, 600));
-      if (!await windowManager.isVisible()) {
-        await windowManager.show();
-      }
-      await windowManager.focus();
-      return;
+    final window = WindowManager.instance.getCurrent();
+    if (window == null) return;
+    window.minimumSize = const Size(900, 600).toNative();
+    if (!Platform.isWindows) {
+      window.setSize(const Size(1120, 760).toNative(), false);
+      window.center();
     }
-
-    const windowOptions = WindowOptions(
-      size: Size(1120, 760),
-      minimumSize: Size(900, 600),
-      center: true,
-      skipTaskbar: false,
-    );
-    await windowManager.waitUntilReadyToShow(windowOptions, () async {
-      await windowManager.show();
-      await windowManager.focus();
-    });
+    if (!window.isVisible) {
+      window.show();
+    }
+    window.focus();
   } catch (e) {
     debugPrint('桌面窗口初始化失败: $e');
   }
@@ -83,7 +72,7 @@ void main() async {
 
   // 首帧上屏后再异步执行非关键初始化与着色器预热，彻底消除启动白屏等待。
   WidgetsBinding.instance.addPostFrameCallback((_) {
-    unawaited(_initDesktopWindow());
+    _initDesktopWindow();
     unawaited(_warmUpLiquidGlass(settingsService));
     unawaited(
       NotificationService().initialize().catchError((Object e) {
@@ -193,6 +182,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             GlobalMaterialLocalizations.delegate,
             flutter_l10n.GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
+            // liquid_glass_widgets 1.26.x 内部仍依赖 package:flutter/cupertino.dart，
+            // 需保留其对应的 CupertinoLocalizations delegate。
+            // ignore: deprecated_member_use
             flutter_l10n.GlobalCupertinoLocalizations.delegate,
           ],
           supportedLocales: const [
