@@ -3,28 +3,26 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../models/preset_import_result.dart';
 import '../models/prompt_preset.dart';
-import '../screens/preset_edit_screen.dart';
+import '../screens/character_studio/character_studio_screen.dart';
+import '../screens/preset_import_screen.dart';
 import '../utils/file_save_utils.dart';
 import '../utils/import_file_picker.dart';
 import '../utils/lumenflow_error_messages.dart';
 import '../utils/platform_utils.dart';
-import 'http_server_service.dart';
 import 'preset_repository.dart';
 import 'prompt_service.dart';
 
-/// 预设浏览/管理/桌面工作室共用的 UI 操作集合（导入、编辑、复制、导出、删除与本地生成器启动）。
+/// 预设浏览/管理/桌面工作室共用的 UI 操作集合（导入、创作、编辑、复制、导出、删除）。
 class PresetUiActions {
   PresetUiActions._();
 
   static final PromptService _promptService = PromptService();
   static final PresetRepository _repository = PresetRepository.instance;
-  static final HttpServerService _httpServerService = HttpServerService();
 
   static Future<void> showMessage(
     BuildContext context, {
@@ -195,24 +193,32 @@ class PresetUiActions {
     }
   }
 
+  static Future<PromptPreset?> openCharacterStudio(
+    BuildContext context, {
+    PromptPreset? preset,
+  }) async {
+    if (useWideLayout(MediaQuery.sizeOf(context))) {
+      return showSwiftModalWindow<PromptPreset>(
+        context: context,
+        maxWidth: 940,
+        maxHeight: 680,
+        showCloseButton: true,
+        builder: (_) => CharacterStudioScreen(preset: preset, embedded: true),
+      );
+    }
+    return Navigator.of(context, rootNavigator: true).push<PromptPreset>(
+      CupertinoPageRoute(
+        builder: (_) => CharacterStudioScreen(preset: preset),
+      ),
+    );
+  }
+
   static Future<bool> editPreset(
     BuildContext context,
     PromptPreset preset,
   ) async {
-    if (useWideLayout(MediaQuery.sizeOf(context))) {
-      final saved = await showSwiftModalWindow<bool>(
-        context: context,
-        maxWidth: 720,
-        maxHeight: 620,
-        showCloseButton: true,
-        builder: (_) => PresetEditScreen(preset: preset, embedded: true),
-      );
-      return saved == true;
-    }
-    final saved = await Navigator.of(context, rootNavigator: true).push<bool>(
-      CupertinoPageRoute(builder: (_) => PresetEditScreen(preset: preset)),
-    );
-    return saved == true;
+    final saved = await openCharacterStudio(context, preset: preset);
+    return saved != null;
   }
 
   static Future<PromptPreset?> duplicatePreset(
@@ -335,74 +341,6 @@ class PresetUiActions {
         );
       }
       return false;
-    }
-  }
-
-  static Future<void> toggleHttpServer(BuildContext context) async {
-    final l10n = AppLocalizations.of(context)!;
-    try {
-      await _httpServerService.toggle();
-    } catch (error) {
-      if (context.mounted) {
-        await showMessage(
-          context,
-          title: l10n.error,
-          message: l10n.httpServerOperationFailed(error.toString()),
-        );
-      }
-    }
-  }
-
-  static Future<void> launchRoleCardGenerator(BuildContext context) async {
-    final l10n = AppLocalizations.of(context)!;
-    if (!_httpServerService.isRunning) {
-      final confirmed = await showSwiftAlertDialog<bool>(
-        context: context,
-        title: l10n.httpServerNotRunningTitle,
-        message: l10n.httpServerNotRunningMessage,
-        actions: [
-          SwiftDialogAction(
-            label: l10n.cancel,
-            onPressed: () => Navigator.pop(context, false),
-          ),
-          SwiftDialogAction(
-            label: l10n.startServerButton,
-            isDefault: true,
-            onPressed: () => Navigator.pop(context, true),
-          ),
-        ],
-      );
-      if (confirmed != true) return;
-      if (!context.mounted) return;
-      await toggleHttpServer(context);
-      await Future.delayed(const Duration(milliseconds: 300));
-    }
-
-    final serverUrl = _httpServerService.serverUrl;
-    if (serverUrl == null) {
-      if (context.mounted) {
-        await showMessage(
-          context,
-          title: l10n.error,
-          message: l10n.httpServerOperationFailed('server not running'),
-        );
-      }
-      return;
-    }
-
-    try {
-      final launched = await launchUrl(Uri.parse('$serverUrl/'));
-      if (!launched) {
-        throw Exception('Could not launch $serverUrl');
-      }
-    } catch (error) {
-      if (context.mounted) {
-        await showMessage(
-          context,
-          title: l10n.error,
-          message: l10n.openLinkFailed(error.toString()),
-        );
-      }
     }
   }
 }

@@ -2,8 +2,10 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+import '../models/character_growth.dart';
 import '../models/preset_load_result.dart';
 import '../models/prompt_preset.dart';
+import '../models/world_info.dart';
 import 'prompt_service.dart';
 import 'settings_service.dart';
 
@@ -161,6 +163,54 @@ class PresetRepository extends ChangeNotifier {
   Future<void> updatePreset(PromptPreset preset) async {
     await _promptService.updateUserPreset(preset);
     await ensureLoaded(force: true);
+  }
+
+  Future<PromptPreset> saveStudioCharacterCard({
+    String? existingPresetId,
+    required String content,
+    required bool isXml,
+    required String name,
+    required String description,
+    required String author,
+    required String version,
+    required String icon,
+    String? language,
+    List<String> tags = const [],
+    WorldInfo? worldInfo,
+    CharacterGrowthConfig? growthConfig,
+    Uint8List? avatarBytes,
+    bool clearAvatar = false,
+    Uint8List? illustrationBytes,
+    bool clearIllustration = false,
+    Map<String, Uint8List> stageAvatarBytes = const {},
+    Set<String> clearedStageAvatars = const {},
+    Map<String, Uint8List> stageIllustrationBytes = const {},
+    Set<String> clearedStageIllustrations = const {},
+  }) async {
+    final saved = await _promptService.saveStudioCharacterCard(
+      existingPresetId: existingPresetId,
+      content: content,
+      isXml: isXml,
+      name: name,
+      description: description,
+      author: author,
+      version: version,
+      icon: icon,
+      language: language,
+      tags: tags,
+      worldInfo: worldInfo,
+      growthConfig: growthConfig,
+      avatarBytes: avatarBytes,
+      clearAvatar: clearAvatar,
+      illustrationBytes: illustrationBytes,
+      clearIllustration: clearIllustration,
+      stageAvatarBytes: stageAvatarBytes,
+      clearedStageAvatars: clearedStageAvatars,
+      stageIllustrationBytes: stageIllustrationBytes,
+      clearedStageIllustrations: clearedStageIllustrations,
+    );
+    await ensureLoaded(force: true);
+    return saved;
   }
 
   Future<PromptPreset> duplicatePreset(

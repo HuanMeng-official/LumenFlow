@@ -1554,44 +1554,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get roleCardGeneratorLink => '角色卡生成器';
 
   @override
-  String get httpServerSwitchLabel => '角色卡生成器服务器';
-
-  @override
-  String get httpServerStatusRunning => '运行中';
-
-  @override
-  String get httpServerStatusStopped => '已停止';
-
-  @override
-  String get openGeneratorButton => '打开生成器';
-
-  @override
-  String get httpServerDescription => '服务器运行在端口5050，提供角色卡生成器页面。';
-
-  @override
-  String get httpServerNotRunningTitle => '服务器未运行';
-
-  @override
-  String get httpServerNotRunningMessage => '角色卡生成器服务器未启动。是否要启动服务器？';
-
-  @override
-  String get startServerButton => '启动';
-
-  @override
-  String get httpServerToggleTooltip => '切换HTTP服务器状态';
-
-  @override
   String openLinkFailed(String error) {
     return '打开链接失败: $error';
   }
 
   @override
   String get currentTime => '以下是当前时间，非用户提问不要主动说出时间：';
-
-  @override
-  String httpServerOperationFailed(String error) {
-    return 'HTTP服务器操作失败: $error';
-  }
 
   @override
   String get chatBackground => '聊天背景';
@@ -2157,4 +2125,820 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get webSearchApiKeyRequired => '请先填写 DeepSeek API Key';
+
+  @override
+  String get studioCreateCharacterCard => '新建角色卡';
+
+  @override
+  String get studioImportCharacterCard => '导入角色卡（.lumenflow / XML / TXT）';
+
+  @override
+  String get studioTitleNew => '角色卡工作室';
+
+  @override
+  String get studioTitleEdit => '编辑角色卡';
+
+  @override
+  String get studioDraftsButton => '草稿';
+
+  @override
+  String get studioTabCharacter => '角色';
+
+  @override
+  String get studioTabWorldInfo => '世界书';
+
+  @override
+  String get studioTabGrowth => '成长';
+
+  @override
+  String get studioTabMeta => '立绘';
+
+  @override
+  String get studioTabPreview => '导出';
+
+  @override
+  String get studioEmptyContentTitle => '内容为空';
+
+  @override
+  String get studioEmptyContentMessage => '请先填写角色设定或原始提示词正文。';
+
+  @override
+  String get studioExportInvalidTitle => '无法导出 .lumenflow';
+
+  @override
+  String get studioExportInvalidMessage => '请先编写有效的 <system_instruction> XML 角色卡。';
+
+  @override
+  String get studioExportFailedTitle => '导出失败';
+
+  @override
+  String get studioUnnamedCharacter => '未命名角色';
+
+  @override
+  String studioDraftsTitle(Object count) {
+    return '本地草稿（$count）';
+  }
+
+  @override
+  String get studioNewBlankCard => '新建空白卡';
+
+  @override
+  String get studioNoDrafts => '暂无已保存的草稿，编辑内容时会自动保存。';
+
+  @override
+  String get studioCurrentDraftSuffix => '（当前）';
+
+  @override
+  String studioDraftUpdatedAt(Object day, Object month, Object time) {
+    return '更新于 $month/$day $time';
+  }
+
+  @override
+  String get studioEditModeSection => '编辑模式';
+
+  @override
+  String get studioEditModeFooter => '结构化表单会自动生成标准 <system_instruction> XML；切换到原始模式可直接粘贴或精修 XML / TXT。';
+
+  @override
+  String get studioModeStructured => '结构化表单';
+
+  @override
+  String get studioModeRaw => '原始 XML / TXT';
+
+  @override
+  String get studioRawSourceSection => '原始提示词源码';
+
+  @override
+  String get studioRawSourceLabel => 'XML / TXT 正文';
+
+  @override
+  String get studioMetaCoreSection => '核心身份（Meta）';
+
+  @override
+  String get studioRoleNameLabel => '角色名称';
+
+  @override
+  String get studioRoleNamePlaceholder => '例如：陆遥';
+
+  @override
+  String get studioRoleNameEnLabel => '英文名 / 别名（可选）';
+
+  @override
+  String get studioRoleNameEnPlaceholder => '例如：Lu Yao';
+
+  @override
+  String get studioIdentityLabel => '身份定位';
+
+  @override
+  String get studioIdentityPlaceholder => '简述角色身份、职业或与用户的关系';
+
+  @override
+  String get studioPhilosophyLabel => '核心信条 / 价值观';
+
+  @override
+  String get studioPhilosophyPlaceholder => '角色最核心的信念、原则或内心追求';
+
+  @override
+  String get studioAppearancePersonalitySection => '外貌与性格';
+
+  @override
+  String get studioAppearanceLabel => '外貌特征（<appearance_traits>）';
+
+  @override
+  String get studioAppearancePlaceholder => '发色、瞳色、衣着、神态、体态细节';
+
+  @override
+  String get studioPersonalityLabel => '性格逻辑（<personality_logic>）';
+
+  @override
+  String get studioPersonalityPlaceholder => '性格底色、反差面、情绪触发点与行为动机';
+
+  @override
+  String get studioSpeechInteractionSection => '语言与交互策略';
+
+  @override
+  String get studioAddressingLabel => '称呼规范（<addressing_protocol>）';
+
+  @override
+  String get studioAddressingPlaceholder => '自称与对用户的称呼（及随关系变化的方式）';
+
+  @override
+  String get studioLinguisticLabel => '语言风格（<linguistic_style>）';
+
+  @override
+  String get studioLinguisticPlaceholder => '口癖、句式节奏、用词习惯、标点特征';
+
+  @override
+  String get studioBehaviorLabel => '行为与叙事规则（<behavior_narrative_rules>）';
+
+  @override
+  String get studioBehaviorPlaceholder => '动作描写风格、叙事视角、场景推进习惯';
+
+  @override
+  String get studioInteractionLabel => '交互策略（<interaction_strategy>）';
+
+  @override
+  String get studioInteractionPlaceholder => '如何回应用户提问、情绪安抚或推进对话';
+
+  @override
+  String get studioAdvancedSection => '进阶心智与约束（可选）';
+
+  @override
+  String get studioAdvancedCollapse => '收起进阶标签';
+
+  @override
+  String get studioAdvancedExpand => '展开内心独白 / 情感深度 / 知识边界 / 负向约束';
+
+  @override
+  String get studioInternalMonologueLabel => '内心独白规范（<internal_monologue>）';
+
+  @override
+  String get studioInternalMonologuePlaceholder => '可选：心理活动展现方式';
+
+  @override
+  String get studioEmotionalDepthLabel => '情感深度（<emotional_depth>）';
+
+  @override
+  String get studioEmotionalDepthPlaceholder => '可选：情感层次与脆弱面刻画';
+
+  @override
+  String get studioKnowledgeFilterLabel => '知识边界（<knowledge_filter>）';
+
+  @override
+  String get studioKnowledgeFilterPlaceholder => '可选：角色所知与不知的世界边界';
+
+  @override
+  String get studioNegativeConstraintsLabel => '负向约束（<negative_constraints>）';
+
+  @override
+  String get studioNegativeConstraintsPlaceholder => '可选：禁止 OOC 行为、禁止替用户发言等';
+
+  @override
+  String get studioExampleSection => '示例对话';
+
+  @override
+  String get studioExampleLabel => '示例对话（<example_dialogue>）';
+
+  @override
+  String get studioExamplePlaceholder => '提供 1~3 组典型对话，帮助模型稳定对齐语气';
+
+  @override
+  String get studioMetaProfileSection => '角色卡资料';
+
+  @override
+  String get studioVisualAssetsSection => '头像与立绘';
+
+  @override
+  String get studioVisualAssetsFooter => '支持 PNG / JPG / WebP，应用会自动规范化尺寸与体积（头像建议 1:1，立绘建议竖版透明底 PNG）。';
+
+  @override
+  String get studioAvatarTitle => '角色头像';
+
+  @override
+  String get studioIllustrationTitle => '全身立绘';
+
+  @override
+  String get studioAssetSet => '已配置';
+
+  @override
+  String get studioAssetUnset => '未设置';
+
+  @override
+  String get studioPickImage => '选择图片';
+
+  @override
+  String get studioReplaceImage => '更换';
+
+  @override
+  String get studioWorldInfoSwitchSection => '世界书开关';
+
+  @override
+  String get studioWorldInfoSwitchFooter => '开启后，角色卡将附带 world_info.json，并在对话中按关键词动态注入设定。';
+
+  @override
+  String get studioWorldInfoEnable => '启用世界书（World Info）';
+
+  @override
+  String get studioWorldInfoGlobalSection => '全局背景与预算';
+
+  @override
+  String get studioWorldInfoBgLabel => '世界背景设定（常驻注入）';
+
+  @override
+  String get studioWorldInfoBgPlaceholder => '世界观基调、时代背景、核心设定等';
+
+  @override
+  String get studioWorldInfoScanDepth => '扫描深度';
+
+  @override
+  String get studioWorldInfoBudget => 'Token 预算';
+
+  @override
+  String get studioWorldInfoMinAct => '最少激活';
+
+  @override
+  String get studioWorldInfoRecDepth => '递归深度';
+
+  @override
+  String studioWorldInfoEntriesSection(Object count) {
+    return '世界书条目（$count）';
+  }
+
+  @override
+  String get studioWorldInfoSearchPlaceholder => '搜索标题、关键词或正文…';
+
+  @override
+  String get studioWorldInfoAddEntry => '新增条目';
+
+  @override
+  String get studioWorldInfoEmptyEntries => '暂无条目，点击右上角「新增条目」开始编写世界书。';
+
+  @override
+  String get studioWorldInfoNoMatch => '没有匹配的条目。';
+
+  @override
+  String studioWorldInfoEntrySummary(Object keys, Object priority) {
+    return '关键词：$keys · 优先级 $priority';
+  }
+
+  @override
+  String get studioWorldInfoTestSection => '触发测试预览';
+
+  @override
+  String get studioWorldInfoTestPlaceholder => '输入一段模拟对话文本，测试命中的条目…';
+
+  @override
+  String get studioWorldInfoTestRun => '测试触发';
+
+  @override
+  String studioWorldInfoTestResult(Object count, Object tokens) {
+    return '命中 $count 条 · 约 $tokens tokens';
+  }
+
+  @override
+  String get studioWiEntryNewTitle => '新建世界书条目';
+
+  @override
+  String get studioWiEntryEditTitle => '编辑世界书条目';
+
+  @override
+  String get studioWiEntryInvalidTitle => '无法保存条目';
+
+  @override
+  String get studioWiEntryInvalidMessage => '请至少填写 1 个触发关键词以及条目内容。';
+
+  @override
+  String get studioWiEntryTriggerSection => '触发与正文';
+
+  @override
+  String get studioWiEntryEnable => '启用条目';
+
+  @override
+  String get studioWiEntryTitleLabel => '条目标题';
+
+  @override
+  String get studioWiEntryTitlePlaceholder => '例如：星港律法';
+
+  @override
+  String get studioWiEntryKeysLabel => '主关键词（逗号或换行分隔）';
+
+  @override
+  String get studioWiEntryKeysPlaceholder => '星港, 港务局, 通行证';
+
+  @override
+  String get studioWiEntrySecKeysLabel => '次级关键词（可选，与主关键词同时命中）';
+
+  @override
+  String get studioWiEntrySecKeysPlaceholder => '留空表示仅需主关键词';
+
+  @override
+  String get studioWiEntryContentLabel => '条目内容';
+
+  @override
+  String get studioWiEntryContentPlaceholder => '命中关键词后注入给模型的设定内容';
+
+  @override
+  String get studioWiEntryMatchSection => '匹配与注入位置';
+
+  @override
+  String get studioWiEntryCategory => '分类';
+
+  @override
+  String get studioWiEntryMatchMode => '匹配模式';
+
+  @override
+  String get studioWiMatchSubstring => '包含';
+
+  @override
+  String get studioWiMatchWord => '整词';
+
+  @override
+  String get studioWiMatchRegex => '正则';
+
+  @override
+  String get studioWiEntryPosition => '注入位置';
+
+  @override
+  String get studioWiPosBeforePreset => '角色卡前';
+
+  @override
+  String get studioWiPosAfterPreset => '角色卡后';
+
+  @override
+  String get studioWiPosAtDepth => '指定深度';
+
+  @override
+  String get studioWiEntryCaseSensitive => '区分大小写';
+
+  @override
+  String get studioWiEntryRecursive => '允许递归触发其他条目';
+
+  @override
+  String get studioWiEntryAdvancedSection => '高级调度参数';
+
+  @override
+  String get studioWiEntryPriority => '优先级（数值越大越优先）';
+
+  @override
+  String get studioWiEntryDepth => '插入深度（距最新消息条数）';
+
+  @override
+  String get studioWiEntryGroup => '互斥分组（同组最多激活 1 条，留空不分组）';
+
+  @override
+  String get studioWiEntryGroupPlaceholder => '可选';
+
+  @override
+  String get studioWiEntryProbability => '触发概率（0 ~ 100）';
+
+  @override
+  String get studioWiEntrySticky => '粘性持续轮数（Sticky）';
+
+  @override
+  String get studioWiEntryCooldown => '冷却轮数（Cooldown）';
+
+  @override
+  String get studioWiCatCharacter => '人物';
+
+  @override
+  String get studioWiCatLocation => '地点';
+
+  @override
+  String get studioWiCatItem => '物品';
+
+  @override
+  String get studioWiCatRule => '规则';
+
+  @override
+  String get studioWiCatEvent => '事件';
+
+  @override
+  String get studioWiCatLore => '设定';
+
+  @override
+  String get studioWiCatOther => '其他';
+
+  @override
+  String get studioGrowthSwitchSection => '成长系统开关';
+
+  @override
+  String get studioGrowthSwitchFooter => '开启后，角色卡将附带 growth.json，支持多周目独立追踪亲密度、自定义属性与关系阶段。';
+
+  @override
+  String get studioGrowthEnable => '启用角色成长系统';
+
+  @override
+  String get studioGrowthIntimacySection => '内置亲密度轴（Intimacy）';
+
+  @override
+  String get studioGrowthIntimacyLabel => '展示名称（留空则显示默认「亲密度」）';
+
+  @override
+  String get studioGrowthIntimacyLabelPh => '例如：信任度 / 羁绊值';
+
+  @override
+  String get studioGrowthIntimacyDesc => '判定语义说明（给模型参考）';
+
+  @override
+  String get studioGrowthIntimacyDescPh => '例如：熟稔与信任程度，而非单纯恋爱关系';
+
+  @override
+  String get studioGrowthInitVal => '初始值 (0-100)';
+
+  @override
+  String get studioGrowthMaxGain => '单轮最大+';
+
+  @override
+  String get studioGrowthMaxLoss => '单轮最大-';
+
+  @override
+  String studioGrowthMetricsSection(Object count, Object max) {
+    return '自定义成长指标（$count/$max）';
+  }
+
+  @override
+  String get studioGrowthAddMetric => '添加自定义指标';
+
+  @override
+  String studioGrowthStagesSection(Object count, Object max) {
+    return '成长阶段（$count/$max）';
+  }
+
+  @override
+  String get studioGrowthAddStage => '新增阶段';
+
+  @override
+  String studioGrowthMetricSummary(Object hidden, Object initial, Object max, Object min) {
+    return '范围 $min~$max · 初始 $initial$hidden';
+  }
+
+  @override
+  String get studioGrowthMetricHiddenTag => ' · 隐藏';
+
+  @override
+  String get studioGrowthStageInitialTag => '初始';
+
+  @override
+  String get studioGrowthStageEndingTag => '结局';
+
+  @override
+  String studioGrowthStageSummary(Object avatar, Object id, Object illustration, Object transitions) {
+    return 'ID: $id · 转移 $transitions 条$avatar$illustration';
+  }
+
+  @override
+  String get studioGrowthStageAvatarTag => ' · 头像';
+
+  @override
+  String get studioGrowthStageIllustrationTag => ' · 立绘';
+
+  @override
+  String get studioGrowthMetricNewTitle => '新增指标';
+
+  @override
+  String get studioGrowthMetricEditTitle => '编辑指标';
+
+  @override
+  String get studioGrowthMetricInvalid => 'ID 须以小写字母开头（仅限小写字母/数字/下划线且不能为 intimacy），并填写展示名称。';
+
+  @override
+  String get studioGrowthMetricDefSection => '指标定义';
+
+  @override
+  String get studioGrowthMetricIdLabel => '标识符 ID（小写英文）';
+
+  @override
+  String get studioGrowthMetricNameLabel => '展示名称';
+
+  @override
+  String get studioGrowthMetricNamePh => '信任值';
+
+  @override
+  String get studioGrowthMetricDescLabel => '说明（可选）';
+
+  @override
+  String get studioGrowthMetricDescPh => '角色对用户的防备/信任程度';
+
+  @override
+  String get studioGrowthMetricMinLabel => '最小值';
+
+  @override
+  String get studioGrowthMetricMaxLabel => '最大值';
+
+  @override
+  String get studioGrowthMetricInitLabel => '初始值';
+
+  @override
+  String get studioGrowthMetricHideSwitch => '对玩家隐藏数值';
+
+  @override
+  String get studioGrowthStageNewTitle => '新增成长阶段';
+
+  @override
+  String get studioGrowthStageEditTitle => '编辑成长阶段';
+
+  @override
+  String get studioGrowthStageInvalid => '阶段 ID 须以小写字母开头（仅限小写字母/数字/下划线），并填写阶段名称。';
+
+  @override
+  String get studioGrowthStageBasicSection => '阶段基础信息';
+
+  @override
+  String get studioGrowthStageIdLabel => '阶段 ID（小写英文）';
+
+  @override
+  String get studioGrowthStageNameLabel => '阶段名称';
+
+  @override
+  String get studioGrowthStageNamePh => '初识 / 试探';
+
+  @override
+  String get studioGrowthStageSummaryLabel => '阶段简述';
+
+  @override
+  String get studioGrowthStageSummaryPh => '描述此阶段的关系状态';
+
+  @override
+  String get studioGrowthStageOverlayLabel => '提示词覆写（Prompt Overlay）';
+
+  @override
+  String get studioGrowthStageOverlayPh => '进入此阶段后叠加注入给模型的角色行为提示';
+
+  @override
+  String get studioGrowthStageSetInitial => '设为初始阶段';
+
+  @override
+  String get studioGrowthStageSetEnding => '设为结局阶段';
+
+  @override
+  String get studioGrowthStageAssetsSection => '阶段专属形象（可选）';
+
+  @override
+  String get studioGrowthStagePickAvatar => '选择阶段头像';
+
+  @override
+  String get studioGrowthStageChangeAvatar => '更换阶段头像';
+
+  @override
+  String get studioGrowthStagePickIllustration => '选择阶段立绘';
+
+  @override
+  String get studioGrowthStageChangeIllustration => '更换阶段立绘';
+
+  @override
+  String studioGrowthStageTransitionsSection(Object count) {
+    return '阶段转移分支（$count）';
+  }
+
+  @override
+  String get studioGrowthStageTransitionDefault => '数值条件';
+
+  @override
+  String get studioGrowthStageAddTransition => '添加转移分支';
+
+  @override
+  String get studioGrowthDefaultTransitionTrigger => '双方关系发生关键转折';
+
+  @override
+  String get studioGrowthDefaultStageName => '初识';
+
+  @override
+  String get studioGrowthDefaultStageSummary => '初次相遇，彼此试探与建立印象。';
+
+  @override
+  String get studioInvalidFormatTitle => '格式有误';
+
+  @override
+  String get studioPreviewOverviewSection => '角色卡总览';
+
+  @override
+  String get studioAnonymousAuthor => '匿名作者';
+
+  @override
+  String get studioPreviewStatsSection => '体积与模块构成';
+
+  @override
+  String get studioPreviewStatsNotEnabled => '未启用';
+
+  @override
+  String studioPreviewStatsWorldInfo(Object count, Object tokens) {
+    return '$count 条目（~$tokens tokens）';
+  }
+
+  @override
+  String studioPreviewStatsGrowth(Object metrics, Object stages, Object tokens) {
+    return '$stages 阶段 · $metrics 自定义指标（~$tokens tokens）';
+  }
+
+  @override
+  String get studioPreviewVisualAssets => '视觉资产';
+
+  @override
+  String get studioPreviewHasAvatar => '有头像';
+
+  @override
+  String get studioPreviewNoAvatar => '无头像';
+
+  @override
+  String get studioPreviewHasIllustration => '有立绘';
+
+  @override
+  String get studioPreviewNoIllustration => '无立绘';
+
+  @override
+  String get studioPreviewSaveSection => '保存与分发';
+
+  @override
+  String get studioPreviewSaveUpdate => '保存修改到预设库';
+
+  @override
+  String get studioPreviewSaveCreate => '保存到预设库';
+
+  @override
+  String get studioPreviewExportArchive => '导出为 .lumenflow 分享归档';
+
+  @override
+  String get studioPreviewSourceSection => '源码预览';
+
+  @override
+  String get studioPreviewSourceCollapse => '收起源码';
+
+  @override
+  String get studioPreviewSourceExpand => '展开查看生成的角色卡正文';
+
+  @override
+  String get studioWorldInfoNameLabel => '世界书名称';
+
+  @override
+  String get studioWorldInfoNamePlaceholder => '例如：星港编年史';
+
+  @override
+  String get studioWorldInfoDescLabel => '世界书简介（可选）';
+
+  @override
+  String get studioWorldInfoDescPlaceholder => '简述世界观范围与用法';
+
+  @override
+  String get studioWorldInfoImportJson => '导入 JSON';
+
+  @override
+  String get studioWorldInfoExportJson => '导出 JSON';
+
+  @override
+  String get studioWorldInfoEnableAll => '全部启用';
+
+  @override
+  String get studioWorldInfoDisableAll => '全部停用';
+
+  @override
+  String get studioWorldInfoFilterAll => '全部';
+
+  @override
+  String get studioWorldInfoDuplicate => '复制';
+
+  @override
+  String studioWorldInfoTestTokensDetail(Object bg, Object entry, Object total) {
+    return '背景 $bg + 条目 $entry = 总计 $total tokens';
+  }
+
+  @override
+  String studioWorldInfoTestSkipped(Object count, Object reasons) {
+    return '跳过 $count 条（$reasons）';
+  }
+
+  @override
+  String get studioWiEntryTagsLabel => '标签（逗号分隔，可选）';
+
+  @override
+  String get studioWiEntryTagsPlaceholder => '核心, 势力, 都市';
+
+  @override
+  String get studioWiEntryRegexInvalid => '正则表达式语法无效，请检查关键词。';
+
+  @override
+  String get studioWiUnlockSection => '成长解锁门控（可选）';
+
+  @override
+  String get studioWiUnlockStagesLabel => '允许解锁的阶段 ID（逗号分隔）';
+
+  @override
+  String get studioWiUnlockStagesPh => '例如：stage_2, stage_3';
+
+  @override
+  String get studioWiUnlockMinIntimacy => '最低亲密度';
+
+  @override
+  String get studioWiUnlockMaxIntimacy => '最高亲密度';
+
+  @override
+  String get studioWiUnlockMetricsLabel => '自定义指标门槛（每行一条：trust >= 40）';
+
+  @override
+  String get studioWiUnlockMetricsPh => 'trust >= 40';
+
+  @override
+  String get studioWiUnlockHidden => '未解锁前对玩家隐藏（防剧透）';
+
+  @override
+  String studioWiUnlockConditionSyntaxError(Object lines) {
+    return '门槛语法有误：$lines';
+  }
+
+  @override
+  String get studioGrowthImportJson => '导入 JSON';
+
+  @override
+  String get studioGrowthExportJson => '导出 JSON';
+
+  @override
+  String get studioGrowthValidationErrorTitle => '成长配置存在问题';
+
+  @override
+  String get studioGrowthMetricMaxGainLabel => '单轮最大增幅';
+
+  @override
+  String get studioGrowthMetricMaxLossLabel => '单轮最大降幅';
+
+  @override
+  String get studioGrowthMetricSpanError => '单轮增幅与降幅须在 1 ~ 数值跨度之间。';
+
+  @override
+  String get studioGrowthStageInitialRequired => '成长系统必须保留至少 1 个初始阶段。';
+
+  @override
+  String get studioGrowthTransitionNewTitle => '新增阶段跃迁';
+
+  @override
+  String get studioGrowthTransitionEditTitle => '编辑阶段跃迁';
+
+  @override
+  String get studioGrowthTransitionIdLabel => '跃迁 ID（小写英文）';
+
+  @override
+  String get studioGrowthTransitionTargetLabel => '目标阶段';
+
+  @override
+  String get studioGrowthTransitionTitleLabel => '里程碑标题（可选）';
+
+  @override
+  String get studioGrowthTransitionTitlePh => '例如：敞开心扉';
+
+  @override
+  String get studioGrowthTransitionPriorityLabel => '优先级（数值越大越优先）';
+
+  @override
+  String get studioGrowthTransitionReversible => '允许条件不满足时回退';
+
+  @override
+  String get studioGrowthTransitionConditionsLabel => '数值门槛（每行一条：intimacy >= 40）';
+
+  @override
+  String get studioGrowthTransitionConditionsPh => 'intimacy >= 40';
+
+  @override
+  String get studioGrowthTransitionNarrativeLabel => '叙事触发条件（可选）';
+
+  @override
+  String get studioGrowthTransitionNarrativePh => '例如：在危急时刻选择信任彼此';
+
+  @override
+  String get studioGrowthTransitionBeatLabel => '跃迁剧情节拍（可选）';
+
+  @override
+  String get studioGrowthTransitionBeatPh => '发生跃迁时给模型的演出提示';
+
+  @override
+  String get studioGrowthTransitionInvalid => '请填写合法的小写 ID、选择目标阶段，并至少设置一条数值门槛或叙事触发条件。';
+
+  @override
+  String get studioGrowthTransitionNoTarget => '请先创建至少 2 个阶段后再添加跃迁分支。';
+
+  @override
+  String get studioRawToStructuredConfirmTitle => '切换为结构化表单？';
+
+  @override
+  String get studioRawToStructuredConfirmMessage => '当前正文不是标准 <system_instruction> XML（或语法有误），切回表单将保留之前的表单内容并覆盖此处正文。是否继续？';
+
+  @override
+  String get studioRawToStructuredConfirmAction => '继续切换';
 }

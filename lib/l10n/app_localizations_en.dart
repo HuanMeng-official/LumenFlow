@@ -1554,44 +1554,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get roleCardGeneratorLink => 'Role Card Generator';
 
   @override
-  String get httpServerSwitchLabel => 'Role Card Generator Server';
-
-  @override
-  String get httpServerStatusRunning => 'Running';
-
-  @override
-  String get httpServerStatusStopped => 'Stopped';
-
-  @override
-  String get openGeneratorButton => 'Open Generator';
-
-  @override
-  String get httpServerDescription => 'Server running on port 5050, serving the role card generator page.';
-
-  @override
-  String get httpServerNotRunningTitle => 'Server Not Running';
-
-  @override
-  String get httpServerNotRunningMessage => 'The role card generator server is not running. Do you want to start the server?';
-
-  @override
-  String get startServerButton => 'Start';
-
-  @override
-  String get httpServerToggleTooltip => 'Toggle HTTP server status';
-
-  @override
   String openLinkFailed(String error) {
     return 'Failed to open link: $error';
   }
 
   @override
   String get currentTime => 'The following is the current time; do not proactively state the time unless the user asks:';
-
-  @override
-  String httpServerOperationFailed(String error) {
-    return 'HTTP server operation failed: $error';
-  }
 
   @override
   String get chatBackground => 'Chat Background';
@@ -2157,4 +2125,820 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get webSearchApiKeyRequired => 'Please enter a DeepSeek API Key first';
+
+  @override
+  String get studioCreateCharacterCard => 'New Character Card';
+
+  @override
+  String get studioImportCharacterCard => 'Import Character Card (.lumenflow / XML / TXT)';
+
+  @override
+  String get studioTitleNew => 'Character Studio';
+
+  @override
+  String get studioTitleEdit => 'Edit Character Card';
+
+  @override
+  String get studioDraftsButton => 'Drafts';
+
+  @override
+  String get studioTabCharacter => 'Card';
+
+  @override
+  String get studioTabWorldInfo => 'Lore';
+
+  @override
+  String get studioTabGrowth => 'Growth';
+
+  @override
+  String get studioTabMeta => 'Assets';
+
+  @override
+  String get studioTabPreview => 'Export';
+
+  @override
+  String get studioEmptyContentTitle => 'Empty Content';
+
+  @override
+  String get studioEmptyContentMessage => 'Please fill in the character fields or raw prompt text first.';
+
+  @override
+  String get studioExportInvalidTitle => 'Cannot Export .lumenflow';
+
+  @override
+  String get studioExportInvalidMessage => 'Please write a valid <system_instruction> XML character card first.';
+
+  @override
+  String get studioExportFailedTitle => 'Export Failed';
+
+  @override
+  String get studioUnnamedCharacter => 'Unnamed Character';
+
+  @override
+  String studioDraftsTitle(Object count) {
+    return 'Local Drafts ($count)';
+  }
+
+  @override
+  String get studioNewBlankCard => 'New Blank Card';
+
+  @override
+  String get studioNoDrafts => 'No saved drafts yet. Drafts are saved automatically while editing.';
+
+  @override
+  String get studioCurrentDraftSuffix => ' (Current)';
+
+  @override
+  String studioDraftUpdatedAt(Object day, Object month, Object time) {
+    return 'Updated $month/$day $time';
+  }
+
+  @override
+  String get studioEditModeSection => 'Edit Mode';
+
+  @override
+  String get studioEditModeFooter => 'Structured form generates standard <system_instruction> XML automatically; switch to Raw mode to paste or fine-tune XML / TXT.';
+
+  @override
+  String get studioModeStructured => 'Structured Form';
+
+  @override
+  String get studioModeRaw => 'Raw XML / TXT';
+
+  @override
+  String get studioRawSourceSection => 'Raw Prompt Source';
+
+  @override
+  String get studioRawSourceLabel => 'XML / TXT Body';
+
+  @override
+  String get studioMetaCoreSection => 'Core Identity (Meta)';
+
+  @override
+  String get studioRoleNameLabel => 'Character Name';
+
+  @override
+  String get studioRoleNamePlaceholder => 'e.g. Lu Yao';
+
+  @override
+  String get studioRoleNameEnLabel => 'English Name / Alias (Optional)';
+
+  @override
+  String get studioRoleNameEnPlaceholder => 'e.g. Aria';
+
+  @override
+  String get studioIdentityLabel => 'Identity';
+
+  @override
+  String get studioIdentityPlaceholder => 'Brief role, occupation, or relationship to the user';
+
+  @override
+  String get studioPhilosophyLabel => 'Core Philosophy';
+
+  @override
+  String get studioPhilosophyPlaceholder => 'Core beliefs, principles, or inner drive';
+
+  @override
+  String get studioAppearancePersonalitySection => 'Appearance & Personality';
+
+  @override
+  String get studioAppearanceLabel => 'Appearance (<appearance_traits>)';
+
+  @override
+  String get studioAppearancePlaceholder => 'Hair, eyes, attire, demeanor, and visual details';
+
+  @override
+  String get studioPersonalityLabel => 'Personality Logic (<personality_logic>)';
+
+  @override
+  String get studioPersonalityPlaceholder => 'Core traits, contrasts, emotional triggers, motivations';
+
+  @override
+  String get studioSpeechInteractionSection => 'Speech & Interaction';
+
+  @override
+  String get studioAddressingLabel => 'Addressing (<addressing_protocol>)';
+
+  @override
+  String get studioAddressingPlaceholder => 'Self-reference and how they address the user';
+
+  @override
+  String get studioLinguisticLabel => 'Linguistic Style (<linguistic_style>)';
+
+  @override
+  String get studioLinguisticPlaceholder => 'Catchphrases, rhythm, vocabulary, punctuation habits';
+
+  @override
+  String get studioBehaviorLabel => 'Behavior & Narrative (<behavior_narrative_rules>)';
+
+  @override
+  String get studioBehaviorPlaceholder => 'Action description style, POV, pacing habits';
+
+  @override
+  String get studioInteractionLabel => 'Interaction Strategy (<interaction_strategy>)';
+
+  @override
+  String get studioInteractionPlaceholder => 'How they respond to questions, comfort, or advance dialogue';
+
+  @override
+  String get studioAdvancedSection => 'Advanced Mind & Constraints (Optional)';
+
+  @override
+  String get studioAdvancedCollapse => 'Hide Advanced Tags';
+
+  @override
+  String get studioAdvancedExpand => 'Show Internal Monologue / Emotional Depth / Knowledge / Constraints';
+
+  @override
+  String get studioInternalMonologueLabel => 'Internal Monologue (<internal_monologue>)';
+
+  @override
+  String get studioInternalMonologuePlaceholder => 'Optional: how inner thoughts are shown';
+
+  @override
+  String get studioEmotionalDepthLabel => 'Emotional Depth (<emotional_depth>)';
+
+  @override
+  String get studioEmotionalDepthPlaceholder => 'Optional: emotional layers and vulnerability';
+
+  @override
+  String get studioKnowledgeFilterLabel => 'Knowledge Filter (<knowledge_filter>)';
+
+  @override
+  String get studioKnowledgeFilterPlaceholder => 'Optional: what the character knows and does not know';
+
+  @override
+  String get studioNegativeConstraintsLabel => 'Negative Constraints (<negative_constraints>)';
+
+  @override
+  String get studioNegativeConstraintsPlaceholder => 'Optional: forbidden OOC behaviors, never speak for the user, etc.';
+
+  @override
+  String get studioExampleSection => 'Example Dialogue';
+
+  @override
+  String get studioExampleLabel => 'Example Dialogue (<example_dialogue>)';
+
+  @override
+  String get studioExamplePlaceholder => 'Provide 1-3 sample exchanges to anchor tone and style';
+
+  @override
+  String get studioMetaProfileSection => 'Card Metadata';
+
+  @override
+  String get studioVisualAssetsSection => 'Avatar & Illustration';
+
+  @override
+  String get studioVisualAssetsFooter => 'Supports PNG / JPG / WebP. Images are automatically normalized (1:1 for avatar, portrait transparent PNG for illustration).';
+
+  @override
+  String get studioAvatarTitle => 'Avatar';
+
+  @override
+  String get studioIllustrationTitle => 'Illustration';
+
+  @override
+  String get studioAssetSet => 'Configured';
+
+  @override
+  String get studioAssetUnset => 'Not set';
+
+  @override
+  String get studioPickImage => 'Choose Image';
+
+  @override
+  String get studioReplaceImage => 'Replace';
+
+  @override
+  String get studioWorldInfoSwitchSection => 'World Info';
+
+  @override
+  String get studioWorldInfoSwitchFooter => 'Includes world_info.json with the card to inject lore dynamically by keywords.';
+
+  @override
+  String get studioWorldInfoEnable => 'Enable World Info';
+
+  @override
+  String get studioWorldInfoGlobalSection => 'Global Background & Budget';
+
+  @override
+  String get studioWorldInfoBgLabel => 'World Background (Always Injected)';
+
+  @override
+  String get studioWorldInfoBgPlaceholder => 'Setting tone, era, core world rules, etc.';
+
+  @override
+  String get studioWorldInfoScanDepth => 'Scan Depth';
+
+  @override
+  String get studioWorldInfoBudget => 'Token Budget';
+
+  @override
+  String get studioWorldInfoMinAct => 'Min Active';
+
+  @override
+  String get studioWorldInfoRecDepth => 'Recursion';
+
+  @override
+  String studioWorldInfoEntriesSection(Object count) {
+    return 'World Info Entries ($count)';
+  }
+
+  @override
+  String get studioWorldInfoSearchPlaceholder => 'Search title, keywords, or content...';
+
+  @override
+  String get studioWorldInfoAddEntry => 'Add Entry';
+
+  @override
+  String get studioWorldInfoEmptyEntries => 'No entries yet. Tap Add Entry to create one.';
+
+  @override
+  String get studioWorldInfoNoMatch => 'No matching entries.';
+
+  @override
+  String studioWorldInfoEntrySummary(Object keys, Object priority) {
+    return 'Keys: $keys · Priority $priority';
+  }
+
+  @override
+  String get studioWorldInfoTestSection => 'Activation Test';
+
+  @override
+  String get studioWorldInfoTestPlaceholder => 'Enter sample chat text to test matched entries...';
+
+  @override
+  String get studioWorldInfoTestRun => 'Test';
+
+  @override
+  String studioWorldInfoTestResult(Object count, Object tokens) {
+    return 'Matched $count entries · ~$tokens tokens';
+  }
+
+  @override
+  String get studioWiEntryNewTitle => 'New World Info Entry';
+
+  @override
+  String get studioWiEntryEditTitle => 'Edit World Info Entry';
+
+  @override
+  String get studioWiEntryInvalidTitle => 'Cannot Save Entry';
+
+  @override
+  String get studioWiEntryInvalidMessage => 'Please enter at least 1 trigger keyword and entry content.';
+
+  @override
+  String get studioWiEntryTriggerSection => 'Triggers & Content';
+
+  @override
+  String get studioWiEntryEnable => 'Enabled';
+
+  @override
+  String get studioWiEntryTitleLabel => 'Title';
+
+  @override
+  String get studioWiEntryTitlePlaceholder => 'e.g. Starport Laws';
+
+  @override
+  String get studioWiEntryKeysLabel => 'Primary Keys (comma or newline separated)';
+
+  @override
+  String get studioWiEntryKeysPlaceholder => 'starport, harbor, pass';
+
+  @override
+  String get studioWiEntrySecKeysLabel => 'Secondary Keys (optional, must match with primary)';
+
+  @override
+  String get studioWiEntrySecKeysPlaceholder => 'Leave empty to require primary keys only';
+
+  @override
+  String get studioWiEntryContentLabel => 'Content';
+
+  @override
+  String get studioWiEntryContentPlaceholder => 'Lore injected when keywords match';
+
+  @override
+  String get studioWiEntryMatchSection => 'Matching & Position';
+
+  @override
+  String get studioWiEntryCategory => 'Category';
+
+  @override
+  String get studioWiEntryMatchMode => 'Match Mode';
+
+  @override
+  String get studioWiMatchSubstring => 'Substring';
+
+  @override
+  String get studioWiMatchWord => 'Whole Word';
+
+  @override
+  String get studioWiMatchRegex => 'Regex';
+
+  @override
+  String get studioWiEntryPosition => 'Position';
+
+  @override
+  String get studioWiPosBeforePreset => 'Before Card';
+
+  @override
+  String get studioWiPosAfterPreset => 'After Card';
+
+  @override
+  String get studioWiPosAtDepth => 'At Depth';
+
+  @override
+  String get studioWiEntryCaseSensitive => 'Case Sensitive';
+
+  @override
+  String get studioWiEntryRecursive => 'Allow Recursive Triggers';
+
+  @override
+  String get studioWiEntryAdvancedSection => 'Advanced Scheduling';
+
+  @override
+  String get studioWiEntryPriority => 'Priority (higher runs first)';
+
+  @override
+  String get studioWiEntryDepth => 'Depth (messages from latest)';
+
+  @override
+  String get studioWiEntryGroup => 'Inclusion Group (max 1 active per group)';
+
+  @override
+  String get studioWiEntryGroupPlaceholder => 'Optional';
+
+  @override
+  String get studioWiEntryProbability => 'Probability (0-100)';
+
+  @override
+  String get studioWiEntrySticky => 'Sticky Turns';
+
+  @override
+  String get studioWiEntryCooldown => 'Cooldown Turns';
+
+  @override
+  String get studioWiCatCharacter => 'Character';
+
+  @override
+  String get studioWiCatLocation => 'Location';
+
+  @override
+  String get studioWiCatItem => 'Item';
+
+  @override
+  String get studioWiCatRule => 'Rule';
+
+  @override
+  String get studioWiCatEvent => 'Event';
+
+  @override
+  String get studioWiCatLore => 'Lore';
+
+  @override
+  String get studioWiCatOther => 'Other';
+
+  @override
+  String get studioGrowthSwitchSection => 'Character Growth';
+
+  @override
+  String get studioGrowthSwitchFooter => 'Includes growth.json to track intimacy, custom metrics, and relationship stages per conversation.';
+
+  @override
+  String get studioGrowthEnable => 'Enable Growth System';
+
+  @override
+  String get studioGrowthIntimacySection => 'Built-in Intimacy Axis';
+
+  @override
+  String get studioGrowthIntimacyLabel => 'Display Label (defaults to Intimacy)';
+
+  @override
+  String get studioGrowthIntimacyLabelPh => 'e.g. Trust / Bond';
+
+  @override
+  String get studioGrowthIntimacyDesc => 'Semantic Guide (for model)';
+
+  @override
+  String get studioGrowthIntimacyDescPh => 'e.g. Familiarity and trust, not necessarily romance';
+
+  @override
+  String get studioGrowthInitVal => 'Initial (0-100)';
+
+  @override
+  String get studioGrowthMaxGain => 'Max +/turn';
+
+  @override
+  String get studioGrowthMaxLoss => 'Max -/turn';
+
+  @override
+  String studioGrowthMetricsSection(Object count, Object max) {
+    return 'Custom Metrics ($count/$max)';
+  }
+
+  @override
+  String get studioGrowthAddMetric => 'Add Custom Metric';
+
+  @override
+  String studioGrowthStagesSection(Object count, Object max) {
+    return 'Growth Stages ($count/$max)';
+  }
+
+  @override
+  String get studioGrowthAddStage => 'Add Stage';
+
+  @override
+  String studioGrowthMetricSummary(Object hidden, Object initial, Object max, Object min) {
+    return 'Range $min~$max · Init $initial$hidden';
+  }
+
+  @override
+  String get studioGrowthMetricHiddenTag => ' · Hidden';
+
+  @override
+  String get studioGrowthStageInitialTag => 'Initial';
+
+  @override
+  String get studioGrowthStageEndingTag => 'Ending';
+
+  @override
+  String studioGrowthStageSummary(Object avatar, Object id, Object illustration, Object transitions) {
+    return 'ID: $id · $transitions transitions$avatar$illustration';
+  }
+
+  @override
+  String get studioGrowthStageAvatarTag => ' · Avatar';
+
+  @override
+  String get studioGrowthStageIllustrationTag => ' · Illustration';
+
+  @override
+  String get studioGrowthMetricNewTitle => 'New Metric';
+
+  @override
+  String get studioGrowthMetricEditTitle => 'Edit Metric';
+
+  @override
+  String get studioGrowthMetricInvalid => 'ID must start with a lowercase letter (a-z, 0-9, _ only, not intimacy) and have a display name.';
+
+  @override
+  String get studioGrowthMetricDefSection => 'Metric Definition';
+
+  @override
+  String get studioGrowthMetricIdLabel => 'ID (lowercase)';
+
+  @override
+  String get studioGrowthMetricNameLabel => 'Display Name';
+
+  @override
+  String get studioGrowthMetricNamePh => 'Trust';
+
+  @override
+  String get studioGrowthMetricDescLabel => 'Description (Optional)';
+
+  @override
+  String get studioGrowthMetricDescPh => 'Level of trust toward the user';
+
+  @override
+  String get studioGrowthMetricMinLabel => 'Min';
+
+  @override
+  String get studioGrowthMetricMaxLabel => 'Max';
+
+  @override
+  String get studioGrowthMetricInitLabel => 'Initial';
+
+  @override
+  String get studioGrowthMetricHideSwitch => 'Hide Value from User';
+
+  @override
+  String get studioGrowthStageNewTitle => 'New Stage';
+
+  @override
+  String get studioGrowthStageEditTitle => 'Edit Stage';
+
+  @override
+  String get studioGrowthStageInvalid => 'Stage ID must start with a lowercase letter (a-z, 0-9, _ only) and have a stage name.';
+
+  @override
+  String get studioGrowthStageBasicSection => 'Stage Info';
+
+  @override
+  String get studioGrowthStageIdLabel => 'Stage ID (lowercase)';
+
+  @override
+  String get studioGrowthStageNameLabel => 'Stage Name';
+
+  @override
+  String get studioGrowthStageNamePh => 'First Meeting';
+
+  @override
+  String get studioGrowthStageSummaryLabel => 'Summary';
+
+  @override
+  String get studioGrowthStageSummaryPh => 'Describe the relationship state in this stage';
+
+  @override
+  String get studioGrowthStageOverlayLabel => 'Prompt Overlay';
+
+  @override
+  String get studioGrowthStageOverlayPh => 'Behavior guidance injected while in this stage';
+
+  @override
+  String get studioGrowthStageSetInitial => 'Set as Initial Stage';
+
+  @override
+  String get studioGrowthStageSetEnding => 'Set as Ending Stage';
+
+  @override
+  String get studioGrowthStageAssetsSection => 'Stage-Specific Assets (Optional)';
+
+  @override
+  String get studioGrowthStagePickAvatar => 'Stage Avatar';
+
+  @override
+  String get studioGrowthStageChangeAvatar => 'Change Avatar';
+
+  @override
+  String get studioGrowthStagePickIllustration => 'Stage Illustration';
+
+  @override
+  String get studioGrowthStageChangeIllustration => 'Change Illustration';
+
+  @override
+  String studioGrowthStageTransitionsSection(Object count) {
+    return 'Transitions ($count)';
+  }
+
+  @override
+  String get studioGrowthStageTransitionDefault => 'Metric condition';
+
+  @override
+  String get studioGrowthStageAddTransition => 'Add Transition';
+
+  @override
+  String get studioGrowthDefaultTransitionTrigger => 'A turning point occurs in the relationship';
+
+  @override
+  String get studioGrowthDefaultStageName => 'First Meeting';
+
+  @override
+  String get studioGrowthDefaultStageSummary => 'Initial encounter and first impressions.';
+
+  @override
+  String get studioInvalidFormatTitle => 'Invalid Format';
+
+  @override
+  String get studioPreviewOverviewSection => 'Card Overview';
+
+  @override
+  String get studioAnonymousAuthor => 'Anonymous';
+
+  @override
+  String get studioPreviewStatsSection => 'Size & Modules';
+
+  @override
+  String get studioPreviewStatsNotEnabled => 'Disabled';
+
+  @override
+  String studioPreviewStatsWorldInfo(Object count, Object tokens) {
+    return '$count entries (~$tokens tokens)';
+  }
+
+  @override
+  String studioPreviewStatsGrowth(Object metrics, Object stages, Object tokens) {
+    return '$stages stages · $metrics metrics (~$tokens tokens)';
+  }
+
+  @override
+  String get studioPreviewVisualAssets => 'Visual Assets';
+
+  @override
+  String get studioPreviewHasAvatar => 'Avatar';
+
+  @override
+  String get studioPreviewNoAvatar => 'No Avatar';
+
+  @override
+  String get studioPreviewHasIllustration => 'Illustration';
+
+  @override
+  String get studioPreviewNoIllustration => 'No Illustration';
+
+  @override
+  String get studioPreviewSaveSection => 'Save & Export';
+
+  @override
+  String get studioPreviewSaveUpdate => 'Save Changes to Library';
+
+  @override
+  String get studioPreviewSaveCreate => 'Save to Library';
+
+  @override
+  String get studioPreviewExportArchive => 'Export .lumenflow Archive';
+
+  @override
+  String get studioPreviewSourceSection => 'Source Preview';
+
+  @override
+  String get studioPreviewSourceCollapse => 'Hide Source';
+
+  @override
+  String get studioPreviewSourceExpand => 'Show Generated Card Source';
+
+  @override
+  String get studioWorldInfoNameLabel => 'World Info Name';
+
+  @override
+  String get studioWorldInfoNamePlaceholder => 'e.g. Starport Chronicles';
+
+  @override
+  String get studioWorldInfoDescLabel => 'Description (Optional)';
+
+  @override
+  String get studioWorldInfoDescPlaceholder => 'Brief summary of this lorebook';
+
+  @override
+  String get studioWorldInfoImportJson => 'Import JSON';
+
+  @override
+  String get studioWorldInfoExportJson => 'Export JSON';
+
+  @override
+  String get studioWorldInfoEnableAll => 'Enable All';
+
+  @override
+  String get studioWorldInfoDisableAll => 'Disable All';
+
+  @override
+  String get studioWorldInfoFilterAll => 'All';
+
+  @override
+  String get studioWorldInfoDuplicate => 'Duplicate';
+
+  @override
+  String studioWorldInfoTestTokensDetail(Object bg, Object entry, Object total) {
+    return 'Background $bg + Entries $entry = Total $total tokens';
+  }
+
+  @override
+  String studioWorldInfoTestSkipped(Object count, Object reasons) {
+    return 'Skipped $count ($reasons)';
+  }
+
+  @override
+  String get studioWiEntryTagsLabel => 'Tags (comma separated, optional)';
+
+  @override
+  String get studioWiEntryTagsPlaceholder => 'core, faction, city';
+
+  @override
+  String get studioWiEntryRegexInvalid => 'Invalid regular expression in keywords.';
+
+  @override
+  String get studioWiUnlockSection => 'Growth Unlock Gate (Optional)';
+
+  @override
+  String get studioWiUnlockStagesLabel => 'Allowed Stage IDs (comma separated)';
+
+  @override
+  String get studioWiUnlockStagesPh => 'e.g. stage_2, stage_3';
+
+  @override
+  String get studioWiUnlockMinIntimacy => 'Min Intimacy';
+
+  @override
+  String get studioWiUnlockMaxIntimacy => 'Max Intimacy';
+
+  @override
+  String get studioWiUnlockMetricsLabel => 'Metric Conditions (one per line: trust >= 40)';
+
+  @override
+  String get studioWiUnlockMetricsPh => 'trust >= 40';
+
+  @override
+  String get studioWiUnlockHidden => 'Hide from user until unlocked';
+
+  @override
+  String studioWiUnlockConditionSyntaxError(Object lines) {
+    return 'Invalid condition syntax: $lines';
+  }
+
+  @override
+  String get studioGrowthImportJson => 'Import JSON';
+
+  @override
+  String get studioGrowthExportJson => 'Export JSON';
+
+  @override
+  String get studioGrowthValidationErrorTitle => 'Growth Configuration Issues';
+
+  @override
+  String get studioGrowthMetricMaxGainLabel => 'Max Gain / Turn';
+
+  @override
+  String get studioGrowthMetricMaxLossLabel => 'Max Loss / Turn';
+
+  @override
+  String get studioGrowthMetricSpanError => 'Max gain and max loss must be between 1 and (max - min).';
+
+  @override
+  String get studioGrowthStageInitialRequired => 'At least 1 stage must remain marked as the initial stage.';
+
+  @override
+  String get studioGrowthTransitionNewTitle => 'New Transition';
+
+  @override
+  String get studioGrowthTransitionEditTitle => 'Edit Transition';
+
+  @override
+  String get studioGrowthTransitionIdLabel => 'Transition ID (lowercase)';
+
+  @override
+  String get studioGrowthTransitionTargetLabel => 'Target Stage';
+
+  @override
+  String get studioGrowthTransitionTitleLabel => 'Milestone Title (Optional)';
+
+  @override
+  String get studioGrowthTransitionTitlePh => 'e.g. Opening Up';
+
+  @override
+  String get studioGrowthTransitionPriorityLabel => 'Priority (higher runs first)';
+
+  @override
+  String get studioGrowthTransitionReversible => 'Reversible';
+
+  @override
+  String get studioGrowthTransitionConditionsLabel => 'Metric Conditions (one per line: intimacy >= 40)';
+
+  @override
+  String get studioGrowthTransitionConditionsPh => 'intimacy >= 40';
+
+  @override
+  String get studioGrowthTransitionNarrativeLabel => 'Narrative Trigger (Optional)';
+
+  @override
+  String get studioGrowthTransitionNarrativePh => 'e.g. Choosing to trust each other in crisis';
+
+  @override
+  String get studioGrowthTransitionBeatLabel => 'Transition Beat (Optional)';
+
+  @override
+  String get studioGrowthTransitionBeatPh => 'Scene direction injected when transitioning';
+
+  @override
+  String get studioGrowthTransitionInvalid => 'Please provide a valid lowercase ID, target stage, and at least one metric condition or narrative trigger.';
+
+  @override
+  String get studioGrowthTransitionNoTarget => 'Create at least 2 stages before adding a transition.';
+
+  @override
+  String get studioRawToStructuredConfirmTitle => 'Switch to Structured Form?';
+
+  @override
+  String get studioRawToStructuredConfirmMessage => 'The current text is not standard <system_instruction> XML (or has syntax errors). Switching back will keep previous form fields instead. Continue?';
+
+  @override
+  String get studioRawToStructuredConfirmAction => 'Switch';
 }

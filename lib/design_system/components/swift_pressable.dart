@@ -276,38 +276,44 @@ class SwiftButton extends StatelessWidget {
     final effectiveRadius =
         radius ?? (isIconOnly ? SwiftRadius.xs : SwiftRadius.sm);
 
-    final Widget inner = child ??
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (icon != null) Icon(icon, size: iconSize, color: fg),
-            if (icon != null && label != null) const SizedBox(width: 6),
-            if (label != null)
-              Flexible(
-                child: Text(
-                  label!,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: SwiftTypography.subheadline(
-                    context,
-                    color: fg,
-                    weight: style == SwiftButtonStyle.filled
-                        ? FontWeight.w600
-                        : FontWeight.w500,
-                  ).copyWith(fontSize: fontSize),
+    final Widget inner = Align(
+      alignment: Alignment.center,
+      widthFactor: 1.0,
+      heightFactor: 1.0,
+      child: child ??
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (icon != null) Icon(icon, size: iconSize, color: fg),
+              if (icon != null && label != null) const SizedBox(width: 6),
+              if (label != null)
+                Flexible(
+                  child: Text(
+                    label!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: SwiftTypography.subheadline(
+                      context,
+                      color: fg,
+                      weight: style == SwiftButtonStyle.filled
+                          ? FontWeight.w600
+                          : FontWeight.w500,
+                    ).copyWith(fontSize: fontSize),
+                  ),
                 ),
-              ),
-            if (trailingIcon != null) ...[
-              const SizedBox(width: 4),
-              Icon(
-                trailingIcon,
-                size: iconSize - 3,
-                color: fg.withValues(alpha: 0.72),
-              ),
+              if (trailingIcon != null) ...[
+                const SizedBox(width: 4),
+                Icon(
+                  trailingIcon,
+                  size: iconSize - 3,
+                  color: fg.withValues(alpha: 0.72),
+                ),
+              ],
             ],
-          ],
-        );
+          ),
+    );
 
     final pressable = SwiftPressable(
       onPressed: onPressed,

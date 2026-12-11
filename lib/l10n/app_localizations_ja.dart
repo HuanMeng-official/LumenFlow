@@ -1554,44 +1554,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get roleCardGeneratorLink => 'ロールカードジェネレーター';
 
   @override
-  String get httpServerSwitchLabel => 'ロールカードジェネレーターサーバー';
-
-  @override
-  String get httpServerStatusRunning => '実行中';
-
-  @override
-  String get httpServerStatusStopped => '停止中';
-
-  @override
-  String get openGeneratorButton => 'ジェネレーターを開く';
-
-  @override
-  String get httpServerDescription => 'サーバーはポート5050で動作し、ロールカードジェネレーターページを提供します。';
-
-  @override
-  String get httpServerNotRunningTitle => 'サーバーが実行されていません';
-
-  @override
-  String get httpServerNotRunningMessage => 'ロールカードジェネレーターサーバーが起動していません。サーバーを起動しますか？';
-
-  @override
-  String get startServerButton => '起動';
-
-  @override
-  String get httpServerToggleTooltip => 'HTTPサーバーの状態を切り替え';
-
-  @override
   String openLinkFailed(String error) {
     return 'リンクを開けませんでした: $error';
   }
 
   @override
   String get currentTime => '以下は現在の時刻です。ユーザーが尋ねない限り、積極的に時刻を述べないでください：';
-
-  @override
-  String httpServerOperationFailed(String error) {
-    return 'HTTPサーバー操作に失敗しました: $error';
-  }
 
   @override
   String get chatBackground => 'チャット背景';
@@ -2157,4 +2125,820 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get webSearchApiKeyRequired => '先に DeepSeek API Key を入力してください';
+
+  @override
+  String get studioCreateCharacterCard => '新規キャラクターカード';
+
+  @override
+  String get studioImportCharacterCard => 'キャラクターカードをインポート (.lumenflow / XML / TXT)';
+
+  @override
+  String get studioTitleNew => 'キャラクタースタジオ';
+
+  @override
+  String get studioTitleEdit => 'キャラクターカードを編集';
+
+  @override
+  String get studioDraftsButton => '下書き';
+
+  @override
+  String get studioTabCharacter => 'カード';
+
+  @override
+  String get studioTabWorldInfo => '世界書';
+
+  @override
+  String get studioTabGrowth => '成長';
+
+  @override
+  String get studioTabMeta => '画像';
+
+  @override
+  String get studioTabPreview => '書き出し';
+
+  @override
+  String get studioEmptyContentTitle => '内容が空です';
+
+  @override
+  String get studioEmptyContentMessage => 'キャラクター設定またはプロンプト本文を入力してください。';
+
+  @override
+  String get studioExportInvalidTitle => '.lumenflow を書き出せません';
+
+  @override
+  String get studioExportInvalidMessage => '有効な <system_instruction> XML キャラクターカードを作成してください。';
+
+  @override
+  String get studioExportFailedTitle => '書き出し失敗';
+
+  @override
+  String get studioUnnamedCharacter => '名称未設定のキャラクター';
+
+  @override
+  String studioDraftsTitle(Object count) {
+    return 'ローカル下書き ($count)';
+  }
+
+  @override
+  String get studioNewBlankCard => '新規白紙カード';
+
+  @override
+  String get studioNoDrafts => '保存された下書きはまだありません。編集内容は自動保存されます。';
+
+  @override
+  String get studioCurrentDraftSuffix => '（現在）';
+
+  @override
+  String studioDraftUpdatedAt(Object day, Object month, Object time) {
+    return '更新 $month/$day $time';
+  }
+
+  @override
+  String get studioEditModeSection => '編集モード';
+
+  @override
+  String get studioEditModeFooter => '構造化フォームは標準 <system_instruction> XML を自動生成します。生データモードでは XML / TXT を直接編集できます。';
+
+  @override
+  String get studioModeStructured => '構造化フォーム';
+
+  @override
+  String get studioModeRaw => '生 XML / TXT';
+
+  @override
+  String get studioRawSourceSection => 'プロンプトソース';
+
+  @override
+  String get studioRawSourceLabel => 'XML / TXT 本文';
+
+  @override
+  String get studioMetaCoreSection => '基本アイデンティティ (Meta)';
+
+  @override
+  String get studioRoleNameLabel => 'キャラクター名';
+
+  @override
+  String get studioRoleNamePlaceholder => '例：陸遥';
+
+  @override
+  String get studioRoleNameEnLabel => '英名・別名（任意）';
+
+  @override
+  String get studioRoleNameEnPlaceholder => '例：Lu Yao';
+
+  @override
+  String get studioIdentityLabel => '身分・立場';
+
+  @override
+  String get studioIdentityPlaceholder => '役割、職業、またはユーザーとの関係性を簡潔に記述';
+
+  @override
+  String get studioPhilosophyLabel => '核となる信条・価値観';
+
+  @override
+  String get studioPhilosophyPlaceholder => 'キャラクターの最も重要な信念、原則、内面の望み';
+
+  @override
+  String get studioAppearancePersonalitySection => '外見と性格';
+
+  @override
+  String get studioAppearanceLabel => '外見の特徴 (<appearance_traits>)';
+
+  @override
+  String get studioAppearancePlaceholder => '髪色、瞳の色、服装、佇まい、外見の細部';
+
+  @override
+  String get studioPersonalityLabel => '性格ロジック (<personality_logic>)';
+
+  @override
+  String get studioPersonalityPlaceholder => '性格の土台、ギャップ、感情のトリガーと行動動機';
+
+  @override
+  String get studioSpeechInteractionSection => '口調と対話方針';
+
+  @override
+  String get studioAddressingLabel => '呼称ルール (<addressing_protocol>)';
+
+  @override
+  String get studioAddressingPlaceholder => '一人称とユーザーの呼び方（関係変化による推移など）';
+
+  @override
+  String get studioLinguisticLabel => '話し方・文体 (<linguistic_style>)';
+
+  @override
+  String get studioLinguisticPlaceholder => '口癖、文のリズム、語彙の癖、句読点の使い方';
+
+  @override
+  String get studioBehaviorLabel => '行動・描写ルール (<behavior_narrative_rules>)';
+
+  @override
+  String get studioBehaviorPlaceholder => 'ト書きの描写スタイル、視点、シーンの進め方';
+
+  @override
+  String get studioInteractionLabel => '対話戦略 (<interaction_strategy>)';
+
+  @override
+  String get studioInteractionPlaceholder => '質問への応答、慰め方、会話の広げ方';
+
+  @override
+  String get studioAdvancedSection => '高度な心理・制約（任意）';
+
+  @override
+  String get studioAdvancedCollapse => '高度なタグを閉じる';
+
+  @override
+  String get studioAdvancedExpand => '内心の独白・感情の深み・知識境界・禁止事項を表示';
+
+  @override
+  String get studioInternalMonologueLabel => '内心の独白 (<internal_monologue>)';
+
+  @override
+  String get studioInternalMonologuePlaceholder => '任意：心理描写の表現方法';
+
+  @override
+  String get studioEmotionalDepthLabel => '感情の深み (<emotional_depth>)';
+
+  @override
+  String get studioEmotionalDepthPlaceholder => '任意：感情の層や脆さの表現';
+
+  @override
+  String get studioKnowledgeFilterLabel => '知識境界 (<knowledge_filter>)';
+
+  @override
+  String get studioKnowledgeFilterPlaceholder => '任意：キャラクターが知っていること・知らないこと';
+
+  @override
+  String get studioNegativeConstraintsLabel => '禁止事項 (<negative_constraints>)';
+
+  @override
+  String get studioNegativeConstraintsPlaceholder => '任意：キャラ崩壊の禁止、ユーザー発言の代弁禁止など';
+
+  @override
+  String get studioExampleSection => '会話例';
+
+  @override
+  String get studioExampleLabel => '会話例 (<example_dialogue>)';
+
+  @override
+  String get studioExamplePlaceholder => '口調を安定させるための典型的な会話例を 1〜3 組記述';
+
+  @override
+  String get studioMetaProfileSection => 'カード情報';
+
+  @override
+  String get studioVisualAssetsSection => 'アバターと立ち絵';
+
+  @override
+  String get studioVisualAssetsFooter => 'PNG / JPG / WebP 対応。サイズと容量は自動最適化されます（アバター 1:1、立ち絵は縦長透過 PNG 推奨）。';
+
+  @override
+  String get studioAvatarTitle => 'アバター';
+
+  @override
+  String get studioIllustrationTitle => '立ち絵';
+
+  @override
+  String get studioAssetSet => '設定済み';
+
+  @override
+  String get studioAssetUnset => '未設定';
+
+  @override
+  String get studioPickImage => '画像を選択';
+
+  @override
+  String get studioReplaceImage => '変更';
+
+  @override
+  String get studioWorldInfoSwitchSection => '世界書 (World Info)';
+
+  @override
+  String get studioWorldInfoSwitchFooter => '有効にすると world_info.json が同梱され、キーワードに応じて設定が動的に挿入されます。';
+
+  @override
+  String get studioWorldInfoEnable => '世界書を有効にする';
+
+  @override
+  String get studioWorldInfoGlobalSection => '共通背景と予算';
+
+  @override
+  String get studioWorldInfoBgLabel => '世界背景（常時挿入）';
+
+  @override
+  String get studioWorldInfoBgPlaceholder => '世界観のトーン、時代背景、基本ルールなど';
+
+  @override
+  String get studioWorldInfoScanDepth => '走査深度';
+
+  @override
+  String get studioWorldInfoBudget => 'Token 上限';
+
+  @override
+  String get studioWorldInfoMinAct => '最小発動';
+
+  @override
+  String get studioWorldInfoRecDepth => '再帰深度';
+
+  @override
+  String studioWorldInfoEntriesSection(Object count) {
+    return '世界書エントリ ($count)';
+  }
+
+  @override
+  String get studioWorldInfoSearchPlaceholder => 'タイトル・キーワード・本文を検索…';
+
+  @override
+  String get studioWorldInfoAddEntry => '新規エントリ';
+
+  @override
+  String get studioWorldInfoEmptyEntries => 'エントリがありません。「新規エントリ」から作成してください。';
+
+  @override
+  String get studioWorldInfoNoMatch => '一致するエントリがありません。';
+
+  @override
+  String studioWorldInfoEntrySummary(Object keys, Object priority) {
+    return 'キーワード: $keys · 優先度 $priority';
+  }
+
+  @override
+  String get studioWorldInfoTestSection => '発動テスト';
+
+  @override
+  String get studioWorldInfoTestPlaceholder => '模擬会話テキストを入力してヒットするエントリを確認…';
+
+  @override
+  String get studioWorldInfoTestRun => 'テスト実行';
+
+  @override
+  String studioWorldInfoTestResult(Object count, Object tokens) {
+    return '$count 件ヒット · 約 $tokens tokens';
+  }
+
+  @override
+  String get studioWiEntryNewTitle => '新規世界書エントリ';
+
+  @override
+  String get studioWiEntryEditTitle => '世界書エントリを編集';
+
+  @override
+  String get studioWiEntryInvalidTitle => '保存できません';
+
+  @override
+  String get studioWiEntryInvalidMessage => 'トリガーキーワードを 1 つ以上と本文を入力してください。';
+
+  @override
+  String get studioWiEntryTriggerSection => 'トリガーと本文';
+
+  @override
+  String get studioWiEntryEnable => '有効';
+
+  @override
+  String get studioWiEntryTitleLabel => 'タイトル';
+
+  @override
+  String get studioWiEntryTitlePlaceholder => '例：星港法規';
+
+  @override
+  String get studioWiEntryKeysLabel => '主キーワード（カンマまたは改行区切り）';
+
+  @override
+  String get studioWiEntryKeysPlaceholder => '星港, 港務局, 通行証';
+
+  @override
+  String get studioWiEntrySecKeysLabel => '副キーワード（任意・主キーワードと同時一致が必要）';
+
+  @override
+  String get studioWiEntrySecKeysPlaceholder => '空欄の場合は主キーワードのみで発動';
+
+  @override
+  String get studioWiEntryContentLabel => '内容';
+
+  @override
+  String get studioWiEntryContentPlaceholder => 'キーワード一致時にモデルへ渡す設定文';
+
+  @override
+  String get studioWiEntryMatchSection => '一致条件と挿入位置';
+
+  @override
+  String get studioWiEntryCategory => 'カテゴリ';
+
+  @override
+  String get studioWiEntryMatchMode => '一致モード';
+
+  @override
+  String get studioWiMatchSubstring => '部分一致';
+
+  @override
+  String get studioWiMatchWord => '単語一致';
+
+  @override
+  String get studioWiMatchRegex => '正規表現';
+
+  @override
+  String get studioWiEntryPosition => '挿入位置';
+
+  @override
+  String get studioWiPosBeforePreset => 'カード前';
+
+  @override
+  String get studioWiPosAfterPreset => 'カード後';
+
+  @override
+  String get studioWiPosAtDepth => '深度指定';
+
+  @override
+  String get studioWiEntryCaseSensitive => '大文字・小文字を区別';
+
+  @override
+  String get studioWiEntryRecursive => '再帰トリガーを許可';
+
+  @override
+  String get studioWiEntryAdvancedSection => '高度なスケジュール設定';
+
+  @override
+  String get studioWiEntryPriority => '優先度（大きいほど優先）';
+
+  @override
+  String get studioWiEntryDepth => '挿入深度（最新メッセージからの数）';
+
+  @override
+  String get studioWiEntryGroup => '排他グループ（同グループ内は最大 1 件発動）';
+
+  @override
+  String get studioWiEntryGroupPlaceholder => '任意';
+
+  @override
+  String get studioWiEntryProbability => '発動確率 (0〜100)';
+
+  @override
+  String get studioWiEntrySticky => '持続ターン数 (Sticky)';
+
+  @override
+  String get studioWiEntryCooldown => 'クールダウン (Cooldown)';
+
+  @override
+  String get studioWiCatCharacter => '人物';
+
+  @override
+  String get studioWiCatLocation => '場所';
+
+  @override
+  String get studioWiCatItem => 'アイテム';
+
+  @override
+  String get studioWiCatRule => 'ルール';
+
+  @override
+  String get studioWiCatEvent => 'イベント';
+
+  @override
+  String get studioWiCatLore => '設定';
+
+  @override
+  String get studioWiCatOther => 'その他';
+
+  @override
+  String get studioGrowthSwitchSection => '成長システム';
+
+  @override
+  String get studioGrowthSwitchFooter => '有効にすると growth.json が同梱され、会話ごとに親密度・独自指標・関係段階を追跡できます。';
+
+  @override
+  String get studioGrowthEnable => '成長システムを有効にする';
+
+  @override
+  String get studioGrowthIntimacySection => '組み込み親密度軸 (Intimacy)';
+
+  @override
+  String get studioGrowthIntimacyLabel => '表示名（空欄時は「親密度」）';
+
+  @override
+  String get studioGrowthIntimacyLabelPh => '例：信頼度・絆';
+
+  @override
+  String get studioGrowthIntimacyDesc => '判定ガイド（モデル向け）';
+
+  @override
+  String get studioGrowthIntimacyDescPh => '例：恋愛感情に限らない親しさと信頼の度合い';
+
+  @override
+  String get studioGrowthInitVal => '初期値 (0-100)';
+
+  @override
+  String get studioGrowthMaxGain => '1ターン最大+';
+
+  @override
+  String get studioGrowthMaxLoss => '1ターン最大-';
+
+  @override
+  String studioGrowthMetricsSection(Object count, Object max) {
+    return 'カスタム指標 ($count/$max)';
+  }
+
+  @override
+  String get studioGrowthAddMetric => 'カスタム指標を追加';
+
+  @override
+  String studioGrowthStagesSection(Object count, Object max) {
+    return '成長段階 ($count/$max)';
+  }
+
+  @override
+  String get studioGrowthAddStage => '段階を追加';
+
+  @override
+  String studioGrowthMetricSummary(Object hidden, Object initial, Object max, Object min) {
+    return '範囲 $min~$max · 初期 $initial$hidden';
+  }
+
+  @override
+  String get studioGrowthMetricHiddenTag => ' · 非表示';
+
+  @override
+  String get studioGrowthStageInitialTag => '初期';
+
+  @override
+  String get studioGrowthStageEndingTag => 'エンディング';
+
+  @override
+  String studioGrowthStageSummary(Object avatar, Object id, Object illustration, Object transitions) {
+    return 'ID: $id · 分岐 $transitions 件$avatar$illustration';
+  }
+
+  @override
+  String get studioGrowthStageAvatarTag => ' · アバター';
+
+  @override
+  String get studioGrowthStageIllustrationTag => ' · 立ち絵';
+
+  @override
+  String get studioGrowthMetricNewTitle => '新規指標';
+
+  @override
+  String get studioGrowthMetricEditTitle => '指標を編集';
+
+  @override
+  String get studioGrowthMetricInvalid => 'ID は小文字英字で始まり（小文字・数字・_ のみ、intimacy 不可）、表示名を入力してください。';
+
+  @override
+  String get studioGrowthMetricDefSection => '指標の定義';
+
+  @override
+  String get studioGrowthMetricIdLabel => '識別子 ID（小文字英数字）';
+
+  @override
+  String get studioGrowthMetricNameLabel => '表示名';
+
+  @override
+  String get studioGrowthMetricNamePh => '信頼度';
+
+  @override
+  String get studioGrowthMetricDescLabel => '説明（任意）';
+
+  @override
+  String get studioGrowthMetricDescPh => 'ユーザーに対する警戒心・信頼の度合い';
+
+  @override
+  String get studioGrowthMetricMinLabel => '最小値';
+
+  @override
+  String get studioGrowthMetricMaxLabel => '最大値';
+
+  @override
+  String get studioGrowthMetricInitLabel => '初期値';
+
+  @override
+  String get studioGrowthMetricHideSwitch => 'ユーザーに数値を非表示';
+
+  @override
+  String get studioGrowthStageNewTitle => '新規成長段階';
+
+  @override
+  String get studioGrowthStageEditTitle => '成長段階を編集';
+
+  @override
+  String get studioGrowthStageInvalid => '段階 ID は小文字英字で始まり（小文字・数字・_ のみ）、段階名を入力してください。';
+
+  @override
+  String get studioGrowthStageBasicSection => '段階の基本情報';
+
+  @override
+  String get studioGrowthStageIdLabel => '段階 ID（小文字英数字）';
+
+  @override
+  String get studioGrowthStageNameLabel => '段階名';
+
+  @override
+  String get studioGrowthStageNamePh => '初対面';
+
+  @override
+  String get studioGrowthStageSummaryLabel => '概要';
+
+  @override
+  String get studioGrowthStageSummaryPh => 'この段階における関係性を説明';
+
+  @override
+  String get studioGrowthStageOverlayLabel => 'プロンプト上書き (Prompt Overlay)';
+
+  @override
+  String get studioGrowthStageOverlayPh => 'この段階にいる間、モデルに追加注入する振る舞いの指示';
+
+  @override
+  String get studioGrowthStageSetInitial => '初期段階に設定';
+
+  @override
+  String get studioGrowthStageSetEnding => 'エンディング段階に設定';
+
+  @override
+  String get studioGrowthStageAssetsSection => '段階専用画像（任意）';
+
+  @override
+  String get studioGrowthStagePickAvatar => '段階アバターを選択';
+
+  @override
+  String get studioGrowthStageChangeAvatar => '段階アバターを変更';
+
+  @override
+  String get studioGrowthStagePickIllustration => '段階立ち絵を選択';
+
+  @override
+  String get studioGrowthStageChangeIllustration => '段階立ち絵を変更';
+
+  @override
+  String studioGrowthStageTransitionsSection(Object count) {
+    return '遷移分岐 ($count)';
+  }
+
+  @override
+  String get studioGrowthStageTransitionDefault => '数値条件';
+
+  @override
+  String get studioGrowthStageAddTransition => '遷移分岐を追加';
+
+  @override
+  String get studioGrowthDefaultTransitionTrigger => '二人の関係に重要な転機が訪れる';
+
+  @override
+  String get studioGrowthDefaultStageName => '初対面';
+
+  @override
+  String get studioGrowthDefaultStageSummary => '初めての出会いと第一印象。';
+
+  @override
+  String get studioInvalidFormatTitle => '形式エラー';
+
+  @override
+  String get studioPreviewOverviewSection => 'カード概要';
+
+  @override
+  String get studioAnonymousAuthor => '匿名';
+
+  @override
+  String get studioPreviewStatsSection => 'サイズと構成';
+
+  @override
+  String get studioPreviewStatsNotEnabled => '無効';
+
+  @override
+  String studioPreviewStatsWorldInfo(Object count, Object tokens) {
+    return '$count 件（約 $tokens tokens）';
+  }
+
+  @override
+  String studioPreviewStatsGrowth(Object metrics, Object stages, Object tokens) {
+    return '$stages 段階 · $metrics 指標（約 $tokens tokens）';
+  }
+
+  @override
+  String get studioPreviewVisualAssets => 'ビジュアル素材';
+
+  @override
+  String get studioPreviewHasAvatar => 'アバターあり';
+
+  @override
+  String get studioPreviewNoAvatar => 'アバターなし';
+
+  @override
+  String get studioPreviewHasIllustration => '立ち絵あり';
+
+  @override
+  String get studioPreviewNoIllustration => '立ち絵なし';
+
+  @override
+  String get studioPreviewSaveSection => '保存と配布';
+
+  @override
+  String get studioPreviewSaveUpdate => '変更をライブラリに保存';
+
+  @override
+  String get studioPreviewSaveCreate => 'ライブラリに保存';
+
+  @override
+  String get studioPreviewExportArchive => '.lumenflow アーカイブとして書き出し';
+
+  @override
+  String get studioPreviewSourceSection => 'ソースプレビュー';
+
+  @override
+  String get studioPreviewSourceCollapse => 'ソースを閉じる';
+
+  @override
+  String get studioPreviewSourceExpand => '生成されたカード本文を表示';
+
+  @override
+  String get studioWorldInfoNameLabel => '世界書名';
+
+  @override
+  String get studioWorldInfoNamePlaceholder => '例：星港年代記';
+
+  @override
+  String get studioWorldInfoDescLabel => '説明（任意）';
+
+  @override
+  String get studioWorldInfoDescPlaceholder => '世界書・設定集の概要';
+
+  @override
+  String get studioWorldInfoImportJson => 'JSON 読込';
+
+  @override
+  String get studioWorldInfoExportJson => 'JSON 書出';
+
+  @override
+  String get studioWorldInfoEnableAll => 'すべて有効';
+
+  @override
+  String get studioWorldInfoDisableAll => 'すべて無効';
+
+  @override
+  String get studioWorldInfoFilterAll => 'すべて';
+
+  @override
+  String get studioWorldInfoDuplicate => '複製';
+
+  @override
+  String studioWorldInfoTestTokensDetail(Object bg, Object entry, Object total) {
+    return '背景 $bg + エントリ $entry = 合計 $total tokens';
+  }
+
+  @override
+  String studioWorldInfoTestSkipped(Object count, Object reasons) {
+    return '$count 件スキップ（$reasons）';
+  }
+
+  @override
+  String get studioWiEntryTagsLabel => 'タグ（カンマ区切り・任意）';
+
+  @override
+  String get studioWiEntryTagsPlaceholder => '重要, 勢力, 都市';
+
+  @override
+  String get studioWiEntryRegexInvalid => '正規表現の構文が無効です。';
+
+  @override
+  String get studioWiUnlockSection => '成長アンロック条件（任意）';
+
+  @override
+  String get studioWiUnlockStagesLabel => '許可段階 ID（カンマ区切り）';
+
+  @override
+  String get studioWiUnlockStagesPh => '例：stage_2, stage_3';
+
+  @override
+  String get studioWiUnlockMinIntimacy => '最小親密度';
+
+  @override
+  String get studioWiUnlockMaxIntimacy => '最大親密度';
+
+  @override
+  String get studioWiUnlockMetricsLabel => 'カスタム指標条件（1行に1つ: trust >= 40）';
+
+  @override
+  String get studioWiUnlockMetricsPh => 'trust >= 40';
+
+  @override
+  String get studioWiUnlockHidden => 'アンロック前まで非表示（ネタバレ防止）';
+
+  @override
+  String studioWiUnlockConditionSyntaxError(Object lines) {
+    return '条件の構文が不正です: $lines';
+  }
+
+  @override
+  String get studioGrowthImportJson => 'JSON 読込';
+
+  @override
+  String get studioGrowthExportJson => 'JSON 書出';
+
+  @override
+  String get studioGrowthValidationErrorTitle => '成長設定に問題があります';
+
+  @override
+  String get studioGrowthMetricMaxGainLabel => '1ターン最大増加';
+
+  @override
+  String get studioGrowthMetricMaxLossLabel => '1ターン最大減少';
+
+  @override
+  String get studioGrowthMetricSpanError => '増減上限は 1 〜 (最大値 - 最小値) の範囲にしてください。';
+
+  @override
+  String get studioGrowthStageInitialRequired => '少なくとも 1 つの初期段階が必要です。';
+
+  @override
+  String get studioGrowthTransitionNewTitle => '新規段階遷移';
+
+  @override
+  String get studioGrowthTransitionEditTitle => '段階遷移を編集';
+
+  @override
+  String get studioGrowthTransitionIdLabel => '遷移 ID（小文字英数字）';
+
+  @override
+  String get studioGrowthTransitionTargetLabel => '遷移先の段階';
+
+  @override
+  String get studioGrowthTransitionTitleLabel => 'マイルストーン名（任意）';
+
+  @override
+  String get studioGrowthTransitionTitlePh => '例：心を開く';
+
+  @override
+  String get studioGrowthTransitionPriorityLabel => '優先度（大きいほど優先）';
+
+  @override
+  String get studioGrowthTransitionReversible => '条件未達時に戻ることを許可';
+
+  @override
+  String get studioGrowthTransitionConditionsLabel => '数値条件（1行に1つ: intimacy >= 40）';
+
+  @override
+  String get studioGrowthTransitionConditionsPh => 'intimacy >= 40';
+
+  @override
+  String get studioGrowthTransitionNarrativeLabel => '物語トリガー条件（任意）';
+
+  @override
+  String get studioGrowthTransitionNarrativePh => '例：危機の中で互いを信じる選択をする';
+
+  @override
+  String get studioGrowthTransitionBeatLabel => '遷移演出ガイド（任意）';
+
+  @override
+  String get studioGrowthTransitionBeatPh => '遷移時にモデルへ与える演出指示';
+
+  @override
+  String get studioGrowthTransitionInvalid => '有効な小文字 ID、遷移先、および数値条件または物語トリガーを 1 つ以上設定してください。';
+
+  @override
+  String get studioGrowthTransitionNoTarget => '遷移を追加するには 2 つ以上の段階が必要です。';
+
+  @override
+  String get studioRawToStructuredConfirmTitle => '構造化フォームに切り替えますか？';
+
+  @override
+  String get studioRawToStructuredConfirmMessage => '現在の本文は標準 <system_instruction> XML ではない（または構文エラーがある）ため、切り替え後は以前のフォーム内容に戻ります。続行しますか？';
+
+  @override
+  String get studioRawToStructuredConfirmAction => '切り替える';
 }

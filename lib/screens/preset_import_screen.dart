@@ -18,158 +18,7 @@ import '../widgets/preset_metadata_fields.dart';
 import '../widgets/settings/settings_page_scaffold.dart';
 import '../widgets/settings/settings_section.dart';
 
-/// 全屏角色预设元数据编辑页（替换旧版 280px 窄弹窗）。
-class PresetEditScreen extends StatefulWidget {
-  const PresetEditScreen({
-    super.key,
-    required this.preset,
-    this.previousPageTitle,
-    this.embedded = false,
-  });
-
-  final PromptPreset preset;
-  final String? previousPageTitle;
-  final bool embedded;
-
-  @override
-  State<PresetEditScreen> createState() => _PresetEditScreenState();
-}
-
-class _PresetEditScreenState extends State<PresetEditScreen> {
-  final PresetRepository _presetRepository = PresetRepository.instance;
-  late final TextEditingController _nameController = TextEditingController(
-    text: widget.preset.name,
-  );
-  late final TextEditingController _descriptionController =
-      TextEditingController(text: widget.preset.description);
-  late final TextEditingController _authorController = TextEditingController(
-    text: widget.preset.author,
-  );
-  late final TextEditingController _versionController = TextEditingController(
-    text: widget.preset.version,
-  );
-  late final TextEditingController _tagsController = TextEditingController(
-    text: widget.preset.tags.join(', '),
-  );
-  late String _selectedIcon = widget.preset.icon;
-  late String? _language = widget.preset.language;
-  bool _isSaving = false;
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _descriptionController.dispose();
-    _authorController.dispose();
-    _versionController.dispose();
-    _tagsController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    if (_isSaving) return;
-    final l10n = AppLocalizations.of(context)!;
-    setState(() => _isSaving = true);
-    final trimmedName = _nameController.text.trim();
-    try {
-      await _presetRepository.updatePreset(
-        widget.preset.copyWith(
-          name: trimmedName.isEmpty ? widget.preset.name : trimmedName,
-          description: _descriptionController.text.trim(),
-          author: _authorController.text.trim(),
-          version: _versionController.text.trim().isEmpty
-              ? 'v1.0'
-              : _versionController.text.trim(),
-          icon: _selectedIcon,
-          language: _language,
-          clearLanguage: _language == null,
-          tags: parsePresetTags(_tagsController.text),
-        ),
-      );
-      if (mounted) {
-        Navigator.of(context).pop(true);
-      }
-    } catch (error) {
-      if (mounted) {
-        await showSwiftAlertDialog<void>(
-          context: context,
-          title: l10n.error,
-          message: l10n.importFailedError(error.toString()),
-          actions: [
-            SwiftDialogAction(
-              label: l10n.ok,
-              isDefault: true,
-              onPressed: () => Navigator.pop(context),
-            ),
-          ],
-        );
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _isSaving = false);
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-
-    return SettingsPageScaffold(
-      title: l10n.presetEditTitle,
-      previousPageTitle: widget.previousPageTitle ?? widget.preset.name,
-      embedded: widget.embedded,
-      trailing: SwiftButton(
-        compact: true,
-        style: SwiftButtonStyle.filled,
-        radius: SwiftRadius.pill,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-        onPressed: _isSaving ? null : _save,
-        child: _isSaving
-            ? const SwiftLoadingIndicator(
-                size: 16,
-                strokeWidth: 2,
-                color: CupertinoColors.white,
-              )
-            : Text(
-                l10n.presetSave,
-                style: SwiftTypography.subheadline(
-                  context,
-                  color: CupertinoColors.white,
-                  weight: FontWeight.w600,
-                ).copyWith(fontSize: 13),
-              ),
-      ),
-      child: ListView(
-        children: [
-          SettingsSection(
-            title: widget.embedded ? '' : l10n.presetEditTitle,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: PresetMetadataFields(
-                  nameController: _nameController,
-                  descriptionController: _descriptionController,
-                  authorController: _authorController,
-                  versionController: _versionController,
-                  tagsController: _tagsController,
-                  selectedIcon: _selectedIcon,
-                  language: _language,
-                  onIconChanged: (value) =>
-                      setState(() => _selectedIcon = value),
-                  onLanguageChanged: (value) =>
-                      setState(() => _language = value),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 32),
-        ],
-      ),
-    );
-  }
-}
-
-/// 全屏角色卡导入确认与元数据编辑页（替换旧版 280px 窄弹窗）。
+/// 全屏角色卡导入确认与元数据编辑页。
 class PresetImportScreen extends StatefulWidget {
   const PresetImportScreen({
     super.key,
@@ -363,6 +212,7 @@ class _PresetImportScreenState extends State<PresetImportScreen> {
       embedded: widget.embedded,
       trailing: SwiftButton(
         compact: true,
+        label: _isImporting ? null : l10n.importButton,
         style: SwiftButtonStyle.filled,
         radius: SwiftRadius.pill,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
@@ -373,14 +223,7 @@ class _PresetImportScreenState extends State<PresetImportScreen> {
                 strokeWidth: 2,
                 color: CupertinoColors.white,
               )
-            : Text(
-                l10n.importButton,
-                style: SwiftTypography.subheadline(
-                  context,
-                  color: CupertinoColors.white,
-                  weight: FontWeight.w600,
-                ).copyWith(fontSize: 13),
-              ),
+            : null,
       ),
       child: ListView(
         children: [

@@ -88,6 +88,14 @@ class _PresetDetailViewState extends State<PresetDetailView> {
       if (_tabIndex > 0 && widget.preset.worldInfo == null) {
         _tabIndex = 0;
       }
+    } else if (oldWidget.preset.updatedAt != widget.preset.updatedAt) {
+      if (_tabIndex > 0 && widget.preset.worldInfo == null) {
+        _tabIndex = 0;
+      }
+      if (_previewStageId != null &&
+          widget.preset.growthConfig?.stageById(_previewStageId) == null) {
+        _previewStageId = null;
+      }
     }
   }
 

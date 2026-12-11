@@ -2938,60 +2938,6 @@ abstract class AppLocalizations {
   /// **'Role Card Generator'**
   String get roleCardGeneratorLink;
 
-  /// No description provided for @httpServerSwitchLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Role Card Generator Server'**
-  String get httpServerSwitchLabel;
-
-  /// No description provided for @httpServerStatusRunning.
-  ///
-  /// In en, this message translates to:
-  /// **'Running'**
-  String get httpServerStatusRunning;
-
-  /// No description provided for @httpServerStatusStopped.
-  ///
-  /// In en, this message translates to:
-  /// **'Stopped'**
-  String get httpServerStatusStopped;
-
-  /// No description provided for @openGeneratorButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Open Generator'**
-  String get openGeneratorButton;
-
-  /// No description provided for @httpServerDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Server running on port 5050, serving the role card generator page.'**
-  String get httpServerDescription;
-
-  /// No description provided for @httpServerNotRunningTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Server Not Running'**
-  String get httpServerNotRunningTitle;
-
-  /// No description provided for @httpServerNotRunningMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'The role card generator server is not running. Do you want to start the server?'**
-  String get httpServerNotRunningMessage;
-
-  /// No description provided for @startServerButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Start'**
-  String get startServerButton;
-
-  /// No description provided for @httpServerToggleTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Toggle HTTP server status'**
-  String get httpServerToggleTooltip;
-
   /// No description provided for @openLinkFailed.
   ///
   /// In en, this message translates to:
@@ -3003,12 +2949,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The following is the current time; do not proactively state the time unless the user asks:'**
   String get currentTime;
-
-  /// No description provided for @httpServerOperationFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'HTTP server operation failed: {error}'**
-  String httpServerOperationFailed(String error);
 
   /// No description provided for @chatBackground.
   ///
@@ -4095,6 +4035,1578 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please enter a DeepSeek API Key first'**
   String get webSearchApiKeyRequired;
+
+  /// No description provided for @studioCreateCharacterCard.
+  ///
+  /// In en, this message translates to:
+  /// **'New Character Card'**
+  String get studioCreateCharacterCard;
+
+  /// No description provided for @studioImportCharacterCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Character Card (.lumenflow / XML / TXT)'**
+  String get studioImportCharacterCard;
+
+  /// No description provided for @studioTitleNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Character Studio'**
+  String get studioTitleNew;
+
+  /// No description provided for @studioTitleEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Character Card'**
+  String get studioTitleEdit;
+
+  /// No description provided for @studioDraftsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts'**
+  String get studioDraftsButton;
+
+  /// No description provided for @studioTabCharacter.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get studioTabCharacter;
+
+  /// No description provided for @studioTabWorldInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Lore'**
+  String get studioTabWorldInfo;
+
+  /// No description provided for @studioTabGrowth.
+  ///
+  /// In en, this message translates to:
+  /// **'Growth'**
+  String get studioTabGrowth;
+
+  /// No description provided for @studioTabMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Assets'**
+  String get studioTabMeta;
+
+  /// No description provided for @studioTabPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get studioTabPreview;
+
+  /// No description provided for @studioEmptyContentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty Content'**
+  String get studioEmptyContentTitle;
+
+  /// No description provided for @studioEmptyContentMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fill in the character fields or raw prompt text first.'**
+  String get studioEmptyContentMessage;
+
+  /// No description provided for @studioExportInvalidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot Export .lumenflow'**
+  String get studioExportInvalidTitle;
+
+  /// No description provided for @studioExportInvalidMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Please write a valid <system_instruction> XML character card first.'**
+  String get studioExportInvalidMessage;
+
+  /// No description provided for @studioExportFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Failed'**
+  String get studioExportFailedTitle;
+
+  /// No description provided for @studioUnnamedCharacter.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed Character'**
+  String get studioUnnamedCharacter;
+
+  /// No description provided for @studioDraftsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Local Drafts ({count})'**
+  String studioDraftsTitle(Object count);
+
+  /// No description provided for @studioNewBlankCard.
+  ///
+  /// In en, this message translates to:
+  /// **'New Blank Card'**
+  String get studioNewBlankCard;
+
+  /// No description provided for @studioNoDrafts.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved drafts yet. Drafts are saved automatically while editing.'**
+  String get studioNoDrafts;
+
+  /// No description provided for @studioCurrentDraftSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **' (Current)'**
+  String get studioCurrentDraftSuffix;
+
+  /// No description provided for @studioDraftUpdatedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {month}/{day} {time}'**
+  String studioDraftUpdatedAt(Object day, Object month, Object time);
+
+  /// No description provided for @studioEditModeSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Mode'**
+  String get studioEditModeSection;
+
+  /// No description provided for @studioEditModeFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Structured form generates standard <system_instruction> XML automatically; switch to Raw mode to paste or fine-tune XML / TXT.'**
+  String get studioEditModeFooter;
+
+  /// No description provided for @studioModeStructured.
+  ///
+  /// In en, this message translates to:
+  /// **'Structured Form'**
+  String get studioModeStructured;
+
+  /// No description provided for @studioModeRaw.
+  ///
+  /// In en, this message translates to:
+  /// **'Raw XML / TXT'**
+  String get studioModeRaw;
+
+  /// No description provided for @studioRawSourceSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Raw Prompt Source'**
+  String get studioRawSourceSection;
+
+  /// No description provided for @studioRawSourceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'XML / TXT Body'**
+  String get studioRawSourceLabel;
+
+  /// No description provided for @studioMetaCoreSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Core Identity (Meta)'**
+  String get studioMetaCoreSection;
+
+  /// No description provided for @studioRoleNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Character Name'**
+  String get studioRoleNameLabel;
+
+  /// No description provided for @studioRoleNamePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Lu Yao'**
+  String get studioRoleNamePlaceholder;
+
+  /// No description provided for @studioRoleNameEnLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'English Name / Alias (Optional)'**
+  String get studioRoleNameEnLabel;
+
+  /// No description provided for @studioRoleNameEnPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Aria'**
+  String get studioRoleNameEnPlaceholder;
+
+  /// No description provided for @studioIdentityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity'**
+  String get studioIdentityLabel;
+
+  /// No description provided for @studioIdentityPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Brief role, occupation, or relationship to the user'**
+  String get studioIdentityPlaceholder;
+
+  /// No description provided for @studioPhilosophyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Core Philosophy'**
+  String get studioPhilosophyLabel;
+
+  /// No description provided for @studioPhilosophyPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Core beliefs, principles, or inner drive'**
+  String get studioPhilosophyPlaceholder;
+
+  /// No description provided for @studioAppearancePersonalitySection.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance & Personality'**
+  String get studioAppearancePersonalitySection;
+
+  /// No description provided for @studioAppearanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance (<appearance_traits>)'**
+  String get studioAppearanceLabel;
+
+  /// No description provided for @studioAppearancePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Hair, eyes, attire, demeanor, and visual details'**
+  String get studioAppearancePlaceholder;
+
+  /// No description provided for @studioPersonalityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Personality Logic (<personality_logic>)'**
+  String get studioPersonalityLabel;
+
+  /// No description provided for @studioPersonalityPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Core traits, contrasts, emotional triggers, motivations'**
+  String get studioPersonalityPlaceholder;
+
+  /// No description provided for @studioSpeechInteractionSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech & Interaction'**
+  String get studioSpeechInteractionSection;
+
+  /// No description provided for @studioAddressingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Addressing (<addressing_protocol>)'**
+  String get studioAddressingLabel;
+
+  /// No description provided for @studioAddressingPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-reference and how they address the user'**
+  String get studioAddressingPlaceholder;
+
+  /// No description provided for @studioLinguisticLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Linguistic Style (<linguistic_style>)'**
+  String get studioLinguisticLabel;
+
+  /// No description provided for @studioLinguisticPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Catchphrases, rhythm, vocabulary, punctuation habits'**
+  String get studioLinguisticPlaceholder;
+
+  /// No description provided for @studioBehaviorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Behavior & Narrative (<behavior_narrative_rules>)'**
+  String get studioBehaviorLabel;
+
+  /// No description provided for @studioBehaviorPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Action description style, POV, pacing habits'**
+  String get studioBehaviorPlaceholder;
+
+  /// No description provided for @studioInteractionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Interaction Strategy (<interaction_strategy>)'**
+  String get studioInteractionLabel;
+
+  /// No description provided for @studioInteractionPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'How they respond to questions, comfort, or advance dialogue'**
+  String get studioInteractionPlaceholder;
+
+  /// No description provided for @studioAdvancedSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced Mind & Constraints (Optional)'**
+  String get studioAdvancedSection;
+
+  /// No description provided for @studioAdvancedCollapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide Advanced Tags'**
+  String get studioAdvancedCollapse;
+
+  /// No description provided for @studioAdvancedExpand.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Internal Monologue / Emotional Depth / Knowledge / Constraints'**
+  String get studioAdvancedExpand;
+
+  /// No description provided for @studioInternalMonologueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Internal Monologue (<internal_monologue>)'**
+  String get studioInternalMonologueLabel;
+
+  /// No description provided for @studioInternalMonologuePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional: how inner thoughts are shown'**
+  String get studioInternalMonologuePlaceholder;
+
+  /// No description provided for @studioEmotionalDepthLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Emotional Depth (<emotional_depth>)'**
+  String get studioEmotionalDepthLabel;
+
+  /// No description provided for @studioEmotionalDepthPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional: emotional layers and vulnerability'**
+  String get studioEmotionalDepthPlaceholder;
+
+  /// No description provided for @studioKnowledgeFilterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Knowledge Filter (<knowledge_filter>)'**
+  String get studioKnowledgeFilterLabel;
+
+  /// No description provided for @studioKnowledgeFilterPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional: what the character knows and does not know'**
+  String get studioKnowledgeFilterPlaceholder;
+
+  /// No description provided for @studioNegativeConstraintsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Negative Constraints (<negative_constraints>)'**
+  String get studioNegativeConstraintsLabel;
+
+  /// No description provided for @studioNegativeConstraintsPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional: forbidden OOC behaviors, never speak for the user, etc.'**
+  String get studioNegativeConstraintsPlaceholder;
+
+  /// No description provided for @studioExampleSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Example Dialogue'**
+  String get studioExampleSection;
+
+  /// No description provided for @studioExampleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Example Dialogue (<example_dialogue>)'**
+  String get studioExampleLabel;
+
+  /// No description provided for @studioExamplePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Provide 1-3 sample exchanges to anchor tone and style'**
+  String get studioExamplePlaceholder;
+
+  /// No description provided for @studioMetaProfileSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Card Metadata'**
+  String get studioMetaProfileSection;
+
+  /// No description provided for @studioVisualAssetsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Avatar & Illustration'**
+  String get studioVisualAssetsSection;
+
+  /// No description provided for @studioVisualAssetsFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Supports PNG / JPG / WebP. Images are automatically normalized (1:1 for avatar, portrait transparent PNG for illustration).'**
+  String get studioVisualAssetsFooter;
+
+  /// No description provided for @studioAvatarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Avatar'**
+  String get studioAvatarTitle;
+
+  /// No description provided for @studioIllustrationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Illustration'**
+  String get studioIllustrationTitle;
+
+  /// No description provided for @studioAssetSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Configured'**
+  String get studioAssetSet;
+
+  /// No description provided for @studioAssetUnset.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get studioAssetUnset;
+
+  /// No description provided for @studioPickImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Image'**
+  String get studioPickImage;
+
+  /// No description provided for @studioReplaceImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get studioReplaceImage;
+
+  /// No description provided for @studioWorldInfoSwitchSection.
+  ///
+  /// In en, this message translates to:
+  /// **'World Info'**
+  String get studioWorldInfoSwitchSection;
+
+  /// No description provided for @studioWorldInfoSwitchFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes world_info.json with the card to inject lore dynamically by keywords.'**
+  String get studioWorldInfoSwitchFooter;
+
+  /// No description provided for @studioWorldInfoEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable World Info'**
+  String get studioWorldInfoEnable;
+
+  /// No description provided for @studioWorldInfoGlobalSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Global Background & Budget'**
+  String get studioWorldInfoGlobalSection;
+
+  /// No description provided for @studioWorldInfoBgLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'World Background (Always Injected)'**
+  String get studioWorldInfoBgLabel;
+
+  /// No description provided for @studioWorldInfoBgPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting tone, era, core world rules, etc.'**
+  String get studioWorldInfoBgPlaceholder;
+
+  /// No description provided for @studioWorldInfoScanDepth.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan Depth'**
+  String get studioWorldInfoScanDepth;
+
+  /// No description provided for @studioWorldInfoBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Token Budget'**
+  String get studioWorldInfoBudget;
+
+  /// No description provided for @studioWorldInfoMinAct.
+  ///
+  /// In en, this message translates to:
+  /// **'Min Active'**
+  String get studioWorldInfoMinAct;
+
+  /// No description provided for @studioWorldInfoRecDepth.
+  ///
+  /// In en, this message translates to:
+  /// **'Recursion'**
+  String get studioWorldInfoRecDepth;
+
+  /// No description provided for @studioWorldInfoEntriesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'World Info Entries ({count})'**
+  String studioWorldInfoEntriesSection(Object count);
+
+  /// No description provided for @studioWorldInfoSearchPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Search title, keywords, or content...'**
+  String get studioWorldInfoSearchPlaceholder;
+
+  /// No description provided for @studioWorldInfoAddEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Entry'**
+  String get studioWorldInfoAddEntry;
+
+  /// No description provided for @studioWorldInfoEmptyEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries yet. Tap Add Entry to create one.'**
+  String get studioWorldInfoEmptyEntries;
+
+  /// No description provided for @studioWorldInfoNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching entries.'**
+  String get studioWorldInfoNoMatch;
+
+  /// No description provided for @studioWorldInfoEntrySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Keys: {keys} · Priority {priority}'**
+  String studioWorldInfoEntrySummary(Object keys, Object priority);
+
+  /// No description provided for @studioWorldInfoTestSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Activation Test'**
+  String get studioWorldInfoTestSection;
+
+  /// No description provided for @studioWorldInfoTestPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter sample chat text to test matched entries...'**
+  String get studioWorldInfoTestPlaceholder;
+
+  /// No description provided for @studioWorldInfoTestRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Test'**
+  String get studioWorldInfoTestRun;
+
+  /// No description provided for @studioWorldInfoTestResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Matched {count} entries · ~{tokens} tokens'**
+  String studioWorldInfoTestResult(Object count, Object tokens);
+
+  /// No description provided for @studioWiEntryNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New World Info Entry'**
+  String get studioWiEntryNewTitle;
+
+  /// No description provided for @studioWiEntryEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit World Info Entry'**
+  String get studioWiEntryEditTitle;
+
+  /// No description provided for @studioWiEntryInvalidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot Save Entry'**
+  String get studioWiEntryInvalidTitle;
+
+  /// No description provided for @studioWiEntryInvalidMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter at least 1 trigger keyword and entry content.'**
+  String get studioWiEntryInvalidMessage;
+
+  /// No description provided for @studioWiEntryTriggerSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Triggers & Content'**
+  String get studioWiEntryTriggerSection;
+
+  /// No description provided for @studioWiEntryEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled'**
+  String get studioWiEntryEnable;
+
+  /// No description provided for @studioWiEntryTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get studioWiEntryTitleLabel;
+
+  /// No description provided for @studioWiEntryTitlePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Starport Laws'**
+  String get studioWiEntryTitlePlaceholder;
+
+  /// No description provided for @studioWiEntryKeysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary Keys (comma or newline separated)'**
+  String get studioWiEntryKeysLabel;
+
+  /// No description provided for @studioWiEntryKeysPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'starport, harbor, pass'**
+  String get studioWiEntryKeysPlaceholder;
+
+  /// No description provided for @studioWiEntrySecKeysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Secondary Keys (optional, must match with primary)'**
+  String get studioWiEntrySecKeysLabel;
+
+  /// No description provided for @studioWiEntrySecKeysPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to require primary keys only'**
+  String get studioWiEntrySecKeysPlaceholder;
+
+  /// No description provided for @studioWiEntryContentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Content'**
+  String get studioWiEntryContentLabel;
+
+  /// No description provided for @studioWiEntryContentPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Lore injected when keywords match'**
+  String get studioWiEntryContentPlaceholder;
+
+  /// No description provided for @studioWiEntryMatchSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Matching & Position'**
+  String get studioWiEntryMatchSection;
+
+  /// No description provided for @studioWiEntryCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get studioWiEntryCategory;
+
+  /// No description provided for @studioWiEntryMatchMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Match Mode'**
+  String get studioWiEntryMatchMode;
+
+  /// No description provided for @studioWiMatchSubstring.
+  ///
+  /// In en, this message translates to:
+  /// **'Substring'**
+  String get studioWiMatchSubstring;
+
+  /// No description provided for @studioWiMatchWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole Word'**
+  String get studioWiMatchWord;
+
+  /// No description provided for @studioWiMatchRegex.
+  ///
+  /// In en, this message translates to:
+  /// **'Regex'**
+  String get studioWiMatchRegex;
+
+  /// No description provided for @studioWiEntryPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Position'**
+  String get studioWiEntryPosition;
+
+  /// No description provided for @studioWiPosBeforePreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Before Card'**
+  String get studioWiPosBeforePreset;
+
+  /// No description provided for @studioWiPosAfterPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'After Card'**
+  String get studioWiPosAfterPreset;
+
+  /// No description provided for @studioWiPosAtDepth.
+  ///
+  /// In en, this message translates to:
+  /// **'At Depth'**
+  String get studioWiPosAtDepth;
+
+  /// No description provided for @studioWiEntryCaseSensitive.
+  ///
+  /// In en, this message translates to:
+  /// **'Case Sensitive'**
+  String get studioWiEntryCaseSensitive;
+
+  /// No description provided for @studioWiEntryRecursive.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Recursive Triggers'**
+  String get studioWiEntryRecursive;
+
+  /// No description provided for @studioWiEntryAdvancedSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced Scheduling'**
+  String get studioWiEntryAdvancedSection;
+
+  /// No description provided for @studioWiEntryPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority (higher runs first)'**
+  String get studioWiEntryPriority;
+
+  /// No description provided for @studioWiEntryDepth.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth (messages from latest)'**
+  String get studioWiEntryDepth;
+
+  /// No description provided for @studioWiEntryGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Inclusion Group (max 1 active per group)'**
+  String get studioWiEntryGroup;
+
+  /// No description provided for @studioWiEntryGroupPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get studioWiEntryGroupPlaceholder;
+
+  /// No description provided for @studioWiEntryProbability.
+  ///
+  /// In en, this message translates to:
+  /// **'Probability (0-100)'**
+  String get studioWiEntryProbability;
+
+  /// No description provided for @studioWiEntrySticky.
+  ///
+  /// In en, this message translates to:
+  /// **'Sticky Turns'**
+  String get studioWiEntrySticky;
+
+  /// No description provided for @studioWiEntryCooldown.
+  ///
+  /// In en, this message translates to:
+  /// **'Cooldown Turns'**
+  String get studioWiEntryCooldown;
+
+  /// No description provided for @studioWiCatCharacter.
+  ///
+  /// In en, this message translates to:
+  /// **'Character'**
+  String get studioWiCatCharacter;
+
+  /// No description provided for @studioWiCatLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get studioWiCatLocation;
+
+  /// No description provided for @studioWiCatItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Item'**
+  String get studioWiCatItem;
+
+  /// No description provided for @studioWiCatRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule'**
+  String get studioWiCatRule;
+
+  /// No description provided for @studioWiCatEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Event'**
+  String get studioWiCatEvent;
+
+  /// No description provided for @studioWiCatLore.
+  ///
+  /// In en, this message translates to:
+  /// **'Lore'**
+  String get studioWiCatLore;
+
+  /// No description provided for @studioWiCatOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get studioWiCatOther;
+
+  /// No description provided for @studioGrowthSwitchSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Character Growth'**
+  String get studioGrowthSwitchSection;
+
+  /// No description provided for @studioGrowthSwitchFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes growth.json to track intimacy, custom metrics, and relationship stages per conversation.'**
+  String get studioGrowthSwitchFooter;
+
+  /// No description provided for @studioGrowthEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Growth System'**
+  String get studioGrowthEnable;
+
+  /// No description provided for @studioGrowthIntimacySection.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in Intimacy Axis'**
+  String get studioGrowthIntimacySection;
+
+  /// No description provided for @studioGrowthIntimacyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Display Label (defaults to Intimacy)'**
+  String get studioGrowthIntimacyLabel;
+
+  /// No description provided for @studioGrowthIntimacyLabelPh.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Trust / Bond'**
+  String get studioGrowthIntimacyLabelPh;
+
+  /// No description provided for @studioGrowthIntimacyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Semantic Guide (for model)'**
+  String get studioGrowthIntimacyDesc;
+
+  /// No description provided for @studioGrowthIntimacyDescPh.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Familiarity and trust, not necessarily romance'**
+  String get studioGrowthIntimacyDescPh;
+
+  /// No description provided for @studioGrowthInitVal.
+  ///
+  /// In en, this message translates to:
+  /// **'Initial (0-100)'**
+  String get studioGrowthInitVal;
+
+  /// No description provided for @studioGrowthMaxGain.
+  ///
+  /// In en, this message translates to:
+  /// **'Max +/turn'**
+  String get studioGrowthMaxGain;
+
+  /// No description provided for @studioGrowthMaxLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Max -/turn'**
+  String get studioGrowthMaxLoss;
+
+  /// No description provided for @studioGrowthMetricsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Metrics ({count}/{max})'**
+  String studioGrowthMetricsSection(Object count, Object max);
+
+  /// No description provided for @studioGrowthAddMetric.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Custom Metric'**
+  String get studioGrowthAddMetric;
+
+  /// No description provided for @studioGrowthStagesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Growth Stages ({count}/{max})'**
+  String studioGrowthStagesSection(Object count, Object max);
+
+  /// No description provided for @studioGrowthAddStage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Stage'**
+  String get studioGrowthAddStage;
+
+  /// No description provided for @studioGrowthMetricSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Range {min}~{max} · Init {initial}{hidden}'**
+  String studioGrowthMetricSummary(Object hidden, Object initial, Object max, Object min);
+
+  /// No description provided for @studioGrowthMetricHiddenTag.
+  ///
+  /// In en, this message translates to:
+  /// **' · Hidden'**
+  String get studioGrowthMetricHiddenTag;
+
+  /// No description provided for @studioGrowthStageInitialTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Initial'**
+  String get studioGrowthStageInitialTag;
+
+  /// No description provided for @studioGrowthStageEndingTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Ending'**
+  String get studioGrowthStageEndingTag;
+
+  /// No description provided for @studioGrowthStageSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'ID: {id} · {transitions} transitions{avatar}{illustration}'**
+  String studioGrowthStageSummary(Object avatar, Object id, Object illustration, Object transitions);
+
+  /// No description provided for @studioGrowthStageAvatarTag.
+  ///
+  /// In en, this message translates to:
+  /// **' · Avatar'**
+  String get studioGrowthStageAvatarTag;
+
+  /// No description provided for @studioGrowthStageIllustrationTag.
+  ///
+  /// In en, this message translates to:
+  /// **' · Illustration'**
+  String get studioGrowthStageIllustrationTag;
+
+  /// No description provided for @studioGrowthMetricNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New Metric'**
+  String get studioGrowthMetricNewTitle;
+
+  /// No description provided for @studioGrowthMetricEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Metric'**
+  String get studioGrowthMetricEditTitle;
+
+  /// No description provided for @studioGrowthMetricInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'ID must start with a lowercase letter (a-z, 0-9, _ only, not intimacy) and have a display name.'**
+  String get studioGrowthMetricInvalid;
+
+  /// No description provided for @studioGrowthMetricDefSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Metric Definition'**
+  String get studioGrowthMetricDefSection;
+
+  /// No description provided for @studioGrowthMetricIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'ID (lowercase)'**
+  String get studioGrowthMetricIdLabel;
+
+  /// No description provided for @studioGrowthMetricNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Display Name'**
+  String get studioGrowthMetricNameLabel;
+
+  /// No description provided for @studioGrowthMetricNamePh.
+  ///
+  /// In en, this message translates to:
+  /// **'Trust'**
+  String get studioGrowthMetricNamePh;
+
+  /// No description provided for @studioGrowthMetricDescLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (Optional)'**
+  String get studioGrowthMetricDescLabel;
+
+  /// No description provided for @studioGrowthMetricDescPh.
+  ///
+  /// In en, this message translates to:
+  /// **'Level of trust toward the user'**
+  String get studioGrowthMetricDescPh;
+
+  /// No description provided for @studioGrowthMetricMinLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Min'**
+  String get studioGrowthMetricMinLabel;
+
+  /// No description provided for @studioGrowthMetricMaxLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Max'**
+  String get studioGrowthMetricMaxLabel;
+
+  /// No description provided for @studioGrowthMetricInitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Initial'**
+  String get studioGrowthMetricInitLabel;
+
+  /// No description provided for @studioGrowthMetricHideSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide Value from User'**
+  String get studioGrowthMetricHideSwitch;
+
+  /// No description provided for @studioGrowthStageNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New Stage'**
+  String get studioGrowthStageNewTitle;
+
+  /// No description provided for @studioGrowthStageEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Stage'**
+  String get studioGrowthStageEditTitle;
+
+  /// No description provided for @studioGrowthStageInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage ID must start with a lowercase letter (a-z, 0-9, _ only) and have a stage name.'**
+  String get studioGrowthStageInvalid;
+
+  /// No description provided for @studioGrowthStageBasicSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage Info'**
+  String get studioGrowthStageBasicSection;
+
+  /// No description provided for @studioGrowthStageIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage ID (lowercase)'**
+  String get studioGrowthStageIdLabel;
+
+  /// No description provided for @studioGrowthStageNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage Name'**
+  String get studioGrowthStageNameLabel;
+
+  /// No description provided for @studioGrowthStageNamePh.
+  ///
+  /// In en, this message translates to:
+  /// **'First Meeting'**
+  String get studioGrowthStageNamePh;
+
+  /// No description provided for @studioGrowthStageSummaryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get studioGrowthStageSummaryLabel;
+
+  /// No description provided for @studioGrowthStageSummaryPh.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe the relationship state in this stage'**
+  String get studioGrowthStageSummaryPh;
+
+  /// No description provided for @studioGrowthStageOverlayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt Overlay'**
+  String get studioGrowthStageOverlayLabel;
+
+  /// No description provided for @studioGrowthStageOverlayPh.
+  ///
+  /// In en, this message translates to:
+  /// **'Behavior guidance injected while in this stage'**
+  String get studioGrowthStageOverlayPh;
+
+  /// No description provided for @studioGrowthStageSetInitial.
+  ///
+  /// In en, this message translates to:
+  /// **'Set as Initial Stage'**
+  String get studioGrowthStageSetInitial;
+
+  /// No description provided for @studioGrowthStageSetEnding.
+  ///
+  /// In en, this message translates to:
+  /// **'Set as Ending Stage'**
+  String get studioGrowthStageSetEnding;
+
+  /// No description provided for @studioGrowthStageAssetsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage-Specific Assets (Optional)'**
+  String get studioGrowthStageAssetsSection;
+
+  /// No description provided for @studioGrowthStagePickAvatar.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage Avatar'**
+  String get studioGrowthStagePickAvatar;
+
+  /// No description provided for @studioGrowthStageChangeAvatar.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Avatar'**
+  String get studioGrowthStageChangeAvatar;
+
+  /// No description provided for @studioGrowthStagePickIllustration.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage Illustration'**
+  String get studioGrowthStagePickIllustration;
+
+  /// No description provided for @studioGrowthStageChangeIllustration.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Illustration'**
+  String get studioGrowthStageChangeIllustration;
+
+  /// No description provided for @studioGrowthStageTransitionsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Transitions ({count})'**
+  String studioGrowthStageTransitionsSection(Object count);
+
+  /// No description provided for @studioGrowthStageTransitionDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Metric condition'**
+  String get studioGrowthStageTransitionDefault;
+
+  /// No description provided for @studioGrowthStageAddTransition.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Transition'**
+  String get studioGrowthStageAddTransition;
+
+  /// No description provided for @studioGrowthDefaultTransitionTrigger.
+  ///
+  /// In en, this message translates to:
+  /// **'A turning point occurs in the relationship'**
+  String get studioGrowthDefaultTransitionTrigger;
+
+  /// No description provided for @studioGrowthDefaultStageName.
+  ///
+  /// In en, this message translates to:
+  /// **'First Meeting'**
+  String get studioGrowthDefaultStageName;
+
+  /// No description provided for @studioGrowthDefaultStageSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Initial encounter and first impressions.'**
+  String get studioGrowthDefaultStageSummary;
+
+  /// No description provided for @studioInvalidFormatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid Format'**
+  String get studioInvalidFormatTitle;
+
+  /// No description provided for @studioPreviewOverviewSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Card Overview'**
+  String get studioPreviewOverviewSection;
+
+  /// No description provided for @studioAnonymousAuthor.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous'**
+  String get studioAnonymousAuthor;
+
+  /// No description provided for @studioPreviewStatsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Size & Modules'**
+  String get studioPreviewStatsSection;
+
+  /// No description provided for @studioPreviewStatsNotEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get studioPreviewStatsNotEnabled;
+
+  /// No description provided for @studioPreviewStatsWorldInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} entries (~{tokens} tokens)'**
+  String studioPreviewStatsWorldInfo(Object count, Object tokens);
+
+  /// No description provided for @studioPreviewStatsGrowth.
+  ///
+  /// In en, this message translates to:
+  /// **'{stages} stages · {metrics} metrics (~{tokens} tokens)'**
+  String studioPreviewStatsGrowth(Object metrics, Object stages, Object tokens);
+
+  /// No description provided for @studioPreviewVisualAssets.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual Assets'**
+  String get studioPreviewVisualAssets;
+
+  /// No description provided for @studioPreviewHasAvatar.
+  ///
+  /// In en, this message translates to:
+  /// **'Avatar'**
+  String get studioPreviewHasAvatar;
+
+  /// No description provided for @studioPreviewNoAvatar.
+  ///
+  /// In en, this message translates to:
+  /// **'No Avatar'**
+  String get studioPreviewNoAvatar;
+
+  /// No description provided for @studioPreviewHasIllustration.
+  ///
+  /// In en, this message translates to:
+  /// **'Illustration'**
+  String get studioPreviewHasIllustration;
+
+  /// No description provided for @studioPreviewNoIllustration.
+  ///
+  /// In en, this message translates to:
+  /// **'No Illustration'**
+  String get studioPreviewNoIllustration;
+
+  /// No description provided for @studioPreviewSaveSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Save & Export'**
+  String get studioPreviewSaveSection;
+
+  /// No description provided for @studioPreviewSaveUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Changes to Library'**
+  String get studioPreviewSaveUpdate;
+
+  /// No description provided for @studioPreviewSaveCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to Library'**
+  String get studioPreviewSaveCreate;
+
+  /// No description provided for @studioPreviewExportArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Export .lumenflow Archive'**
+  String get studioPreviewExportArchive;
+
+  /// No description provided for @studioPreviewSourceSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Source Preview'**
+  String get studioPreviewSourceSection;
+
+  /// No description provided for @studioPreviewSourceCollapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide Source'**
+  String get studioPreviewSourceCollapse;
+
+  /// No description provided for @studioPreviewSourceExpand.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Generated Card Source'**
+  String get studioPreviewSourceExpand;
+
+  /// No description provided for @studioWorldInfoNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'World Info Name'**
+  String get studioWorldInfoNameLabel;
+
+  /// No description provided for @studioWorldInfoNamePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Starport Chronicles'**
+  String get studioWorldInfoNamePlaceholder;
+
+  /// No description provided for @studioWorldInfoDescLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (Optional)'**
+  String get studioWorldInfoDescLabel;
+
+  /// No description provided for @studioWorldInfoDescPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Brief summary of this lorebook'**
+  String get studioWorldInfoDescPlaceholder;
+
+  /// No description provided for @studioWorldInfoImportJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Import JSON'**
+  String get studioWorldInfoImportJson;
+
+  /// No description provided for @studioWorldInfoExportJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Export JSON'**
+  String get studioWorldInfoExportJson;
+
+  /// No description provided for @studioWorldInfoEnableAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable All'**
+  String get studioWorldInfoEnableAll;
+
+  /// No description provided for @studioWorldInfoDisableAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable All'**
+  String get studioWorldInfoDisableAll;
+
+  /// No description provided for @studioWorldInfoFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get studioWorldInfoFilterAll;
+
+  /// No description provided for @studioWorldInfoDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get studioWorldInfoDuplicate;
+
+  /// No description provided for @studioWorldInfoTestTokensDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Background {bg} + Entries {entry} = Total {total} tokens'**
+  String studioWorldInfoTestTokensDetail(Object bg, Object entry, Object total);
+
+  /// No description provided for @studioWorldInfoTestSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped {count} ({reasons})'**
+  String studioWorldInfoTestSkipped(Object count, Object reasons);
+
+  /// No description provided for @studioWiEntryTagsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags (comma separated, optional)'**
+  String get studioWiEntryTagsLabel;
+
+  /// No description provided for @studioWiEntryTagsPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'core, faction, city'**
+  String get studioWiEntryTagsPlaceholder;
+
+  /// No description provided for @studioWiEntryRegexInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid regular expression in keywords.'**
+  String get studioWiEntryRegexInvalid;
+
+  /// No description provided for @studioWiUnlockSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Growth Unlock Gate (Optional)'**
+  String get studioWiUnlockSection;
+
+  /// No description provided for @studioWiUnlockStagesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed Stage IDs (comma separated)'**
+  String get studioWiUnlockStagesLabel;
+
+  /// No description provided for @studioWiUnlockStagesPh.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. stage_2, stage_3'**
+  String get studioWiUnlockStagesPh;
+
+  /// No description provided for @studioWiUnlockMinIntimacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Min Intimacy'**
+  String get studioWiUnlockMinIntimacy;
+
+  /// No description provided for @studioWiUnlockMaxIntimacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Max Intimacy'**
+  String get studioWiUnlockMaxIntimacy;
+
+  /// No description provided for @studioWiUnlockMetricsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Metric Conditions (one per line: trust >= 40)'**
+  String get studioWiUnlockMetricsLabel;
+
+  /// No description provided for @studioWiUnlockMetricsPh.
+  ///
+  /// In en, this message translates to:
+  /// **'trust >= 40'**
+  String get studioWiUnlockMetricsPh;
+
+  /// No description provided for @studioWiUnlockHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide from user until unlocked'**
+  String get studioWiUnlockHidden;
+
+  /// No description provided for @studioWiUnlockConditionSyntaxError.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid condition syntax: {lines}'**
+  String studioWiUnlockConditionSyntaxError(Object lines);
+
+  /// No description provided for @studioGrowthImportJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Import JSON'**
+  String get studioGrowthImportJson;
+
+  /// No description provided for @studioGrowthExportJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Export JSON'**
+  String get studioGrowthExportJson;
+
+  /// No description provided for @studioGrowthValidationErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Growth Configuration Issues'**
+  String get studioGrowthValidationErrorTitle;
+
+  /// No description provided for @studioGrowthMetricMaxGainLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Max Gain / Turn'**
+  String get studioGrowthMetricMaxGainLabel;
+
+  /// No description provided for @studioGrowthMetricMaxLossLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Max Loss / Turn'**
+  String get studioGrowthMetricMaxLossLabel;
+
+  /// No description provided for @studioGrowthMetricSpanError.
+  ///
+  /// In en, this message translates to:
+  /// **'Max gain and max loss must be between 1 and (max - min).'**
+  String get studioGrowthMetricSpanError;
+
+  /// No description provided for @studioGrowthStageInitialRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 1 stage must remain marked as the initial stage.'**
+  String get studioGrowthStageInitialRequired;
+
+  /// No description provided for @studioGrowthTransitionNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New Transition'**
+  String get studioGrowthTransitionNewTitle;
+
+  /// No description provided for @studioGrowthTransitionEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Transition'**
+  String get studioGrowthTransitionEditTitle;
+
+  /// No description provided for @studioGrowthTransitionIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Transition ID (lowercase)'**
+  String get studioGrowthTransitionIdLabel;
+
+  /// No description provided for @studioGrowthTransitionTargetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Target Stage'**
+  String get studioGrowthTransitionTargetLabel;
+
+  /// No description provided for @studioGrowthTransitionTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Milestone Title (Optional)'**
+  String get studioGrowthTransitionTitleLabel;
+
+  /// No description provided for @studioGrowthTransitionTitlePh.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Opening Up'**
+  String get studioGrowthTransitionTitlePh;
+
+  /// No description provided for @studioGrowthTransitionPriorityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority (higher runs first)'**
+  String get studioGrowthTransitionPriorityLabel;
+
+  /// No description provided for @studioGrowthTransitionReversible.
+  ///
+  /// In en, this message translates to:
+  /// **'Reversible'**
+  String get studioGrowthTransitionReversible;
+
+  /// No description provided for @studioGrowthTransitionConditionsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Metric Conditions (one per line: intimacy >= 40)'**
+  String get studioGrowthTransitionConditionsLabel;
+
+  /// No description provided for @studioGrowthTransitionConditionsPh.
+  ///
+  /// In en, this message translates to:
+  /// **'intimacy >= 40'**
+  String get studioGrowthTransitionConditionsPh;
+
+  /// No description provided for @studioGrowthTransitionNarrativeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Narrative Trigger (Optional)'**
+  String get studioGrowthTransitionNarrativeLabel;
+
+  /// No description provided for @studioGrowthTransitionNarrativePh.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Choosing to trust each other in crisis'**
+  String get studioGrowthTransitionNarrativePh;
+
+  /// No description provided for @studioGrowthTransitionBeatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Transition Beat (Optional)'**
+  String get studioGrowthTransitionBeatLabel;
+
+  /// No description provided for @studioGrowthTransitionBeatPh.
+  ///
+  /// In en, this message translates to:
+  /// **'Scene direction injected when transitioning'**
+  String get studioGrowthTransitionBeatPh;
+
+  /// No description provided for @studioGrowthTransitionInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please provide a valid lowercase ID, target stage, and at least one metric condition or narrative trigger.'**
+  String get studioGrowthTransitionInvalid;
+
+  /// No description provided for @studioGrowthTransitionNoTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Create at least 2 stages before adding a transition.'**
+  String get studioGrowthTransitionNoTarget;
+
+  /// No description provided for @studioRawToStructuredConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to Structured Form?'**
+  String get studioRawToStructuredConfirmTitle;
+
+  /// No description provided for @studioRawToStructuredConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The current text is not standard <system_instruction> XML (or has syntax errors). Switching back will keep previous form fields instead. Continue?'**
+  String get studioRawToStructuredConfirmMessage;
+
+  /// No description provided for @studioRawToStructuredConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch'**
+  String get studioRawToStructuredConfirmAction;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -1554,44 +1554,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get roleCardGeneratorLink => '롤 카드 생성기';
 
   @override
-  String get httpServerSwitchLabel => '롤 카드 생성기 서버';
-
-  @override
-  String get httpServerStatusRunning => '실행 중';
-
-  @override
-  String get httpServerStatusStopped => '중지됨';
-
-  @override
-  String get openGeneratorButton => '생성기 열기';
-
-  @override
-  String get httpServerDescription => '서버가 포트 5050에서 실행되며 롤 카드 생성기 페이지를 제공합니다.';
-
-  @override
-  String get httpServerNotRunningTitle => '서버가 실행되지 않음';
-
-  @override
-  String get httpServerNotRunningMessage => '롤 카드 생성기 서버가 실행되지 않습니다. 서버를 시작하시겠습니까?';
-
-  @override
-  String get startServerButton => '시작';
-
-  @override
-  String get httpServerToggleTooltip => 'HTTP 서버 상태 전환';
-
-  @override
   String openLinkFailed(String error) {
     return '링크를 열지 못했습니다: $error';
   }
 
   @override
   String get currentTime => '다음은 현재 시간입니다; 사용자가 묻지 않는 한 시간을 적극적으로 말하지 마세요：';
-
-  @override
-  String httpServerOperationFailed(String error) {
-    return 'HTTP 서버 작업 실패: $error';
-  }
 
   @override
   String get chatBackground => '채팅 배경';
@@ -2157,4 +2125,820 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get webSearchApiKeyRequired => '먼저 DeepSeek API Key를 입력해 주세요';
+
+  @override
+  String get studioCreateCharacterCard => '새 캐릭터 카드';
+
+  @override
+  String get studioImportCharacterCard => '캐릭터 카드 가져오기 (.lumenflow / XML / TXT)';
+
+  @override
+  String get studioTitleNew => '캐릭터 스튜디오';
+
+  @override
+  String get studioTitleEdit => '캐릭터 카드 편집';
+
+  @override
+  String get studioDraftsButton => '임시 저장';
+
+  @override
+  String get studioTabCharacter => '카드';
+
+  @override
+  String get studioTabWorldInfo => '월드 인포';
+
+  @override
+  String get studioTabGrowth => '성장';
+
+  @override
+  String get studioTabMeta => '이미지';
+
+  @override
+  String get studioTabPreview => '내보내기';
+
+  @override
+  String get studioEmptyContentTitle => '내용이 비어 있습니다';
+
+  @override
+  String get studioEmptyContentMessage => '캐릭터 설정 또는 프롬프트 본문을 먼저 입력해 주세요.';
+
+  @override
+  String get studioExportInvalidTitle => '.lumenflow 내보내기 불가';
+
+  @override
+  String get studioExportInvalidMessage => '유효한 <system_instruction> XML 캐릭터 카드를 먼저 작성해 주세요.';
+
+  @override
+  String get studioExportFailedTitle => '내보내기 실패';
+
+  @override
+  String get studioUnnamedCharacter => '이름 없는 캐릭터';
+
+  @override
+  String studioDraftsTitle(Object count) {
+    return '로컬 임시 저장 ($count)';
+  }
+
+  @override
+  String get studioNewBlankCard => '새 빈 카드';
+
+  @override
+  String get studioNoDrafts => '저장된 초안이 없습니다. 편집 시 자동으로 저장됩니다.';
+
+  @override
+  String get studioCurrentDraftSuffix => ' (현재)';
+
+  @override
+  String studioDraftUpdatedAt(Object day, Object month, Object time) {
+    return '업데이트 $month/$day $time';
+  }
+
+  @override
+  String get studioEditModeSection => '편집 모드';
+
+  @override
+  String get studioEditModeFooter => '구조화 폼은 표준 <system_instruction> XML을 자동 생성합니다. 원본 모드에서는 XML / TXT를 직접 수정할 수 있습니다.';
+
+  @override
+  String get studioModeStructured => '구조화 폼';
+
+  @override
+  String get studioModeRaw => '원본 XML / TXT';
+
+  @override
+  String get studioRawSourceSection => '원본 프롬프트 소스';
+
+  @override
+  String get studioRawSourceLabel => 'XML / TXT 본문';
+
+  @override
+  String get studioMetaCoreSection => '핵심 정체성 (Meta)';
+
+  @override
+  String get studioRoleNameLabel => '캐릭터 이름';
+
+  @override
+  String get studioRoleNamePlaceholder => '예: 루야오';
+
+  @override
+  String get studioRoleNameEnLabel => '영문명 / 별칭 (선택)';
+
+  @override
+  String get studioRoleNameEnPlaceholder => '예: Lu Yao';
+
+  @override
+  String get studioIdentityLabel => '신분 및 역할';
+
+  @override
+  String get studioIdentityPlaceholder => '캐릭터의 신분, 직업 또는 사용자와의 관계 요약';
+
+  @override
+  String get studioPhilosophyLabel => '핵심 신조 / 가치관';
+
+  @override
+  String get studioPhilosophyPlaceholder => '캐릭터의 핵심 신념, 원칙 또는 내면의 목표';
+
+  @override
+  String get studioAppearancePersonalitySection => '외모 및 성격';
+
+  @override
+  String get studioAppearanceLabel => '외모 특징 (<appearance_traits>)';
+
+  @override
+  String get studioAppearancePlaceholder => '머리색, 눈동자, 복장, 분위기 및 세부 묘사';
+
+  @override
+  String get studioPersonalityLabel => '성격 로직 (<personality_logic>)';
+
+  @override
+  String get studioPersonalityPlaceholder => '성격 기반, 반전 매력, 감정 트리거 및 행동 동기';
+
+  @override
+  String get studioSpeechInteractionSection => '말투 및 상호작용 전략';
+
+  @override
+  String get studioAddressingLabel => '호칭 규칙 (<addressing_protocol>)';
+
+  @override
+  String get studioAddressingPlaceholder => '자칭 및 사용자 호칭(관계 변화에 따른 변화 포함)';
+
+  @override
+  String get studioLinguisticLabel => '언어 스타일 (<linguistic_style>)';
+
+  @override
+  String get studioLinguisticPlaceholder => '말버릇, 문장 리듬, 어휘 습관, 문장부호 특징';
+
+  @override
+  String get studioBehaviorLabel => '행동 및 서술 규칙 (<behavior_narrative_rules>)';
+
+  @override
+  String get studioBehaviorPlaceholder => '행동 묘사 스타일, 서술 시점, 장면 전개 방식';
+
+  @override
+  String get studioInteractionLabel => '상호작용 전략 (<interaction_strategy>)';
+
+  @override
+  String get studioInteractionPlaceholder => '질문 응답, 감정 위로 및 대화 전개 방식';
+
+  @override
+  String get studioAdvancedSection => '심화 심리 및 제약 (선택)';
+
+  @override
+  String get studioAdvancedCollapse => '심화 태그 접기';
+
+  @override
+  String get studioAdvancedExpand => '내면 독백 / 감정 깊이 / 지식 경계 / 금지 사항 펼치기';
+
+  @override
+  String get studioInternalMonologueLabel => '내면 독백 (<internal_monologue>)';
+
+  @override
+  String get studioInternalMonologuePlaceholder => '선택: 속마음 표현 방식';
+
+  @override
+  String get studioEmotionalDepthLabel => '감정 깊이 (<emotional_depth>)';
+
+  @override
+  String get studioEmotionalDepthPlaceholder => '선택: 감정의 층위와 연약한 면모';
+
+  @override
+  String get studioKnowledgeFilterLabel => '지식 경계 (<knowledge_filter>)';
+
+  @override
+  String get studioKnowledgeFilterPlaceholder => '선택: 캐릭터가 아는 것과 모르는 것의 경계';
+
+  @override
+  String get studioNegativeConstraintsLabel => '부정적 제약 (<negative_constraints>)';
+
+  @override
+  String get studioNegativeConstraintsPlaceholder => '선택: 캐붕 금지, 사용자 대사 대행 금지 등';
+
+  @override
+  String get studioExampleSection => '예시 대화';
+
+  @override
+  String get studioExampleLabel => '예시 대화 (<example_dialogue>)';
+
+  @override
+  String get studioExamplePlaceholder => '말투를 고정하기 위한 1~3개의 대표적인 대화 예시';
+
+  @override
+  String get studioMetaProfileSection => '카드 정보';
+
+  @override
+  String get studioVisualAssetsSection => '아바타 및 일러스트';
+
+  @override
+  String get studioVisualAssetsFooter => 'PNG / JPG / WebP 지원. 크기와 용량이 자동 정규화됩니다 (아바타 1:1, 전신은 세로 투명 PNG 권장).';
+
+  @override
+  String get studioAvatarTitle => '아바타';
+
+  @override
+  String get studioIllustrationTitle => '전신 일러스트';
+
+  @override
+  String get studioAssetSet => '설정됨';
+
+  @override
+  String get studioAssetUnset => '미설정';
+
+  @override
+  String get studioPickImage => '이미지 선택';
+
+  @override
+  String get studioReplaceImage => '변경';
+
+  @override
+  String get studioWorldInfoSwitchSection => '월드 인포';
+
+  @override
+  String get studioWorldInfoSwitchFooter => '활성화하면 world_info.json이 포함되어 키워드에 따라 설정이 동적으로 주입됩니다.';
+
+  @override
+  String get studioWorldInfoEnable => '월드 인포 활성화';
+
+  @override
+  String get studioWorldInfoGlobalSection => '전역 배경 및 예산';
+
+  @override
+  String get studioWorldInfoBgLabel => '세계관 배경 (상시 주입)';
+
+  @override
+  String get studioWorldInfoBgPlaceholder => '세계관 분위기, 시대 배경, 핵심 설정 등';
+
+  @override
+  String get studioWorldInfoScanDepth => '스캔 깊이';
+
+  @override
+  String get studioWorldInfoBudget => '토큰 예산';
+
+  @override
+  String get studioWorldInfoMinAct => '최소 발동';
+
+  @override
+  String get studioWorldInfoRecDepth => '재귀 깊이';
+
+  @override
+  String studioWorldInfoEntriesSection(Object count) {
+    return '월드 인포 항목 ($count)';
+  }
+
+  @override
+  String get studioWorldInfoSearchPlaceholder => '제목, 키워드 또는 본문 검색…';
+
+  @override
+  String get studioWorldInfoAddEntry => '항목 추가';
+
+  @override
+  String get studioWorldInfoEmptyEntries => '항목이 없습니다. \"항목 추가\"를 눌러 작성하세요.';
+
+  @override
+  String get studioWorldInfoNoMatch => '일치하는 항목이 없습니다.';
+
+  @override
+  String studioWorldInfoEntrySummary(Object keys, Object priority) {
+    return '키워드: $keys · 우선순위 $priority';
+  }
+
+  @override
+  String get studioWorldInfoTestSection => '발동 테스트';
+
+  @override
+  String get studioWorldInfoTestPlaceholder => '모의 대화 텍스트를 입력해 매칭되는 항목을 확인…';
+
+  @override
+  String get studioWorldInfoTestRun => '테스트';
+
+  @override
+  String studioWorldInfoTestResult(Object count, Object tokens) {
+    return '$count개 매칭 · 약 $tokens tokens';
+  }
+
+  @override
+  String get studioWiEntryNewTitle => '새 월드 인포 항목';
+
+  @override
+  String get studioWiEntryEditTitle => '월드 인포 항목 편집';
+
+  @override
+  String get studioWiEntryInvalidTitle => '저장할 수 없음';
+
+  @override
+  String get studioWiEntryInvalidMessage => '트리거 키워드 1개 이상과 본문을 입력해 주세요.';
+
+  @override
+  String get studioWiEntryTriggerSection => '트리거 및 본문';
+
+  @override
+  String get studioWiEntryEnable => '사용';
+
+  @override
+  String get studioWiEntryTitleLabel => '제목';
+
+  @override
+  String get studioWiEntryTitlePlaceholder => '예: 스타포트 법률';
+
+  @override
+  String get studioWiEntryKeysLabel => '주 키워드 (쉼표 또는 줄바꿈 구분)';
+
+  @override
+  String get studioWiEntryKeysPlaceholder => '스타포트, 항만청, 통행증';
+
+  @override
+  String get studioWiEntrySecKeysLabel => '보조 키워드 (선택, 주 키워드와 동시 일치)';
+
+  @override
+  String get studioWiEntrySecKeysPlaceholder => '비워두면 주 키워드만으로 발동';
+
+  @override
+  String get studioWiEntryContentLabel => '내용';
+
+  @override
+  String get studioWiEntryContentPlaceholder => '키워드 일치 시 모델에 주입할 설정 내용';
+
+  @override
+  String get studioWiEntryMatchSection => '매칭 및 삽입 위치';
+
+  @override
+  String get studioWiEntryCategory => '분류';
+
+  @override
+  String get studioWiEntryMatchMode => '매칭 방식';
+
+  @override
+  String get studioWiMatchSubstring => '포함';
+
+  @override
+  String get studioWiMatchWord => '단어 단위';
+
+  @override
+  String get studioWiMatchRegex => '정규식';
+
+  @override
+  String get studioWiEntryPosition => '삽입 위치';
+
+  @override
+  String get studioWiPosBeforePreset => '카드 앞';
+
+  @override
+  String get studioWiPosAfterPreset => '카드 뒤';
+
+  @override
+  String get studioWiPosAtDepth => '지정 깊이';
+
+  @override
+  String get studioWiEntryCaseSensitive => '대소문자 구분';
+
+  @override
+  String get studioWiEntryRecursive => '재귀 트리거 허용';
+
+  @override
+  String get studioWiEntryAdvancedSection => '고급 스케줄링';
+
+  @override
+  String get studioWiEntryPriority => '우선순위 (높을수록 우선)';
+
+  @override
+  String get studioWiEntryDepth => '삽입 깊이 (최신 메시지 기준)';
+
+  @override
+  String get studioWiEntryGroup => '배타 그룹 (동일 그룹 최대 1개 발동)';
+
+  @override
+  String get studioWiEntryGroupPlaceholder => '선택';
+
+  @override
+  String get studioWiEntryProbability => '발동 확률 (0~100)';
+
+  @override
+  String get studioWiEntrySticky => '지속 턴 수 (Sticky)';
+
+  @override
+  String get studioWiEntryCooldown => '재사용 대기 (Cooldown)';
+
+  @override
+  String get studioWiCatCharacter => '인물';
+
+  @override
+  String get studioWiCatLocation => '장소';
+
+  @override
+  String get studioWiCatItem => '아이템';
+
+  @override
+  String get studioWiCatRule => '규칙';
+
+  @override
+  String get studioWiCatEvent => '사건';
+
+  @override
+  String get studioWiCatLore => '설정';
+
+  @override
+  String get studioWiCatOther => '기타';
+
+  @override
+  String get studioGrowthSwitchSection => '성장 시스템';
+
+  @override
+  String get studioGrowthSwitchFooter => '활성화하면 growth.json이 포함되어 대화별로 친밀도, 사용자 지정 지표, 관계 단계를 추적합니다.';
+
+  @override
+  String get studioGrowthEnable => '성장 시스템 활성화';
+
+  @override
+  String get studioGrowthIntimacySection => '기본 친밀도 축 (Intimacy)';
+
+  @override
+  String get studioGrowthIntimacyLabel => '표시 이름 (비워두면 친밀도)';
+
+  @override
+  String get studioGrowthIntimacyLabelPh => '예: 신뢰도 / 유대감';
+
+  @override
+  String get studioGrowthIntimacyDesc => '판정 가이드 (모델 참고용)';
+
+  @override
+  String get studioGrowthIntimacyDescPh => '예: 단순 연애가 아닌 친숙함과 신뢰 정도';
+
+  @override
+  String get studioGrowthInitVal => '초기값 (0-100)';
+
+  @override
+  String get studioGrowthMaxGain => '턴당 최대+';
+
+  @override
+  String get studioGrowthMaxLoss => '턴당 최대-';
+
+  @override
+  String studioGrowthMetricsSection(Object count, Object max) {
+    return '사용자 지정 지표 ($count/$max)';
+  }
+
+  @override
+  String get studioGrowthAddMetric => '지표 추가';
+
+  @override
+  String studioGrowthStagesSection(Object count, Object max) {
+    return '성장 단계 ($count/$max)';
+  }
+
+  @override
+  String get studioGrowthAddStage => '단계 추가';
+
+  @override
+  String studioGrowthMetricSummary(Object hidden, Object initial, Object max, Object min) {
+    return '범위 $min~$max · 초기 $initial$hidden';
+  }
+
+  @override
+  String get studioGrowthMetricHiddenTag => ' · 숨김';
+
+  @override
+  String get studioGrowthStageInitialTag => '초기';
+
+  @override
+  String get studioGrowthStageEndingTag => '엔딩';
+
+  @override
+  String studioGrowthStageSummary(Object avatar, Object id, Object illustration, Object transitions) {
+    return 'ID: $id · 분기 $transitions개$avatar$illustration';
+  }
+
+  @override
+  String get studioGrowthStageAvatarTag => ' · 아바타';
+
+  @override
+  String get studioGrowthStageIllustrationTag => ' · 일러스트';
+
+  @override
+  String get studioGrowthMetricNewTitle => '새 지표';
+
+  @override
+  String get studioGrowthMetricEditTitle => '지표 편집';
+
+  @override
+  String get studioGrowthMetricInvalid => 'ID는 소문자 영문으로 시작(소문자/숫자/_ 만 허용, intimacy 불가)하고 표시 이름을 입력해야 합니다.';
+
+  @override
+  String get studioGrowthMetricDefSection => '지표 정의';
+
+  @override
+  String get studioGrowthMetricIdLabel => '식별자 ID (소문자 영문)';
+
+  @override
+  String get studioGrowthMetricNameLabel => '표시 이름';
+
+  @override
+  String get studioGrowthMetricNamePh => '신뢰도';
+
+  @override
+  String get studioGrowthMetricDescLabel => '설명 (선택)';
+
+  @override
+  String get studioGrowthMetricDescPh => '사용자에 대한 경계/신뢰 수준';
+
+  @override
+  String get studioGrowthMetricMinLabel => '최솟값';
+
+  @override
+  String get studioGrowthMetricMaxLabel => '최댓값';
+
+  @override
+  String get studioGrowthMetricInitLabel => '초기값';
+
+  @override
+  String get studioGrowthMetricHideSwitch => '사용자에게 수치 숨기기';
+
+  @override
+  String get studioGrowthStageNewTitle => '새 성장 단계';
+
+  @override
+  String get studioGrowthStageEditTitle => '성장 단계 편집';
+
+  @override
+  String get studioGrowthStageInvalid => '단계 ID는 소문자 영문으로 시작(소문자/숫자/_ 만 허용)하고 단계 이름을 입력해야 합니다.';
+
+  @override
+  String get studioGrowthStageBasicSection => '단계 기본 정보';
+
+  @override
+  String get studioGrowthStageIdLabel => '단계 ID (소문자 영문)';
+
+  @override
+  String get studioGrowthStageNameLabel => '단계 이름';
+
+  @override
+  String get studioGrowthStageNamePh => '첫 만남';
+
+  @override
+  String get studioGrowthStageSummaryLabel => '요약';
+
+  @override
+  String get studioGrowthStageSummaryPh => '이 단계의 관계 상태 설명';
+
+  @override
+  String get studioGrowthStageOverlayLabel => '프롬프트 오버레이 (Prompt Overlay)';
+
+  @override
+  String get studioGrowthStageOverlayPh => '이 단계에 머무는 동안 모델에 추가 주입되는 행동 지침';
+
+  @override
+  String get studioGrowthStageSetInitial => '초기 단계로 설정';
+
+  @override
+  String get studioGrowthStageSetEnding => '엔딩 단계로 설정';
+
+  @override
+  String get studioGrowthStageAssetsSection => '단계 전용 이미지 (선택)';
+
+  @override
+  String get studioGrowthStagePickAvatar => '단계 아바타 선택';
+
+  @override
+  String get studioGrowthStageChangeAvatar => '단계 아바타 변경';
+
+  @override
+  String get studioGrowthStagePickIllustration => '단계 일러스트 선택';
+
+  @override
+  String get studioGrowthStageChangeIllustration => '단계 일러스트 변경';
+
+  @override
+  String studioGrowthStageTransitionsSection(Object count) {
+    return '단계 전이 분기 ($count)';
+  }
+
+  @override
+  String get studioGrowthStageTransitionDefault => '수치 조건';
+
+  @override
+  String get studioGrowthStageAddTransition => '전이 분기 추가';
+
+  @override
+  String get studioGrowthDefaultTransitionTrigger => '두 사람의 관계에 중요한 전환점이 발생함';
+
+  @override
+  String get studioGrowthDefaultStageName => '첫 만남';
+
+  @override
+  String get studioGrowthDefaultStageSummary => '첫 만남과 첫인상 형성.';
+
+  @override
+  String get studioInvalidFormatTitle => '형식 오류';
+
+  @override
+  String get studioPreviewOverviewSection => '카드 개요';
+
+  @override
+  String get studioAnonymousAuthor => '익명';
+
+  @override
+  String get studioPreviewStatsSection => '크기 및 구성';
+
+  @override
+  String get studioPreviewStatsNotEnabled => '비활성';
+
+  @override
+  String studioPreviewStatsWorldInfo(Object count, Object tokens) {
+    return '$count개 항목 (약 $tokens tokens)';
+  }
+
+  @override
+  String studioPreviewStatsGrowth(Object metrics, Object stages, Object tokens) {
+    return '$stages단계 · $metrics개 지표 (약 $tokens tokens)';
+  }
+
+  @override
+  String get studioPreviewVisualAssets => '시각 자산';
+
+  @override
+  String get studioPreviewHasAvatar => '아바타 있음';
+
+  @override
+  String get studioPreviewNoAvatar => '아바타 없음';
+
+  @override
+  String get studioPreviewHasIllustration => '일러스트 있음';
+
+  @override
+  String get studioPreviewNoIllustration => '일러스트 없음';
+
+  @override
+  String get studioPreviewSaveSection => '저장 및 배포';
+
+  @override
+  String get studioPreviewSaveUpdate => '변경 사항을 라이브러리에 저장';
+
+  @override
+  String get studioPreviewSaveCreate => '라이브러리에 저장';
+
+  @override
+  String get studioPreviewExportArchive => '.lumenflow 아카이브 내보내기';
+
+  @override
+  String get studioPreviewSourceSection => '소스 미리보기';
+
+  @override
+  String get studioPreviewSourceCollapse => '소스 접기';
+
+  @override
+  String get studioPreviewSourceExpand => '생성된 카드 본문 보기';
+
+  @override
+  String get studioWorldInfoNameLabel => '월드 인포 이름';
+
+  @override
+  String get studioWorldInfoNamePlaceholder => '예: 스타포트 연대기';
+
+  @override
+  String get studioWorldInfoDescLabel => '설명 (선택)';
+
+  @override
+  String get studioWorldInfoDescPlaceholder => '설정집 개요 및 활용 안내';
+
+  @override
+  String get studioWorldInfoImportJson => 'JSON 가져오기';
+
+  @override
+  String get studioWorldInfoExportJson => 'JSON 내보내기';
+
+  @override
+  String get studioWorldInfoEnableAll => '모두 켜기';
+
+  @override
+  String get studioWorldInfoDisableAll => '모두 끄기';
+
+  @override
+  String get studioWorldInfoFilterAll => '전체';
+
+  @override
+  String get studioWorldInfoDuplicate => '복제';
+
+  @override
+  String studioWorldInfoTestTokensDetail(Object bg, Object entry, Object total) {
+    return '배경 $bg + 항목 $entry = 총 $total tokens';
+  }
+
+  @override
+  String studioWorldInfoTestSkipped(Object count, Object reasons) {
+    return '$count개 건너뜀 ($reasons)';
+  }
+
+  @override
+  String get studioWiEntryTagsLabel => '태그 (쉼표 구분, 선택)';
+
+  @override
+  String get studioWiEntryTagsPlaceholder => '핵심, 세력, 도시';
+
+  @override
+  String get studioWiEntryRegexInvalid => '정규식 문법이 올바르지 않습니다.';
+
+  @override
+  String get studioWiUnlockSection => '성장 해금 조건 (선택)';
+
+  @override
+  String get studioWiUnlockStagesLabel => '허용 단계 ID (쉼표 구분)';
+
+  @override
+  String get studioWiUnlockStagesPh => '예: stage_2, stage_3';
+
+  @override
+  String get studioWiUnlockMinIntimacy => '최소 친밀도';
+
+  @override
+  String get studioWiUnlockMaxIntimacy => '최대 친밀도';
+
+  @override
+  String get studioWiUnlockMetricsLabel => '지표 조건 (줄당 하나: trust >= 40)';
+
+  @override
+  String get studioWiUnlockMetricsPh => 'trust >= 40';
+
+  @override
+  String get studioWiUnlockHidden => '해금 전까지 숨기기 (스포일러 방지)';
+
+  @override
+  String studioWiUnlockConditionSyntaxError(Object lines) {
+    return '조건 문법 오류: $lines';
+  }
+
+  @override
+  String get studioGrowthImportJson => 'JSON 가져오기';
+
+  @override
+  String get studioGrowthExportJson => 'JSON 내보내기';
+
+  @override
+  String get studioGrowthValidationErrorTitle => '성장 설정 오류';
+
+  @override
+  String get studioGrowthMetricMaxGainLabel => '턴당 최대 증가';
+
+  @override
+  String get studioGrowthMetricMaxLossLabel => '턴당 최대 감소';
+
+  @override
+  String get studioGrowthMetricSpanError => '증감 한도는 1 ~ (최댓값 - 최솟값) 범위여야 합니다.';
+
+  @override
+  String get studioGrowthStageInitialRequired => '최소 1개의 초기 단계가 유지되어야 합니다.';
+
+  @override
+  String get studioGrowthTransitionNewTitle => '새 단계 전이';
+
+  @override
+  String get studioGrowthTransitionEditTitle => '단계 전이 편집';
+
+  @override
+  String get studioGrowthTransitionIdLabel => '전이 ID (소문자 영문)';
+
+  @override
+  String get studioGrowthTransitionTargetLabel => '대상 단계';
+
+  @override
+  String get studioGrowthTransitionTitleLabel => '마일스톤 제목 (선택)';
+
+  @override
+  String get studioGrowthTransitionTitlePh => '예: 마음 열기';
+
+  @override
+  String get studioGrowthTransitionPriorityLabel => '우선순위 (높을수록 우선)';
+
+  @override
+  String get studioGrowthTransitionReversible => '조건 미충족 시 되돌아가기 허용';
+
+  @override
+  String get studioGrowthTransitionConditionsLabel => '수치 조건 (줄당 하나: intimacy >= 40)';
+
+  @override
+  String get studioGrowthTransitionConditionsPh => 'intimacy >= 40';
+
+  @override
+  String get studioGrowthTransitionNarrativeLabel => '서사 트리거 (선택)';
+
+  @override
+  String get studioGrowthTransitionNarrativePh => '예: 위기 상황에서 서로를 믿기로 선택함';
+
+  @override
+  String get studioGrowthTransitionBeatLabel => '전이 연출 가이드 (선택)';
+
+  @override
+  String get studioGrowthTransitionBeatPh => '전이 발생 시 모델에 전달할 연출 힌트';
+
+  @override
+  String get studioGrowthTransitionInvalid => '유효한 소문자 ID, 대상 단계, 그리고 수치 조건 또는 서사 트리거를 1개 이상 입력해 주세요.';
+
+  @override
+  String get studioGrowthTransitionNoTarget => '전이 분기를 추가하려면 최소 2개의 단계가 필요합니다.';
+
+  @override
+  String get studioRawToStructuredConfirmTitle => '구조화 폼으로 전환할까요?';
+
+  @override
+  String get studioRawToStructuredConfirmMessage => '현재 본문이 표준 <system_instruction> XML이 아니거나 문법 오류가 있어, 전환 시 이전 폼 내용으로 복원됩니다. 계속할까요?';
+
+  @override
+  String get studioRawToStructuredConfirmAction => '전환';
 }

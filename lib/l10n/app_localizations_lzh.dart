@@ -1554,44 +1554,12 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get roleCardGeneratorLink => '名帖坊';
 
   @override
-  String get httpServerSwitchLabel => '名帖坊主事';
-
-  @override
-  String get httpServerStatusRunning => '當值';
-
-  @override
-  String get httpServerStatusStopped => '歇息';
-
-  @override
-  String get openGeneratorButton => '叩開作坊';
-
-  @override
-  String get httpServerDescription => '主事安札於五零五零之所，以奉名帖作坊。';
-
-  @override
-  String get httpServerNotRunningTitle => '主事未昇座';
-
-  @override
-  String get httpServerNotRunningMessage => '名帖坊主事未曾昇座。確欲請其當值乎？';
-
-  @override
-  String get startServerButton => '昇座';
-
-  @override
-  String get httpServerToggleTooltip => '易主事之行止';
-
-  @override
   String openLinkFailed(String error) {
     return '叩關未果: $error';
   }
 
   @override
   String get currentTime => '此乃當下之辰光，苟無客官相詢，休要多口：';
-
-  @override
-  String httpServerOperationFailed(String error) {
-    return '主事行止生乖謬: $error';
-  }
 
   @override
   String get chatBackground => '畫屏';
@@ -2157,4 +2125,820 @@ class AppLocalizationsLzh extends AppLocalizations {
 
   @override
   String get webSearchApiKeyRequired => '請先填 DeepSeek API 密鑰';
+
+  @override
+  String get studioCreateCharacterCard => '新製名帖';
+
+  @override
+  String get studioImportCharacterCard => '納入名帖（.lumenflow / XML / TXT）';
+
+  @override
+  String get studioTitleNew => '名帖作坊';
+
+  @override
+  String get studioTitleEdit => '修訂名帖';
+
+  @override
+  String get studioDraftsButton => '草稿';
+
+  @override
+  String get studioTabCharacter => '名帖';
+
+  @override
+  String get studioTabWorldInfo => '輿圖';
+
+  @override
+  String get studioTabGrowth => '長養';
+
+  @override
+  String get studioTabMeta => '丹青';
+
+  @override
+  String get studioTabPreview => '傳錄';
+
+  @override
+  String get studioEmptyContentTitle => '文辭空虛';
+
+  @override
+  String get studioEmptyContentMessage => '請先書角色設定或原本策文。';
+
+  @override
+  String get studioExportInvalidTitle => '未可匯出 .lumenflow';
+
+  @override
+  String get studioExportInvalidMessage => '請先撰合矩之 <system_instruction> XML 名帖。';
+
+  @override
+  String get studioExportFailedTitle => '匯出不成';
+
+  @override
+  String get studioUnnamedCharacter => '無名氏';
+
+  @override
+  String studioDraftsTitle(Object count) {
+    return '本機草稿（$count）';
+  }
+
+  @override
+  String get studioNewBlankCard => '新啟素帖';
+
+  @override
+  String get studioNoDrafts => '尚無存稿，修撰之際自當錄存。';
+
+  @override
+  String get studioCurrentDraftSuffix => '（今稿）';
+
+  @override
+  String studioDraftUpdatedAt(Object day, Object month, Object time) {
+    return '更於 $month月$day日 $time';
+  }
+
+  @override
+  String get studioEditModeSection => '修撰之法';
+
+  @override
+  String get studioEditModeFooter => '分欄填寫者，自成標準 <system_instruction> XML；若切入原文之式，可直貼或精修 XML / TXT。';
+
+  @override
+  String get studioModeStructured => '分欄表式';
+
+  @override
+  String get studioModeRaw => '原本 XML / TXT';
+
+  @override
+  String get studioRawSourceSection => '原本策文';
+
+  @override
+  String get studioRawSourceLabel => 'XML / TXT 正文';
+
+  @override
+  String get studioMetaCoreSection => '本末綱要（Meta）';
+
+  @override
+  String get studioRoleNameLabel => '名諱';
+
+  @override
+  String get studioRoleNamePlaceholder => '例：陸遥';
+
+  @override
+  String get studioRoleNameEnLabel => '西名／別號（可略）';
+
+  @override
+  String get studioRoleNameEnPlaceholder => '例：Lu Yao';
+
+  @override
+  String get studioIdentityLabel => '身分履歷';
+
+  @override
+  String get studioIdentityPlaceholder => '略述身分、職司或與君之關係';
+
+  @override
+  String get studioPhilosophyLabel => '立身之本／志趣';
+
+  @override
+  String get studioPhilosophyPlaceholder => '平生所守之道、原則或心之所向';
+
+  @override
+  String get studioAppearancePersonalitySection => '容止與性情';
+
+  @override
+  String get studioAppearanceLabel => '容貌儀態（<appearance_traits>）';
+
+  @override
+  String get studioAppearancePlaceholder => '髮色、眸色、衣冠、神情與體態細微';
+
+  @override
+  String get studioPersonalityLabel => '性情脈絡（<personality_logic>）';
+
+  @override
+  String get studioPersonalityPlaceholder => '本性底蘊、表裏之異、喜怒所由與行事動機';
+
+  @override
+  String get studioSpeechInteractionSection => '言辭與應對';
+
+  @override
+  String get studioAddressingLabel => '稱謂之禮（<addressing_protocol>）';
+
+  @override
+  String get studioAddressingPlaceholder => '自稱與稱君之法（及隨交情深淺而變者）';
+
+  @override
+  String get studioLinguisticLabel => '語氣文風（<linguistic_style>）';
+
+  @override
+  String get studioLinguisticPlaceholder => '口頭禪、句式節奏、用字習慣與句讀之徵';
+
+  @override
+  String get studioBehaviorLabel => '舉止敘事之矩（<behavior_narrative_rules>）';
+
+  @override
+  String get studioBehaviorPlaceholder => '動作描摹之風、敘事視角與鋪陳習慣';
+
+  @override
+  String get studioInteractionLabel => '酬對之策（<interaction_strategy>）';
+
+  @override
+  String get studioInteractionPlaceholder => '如何答問、撫慰情緒或引導清談';
+
+  @override
+  String get studioAdvancedSection => '幽微心境與戒律（可略）';
+
+  @override
+  String get studioAdvancedCollapse => '收起幽微諸籤';
+
+  @override
+  String get studioAdvancedExpand => '展開心聲 / 情致深淺 / 所知疆界 / 戒條';
+
+  @override
+  String get studioInternalMonologueLabel => '心中獨白（<internal_monologue>）';
+
+  @override
+  String get studioInternalMonologuePlaceholder => '可略：心緒流露之法';
+
+  @override
+  String get studioEmotionalDepthLabel => '情致深淺（<emotional_depth>）';
+
+  @override
+  String get studioEmotionalDepthPlaceholder => '可略：情思層次與柔弱之處';
+
+  @override
+  String get studioKnowledgeFilterLabel => '所知疆界（<knowledge_filter>）';
+
+  @override
+  String get studioKnowledgeFilterPlaceholder => '可略：角色所知與未知之界';
+
+  @override
+  String get studioNegativeConstraintsLabel => '負向戒條（<negative_constraints>）';
+
+  @override
+  String get studioNegativeConstraintsPlaceholder => '可略：禁違本色、禁代君發言諸事';
+
+  @override
+  String get studioExampleSection => '對答舉隅';
+
+  @override
+  String get studioExampleLabel => '對答舉隅（<example_dialogue>）';
+
+  @override
+  String get studioExamplePlaceholder => '舉一二清談之例，以定語氣風神';
+
+  @override
+  String get studioMetaProfileSection => '名帖題跋';
+
+  @override
+  String get studioVisualAssetsSection => '頭像與全身像';
+
+  @override
+  String get studioVisualAssetsFooter => '支援 PNG / JPG / WebP，器物自會規整尺寸（頭像宜方正一比一，全身宜立軸透底 PNG）。';
+
+  @override
+  String get studioAvatarTitle => '頭像';
+
+  @override
+  String get studioIllustrationTitle => '全身丹青';
+
+  @override
+  String get studioAssetSet => '已備';
+
+  @override
+  String get studioAssetUnset => '未設';
+
+  @override
+  String get studioPickImage => '擇圖';
+
+  @override
+  String get studioReplaceImage => '易圖';
+
+  @override
+  String get studioWorldInfoSwitchSection => '輿圖啟閉';
+
+  @override
+  String get studioWorldInfoSwitchFooter => '啟之則附 world_info.json，臨談依契字活納典故。';
+
+  @override
+  String get studioWorldInfoEnable => '啟用輿圖（World Info）';
+
+  @override
+  String get studioWorldInfoGlobalSection => '寰宇大勢與限額';
+
+  @override
+  String get studioWorldInfoBgLabel => '世局背景（常駐注入）';
+
+  @override
+  String get studioWorldInfoBgPlaceholder => '世風基調、時代背景、根本法度諸事';
+
+  @override
+  String get studioWorldInfoScanDepth => '回溯深度';
+
+  @override
+  String get studioWorldInfoBudget => 'Token 限額';
+
+  @override
+  String get studioWorldInfoMinAct => '至寡觸發';
+
+  @override
+  String get studioWorldInfoRecDepth => '遞歸深度';
+
+  @override
+  String studioWorldInfoEntriesSection(Object count) {
+    return '輿圖條目（$count）';
+  }
+
+  @override
+  String get studioWorldInfoSearchPlaceholder => '尋標題、契字或正文…';
+
+  @override
+  String get studioWorldInfoAddEntry => '增條目';
+
+  @override
+  String get studioWorldInfoEmptyEntries => '尚無條目，請點右上「增條目」起草。';
+
+  @override
+  String get studioWorldInfoNoMatch => '無相契之條目。';
+
+  @override
+  String studioWorldInfoEntrySummary(Object keys, Object priority) {
+    return '契字：$keys · 序次 $priority';
+  }
+
+  @override
+  String get studioWorldInfoTestSection => '觸發試演';
+
+  @override
+  String get studioWorldInfoTestPlaceholder => '試書一段對白，以驗所觸之條目…';
+
+  @override
+  String get studioWorldInfoTestRun => '試演';
+
+  @override
+  String studioWorldInfoTestResult(Object count, Object tokens) {
+    return '契合 $count 條 · 約 $tokens tokens';
+  }
+
+  @override
+  String get studioWiEntryNewTitle => '新增輿圖條目';
+
+  @override
+  String get studioWiEntryEditTitle => '修訂輿圖條目';
+
+  @override
+  String get studioWiEntryInvalidTitle => '未可存錄';
+
+  @override
+  String get studioWiEntryInvalidMessage => '請至少填寫一契字及條目正文。';
+
+  @override
+  String get studioWiEntryTriggerSection => '契字與正文';
+
+  @override
+  String get studioWiEntryEnable => '啟用此條';
+
+  @override
+  String get studioWiEntryTitleLabel => '條目標題';
+
+  @override
+  String get studioWiEntryTitlePlaceholder => '例：星港律令';
+
+  @override
+  String get studioWiEntryKeysLabel => '主契字（以逗號或換行隔之）';
+
+  @override
+  String get studioWiEntryKeysPlaceholder => '星港, 港務署, 符節';
+
+  @override
+  String get studioWiEntrySecKeysLabel => '輔契字（可略，須與主契字並見）';
+
+  @override
+  String get studioWiEntrySecKeysPlaceholder => '留空則僅憑主契字觸發';
+
+  @override
+  String get studioWiEntryContentLabel => '條目正文';
+
+  @override
+  String get studioWiEntryContentPlaceholder => '契合後注入模型之典故設定';
+
+  @override
+  String get studioWiEntryMatchSection => '契合之法與置位';
+
+  @override
+  String get studioWiEntryCategory => '部類';
+
+  @override
+  String get studioWiEntryMatchMode => '契合之式';
+
+  @override
+  String get studioWiMatchSubstring => '含字';
+
+  @override
+  String get studioWiMatchWord => '整詞';
+
+  @override
+  String get studioWiMatchRegex => '正則';
+
+  @override
+  String get studioWiEntryPosition => '置入之位';
+
+  @override
+  String get studioWiPosBeforePreset => '名帖之前';
+
+  @override
+  String get studioWiPosAfterPreset => '名帖之後';
+
+  @override
+  String get studioWiPosAtDepth => '指定深處';
+
+  @override
+  String get studioWiEntryCaseSensitive => '辨別大小寫';
+
+  @override
+  String get studioWiEntryRecursive => '許遞歸觸發他條';
+
+  @override
+  String get studioWiEntryAdvancedSection => '進階調度參數';
+
+  @override
+  String get studioWiEntryPriority => '序次（數大者先）';
+
+  @override
+  String get studioWiEntryDepth => '置入深度（距末言之數）';
+
+  @override
+  String get studioWiEntryGroup => '互斥分組（同組至多啟一條）';
+
+  @override
+  String get studioWiEntryGroupPlaceholder => '可略';
+
+  @override
+  String get studioWiEntryProbability => '觸發機率（0 ~ 100）';
+
+  @override
+  String get studioWiEntrySticky => '留駐輪數（Sticky）';
+
+  @override
+  String get studioWiEntryCooldown => '歇息輪數（Cooldown）';
+
+  @override
+  String get studioWiCatCharacter => '人物';
+
+  @override
+  String get studioWiCatLocation => '方輿';
+
+  @override
+  String get studioWiCatItem => '器物';
+
+  @override
+  String get studioWiCatRule => '法度';
+
+  @override
+  String get studioWiCatEvent => '事變';
+
+  @override
+  String get studioWiCatLore => '掌故';
+
+  @override
+  String get studioWiCatOther => '雜錄';
+
+  @override
+  String get studioGrowthSwitchSection => '長養之道';
+
+  @override
+  String get studioGrowthSwitchFooter => '啟之則附 growth.json，可分卷軸獨記親疏、自訂數值與交情境地。';
+
+  @override
+  String get studioGrowthEnable => '啟用角色長養系統';
+
+  @override
+  String get studioGrowthIntimacySection => '內置親疏軸（Intimacy）';
+
+  @override
+  String get studioGrowthIntimacyLabel => '顯示名目（留空則稱親密度）';
+
+  @override
+  String get studioGrowthIntimacyLabelPh => '例：信賴度 / 羈絆';
+
+  @override
+  String get studioGrowthIntimacyDesc => '裁斷義理（示予模型）';
+
+  @override
+  String get studioGrowthIntimacyDescPh => '例：熟稔與信賴之深淺，非獨言情愛';
+
+  @override
+  String get studioGrowthInitVal => '初值 (0-100)';
+
+  @override
+  String get studioGrowthMaxGain => '單輪至增';
+
+  @override
+  String get studioGrowthMaxLoss => '單輪至減';
+
+  @override
+  String studioGrowthMetricsSection(Object count, Object max) {
+    return '自訂數值（$count/$max）';
+  }
+
+  @override
+  String get studioGrowthAddMetric => '增自訂數值';
+
+  @override
+  String studioGrowthStagesSection(Object count, Object max) {
+    return '長養境地（$count/$max）';
+  }
+
+  @override
+  String get studioGrowthAddStage => '增境地';
+
+  @override
+  String studioGrowthMetricSummary(Object hidden, Object initial, Object max, Object min) {
+    return '界限 $min~$max · 初值 $initial$hidden';
+  }
+
+  @override
+  String get studioGrowthMetricHiddenTag => ' · 隱匿';
+
+  @override
+  String get studioGrowthStageInitialTag => '初境';
+
+  @override
+  String get studioGrowthStageEndingTag => '終局';
+
+  @override
+  String studioGrowthStageSummary(Object avatar, Object id, Object illustration, Object transitions) {
+    return 'ID: $id · 遷轉 $transitions 條$avatar$illustration';
+  }
+
+  @override
+  String get studioGrowthStageAvatarTag => ' · 頭像';
+
+  @override
+  String get studioGrowthStageIllustrationTag => ' · 全身像';
+
+  @override
+  String get studioGrowthMetricNewTitle => '新增數值';
+
+  @override
+  String get studioGrowthMetricEditTitle => '修訂數值';
+
+  @override
+  String get studioGrowthMetricInvalid => 'ID 須以小寫英字起首（僅限小寫字/數字/底線，且不可為 intimacy），並填名目。';
+
+  @override
+  String get studioGrowthMetricDefSection => '數值定義';
+
+  @override
+  String get studioGrowthMetricIdLabel => '識標 ID（小寫英文）';
+
+  @override
+  String get studioGrowthMetricNameLabel => '顯示名目';
+
+  @override
+  String get studioGrowthMetricNamePh => '信義';
+
+  @override
+  String get studioGrowthMetricDescLabel => '釋義（可略）';
+
+  @override
+  String get studioGrowthMetricDescPh => '對君戒備與信賴之度';
+
+  @override
+  String get studioGrowthMetricMinLabel => '至微之值';
+
+  @override
+  String get studioGrowthMetricMaxLabel => '至極之值';
+
+  @override
+  String get studioGrowthMetricInitLabel => '初值';
+
+  @override
+  String get studioGrowthMetricHideSwitch => '於君前隱匿此數';
+
+  @override
+  String get studioGrowthStageNewTitle => '新增境地';
+
+  @override
+  String get studioGrowthStageEditTitle => '修訂境地';
+
+  @override
+  String get studioGrowthStageInvalid => '境地 ID 須以小寫英字起首（僅限小寫字/數字/底線），並填境地名稱。';
+
+  @override
+  String get studioGrowthStageBasicSection => '境地本末';
+
+  @override
+  String get studioGrowthStageIdLabel => '境地 ID（小寫英文）';
+
+  @override
+  String get studioGrowthStageNameLabel => '境地名稱';
+
+  @override
+  String get studioGrowthStageNamePh => '初逢試探';
+
+  @override
+  String get studioGrowthStageSummaryLabel => '境地略述';
+
+  @override
+  String get studioGrowthStageSummaryPh => '述此境中之交情氣象';
+
+  @override
+  String get studioGrowthStageOverlayLabel => '策文疊加（Prompt Overlay）';
+
+  @override
+  String get studioGrowthStageOverlayPh => '處此境地時加注予模型之行事準繩';
+
+  @override
+  String get studioGrowthStageSetInitial => '定為初境';
+
+  @override
+  String get studioGrowthStageSetEnding => '定為終局';
+
+  @override
+  String get studioGrowthStageAssetsSection => '境地專屬丹青（可略）';
+
+  @override
+  String get studioGrowthStagePickAvatar => '擇境地頭像';
+
+  @override
+  String get studioGrowthStageChangeAvatar => '易境地頭像';
+
+  @override
+  String get studioGrowthStagePickIllustration => '擇境地全身像';
+
+  @override
+  String get studioGrowthStageChangeIllustration => '易境地全身像';
+
+  @override
+  String studioGrowthStageTransitionsSection(Object count) {
+    return '遷轉岐路（$count）';
+  }
+
+  @override
+  String get studioGrowthStageTransitionDefault => '數值之契';
+
+  @override
+  String get studioGrowthStageAddTransition => '增遷轉岐路';
+
+  @override
+  String get studioGrowthDefaultTransitionTrigger => '雙方交情逢關鍵轉折';
+
+  @override
+  String get studioGrowthDefaultStageName => '初逢';
+
+  @override
+  String get studioGrowthDefaultStageSummary => '初度相見，彼此試探而立印象。';
+
+  @override
+  String get studioInvalidFormatTitle => '格式有誤';
+
+  @override
+  String get studioPreviewOverviewSection => '名帖總覽';
+
+  @override
+  String get studioAnonymousAuthor => '佚名';
+
+  @override
+  String get studioPreviewStatsSection => '卷帙與構成';
+
+  @override
+  String get studioPreviewStatsNotEnabled => '未啟';
+
+  @override
+  String studioPreviewStatsWorldInfo(Object count, Object tokens) {
+    return '$count 條目（約 $tokens tokens）';
+  }
+
+  @override
+  String studioPreviewStatsGrowth(Object metrics, Object stages, Object tokens) {
+    return '$stages 境地 · $metrics 自訂數值（約 $tokens tokens）';
+  }
+
+  @override
+  String get studioPreviewVisualAssets => '丹青圖像';
+
+  @override
+  String get studioPreviewHasAvatar => '有頭像';
+
+  @override
+  String get studioPreviewNoAvatar => '無頭像';
+
+  @override
+  String get studioPreviewHasIllustration => '有全身像';
+
+  @override
+  String get studioPreviewNoIllustration => '無全身像';
+
+  @override
+  String get studioPreviewSaveSection => '存錄與傳布';
+
+  @override
+  String get studioPreviewSaveUpdate => '存修訂諸名錄';
+
+  @override
+  String get studioPreviewSaveCreate => '存諸名錄';
+
+  @override
+  String get studioPreviewExportArchive => '匯出 .lumenflow 卷宗';
+
+  @override
+  String get studioPreviewSourceSection => '原本預覽';
+
+  @override
+  String get studioPreviewSourceCollapse => '收起原本';
+
+  @override
+  String get studioPreviewSourceExpand => '展開觀所成之正文';
+
+  @override
+  String get studioWorldInfoNameLabel => '輿圖名目';
+
+  @override
+  String get studioWorldInfoNamePlaceholder => '例：星港紀事';
+
+  @override
+  String get studioWorldInfoDescLabel => '輿圖略述（可略）';
+
+  @override
+  String get studioWorldInfoDescPlaceholder => '簡述世局疆域及用法';
+
+  @override
+  String get studioWorldInfoImportJson => '匯入 JSON';
+
+  @override
+  String get studioWorldInfoExportJson => '匯出 JSON';
+
+  @override
+  String get studioWorldInfoEnableAll => '悉數啟用';
+
+  @override
+  String get studioWorldInfoDisableAll => '悉數停用';
+
+  @override
+  String get studioWorldInfoFilterAll => '全部';
+
+  @override
+  String get studioWorldInfoDuplicate => '複寫';
+
+  @override
+  String studioWorldInfoTestTokensDetail(Object bg, Object entry, Object total) {
+    return '背景 $bg + 條目 $entry = 共計 $total tokens';
+  }
+
+  @override
+  String studioWorldInfoTestSkipped(Object count, Object reasons) {
+    return '略過 $count 條（$reasons）';
+  }
+
+  @override
+  String get studioWiEntryTagsLabel => '標籤（以逗號隔之，可略）';
+
+  @override
+  String get studioWiEntryTagsPlaceholder => '樞要, 宗派, 都邑';
+
+  @override
+  String get studioWiEntryRegexInvalid => '正則文式有誤，請查核契字。';
+
+  @override
+  String get studioWiUnlockSection => '長養啟封門檻（可略）';
+
+  @override
+  String get studioWiUnlockStagesLabel => '許啟之境地 ID（以逗號隔之）';
+
+  @override
+  String get studioWiUnlockStagesPh => '例：stage_2, stage_3';
+
+  @override
+  String get studioWiUnlockMinIntimacy => '至微親密度';
+
+  @override
+  String get studioWiUnlockMaxIntimacy => '至極親密度';
+
+  @override
+  String get studioWiUnlockMetricsLabel => '自訂數值門檻（每行一條：trust >= 40）';
+
+  @override
+  String get studioWiUnlockMetricsPh => 'trust >= 40';
+
+  @override
+  String get studioWiUnlockHidden => '未啟封前隱而不顯（防漏機要）';
+
+  @override
+  String studioWiUnlockConditionSyntaxError(Object lines) {
+    return '門檻文式有誤：$lines';
+  }
+
+  @override
+  String get studioGrowthImportJson => '匯入 JSON';
+
+  @override
+  String get studioGrowthExportJson => '匯出 JSON';
+
+  @override
+  String get studioGrowthValidationErrorTitle => '長養配置有誤';
+
+  @override
+  String get studioGrowthMetricMaxGainLabel => '單輪至增';
+
+  @override
+  String get studioGrowthMetricMaxLossLabel => '單輪至減';
+
+  @override
+  String get studioGrowthMetricSpanError => '單輪增減須於 1 與上下界之差之間。';
+
+  @override
+  String get studioGrowthStageInitialRequired => '長養之道必留至少一處初境。';
+
+  @override
+  String get studioGrowthTransitionNewTitle => '新增境地遷轉';
+
+  @override
+  String get studioGrowthTransitionEditTitle => '修訂境地遷轉';
+
+  @override
+  String get studioGrowthTransitionIdLabel => '遷轉 ID（小寫英文）';
+
+  @override
+  String get studioGrowthTransitionTargetLabel => '所往境地';
+
+  @override
+  String get studioGrowthTransitionTitleLabel => '里程名目（可略）';
+
+  @override
+  String get studioGrowthTransitionTitlePh => '例：推心置腹';
+
+  @override
+  String get studioGrowthTransitionPriorityLabel => '序次（數大者先）';
+
+  @override
+  String get studioGrowthTransitionReversible => '許條件未備時折返';
+
+  @override
+  String get studioGrowthTransitionConditionsLabel => '數值門檻（每行一條：intimacy >= 40）';
+
+  @override
+  String get studioGrowthTransitionConditionsPh => 'intimacy >= 40';
+
+  @override
+  String get studioGrowthTransitionNarrativeLabel => '事變觸發（可略）';
+
+  @override
+  String get studioGrowthTransitionNarrativePh => '例：危難之際擇相托付';
+
+  @override
+  String get studioGrowthTransitionBeatLabel => '遷轉情節提點（可略）';
+
+  @override
+  String get studioGrowthTransitionBeatPh => '遷轉之時示予模型之演繹提點';
+
+  @override
+  String get studioGrowthTransitionInvalid => '請填合矩小寫 ID、擇所往境地，並至少定一數值門檻或事變觸發。';
+
+  @override
+  String get studioGrowthTransitionNoTarget => '須先立二境以上，方得增遷轉岐路。';
+
+  @override
+  String get studioRawToStructuredConfirmTitle => '切入分欄表式乎？';
+
+  @override
+  String get studioRawToStructuredConfirmMessage => '今正文非標準 <system_instruction> XML（或文式有誤），切回表式將復用先前表欄而捨今文。確欲續行乎？';
+
+  @override
+  String get studioRawToStructuredConfirmAction => '續行切換';
 }

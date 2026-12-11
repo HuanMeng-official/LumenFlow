@@ -4,7 +4,6 @@ import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../models/preset_load_result.dart';
 import '../models/prompt_preset.dart';
-import '../services/http_server_service.dart';
 import '../services/preset_repository.dart';
 import '../services/preset_ui_actions.dart';
 import '../utils/app_theme.dart';
@@ -12,12 +11,10 @@ import '../utils/preset_filter.dart';
 import '../utils/preset_illustration.dart';
 import '../widgets/preset_avatar.dart';
 import '../widgets/preset_detail_view.dart';
-import '../widgets/settings/settings_section.dart';
-import '../widgets/settings/settings_switch_tile.dart';
 
 /// 预设管理与角色画廊界面。
 ///
-/// - 移动端主壳（`sidebarOnly == false`）展示 2 列立绘角色画廊 + 本地角色卡生成器卡片，
+/// - 移动端主壳（`sidebarOnly == false`）展示 2 列立绘角色画廊，
 ///   点击卡片通过原生 Push 导航进入全屏 `PresetDetailPage`。
 /// - 桌面端左侧栏（`sidebarOnly == true`）展示紧凑角色列表，配合主舞台 `PresetDetailView` 组成双栏工作室。
 class PresetManagementScreen extends StatefulWidget {
@@ -42,7 +39,6 @@ class PresetManagementScreen extends StatefulWidget {
 
 class _PresetManagementScreenState extends State<PresetManagementScreen> {
   final PresetRepository _presetRepository = PresetRepository.instance;
-  final HttpServerService _httpServerService = HttpServerService();
 
   List<PromptPreset> _builtInPresets = [];
   List<PromptPreset> _userPresets = [];
@@ -53,40 +49,18 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
   String? _filterLanguage;
   String? _filterTag;
 
-  bool _isHttpServerRunning = false;
-  String? _httpServerUrl;
-
   @override
   void initState() {
     super.initState();
     _presetRepository.addListener(_onRepositoryChanged);
-    _httpServerService.isRunningNotifier.addListener(_onHttpServerStateChanged);
-    _httpServerService.serverUrlNotifier.addListener(_onHttpServerStateChanged);
     _syncFromRepository();
-    _syncHttpServerState();
     _loadPresets();
   }
 
   @override
   void dispose() {
     _presetRepository.removeListener(_onRepositoryChanged);
-    _httpServerService.isRunningNotifier.removeListener(
-      _onHttpServerStateChanged,
-    );
-    _httpServerService.serverUrlNotifier.removeListener(
-      _onHttpServerStateChanged,
-    );
     super.dispose();
-  }
-
-  void _syncHttpServerState() {
-    _isHttpServerRunning = _httpServerService.isRunning;
-    _httpServerUrl = _httpServerService.serverUrl;
-  }
-
-  void _onHttpServerStateChanged() {
-    if (!mounted) return;
-    setState(_syncHttpServerState);
   }
 
   void _onRepositoryChanged() {
@@ -127,6 +101,39 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
     final imported = await PresetUiActions.pickAndImportPreset(context);
     if (imported != null && mounted) {
       widget.onPresetSelected?.call(imported);
+    }
+  }
+
+  Future<void> _handleCreate() async {
+    final created = await PresetUiActions.openCharacterStudio(context);
+    if (created != null && mounted) {
+      widget.onPresetSelected?.call(created);
+    }
+  }
+
+  Future<void> _showMobilePlusMenu(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    final action = await showSwiftActionSheet<String>(
+      context: context,
+      title: l10n.characters,
+      actions: [
+        SwiftActionSheetAction(
+          label: l10n.studioCreateCharacterCard,
+          isDefault: true,
+          onPressed: () => Navigator.pop(context, 'create'),
+        ),
+        SwiftActionSheetAction(
+          label: l10n.studioImportCharacterCard,
+          onPressed: () => Navigator.pop(context, 'import'),
+        ),
+      ],
+      cancelLabel: l10n.cancel,
+    );
+    if (!mounted || action == null) return;
+    if (action == 'create') {
+      await _handleCreate();
+    } else if (action == 'import') {
+      await _handleImport();
     }
   }
 
@@ -434,7 +441,7 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
                           iconSize: 19,
                           compact: true,
                           tintColor: SwiftColors.accent(innerContext),
-                          onPressed: _handleImport,
+                          onPressed: () => _showMobilePlusMenu(innerContext),
                         ),
                       ),
                     ),
@@ -508,67 +515,6 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
                     ),
                   ),
                 ),
-            ],
-          ),
-        ),
-        Container(
-          padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-          decoration: BoxDecoration(
-            border: Border(
-              top: BorderSide(
-                color: AppTokens.separator(context),
-                width: 0.5,
-              ),
-            ),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.httpServerSwitchLabel,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        color: AppTokens.label(context),
-                      ),
-                    ),
-                    Text(
-                      _isHttpServerRunning
-                          ? (_httpServerUrl ?? l10n.httpServerStatusRunning)
-                          : l10n.httpServerStatusStopped,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: _isHttpServerRunning
-                            ? AppTokens.green(context)
-                            : AppTokens.labelTertiary(context),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (_isHttpServerRunning && _httpServerUrl != null) ...[
-                SwiftButton(
-                  icon: CupertinoIcons.arrow_up_right_square,
-                  iconSize: 16,
-                  compact: true,
-                  tintColor: SwiftColors.accent(context),
-                  onPressed: () => PresetUiActions.launchRoleCardGenerator(
-                    context,
-                  ),
-                ),
-                const SizedBox(width: 4),
-              ],
-              SwiftToggle(
-                value: _isHttpServerRunning,
-                onChanged: (_) => PresetUiActions.toggleHttpServer(context),
-              ),
             ],
           ),
         ),
@@ -756,40 +702,8 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
             ),
           ),
         SliverToBoxAdapter(
-          child: Padding(
-            padding: EdgeInsets.only(
-              bottom: 32 + (widget.embedded ? 0 : mediaPadding.bottom),
-            ),
-            child: SettingsSection(
-              title: l10n.httpServerSwitchLabel,
-              footer: l10n.httpServerDescription,
-              children: [
-                SettingsSwitchTile(
-                  title: l10n.httpServerSwitchLabel,
-                  subtitle: _isHttpServerRunning
-                      ? (_httpServerUrl ?? l10n.httpServerStatusRunning)
-                      : l10n.httpServerStatusStopped,
-                  value: _isHttpServerRunning,
-                  onChanged: (_) => PresetUiActions.toggleHttpServer(context),
-                ),
-                if (_isHttpServerRunning && _httpServerUrl != null)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: SwiftButton(
-                        label: l10n.openGeneratorButton,
-                        icon: CupertinoIcons.arrow_up_right_square,
-                        style: SwiftButtonStyle.tinted,
-                        radius: SwiftRadius.pill,
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        onPressed: () =>
-                            PresetUiActions.launchRoleCardGenerator(context),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+          child: SizedBox(
+            height: 32 + (widget.embedded ? 0 : mediaPadding.bottom),
           ),
         ),
       ],

@@ -155,6 +155,13 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
     }
   }
 
+  Future<void> _createCharacterCard() async {
+    final created = await PresetUiActions.openCharacterStudio(context);
+    if (created != null && mounted) {
+      setState(() => _selectedPresetId = created.id);
+    }
+  }
+
   Future<void> _openSettings({
     DesktopSettingsCategory initialCategory = DesktopSettingsCategory.providers,
   }) async {
@@ -231,14 +238,23 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
                   onPressed: () =>
                       _conversationListController.createNewConversation(),
                 ),
-              ] else
+              ] else ...[
                 SwiftButton(
-                  icon: CupertinoIcons.plus,
-                  iconSize: 17.5,
+                  icon: CupertinoIcons.folder_open,
+                  iconSize: 16,
                   compact: true,
-                  tintColor: SwiftColors.accent(context),
+                  tintColor: SwiftColors.labelSecondary(context),
                   onPressed: _importPreset,
                 ),
+                const SizedBox(width: 2),
+                SwiftButton(
+                  icon: CupertinoIcons.square_pencil,
+                  iconSize: 17,
+                  compact: true,
+                  tintColor: SwiftColors.accent(context),
+                  onPressed: _createCharacterCard,
+                ),
+              ],
             ],
           ),
         ),
