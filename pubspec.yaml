@@ -12,20 +12,20 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   cupertino_icons: ^2.0.0
-  http: ^1.6.0
+  http: ^1.7.0
   crypto: ^3.0.8
   xml: ^7.0.1
   shared_preferences: ^2.5.6
   intl: any
   flutter_highlight: ^0.7.0
-  flutter_markdown_plus: ^1.0.12
+  flutter_markdown_plus: ^1.1.0
   flutter_math_fork: ^0.7.4
-  markdown: ^7.3.1
+  markdown: ^7.4.0
   image_picker: ^1.2.4
-  file_picker: ^13.5.0
+  file_picker: ^13.6.2
   path_provider: ^2.1.6
   path: ^1.9.1
-  flutter_svg: ^2.5.1
+  flutter_svg: ^2.6.0
   pdf: ^3.13.1
   archive: ^4.7.1
   url_launcher: ^6.3.3
@@ -35,7 +35,7 @@ dependencies:
   material_ui: ^1.13.0
   cupertino_ui: ^1.1.8
   charset: ^2.0.1
-  liquid_glass_widgets: ^1.26.1
+  liquid_glass_widgets: ^1.28.0
 
 dev_dependencies:
   flutter_test:
