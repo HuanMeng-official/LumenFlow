@@ -220,6 +220,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     // 释放发送控制器
     final controller = _sendController;
     if (controller != null) {
+      if (Platform.isAndroid && _liveUpdateService.isAvailable) {
+        unawaited(_liveUpdateService.stopLiveUpdate());
+      }
       unawaited(controller.dispose());
     }
     _sendController = null;
@@ -1104,13 +1107,18 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _scrollToBottom(force: true);
     await _saveCurrentConversation();
 
-    // 启动Android 16 Live Update通知（如果可用）
-    if (Platform.isAndroid &&
-        _liveUpdateService.isAvailable &&
-        _liveUpdateEnabled) {
-      await _liveUpdateService.startLiveUpdate(
-        title: l10n.liveUpdateAIResponse,
-      );
+    // 启动 Android 16+ Live Update 通知（确保已完成初始化）
+    final liveUpdateTitle = l10n.liveUpdateAIResponse;
+    var liveUpdateActive = false;
+    if (Platform.isAndroid && _liveUpdateEnabled) {
+      await _liveUpdateService.initialize();
+      if (_liveUpdateService.isAvailable) {
+        liveUpdateActive = await _liveUpdateService.startLiveUpdate(
+          title: liveUpdateTitle,
+          statusText: l10n.liveUpdateThinking,
+          shortCriticalText: l10n.liveUpdateThinkingShort,
+        );
+      }
     }
 
     final aiMessage =
@@ -1263,11 +1271,27 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             _messages[index] = message;
           }
         });
-        if (identical(_sendController, controllerRef) &&
-            Platform.isAndroid &&
-            _liveUpdateService.isAvailable &&
-            _liveUpdateEnabled) {
-          _liveUpdateService.updateContent(message.content);
+        if (identical(_sendController, controllerRef) && liveUpdateActive) {
+          final hasContent = message.content.trim().isNotEmpty;
+          final reasoning = message.reasoningContent ?? '';
+          if (hasContent) {
+            unawaited(
+              _liveUpdateService.updateContent(
+                message.content,
+                isThinking: false,
+                fallbackText: l10n.liveUpdateThinking,
+              ),
+            );
+          } else if (reasoning.trim().isNotEmpty) {
+            unawaited(
+              _liveUpdateService.updateContent(
+                reasoning,
+                isThinking: true,
+                shortCriticalText: l10n.liveUpdateThinkingShort,
+                fallbackText: l10n.liveUpdateThinking,
+              ),
+            );
+          }
         }
       },
       onComplete: (message) async {
@@ -1282,11 +1306,15 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             _isGenerating = false;
           });
         }
-        if (identical(_sendController, controllerRef) &&
-            Platform.isAndroid &&
-            _liveUpdateService.isAvailable &&
-            _liveUpdateEnabled) {
-          await _liveUpdateService.complete();
+        if (identical(_sendController, controllerRef) && liveUpdateActive) {
+          liveUpdateActive = false;
+          await _liveUpdateService.complete(
+            title: l10n.liveUpdateCompletedTitle(liveUpdateTitle),
+            content: message.content.trim().isNotEmpty
+                ? message.content
+                : l10n.liveUpdateCompleted,
+            shortCriticalText: l10n.liveUpdateCompletedShort,
+          );
         }
         final notificationEnabled = await _settingsService
             .getNotificationEnabled();
@@ -1328,10 +1356,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             _isGenerating = false;
           });
         }
-        if (identical(_sendController, controllerRef) &&
-            Platform.isAndroid &&
-            _liveUpdateService.isAvailable &&
-            _liveUpdateEnabled) {
+        if (identical(_sendController, controllerRef) && liveUpdateActive) {
+          liveUpdateActive = false;
           await _liveUpdateService.stopLiveUpdate();
         }
       },
@@ -1347,10 +1373,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             _isGenerating = false;
           });
         }
-        if (identical(_sendController, controllerRef) &&
-            Platform.isAndroid &&
-            _liveUpdateService.isAvailable &&
-            _liveUpdateEnabled) {
+        if (identical(_sendController, controllerRef) && liveUpdateActive) {
+          liveUpdateActive = false;
           await _liveUpdateService.stopLiveUpdate();
         }
       },
@@ -1369,9 +1393,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       await controller.start();
     } catch (e) {
       await controller.dispose();
-      if (Platform.isAndroid &&
-          _liveUpdateService.isAvailable &&
-          _liveUpdateEnabled) {
+      if (liveUpdateActive) {
+        liveUpdateActive = false;
         await _liveUpdateService.stopLiveUpdate();
       }
       _batchedSetState(() {

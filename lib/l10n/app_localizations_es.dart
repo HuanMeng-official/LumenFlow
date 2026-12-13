@@ -1151,7 +1151,33 @@ class AppLocalizationsEs extends AppLocalizations {
   String get enableLiveUpdate => 'Live Update';
 
   @override
-  String get enableLiveUpdateDesc => 'Mostrar notificación de Android 16 en vivo durante la respuesta de IA';
+  String get enableLiveUpdateDesc => 'Mostrar notificación en vivo de Android 16+ durante la respuesta de IA';
+
+  @override
+  String get liveUpdateThinking => 'Pensando...';
+
+  @override
+  String get liveUpdateThinkingShort => 'Pensa.';
+
+  @override
+  String get liveUpdateGeneratingShort => 'Resp.';
+
+  @override
+  String liveUpdateCompletedTitle(String title) {
+    return '$title: Listo';
+  }
+
+  @override
+  String get liveUpdateCompleted => 'Respuesta completada';
+
+  @override
+  String get liveUpdateCompletedShort => 'Listo';
+
+  @override
+  String get liveUpdatePermissionTitle => 'Activar permiso de actualizaciones en vivo';
+
+  @override
+  String get liveUpdatePermissionDesc => 'Las notificaciones promocionadas aún no están permitidas. Toca para abrir los ajustes';
 
   @override
   String get languageChanged => 'Idioma cambiado';

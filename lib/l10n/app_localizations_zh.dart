@@ -1151,7 +1151,33 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enableLiveUpdate => '实时更新';
 
   @override
-  String get enableLiveUpdateDesc => '在AI回复期间显示Android 16实时更新通知';
+  String get enableLiveUpdateDesc => '在AI回复期间显示Android 16+实时更新通知';
+
+  @override
+  String get liveUpdateThinking => '正在思考...';
+
+  @override
+  String get liveUpdateThinkingShort => '思考中';
+
+  @override
+  String get liveUpdateGeneratingShort => '生成中';
+
+  @override
+  String liveUpdateCompletedTitle(String title) {
+    return '$title：已完成';
+  }
+
+  @override
+  String get liveUpdateCompleted => '回复已完成';
+
+  @override
+  String get liveUpdateCompletedShort => '已完成';
+
+  @override
+  String get liveUpdatePermissionTitle => '开启实时更新权限';
+
+  @override
+  String get liveUpdatePermissionDesc => '系统尚未允许实时更新通知，点击前往系统设置开启';
 
   @override
   String get languageChanged => '语言已更改';

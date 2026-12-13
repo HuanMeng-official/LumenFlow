@@ -2215,8 +2215,56 @@ abstract class AppLocalizations {
   /// No description provided for @enableLiveUpdateDesc.
   ///
   /// In en, this message translates to:
-  /// **'Show Android 16 live update notification during AI response'**
+  /// **'Show Android 16+ live update notification during AI response'**
   String get enableLiveUpdateDesc;
+
+  /// No description provided for @liveUpdateThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking...'**
+  String get liveUpdateThinking;
+
+  /// No description provided for @liveUpdateThinkingShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Think'**
+  String get liveUpdateThinkingShort;
+
+  /// No description provided for @liveUpdateGeneratingShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get liveUpdateGeneratingShort;
+
+  /// No description provided for @liveUpdateCompletedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}: Done'**
+  String liveUpdateCompletedTitle(String title);
+
+  /// No description provided for @liveUpdateCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Response completed'**
+  String get liveUpdateCompleted;
+
+  /// No description provided for @liveUpdateCompletedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get liveUpdateCompletedShort;
+
+  /// No description provided for @liveUpdatePermissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Live Updates Permission'**
+  String get liveUpdatePermissionTitle;
+
+  /// No description provided for @liveUpdatePermissionDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Promoted notifications are not allowed yet. Tap to open system settings'**
+  String get liveUpdatePermissionDesc;
 
   /// No description provided for @languageChanged.
   ///

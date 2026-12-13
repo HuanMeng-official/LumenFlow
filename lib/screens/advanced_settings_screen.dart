@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
+import '../services/live_update_service.dart';
 import '../services/settings_service.dart';
 import '../utils/file_save_utils.dart';
 import '../utils/import_file_picker.dart';
@@ -27,24 +28,62 @@ class AdvancedSettingsScreen extends StatefulWidget {
   State<AdvancedSettingsScreen> createState() => _AdvancedSettingsScreenState();
 }
 
-class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen> {
+class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
+    with WidgetsBindingObserver {
   final SettingsService _settingsService = SettingsService();
+  final LiveUpdateService _liveUpdateService = LiveUpdateService();
   bool _notificationEnabled = true;
   bool _liveUpdateEnabled = true;
+  bool _liveUpdateAvailable = false;
+  bool _canPostPromotedNotifications = true;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadSettings();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _liveUpdateAvailable) {
+      _refreshLiveUpdatePermission();
+    }
+  }
+
+  Future<void> _refreshLiveUpdatePermission() async {
+    final canPost = await _liveUpdateService.canPostPromotedNotifications();
+    if (!mounted) return;
+    setState(() {
+      _canPostPromotedNotifications = canPost;
+    });
   }
 
   Future<void> _loadSettings() async {
     final notificationEnabled = await _settingsService.getNotificationEnabled();
     final liveUpdateEnabled = await _settingsService.getLiveUpdateEnabled();
+    var liveUpdateAvailable = false;
+    var canPostPromoted = true;
+    if (Platform.isAndroid) {
+      await _liveUpdateService.initialize();
+      liveUpdateAvailable = _liveUpdateService.isAvailable;
+      if (liveUpdateAvailable) {
+        canPostPromoted =
+            await _liveUpdateService.canPostPromotedNotifications();
+      }
+    }
     if (mounted) {
       setState(() {
         _notificationEnabled = notificationEnabled;
         _liveUpdateEnabled = liveUpdateEnabled;
+        _liveUpdateAvailable = liveUpdateAvailable;
+        _canPostPromotedNotifications = canPostPromoted;
       });
     }
   }
@@ -59,10 +98,23 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen> {
 
   void _handleLiveUpdateChanged(bool value) async {
     await _settingsService.setLiveUpdateEnabled(value);
+    if (!value) {
+      await _liveUpdateService.stopLiveUpdate();
+    }
+    var canPostPromoted = _canPostPromotedNotifications;
+    if (value && _liveUpdateAvailable) {
+      canPostPromoted =
+          await _liveUpdateService.canPostPromotedNotifications();
+    }
     if (!mounted) return;
     setState(() {
       _liveUpdateEnabled = value;
+      _canPostPromotedNotifications = canPostPromoted;
     });
+  }
+
+  Future<void> _openLiveUpdatePermissionSettings() async {
+    await _liveUpdateService.openPromotionSettings();
   }
 
   void _openAbout() {
@@ -262,13 +314,21 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen> {
                 value: _notificationEnabled,
                 onChanged: _handleNotificationChanged,
               ),
-              if (Platform.isAndroid)
+              if (Platform.isAndroid && _liveUpdateAvailable) ...[
                 SettingsSwitchTile(
                   title: l10n.enableLiveUpdate,
                   subtitle: l10n.enableLiveUpdateDesc,
                   value: _liveUpdateEnabled,
                   onChanged: _handleLiveUpdateChanged,
                 ),
+                if (_liveUpdateEnabled && !_canPostPromotedNotifications)
+                  SettingsActionTile(
+                    icon: CupertinoIcons.bell_circle,
+                    title: l10n.liveUpdatePermissionTitle,
+                    subtitle: l10n.liveUpdatePermissionDesc,
+                    onTap: _openLiveUpdatePermissionSettings,
+                  ),
+              ],
             ],
           ),
           SettingsSection(

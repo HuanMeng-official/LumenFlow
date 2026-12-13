@@ -1151,7 +1151,33 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enableLiveUpdate => 'ライブアップデート';
 
   @override
-  String get enableLiveUpdateDesc => 'AI返信中にAndroid 16のライブアップデート通知を表示';
+  String get enableLiveUpdateDesc => 'AI返信中にAndroid 16+のライブアップデート通知を表示';
+
+  @override
+  String get liveUpdateThinking => '思考中...';
+
+  @override
+  String get liveUpdateThinkingShort => '思考中';
+
+  @override
+  String get liveUpdateGeneratingShort => '生成中';
+
+  @override
+  String liveUpdateCompletedTitle(String title) {
+    return '$title：完了';
+  }
+
+  @override
+  String get liveUpdateCompleted => '返信が完了しました';
+
+  @override
+  String get liveUpdateCompletedShort => '完了';
+
+  @override
+  String get liveUpdatePermissionTitle => 'ライブアップデート権限を有効にする';
+
+  @override
+  String get liveUpdatePermissionDesc => 'システムでライブアップデート通知が許可されていません。タップして設定を開きます';
 
   @override
   String get languageChanged => '言語が変更されました';

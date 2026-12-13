@@ -1151,7 +1151,33 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get enableLiveUpdate => '即時更新';
 
   @override
-  String get enableLiveUpdateDesc => 'AI對答間，示Android 16即時更新之飛報';
+  String get enableLiveUpdateDesc => 'AI對答間，示Android 16+即時更新之飛報';
+
+  @override
+  String get liveUpdateThinking => '思索中……';
+
+  @override
+  String get liveUpdateThinkingShort => '思索';
+
+  @override
+  String get liveUpdateGeneratingShort => '撰答';
+
+  @override
+  String liveUpdateCompletedTitle(String title) {
+    return '$title：已畢';
+  }
+
+  @override
+  String get liveUpdateCompleted => '回覆已畢';
+
+  @override
+  String get liveUpdateCompletedShort => '已畢';
+
+  @override
+  String get liveUpdatePermissionTitle => '啟用即時更新權限';
+
+  @override
+  String get liveUpdatePermissionDesc => '系統尚未許即時更新飛報，點擊往系統設置啟之';
 
   @override
   String get languageChanged => '雅言已易';

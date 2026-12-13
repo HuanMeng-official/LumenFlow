@@ -710,7 +710,22 @@
   "dataManagement": "Data Management",
   "liveUpdateAIResponse": "Response",
   "enableLiveUpdate": "Live Update",
-  "enableLiveUpdateDesc": "Show Android 16 live update notification during AI response",
+  "enableLiveUpdateDesc": "Show Android 16+ live update notification during AI response",
+  "liveUpdateThinking": "Thinking...",
+  "liveUpdateThinkingShort": "Think",
+  "liveUpdateGeneratingShort": "Reply",
+  "liveUpdateCompletedTitle": "{title}: Done",
+  "@liveUpdateCompletedTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "liveUpdateCompleted": "Response completed",
+  "liveUpdateCompletedShort": "Done",
+  "liveUpdatePermissionTitle": "Enable Live Updates Permission",
+  "liveUpdatePermissionDesc": "Promoted notifications are not allowed yet. Tap to open system settings",
   "languageChanged": "Language Changed",
   "restartAppToApplyLanguage": "Please restart the app to apply the language change",
   "loading": "Loading",

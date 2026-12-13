@@ -680,7 +680,22 @@
   "dataManagement": "数据管理",
   "liveUpdateAIResponse": "回复",
   "enableLiveUpdate": "实时更新",
-  "enableLiveUpdateDesc": "在AI回复期间显示Android 16实时更新通知",
+  "enableLiveUpdateDesc": "在AI回复期间显示Android 16+实时更新通知",
+  "liveUpdateThinking": "正在思考...",
+  "liveUpdateThinkingShort": "思考中",
+  "liveUpdateGeneratingShort": "生成中",
+  "liveUpdateCompletedTitle": "{title}：已完成",
+  "@liveUpdateCompletedTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "liveUpdateCompleted": "回复已完成",
+  "liveUpdateCompletedShort": "已完成",
+  "liveUpdatePermissionTitle": "开启实时更新权限",
+  "liveUpdatePermissionDesc": "系统尚未允许实时更新通知，点击前往系统设置开启",
   "languageChanged": "语言已更改",
   "restartAppToApplyLanguage": "语言更改需要重启应用才能生效",
   "loading": "加载中",

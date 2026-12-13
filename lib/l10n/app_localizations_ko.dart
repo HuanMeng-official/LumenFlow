@@ -1151,7 +1151,33 @@ class AppLocalizationsKo extends AppLocalizations {
   String get enableLiveUpdate => '실시간 업데이트';
 
   @override
-  String get enableLiveUpdateDesc => 'AI 응답 중 Android 16 실시간 업데이트 알림 표시';
+  String get enableLiveUpdateDesc => 'AI 응답 중 Android 16+ 실시간 업데이트 알림 표시';
+
+  @override
+  String get liveUpdateThinking => '생각 중...';
+
+  @override
+  String get liveUpdateThinkingShort => '생각 중';
+
+  @override
+  String get liveUpdateGeneratingShort => '생성 중';
+
+  @override
+  String liveUpdateCompletedTitle(String title) {
+    return '$title: 완료';
+  }
+
+  @override
+  String get liveUpdateCompleted => '응답이 완료되었습니다';
+
+  @override
+  String get liveUpdateCompletedShort => '완료';
+
+  @override
+  String get liveUpdatePermissionTitle => '실시간 업데이트 권한 켜기';
+
+  @override
+  String get liveUpdatePermissionDesc => '시스템에서 실시간 업데이트 알림이 허용되지 않았습니다. 탭하여 설정을 엽니다';
 
   @override
   String get languageChanged => '언어가 변경됨';
