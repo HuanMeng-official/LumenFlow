@@ -5,6 +5,7 @@ import 'package:sqlite3/sqlite3.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/conversation.dart';
 import '../models/conversation_memory.dart';
+import '../models/global_memory.dart';
 import '../models/memory_note.dart';
 import '../models/message.dart';
 import '../models/roleplay_memory.dart';
@@ -78,7 +79,8 @@ class ConversationDatabase {
   /// - v5：`conversation_memory` 新增 `roleplay_state`，保存角色扮演的
   ///   结构化状态。
   /// - v6：`messages` 新增 `tool_calls`，保存每轮回复的工具调用与结果。
-  static const int schemaVersion = 6;
+  /// - v7：新增 `global_memories`，保存仅在普通对话生效的跨对话全局记忆。
+  static const int schemaVersion = 7;
 
   Database? _db;
   Future<void>? _initFuture;
@@ -358,6 +360,19 @@ class ConversationDatabase {
       )
     ''');
 
+    // 跨对话全局记忆表（仅在普通对话模式下自动读写与注入）。
+    db.execute('''
+      CREATE TABLE IF NOT EXISTS global_memories (
+        id TEXT PRIMARY KEY,
+        category TEXT NOT NULL DEFAULT 'other',
+        content TEXT NOT NULL,
+        source TEXT NOT NULL DEFAULT 'manual',
+        source_conversation_id TEXT,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      )
+    ''');
+
     // 创建索引
     db.execute('CREATE INDEX IF NOT EXISTS idx_messages_conversation ON messages(conversation_id)');
     db.execute('CREATE INDEX IF NOT EXISTS idx_attachments_message ON attachments(message_id)');
@@ -365,6 +380,10 @@ class ConversationDatabase {
     db.execute(
       'CREATE INDEX IF NOT EXISTS idx_memory_notes_conversation '
       'ON conversation_memory_notes(conversation_id, status)',
+    );
+    db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_global_memories_updated '
+      'ON global_memories(updated_at DESC)',
     );
   }
 
@@ -1384,6 +1403,212 @@ class ConversationDatabase {
     final db = await this.db;
     final result = db.select('SELECT COUNT(*) as count FROM conversations');
     return result.first['count'] as int;
+  }
+
+  /// 获取全部跨对话全局记忆（按更新时间倒序）。
+  Future<List<GlobalMemoryEntry>> getAllGlobalMemories() async {
+    final db = await this.db;
+    final rows = db.select('''
+      SELECT id, category, content, source, source_conversation_id, created_at, updated_at
+      FROM global_memories
+      ORDER BY updated_at DESC, created_at DESC
+    ''');
+    return rows.map(_rowToGlobalMemory).toList(growable: false);
+  }
+
+  /// 插入或更新单条跨对话全局记忆。
+  Future<void> upsertGlobalMemory(GlobalMemoryEntry entry) async {
+    await _synchronized(() async {
+      final db = await this.db;
+      db.execute(
+        '''
+        INSERT OR REPLACE INTO global_memories (
+          id, category, content, source, source_conversation_id, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?)
+        ''',
+        [
+          entry.id,
+          entry.category.name,
+          entry.content,
+          entry.source.name,
+          entry.sourceConversationId,
+          entry.createdAt.millisecondsSinceEpoch,
+          entry.updatedAt.millisecondsSinceEpoch,
+        ],
+      );
+    });
+  }
+
+  /// 删除单条跨对话全局记忆。
+  Future<bool> deleteGlobalMemory(String id) async {
+    return _synchronized(() async {
+      final db = await this.db;
+      final before = db.select(
+        'SELECT COUNT(*) as count FROM global_memories WHERE id = ?',
+        [id],
+      ).first['count'] as int;
+      if (before == 0) return false;
+      db.execute('DELETE FROM global_memories WHERE id = ?', [id]);
+      return true;
+    });
+  }
+
+  /// 清空全部跨对话全局记忆。
+  Future<void> clearGlobalMemories() async {
+    await _synchronized(() async {
+      final db = await this.db;
+      db.execute('DELETE FROM global_memories');
+    });
+  }
+
+  /// 在单个事务中原子替换全部跨对话全局记忆（用于整理去重或导入备份）。
+  Future<void> replaceAllGlobalMemories(List<GlobalMemoryEntry> entries) async {
+    await _synchronized(() async {
+      final db = await this.db;
+      db.execute('BEGIN IMMEDIATE TRANSACTION');
+      try {
+        db.execute('DELETE FROM global_memories');
+        final stmt = db.prepare('''
+          INSERT INTO global_memories (
+            id, category, content, source, source_conversation_id, created_at, updated_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?)
+        ''');
+        try {
+          for (final entry in entries) {
+            stmt.execute([
+              entry.id,
+              entry.category.name,
+              entry.content,
+              entry.source.name,
+              entry.sourceConversationId,
+              entry.createdAt.millisecondsSinceEpoch,
+              entry.updatedAt.millisecondsSinceEpoch,
+            ]);
+          }
+        } finally {
+          stmt.close();
+        }
+        db.execute('COMMIT');
+      } catch (_) {
+        db.execute('ROLLBACK');
+        rethrow;
+      }
+    });
+  }
+
+  /// 仅检索其他「普通对话」（严格排除角色扮演对话与当前对话）的消息候选集。
+  ///
+  /// 在 SQL 层按关键词做初步 LIKE 过滤（匹配任意关键词），避免将整库消息全部拉进内存。
+  Future<List<Map<String, Object?>>> queryOtherNormalConversationMessages({
+    required String excludeConversationId,
+    required List<String> terms,
+    int limit = 200,
+  }) async {
+    if (terms.isEmpty) return const [];
+    final db = await this.db;
+    final cleanTerms = terms
+        .map((t) => t.trim())
+        .where((t) => t.isNotEmpty)
+        .take(8)
+        .toList(growable: false);
+    if (cleanTerms.isEmpty) return const [];
+
+    final likeClauses = List.filled(
+      cleanTerms.length,
+      "LOWER(m.content) LIKE ? ESCAPE '\\'",
+    ).join(' OR ');
+
+    final params = <Object?>[
+      excludeConversationId,
+      MessageStatus.error.index,
+      for (final term in cleanTerms) '%${_escapeLike(term.toLowerCase())}%',
+      limit,
+    ];
+
+    final rows = db.select('''
+      SELECT
+        c.id AS conversation_id,
+        c.title AS conversation_title,
+        m.id AS message_id,
+        m.content AS content,
+        m.is_user AS is_user,
+        m.timestamp AS timestamp
+      FROM messages m
+      INNER JOIN conversations c ON c.id = m.conversation_id
+      WHERE c.prompt_preset_enabled = 0
+        AND c.id != ?
+        AND m.status != ?
+        AND LENGTH(TRIM(m.content)) > 0
+        AND ($likeClauses)
+      ORDER BY m.timestamp DESC
+      LIMIT ?
+    ''', params);
+
+    return rows
+        .map(
+          (row) => <String, Object?>{
+            'conversationId': row['conversation_id'] as String,
+            'conversationTitle': row['conversation_title'] as String,
+            'messageId': row['message_id'] as String,
+            'content': row['content'] as String,
+            'isUser': (row['is_user'] as int) == 1,
+            'timestamp': row['timestamp'] as int,
+          },
+        )
+        .toList(growable: false);
+  }
+
+  /// 仅检索其他「普通对话」的会话记忆摘要与事实候选集。
+  Future<List<Map<String, Object?>>> queryOtherNormalConversationMemories({
+    required String excludeConversationId,
+    int limit = 100,
+  }) async {
+    final db = await this.db;
+    final rows = db.select('''
+      SELECT
+        c.id AS conversation_id,
+        c.title AS conversation_title,
+        cm.summary AS summary,
+        cm.facts AS facts,
+        COALESCE(cm.updated_at, c.updated_at) AS updated_at
+      FROM conversation_memory cm
+      INNER JOIN conversations c ON c.id = cm.conversation_id
+      WHERE c.prompt_preset_enabled = 0
+        AND c.id != ?
+      ORDER BY updated_at DESC
+      LIMIT ?
+    ''', [excludeConversationId, limit]);
+
+    return rows
+        .map(
+          (row) => <String, Object?>{
+            'conversationId': row['conversation_id'] as String,
+            'conversationTitle': row['conversation_title'] as String,
+            'summary': row['summary'] as String? ?? '',
+            'facts': row['facts'] as String? ?? '[]',
+            'updatedAt': row['updated_at'] as int? ?? 0,
+          },
+        )
+        .toList(growable: false);
+  }
+
+  static String _escapeLike(String input) {
+    return input
+        .replaceAll('\\', '\\\\')
+        .replaceAll('%', '\\%')
+        .replaceAll('_', '\\_');
+  }
+
+  static GlobalMemoryEntry _rowToGlobalMemory(Row row) {
+    return GlobalMemoryEntry(
+      id: row['id'] as String,
+      category: parseGlobalMemoryCategory(row['category']),
+      content: row['content'] as String,
+      source: parseGlobalMemorySource(row['source']),
+      sourceConversationId: row['source_conversation_id'] as String?,
+      createdAt: DateTime.fromMillisecondsSinceEpoch(row['created_at'] as int),
+      updatedAt: DateTime.fromMillisecondsSinceEpoch(row['updated_at'] as int),
+    );
   }
 
   /// 关闭数据库连接，并把初始化状态重置为未初始化。

@@ -808,6 +808,102 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memoryRecallInstruction => '現在のコンテキストにない具体的な過去の詳細、正確な言い回し、以前の約束をユーザーが尋ねた場合は、答える前に recall ツールを呼び出してください。一致する結果がなければ、見つからないと伝え、捏造しないでください。';
 
   @override
+  String get globalMemoryInstruction => '通常チャットでは、会話をまたいで長期的に有効なユーザー情報（背景、好み、進行中のプロジェクト、ルール）を save_global_memory で保存・更新でき、忘却の依頼や古い情報の削除には forget_global_memory を使用できます。<global_memory> 内の既存項目を更新する場合は replace_id を指定してください。一時的な質問や雑談は保存しないでください。';
+
+  @override
+  String get crossChatRecallInstruction => '現在のチャットや <global_memory> にない、過去の別の通常チャットでの話題をユーザーが参照した場合は、答える前に recall_other_chats を1〜5個のキーワードで呼び出してください。見つからない場合は正直に伝え、捏造しないでください。';
+
+  @override
+  String get globalMemorySection => 'クロスチャット・グローバルメモリ';
+
+  @override
+  String get enableGlobalMemory => 'グローバルメモリ';
+
+  @override
+  String get enableGlobalMemoryDesc => '通常チャットでのみ長期的な好みや背景を自動記憶し、過去の通常チャットを横断検索します（ロールプレイとは自動分離）';
+
+  @override
+  String get manageGlobalMemory => 'グローバルメモリを管理';
+
+  @override
+  String globalMemoryCount(int count) {
+    return '$count 件のメモリ';
+  }
+
+  @override
+  String get globalMemoryTitle => 'グローバルメモリ';
+
+  @override
+  String get globalMemoryEmptyTitle => 'グローバルメモリはまだありません';
+
+  @override
+  String get globalMemoryEmptyDesc => '通常チャットで長期的な好みやプロジェクト、ルールを共有すると自動で記録・重複整理されます。手動で追加することもできます。';
+
+  @override
+  String get globalMemoryAdd => 'メモリを追加';
+
+  @override
+  String get globalMemoryEdit => 'メモリを編集';
+
+  @override
+  String get globalMemoryContentPlaceholder => '会話をまたいで記憶させたい好み、背景、プロジェクト、ルールを入力';
+
+  @override
+  String get globalMemoryCategoryLabel => 'カテゴリ';
+
+  @override
+  String get globalMemoryCategoryAll => 'すべて';
+
+  @override
+  String get globalMemoryCategoryProfile => 'プロフィール';
+
+  @override
+  String get globalMemoryCategoryPreference => '好み・習慣';
+
+  @override
+  String get globalMemoryCategoryProject => 'プロジェクト';
+
+  @override
+  String get globalMemoryCategoryConstraint => 'ルール';
+
+  @override
+  String get globalMemoryCategoryOther => 'その他';
+
+  @override
+  String get globalMemorySourceManual => '手動';
+
+  @override
+  String get globalMemorySourceAuto => '自動';
+
+  @override
+  String get globalMemoryDeduplicate => 'AI 重複整理';
+
+  @override
+  String get globalMemoryDeduplicating => '整理中...';
+
+  @override
+  String globalMemoryDeduplicateDone(int updated, int deleted) {
+    return '整理完了：更新 $updated 件、重複削除 $deleted 件';
+  }
+
+  @override
+  String get globalMemoryDeduplicateNoChange => '重複しているメモリはありません';
+
+  @override
+  String globalMemoryDeduplicateFailed(String error) {
+    return '整理に失敗しました：$error';
+  }
+
+  @override
+  String get globalMemoryClearAll => 'すべて削除';
+
+  @override
+  String get globalMemoryClearConfirm => 'すべてのグローバルメモリを削除しますか？この操作は元に戻せません。';
+
+  @override
+  String get globalMemoryDeleteConfirm => 'このグローバルメモリを削除しますか？';
+
+  @override
   String get languageNameZh => '中国語';
 
   @override

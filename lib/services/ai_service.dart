@@ -13,7 +13,9 @@ import '../ai/mcp/mcp_tool_manager.dart';
 import '../ai/providers/ai_provider_factory.dart';
 import '../ai/tools/attachment_tool_context.dart';
 import '../ai/tools/builtin_calculator_tool.dart';
+import '../ai/tools/builtin_cross_chat_recall_tool.dart';
 import '../ai/tools/builtin_date_math_tool.dart';
+import '../ai/tools/builtin_global_memory_tool.dart';
 import '../ai/tools/builtin_lunar_calendar_tool.dart';
 import '../ai/tools/builtin_memory_note_tool.dart';
 import '../ai/tools/builtin_memory_recall_tool.dart';
@@ -97,6 +99,9 @@ class AIService {
     McpToolManager? manager,
     MemoryNoteSink? memoryNoteSink,
     MemoryRecallHandler? memoryRecallHandler,
+    GlobalMemorySaveHandler? globalMemorySaveHandler,
+    GlobalMemoryForgetHandler? globalMemoryForgetHandler,
+    CrossChatRecallHandler? crossChatRecallHandler,
   }) {
     final trimmedWebSearchKey = webSearchApiKey.trim();
     return CompositeToolExecutor([
@@ -119,6 +124,13 @@ class AIService {
       if (memoryNoteSink != null) MemoryNoteTool(sink: memoryNoteSink),
       if (memoryRecallHandler != null)
         MemoryRecallTool(handler: memoryRecallHandler),
+      if (globalMemorySaveHandler != null && globalMemoryForgetHandler != null)
+        GlobalMemoryTool(
+          onSave: globalMemorySaveHandler,
+          onForget: globalMemoryForgetHandler,
+        ),
+      if (crossChatRecallHandler != null)
+        CrossChatRecallTool(handler: crossChatRecallHandler),
       ?manager,
     ]);
   }
@@ -236,9 +248,12 @@ class AIService {
     String worldInfoBlock = '',
     String beforePresetWorldInfoBlock = '',
     String afterPresetWorldInfoBlock = '',
+    String globalMemoryBlock = '',
     String memoryBlock = '',
     bool memoryNoteEnabled = false,
     bool memoryRecallEnabled = false,
+    bool globalMemoryEnabled = false,
+    bool crossChatRecallEnabled = false,
   }) async {
     final customSystemPrompt = await _settingsService.getCustomSystemPrompt();
 
@@ -256,6 +271,12 @@ class AIService {
       recallInstruction: memoryRecallEnabled
           ? l10n.memoryRecallInstruction
           : '',
+      globalMemoryInstruction: globalMemoryEnabled
+          ? l10n.globalMemoryInstruction
+          : '',
+      crossChatRecallInstruction: crossChatRecallEnabled
+          ? l10n.crossChatRecallInstruction
+          : '',
     );
 
     // 记忆放最后：更靠近对话、演变状态压过静态人设，并保留稳定前缀缓存。
@@ -264,6 +285,7 @@ class AIService {
       customPrompt: '',
       presetPrompt: '',
       worldInfoBlock: worldInfoBlock,
+      globalMemoryBlock: globalMemoryBlock,
       memoryBlock: memoryBlock,
     );
 
@@ -284,9 +306,12 @@ class AIService {
     String worldInfoBlock = '',
     String beforePresetWorldInfoBlock = '',
     String afterPresetWorldInfoBlock = '',
+    String globalMemoryBlock = '',
     String memoryBlock = '',
     bool memoryNoteEnabled = false,
     bool memoryRecallEnabled = false,
+    bool globalMemoryEnabled = false,
+    bool crossChatRecallEnabled = false,
   }) {
     return _buildSystemPrompt(
       presetSystemPrompt,
@@ -294,9 +319,12 @@ class AIService {
       worldInfoBlock: worldInfoBlock,
       beforePresetWorldInfoBlock: beforePresetWorldInfoBlock,
       afterPresetWorldInfoBlock: afterPresetWorldInfoBlock,
+      globalMemoryBlock: globalMemoryBlock,
       memoryBlock: memoryBlock,
       memoryNoteEnabled: memoryNoteEnabled,
       memoryRecallEnabled: memoryRecallEnabled,
+      globalMemoryEnabled: globalMemoryEnabled,
+      crossChatRecallEnabled: crossChatRecallEnabled,
     );
   }
 
@@ -437,9 +465,13 @@ class AIService {
     String beforePresetWorldInfoBlock = '',
     String afterPresetWorldInfoBlock = '',
     List<WorldInfoDepthBlock> atDepthWorldInfo = const [],
+    String globalMemoryBlock = '',
     String memoryBlock = '',
     MemoryNoteSink? memoryNoteSink,
     MemoryRecallHandler? memoryRecallHandler,
+    GlobalMemorySaveHandler? globalMemorySaveHandler,
+    GlobalMemoryForgetHandler? globalMemoryForgetHandler,
+    CrossChatRecallHandler? crossChatRecallHandler,
     required AppLocalizations l10n,
   }) async* {
     final config = await _getVerifiedPlatformConfig(l10n);
@@ -454,9 +486,13 @@ class AIService {
       worldInfoBlock: worldInfoBlock,
       beforePresetWorldInfoBlock: beforePresetWorldInfoBlock,
       afterPresetWorldInfoBlock: afterPresetWorldInfoBlock,
+      globalMemoryBlock: globalMemoryBlock,
       memoryBlock: memoryBlock,
       memoryNoteEnabled: memoryNoteSink != null,
       memoryRecallEnabled: memoryRecallHandler != null,
+      globalMemoryEnabled:
+          globalMemorySaveHandler != null && globalMemoryForgetHandler != null,
+      crossChatRecallEnabled: crossChatRecallHandler != null,
     );
     final addTimeToPrompt = await _settingsService.getAddTimeToPrompt();
     final effectiveHistory = injectWorldInfoAtDepth(
@@ -522,6 +558,9 @@ class AIService {
           manager: manager,
           memoryNoteSink: memoryNoteSink,
           memoryRecallHandler: memoryRecallHandler,
+          globalMemorySaveHandler: globalMemorySaveHandler,
+          globalMemoryForgetHandler: globalMemoryForgetHandler,
+          crossChatRecallHandler: crossChatRecallHandler,
         );
       }
 

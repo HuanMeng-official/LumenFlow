@@ -401,6 +401,60 @@
   },
   "memoryNoteInstruction": "You can call the remember_note tool to save durable agreements, rules, critical facts, important emotional turning points, or rejected proposals as soon as they happen. Use it sparingly; never record small talk.",
   "memoryRecallInstruction": "When the user asks about a specific earlier detail, exact wording, or a prior agreement that is not in your current context, call the recall tool before answering. If it returns no matches, say you cannot find it; do not invent.",
+  "globalMemoryInstruction": "In normal conversations, you may call save_global_memory to store or update durable cross-conversation user information (background, preferences, ongoing projects, explicit long-term rules) and forget_global_memory when the user asks you to forget an entry or it becomes outdated. Pass replace_id when updating an existing entry in <global_memory>. Never store one-off questions or small talk.",
+  "crossChatRecallInstruction": "When the user refers to something discussed in another past normal conversation that is not in the current chat or <global_memory>, call recall_other_chats with 1-5 short keywords before answering. If nothing matches, say you cannot find it; do not invent.",
+  "globalMemorySection": "Cross-Chat Global Memory",
+  "enableGlobalMemory": "Global Memory",
+  "enableGlobalMemoryDesc": "Automatically remember long-term preferences and search past normal chats across conversations (isolated from roleplay mode)",
+  "manageGlobalMemory": "Manage Global Memory",
+  "globalMemoryCount": "{count} memories",
+  "@globalMemoryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "globalMemoryTitle": "Global Memory",
+  "globalMemoryEmptyTitle": "No Global Memories Yet",
+  "globalMemoryEmptyDesc": "In normal chats, LumenFlow automatically saves and deduplicates your long-term preferences, projects, and rules across conversations. You can also add them manually.",
+  "globalMemoryAdd": "Add Memory",
+  "globalMemoryEdit": "Edit Memory",
+  "globalMemoryContentPlaceholder": "Enter a durable preference, background, project, or rule for AI to remember across chats",
+  "globalMemoryCategoryLabel": "Category",
+  "globalMemoryCategoryAll": "All",
+  "globalMemoryCategoryProfile": "Profile",
+  "globalMemoryCategoryPreference": "Preference",
+  "globalMemoryCategoryProject": "Project",
+  "globalMemoryCategoryConstraint": "Rule",
+  "globalMemoryCategoryOther": "Other",
+  "globalMemorySourceManual": "Manual",
+  "globalMemorySourceAuto": "Auto",
+  "globalMemoryDeduplicate": "AI Deduplicate",
+  "globalMemoryDeduplicating": "Deduplicating...",
+  "globalMemoryDeduplicateDone": "Done: updated {updated}, removed {deleted} duplicate(s)",
+  "@globalMemoryDeduplicateDone": {
+    "placeholders": {
+      "updated": {
+        "type": "int"
+      },
+      "deleted": {
+        "type": "int"
+      }
+    }
+  },
+  "globalMemoryDeduplicateNoChange": "All memories are already clean and distinct",
+  "globalMemoryDeduplicateFailed": "Deduplication failed: {error}",
+  "@globalMemoryDeduplicateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "globalMemoryClearAll": "Clear All Memories",
+  "globalMemoryClearConfirm": "Are you sure you want to delete all cross-chat global memories? This cannot be undone.",
+  "globalMemoryDeleteConfirm": "Delete this global memory entry?",
   "languageNameZh": "Chinese",
   "languageNameEn": "English",
   "languageNameJa": "Japanese",

@@ -808,6 +808,102 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get memoryRecallInstruction => '客官問及今境所無之舊事、原語或前約，宜先呼 recall 之器而後對。若無所合，則言未得，毋妄造。';
 
   @override
+  String get globalMemoryInstruction => '於常談之中，可呼 save_global_memory 錄存或更新跨席長效之客官事（身世、所好、長業、定規），若客官欲忘或舊錄已過時，則呼 forget_global_memory 刪之。改寫 <global_memory> 既有之條宜附 replace_id。切勿錄一時閒談。';
+
+  @override
+  String get crossChatRecallInstruction => '客官言及他席常談舊事，而本席與 <global_memory> 俱無載者，宜先以一至五關鍵詞呼 recall_other_chats 檢索而後對。無所獲則實言，毋妄造。';
+
+  @override
+  String get globalMemorySection => '跨席通憶';
+
+  @override
+  String get enableGlobalMemory => '通憶長存';
+
+  @override
+  String get enableGlobalMemoryDesc => '惟於常談跨席自記所好，並得檢索他席常談舊卷（演劇之境自動隔離）';
+
+  @override
+  String get manageGlobalMemory => '整理通憶卷宗';
+
+  @override
+  String globalMemoryCount(int count) {
+    return '$count 條通憶';
+  }
+
+  @override
+  String get globalMemoryTitle => '通憶卷宗';
+
+  @override
+  String get globalMemoryEmptyTitle => '尚無通憶';
+
+  @override
+  String get globalMemoryEmptyDesc => '常談間述及長好、大業或定規，靈犀將跨席自錄並去重整理；亦得手自增刪。';
+
+  @override
+  String get globalMemoryAdd => '添錄通憶';
+
+  @override
+  String get globalMemoryEdit => '修訂通憶';
+
+  @override
+  String get globalMemoryContentPlaceholder => '書欲令靈犀跨席長記之所好、背景、事功或定規';
+
+  @override
+  String get globalMemoryCategoryLabel => '門類';
+
+  @override
+  String get globalMemoryCategoryAll => '全部';
+
+  @override
+  String get globalMemoryCategoryProfile => '身世背景';
+
+  @override
+  String get globalMemoryCategoryPreference => '偏好習性';
+
+  @override
+  String get globalMemoryCategoryProject => '事功技藝';
+
+  @override
+  String get globalMemoryCategoryConstraint => '規矩禁忌';
+
+  @override
+  String get globalMemoryCategoryOther => '雜錄';
+
+  @override
+  String get globalMemorySourceManual => '手錄';
+
+  @override
+  String get globalMemorySourceAuto => '自記';
+
+  @override
+  String get globalMemoryDeduplicate => '靈犀去重整理';
+
+  @override
+  String get globalMemoryDeduplicating => '正行去重整理……';
+
+  @override
+  String globalMemoryDeduplicateDone(int updated, int deleted) {
+    return '整理已畢：合併修訂 $updated 條，刪去重複 $deleted 條';
+  }
+
+  @override
+  String get globalMemoryDeduplicateNoChange => '諸條通憶皆已分明獨立，無須合併';
+
+  @override
+  String globalMemoryDeduplicateFailed(String error) {
+    return '去重整理未果：$error';
+  }
+
+  @override
+  String get globalMemoryClearAll => '盡刪通憶';
+
+  @override
+  String get globalMemoryClearConfirm => '確欲盡刪所有跨席通憶乎？既刪不可復追。';
+
+  @override
+  String get globalMemoryDeleteConfirm => '確欲刪除此條通憶乎？';
+
+  @override
   String get languageNameZh => '華文';
 
   @override

@@ -19,6 +19,7 @@ class SettingsService {
   static const String _historyContextLengthKey = 'history_context_length';
   static const String _memoryCompressionEnabledKey =
       'memory_compression_enabled';
+  static const String _globalMemoryEnabledKey = 'global_memory_enabled';
   static const String _customSystemPromptKey = 'custom_system_prompt';
   static const String _apiTypeKey = 'api_type';
   static const String _darkModeKey = 'dark_mode';
@@ -85,6 +86,7 @@ class SettingsService {
   static const bool defaultEnableHistory = true;
   static const int defaultHistoryContextLength = 30;
   static const bool defaultMemoryCompressionEnabled = true;
+  static const bool defaultGlobalMemoryEnabled = true;
 
   static ActivePlatformConfig? _cachedActiveConfig;
   static Future<ActivePlatformConfig>? _activeConfigFuture;
@@ -173,6 +175,17 @@ class SettingsService {
   Future<void> setMemoryCompressionEnabled(bool enabled) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_memoryCompressionEnabledKey, enabled);
+  }
+
+  Future<bool> getGlobalMemoryEnabled() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_globalMemoryEnabledKey) ??
+        defaultGlobalMemoryEnabled;
+  }
+
+  Future<void> setGlobalMemoryEnabled(bool enabled) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_globalMemoryEnabledKey, enabled);
   }
 
   Future<String> getCustomSystemPrompt() async {
@@ -520,6 +533,8 @@ class SettingsService {
     settings[_memoryCompressionEnabledKey] =
         prefs.getBool(_memoryCompressionEnabledKey) ??
         defaultMemoryCompressionEnabled;
+    settings[_globalMemoryEnabledKey] =
+        prefs.getBool(_globalMemoryEnabledKey) ?? defaultGlobalMemoryEnabled;
     settings[_customSystemPromptKey] =
         prefs.getString(_customSystemPromptKey) ?? defaultCustomSystemPrompt;
     settings[_apiTypeKey] = prefs.getString(_apiTypeKey) ?? defaultApiType;
@@ -653,6 +668,12 @@ class SettingsService {
       await prefs.setBool(
         _memoryCompressionEnabledKey,
         settings[_memoryCompressionEnabledKey] as bool,
+      );
+    }
+    if (settings.containsKey(_globalMemoryEnabledKey)) {
+      await prefs.setBool(
+        _globalMemoryEnabledKey,
+        settings[_globalMemoryEnabledKey] as bool,
       );
     }
     if (settings.containsKey(_customSystemPromptKey)) {

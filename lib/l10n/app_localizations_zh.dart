@@ -808,6 +808,102 @@ class AppLocalizationsZh extends AppLocalizations {
   String get memoryRecallInstruction => '当用户询问当前上下文里没有的具体旧细节、原话或先前约定时，先调用 recall 工具再回答。如果没有匹配结果，就说明找不到，不要编造。';
 
   @override
+  String get globalMemoryInstruction => '在普通对话中，你可以调用 save_global_memory 保存或更新跨对话长期有效的用户信息（身份背景、回复偏好、长期项目、明确规则），或在用户要求忘掉/信息过时时调用 forget_global_memory。更新 <global_memory> 中已有条目时请传入 replace_id。不要记录一次性问题或闲聊。';
+
+  @override
+  String get crossChatRecallInstruction => '当用户提到此前在其他普通对话中讨论过的内容，且当前对话与 <global_memory> 中没有记录时，先调用 recall_other_chats（传入 1-5 个关键词）检索再回答。若找不到请如实说明，不要编造。';
+
+  @override
+  String get globalMemorySection => '跨对话全局记忆';
+
+  @override
+  String get enableGlobalMemory => '全局记忆';
+
+  @override
+  String get enableGlobalMemoryDesc => '仅在普通对话中跨会话自动记住长期偏好，并支持按需检索其他普通历史对话（角色扮演模式自动隔离）';
+
+  @override
+  String get manageGlobalMemory => '管理全局记忆';
+
+  @override
+  String globalMemoryCount(int count) {
+    return '$count 条记忆';
+  }
+
+  @override
+  String get globalMemoryTitle => '全局记忆';
+
+  @override
+  String get globalMemoryEmptyTitle => '暂无全局记忆';
+
+  @override
+  String get globalMemoryEmptyDesc => '在普通对话中分享长期偏好、项目背景或规则时，AI 会跨会话自动记住并去重整理；你也可以随时手动添加或编辑。';
+
+  @override
+  String get globalMemoryAdd => '添加记忆';
+
+  @override
+  String get globalMemoryEdit => '编辑记忆';
+
+  @override
+  String get globalMemoryContentPlaceholder => '输入希望 AI 跨对话长期记住的偏好、背景、项目或规则';
+
+  @override
+  String get globalMemoryCategoryLabel => '分类';
+
+  @override
+  String get globalMemoryCategoryAll => '全部';
+
+  @override
+  String get globalMemoryCategoryProfile => '身份背景';
+
+  @override
+  String get globalMemoryCategoryPreference => '偏好习惯';
+
+  @override
+  String get globalMemoryCategoryProject => '项目技术';
+
+  @override
+  String get globalMemoryCategoryConstraint => '规则约束';
+
+  @override
+  String get globalMemoryCategoryOther => '其他';
+
+  @override
+  String get globalMemorySourceManual => '手动';
+
+  @override
+  String get globalMemorySourceAuto => '自动';
+
+  @override
+  String get globalMemoryDeduplicate => 'AI 去重整理';
+
+  @override
+  String get globalMemoryDeduplicating => '正在去重整理...';
+
+  @override
+  String globalMemoryDeduplicateDone(int updated, int deleted) {
+    return '整理完成：合并更新 $updated 条，清理重复 $deleted 条';
+  }
+
+  @override
+  String get globalMemoryDeduplicateNoChange => '所有全局记忆均已清晰独立，无需合并';
+
+  @override
+  String globalMemoryDeduplicateFailed(String error) {
+    return '去重整理失败：$error';
+  }
+
+  @override
+  String get globalMemoryClearAll => '清空全部记忆';
+
+  @override
+  String get globalMemoryClearConfirm => '确定要清空所有跨对话全局记忆吗？此操作不可撤销。';
+
+  @override
+  String get globalMemoryDeleteConfirm => '确定要删除这条全局记忆吗？';
+
+  @override
   String get languageNameZh => '中文';
 
   @override

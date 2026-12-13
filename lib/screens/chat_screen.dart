@@ -3,6 +3,8 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'dart:io';
 import 'dart:async';
 
+import '../ai/tools/builtin_cross_chat_recall_tool.dart';
+import '../ai/tools/builtin_global_memory_tool.dart';
 import '../ai/tools/builtin_memory_recall_tool.dart';
 import '../controllers/chat_send_controller.dart';
 import '../controllers/chat_screen_controller.dart';
@@ -13,6 +15,7 @@ import '../models/conversation_memory.dart';
 import '../models/message.dart';
 import '../models/attachment.dart';
 import '../models/conversation.dart';
+import '../models/global_memory.dart';
 import '../models/memory_note.dart';
 import '../models/prompt_preset.dart';
 import '../models/roleplay_memory.dart';
@@ -22,6 +25,8 @@ import '../services/ai_service.dart';
 import '../services/character_growth_engine.dart';
 import '../services/conversation_memory_store.dart';
 import '../services/conversation_service.dart';
+import '../services/cross_chat_recall_service.dart';
+import '../services/global_memory_service.dart';
 import '../services/memory_recall.dart';
 import '../services/memory_service.dart';
 import '../services/settings_service.dart';
@@ -120,6 +125,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   BackgroundTaskLease? _activeBackgroundLease;
   final PresetRepository _presetRepository = PresetRepository.instance;
   final UserService _userService = UserService();
+  final GlobalMemoryService _globalMemoryService = GlobalMemoryService();
+  final CrossChatRecallService _crossChatRecallService =
+      CrossChatRecallService();
 
   bool _isLoading = false;
   bool _isConfigured = false;
@@ -1325,6 +1333,42 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       );
     }
 
+    // 跨对话全局记忆与跨对话历史检索严格仅在「普通对话」模式下启用，
+    // 角色扮演模式下彻底隔离，不注入、不读写、不检索，也不提供开启开关。
+    final globalMemoryEnabled =
+        !roleplayMode && await _settingsService.getGlobalMemoryEnabled();
+    var globalMemoryBlock = '';
+    var hadGlobalMemoryToolWrite = false;
+    GlobalMemorySaveHandler? globalMemorySaveHandler;
+    GlobalMemoryForgetHandler? globalMemoryForgetHandler;
+    CrossChatRecallHandler? crossChatRecallHandler;
+    if (globalMemoryEnabled) {
+      try {
+        globalMemoryBlock = await _globalMemoryService.buildPromptBlock();
+      } catch (e) {
+        debugPrint('读取全局记忆失败: $e');
+      }
+      globalMemorySaveHandler = ({
+        required String content,
+        required category,
+        String? replaceId,
+      }) async {
+        hadGlobalMemoryToolWrite = true;
+        return _globalMemoryService.saveFromTool(
+          content: content,
+          category: category,
+          replaceId: replaceId,
+          conversationId: conversationId,
+        );
+      };
+      globalMemoryForgetHandler = ({String? id, String? query}) =>
+          _globalMemoryService.forgetFromTool(id: id, query: query);
+      crossChatRecallHandler = (query) => _crossChatRecallService.search(
+        excludeConversationId: conversationId,
+        query: query,
+      );
+    }
+
     ChatSendController? controllerRef;
     final controller = ChatSendController(
       conversationService: _conversationService,
@@ -1344,6 +1388,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         beforePresetWorldInfoBlock: worldInfo.beforePresetBlock,
         afterPresetWorldInfoBlock: worldInfo.afterPresetBlock,
         atDepthWorldInfo: worldInfo.atDepth,
+        globalMemoryBlock: globalMemoryBlock,
         memoryBlock: memoryBlock,
         memoryNoteSink: (memoryEnabled && historyEnabled)
             ? (draft) => _recordMemoryNote(
@@ -1353,6 +1398,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               )
             : null,
         memoryRecallHandler: recallHandler,
+        globalMemorySaveHandler: globalMemorySaveHandler,
+        globalMemoryForgetHandler: globalMemoryForgetHandler,
+        crossChatRecallHandler: crossChatRecallHandler,
         l10n: l10n,
       ),
       onUpdate: (message) {
@@ -1402,6 +1450,31 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           await _notificationService.showAIResponseCompleted(
             message.content,
             conversationTitle: titleAtSend,
+          );
+        }
+        if (globalMemoryEnabled) {
+          final turnMessages = <Message>[
+            ...history,
+            ?userMessage,
+            message,
+          ];
+          unawaited(
+            _globalMemoryService
+                .consolidateAfterTurn(
+                  conversationId: conversationId,
+                  recentMessages: turnMessages,
+                  client: AIServiceMemoryUpdateClient(_aiService, l10n),
+                  hadToolWrite: hadGlobalMemoryToolWrite,
+                )
+                .catchError((Object e) {
+                  debugPrint('后台全局记忆提炼与去重失败: $e');
+                  return const GlobalMemoryConsolidationResult(
+                    added: 0,
+                    updated: 0,
+                    deleted: 0,
+                    totalAfter: 0,
+                  );
+                }),
           );
         }
         if (_currentConversation?.id == conversationId) {

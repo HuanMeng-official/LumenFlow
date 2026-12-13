@@ -808,6 +808,102 @@ class AppLocalizationsKo extends AppLocalizations {
   String get memoryRecallInstruction => '현재 컨텍스트에 없는 구체적인 과거 세부 사항, 정확한 표현, 이전 약속을 사용자가 묻는다면 답하기 전에 recall 도구를 호출하세요. 일치하는 결과가 없으면 찾을 수 없다고 말하고 꾸며내지 마세요.';
 
   @override
+  String get globalMemoryInstruction => '일반 대화에서는 여러 대화에 걸쳐 장기적으로 유용한 사용자 정보(배경, 선호, 진행 중인 프로젝트, 규칙)를 save_global_memory로 저장/수정하고, 잊어달라는 요청이나 오래된 정보는 forget_global_memory로 삭제할 수 있습니다. <global_memory>의 기존 항목을 수정할 때는 replace_id를 전달하세요. 일회성 질문이나 잡담은 저장하지 마세요.';
+
+  @override
+  String get crossChatRecallInstruction => '현재 대화나 <global_memory>에 없는 다른 이전 일반 대화 내용을 사용자가 언급하면, 답하기 전에 1~5개 키워드로 recall_other_chats를 호출하세요. 결과가 없으면 솔직히 찾을 수 없다고 답하고 지어내지 마세요.';
+
+  @override
+  String get globalMemorySection => '대화 간 전역 메모리';
+
+  @override
+  String get enableGlobalMemory => '전역 메모리';
+
+  @override
+  String get enableGlobalMemoryDesc => '일반 대화에서만 장기 선호와 배경을 자동 기억하고 이전 일반 대화를 검색합니다 (역할극 모드와 자동 격리)';
+
+  @override
+  String get manageGlobalMemory => '전역 메모리 관리';
+
+  @override
+  String globalMemoryCount(int count) {
+    return '$count개 메모리';
+  }
+
+  @override
+  String get globalMemoryTitle => '전역 메모리';
+
+  @override
+  String get globalMemoryEmptyTitle => '저장된 전역 메모리가 없습니다';
+
+  @override
+  String get globalMemoryEmptyDesc => '일반 대화에서 장기 선호, 프로젝트 배경, 규칙을 공유하면 AI가 자동으로 저장하고 중복을 정리합니다. 직접 추가할 수도 있습니다.';
+
+  @override
+  String get globalMemoryAdd => '메모리 추가';
+
+  @override
+  String get globalMemoryEdit => '메모리 편집';
+
+  @override
+  String get globalMemoryContentPlaceholder => '대화를 넘어 기억할 선호, 배경, 프로젝트 또는 규칙을 입력하세요';
+
+  @override
+  String get globalMemoryCategoryLabel => '분류';
+
+  @override
+  String get globalMemoryCategoryAll => '전체';
+
+  @override
+  String get globalMemoryCategoryProfile => '프로필';
+
+  @override
+  String get globalMemoryCategoryPreference => '선호/습관';
+
+  @override
+  String get globalMemoryCategoryProject => '프로젝트';
+
+  @override
+  String get globalMemoryCategoryConstraint => '규칙';
+
+  @override
+  String get globalMemoryCategoryOther => '기타';
+
+  @override
+  String get globalMemorySourceManual => '수동';
+
+  @override
+  String get globalMemorySourceAuto => '자동';
+
+  @override
+  String get globalMemoryDeduplicate => 'AI 중복 정리';
+
+  @override
+  String get globalMemoryDeduplicating => '중복 정리 중...';
+
+  @override
+  String globalMemoryDeduplicateDone(int updated, int deleted) {
+    return '정리 완료: $updated개 통합 수정, $deleted개 중복 삭제';
+  }
+
+  @override
+  String get globalMemoryDeduplicateNoChange => '중복된 메모리가 없어 정리가 필요하지 않습니다';
+
+  @override
+  String globalMemoryDeduplicateFailed(String error) {
+    return '중복 정리 실패: $error';
+  }
+
+  @override
+  String get globalMemoryClearAll => '전체 메모리 삭제';
+
+  @override
+  String get globalMemoryClearConfirm => '모든 대화 간 전역 메모리를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.';
+
+  @override
+  String get globalMemoryDeleteConfirm => '이 전역 메모리를 삭제하시겠습니까?';
+
+  @override
   String get languageNameZh => '중국어';
 
   @override

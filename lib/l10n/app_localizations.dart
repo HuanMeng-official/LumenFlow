@@ -1630,6 +1630,186 @@ abstract class AppLocalizations {
   /// **'When the user asks about a specific earlier detail, exact wording, or a prior agreement that is not in your current context, call the recall tool before answering. If it returns no matches, say you cannot find it; do not invent.'**
   String get memoryRecallInstruction;
 
+  /// No description provided for @globalMemoryInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'In normal conversations, you may call save_global_memory to store or update durable cross-conversation user information (background, preferences, ongoing projects, explicit long-term rules) and forget_global_memory when the user asks you to forget an entry or it becomes outdated. Pass replace_id when updating an existing entry in <global_memory>. Never store one-off questions or small talk.'**
+  String get globalMemoryInstruction;
+
+  /// No description provided for @crossChatRecallInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'When the user refers to something discussed in another past normal conversation that is not in the current chat or <global_memory>, call recall_other_chats with 1-5 short keywords before answering. If nothing matches, say you cannot find it; do not invent.'**
+  String get crossChatRecallInstruction;
+
+  /// No description provided for @globalMemorySection.
+  ///
+  /// In en, this message translates to:
+  /// **'Cross-Chat Global Memory'**
+  String get globalMemorySection;
+
+  /// No description provided for @enableGlobalMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Global Memory'**
+  String get enableGlobalMemory;
+
+  /// No description provided for @enableGlobalMemoryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically remember long-term preferences and search past normal chats across conversations (isolated from roleplay mode)'**
+  String get enableGlobalMemoryDesc;
+
+  /// No description provided for @manageGlobalMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Global Memory'**
+  String get manageGlobalMemory;
+
+  /// No description provided for @globalMemoryCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} memories'**
+  String globalMemoryCount(int count);
+
+  /// No description provided for @globalMemoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Global Memory'**
+  String get globalMemoryTitle;
+
+  /// No description provided for @globalMemoryEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Global Memories Yet'**
+  String get globalMemoryEmptyTitle;
+
+  /// No description provided for @globalMemoryEmptyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'In normal chats, LumenFlow automatically saves and deduplicates your long-term preferences, projects, and rules across conversations. You can also add them manually.'**
+  String get globalMemoryEmptyDesc;
+
+  /// No description provided for @globalMemoryAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Memory'**
+  String get globalMemoryAdd;
+
+  /// No description provided for @globalMemoryEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Memory'**
+  String get globalMemoryEdit;
+
+  /// No description provided for @globalMemoryContentPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a durable preference, background, project, or rule for AI to remember across chats'**
+  String get globalMemoryContentPlaceholder;
+
+  /// No description provided for @globalMemoryCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get globalMemoryCategoryLabel;
+
+  /// No description provided for @globalMemoryCategoryAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get globalMemoryCategoryAll;
+
+  /// No description provided for @globalMemoryCategoryProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get globalMemoryCategoryProfile;
+
+  /// No description provided for @globalMemoryCategoryPreference.
+  ///
+  /// In en, this message translates to:
+  /// **'Preference'**
+  String get globalMemoryCategoryPreference;
+
+  /// No description provided for @globalMemoryCategoryProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Project'**
+  String get globalMemoryCategoryProject;
+
+  /// No description provided for @globalMemoryCategoryConstraint.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule'**
+  String get globalMemoryCategoryConstraint;
+
+  /// No description provided for @globalMemoryCategoryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get globalMemoryCategoryOther;
+
+  /// No description provided for @globalMemorySourceManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get globalMemorySourceManual;
+
+  /// No description provided for @globalMemorySourceAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get globalMemorySourceAuto;
+
+  /// No description provided for @globalMemoryDeduplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Deduplicate'**
+  String get globalMemoryDeduplicate;
+
+  /// No description provided for @globalMemoryDeduplicating.
+  ///
+  /// In en, this message translates to:
+  /// **'Deduplicating...'**
+  String get globalMemoryDeduplicating;
+
+  /// No description provided for @globalMemoryDeduplicateDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done: updated {updated}, removed {deleted} duplicate(s)'**
+  String globalMemoryDeduplicateDone(int updated, int deleted);
+
+  /// No description provided for @globalMemoryDeduplicateNoChange.
+  ///
+  /// In en, this message translates to:
+  /// **'All memories are already clean and distinct'**
+  String get globalMemoryDeduplicateNoChange;
+
+  /// No description provided for @globalMemoryDeduplicateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Deduplication failed: {error}'**
+  String globalMemoryDeduplicateFailed(String error);
+
+  /// No description provided for @globalMemoryClearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear All Memories'**
+  String get globalMemoryClearAll;
+
+  /// No description provided for @globalMemoryClearConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete all cross-chat global memories? This cannot be undone.'**
+  String get globalMemoryClearConfirm;
+
+  /// No description provided for @globalMemoryDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this global memory entry?'**
+  String get globalMemoryDeleteConfirm;
+
   /// No description provided for @languageNameZh.
   ///
   /// In en, this message translates to:

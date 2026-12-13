@@ -2,12 +2,15 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
+import '../services/global_memory_service.dart';
 import '../services/settings_service.dart';
+import '../widgets/settings/settings_action_tile.dart';
 import '../widgets/settings/settings_input_tile.dart';
 import '../widgets/settings/settings_page_scaffold.dart';
 import '../widgets/settings/settings_section.dart';
 import '../widgets/settings/settings_slider_tile.dart';
 import '../widgets/settings/settings_switch_tile.dart';
+import 'global_memory_screen.dart';
 
 /// 对话设置页面
 ///
@@ -34,12 +37,15 @@ class ConversationSettingsScreen extends StatefulWidget {
 class _ConversationSettingsScreenState
     extends State<ConversationSettingsScreen> {
   final SettingsService _settingsService = SettingsService();
+  final GlobalMemoryService _globalMemoryService = GlobalMemoryService();
   final TextEditingController _historyContextLengthController =
       TextEditingController();
   bool _isLoading = true;
   bool _enableHistory = SettingsService.defaultEnableHistory;
   bool _memoryCompressionEnabled =
       SettingsService.defaultMemoryCompressionEnabled;
+  bool _globalMemoryEnabled = SettingsService.defaultGlobalMemoryEnabled;
+  int _globalMemoryCount = 0;
   bool _autoTitleEnabled = SettingsService.defaultAutoTitleEnabled;
   final ValueNotifier<double> _autoTitleRoundsNotifier = ValueNotifier<double>(
     SettingsService.defaultAutoTitleRounds.toDouble(),
@@ -66,11 +72,21 @@ class _ConversationSettingsScreenState
     final autoTitleRounds = await _settingsService.getAutoTitleRounds();
     final memoryCompressionEnabled =
         await _settingsService.getMemoryCompressionEnabled();
+    final globalMemoryEnabled =
+        await _settingsService.getGlobalMemoryEnabled();
+    var globalMemoryCount = 0;
+    try {
+      globalMemoryCount = (await _globalMemoryService.loadAll()).length;
+    } catch (_) {
+      globalMemoryCount = 0;
+    }
 
     if (!mounted) return;
     setState(() {
       _enableHistory = enableHistory;
       _memoryCompressionEnabled = memoryCompressionEnabled;
+      _globalMemoryEnabled = globalMemoryEnabled;
+      _globalMemoryCount = globalMemoryCount;
       _historyContextLengthController.text = historyContextLength.toString();
       _autoTitleEnabled = autoTitleEnabled;
       _autoTitleRoundsNotifier.value = autoTitleRounds.toDouble();
@@ -100,6 +116,44 @@ class _ConversationSettingsScreenState
       _memoryCompressionEnabled = value;
     });
     await _settingsService.setMemoryCompressionEnabled(value);
+  }
+
+  /// 实时保存跨对话全局记忆开关。
+  Future<void> _onGlobalMemoryChanged(bool value) async {
+    setState(() {
+      _globalMemoryEnabled = value;
+    });
+    await _settingsService.setGlobalMemoryEnabled(value);
+  }
+
+  Future<void> _openGlobalMemoryManager() async {
+    final l10n = AppLocalizations.of(context)!;
+    if (widget.embedded) {
+      await showSwiftModalWindow<void>(
+        context: context,
+        maxWidth: 720,
+        maxHeight: 620,
+        showCloseButton: true,
+        builder: (_) => const GlobalMemoryScreen(embedded: true),
+      );
+    } else {
+      await Navigator.push<void>(
+        context,
+        CupertinoPageRoute(
+          builder: (_) => GlobalMemoryScreen(
+            previousPageTitle: l10n.conversationAndMemory,
+          ),
+        ),
+      );
+    }
+    try {
+      final count = (await _globalMemoryService.loadAll()).length;
+      if (mounted) {
+        setState(() => _globalMemoryCount = count);
+      }
+    } catch (_) {
+      // 忽略刷新异常
+    }
   }
 
   /// 实时保存自动标题开关状态
@@ -167,6 +221,23 @@ class _ConversationSettingsScreenState
                   onChanged: _onMemoryCompressionChanged,
                 ),
               ],
+            ],
+          ),
+          SettingsSection(
+            title: l10n.globalMemorySection,
+            children: [
+              SettingsSwitchTile(
+                title: l10n.enableGlobalMemory,
+                value: _globalMemoryEnabled,
+                subtitle: l10n.enableGlobalMemoryDesc,
+                onChanged: _onGlobalMemoryChanged,
+              ),
+              SettingsActionTile(
+                icon: CupertinoIcons.sparkles,
+                title: l10n.manageGlobalMemory,
+                subtitle: l10n.globalMemoryCount(_globalMemoryCount),
+                onTap: _openGlobalMemoryManager,
+              ),
             ],
           ),
           SettingsSection(

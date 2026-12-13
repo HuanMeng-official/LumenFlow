@@ -808,6 +808,102 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memoryRecallInstruction => 'When the user asks about a specific earlier detail, exact wording, or a prior agreement that is not in your current context, call the recall tool before answering. If it returns no matches, say you cannot find it; do not invent.';
 
   @override
+  String get globalMemoryInstruction => 'In normal conversations, you may call save_global_memory to store or update durable cross-conversation user information (background, preferences, ongoing projects, explicit long-term rules) and forget_global_memory when the user asks you to forget an entry or it becomes outdated. Pass replace_id when updating an existing entry in <global_memory>. Never store one-off questions or small talk.';
+
+  @override
+  String get crossChatRecallInstruction => 'When the user refers to something discussed in another past normal conversation that is not in the current chat or <global_memory>, call recall_other_chats with 1-5 short keywords before answering. If nothing matches, say you cannot find it; do not invent.';
+
+  @override
+  String get globalMemorySection => 'Cross-Chat Global Memory';
+
+  @override
+  String get enableGlobalMemory => 'Global Memory';
+
+  @override
+  String get enableGlobalMemoryDesc => 'Automatically remember long-term preferences and search past normal chats across conversations (isolated from roleplay mode)';
+
+  @override
+  String get manageGlobalMemory => 'Manage Global Memory';
+
+  @override
+  String globalMemoryCount(int count) {
+    return '$count memories';
+  }
+
+  @override
+  String get globalMemoryTitle => 'Global Memory';
+
+  @override
+  String get globalMemoryEmptyTitle => 'No Global Memories Yet';
+
+  @override
+  String get globalMemoryEmptyDesc => 'In normal chats, LumenFlow automatically saves and deduplicates your long-term preferences, projects, and rules across conversations. You can also add them manually.';
+
+  @override
+  String get globalMemoryAdd => 'Add Memory';
+
+  @override
+  String get globalMemoryEdit => 'Edit Memory';
+
+  @override
+  String get globalMemoryContentPlaceholder => 'Enter a durable preference, background, project, or rule for AI to remember across chats';
+
+  @override
+  String get globalMemoryCategoryLabel => 'Category';
+
+  @override
+  String get globalMemoryCategoryAll => 'All';
+
+  @override
+  String get globalMemoryCategoryProfile => 'Profile';
+
+  @override
+  String get globalMemoryCategoryPreference => 'Preference';
+
+  @override
+  String get globalMemoryCategoryProject => 'Project';
+
+  @override
+  String get globalMemoryCategoryConstraint => 'Rule';
+
+  @override
+  String get globalMemoryCategoryOther => 'Other';
+
+  @override
+  String get globalMemorySourceManual => 'Manual';
+
+  @override
+  String get globalMemorySourceAuto => 'Auto';
+
+  @override
+  String get globalMemoryDeduplicate => 'AI Deduplicate';
+
+  @override
+  String get globalMemoryDeduplicating => 'Deduplicating...';
+
+  @override
+  String globalMemoryDeduplicateDone(int updated, int deleted) {
+    return 'Done: updated $updated, removed $deleted duplicate(s)';
+  }
+
+  @override
+  String get globalMemoryDeduplicateNoChange => 'All memories are already clean and distinct';
+
+  @override
+  String globalMemoryDeduplicateFailed(String error) {
+    return 'Deduplication failed: $error';
+  }
+
+  @override
+  String get globalMemoryClearAll => 'Clear All Memories';
+
+  @override
+  String get globalMemoryClearConfirm => 'Are you sure you want to delete all cross-chat global memories? This cannot be undone.';
+
+  @override
+  String get globalMemoryDeleteConfirm => 'Delete this global memory entry?';
+
+  @override
   String get languageNameZh => 'Chinese';
 
   @override

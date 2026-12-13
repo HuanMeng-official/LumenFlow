@@ -808,6 +808,102 @@ class AppLocalizationsEs extends AppLocalizations {
   String get memoryRecallInstruction => 'Cuando el usuario pregunte por un detalle concreto del pasado, una frase exacta o un acuerdo anterior que no esté en tu contexto actual, llama a la herramienta recall antes de responder. Si no devuelve coincidencias, di que no lo encuentras; no inventes.';
 
   @override
+  String get globalMemoryInstruction => 'En conversaciones normales, puedes llamar a save_global_memory para guardar o actualizar información duradera del usuario entre chats (perfil, preferencias, proyectos en curso, reglas explícitas) y a forget_global_memory cuando pida olvidar algo o quede obsoleto. Usa replace_id para actualizar una entrada existente de <global_memory>. No guardes preguntas puntuales ni charla trivial.';
+
+  @override
+  String get crossChatRecallInstruction => 'Cuando el usuario mencione algo tratado en otra conversación normal anterior que no esté en este chat ni en <global_memory>, llama a recall_other_chats con 1-5 palabras clave antes de responder. Si no hay resultados, dilo con honestidad; no inventes.';
+
+  @override
+  String get globalMemorySection => 'Memoria global entre chats';
+
+  @override
+  String get enableGlobalMemory => 'Memoria global';
+
+  @override
+  String get enableGlobalMemoryDesc => 'Recuerda automáticamente preferencias duraderas y busca en otros chats normales anteriores (aislada del modo rol)';
+
+  @override
+  String get manageGlobalMemory => 'Gestionar memoria global';
+
+  @override
+  String globalMemoryCount(int count) {
+    return '$count recuerdos';
+  }
+
+  @override
+  String get globalMemoryTitle => 'Memoria global';
+
+  @override
+  String get globalMemoryEmptyTitle => 'Sin memorias globales';
+
+  @override
+  String get globalMemoryEmptyDesc => 'En chats normales, la IA guarda y deduplica automáticamente tus preferencias, proyectos y reglas entre conversaciones. También puedes añadirlas manualmente.';
+
+  @override
+  String get globalMemoryAdd => 'Añadir memoria';
+
+  @override
+  String get globalMemoryEdit => 'Editar memoria';
+
+  @override
+  String get globalMemoryContentPlaceholder => 'Escribe una preferencia, contexto, proyecto o regla duradera para recordar entre chats';
+
+  @override
+  String get globalMemoryCategoryLabel => 'Categoría';
+
+  @override
+  String get globalMemoryCategoryAll => 'Todas';
+
+  @override
+  String get globalMemoryCategoryProfile => 'Perfil';
+
+  @override
+  String get globalMemoryCategoryPreference => 'Preferencia';
+
+  @override
+  String get globalMemoryCategoryProject => 'Proyecto';
+
+  @override
+  String get globalMemoryCategoryConstraint => 'Regla';
+
+  @override
+  String get globalMemoryCategoryOther => 'Otros';
+
+  @override
+  String get globalMemorySourceManual => 'Manual';
+
+  @override
+  String get globalMemorySourceAuto => 'Auto';
+
+  @override
+  String get globalMemoryDeduplicate => 'Deduplicar con IA';
+
+  @override
+  String get globalMemoryDeduplicating => 'Deduplicando...';
+
+  @override
+  String globalMemoryDeduplicateDone(int updated, int deleted) {
+    return 'Listo: $updated actualizadas y $deleted duplicadas eliminadas';
+  }
+
+  @override
+  String get globalMemoryDeduplicateNoChange => 'Todas las memorias ya están limpias y sin duplicados';
+
+  @override
+  String globalMemoryDeduplicateFailed(String error) {
+    return 'Error al deduplicar: $error';
+  }
+
+  @override
+  String get globalMemoryClearAll => 'Borrar todas las memorias';
+
+  @override
+  String get globalMemoryClearConfirm => '¿Seguro que deseas eliminar todas las memorias globales entre chats? Esta acción no se puede deshacer.';
+
+  @override
+  String get globalMemoryDeleteConfirm => '¿Eliminar esta entrada de memoria global?';
+
+  @override
   String get languageNameZh => 'chino';
 
   @override
