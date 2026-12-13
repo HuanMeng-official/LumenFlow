@@ -21,6 +21,7 @@ class StudioWorldInfoTab extends StatefulWidget {
     required this.enabled,
     required this.worldInfo,
     this.availableStages = const [],
+    this.availableMetrics = const [],
     required this.onEnabledChanged,
     required this.onWorldInfoChanged,
   });
@@ -28,6 +29,7 @@ class StudioWorldInfoTab extends StatefulWidget {
   final bool enabled;
   final WorldInfo worldInfo;
   final List<GrowthStage> availableStages;
+  final List<GrowthMetricDefinition> availableMetrics;
   final ValueChanged<bool> onEnabledChanged;
   final ValueChanged<WorldInfo> onWorldInfoChanged;
 
@@ -59,8 +61,13 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
   );
   final TextEditingController _searchCtrl = TextEditingController();
   final TextEditingController _testInputCtrl = TextEditingController();
+  final TextEditingController _testIntimacyCtrl = TextEditingController(
+    text: '50',
+  );
 
   WorldInfoCategory? _categoryFilter;
+  final Set<String> _selectedIds = {};
+  String? _testStageId;
   WorldInfoActivation? _lastTestResult;
   bool _suppressSync = false;
   WorldInfo? _lastEmittedWorldInfo;
@@ -68,21 +75,29 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
   @override
   void didUpdateWidget(covariant StudioWorldInfoTab oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.worldInfo != widget.worldInfo &&
-        !identical(widget.worldInfo, _lastEmittedWorldInfo)) {
-      _suppressSync = true;
-      void sync(TextEditingController c, String v) {
-        if (c.text != v) c.text = v;
-      }
+    if (oldWidget.worldInfo != widget.worldInfo) {
+      _lastTestResult = null;
+      final validIds = widget.worldInfo.entries.map((e) => e.id).toSet();
+      _selectedIds.removeWhere((id) => !validIds.contains(id));
+      if (!identical(widget.worldInfo, _lastEmittedWorldInfo)) {
+        _suppressSync = true;
+        void sync(TextEditingController c, String v) {
+          if (c.text != v) c.text = v;
+        }
 
-      sync(_nameCtrl, widget.worldInfo.name);
-      sync(_descCtrl, widget.worldInfo.description);
-      sync(_backgroundCtrl, widget.worldInfo.background);
-      sync(_scanDepthCtrl, '${widget.worldInfo.scanDepth}');
-      sync(_budgetCtrl, '${widget.worldInfo.budgetTokens}');
-      sync(_minActivationsCtrl, '${widget.worldInfo.minActivations}');
-      sync(_recursionDepthCtrl, '${widget.worldInfo.recursionDepth}');
-      _suppressSync = false;
+        sync(_nameCtrl, widget.worldInfo.name);
+        sync(_descCtrl, widget.worldInfo.description);
+        sync(_backgroundCtrl, widget.worldInfo.background);
+        sync(_scanDepthCtrl, '${widget.worldInfo.scanDepth}');
+        sync(_budgetCtrl, '${widget.worldInfo.budgetTokens}');
+        sync(_minActivationsCtrl, '${widget.worldInfo.minActivations}');
+        sync(_recursionDepthCtrl, '${widget.worldInfo.recursionDepth}');
+        _suppressSync = false;
+      }
+    }
+    if (_testStageId != null &&
+        !widget.availableStages.any((s) => s.id == _testStageId)) {
+      _testStageId = null;
     }
   }
 
@@ -97,6 +112,7 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
     _recursionDepthCtrl.dispose();
     _searchCtrl.dispose();
     _testInputCtrl.dispose();
+    _testIntimacyCtrl.dispose();
     super.dispose();
   }
 
@@ -139,11 +155,36 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
     widget.onWorldInfoChanged(next);
   }
 
+  String _uniqueEntryId(Set<String> used, [String? preferred]) {
+    if (preferred != null && preferred.isNotEmpty && !used.contains(preferred)) {
+      return preferred;
+    }
+    var stamp = DateTime.now().microsecondsSinceEpoch;
+    var candidate = 'wi_$stamp';
+    while (used.contains(candidate)) {
+      stamp++;
+      candidate = 'wi_$stamp';
+    }
+    return candidate;
+  }
+
   Future<void> _addOrEditEntry([WorldInfoEntry? existing, int? index]) async {
+    final l10n = AppLocalizations.of(context)!;
+    if (existing == null && widget.worldInfo.entries.length >= 500) {
+      await _showDialog(l10n.error, l10n.studioWiLimitError);
+      return;
+    }
+    final existingIds = widget.worldInfo.entries.map((e) => e.id).toSet();
+    if (existing != null) existingIds.remove(existing.id);
+    final validMetrics = widget.availableStages.isEmpty
+        ? null
+        : <String>{'intimacy', ...widget.availableMetrics.map((m) => m.id)};
     final saved = await showWorldInfoEntryEditor(
       context,
       entry: existing,
       availableStages: widget.availableStages,
+      existingEntryIds: existingIds,
+      validMetricIds: validMetrics,
     );
     if (saved == null || !mounted) return;
     final list = List<WorldInfoEntry>.from(widget.worldInfo.entries);
@@ -156,10 +197,16 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
   }
 
   void _duplicateEntry(int index) {
+    final l10n = AppLocalizations.of(context)!;
+    if (widget.worldInfo.entries.length >= 500) {
+      _showDialog(l10n.error, l10n.studioWiLimitError);
+      return;
+    }
     final source = widget.worldInfo.entries[index];
+    final usedIds = widget.worldInfo.entries.map((e) => e.id).toSet();
     final copy = WorldInfoEntry(
-      id: 'wi_${DateTime.now().microsecondsSinceEpoch}',
-      title: '${source.title} (Copy)',
+      id: _uniqueEntryId(usedIds),
+      title: '${source.title}${l10n.studioCopySuffix}',
       category: source.category,
       tags: List.of(source.tags),
       keys: List.of(source.keys),
@@ -183,38 +230,8 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
     _updateEntries(list);
   }
 
-  void _setAllEntriesEnabled(bool enabled) {
-    final list = [
-      for (final e in widget.worldInfo.entries)
-        WorldInfoEntry(
-          id: e.id,
-          title: e.title,
-          category: e.category,
-          tags: e.tags,
-          keys: e.keys,
-          secondaryKeys: e.secondaryKeys,
-          match: e.match,
-          caseSensitive: e.caseSensitive,
-          content: e.content,
-          priority: e.priority,
-          enabled: enabled,
-          position: e.position,
-          depth: e.depth,
-          group: e.group,
-          probability: e.probability,
-          recursive: e.recursive,
-          sticky: e.sticky,
-          cooldown: e.cooldown,
-          unlock: e.unlock,
-        ),
-    ];
-    _updateEntries(list);
-  }
-
-  void _toggleEntry(int index, bool value) {
-    final list = List<WorldInfoEntry>.from(widget.worldInfo.entries);
-    final e = list[index];
-    list[index] = WorldInfoEntry(
+  WorldInfoEntry _copyEntryEnabled(WorldInfoEntry e, bool enabled) {
+    return WorldInfoEntry(
       id: e.id,
       title: e.title,
       category: e.category,
@@ -225,7 +242,7 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
       caseSensitive: e.caseSensitive,
       content: e.content,
       priority: e.priority,
-      enabled: value,
+      enabled: enabled,
       position: e.position,
       depth: e.depth,
       group: e.group,
@@ -235,51 +252,44 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
       cooldown: e.cooldown,
       unlock: e.unlock,
     );
+  }
+
+  void _setAllEntriesEnabled(bool enabled) {
+    _updateEntries([
+      for (final e in widget.worldInfo.entries) _copyEntryEnabled(e, enabled),
+    ]);
+  }
+
+  void _setSelectedEntriesEnabled(bool enabled) {
+    if (_selectedIds.isEmpty) return;
+    _updateEntries([
+      for (final e in widget.worldInfo.entries)
+        _selectedIds.contains(e.id) ? _copyEntryEnabled(e, enabled) : e,
+    ]);
+  }
+
+  void _deleteSelectedEntries() {
+    if (_selectedIds.isEmpty) return;
+    final list = widget.worldInfo.entries
+        .where((e) => !_selectedIds.contains(e.id))
+        .toList();
+    setState(() => _selectedIds.clear());
     _updateEntries(list);
   }
 
-  Future<void> _importWorldInfoJson() async {
-    final l10n = AppLocalizations.of(context)!;
-    try {
-      final result = await pickImportFile(allowedExtensions: const ['json']);
-      if (result == null || result.path == null) return;
-      final text = await File(result.path!).readAsString();
-      final decoded = jsonDecode(text);
-      if (decoded is! Map) throw const FormatException('Invalid JSON object');
-      final parsed = WorldInfo.fromJson(decoded.cast<String, dynamic>());
-      widget.onEnabledChanged(true);
-      widget.onWorldInfoChanged(parsed);
-    } catch (e) {
-      if (!mounted) return;
-      await showSwiftAlertDialog<void>(
-        context: context,
-        title: l10n.error,
-        message: e.toString(),
-        actions: [
-          SwiftDialogAction(
-            label: l10n.ok,
-            isDefault: true,
-            onPressed: () => Navigator.pop(context),
-          ),
-        ],
-      );
-    }
+  void _toggleEntry(int index, bool value) {
+    final list = List<WorldInfoEntry>.from(widget.worldInfo.entries);
+    list[index] = _copyEntryEnabled(list[index], value);
+    _updateEntries(list);
   }
 
-  Future<void> _exportWorldInfoJson() async {
+  Future<void> _showDialog(String title, String message) async {
+    if (!mounted) return;
     final l10n = AppLocalizations.of(context)!;
-    final jsonText = const JsonEncoder.withIndent(
-      '  ',
-    ).convert(widget.worldInfo.toJson());
-    final result = await saveExportBytes(
-      fileName: 'world_info.json',
-      bytes: utf8.encode(jsonText),
-    );
-    if (result.isCancelled || !mounted) return;
     await showSwiftAlertDialog<void>(
       context: context,
-      title: l10n.presetExportSuccess,
-      message: result.filePath,
+      title: title,
+      message: message,
       actions: [
         SwiftDialogAction(
           label: l10n.ok,
@@ -290,12 +300,151 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
     );
   }
 
+  Future<void> _importWorldInfoJson({bool merge = false}) async {
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      final result = await pickImportFile(allowedExtensions: const ['json']);
+      if (result == null || result.path == null) return;
+      final text = await File(result.path!).readAsString();
+      final decoded = jsonDecode(text);
+      if (decoded is! Map) throw const FormatException('Invalid JSON object');
+      final parsed = WorldInfo.fromJson(decoded.cast<String, dynamic>());
+      if (!mounted) return;
+      widget.onEnabledChanged(true);
+      if (!merge) {
+        widget.onWorldInfoChanged(parsed);
+        return;
+      }
+
+      final merged = List<WorldInfoEntry>.from(widget.worldInfo.entries);
+      final usedIds = merged.map((e) => e.id).toSet();
+      var addedCount = 0;
+      for (final entry in parsed.entries) {
+        if (merged.length >= 500) break;
+        final id = _uniqueEntryId(usedIds, entry.id);
+        usedIds.add(id);
+        merged.add(
+          id == entry.id
+              ? entry
+              : WorldInfoEntry(
+                  id: id,
+                  title: entry.title,
+                  category: entry.category,
+                  tags: entry.tags,
+                  keys: entry.keys,
+                  secondaryKeys: entry.secondaryKeys,
+                  match: entry.match,
+                  caseSensitive: entry.caseSensitive,
+                  content: entry.content,
+                  priority: entry.priority,
+                  enabled: entry.enabled,
+                  position: entry.position,
+                  depth: entry.depth,
+                  group: entry.group,
+                  probability: entry.probability,
+                  recursive: entry.recursive,
+                  sticky: entry.sticky,
+                  cooldown: entry.cooldown,
+                  unlock: entry.unlock,
+                ),
+        );
+        addedCount++;
+      }
+      widget.onWorldInfoChanged(
+        WorldInfo(
+          name: widget.worldInfo.name.isEmpty
+              ? parsed.name
+              : widget.worldInfo.name,
+          description: widget.worldInfo.description.isEmpty
+              ? parsed.description
+              : widget.worldInfo.description,
+          background: widget.worldInfo.background.isEmpty
+              ? parsed.background
+              : widget.worldInfo.background,
+          scanDepth: widget.worldInfo.scanDepth,
+          budgetTokens: widget.worldInfo.budgetTokens,
+          entries: merged,
+          minActivations: widget.worldInfo.minActivations,
+          recursionDepth: widget.worldInfo.recursionDepth,
+        ),
+      );
+      await _showDialog(
+        l10n.studioWiMerge,
+        l10n.studioWiMergeSuccess(addedCount),
+      );
+    } catch (e) {
+      await _showDialog(l10n.error, e.toString());
+    }
+  }
+
+  Future<void> _exportWorldInfoJson() async {
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      final validated = WorldInfo.fromJson(widget.worldInfo.toJson());
+      final jsonText = const JsonEncoder.withIndent(
+        '  ',
+      ).convert(validated.toJson());
+      final result = await saveExportBytes(
+        fileName: 'world_info.json',
+        bytes: utf8.encode(jsonText),
+      );
+      if (result.isCancelled || !mounted) return;
+      await _showDialog(l10n.presetExportSuccess, result.filePath);
+    } catch (e) {
+      await _showDialog(l10n.error, e.toString());
+    }
+  }
+
   void _runActivationTest() {
+    final lines = _testInputCtrl.text
+        .split('\n')
+        .map((l) => l.trim())
+        .where((l) => l.isNotEmpty)
+        .toList();
+    final scanMessages = lines.isEmpty ? <String>[_testInputCtrl.text] : lines;
+    final currentText = scanMessages.last;
+    WorldInfoGrowthContext? growthCtx;
+    if (widget.availableStages.isNotEmpty) {
+      final stageId =
+          _testStageId ??
+          widget.availableStages
+              .firstWhere(
+                (s) => s.isInitial,
+                orElse: () => widget.availableStages.first,
+              )
+              .id;
+      final intimacy = (int.tryParse(_testIntimacyCtrl.text.trim()) ?? 50)
+          .clamp(0, 100);
+      growthCtx = WorldInfoGrowthContext(
+        currentStageId: stageId,
+        intimacy: intimacy,
+        customMetrics: {
+          for (final m in widget.availableMetrics) m.id: m.initial,
+        },
+      );
+    }
     final result = WorldInfoService.activate(
       widget.worldInfo,
-      _testInputCtrl.text,
+      currentText,
+      scanMessages: scanMessages,
+      growthContext: growthCtx,
     );
     setState(() => _lastTestResult = result);
+  }
+
+  String _skipReasonLabel(WorldInfoSkipReason reason, AppLocalizations l10n) {
+    return switch (reason) {
+      WorldInfoSkipReason.disabled => l10n.studioWiSkipDisabled,
+      WorldInfoSkipReason.stageLocked => l10n.studioWiSkipStageLocked,
+      WorldInfoSkipReason.metricLocked => l10n.studioWiSkipMetricLocked,
+      WorldInfoSkipReason.noPrimaryKey => l10n.studioWiSkipNoPrimaryKey,
+      WorldInfoSkipReason.missingSecondaryKey =>
+        l10n.studioWiSkipMissingSecondaryKey,
+      WorldInfoSkipReason.cooldown => l10n.studioWiSkipCooldown,
+      WorldInfoSkipReason.probability => l10n.studioWiSkipProbability,
+      WorldInfoSkipReason.group => l10n.studioWiSkipGroup,
+      WorldInfoSkipReason.budget => l10n.studioWiSkipBudget,
+    };
   }
 
   Widget _miniNumberField(
@@ -316,6 +465,7 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
         const SizedBox(height: 4),
         SwiftTextField(
           controller: controller,
+          keyboardType: TextInputType.number,
           radius: 10,
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           style: SwiftTypography.body(context).copyWith(fontSize: 13.5),
@@ -358,29 +508,34 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 4, 14, 12),
-              child: Row(
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
                 children: [
-                  Expanded(
-                    child: SwiftButton(
-                      compact: true,
-                      label: l10n.studioWorldInfoImportJson,
-                      icon: CupertinoIcons.folder_open,
-                      style: SwiftButtonStyle.tinted,
-                      radius: SwiftRadius.pill,
-                      onPressed: _importWorldInfoJson,
-                    ),
+                  SwiftButton(
+                    compact: true,
+                    label: l10n.studioWorldInfoImportJson,
+                    icon: CupertinoIcons.folder_open,
+                    style: SwiftButtonStyle.tinted,
+                    radius: SwiftRadius.pill,
+                    onPressed: () => _importWorldInfoJson(merge: false),
                   ),
                   if (widget.enabled) ...[
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: SwiftButton(
-                        compact: true,
-                        label: l10n.studioWorldInfoExportJson,
-                        icon: CupertinoIcons.share,
-                        style: SwiftButtonStyle.tinted,
-                        radius: SwiftRadius.pill,
-                        onPressed: _exportWorldInfoJson,
-                      ),
+                    SwiftButton(
+                      compact: true,
+                      label: l10n.studioWiMerge,
+                      icon: CupertinoIcons.plus_square_on_square,
+                      style: SwiftButtonStyle.tinted,
+                      radius: SwiftRadius.pill,
+                      onPressed: () => _importWorldInfoJson(merge: true),
+                    ),
+                    SwiftButton(
+                      compact: true,
+                      label: l10n.studioWorldInfoExportJson,
+                      icon: CupertinoIcons.share,
+                      style: SwiftButtonStyle.tinted,
+                      radius: SwiftRadius.pill,
+                      onPressed: _exportWorldInfoJson,
                     ),
                   ],
                 ],
@@ -581,10 +736,11 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
                 ),
               ),
               if (widget.worldInfo.entries.isNotEmpty) ...[
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
+                Padding(
                   padding: const EdgeInsets.fromLTRB(14, 4, 14, 6),
-                  child: Row(
+                  child: Wrap(
+                    spacing: 0,
+                    runSpacing: 6,
                     children: [
                       _FilterChip(
                         label: l10n.studioWorldInfoFilterAll,
@@ -597,22 +753,75 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
                           selected: _categoryFilter == cat,
                           onTap: () => setState(() => _categoryFilter = cat),
                         ),
-                      const SizedBox(width: 8),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 2, 14, 8),
+                  child: Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
                       SwiftButton(
                         compact: true,
-                        label: l10n.studioWorldInfoEnableAll,
+                        label: l10n.studioWiSelectVisible,
                         style: SwiftButtonStyle.tinted,
                         radius: SwiftRadius.pill,
-                        onPressed: () => _setAllEntriesEnabled(true),
+                        onPressed: () => setState(() {
+                          for (final (_, entry) in indexedEntries) {
+                            _selectedIds.add(entry.id);
+                          }
+                        }),
                       ),
-                      const SizedBox(width: 6),
+                      if (_selectedIds.isNotEmpty)
+                        SwiftButton(
+                          compact: true,
+                          label: l10n.studioWiClearSelection,
+                          style: SwiftButtonStyle.tinted,
+                          radius: SwiftRadius.pill,
+                          onPressed: () =>
+                              setState(() => _selectedIds.clear()),
+                        ),
                       SwiftButton(
                         compact: true,
-                        label: l10n.studioWorldInfoDisableAll,
+                        label: _selectedIds.isEmpty
+                            ? l10n.studioWorldInfoEnableAll
+                            : l10n.studioWiEnableSelected,
                         style: SwiftButtonStyle.tinted,
                         radius: SwiftRadius.pill,
-                        onPressed: () => _setAllEntriesEnabled(false),
+                        onPressed: () => _selectedIds.isEmpty
+                            ? _setAllEntriesEnabled(true)
+                            : _setSelectedEntriesEnabled(true),
                       ),
+                      SwiftButton(
+                        compact: true,
+                        label: _selectedIds.isEmpty
+                            ? l10n.studioWorldInfoDisableAll
+                            : l10n.studioWiDisableSelected,
+                        style: SwiftButtonStyle.tinted,
+                        radius: SwiftRadius.pill,
+                        onPressed: () => _selectedIds.isEmpty
+                            ? _setAllEntriesEnabled(false)
+                            : _setSelectedEntriesEnabled(false),
+                      ),
+                      if (_selectedIds.isNotEmpty) ...[
+                        SwiftButton(
+                          compact: true,
+                          label: l10n.studioWiDeleteSelected,
+                          style: SwiftButtonStyle.tinted,
+                          tintColor: SwiftColors.red(context),
+                          radius: SwiftRadius.pill,
+                          onPressed: _deleteSelectedEntries,
+                        ),
+                        Text(
+                          l10n.studioWiSelectedCount(_selectedIds.length),
+                          style: SwiftTypography.caption(
+                            context,
+                            color: SwiftColors.labelSecondary(context),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -641,6 +850,28 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        SwiftPressable(
+                          onPressed: () => setState(() {
+                            if (_selectedIds.contains(entry.id)) {
+                              _selectedIds.remove(entry.id);
+                            } else {
+                              _selectedIds.add(entry.id);
+                            }
+                          }),
+                          radius: SwiftRadius.pill,
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 5, right: 6),
+                            child: Icon(
+                              _selectedIds.contains(entry.id)
+                                  ? CupertinoIcons.checkmark_circle_fill
+                                  : CupertinoIcons.circle,
+                              size: 18,
+                              color: _selectedIds.contains(entry.id)
+                                  ? SwiftColors.accent(context)
+                                  : SwiftColors.labelTertiary(context),
+                            ),
+                          ),
+                        ),
                         SwiftToggle(
                           value: entry.enabled,
                           onChanged: (v) => _toggleEntry(idx, v),
@@ -760,12 +991,84 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    Text(
+                      l10n.studioWiTestHint,
+                      style: SwiftTypography.caption(
+                        context,
+                        color: SwiftColors.labelSecondary(context),
+                      ),
+                    ),
+                    if (widget.availableStages.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 0,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(right: 6),
+                            child: Text(
+                              l10n.studioWiTestStageLabel,
+                              style: SwiftTypography.caption(
+                                context,
+                                color: SwiftColors.labelSecondary(context),
+                              ),
+                            ),
+                          ),
+                          for (final st in widget.availableStages)
+                            _FilterChip(
+                              label: st.name,
+                              selected:
+                                  (_testStageId ??
+                                      widget.availableStages
+                                          .firstWhere(
+                                            (s) => s.isInitial,
+                                            orElse: () =>
+                                                widget.availableStages.first,
+                                          )
+                                          .id) ==
+                                  st.id,
+                              onTap: () => setState(() => _testStageId = st.id),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Text(
+                            l10n.studioWiTestIntimacyLabel,
+                            style: SwiftTypography.caption(
+                              context,
+                              color: SwiftColors.labelSecondary(context),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          SizedBox(
+                            width: 72,
+                            child: SwiftTextField(
+                              controller: _testIntimacyCtrl,
+                              keyboardType: TextInputType.number,
+                              radius: 8,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 5,
+                              ),
+                              style: SwiftTypography.caption(context),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                    const SizedBox(height: 8),
                     Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Expanded(
                           child: SwiftTextField(
                             controller: _testInputCtrl,
                             placeholder: l10n.studioWorldInfoTestPlaceholder,
+                            minLines: 2,
+                            maxLines: 5,
                             radius: 10,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 11,
@@ -843,7 +1146,10 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
                             _lastTestResult!.skipDetails.length,
                             _lastTestResult!.skipDetails
                                 .take(3)
-                                .map((d) => '${d.entry.title}: ${d.reason.name}')
+                                .map(
+                                  (d) =>
+                                      '${d.entry.title}: ${_skipReasonLabel(d.reason, l10n)}',
+                                )
                                 .join('; '),
                           ),
                           style: SwiftTypography.caption(

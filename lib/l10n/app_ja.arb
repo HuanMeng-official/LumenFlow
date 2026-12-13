@@ -1487,5 +1487,68 @@
   "studioGrowthTransitionNoTarget": "遷移を追加するには 2 つ以上の段階が必要です。",
   "studioRawToStructuredConfirmTitle": "構造化フォームに切り替えますか？",
   "studioRawToStructuredConfirmMessage": "現在の本文は標準 <system_instruction> XML ではない（または構文エラーがある）ため、切り替え後は以前のフォーム内容に戻ります。続行しますか？",
-  "studioRawToStructuredConfirmAction": "切り替える"
+  "studioRawToStructuredConfirmAction": "切り替える",
+  "studioWiPosSystem": "システム注入",
+  "studioCopySuffix": "（コピー）",
+  "studioWiNameLabel": "ワールド情報名",
+  "studioWiNamePlaceholder": "例：スターポート世界観",
+  "studioWiDescLabel": "説明",
+  "studioWiDescPlaceholder": "簡単な説明",
+  "studioWiMerge": "マージ",
+  "studioWiMergeSuccess": "{count} 件の項目をマージしました",
+  "@studioWiMergeSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studioWiSelectVisible": "表示中を選択",
+  "studioWiClearSelection": "選択解除",
+  "studioWiEnableSelected": "選択を有効化",
+  "studioWiDisableSelected": "選択を無効化",
+  "studioWiDeleteSelected": "選択を削除",
+  "studioWiSelectedCount": "{count} 件選択中",
+  "@studioWiSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studioWiLimitError": "ワールド情報の制限を超過しました（最大500項目、本文4000文字以内、キー20個以内、正規表現200文字以内、グループ名64文字以内）。",
+  "studioWiKeysRegexLabel": "主要正規表現キー（1行1件）",
+  "studioWiSecondaryRegexLabel": "補助正規表現キー（1行1件、任意）",
+  "studioWiTestHint": "1行1メッセージ、最終行が現在のメッセージです。",
+  "studioWiTestStageLabel": "模擬ステージ",
+  "studioWiTestIntimacyLabel": "模擬親密度",
+  "studioWiSkipDisabled": "無効",
+  "studioWiSkipStageLocked": "ステージ未解放",
+  "studioWiSkipMetricLocked": "指標条件未達",
+  "studioWiSkipNoPrimaryKey": "主キー不一致",
+  "studioWiSkipMissingSecondaryKey": "補助キー不一致",
+  "studioWiSkipCooldown": "クールダウン中",
+  "studioWiSkipProbability": "確率未発動",
+  "studioWiSkipGroup": "グループ競合",
+  "studioWiSkipBudget": "トークン予算超過",
+  "studioDraftDuplicate": "複製",
+  "studioDraftRename": "名前変更",
+  "studioDraftRenameHint": "下書き名を入力",
+  "studioImportFileAction": ".xml / .lumenflow を読み込む",
+  "studioDownloadXml": "XML を保存",
+  "studioCopyXml": "本文をコピー",
+  "studioCopied": "クリップボードにコピーしました",
+  "studioClearForm": "フォームをクリア",
+  "studioClearFormConfirm": "現在の入力・ワールド情報・成長設定・画像をすべて消去しますか？",
+  "studioValidationFailed": "検証エラー：{error}",
+  "@studioValidationFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "studioGrowthTextTooLong": "文字数上限を超えています（名前80文字、説明300文字、上書き2000文字、親密度名40文字以内）。",
+  "studioAutoSavedIndicator": "自動保存済み",
+  "studioInvalidNumberError": "有効な整数を入力してください。"
 }

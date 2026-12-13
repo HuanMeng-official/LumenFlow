@@ -1487,5 +1487,68 @@
   "studioGrowthTransitionNoTarget": "请先创建至少 2 个阶段后再添加跃迁分支。",
   "studioRawToStructuredConfirmTitle": "切换为结构化表单？",
   "studioRawToStructuredConfirmMessage": "当前正文不是标准 <system_instruction> XML（或语法有误），切回表单将保留之前的表单内容并覆盖此处正文。是否继续？",
-  "studioRawToStructuredConfirmAction": "继续切换"
+  "studioRawToStructuredConfirmAction": "继续切换",
+  "studioWiPosSystem": "系统注入",
+  "studioCopySuffix": "（副本）",
+  "studioWiNameLabel": "世界书名称",
+  "studioWiNamePlaceholder": "例如：星港世界观",
+  "studioWiDescLabel": "世界书简介",
+  "studioWiDescPlaceholder": "简述世界书主题与用途",
+  "studioWiMerge": "合并",
+  "studioWiMergeSuccess": "已合并 {count} 条世界书条目",
+  "@studioWiMergeSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studioWiSelectVisible": "全选可见",
+  "studioWiClearSelection": "取消选择",
+  "studioWiEnableSelected": "启用所选",
+  "studioWiDisableSelected": "禁用所选",
+  "studioWiDeleteSelected": "删除所选",
+  "studioWiSelectedCount": "已选 {count} 项",
+  "@studioWiSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studioWiLimitError": "超出世界书限制（最多 500 条目、单条正文 ≤ 4000 字、主/次关键词各 ≤ 20 个、正则 ≤ 200 字、组名 ≤ 64 字）。",
+  "studioWiKeysRegexLabel": "主正则关键词（每行一条）",
+  "studioWiSecondaryRegexLabel": "次级正则关键词（每行一条，可选）",
+  "studioWiTestHint": "每行一条模拟消息，最后一行作为当前消息。",
+  "studioWiTestStageLabel": "模拟阶段",
+  "studioWiTestIntimacyLabel": "模拟亲密度",
+  "studioWiSkipDisabled": "已禁用",
+  "studioWiSkipStageLocked": "阶段未解锁",
+  "studioWiSkipMetricLocked": "属性未达标",
+  "studioWiSkipNoPrimaryKey": "未命中主关键词",
+  "studioWiSkipMissingSecondaryKey": "未命中次级关键词",
+  "studioWiSkipCooldown": "冷却中",
+  "studioWiSkipProbability": "概率未触发",
+  "studioWiSkipGroup": "同组冲突",
+  "studioWiSkipBudget": "超出 Token 预算",
+  "studioDraftDuplicate": "复制",
+  "studioDraftRename": "重命名",
+  "studioDraftRenameHint": "输入草稿名称",
+  "studioImportFileAction": "从 .xml / .lumenflow 载入到工作室",
+  "studioDownloadXml": "导出纯 XML",
+  "studioCopyXml": "复制正文",
+  "studioCopied": "已复制到剪贴板",
+  "studioClearForm": "清空表单",
+  "studioClearFormConfirm": "确定清空当前所有表单、世界书、成长配置和图片吗？",
+  "studioValidationFailed": "配置校验未通过：{error}",
+  "@studioValidationFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "studioGrowthTextTooLong": "字段超出长度上限（名称 ≤ 80 字、说明/简述/触发 ≤ 300 字、覆写 ≤ 2000 字、亲密度名称 ≤ 40 字）。",
+  "studioAutoSavedIndicator": "已自动保存",
+  "studioInvalidNumberError": "请输入有效的整数数值。"
 }

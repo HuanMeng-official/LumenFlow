@@ -172,14 +172,79 @@ class CharacterStudioFields {
     return buffer.toString();
   }
 
-  /// 尝试从 `<system_instruction>` XML 解析回结构化字段；非标准格式返回 null。
+  static const Set<String> _knownRootTags = {
+    'meta',
+    'appearance_traits',
+    'personality_logic',
+    'addressing_protocol',
+    'linguistic_style',
+    'behavior_narrative_rules',
+    'interaction_strategy',
+    'internal_monologue',
+    'emotional_depth',
+    'knowledge_filter',
+    'negative_constraints',
+    'example_dialogue',
+  };
+
+  static const Set<String> _knownMetaTags = {
+    'role_name',
+    'identity',
+    'core_philosophy',
+  };
+
+  /// 判断文本是否为有效的 `<system_instruction>` XML（允许 BOM、XML 声明与注释）。
+  static bool isValidSystemInstructionXml(String raw) {
+    var text = raw.trim();
+    if (text.startsWith('\uFEFF')) {
+      text = text.substring(1).trim();
+    }
+    if (text.isEmpty) return false;
+    try {
+      final doc = XmlDocument.parse(text);
+      return doc.rootElement.name.local == 'system_instruction';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// 尝试从 `<system_instruction>` XML 解析回结构化字段；非标准格式或含自定义/嵌套标签返回 null。
   static CharacterStudioFields? tryParseXml(String xml) {
-    final trimmed = xml.trim();
-    if (!trimmed.startsWith('<system_instruction')) return null;
+    var trimmed = xml.trim();
+    if (trimmed.startsWith('\uFEFF')) {
+      trimmed = trimmed.substring(1).trim();
+    }
+    if (trimmed.isEmpty) return null;
     try {
       final doc = XmlDocument.parse(trimmed);
       final root = doc.rootElement;
       if (root.name.local != 'system_instruction') return null;
+      if (root.attributes.isNotEmpty) return null;
+
+      final seenRootTags = <String>{};
+      for (final child in root.childElements) {
+        final name = child.name.local;
+        if (!_knownRootTags.contains(name) || !seenRootTags.add(name)) {
+          return null;
+        }
+        if (child.attributes.isNotEmpty) return null;
+        if (name == 'meta') {
+          final seenMetaTags = <String>{};
+          for (final metaChild in child.childElements) {
+            final metaName = metaChild.name.local;
+            if (!_knownMetaTags.contains(metaName) ||
+                !seenMetaTags.add(metaName)) {
+              return null;
+            }
+            if (metaChild.attributes.isNotEmpty ||
+                metaChild.childElements.isNotEmpty) {
+              return null;
+            }
+          }
+        } else if (child.childElements.isNotEmpty) {
+          return null;
+        }
+      }
 
       String readTag(XmlElement parent, String tagName) {
         final el = parent.findElements(tagName).firstOrNull;
@@ -259,10 +324,19 @@ class CharacterStudioFields {
     );
   }
 
+  static String _escapeXmlText(String text) {
+    return text
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;');
+  }
+
   static String _metaField(String tag, String value) {
     final text = value.trim();
     if (text.isEmpty) return '      <$tag></$tag>';
-    if (!text.contains('\n')) return '      <$tag>$text</$tag>';
+    if (!text.contains('\n')) {
+      return '      <$tag>${_escapeXmlText(text)}</$tag>';
+    }
     return '      <$tag>\n${_indentedBlock(text, spaces: 9)}\n      </$tag>';
   }
 
@@ -272,7 +346,11 @@ class CharacterStudioFields {
     final indent = ' ' * spaces;
     return trimmed
         .split('\n')
-        .map((line) => line.trim().isEmpty ? '' : '$indent${line.trimRight()}')
+        .map(
+          (line) => line.trim().isEmpty
+              ? ''
+              : '$indent${_escapeXmlText(line.trimRight())}',
+        )
         .join('\n');
   }
 
@@ -308,6 +386,7 @@ class CharacterStudioDraft {
   const CharacterStudioDraft({
     required this.id,
     required this.updatedAt,
+    this.customTitle = '',
     this.existingPresetId,
     this.rawMode = false,
     this.rawContent = '',
@@ -327,10 +406,13 @@ class CharacterStudioDraft {
     this.illustrationBytes,
     this.stageAvatarBytes = const {},
     this.stageIllustrationBytes = const {},
+    this.clearedStageAvatars = const {},
+    this.clearedStageIllustrations = const {},
   });
 
   final String id;
   final DateTime updatedAt;
+  final String customTitle;
   final String? existingPresetId;
   final bool rawMode;
   final String rawContent;
@@ -350,6 +432,8 @@ class CharacterStudioDraft {
   final Uint8List? illustrationBytes;
   final Map<String, Uint8List> stageAvatarBytes;
   final Map<String, Uint8List> stageIllustrationBytes;
+  final Set<String> clearedStageAvatars;
+  final Set<String> clearedStageIllustrations;
 
   String get effectiveContent {
     if (rawMode) return rawContent;
@@ -357,17 +441,78 @@ class CharacterStudioDraft {
   }
 
   bool get isXmlContent =>
-      effectiveContent.trimLeft().startsWith('<system_instruction');
+      CharacterStudioFields.isValidSystemInstructionXml(effectiveContent);
 
   String get displayTitle {
+    if (customTitle.trim().isNotEmpty) return customTitle.trim();
     if (name.trim().isNotEmpty) return name.trim();
     if (fields.roleName.trim().isNotEmpty) return fields.roleName.trim();
     return id;
   }
 
+  CharacterStudioDraft copyWith({
+    String? id,
+    DateTime? updatedAt,
+    String? customTitle,
+    String? existingPresetId,
+    bool clearExistingPresetId = false,
+    bool? rawMode,
+    String? rawContent,
+    CharacterStudioFields? fields,
+    String? name,
+    String? description,
+    String? author,
+    String? version,
+    String? icon,
+    String? language,
+    List<String>? tags,
+    bool? worldInfoEnabled,
+    WorldInfo? worldInfo,
+    bool? growthEnabled,
+    CharacterGrowthConfig? growthConfig,
+    Uint8List? avatarBytes,
+    Uint8List? illustrationBytes,
+    Map<String, Uint8List>? stageAvatarBytes,
+    Map<String, Uint8List>? stageIllustrationBytes,
+    Set<String>? clearedStageAvatars,
+    Set<String>? clearedStageIllustrations,
+  }) {
+    return CharacterStudioDraft(
+      id: id ?? this.id,
+      updatedAt: updatedAt ?? this.updatedAt,
+      customTitle: customTitle ?? this.customTitle,
+      existingPresetId: clearExistingPresetId
+          ? null
+          : (existingPresetId ?? this.existingPresetId),
+      rawMode: rawMode ?? this.rawMode,
+      rawContent: rawContent ?? this.rawContent,
+      fields: fields ?? this.fields,
+      name: name ?? this.name,
+      description: description ?? this.description,
+      author: author ?? this.author,
+      version: version ?? this.version,
+      icon: icon ?? this.icon,
+      language: language ?? this.language,
+      tags: tags ?? this.tags,
+      worldInfoEnabled: worldInfoEnabled ?? this.worldInfoEnabled,
+      worldInfo: worldInfo ?? this.worldInfo,
+      growthEnabled: growthEnabled ?? this.growthEnabled,
+      growthConfig: growthConfig ?? this.growthConfig,
+      avatarBytes: avatarBytes ?? this.avatarBytes,
+      illustrationBytes: illustrationBytes ?? this.illustrationBytes,
+      stageAvatarBytes: stageAvatarBytes ?? this.stageAvatarBytes,
+      stageIllustrationBytes:
+          stageIllustrationBytes ?? this.stageIllustrationBytes,
+      clearedStageAvatars: clearedStageAvatars ?? this.clearedStageAvatars,
+      clearedStageIllustrations:
+          clearedStageIllustrations ?? this.clearedStageIllustrations,
+    );
+  }
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'updated_at': updatedAt.toIso8601String(),
+    if (customTitle.isNotEmpty) 'custom_title': customTitle,
     if (existingPresetId != null) 'existing_preset_id': existingPresetId,
     'raw_mode': rawMode,
     'raw_content': rawContent,
@@ -383,6 +528,10 @@ class CharacterStudioDraft {
     if (worldInfo != null) 'world_info': worldInfo!.toJson(),
     'growth_enabled': growthEnabled,
     if (growthConfig != null) 'growth_config': growthConfig!.toJson(),
+    if (clearedStageAvatars.isNotEmpty)
+      'cleared_stage_avatars': clearedStageAvatars.toList(),
+    if (clearedStageIllustrations.isNotEmpty)
+      'cleared_stage_illustrations': clearedStageIllustrations.toList(),
   };
 
   factory CharacterStudioDraft.fromJson(
@@ -415,6 +564,7 @@ class CharacterStudioDraft {
       updatedAt:
           DateTime.tryParse((json['updated_at'] as String?) ?? '') ??
           DateTime.now(),
+      customTitle: (json['custom_title'] as String?) ?? '',
       existingPresetId: json['existing_preset_id'] as String?,
       rawMode: (json['raw_mode'] as bool?) ?? false,
       rawContent: (json['raw_content'] as String?) ?? '',
@@ -440,6 +590,13 @@ class CharacterStudioDraft {
       illustrationBytes: illustrationBytes,
       stageAvatarBytes: stageAvatarBytes,
       stageIllustrationBytes: stageIllustrationBytes,
+      clearedStageAvatars: ((json['cleared_stage_avatars'] as List?) ?? const [])
+          .whereType<String>()
+          .toSet(),
+      clearedStageIllustrations:
+          ((json['cleared_stage_illustrations'] as List?) ?? const [])
+              .whereType<String>()
+              .toSet(),
     );
   }
 
@@ -447,8 +604,9 @@ class CharacterStudioDraft {
       const JsonEncoder.withIndent('  ').convert(map);
 
   /// 解析多行指标门槛（如 `intimacy >= 40`、`trust < 30`）。
+  /// 若提供 [validMetricIds]，同时拒绝未定义的指标 ID。
   static ({List<GrowthMetricCondition> conditions, List<String> errors})
-  parseConditionLines(String text) {
+  parseConditionLines(String text, {Set<String>? validMetricIds}) {
     final conditions = <GrowthMetricCondition>[];
     final errors = <String>[];
     final regex = RegExp(r'^([a-z][a-z0-9_]{0,31})\s*(>=|<=|>|<)\s*(-?\d+)$');
@@ -461,6 +619,10 @@ class CharacterStudioDraft {
         continue;
       }
       final metric = match.group(1)!;
+      if (validMetricIds != null && !validMetricIds.contains(metric)) {
+        errors.add(line);
+        continue;
+      }
       final opStr = match.group(2)!;
       final val = int.tryParse(match.group(3)!);
       if (val == null) {

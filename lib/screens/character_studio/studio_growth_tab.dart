@@ -28,6 +28,10 @@ class StudioGrowthTab extends StatefulWidget {
     required this.onConfigChanged,
     required this.onStageAvatarChanged,
     required this.onStageIllustrationChanged,
+    this.onStageRenamed,
+    this.onStageDeleted,
+    this.onMetricRenamed,
+    this.onMetricDeleted,
   });
 
   final bool enabled;
@@ -39,6 +43,10 @@ class StudioGrowthTab extends StatefulWidget {
   final void Function(String stageId, Uint8List? bytes) onStageAvatarChanged;
   final void Function(String stageId, Uint8List? bytes)
   onStageIllustrationChanged;
+  final void Function(String oldId, String newId)? onStageRenamed;
+  final ValueChanged<String>? onStageDeleted;
+  final void Function(String oldId, String newId)? onMetricRenamed;
+  final ValueChanged<String>? onMetricDeleted;
 
   @override
   State<StudioGrowthTab> createState() => _StudioGrowthTabState();
@@ -104,11 +112,20 @@ class _StudioGrowthTabState extends State<StudioGrowthTab> {
     }
   }
 
+  String _truncateRunes(String text, int maxRunes) {
+    final runes = text.runes;
+    if (runes.length <= maxRunes) return text;
+    return String.fromCharCodes(runes.take(maxRunes));
+  }
+
   void _emitIntimacy() {
     if (_suppressSync) return;
     final next = widget.config.copyWith(
-      intimacyLabel: _labelCtrl.text.trim(),
-      intimacyDescription: _descCtrl.text.trim(),
+      intimacyLabel: _truncateRunes(_labelCtrl.text.trim(), 40),
+      intimacyDescription: _truncateRunes(
+        _descCtrl.text.trim(),
+        maxGrowthTextRunes,
+      ),
       initialIntimacy: (int.tryParse(_initIntimacyCtrl.text.trim()) ??
               widget.config.initialIntimacy)
           .clamp(0, 100),
@@ -134,6 +151,18 @@ class _StudioGrowthTabState extends State<StudioGrowthTab> {
       final parsed = CharacterGrowthConfig.fromJson(
         decoded.cast<String, dynamic>(),
       );
+      if (!mounted) return;
+      final newStageIds = parsed.stages.map((s) => s.id).toSet();
+      for (final oldStageId in widget.stageAvatarBytes.keys.toList()) {
+        if (!newStageIds.contains(oldStageId)) {
+          widget.onStageAvatarChanged(oldStageId, null);
+        }
+      }
+      for (final oldStageId in widget.stageIllustrationBytes.keys.toList()) {
+        if (!newStageIds.contains(oldStageId)) {
+          widget.onStageIllustrationChanged(oldStageId, null);
+        }
+      }
       widget.onEnabledChanged(true);
       widget.onConfigChanged(parsed);
     } catch (e) {
@@ -155,29 +184,47 @@ class _StudioGrowthTabState extends State<StudioGrowthTab> {
 
   Future<void> _exportGrowthJson() async {
     final l10n = AppLocalizations.of(context)!;
-    final jsonText = const JsonEncoder.withIndent(
-      '  ',
-    ).convert(widget.config.toJson());
-    final result = await saveExportBytes(
-      fileName: 'growth.json',
-      bytes: utf8.encode(jsonText),
-    );
-    if (result.isCancelled || !mounted) return;
-    await showSwiftAlertDialog<void>(
-      context: context,
-      title: l10n.presetExportSuccess,
-      message: result.filePath,
-      actions: [
-        SwiftDialogAction(
-          label: l10n.ok,
-          isDefault: true,
-          onPressed: () => Navigator.pop(context),
-        ),
-      ],
-    );
+    try {
+      final validated = CharacterGrowthConfig.fromJson(widget.config.toJson());
+      final jsonText = const JsonEncoder.withIndent(
+        '  ',
+      ).convert(validated.toJson());
+      final result = await saveExportBytes(
+        fileName: 'growth.json',
+        bytes: utf8.encode(jsonText),
+      );
+      if (result.isCancelled || !mounted) return;
+      await showSwiftAlertDialog<void>(
+        context: context,
+        title: l10n.presetExportSuccess,
+        message: result.filePath,
+        actions: [
+          SwiftDialogAction(
+            label: l10n.ok,
+            isDefault: true,
+            onPressed: () => Navigator.pop(context),
+          ),
+        ],
+      );
+    } catch (e) {
+      if (!mounted) return;
+      await showSwiftAlertDialog<void>(
+        context: context,
+        title: l10n.error,
+        message: e.toString(),
+        actions: [
+          SwiftDialogAction(
+            label: l10n.ok,
+            isDefault: true,
+            onPressed: () => Navigator.pop(context),
+          ),
+        ],
+      );
+    }
   }
 
   Future<void> _editMetric([GrowthMetricDefinition? existing, int? index]) async {
+    final oldId = existing?.id;
     final existingIds = <String>{
       for (var i = 0; i < widget.config.metrics.length; i++)
         if (i != index) widget.config.metrics[i].id,
@@ -194,7 +241,76 @@ class _StudioGrowthTabState extends State<StudioGrowthTab> {
     } else if (list.length < maxGrowthMetrics) {
       list.add(saved);
     }
-    widget.onConfigChanged(widget.config.copyWith(metrics: list));
+    var updatedStages = widget.config.stages;
+    if (oldId != null && oldId != saved.id) {
+      updatedStages = [
+        for (final s in updatedStages)
+          s.copyWith(
+            transitions: [
+              for (final t in s.transitions)
+                GrowthTransition(
+                  id: t.id,
+                  toStageId: t.toStageId,
+                  priority: t.priority,
+                  reversible: t.reversible,
+                  conditions: [
+                    for (final c in t.conditions)
+                      c.metric == oldId
+                          ? GrowthMetricCondition(
+                              metric: saved.id,
+                              operator: c.operator,
+                              value: c.value,
+                            )
+                          : c,
+                  ],
+                  narrativeTrigger: t.narrativeTrigger,
+                  transitionBeat: t.transitionBeat,
+                  milestoneTitle: t.milestoneTitle,
+                ),
+            ],
+          ),
+      ];
+      widget.onMetricRenamed?.call(oldId, saved.id);
+    }
+    widget.onConfigChanged(
+      widget.config.copyWith(metrics: list, stages: updatedStages),
+    );
+  }
+
+  void _deleteMetric(int index) {
+    final removed = widget.config.metrics[index];
+    final list = List<GrowthMetricDefinition>.from(widget.config.metrics)
+      ..removeAt(index);
+    final updatedStages = [
+      for (final s in widget.config.stages)
+        s.copyWith(
+          transitions: [
+            for (final t in s.transitions)
+              () {
+                final kept = t.conditions
+                    .where((c) => c.metric != removed.id)
+                    .toList();
+                if (kept.isEmpty && t.narrativeTrigger.isEmpty) {
+                  return null;
+                }
+                return GrowthTransition(
+                  id: t.id,
+                  toStageId: t.toStageId,
+                  priority: t.priority,
+                  reversible: t.reversible,
+                  conditions: kept,
+                  narrativeTrigger: t.narrativeTrigger,
+                  transitionBeat: t.transitionBeat,
+                  milestoneTitle: t.milestoneTitle,
+                );
+              }(),
+          ].whereType<GrowthTransition>().toList(),
+        ),
+    ];
+    widget.onConfigChanged(
+      widget.config.copyWith(metrics: list, stages: updatedStages),
+    );
+    widget.onMetricDeleted?.call(removed.id);
   }
 
   String _nextUniqueStageId() {
@@ -219,6 +335,11 @@ class _StudioGrowthTabState extends State<StudioGrowthTab> {
           for (final t in widget.config.stages[i].transitions) t.id,
     };
 
+    final validMetricIds = <String>{
+      'intimacy',
+      ...widget.config.metrics.map((m) => m.id),
+    };
+
     final result = await _showStageEditor(
       context,
       stage: existing,
@@ -226,6 +347,7 @@ class _StudioGrowthTabState extends State<StudioGrowthTab> {
       otherStageIds: otherStageIds,
       usedTransitionIds: usedTransitionIds,
       allStages: widget.config.stages,
+      validMetricIds: validMetricIds,
       initialAvatar: widget.stageAvatarBytes[stageId],
       initialIllustration: widget.stageIllustrationBytes[stageId],
     );
@@ -279,6 +401,7 @@ class _StudioGrowthTabState extends State<StudioGrowthTab> {
       ];
       widget.onStageAvatarChanged(oldId, null);
       widget.onStageIllustrationChanged(oldId, null);
+      widget.onStageRenamed?.call(oldId, savedStage.id);
     }
 
     widget.onConfigChanged(widget.config.copyWith(stages: list));
@@ -305,6 +428,7 @@ class _StudioGrowthTabState extends State<StudioGrowthTab> {
     widget.onConfigChanged(widget.config.copyWith(stages: cleaned));
     widget.onStageAvatarChanged(removed.id, null);
     widget.onStageIllustrationChanged(removed.id, null);
+    widget.onStageDeleted?.call(removed.id);
   }
 
   @override
@@ -448,14 +572,7 @@ class _StudioGrowthTabState extends State<StudioGrowthTab> {
                 _MetricRow(
                   metric: widget.config.metrics[i],
                   onEdit: () => _editMetric(widget.config.metrics[i], i),
-                  onDelete: () {
-                    final list = List<GrowthMetricDefinition>.from(
-                      widget.config.metrics,
-                    )..removeAt(i);
-                    widget.onConfigChanged(
-                      widget.config.copyWith(metrics: list),
-                    );
-                  },
+                  onDelete: () => _deleteMetric(i),
                 ),
               if (widget.config.metrics.length < maxGrowthMetrics)
                 Padding(
@@ -862,7 +979,13 @@ class _MetricEditorPageState extends State<_MetricEditorPage> {
       return;
     }
 
-    final min = int.tryParse(_minCtrl.text.trim()) ?? 0;
+    final desc = _descCtrl.text.trim();
+    if (name.runes.length > 80 || desc.runes.length > maxGrowthTextRunes) {
+      _showError(l10n.studioGrowthTextTooLong);
+      return;
+    }
+
+    final min = (int.tryParse(_minCtrl.text.trim()) ?? 0).clamp(-9999, 9998);
     final max = (int.tryParse(_maxCtrl.text.trim()) ?? 100).clamp(
       min + 1,
       9999,
@@ -1071,6 +1194,7 @@ Future<_StageEditorResult?> _showStageEditor(
   required Set<String> otherStageIds,
   required Set<String> usedTransitionIds,
   required List<GrowthStage> allStages,
+  required Set<String> validMetricIds,
   Uint8List? initialAvatar,
   Uint8List? initialIllustration,
 }) {
@@ -1086,6 +1210,7 @@ Future<_StageEditorResult?> _showStageEditor(
         otherStageIds: otherStageIds,
         usedTransitionIds: usedTransitionIds,
         allStages: allStages,
+        validMetricIds: validMetricIds,
         initialAvatar: initialAvatar,
         initialIllustration: initialIllustration,
         embedded: true,
@@ -1100,6 +1225,7 @@ Future<_StageEditorResult?> _showStageEditor(
         otherStageIds: otherStageIds,
         usedTransitionIds: usedTransitionIds,
         allStages: allStages,
+        validMetricIds: validMetricIds,
         initialAvatar: initialAvatar,
         initialIllustration: initialIllustration,
         embedded: false,
@@ -1115,6 +1241,7 @@ class _StageEditorPage extends StatefulWidget {
     required this.otherStageIds,
     required this.usedTransitionIds,
     required this.allStages,
+    required this.validMetricIds,
     this.initialAvatar,
     this.initialIllustration,
     required this.embedded,
@@ -1125,6 +1252,7 @@ class _StageEditorPage extends StatefulWidget {
   final Set<String> otherStageIds;
   final Set<String> usedTransitionIds;
   final List<GrowthStage> allStages;
+  final Set<String> validMetricIds;
   final Uint8List? initialAvatar;
   final Uint8List? initialIllustration;
   final bool embedded;
@@ -1165,23 +1293,42 @@ class _StageEditorPageState extends State<_StageEditorPage> {
   }
 
   Future<void> _pickStageImage({required bool isIllustration}) async {
-    final result = await pickImportFile(
-      allowedExtensions: const ['png', 'jpg', 'jpeg', 'webp'],
-    );
-    if (result == null || result.path == null) return;
-    final raw = await File(result.path!).readAsBytes();
-    if (raw.isEmpty) return;
-    final normalized = isIllustration
-        ? await AvatarService.normalizeIllustration(raw)
-        : await AvatarService.normalizePng(raw);
-    if (!mounted) return;
-    setState(() {
-      if (isIllustration) {
-        _illustrationBytes = normalized;
-      } else {
-        _avatarBytes = normalized;
+    try {
+      final result = await pickImportFile(
+        allowedExtensions: const ['png', 'jpg', 'jpeg', 'webp'],
+      );
+      if (result == null || result.path == null) return;
+      final raw = await File(result.path!).readAsBytes();
+      if (raw.isEmpty) {
+        throw const FormatException('Empty image file');
       }
-    });
+      final normalized = isIllustration
+          ? await AvatarService.normalizeAnyIllustrationToPng(raw)
+          : await AvatarService.normalizeAnyImageToPng(raw);
+      if (!mounted) return;
+      setState(() {
+        if (isIllustration) {
+          _illustrationBytes = normalized;
+        } else {
+          _avatarBytes = normalized;
+        }
+      });
+    } catch (e) {
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
+      await showSwiftAlertDialog<void>(
+        context: context,
+        title: l10n.error,
+        message: e.toString(),
+        actions: [
+          SwiftDialogAction(
+            label: l10n.ok,
+            isDefault: true,
+            onPressed: () => Navigator.pop(context),
+          ),
+        ],
+      );
+    }
   }
 
   Future<void> _addOrEditTransition([
@@ -1221,6 +1368,7 @@ class _StageEditorPageState extends State<_StageEditorPage> {
       defaultId: '${selfId}_to_${_transitions.length + 1}',
       targetStages: targetStages,
       forbiddenIds: forbiddenTransitionIds,
+      validMetricIds: widget.validMetricIds,
     );
     if (saved == null || !mounted) return;
 
@@ -1255,16 +1403,36 @@ class _StageEditorPageState extends State<_StageEditorPage> {
       return;
     }
 
+    final summary = _summaryCtrl.text.trim();
+    final overlay = _overlayCtrl.text.trim();
+    if (name.runes.length > 80 ||
+        summary.runes.length > maxGrowthTextRunes ||
+        overlay.runes.length > maxGrowthOverlayRunes) {
+      showSwiftAlertDialog<void>(
+        context: context,
+        title: l10n.studioInvalidFormatTitle,
+        message: l10n.studioGrowthTextTooLong,
+        actions: [
+          SwiftDialogAction(
+            label: l10n.ok,
+            isDefault: true,
+            onPressed: () => Navigator.pop(context),
+          ),
+        ],
+      );
+      return;
+    }
+
     Navigator.pop(
       context,
       _StageEditorResult(
         stage: GrowthStage(
           id: id,
           name: name,
-          summary: _summaryCtrl.text.trim(),
+          summary: summary,
           isInitial: _isInitial,
           isEnding: _isEnding,
-          promptOverlay: _overlayCtrl.text.trim(),
+          promptOverlay: overlay,
           transitions: _transitions,
         ),
         avatarBytes: _avatarBytes,
@@ -1570,6 +1738,7 @@ Future<GrowthTransition?> _showTransitionEditor(
   required String defaultId,
   required List<GrowthStage> targetStages,
   required Set<String> forbiddenIds,
+  required Set<String> validMetricIds,
 }) {
   if (useWideLayout(MediaQuery.sizeOf(context))) {
     return showSwiftModalWindow<GrowthTransition>(
@@ -1582,6 +1751,7 @@ Future<GrowthTransition?> _showTransitionEditor(
         defaultId: defaultId,
         targetStages: targetStages,
         forbiddenIds: forbiddenIds,
+        validMetricIds: validMetricIds,
         embedded: true,
       ),
     );
@@ -1593,6 +1763,7 @@ Future<GrowthTransition?> _showTransitionEditor(
         defaultId: defaultId,
         targetStages: targetStages,
         forbiddenIds: forbiddenIds,
+        validMetricIds: validMetricIds,
         embedded: false,
       ),
     ),
@@ -1605,6 +1776,7 @@ class _TransitionEditorPage extends StatefulWidget {
     required this.defaultId,
     required this.targetStages,
     required this.forbiddenIds,
+    required this.validMetricIds,
     required this.embedded,
   });
 
@@ -1612,6 +1784,7 @@ class _TransitionEditorPage extends StatefulWidget {
   final String defaultId;
   final List<GrowthStage> targetStages;
   final Set<String> forbiddenIds;
+  final Set<String> validMetricIds;
   final bool embedded;
 
   @override
@@ -1665,8 +1838,29 @@ class _TransitionEditorPageState extends State<_TransitionEditorPage> {
     final id = _idCtrl.text.trim();
     final parsed = CharacterStudioDraft.parseConditionLines(
       _conditionsCtrl.text,
+      validMetricIds: widget.validMetricIds,
     );
     final narrative = _narrativeCtrl.text.trim();
+    final beat = _beatCtrl.text.trim();
+    final milestone = _milestoneCtrl.text.trim();
+
+    if (narrative.runes.length > maxGrowthTextRunes ||
+        beat.runes.length > maxGrowthTextRunes ||
+        milestone.runes.length > 80) {
+      showSwiftAlertDialog<void>(
+        context: context,
+        title: l10n.studioInvalidFormatTitle,
+        message: l10n.studioGrowthTextTooLong,
+        actions: [
+          SwiftDialogAction(
+            label: l10n.ok,
+            isDefault: true,
+            onPressed: () => Navigator.pop(context),
+          ),
+        ],
+      );
+      return;
+    }
 
     if (parsed.errors.isNotEmpty) {
       showSwiftAlertDialog<void>(

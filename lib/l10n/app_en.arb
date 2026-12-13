@@ -1517,5 +1517,68 @@
   "studioGrowthTransitionNoTarget": "Create at least 2 stages before adding a transition.",
   "studioRawToStructuredConfirmTitle": "Switch to Structured Form?",
   "studioRawToStructuredConfirmMessage": "The current text is not standard <system_instruction> XML (or has syntax errors). Switching back will keep previous form fields instead. Continue?",
-  "studioRawToStructuredConfirmAction": "Switch"
+  "studioRawToStructuredConfirmAction": "Switch",
+  "studioWiPosSystem": "System",
+  "studioCopySuffix": " (Copy)",
+  "studioWiNameLabel": "World Info Name",
+  "studioWiNamePlaceholder": "e.g. Starport Lore",
+  "studioWiDescLabel": "Description",
+  "studioWiDescPlaceholder": "Brief description",
+  "studioWiMerge": "Merge",
+  "studioWiMergeSuccess": "Merged {count} entries",
+  "@studioWiMergeSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studioWiSelectVisible": "Select All",
+  "studioWiClearSelection": "Clear Selection",
+  "studioWiEnableSelected": "Enable Selected",
+  "studioWiDisableSelected": "Disable Selected",
+  "studioWiDeleteSelected": "Delete Selected",
+  "studioWiSelectedCount": "{count} selected",
+  "@studioWiSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studioWiLimitError": "World Info limit exceeded (max 500 entries, content <= 4000 chars, <= 20 keys, regex <= 200 chars, group <= 64 chars).",
+  "studioWiKeysRegexLabel": "Primary Regex Keys (one per line)",
+  "studioWiSecondaryRegexLabel": "Secondary Regex Keys (one per line, optional)",
+  "studioWiTestHint": "One simulated message per line; last line is current.",
+  "studioWiTestStageLabel": "Simulated Stage",
+  "studioWiTestIntimacyLabel": "Simulated Intimacy",
+  "studioWiSkipDisabled": "Disabled",
+  "studioWiSkipStageLocked": "Stage locked",
+  "studioWiSkipMetricLocked": "Metric locked",
+  "studioWiSkipNoPrimaryKey": "No primary key matched",
+  "studioWiSkipMissingSecondaryKey": "Secondary key missing",
+  "studioWiSkipCooldown": "On cooldown",
+  "studioWiSkipProbability": "Probability missed",
+  "studioWiSkipGroup": "Group conflict",
+  "studioWiSkipBudget": "Budget exceeded",
+  "studioDraftDuplicate": "Duplicate",
+  "studioDraftRename": "Rename",
+  "studioDraftRenameHint": "Enter draft name",
+  "studioImportFileAction": "Load .xml / .lumenflow into Studio",
+  "studioDownloadXml": "Download XML",
+  "studioCopyXml": "Copy Content",
+  "studioCopied": "Copied to clipboard",
+  "studioClearForm": "Clear Form",
+  "studioClearFormConfirm": "Clear all current fields, world info, growth config, and images?",
+  "studioValidationFailed": "Validation failed: {error}",
+  "@studioValidationFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "studioGrowthTextTooLong": "Text exceeds length limit (name <= 80, summary/description <= 300, overlay <= 2000, intimacy label <= 40).",
+  "studioAutoSavedIndicator": "Auto-saved",
+  "studioInvalidNumberError": "Please enter a valid integer."
 }

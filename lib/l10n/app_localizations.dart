@@ -5607,6 +5607,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Switch'**
   String get studioRawToStructuredConfirmAction;
+
+  /// No description provided for @studioWiPosSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get studioWiPosSystem;
+
+  /// No description provided for @studioCopySuffix.
+  ///
+  /// In en, this message translates to:
+  /// **' (Copy)'**
+  String get studioCopySuffix;
+
+  /// No description provided for @studioWiNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'World Info Name'**
+  String get studioWiNameLabel;
+
+  /// No description provided for @studioWiNamePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Starport Lore'**
+  String get studioWiNamePlaceholder;
+
+  /// No description provided for @studioWiDescLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get studioWiDescLabel;
+
+  /// No description provided for @studioWiDescPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Brief description'**
+  String get studioWiDescPlaceholder;
+
+  /// No description provided for @studioWiMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge'**
+  String get studioWiMerge;
+
+  /// No description provided for @studioWiMergeSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Merged {count} entries'**
+  String studioWiMergeSuccess(int count);
+
+  /// No description provided for @studioWiSelectVisible.
+  ///
+  /// In en, this message translates to:
+  /// **'Select All'**
+  String get studioWiSelectVisible;
+
+  /// No description provided for @studioWiClearSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Selection'**
+  String get studioWiClearSelection;
+
+  /// No description provided for @studioWiEnableSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Selected'**
+  String get studioWiEnableSelected;
+
+  /// No description provided for @studioWiDisableSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable Selected'**
+  String get studioWiDisableSelected;
+
+  /// No description provided for @studioWiDeleteSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Selected'**
+  String get studioWiDeleteSelected;
+
+  /// No description provided for @studioWiSelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String studioWiSelectedCount(int count);
+
+  /// No description provided for @studioWiLimitError.
+  ///
+  /// In en, this message translates to:
+  /// **'World Info limit exceeded (max 500 entries, content <= 4000 chars, <= 20 keys, regex <= 200 chars, group <= 64 chars).'**
+  String get studioWiLimitError;
+
+  /// No description provided for @studioWiKeysRegexLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary Regex Keys (one per line)'**
+  String get studioWiKeysRegexLabel;
+
+  /// No description provided for @studioWiSecondaryRegexLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Secondary Regex Keys (one per line, optional)'**
+  String get studioWiSecondaryRegexLabel;
+
+  /// No description provided for @studioWiTestHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One simulated message per line; last line is current.'**
+  String get studioWiTestHint;
+
+  /// No description provided for @studioWiTestStageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated Stage'**
+  String get studioWiTestStageLabel;
+
+  /// No description provided for @studioWiTestIntimacyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated Intimacy'**
+  String get studioWiTestIntimacyLabel;
+
+  /// No description provided for @studioWiSkipDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get studioWiSkipDisabled;
+
+  /// No description provided for @studioWiSkipStageLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage locked'**
+  String get studioWiSkipStageLocked;
+
+  /// No description provided for @studioWiSkipMetricLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Metric locked'**
+  String get studioWiSkipMetricLocked;
+
+  /// No description provided for @studioWiSkipNoPrimaryKey.
+  ///
+  /// In en, this message translates to:
+  /// **'No primary key matched'**
+  String get studioWiSkipNoPrimaryKey;
+
+  /// No description provided for @studioWiSkipMissingSecondaryKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Secondary key missing'**
+  String get studioWiSkipMissingSecondaryKey;
+
+  /// No description provided for @studioWiSkipCooldown.
+  ///
+  /// In en, this message translates to:
+  /// **'On cooldown'**
+  String get studioWiSkipCooldown;
+
+  /// No description provided for @studioWiSkipProbability.
+  ///
+  /// In en, this message translates to:
+  /// **'Probability missed'**
+  String get studioWiSkipProbability;
+
+  /// No description provided for @studioWiSkipGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group conflict'**
+  String get studioWiSkipGroup;
+
+  /// No description provided for @studioWiSkipBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget exceeded'**
+  String get studioWiSkipBudget;
+
+  /// No description provided for @studioDraftDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get studioDraftDuplicate;
+
+  /// No description provided for @studioDraftRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get studioDraftRename;
+
+  /// No description provided for @studioDraftRenameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter draft name'**
+  String get studioDraftRenameHint;
+
+  /// No description provided for @studioImportFileAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Load .xml / .lumenflow into Studio'**
+  String get studioImportFileAction;
+
+  /// No description provided for @studioDownloadXml.
+  ///
+  /// In en, this message translates to:
+  /// **'Download XML'**
+  String get studioDownloadXml;
+
+  /// No description provided for @studioCopyXml.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Content'**
+  String get studioCopyXml;
+
+  /// No description provided for @studioCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied to clipboard'**
+  String get studioCopied;
+
+  /// No description provided for @studioClearForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Form'**
+  String get studioClearForm;
+
+  /// No description provided for @studioClearFormConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all current fields, world info, growth config, and images?'**
+  String get studioClearFormConfirm;
+
+  /// No description provided for @studioValidationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Validation failed: {error}'**
+  String studioValidationFailed(String error);
+
+  /// No description provided for @studioGrowthTextTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Text exceeds length limit (name <= 80, summary/description <= 300, overlay <= 2000, intimacy label <= 40).'**
+  String get studioGrowthTextTooLong;
+
+  /// No description provided for @studioAutoSavedIndicator.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-saved'**
+  String get studioAutoSavedIndicator;
+
+  /// No description provided for @studioInvalidNumberError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid integer.'**
+  String get studioInvalidNumberError;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -2941,4 +2941,136 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get studioRawToStructuredConfirmAction => '继续切换';
+
+  @override
+  String get studioWiPosSystem => '系统注入';
+
+  @override
+  String get studioCopySuffix => '（副本）';
+
+  @override
+  String get studioWiNameLabel => '世界书名称';
+
+  @override
+  String get studioWiNamePlaceholder => '例如：星港世界观';
+
+  @override
+  String get studioWiDescLabel => '世界书简介';
+
+  @override
+  String get studioWiDescPlaceholder => '简述世界书主题与用途';
+
+  @override
+  String get studioWiMerge => '合并';
+
+  @override
+  String studioWiMergeSuccess(int count) {
+    return '已合并 $count 条世界书条目';
+  }
+
+  @override
+  String get studioWiSelectVisible => '全选可见';
+
+  @override
+  String get studioWiClearSelection => '取消选择';
+
+  @override
+  String get studioWiEnableSelected => '启用所选';
+
+  @override
+  String get studioWiDisableSelected => '禁用所选';
+
+  @override
+  String get studioWiDeleteSelected => '删除所选';
+
+  @override
+  String studioWiSelectedCount(int count) {
+    return '已选 $count 项';
+  }
+
+  @override
+  String get studioWiLimitError => '超出世界书限制（最多 500 条目、单条正文 ≤ 4000 字、主/次关键词各 ≤ 20 个、正则 ≤ 200 字、组名 ≤ 64 字）。';
+
+  @override
+  String get studioWiKeysRegexLabel => '主正则关键词（每行一条）';
+
+  @override
+  String get studioWiSecondaryRegexLabel => '次级正则关键词（每行一条，可选）';
+
+  @override
+  String get studioWiTestHint => '每行一条模拟消息，最后一行作为当前消息。';
+
+  @override
+  String get studioWiTestStageLabel => '模拟阶段';
+
+  @override
+  String get studioWiTestIntimacyLabel => '模拟亲密度';
+
+  @override
+  String get studioWiSkipDisabled => '已禁用';
+
+  @override
+  String get studioWiSkipStageLocked => '阶段未解锁';
+
+  @override
+  String get studioWiSkipMetricLocked => '属性未达标';
+
+  @override
+  String get studioWiSkipNoPrimaryKey => '未命中主关键词';
+
+  @override
+  String get studioWiSkipMissingSecondaryKey => '未命中次级关键词';
+
+  @override
+  String get studioWiSkipCooldown => '冷却中';
+
+  @override
+  String get studioWiSkipProbability => '概率未触发';
+
+  @override
+  String get studioWiSkipGroup => '同组冲突';
+
+  @override
+  String get studioWiSkipBudget => '超出 Token 预算';
+
+  @override
+  String get studioDraftDuplicate => '复制';
+
+  @override
+  String get studioDraftRename => '重命名';
+
+  @override
+  String get studioDraftRenameHint => '输入草稿名称';
+
+  @override
+  String get studioImportFileAction => '从 .xml / .lumenflow 载入到工作室';
+
+  @override
+  String get studioDownloadXml => '导出纯 XML';
+
+  @override
+  String get studioCopyXml => '复制正文';
+
+  @override
+  String get studioCopied => '已复制到剪贴板';
+
+  @override
+  String get studioClearForm => '清空表单';
+
+  @override
+  String get studioClearFormConfirm => '确定清空当前所有表单、世界书、成长配置和图片吗？';
+
+  @override
+  String studioValidationFailed(String error) {
+    return '配置校验未通过：$error';
+  }
+
+  @override
+  String get studioGrowthTextTooLong => '字段超出长度上限（名称 ≤ 80 字、说明/简述/触发 ≤ 300 字、覆写 ≤ 2000 字、亲密度名称 ≤ 40 字）。';
+
+  @override
+  String get studioAutoSavedIndicator => '已自动保存';
+
+  @override
+  String get studioInvalidNumberError => '请输入有效的整数数值。';
 }

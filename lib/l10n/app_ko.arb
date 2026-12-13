@@ -1487,5 +1487,68 @@
   "studioGrowthTransitionNoTarget": "전이 분기를 추가하려면 최소 2개의 단계가 필요합니다.",
   "studioRawToStructuredConfirmTitle": "구조화 폼으로 전환할까요?",
   "studioRawToStructuredConfirmMessage": "현재 본문이 표준 <system_instruction> XML이 아니거나 문법 오류가 있어, 전환 시 이전 폼 내용으로 복원됩니다. 계속할까요?",
-  "studioRawToStructuredConfirmAction": "전환"
+  "studioRawToStructuredConfirmAction": "전환",
+  "studioWiPosSystem": "시스템 주입",
+  "studioCopySuffix": " (복사본)",
+  "studioWiNameLabel": "월드 정보 이름",
+  "studioWiNamePlaceholder": "예: 스타포트 세계관",
+  "studioWiDescLabel": "설명",
+  "studioWiDescPlaceholder": "간단한 설명",
+  "studioWiMerge": "병합",
+  "studioWiMergeSuccess": "{count}개 항목을 병합했습니다",
+  "@studioWiMergeSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studioWiSelectVisible": "표시 항목 선택",
+  "studioWiClearSelection": "선택 해제",
+  "studioWiEnableSelected": "선택 활성화",
+  "studioWiDisableSelected": "선택 비활성화",
+  "studioWiDeleteSelected": "선택 삭제",
+  "studioWiSelectedCount": "{count}개 선택됨",
+  "@studioWiSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studioWiLimitError": "월드 정보 제한을 초과했습니다 (최대 500개 항목, 내용 4000자 이하, 키 20개 이하, 정규식 200자 이하, 그룹명 64자 이하).",
+  "studioWiKeysRegexLabel": "기본 정규식 키 (한 줄에 하나)",
+  "studioWiSecondaryRegexLabel": "보조 정규식 키 (한 줄에 하나, 선택)",
+  "studioWiTestHint": "한 줄에 메시지 하나, 마지막 줄이 현재 메시지입니다.",
+  "studioWiTestStageLabel": "시뮬레이션 단계",
+  "studioWiTestIntimacyLabel": "시뮬레이션 친밀도",
+  "studioWiSkipDisabled": "비활성화됨",
+  "studioWiSkipStageLocked": "단계 잠김",
+  "studioWiSkipMetricLocked": "지표 조건 미달",
+  "studioWiSkipNoPrimaryKey": "기본 키 미일치",
+  "studioWiSkipMissingSecondaryKey": "보조 키 미일치",
+  "studioWiSkipCooldown": "쿨다운 중",
+  "studioWiSkipProbability": "확률 미발동",
+  "studioWiSkipGroup": "그룹 충돌",
+  "studioWiSkipBudget": "토큰 예산 초과",
+  "studioDraftDuplicate": "복제",
+  "studioDraftRename": "이름 변경",
+  "studioDraftRenameHint": "초안 이름 입력",
+  "studioImportFileAction": ".xml / .lumenflow 불러오기",
+  "studioDownloadXml": "XML 다운로드",
+  "studioCopyXml": "본문 복사",
+  "studioCopied": "클립보드에 복사되었습니다",
+  "studioClearForm": "양식 비우기",
+  "studioClearFormConfirm": "현재 입력, 월드 정보, 성장 설정, 이미지를 모두 비우시겠습니까?",
+  "studioValidationFailed": "유효성 검사 실패: {error}",
+  "@studioValidationFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "studioGrowthTextTooLong": "글자 수 제한을 초과했습니다 (이름 80자, 설명 300자, 오버레이 2000자, 친밀도명 40자 이하).",
+  "studioAutoSavedIndicator": "자동 저장됨",
+  "studioInvalidNumberError": "유효한 정수를 입력하세요."
 }

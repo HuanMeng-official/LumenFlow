@@ -1029,11 +1029,12 @@ class PresetDetailPage extends StatefulWidget {
   });
 
   final PromptPreset preset;
-  final VoidCallback? onStartChat;
-  final Future<void> Function(PromptPreset preset)? onEdit;
-  final Future<void> Function(PromptPreset preset)? onDuplicate;
-  final Future<void> Function(PromptPreset preset)? onExport;
-  final Future<bool> Function(PromptPreset preset)? onDelete;
+  final ValueChanged<PromptPreset>? onStartChat;
+  final Future<void> Function(BuildContext ctx, PromptPreset preset)? onEdit;
+  final Future<void> Function(BuildContext ctx, PromptPreset preset)?
+  onDuplicate;
+  final Future<void> Function(BuildContext ctx, PromptPreset preset)? onExport;
+  final Future<bool> Function(BuildContext ctx, PromptPreset preset)? onDelete;
 
   @override
   State<PresetDetailPage> createState() => _PresetDetailPageState();
@@ -1072,7 +1073,7 @@ class _PresetDetailPageState extends State<PresetDetailPage> {
             label: l10n.editPreset,
             onPressed: () {
               Navigator.pop(context);
-              widget.onEdit!(_preset);
+              widget.onEdit!(context, _preset);
             },
           ),
         if (widget.onDuplicate != null)
@@ -1080,7 +1081,7 @@ class _PresetDetailPageState extends State<PresetDetailPage> {
             label: l10n.presetDuplicate,
             onPressed: () {
               Navigator.pop(context);
-              widget.onDuplicate!(_preset);
+              widget.onDuplicate!(context, _preset);
             },
           ),
         if (widget.onExport != null)
@@ -1088,7 +1089,7 @@ class _PresetDetailPageState extends State<PresetDetailPage> {
             label: l10n.presetExport,
             onPressed: () {
               Navigator.pop(context);
-              widget.onExport!(_preset);
+              widget.onExport!(context, _preset);
             },
           ),
         if (_preset.isUserPreset && widget.onDelete != null)
@@ -1097,7 +1098,7 @@ class _PresetDetailPageState extends State<PresetDetailPage> {
             isDestructive: true,
             onPressed: () async {
               Navigator.pop(context);
-              final deleted = await widget.onDelete!(_preset);
+              final deleted = await widget.onDelete!(context, _preset);
               if (deleted && mounted) {
                 Navigator.of(context).pop();
               }
@@ -1179,8 +1180,9 @@ class _PresetDetailPageState extends State<PresetDetailPage> {
                               enableHaptic: true,
                               padding: const EdgeInsets.symmetric(vertical: 12),
                               onPressed: () {
+                                final current = _preset;
                                 Navigator.of(context).pop();
-                                widget.onStartChat!();
+                                widget.onStartChat!(current);
                               },
                             ),
                           ),

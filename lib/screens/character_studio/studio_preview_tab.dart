@@ -1,7 +1,7 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart' show SelectableText;
 
 import '../../design_system/design_system.dart';
@@ -11,7 +11,7 @@ import '../../models/world_info.dart';
 import '../../utils/token_estimator.dart';
 import '../../widgets/settings/settings_section.dart';
 
-/// 预览、Token 统计、直接保存到预设库与导出 `.lumenflow` 页签。
+/// 预览、Token 统计、直接保存到预设库、导出 `.lumenflow`/`.xml` 与导入/清空页签。
 class StudioPreviewTab extends StatefulWidget {
   const StudioPreviewTab({
     super.key,
@@ -31,6 +31,9 @@ class StudioPreviewTab extends StatefulWidget {
     required this.isEditingExisting,
     required this.onSaveToLibrary,
     required this.onExportArchive,
+    required this.onDownloadXml,
+    required this.onImportFile,
+    required this.onClearForm,
   });
 
   final String name;
@@ -49,6 +52,9 @@ class StudioPreviewTab extends StatefulWidget {
   final bool isEditingExisting;
   final VoidCallback onSaveToLibrary;
   final VoidCallback onExportArchive;
+  final VoidCallback onDownloadXml;
+  final VoidCallback onImportFile;
+  final VoidCallback onClearForm;
 
   @override
   State<StudioPreviewTab> createState() => _StudioPreviewTabState();
@@ -56,6 +62,32 @@ class StudioPreviewTab extends StatefulWidget {
 
 class _StudioPreviewTabState extends State<StudioPreviewTab> {
   bool _showRaw = false;
+  bool _copiedFeedback = false;
+
+  Future<void> _copyContent() async {
+    await Clipboard.setData(ClipboardData(text: widget.effectiveContent));
+    if (!mounted) return;
+    setState(() => _copiedFeedback = true);
+    Future<void>.delayed(const Duration(seconds: 2), () {
+      if (mounted) setState(() => _copiedFeedback = false);
+    });
+  }
+
+  Widget _avatarPlaceholder(BuildContext context) {
+    return Container(
+      width: 64,
+      height: 64,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: SwiftColors.fillSoft(context),
+      ),
+      child: Icon(
+        CupertinoIcons.person_fill,
+        size: 28,
+        color: SwiftColors.labelTertiary(context),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -87,22 +119,11 @@ class _StudioPreviewTabState extends State<StudioPreviewTab> {
                         width: 64,
                         height: 64,
                         fit: BoxFit.cover,
+                        errorBuilder: (ctx, _, _) => _avatarPlaceholder(ctx),
                       ),
                     )
                   else
-                    Container(
-                      width: 64,
-                      height: 64,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: SwiftColors.fillSoft(context),
-                      ),
-                      child: Icon(
-                        CupertinoIcons.person_fill,
-                        size: 28,
-                        color: SwiftColors.labelTertiary(context),
-                      ),
-                    ),
+                    _avatarPlaceholder(context),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
@@ -112,9 +133,7 @@ class _StudioPreviewTabState extends State<StudioPreviewTab> {
                           widget.name.trim().isEmpty
                               ? l10n.studioUnnamedCharacter
                               : widget.name.trim(),
-                          style: SwiftTypography.headline(
-                            context,
-                          ).copyWith(
+                          style: SwiftTypography.headline(context).copyWith(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
                           ),
@@ -241,6 +260,52 @@ class _StudioPreviewTabState extends State<StudioPreviewTab> {
                       onPressed: widget.isSaving ? null : widget.onExportArchive,
                     ),
                   ],
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      SwiftButton(
+                        compact: true,
+                        label: l10n.studioImportFileAction,
+                        icon: CupertinoIcons.folder_open,
+                        style: SwiftButtonStyle.tinted,
+                        radius: SwiftRadius.pill,
+                        onPressed: widget.isSaving ? null : widget.onImportFile,
+                      ),
+                      if (widget.isXml)
+                        SwiftButton(
+                          compact: true,
+                          label: l10n.studioDownloadXml,
+                          icon: CupertinoIcons.arrow_down_doc,
+                          style: SwiftButtonStyle.tinted,
+                          radius: SwiftRadius.pill,
+                          onPressed:
+                              widget.isSaving ? null : widget.onDownloadXml,
+                        ),
+                      SwiftButton(
+                        compact: true,
+                        label: _copiedFeedback
+                            ? l10n.studioCopied
+                            : l10n.studioCopyXml,
+                        icon: _copiedFeedback
+                            ? CupertinoIcons.checkmark
+                            : CupertinoIcons.doc_on_doc,
+                        style: SwiftButtonStyle.tinted,
+                        radius: SwiftRadius.pill,
+                        onPressed: _copyContent,
+                      ),
+                      SwiftButton(
+                        compact: true,
+                        label: l10n.studioClearForm,
+                        icon: CupertinoIcons.trash,
+                        style: SwiftButtonStyle.tinted,
+                        tintColor: SwiftColors.red(context),
+                        radius: SwiftRadius.pill,
+                        onPressed: widget.isSaving ? null : widget.onClearForm,
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -297,11 +362,17 @@ class _StudioPreviewTabState extends State<StudioPreviewTab> {
             label,
             style: SwiftTypography.subheadline(context),
           ),
-          Text(
-            value,
-            style: SwiftTypography.subheadline(
-              context,
-              color: SwiftColors.labelSecondary(context),
+          const SizedBox(width: 12),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: SwiftTypography.subheadline(
+                context,
+                color: SwiftColors.labelSecondary(context),
+              ),
             ),
           ),
         ],

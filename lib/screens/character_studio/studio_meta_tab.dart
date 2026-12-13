@@ -53,10 +53,13 @@ class StudioMetaTab extends StatelessWidget {
       );
       if (result == null || result.path == null) return;
       final raw = await File(result.path!).readAsBytes();
-      if (raw.isEmpty) return;
+      if (raw.isEmpty) {
+        throw const FormatException('Empty image file');
+      }
       final normalized = isIllustration
-          ? await AvatarService.normalizeIllustration(raw)
-          : await AvatarService.normalizePng(raw);
+          ? await AvatarService.normalizeAnyIllustrationToPng(raw)
+          : await AvatarService.normalizeAnyImageToPng(raw);
+      if (!context.mounted) return;
       if (isIllustration) {
         onIllustrationChanged(normalized);
       } else {
@@ -78,6 +81,14 @@ class StudioMetaTab extends StatelessWidget {
         ],
       );
     }
+  }
+
+  String _formatImageMeta(AppLocalizations l10n, Uint8List? bytes) {
+    if (bytes == null) return l10n.studioAssetUnset;
+    final dims = AvatarService.readPngDimensions(bytes);
+    final kb = (bytes.length / 1024).toStringAsFixed(1);
+    if (dims == null) return '${l10n.studioAssetSet} · $kb KB';
+    return '${dims.$1}×${dims.$2} · $kb KB';
   }
 
   @override
@@ -112,47 +123,53 @@ class StudioMetaTab extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.all(16),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: _ImageAssetCard(
-                      title: l10n.studioAvatarTitle,
-                      subtitle: avatarBytes == null
-                          ? l10n.studioAssetUnset
-                          : l10n.studioAssetSet,
-                      pickLabel: avatarBytes == null
-                          ? l10n.studioPickImage
-                          : l10n.studioReplaceImage,
-                      imageBytes: avatarBytes,
-                      aspectRatio: 1,
-                      circular: true,
-                      onPick: () => _pickImage(context, isIllustration: false),
-                      onClear: avatarBytes == null
-                          ? null
-                          : () => onAvatarChanged(null),
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: _ImageAssetCard(
-                      title: l10n.studioIllustrationTitle,
-                      subtitle: illustrationBytes == null
-                          ? l10n.studioAssetUnset
-                          : l10n.studioAssetSet,
-                      pickLabel: illustrationBytes == null
-                          ? l10n.studioPickImage
-                          : l10n.studioReplaceImage,
-                      imageBytes: illustrationBytes,
-                      aspectRatio: 0.72,
-                      circular: false,
-                      onPick: () => _pickImage(context, isIllustration: true),
-                      onClear: illustrationBytes == null
-                          ? null
-                          : () => onIllustrationChanged(null),
-                    ),
-                  ),
-                ],
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final avatarCard = _ImageAssetCard(
+                    title: l10n.studioAvatarTitle,
+                    subtitle: _formatImageMeta(l10n, avatarBytes),
+                    pickLabel: avatarBytes == null
+                        ? l10n.studioPickImage
+                        : l10n.studioReplaceImage,
+                    imageBytes: avatarBytes,
+                    circular: true,
+                    onPick: () => _pickImage(context, isIllustration: false),
+                    onClear: avatarBytes == null
+                        ? null
+                        : () => onAvatarChanged(null),
+                  );
+                  final illustrationCard = _ImageAssetCard(
+                    title: l10n.studioIllustrationTitle,
+                    subtitle: _formatImageMeta(l10n, illustrationBytes),
+                    pickLabel: illustrationBytes == null
+                        ? l10n.studioPickImage
+                        : l10n.studioReplaceImage,
+                    imageBytes: illustrationBytes,
+                    circular: false,
+                    onPick: () => _pickImage(context, isIllustration: true),
+                    onClear: illustrationBytes == null
+                        ? null
+                        : () => onIllustrationChanged(null),
+                  );
+                  if (constraints.maxWidth < 360) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        avatarCard,
+                        const SizedBox(height: 12),
+                        illustrationCard,
+                      ],
+                    );
+                  }
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: avatarCard),
+                      const SizedBox(width: 14),
+                      Expanded(child: illustrationCard),
+                    ],
+                  );
+                },
               ),
             ),
           ],
@@ -168,7 +185,6 @@ class _ImageAssetCard extends StatelessWidget {
     required this.subtitle,
     required this.pickLabel,
     required this.imageBytes,
-    required this.aspectRatio,
     required this.circular,
     required this.onPick,
     this.onClear,
@@ -178,10 +194,29 @@ class _ImageAssetCard extends StatelessWidget {
   final String subtitle;
   final String pickLabel;
   final Uint8List? imageBytes;
-  final double aspectRatio;
   final bool circular;
   final VoidCallback onPick;
   final VoidCallback? onClear;
+
+  Widget _placeholder(BuildContext context) {
+    return Container(
+      width: circular ? 96 : 80,
+      height: 96,
+      decoration: BoxDecoration(
+        shape: circular ? BoxShape.circle : BoxShape.rectangle,
+        borderRadius: circular ? null : BorderRadius.circular(SwiftRadius.sm),
+        border: Border.all(
+          color: SwiftColors.hairline(context),
+          width: 0.8,
+        ),
+      ),
+      child: Icon(
+        circular ? CupertinoIcons.person_crop_circle : CupertinoIcons.photo,
+        size: 32,
+        color: SwiftColors.labelTertiary(context),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -201,9 +236,13 @@ class _ImageAssetCard extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             subtitle,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: SwiftTypography.caption(
               context,
               color: SwiftColors.labelSecondary(context),
+              tabularFigures: true,
             ),
           ),
           const SizedBox(height: 10),
@@ -220,34 +259,18 @@ class _ImageAssetCard extends StatelessWidget {
                         width: circular ? 110 : 90,
                         height: 110,
                         fit: circular ? BoxFit.cover : BoxFit.contain,
+                        errorBuilder: (ctx, _, _) => _placeholder(ctx),
                       ),
                     )
-                  : Container(
-                      width: circular ? 96 : 80,
-                      height: 96,
-                      decoration: BoxDecoration(
-                        shape: circular ? BoxShape.circle : BoxShape.rectangle,
-                        borderRadius: circular
-                            ? null
-                            : BorderRadius.circular(SwiftRadius.sm),
-                        border: Border.all(
-                          color: SwiftColors.hairline(context),
-                          width: 0.8,
-                        ),
-                      ),
-                      child: Icon(
-                        circular
-                            ? CupertinoIcons.person_crop_circle
-                            : CupertinoIcons.photo,
-                        size: 32,
-                        color: SwiftColors.labelTertiary(context),
-                      ),
-                    ),
+                  : _placeholder(context),
             ),
           ),
           const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 6,
+            runSpacing: 6,
             children: [
               SwiftButton(
                 compact: true,
@@ -256,8 +279,7 @@ class _ImageAssetCard extends StatelessWidget {
                 radius: SwiftRadius.pill,
                 onPressed: onPick,
               ),
-              if (onClear != null) ...[
-                const SizedBox(width: 6),
+              if (onClear != null)
                 SwiftButton(
                   compact: true,
                   icon: CupertinoIcons.trash,
@@ -265,7 +287,6 @@ class _ImageAssetCard extends StatelessWidget {
                   tintColor: SwiftColors.red(context),
                   onPressed: onClear,
                 ),
-              ],
             ],
           ),
         ],

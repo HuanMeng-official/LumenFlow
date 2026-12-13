@@ -1487,5 +1487,68 @@
   "studioGrowthTransitionNoTarget": "Crea al menos 2 etapas antes de añadir una transición.",
   "studioRawToStructuredConfirmTitle": "¿Cambiar al formulario?",
   "studioRawToStructuredConfirmMessage": "El texto actual no es un XML <system_instruction> estándar. Al volver al formulario se conservarán los campos anteriores. ¿Continuar?",
-  "studioRawToStructuredConfirmAction": "Cambiar"
+  "studioRawToStructuredConfirmAction": "Cambiar",
+  "studioWiPosSystem": "Sistema",
+  "studioCopySuffix": " (Copia)",
+  "studioWiNameLabel": "Nombre del mundo",
+  "studioWiNamePlaceholder": "p. ej., Lore de Starport",
+  "studioWiDescLabel": "Descripción",
+  "studioWiDescPlaceholder": "Descripción breve",
+  "studioWiMerge": "Combinar",
+  "studioWiMergeSuccess": "Se combinaron {count} entradas",
+  "@studioWiMergeSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studioWiSelectVisible": "Seleccionar todo",
+  "studioWiClearSelection": "Limpiar selección",
+  "studioWiEnableSelected": "Activar selección",
+  "studioWiDisableSelected": "Desactivar selección",
+  "studioWiDeleteSelected": "Eliminar selección",
+  "studioWiSelectedCount": "{count} seleccionados",
+  "@studioWiSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studioWiLimitError": "Se superó el límite de información del mundo (máx. 500 entradas, contenido <= 4000, <= 20 claves, regex <= 200, grupo <= 64).",
+  "studioWiKeysRegexLabel": "Claves Regex primarias (una por línea)",
+  "studioWiSecondaryRegexLabel": "Claves Regex secundarias (una por línea, opcional)",
+  "studioWiTestHint": "Un mensaje por línea; la última línea es el mensaje actual.",
+  "studioWiTestStageLabel": "Etapa simulada",
+  "studioWiTestIntimacyLabel": "Intimidad simulada",
+  "studioWiSkipDisabled": "Desactivada",
+  "studioWiSkipStageLocked": "Etapa bloqueada",
+  "studioWiSkipMetricLocked": "Métrica bloqueada",
+  "studioWiSkipNoPrimaryKey": "Sin clave primaria",
+  "studioWiSkipMissingSecondaryKey": "Falta clave secundaria",
+  "studioWiSkipCooldown": "En enfriamiento",
+  "studioWiSkipProbability": "Probabilidad no activada",
+  "studioWiSkipGroup": "Conflicto de grupo",
+  "studioWiSkipBudget": "Presupuesto excedido",
+  "studioDraftDuplicate": "Duplicar",
+  "studioDraftRename": "Renombrar",
+  "studioDraftRenameHint": "Nombre del borrador",
+  "studioImportFileAction": "Cargar .xml / .lumenflow en el estudio",
+  "studioDownloadXml": "Descargar XML",
+  "studioCopyXml": "Copiar contenido",
+  "studioCopied": "Copiado al portapapeles",
+  "studioClearForm": "Limpiar formulario",
+  "studioClearFormConfirm": "¿Limpiar todos los campos, mundo, crecimiento e imágenes?",
+  "studioValidationFailed": "Validación fallida: {error}",
+  "@studioValidationFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "studioGrowthTextTooLong": "El texto supera el límite (nombre <= 80, descripción <= 300, overlay <= 2000, etiqueta de intimidad <= 40).",
+  "studioAutoSavedIndicator": "Guardado auto.",
+  "studioInvalidNumberError": "Introduce un número entero válido."
 }

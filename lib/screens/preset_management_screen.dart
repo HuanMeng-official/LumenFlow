@@ -73,6 +73,14 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
     _builtInPresets = all.where((preset) => !preset.isUserPreset).toList();
     _userPresets = all.where((preset) => preset.isUserPreset).toList();
     _issues = _presetRepository.issues;
+    if (_filterLanguage != null &&
+        !all.any((preset) => preset.language == _filterLanguage)) {
+      _filterLanguage = null;
+    }
+    if (_filterTag != null &&
+        !all.any((preset) => preset.tags.contains(_filterTag))) {
+      _filterTag = null;
+    }
   }
 
   Future<void> _loadPresets() async {
@@ -321,14 +329,14 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
           preset: preset,
           onStartChat: widget.onStartChatWithPreset == null
               ? null
-              : () => widget.onStartChatWithPreset!(preset),
+              : (current) => widget.onStartChatWithPreset!(current),
           onEdit: preset.isUserPreset
-              ? (item) => PresetUiActions.editPreset(context, item)
+              ? (ctx, item) => PresetUiActions.editPreset(ctx, item)
               : null,
-          onDuplicate: (item) => PresetUiActions.duplicatePreset(context, item),
-          onExport: (item) => PresetUiActions.exportPreset(context, item),
+          onDuplicate: (ctx, item) => PresetUiActions.duplicatePreset(ctx, item),
+          onExport: (ctx, item) => PresetUiActions.exportPreset(ctx, item),
           onDelete: preset.isUserPreset
-              ? (item) => PresetUiActions.confirmAndDeletePreset(context, item)
+              ? (ctx, item) => PresetUiActions.confirmAndDeletePreset(ctx, item)
               : null,
         ),
       ),
@@ -853,7 +861,9 @@ class _PortraitPresetCard extends StatelessWidget {
                             ? preset.description
                             : (preset.author.trim().isNotEmpty
                                 ? preset.author
-                                : 'v${preset.version}')),
+                                : (preset.version.startsWith('v')
+                                      ? preset.version
+                                      : 'v${preset.version}'))),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(

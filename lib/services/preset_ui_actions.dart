@@ -119,6 +119,12 @@ class PresetUiActions {
             characterArchiveBytes,
           );
           validation = archivePreview.validation;
+          if (!validation.isValid) {
+            if (context.mounted) {
+              await showValidationErrors(context, validation);
+            }
+            return null;
+          }
         } on PresetValidationException catch (error) {
           if (context.mounted) {
             await showValidationErrors(context, error.validation);

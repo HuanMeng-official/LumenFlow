@@ -2941,4 +2941,136 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get studioRawToStructuredConfirmAction => 'Switch';
+
+  @override
+  String get studioWiPosSystem => 'System';
+
+  @override
+  String get studioCopySuffix => ' (Copy)';
+
+  @override
+  String get studioWiNameLabel => 'World Info Name';
+
+  @override
+  String get studioWiNamePlaceholder => 'e.g. Starport Lore';
+
+  @override
+  String get studioWiDescLabel => 'Description';
+
+  @override
+  String get studioWiDescPlaceholder => 'Brief description';
+
+  @override
+  String get studioWiMerge => 'Merge';
+
+  @override
+  String studioWiMergeSuccess(int count) {
+    return 'Merged $count entries';
+  }
+
+  @override
+  String get studioWiSelectVisible => 'Select All';
+
+  @override
+  String get studioWiClearSelection => 'Clear Selection';
+
+  @override
+  String get studioWiEnableSelected => 'Enable Selected';
+
+  @override
+  String get studioWiDisableSelected => 'Disable Selected';
+
+  @override
+  String get studioWiDeleteSelected => 'Delete Selected';
+
+  @override
+  String studioWiSelectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get studioWiLimitError => 'World Info limit exceeded (max 500 entries, content <= 4000 chars, <= 20 keys, regex <= 200 chars, group <= 64 chars).';
+
+  @override
+  String get studioWiKeysRegexLabel => 'Primary Regex Keys (one per line)';
+
+  @override
+  String get studioWiSecondaryRegexLabel => 'Secondary Regex Keys (one per line, optional)';
+
+  @override
+  String get studioWiTestHint => 'One simulated message per line; last line is current.';
+
+  @override
+  String get studioWiTestStageLabel => 'Simulated Stage';
+
+  @override
+  String get studioWiTestIntimacyLabel => 'Simulated Intimacy';
+
+  @override
+  String get studioWiSkipDisabled => 'Disabled';
+
+  @override
+  String get studioWiSkipStageLocked => 'Stage locked';
+
+  @override
+  String get studioWiSkipMetricLocked => 'Metric locked';
+
+  @override
+  String get studioWiSkipNoPrimaryKey => 'No primary key matched';
+
+  @override
+  String get studioWiSkipMissingSecondaryKey => 'Secondary key missing';
+
+  @override
+  String get studioWiSkipCooldown => 'On cooldown';
+
+  @override
+  String get studioWiSkipProbability => 'Probability missed';
+
+  @override
+  String get studioWiSkipGroup => 'Group conflict';
+
+  @override
+  String get studioWiSkipBudget => 'Budget exceeded';
+
+  @override
+  String get studioDraftDuplicate => 'Duplicate';
+
+  @override
+  String get studioDraftRename => 'Rename';
+
+  @override
+  String get studioDraftRenameHint => 'Enter draft name';
+
+  @override
+  String get studioImportFileAction => 'Load .xml / .lumenflow into Studio';
+
+  @override
+  String get studioDownloadXml => 'Download XML';
+
+  @override
+  String get studioCopyXml => 'Copy Content';
+
+  @override
+  String get studioCopied => 'Copied to clipboard';
+
+  @override
+  String get studioClearForm => 'Clear Form';
+
+  @override
+  String get studioClearFormConfirm => 'Clear all current fields, world info, growth config, and images?';
+
+  @override
+  String studioValidationFailed(String error) {
+    return 'Validation failed: $error';
+  }
+
+  @override
+  String get studioGrowthTextTooLong => 'Text exceeds length limit (name <= 80, summary/description <= 300, overlay <= 2000, intimacy label <= 40).';
+
+  @override
+  String get studioAutoSavedIndicator => 'Auto-saved';
+
+  @override
+  String get studioInvalidNumberError => 'Please enter a valid integer.';
 }

@@ -2941,4 +2941,136 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get studioRawToStructuredConfirmAction => '切り替える';
+
+  @override
+  String get studioWiPosSystem => 'システム注入';
+
+  @override
+  String get studioCopySuffix => '（コピー）';
+
+  @override
+  String get studioWiNameLabel => 'ワールド情報名';
+
+  @override
+  String get studioWiNamePlaceholder => '例：スターポート世界観';
+
+  @override
+  String get studioWiDescLabel => '説明';
+
+  @override
+  String get studioWiDescPlaceholder => '簡単な説明';
+
+  @override
+  String get studioWiMerge => 'マージ';
+
+  @override
+  String studioWiMergeSuccess(int count) {
+    return '$count 件の項目をマージしました';
+  }
+
+  @override
+  String get studioWiSelectVisible => '表示中を選択';
+
+  @override
+  String get studioWiClearSelection => '選択解除';
+
+  @override
+  String get studioWiEnableSelected => '選択を有効化';
+
+  @override
+  String get studioWiDisableSelected => '選択を無効化';
+
+  @override
+  String get studioWiDeleteSelected => '選択を削除';
+
+  @override
+  String studioWiSelectedCount(int count) {
+    return '$count 件選択中';
+  }
+
+  @override
+  String get studioWiLimitError => 'ワールド情報の制限を超過しました（最大500項目、本文4000文字以内、キー20個以内、正規表現200文字以内、グループ名64文字以内）。';
+
+  @override
+  String get studioWiKeysRegexLabel => '主要正規表現キー（1行1件）';
+
+  @override
+  String get studioWiSecondaryRegexLabel => '補助正規表現キー（1行1件、任意）';
+
+  @override
+  String get studioWiTestHint => '1行1メッセージ、最終行が現在のメッセージです。';
+
+  @override
+  String get studioWiTestStageLabel => '模擬ステージ';
+
+  @override
+  String get studioWiTestIntimacyLabel => '模擬親密度';
+
+  @override
+  String get studioWiSkipDisabled => '無効';
+
+  @override
+  String get studioWiSkipStageLocked => 'ステージ未解放';
+
+  @override
+  String get studioWiSkipMetricLocked => '指標条件未達';
+
+  @override
+  String get studioWiSkipNoPrimaryKey => '主キー不一致';
+
+  @override
+  String get studioWiSkipMissingSecondaryKey => '補助キー不一致';
+
+  @override
+  String get studioWiSkipCooldown => 'クールダウン中';
+
+  @override
+  String get studioWiSkipProbability => '確率未発動';
+
+  @override
+  String get studioWiSkipGroup => 'グループ競合';
+
+  @override
+  String get studioWiSkipBudget => 'トークン予算超過';
+
+  @override
+  String get studioDraftDuplicate => '複製';
+
+  @override
+  String get studioDraftRename => '名前変更';
+
+  @override
+  String get studioDraftRenameHint => '下書き名を入力';
+
+  @override
+  String get studioImportFileAction => '.xml / .lumenflow を読み込む';
+
+  @override
+  String get studioDownloadXml => 'XML を保存';
+
+  @override
+  String get studioCopyXml => '本文をコピー';
+
+  @override
+  String get studioCopied => 'クリップボードにコピーしました';
+
+  @override
+  String get studioClearForm => 'フォームをクリア';
+
+  @override
+  String get studioClearFormConfirm => '現在の入力・ワールド情報・成長設定・画像をすべて消去しますか？';
+
+  @override
+  String studioValidationFailed(String error) {
+    return '検証エラー：$error';
+  }
+
+  @override
+  String get studioGrowthTextTooLong => '文字数上限を超えています（名前80文字、説明300文字、上書き2000文字、親密度名40文字以内）。';
+
+  @override
+  String get studioAutoSavedIndicator => '自動保存済み';
+
+  @override
+  String get studioInvalidNumberError => '有効な整数を入力してください。';
 }

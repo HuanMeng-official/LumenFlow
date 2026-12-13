@@ -2941,4 +2941,136 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get studioRawToStructuredConfirmAction => '전환';
+
+  @override
+  String get studioWiPosSystem => '시스템 주입';
+
+  @override
+  String get studioCopySuffix => ' (복사본)';
+
+  @override
+  String get studioWiNameLabel => '월드 정보 이름';
+
+  @override
+  String get studioWiNamePlaceholder => '예: 스타포트 세계관';
+
+  @override
+  String get studioWiDescLabel => '설명';
+
+  @override
+  String get studioWiDescPlaceholder => '간단한 설명';
+
+  @override
+  String get studioWiMerge => '병합';
+
+  @override
+  String studioWiMergeSuccess(int count) {
+    return '$count개 항목을 병합했습니다';
+  }
+
+  @override
+  String get studioWiSelectVisible => '표시 항목 선택';
+
+  @override
+  String get studioWiClearSelection => '선택 해제';
+
+  @override
+  String get studioWiEnableSelected => '선택 활성화';
+
+  @override
+  String get studioWiDisableSelected => '선택 비활성화';
+
+  @override
+  String get studioWiDeleteSelected => '선택 삭제';
+
+  @override
+  String studioWiSelectedCount(int count) {
+    return '$count개 선택됨';
+  }
+
+  @override
+  String get studioWiLimitError => '월드 정보 제한을 초과했습니다 (최대 500개 항목, 내용 4000자 이하, 키 20개 이하, 정규식 200자 이하, 그룹명 64자 이하).';
+
+  @override
+  String get studioWiKeysRegexLabel => '기본 정규식 키 (한 줄에 하나)';
+
+  @override
+  String get studioWiSecondaryRegexLabel => '보조 정규식 키 (한 줄에 하나, 선택)';
+
+  @override
+  String get studioWiTestHint => '한 줄에 메시지 하나, 마지막 줄이 현재 메시지입니다.';
+
+  @override
+  String get studioWiTestStageLabel => '시뮬레이션 단계';
+
+  @override
+  String get studioWiTestIntimacyLabel => '시뮬레이션 친밀도';
+
+  @override
+  String get studioWiSkipDisabled => '비활성화됨';
+
+  @override
+  String get studioWiSkipStageLocked => '단계 잠김';
+
+  @override
+  String get studioWiSkipMetricLocked => '지표 조건 미달';
+
+  @override
+  String get studioWiSkipNoPrimaryKey => '기본 키 미일치';
+
+  @override
+  String get studioWiSkipMissingSecondaryKey => '보조 키 미일치';
+
+  @override
+  String get studioWiSkipCooldown => '쿨다운 중';
+
+  @override
+  String get studioWiSkipProbability => '확률 미발동';
+
+  @override
+  String get studioWiSkipGroup => '그룹 충돌';
+
+  @override
+  String get studioWiSkipBudget => '토큰 예산 초과';
+
+  @override
+  String get studioDraftDuplicate => '복제';
+
+  @override
+  String get studioDraftRename => '이름 변경';
+
+  @override
+  String get studioDraftRenameHint => '초안 이름 입력';
+
+  @override
+  String get studioImportFileAction => '.xml / .lumenflow 불러오기';
+
+  @override
+  String get studioDownloadXml => 'XML 다운로드';
+
+  @override
+  String get studioCopyXml => '본문 복사';
+
+  @override
+  String get studioCopied => '클립보드에 복사되었습니다';
+
+  @override
+  String get studioClearForm => '양식 비우기';
+
+  @override
+  String get studioClearFormConfirm => '현재 입력, 월드 정보, 성장 설정, 이미지를 모두 비우시겠습니까?';
+
+  @override
+  String studioValidationFailed(String error) {
+    return '유효성 검사 실패: $error';
+  }
+
+  @override
+  String get studioGrowthTextTooLong => '글자 수 제한을 초과했습니다 (이름 80자, 설명 300자, 오버레이 2000자, 친밀도명 40자 이하).';
+
+  @override
+  String get studioAutoSavedIndicator => '자동 저장됨';
+
+  @override
+  String get studioInvalidNumberError => '유효한 정수를 입력하세요.';
 }

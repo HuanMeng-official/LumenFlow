@@ -72,6 +72,20 @@ class _SwiftPressableState extends State<SwiftPressable>
   }
 
   @override
+  void didUpdateWidget(covariant SwiftPressable oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!_enabled && (_pressed || _hovered)) {
+      _pressed = false;
+      _hovered = false;
+      _scaleController.animateSpringTo(
+        1.0,
+        spring: SwiftSpring.snappy,
+        reducedMotion: _reducedMotion,
+      );
+    }
+  }
+
+  @override
   void activate() {
     super.activate();
     _active = true;

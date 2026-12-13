@@ -1487,5 +1487,68 @@
   "studioGrowthTransitionNoTarget": "須先立二境以上，方得增遷轉岐路。",
   "studioRawToStructuredConfirmTitle": "切入分欄表式乎？",
   "studioRawToStructuredConfirmMessage": "今正文非標準 <system_instruction> XML（或文式有誤），切回表式將復用先前表欄而捨今文。確欲續行乎？",
-  "studioRawToStructuredConfirmAction": "續行切換"
+  "studioRawToStructuredConfirmAction": "續行切換",
+  "studioWiPosSystem": "系統注入",
+  "studioCopySuffix": "（摹本）",
+  "studioWiNameLabel": "世界書名",
+  "studioWiNamePlaceholder": "如：星港輿圖",
+  "studioWiDescLabel": "略述",
+  "studioWiDescPlaceholder": "簡述大旨與用途",
+  "studioWiMerge": "併入",
+  "studioWiMergeSuccess": "已併入 {count} 條目",
+  "@studioWiMergeSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studioWiSelectVisible": "全選可見",
+  "studioWiClearSelection": "釋去所選",
+  "studioWiEnableSelected": "啟用所選",
+  "studioWiDisableSelected": "停用所選",
+  "studioWiDeleteSelected": "刪去所選",
+  "studioWiSelectedCount": "已擇 {count} 條",
+  "@studioWiSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studioWiLimitError": "逾越世界書之限（至多五百條、正文不逾四千字、關鍵詞各不逾二十、正則不逾二百字、組名不逾六十四字）。",
+  "studioWiKeysRegexLabel": "主正則詞（每行一條）",
+  "studioWiSecondaryRegexLabel": "次正則詞（每行一條，可選）",
+  "studioWiTestHint": "每行一言，末行視作今語。",
+  "studioWiTestStageLabel": "擬定階段",
+  "studioWiTestIntimacyLabel": "擬定親密",
+  "studioWiSkipDisabled": "已停用",
+  "studioWiSkipStageLocked": "階段未啟",
+  "studioWiSkipMetricLocked": "數值未及",
+  "studioWiSkipNoPrimaryKey": "未中主詞",
+  "studioWiSkipMissingSecondaryKey": "未中次詞",
+  "studioWiSkipCooldown": "冷卻中",
+  "studioWiSkipProbability": "機緣未中",
+  "studioWiSkipGroup": "同組相斥",
+  "studioWiSkipBudget": "逾越預算",
+  "studioDraftDuplicate": "復寫",
+  "studioDraftRename": "更名",
+  "studioDraftRenameHint": "鍵入草稿之名",
+  "studioImportFileAction": "由 .xml / .lumenflow 載入作坊",
+  "studioDownloadXml": "匯出純 XML",
+  "studioCopyXml": "抄錄正文",
+  "studioCopied": "已錄於剪貼板",
+  "studioClearForm": "清空諸項",
+  "studioClearFormConfirm": "確欲清空當下諸項設定與圖畫乎？",
+  "studioValidationFailed": "核驗未過：{error}",
+  "@studioValidationFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "studioGrowthTextTooLong": "文字逾越上限（名號不逾八十、略述不逾三百、覆寫不逾二千、親密名不逾四十）。",
+  "studioAutoSavedIndicator": "已自動存檔",
+  "studioInvalidNumberError": "請鍵入有效整數。"
 }

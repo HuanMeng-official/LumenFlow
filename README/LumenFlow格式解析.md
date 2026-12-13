@@ -300,7 +300,7 @@ match：`substring` / `word` / `regex`。
 
 ## 7. 生成器输出
 
-内置生成器位于 `assets/gen/`，导出的角色卡 ZIP 先写 `manifest.json`，再用 Web Crypto 为每个 payload 计算 SHA-256。典型 manifest：
+内置原生角色卡工作室（`lib/screens/character_studio/`）通过 `LumenflowArchive` 导出角色卡 ZIP，先写 `manifest.json`，并为每个 payload 计算 SHA-256。典型 manifest：
 
 ```json
 {

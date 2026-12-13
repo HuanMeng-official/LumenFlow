@@ -72,6 +72,74 @@ class AvatarService {
     );
   }
 
+  /// 接受 PNG / JPEG / WebP 等常见图片并转码归一化为 PNG（供本地工作室图片选择器使用）。
+  static Future<Uint8List> normalizeAnyImageToPng(
+    Uint8List bytes, {
+    int maxDimension = 1024,
+    int maxBytes = 2 * 1024 * 1024,
+  }) async {
+    if (maxDimension <= 0) {
+      throw ArgumentError.value(maxDimension, 'maxDimension');
+    }
+    if (maxBytes <= 0) {
+      throw ArgumentError.value(maxBytes, 'maxBytes');
+    }
+    if (bytes.isEmpty) {
+      throw const FormatException('Empty image data');
+    }
+
+    final sourceSize = await _readSize(bytes);
+    if (sourceSize.$1 <= 0 ||
+        sourceSize.$2 <= 0 ||
+        sourceSize.$1 > 8192 ||
+        sourceSize.$2 > 8192) {
+      throw const FormatException('Image dimensions are out of range');
+    }
+
+    final caps = <int>{
+      maxDimension,
+      if (maxDimension >= 1024) 1024,
+      if (maxDimension >= 768) 768,
+      if (maxDimension >= 512) 512,
+    }.toList()
+      ..sort((a, b) => b.compareTo(a));
+
+    for (final cap in caps) {
+      final longest = math.max(sourceSize.$1, sourceSize.$2);
+      final scale = longest > cap ? cap / longest : 1.0;
+      final width = math.max(1, (sourceSize.$1 * scale).round());
+      final height = math.max(1, (sourceSize.$2 * scale).round());
+      final encoded = await _encodePng(bytes, width, height);
+      if (encoded.length <= maxBytes) {
+        return encoded;
+      }
+    }
+
+    throw const FormatException('PNG image exceeds the size limit');
+  }
+
+  /// 接受 PNG / JPEG / WebP 并转码归一化为立绘 PNG。
+  static Future<Uint8List> normalizeAnyIllustrationToPng(Uint8List bytes) {
+    return normalizeAnyImageToPng(
+      bytes,
+      maxDimension: illustrationMaxDimension,
+      maxBytes: illustrationMaxBytes,
+    );
+  }
+
+  /// 从 PNG 字节头同步读取尺寸 `(width, height)`；非合法 PNG 返回 null。
+  static (int, int)? readPngDimensions(Uint8List bytes) {
+    if (bytes.length < 24) return null;
+    for (var i = 0; i < _pngSignature.length; i++) {
+      if (bytes[i] != _pngSignature[i]) return null;
+    }
+    final header = ByteData.sublistView(bytes);
+    final width = header.getUint32(16);
+    final height = header.getUint32(20);
+    if (width == 0 || height == 0) return null;
+    return (width, height);
+  }
+
   static void _validatePngSignature(Uint8List bytes) {
     if (bytes.length < _pngSignature.length) {
       throw const FormatException('Not a PNG image');

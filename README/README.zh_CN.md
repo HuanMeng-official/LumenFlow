@@ -19,7 +19,7 @@
 - **13 个 AI 平台、4 种协议**：OpenAI、Claude、Gemini、DeepSeek、Kimi、MiniMax、智谱、硅基流动、小米 MiMo、Grok、OpenRouter、LM Studio，以及任意 OpenAI 兼容端点。
 - **Agent 工具循环**：内置工具、DeepSeek 网页搜索/抓取、MCP 服务器；工具调用过程可见并随消息持久化。
 - **长对话记忆**：滚动摘要、主动笔记、按需回忆，以及角色扮演专用状态页。
-- **角色卡与世界书**：支持 XML/TXT/`.lumenflow` 角色卡、关键词触发世界书、角色成长阶段、头像与立绘，并自带网页角色卡生成器。
+- **角色卡与世界书**：支持 XML/TXT/`.lumenflow` 角色卡、关键词触发世界书、角色成长阶段、头像与立绘，并内置原生角色卡工作室。
 - **液态玻璃界面**：对齐 iOS 26 / macOS 26 风格，并针对各平台校准渲染（Android/iOS/macOS 使用 3D 折射；Windows/Linux 使用调校过的 2D 效果，可选开启高级 3D）。
 - **本地优先**：SQLite 存储，凭据仅保存在设备上，支持 `.lumenflow` 归档备份与分享。
 
@@ -61,7 +61,7 @@
 - 内置本地化角色卡，并支持导入 XML、TXT、`.lumenflow`；提供标签与语言筛选、Token 估算、重复检测。详见[内置预设](./presets.zh_CN.md)。
 - 世界书：背景与关键词触发条目，支持位置/深度、递归、互斥分组、概率、粘性/冷却、Token 预算及触发预览。
 - 角色成长蓝图：阶段、指标、转换条件与阶段图。
-- **角色卡生成器**：本地网页（由应用在回环端口 5050–5059 提供，或运行 `python open_generator.py`），界面同样采用液态玻璃风格；可编辑角色字段、世界书与成长配置，测试触发，保存多份草稿（IndexedDB，回退到 `localStorage`），并导出 `.lumenflow`。
+- **角色卡工作室**：原生内置于应用的液态玻璃编辑器，支持结构化表单与原始 XML/TXT 双向编辑、世界书（导入/合并/导出、批量操作、支持成长模拟的触发测试）、成长系统与阶段图、头像/立绘自动转码、多草稿自动保存（复制/重命名/删除）、一键保存到本地预设库，以及 `.lumenflow` / `.xml` 导出。
 
 ### 数据与导出
 
@@ -110,7 +110,7 @@ lib/
 ├── services/              # AI 服务、SQLite、记忆、归档、世界书、通知、设置
 ├── utils/                 # 工具函数与代码高亮主题
 └── widgets/               # 消息气泡、设置页脚手架、预设视图
-assets/                    # 字体、提示词/预设、角色卡生成器、平台图标
+assets/                    # 字体、提示词/预设、平台图标
 ```
 
 ## 构建
@@ -171,7 +171,7 @@ Android 发布签名读取自 `android/key.properties`。
 
 - [Flutter](https://flutter.dev/)、`cupertino_ui`、`material_ui` 与 [`liquid_glass_widgets`](https://pub.dev/packages/liquid_glass_widgets)
 - AI 平台：OpenAI、Anthropic、Google、DeepSeek、月之暗面、MiniMax、智谱、硅基流动、小米、xAI、OpenRouter、LM Studio
-- [Noto Sans SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC)（OFL 1.1）、[JSZip](https://stuk.github.io/jszip/)（MIT）、[Cupertino Icons](https://pub.dev/packages/cupertino_icons)
+- [Noto Sans SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC)（OFL 1.1）、[Cupertino Icons](https://pub.dev/packages/cupertino_icons)
 - [Model Context Protocol](https://modelcontextprotocol.io/)
 
 ## 赞助

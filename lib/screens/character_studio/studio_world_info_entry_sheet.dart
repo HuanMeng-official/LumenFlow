@@ -15,6 +15,8 @@ Future<WorldInfoEntry?> showWorldInfoEntryEditor(
   BuildContext context, {
   WorldInfoEntry? entry,
   List<GrowthStage> availableStages = const [],
+  Set<String> existingEntryIds = const {},
+  Set<String>? validMetricIds,
 }) async {
   if (useWideLayout(MediaQuery.sizeOf(context))) {
     return showSwiftModalWindow<WorldInfoEntry>(
@@ -25,6 +27,8 @@ Future<WorldInfoEntry?> showWorldInfoEntryEditor(
       builder: (_) => _WorldInfoEntryEditorPage(
         entry: entry,
         availableStages: availableStages,
+        existingEntryIds: existingEntryIds,
+        validMetricIds: validMetricIds,
         embedded: true,
       ),
     );
@@ -34,6 +38,8 @@ Future<WorldInfoEntry?> showWorldInfoEntryEditor(
       builder: (_) => _WorldInfoEntryEditorPage(
         entry: entry,
         availableStages: availableStages,
+        existingEntryIds: existingEntryIds,
+        validMetricIds: validMetricIds,
         embedded: false,
       ),
     ),
@@ -44,11 +50,15 @@ class _WorldInfoEntryEditorPage extends StatefulWidget {
   const _WorldInfoEntryEditorPage({
     this.entry,
     required this.availableStages,
+    required this.existingEntryIds,
+    this.validMetricIds,
     required this.embedded,
   });
 
   final WorldInfoEntry? entry;
   final List<GrowthStage> availableStages;
+  final Set<String> existingEntryIds;
+  final Set<String>? validMetricIds;
   final bool embedded;
 
   @override
@@ -64,10 +74,20 @@ class _WorldInfoEntryEditorPageState extends State<_WorldInfoEntryEditorPage> {
     text: (widget.entry?.tags ?? const <String>[]).join(', '),
   );
   late final TextEditingController _keysCtrl = TextEditingController(
-    text: (widget.entry?.keys ?? const <String>[]).join(', '),
+    text: (widget.entry?.keys ?? const <String>[]).join(
+      (widget.entry?.match ?? WorldInfoMatchMode.substring) ==
+              WorldInfoMatchMode.regex
+          ? '\n'
+          : ', ',
+    ),
   );
   late final TextEditingController _secondaryKeysCtrl = TextEditingController(
-    text: (widget.entry?.secondaryKeys ?? const <String>[]).join(', '),
+    text: (widget.entry?.secondaryKeys ?? const <String>[]).join(
+      (widget.entry?.match ?? WorldInfoMatchMode.substring) ==
+              WorldInfoMatchMode.regex
+          ? '\n'
+          : ', ',
+    ),
   );
   late final TextEditingController _contentCtrl = TextEditingController(
     text: widget.entry?.content ?? '',
@@ -158,6 +178,46 @@ class _WorldInfoEntryEditorPageState extends State<_WorldInfoEntryEditorPage> {
         .toList();
   }
 
+  List<String> _splitKeys(String raw, WorldInfoMatchMode mode) {
+    if (mode == WorldInfoMatchMode.regex) {
+      return raw
+          .split('\n')
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty)
+          .toList();
+    }
+    return _splitComma(raw);
+  }
+
+  void _onMatchModeChanged(WorldInfoMatchMode next) {
+    if (next == _match) return;
+    final oldKeys = _splitKeys(_keysCtrl.text, _match);
+    final oldSec = _splitKeys(_secondaryKeysCtrl.text, _match);
+    final sep = next == WorldInfoMatchMode.regex ? '\n' : ', ';
+    setState(() {
+      _match = next;
+      _keysCtrl.text = oldKeys.join(sep);
+      _secondaryKeysCtrl.text = oldSec.join(sep);
+    });
+  }
+
+  int? _parseRequiredInt(String raw, int defaultValue) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return defaultValue;
+    return int.tryParse(trimmed);
+  }
+
+  String _generateUniqueId() {
+    if (widget.entry != null) return widget.entry!.id;
+    var stamp = DateTime.now().microsecondsSinceEpoch;
+    var candidate = 'wi_$stamp';
+    while (widget.existingEntryIds.contains(candidate)) {
+      stamp++;
+      candidate = 'wi_$stamp';
+    }
+    return candidate;
+  }
+
   void _showValidationError(String title, String message) {
     final l10n = AppLocalizations.of(context)!;
     showSwiftAlertDialog<void>(
@@ -186,12 +246,11 @@ class _WorldInfoEntryEditorPageState extends State<_WorldInfoEntryEditorPage> {
 
   void _save() {
     final l10n = AppLocalizations.of(context)!;
-    final keys = _splitComma(_keysCtrl.text).take(20).toList();
-    final secondaryKeys = _splitComma(_secondaryKeysCtrl.text)
-        .take(20)
-        .toList();
+    final keys = _splitKeys(_keysCtrl.text, _match);
+    final secondaryKeys = _splitKeys(_secondaryKeysCtrl.text, _match);
     final title = _titleCtrl.text.trim();
     final content = _contentCtrl.text.trim();
+    final group = _groupCtrl.text.trim();
 
     if (keys.isEmpty || content.isEmpty) {
       _showValidationError(
@@ -201,8 +260,26 @@ class _WorldInfoEntryEditorPageState extends State<_WorldInfoEntryEditorPage> {
       return;
     }
 
+    if (keys.length > 20 ||
+        secondaryKeys.length > 20 ||
+        content.runes.length > 4000 ||
+        group.runes.length > 64) {
+      _showValidationError(
+        l10n.studioWiEntryInvalidTitle,
+        l10n.studioWiLimitError,
+      );
+      return;
+    }
+
     if (_match == WorldInfoMatchMode.regex) {
       for (final key in [...keys, ...secondaryKeys]) {
+        if (key.runes.length > 200) {
+          _showValidationError(
+            l10n.studioWiEntryInvalidTitle,
+            l10n.studioWiLimitError,
+          );
+          return;
+        }
         try {
           RegExp(key, caseSensitive: _caseSensitive);
         } on FormatException {
@@ -217,6 +294,7 @@ class _WorldInfoEntryEditorPageState extends State<_WorldInfoEntryEditorPage> {
 
     final parsedMetrics = CharacterStudioDraft.parseConditionLines(
       _unlockMetricsCtrl.text,
+      validMetricIds: widget.validMetricIds,
     );
     if (parsedMetrics.errors.isNotEmpty) {
       _showValidationError(
@@ -228,9 +306,37 @@ class _WorldInfoEntryEditorPageState extends State<_WorldInfoEntryEditorPage> {
       return;
     }
 
+    final minRaw = _unlockMinIntimacyCtrl.text.trim();
+    final maxRaw = _unlockMaxIntimacyCtrl.text.trim();
+    var minIntimacy = minRaw.isEmpty ? null : int.tryParse(minRaw);
+    var maxIntimacy = maxRaw.isEmpty ? null : int.tryParse(maxRaw);
+    if ((minRaw.isNotEmpty && minIntimacy == null) ||
+        (maxRaw.isNotEmpty && maxIntimacy == null)) {
+      _showValidationError(
+        l10n.studioWiEntryInvalidTitle,
+        l10n.studioInvalidNumberError,
+      );
+      return;
+    }
+
+    final priority = _parseRequiredInt(_priorityCtrl.text, 10);
+    final depth = _parseRequiredInt(_depthCtrl.text, 4);
+    final probability = _parseRequiredInt(_probabilityCtrl.text, 100);
+    final sticky = _parseRequiredInt(_stickyCtrl.text, 0);
+    final cooldown = _parseRequiredInt(_cooldownCtrl.text, 0);
+    if (priority == null ||
+        depth == null ||
+        probability == null ||
+        sticky == null ||
+        cooldown == null) {
+      _showValidationError(
+        l10n.studioWiEntryInvalidTitle,
+        l10n.studioInvalidNumberError,
+      );
+      return;
+    }
+
     final stageIds = _splitComma(_unlockStagesCtrl.text);
-    var minIntimacy = int.tryParse(_unlockMinIntimacyCtrl.text.trim());
-    var maxIntimacy = int.tryParse(_unlockMaxIntimacyCtrl.text.trim());
     if (minIntimacy != null) minIntimacy = minIntimacy.clamp(0, 100);
     if (maxIntimacy != null) maxIntimacy = maxIntimacy.clamp(0, 100);
     if (minIntimacy != null &&
@@ -249,8 +355,7 @@ class _WorldInfoEntryEditorPageState extends State<_WorldInfoEntryEditorPage> {
       hiddenUntilUnlocked: _unlockHidden,
     );
 
-    final id =
-        widget.entry?.id ?? 'wi_${DateTime.now().microsecondsSinceEpoch}';
+    final id = _generateUniqueId();
     final result = WorldInfoEntry(
       id: id,
       title: title.isEmpty ? keys.first : title,
@@ -261,18 +366,15 @@ class _WorldInfoEntryEditorPageState extends State<_WorldInfoEntryEditorPage> {
       match: _match,
       caseSensitive: _caseSensitive,
       content: content,
-      priority: int.tryParse(_priorityCtrl.text.trim()) ?? 10,
+      priority: priority,
       enabled: _enabled,
       position: _position,
-      depth: (int.tryParse(_depthCtrl.text.trim()) ?? 4).clamp(0, 1000),
-      group: _groupCtrl.text.trim(),
-      probability: (int.tryParse(_probabilityCtrl.text.trim()) ?? 100).clamp(
-        0,
-        100,
-      ),
+      depth: depth.clamp(0, 1000),
+      group: group,
+      probability: probability.clamp(0, 100),
       recursive: _recursive,
-      sticky: (int.tryParse(_stickyCtrl.text.trim()) ?? 0).clamp(0, 1000),
-      cooldown: (int.tryParse(_cooldownCtrl.text.trim()) ?? 0).clamp(0, 1000),
+      sticky: sticky.clamp(0, 1000),
+      cooldown: cooldown.clamp(0, 1000),
       unlock: (unlockCandidate.hasConditions || unlockCandidate.hiddenUntilUnlocked)
           ? unlockCandidate
           : null,
@@ -287,6 +389,8 @@ class _WorldInfoEntryEditorPageState extends State<_WorldInfoEntryEditorPage> {
     required String placeholder,
     int minLines = 1,
     int maxLines = 1,
+    TextInputType? keyboardType,
+    ValueChanged<String>? onChanged,
   }) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
@@ -306,6 +410,8 @@ class _WorldInfoEntryEditorPageState extends State<_WorldInfoEntryEditorPage> {
             placeholder: placeholder,
             minLines: minLines,
             maxLines: maxLines,
+            keyboardType: keyboardType,
+            onChanged: onChanged,
             radius: 11,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
             style: SwiftTypography.body(context).copyWith(fontSize: 14),
@@ -364,15 +470,23 @@ class _WorldInfoEntryEditorPageState extends State<_WorldInfoEntryEditorPage> {
                 ),
                 _field(
                   context,
-                  label: l10n.studioWiEntryKeysLabel,
+                  label: _match == WorldInfoMatchMode.regex
+                      ? l10n.studioWiKeysRegexLabel
+                      : l10n.studioWiEntryKeysLabel,
                   controller: _keysCtrl,
                   placeholder: l10n.studioWiEntryKeysPlaceholder,
+                  minLines: _match == WorldInfoMatchMode.regex ? 2 : 1,
+                  maxLines: _match == WorldInfoMatchMode.regex ? 5 : 2,
                 ),
                 _field(
                   context,
-                  label: l10n.studioWiEntrySecKeysLabel,
+                  label: _match == WorldInfoMatchMode.regex
+                      ? l10n.studioWiSecondaryRegexLabel
+                      : l10n.studioWiEntrySecKeysLabel,
                   controller: _secondaryKeysCtrl,
                   placeholder: l10n.studioWiEntrySecKeysPlaceholder,
+                  minLines: _match == WorldInfoMatchMode.regex ? 2 : 1,
+                  maxLines: _match == WorldInfoMatchMode.regex ? 5 : 2,
                 ),
                 _field(
                   context,
@@ -440,7 +554,7 @@ class _WorldInfoEntryEditorPageState extends State<_WorldInfoEntryEditorPage> {
                           ),
                         ],
                         selected: _match,
-                        onChanged: (m) => setState(() => _match = m),
+                        onChanged: _onMatchModeChanged,
                       ),
                       const SizedBox(height: 12),
                       Text(
@@ -456,7 +570,7 @@ class _WorldInfoEntryEditorPageState extends State<_WorldInfoEntryEditorPage> {
                         runSpacing: 6,
                         children: [
                           for (final pos in [
-                            ('system', 'System'),
+                            ('system', l10n.studioWiPosSystem),
                             ('before_preset', l10n.studioWiPosBeforePreset),
                             ('after_preset', l10n.studioWiPosAfterPreset),
                             ('at_depth', l10n.studioWiPosAtDepth),
@@ -525,6 +639,7 @@ class _WorldInfoEntryEditorPageState extends State<_WorldInfoEntryEditorPage> {
                           label: l10n.studioWiUnlockStagesLabel,
                           controller: _unlockStagesCtrl,
                           placeholder: l10n.studioWiUnlockStagesPh,
+                          onChanged: (_) => setState(() {}),
                         ),
                         Padding(
                           padding: const EdgeInsets.symmetric(
@@ -550,6 +665,7 @@ class _WorldInfoEntryEditorPageState extends State<_WorldInfoEntryEditorPage> {
                                     SwiftTextField(
                                       controller: _unlockMinIntimacyCtrl,
                                       placeholder: '0-100',
+                                      keyboardType: TextInputType.number,
                                       radius: 10,
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 10,
@@ -577,6 +693,7 @@ class _WorldInfoEntryEditorPageState extends State<_WorldInfoEntryEditorPage> {
                                     SwiftTextField(
                                       controller: _unlockMaxIntimacyCtrl,
                                       placeholder: '0-100',
+                                      keyboardType: TextInputType.number,
                                       radius: 10,
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 10,
@@ -616,6 +733,7 @@ class _WorldInfoEntryEditorPageState extends State<_WorldInfoEntryEditorPage> {
                   label: l10n.studioWiEntryPriority,
                   controller: _priorityCtrl,
                   placeholder: '10',
+                  keyboardType: TextInputType.number,
                 ),
                 if (_position == 'at_depth')
                   _field(
@@ -623,6 +741,7 @@ class _WorldInfoEntryEditorPageState extends State<_WorldInfoEntryEditorPage> {
                     label: l10n.studioWiEntryDepth,
                     controller: _depthCtrl,
                     placeholder: '4',
+                    keyboardType: TextInputType.number,
                   ),
                 _field(
                   context,
@@ -635,18 +754,21 @@ class _WorldInfoEntryEditorPageState extends State<_WorldInfoEntryEditorPage> {
                   label: l10n.studioWiEntryProbability,
                   controller: _probabilityCtrl,
                   placeholder: '100',
+                  keyboardType: TextInputType.number,
                 ),
                 _field(
                   context,
                   label: l10n.studioWiEntrySticky,
                   controller: _stickyCtrl,
                   placeholder: '0',
+                  keyboardType: TextInputType.number,
                 ),
                 _field(
                   context,
                   label: l10n.studioWiEntryCooldown,
                   controller: _cooldownCtrl,
                   placeholder: '0',
+                  keyboardType: TextInputType.number,
                 ),
               ],
             ),

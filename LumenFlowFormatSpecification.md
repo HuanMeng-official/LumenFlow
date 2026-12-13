@@ -300,7 +300,7 @@ Optional character growth blueprint (`_format: "lumenflow_character_growth"`, `_
 
 ## 7. Generator output
 
-The bundled generator at `assets/gen/` exports a character card ZIP. It writes `manifest.json` first and computes SHA-256 for every payload with Web Crypto. A typical manifest:
+The built-in Character Card Studio (`lib/screens/character_studio/`) exports a character card ZIP via `LumenflowArchive`. It writes `manifest.json` first and computes SHA-256 for every payload. A typical manifest:
 
 ```json
 {

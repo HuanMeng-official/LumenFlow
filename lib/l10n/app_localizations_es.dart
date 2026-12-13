@@ -2941,4 +2941,136 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get studioRawToStructuredConfirmAction => 'Cambiar';
+
+  @override
+  String get studioWiPosSystem => 'Sistema';
+
+  @override
+  String get studioCopySuffix => ' (Copia)';
+
+  @override
+  String get studioWiNameLabel => 'Nombre del mundo';
+
+  @override
+  String get studioWiNamePlaceholder => 'p. ej., Lore de Starport';
+
+  @override
+  String get studioWiDescLabel => 'Descripción';
+
+  @override
+  String get studioWiDescPlaceholder => 'Descripción breve';
+
+  @override
+  String get studioWiMerge => 'Combinar';
+
+  @override
+  String studioWiMergeSuccess(int count) {
+    return 'Se combinaron $count entradas';
+  }
+
+  @override
+  String get studioWiSelectVisible => 'Seleccionar todo';
+
+  @override
+  String get studioWiClearSelection => 'Limpiar selección';
+
+  @override
+  String get studioWiEnableSelected => 'Activar selección';
+
+  @override
+  String get studioWiDisableSelected => 'Desactivar selección';
+
+  @override
+  String get studioWiDeleteSelected => 'Eliminar selección';
+
+  @override
+  String studioWiSelectedCount(int count) {
+    return '$count seleccionados';
+  }
+
+  @override
+  String get studioWiLimitError => 'Se superó el límite de información del mundo (máx. 500 entradas, contenido <= 4000, <= 20 claves, regex <= 200, grupo <= 64).';
+
+  @override
+  String get studioWiKeysRegexLabel => 'Claves Regex primarias (una por línea)';
+
+  @override
+  String get studioWiSecondaryRegexLabel => 'Claves Regex secundarias (una por línea, opcional)';
+
+  @override
+  String get studioWiTestHint => 'Un mensaje por línea; la última línea es el mensaje actual.';
+
+  @override
+  String get studioWiTestStageLabel => 'Etapa simulada';
+
+  @override
+  String get studioWiTestIntimacyLabel => 'Intimidad simulada';
+
+  @override
+  String get studioWiSkipDisabled => 'Desactivada';
+
+  @override
+  String get studioWiSkipStageLocked => 'Etapa bloqueada';
+
+  @override
+  String get studioWiSkipMetricLocked => 'Métrica bloqueada';
+
+  @override
+  String get studioWiSkipNoPrimaryKey => 'Sin clave primaria';
+
+  @override
+  String get studioWiSkipMissingSecondaryKey => 'Falta clave secundaria';
+
+  @override
+  String get studioWiSkipCooldown => 'En enfriamiento';
+
+  @override
+  String get studioWiSkipProbability => 'Probabilidad no activada';
+
+  @override
+  String get studioWiSkipGroup => 'Conflicto de grupo';
+
+  @override
+  String get studioWiSkipBudget => 'Presupuesto excedido';
+
+  @override
+  String get studioDraftDuplicate => 'Duplicar';
+
+  @override
+  String get studioDraftRename => 'Renombrar';
+
+  @override
+  String get studioDraftRenameHint => 'Nombre del borrador';
+
+  @override
+  String get studioImportFileAction => 'Cargar .xml / .lumenflow en el estudio';
+
+  @override
+  String get studioDownloadXml => 'Descargar XML';
+
+  @override
+  String get studioCopyXml => 'Copiar contenido';
+
+  @override
+  String get studioCopied => 'Copiado al portapapeles';
+
+  @override
+  String get studioClearForm => 'Limpiar formulario';
+
+  @override
+  String get studioClearFormConfirm => '¿Limpiar todos los campos, mundo, crecimiento e imágenes?';
+
+  @override
+  String studioValidationFailed(String error) {
+    return 'Validación fallida: $error';
+  }
+
+  @override
+  String get studioGrowthTextTooLong => 'El texto supera el límite (nombre <= 80, descripción <= 300, overlay <= 2000, etiqueta de intimidad <= 40).';
+
+  @override
+  String get studioAutoSavedIndicator => 'Guardado auto.';
+
+  @override
+  String get studioInvalidNumberError => 'Introduce un número entero válido.';
 }

@@ -2,12 +2,13 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 
 import '../models/character_studio_draft.dart';
 
-/// 原生角色卡工作室的本地草稿持久化服务（支持多草稿与图片缓存）。
+/// 原生角色卡工作室的本地草稿持久化服务（支持多草稿、图片缓存与按 ID 串行锁）。
 class CharacterStudioDraftService {
   CharacterStudioDraftService({
     Future<Directory> Function()? appDataDirectoryProvider,
@@ -17,13 +18,51 @@ class CharacterStudioDraftService {
   static final CharacterStudioDraftService instance =
       CharacterStudioDraftService();
 
+  static final RegExp _safeSlug = RegExp(r'^[a-zA-Z0-9_-]{1,80}$');
+  static final RegExp _stageSlug = RegExp(r'^[a-z][a-z0-9_]{0,31}$');
+
   final Future<Directory> Function() _appDataDirectoryProvider;
+  final Map<String, Future<void>> _locks = {};
+
+  Future<T> _serialized<T>(String key, Future<T> Function() action) {
+    final prev = _locks[key] ?? Future<void>.value();
+    final future = prev.catchError((_) {}).then((_) => action());
+    final tail = future.then<void>((_) {}, onError: (_) {});
+    _locks[key] = tail;
+    tail.whenComplete(() {
+      if (identical(_locks[key], tail)) {
+        _locks.remove(key);
+      }
+    });
+    return future;
+  }
 
   Future<Directory> _rootDir() async {
     final base = await _appDataDirectoryProvider();
     final dir = Directory(path.join(base.path, 'character_studio_drafts'));
     if (!await dir.exists()) {
       await dir.create(recursive: true);
+    }
+    return dir;
+  }
+
+  String _dirNameForDraftId(String id) {
+    final trimmed = id.trim();
+    if (trimmed.isEmpty) {
+      throw ArgumentError.value(id, 'id', 'Draft id must not be empty');
+    }
+    if (_safeSlug.hasMatch(trimmed)) {
+      return trimmed;
+    }
+    final digest = sha256.convert(utf8.encode(trimmed)).toString();
+    return 'd_${digest.substring(0, 24)}';
+  }
+
+  Directory _resolveDraftDir(Directory root, String id) {
+    final dirName = _dirNameForDraftId(id);
+    final dir = Directory(path.join(root.path, dirName));
+    if (!path.isWithin(root.path, dir.path) || dir.path == root.path) {
+      throw ArgumentError.value(id, 'id', 'Unsafe draft id');
     }
     return dir;
   }
@@ -72,6 +111,7 @@ class CharacterStudioDraftService {
       await for (final stageEntity in stagesDir.list()) {
         if (stageEntity is! Directory) continue;
         final stageId = path.basename(stageEntity.path);
+        if (!_stageSlug.hasMatch(stageId)) continue;
         final av = File(path.join(stageEntity.path, 'avatar.png'));
         if (await av.exists()) {
           stageAvatarBytes[stageId] = await av.readAsBytes();
@@ -92,46 +132,74 @@ class CharacterStudioDraftService {
     );
   }
 
-  Future<void> saveDraft(CharacterStudioDraft draft) async {
-    final root = await _rootDir();
-    final safeId = draft.id.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
-    final dir = Directory(path.join(root.path, safeId));
-    await dir.create(recursive: true);
+  Future<void> saveDraft(CharacterStudioDraft draft) {
+    final key = _dirNameForDraftId(draft.id);
+    return _serialized(key, () async {
+      final root = await _rootDir();
+      final dir = _resolveDraftDir(root, draft.id);
+      await dir.create(recursive: true);
 
-    final metaFile = File(path.join(dir.path, 'draft.json'));
-    await metaFile.writeAsString(jsonEncode(draft.toJson()), flush: true);
-
-    Future<void> syncFile(String rel, Uint8List? bytes) async {
-      final file = File(path.join(dir.path, rel));
-      if (bytes == null) {
-        if (await file.exists()) await file.delete();
-        return;
+      // 原子写入 draft.json，避免写入中断导致损坏。
+      final metaFile = File(path.join(dir.path, 'draft.json'));
+      final tmpFile = File(path.join(dir.path, 'draft.json.tmp'));
+      await tmpFile.writeAsString(jsonEncode(draft.toJson()), flush: true);
+      if (await metaFile.exists()) {
+        await metaFile.delete();
       }
-      await file.parent.create(recursive: true);
-      await file.writeAsBytes(bytes, flush: true);
-    }
+      await tmpFile.rename(metaFile.path);
 
-    await syncFile('avatar.png', draft.avatarBytes);
-    await syncFile('illustration.png', draft.illustrationBytes);
+      Future<void> syncFile(String rel, Uint8List? bytes) async {
+        final file = File(path.join(dir.path, rel));
+        if (!path.isWithin(dir.path, file.path)) return;
+        if (bytes == null) {
+          if (await file.exists()) await file.delete();
+          return;
+        }
+        await file.parent.create(recursive: true);
+        await file.writeAsBytes(bytes, flush: true);
+      }
 
-    final stagesDir = Directory(path.join(dir.path, 'stages'));
-    if (await stagesDir.exists()) {
-      await stagesDir.delete(recursive: true);
-    }
-    for (final entry in draft.stageAvatarBytes.entries) {
-      await syncFile('stages/${entry.key}/avatar.png', entry.value);
-    }
-    for (final entry in draft.stageIllustrationBytes.entries) {
-      await syncFile('stages/${entry.key}/illustration.png', entry.value);
-    }
+      await syncFile('avatar.png', draft.avatarBytes);
+      await syncFile('illustration.png', draft.illustrationBytes);
+
+      // 按差异同步 stages/，避免无谓的整目录删除竞态。
+      final stagesDir = Directory(path.join(dir.path, 'stages'));
+      final validStageIds = <String>{
+        ...draft.stageAvatarBytes.keys.where(_stageSlug.hasMatch),
+        ...draft.stageIllustrationBytes.keys.where(_stageSlug.hasMatch),
+      };
+
+      if (await stagesDir.exists()) {
+        await for (final entity in stagesDir.list()) {
+          if (entity is! Directory) continue;
+          final stageId = path.basename(entity.path);
+          if (!validStageIds.contains(stageId)) {
+            await entity.delete(recursive: true);
+          }
+        }
+      }
+
+      for (final stageId in validStageIds) {
+        await syncFile(
+          'stages/$stageId/avatar.png',
+          draft.stageAvatarBytes[stageId],
+        );
+        await syncFile(
+          'stages/$stageId/illustration.png',
+          draft.stageIllustrationBytes[stageId],
+        );
+      }
+    });
   }
 
-  Future<void> deleteDraft(String id) async {
-    final root = await _rootDir();
-    final safeId = id.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
-    final dir = Directory(path.join(root.path, safeId));
-    if (await dir.exists()) {
-      await dir.delete(recursive: true);
-    }
+  Future<void> deleteDraft(String id) {
+    final key = _dirNameForDraftId(id);
+    return _serialized(key, () async {
+      final root = await _rootDir();
+      final dir = _resolveDraftDir(root, id);
+      if (await dir.exists()) {
+        await dir.delete(recursive: true);
+      }
+    });
   }
 }

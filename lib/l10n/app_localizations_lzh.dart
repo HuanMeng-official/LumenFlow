@@ -2941,4 +2941,136 @@ class AppLocalizationsLzh extends AppLocalizations {
 
   @override
   String get studioRawToStructuredConfirmAction => '續行切換';
+
+  @override
+  String get studioWiPosSystem => '系統注入';
+
+  @override
+  String get studioCopySuffix => '（摹本）';
+
+  @override
+  String get studioWiNameLabel => '世界書名';
+
+  @override
+  String get studioWiNamePlaceholder => '如：星港輿圖';
+
+  @override
+  String get studioWiDescLabel => '略述';
+
+  @override
+  String get studioWiDescPlaceholder => '簡述大旨與用途';
+
+  @override
+  String get studioWiMerge => '併入';
+
+  @override
+  String studioWiMergeSuccess(int count) {
+    return '已併入 $count 條目';
+  }
+
+  @override
+  String get studioWiSelectVisible => '全選可見';
+
+  @override
+  String get studioWiClearSelection => '釋去所選';
+
+  @override
+  String get studioWiEnableSelected => '啟用所選';
+
+  @override
+  String get studioWiDisableSelected => '停用所選';
+
+  @override
+  String get studioWiDeleteSelected => '刪去所選';
+
+  @override
+  String studioWiSelectedCount(int count) {
+    return '已擇 $count 條';
+  }
+
+  @override
+  String get studioWiLimitError => '逾越世界書之限（至多五百條、正文不逾四千字、關鍵詞各不逾二十、正則不逾二百字、組名不逾六十四字）。';
+
+  @override
+  String get studioWiKeysRegexLabel => '主正則詞（每行一條）';
+
+  @override
+  String get studioWiSecondaryRegexLabel => '次正則詞（每行一條，可選）';
+
+  @override
+  String get studioWiTestHint => '每行一言，末行視作今語。';
+
+  @override
+  String get studioWiTestStageLabel => '擬定階段';
+
+  @override
+  String get studioWiTestIntimacyLabel => '擬定親密';
+
+  @override
+  String get studioWiSkipDisabled => '已停用';
+
+  @override
+  String get studioWiSkipStageLocked => '階段未啟';
+
+  @override
+  String get studioWiSkipMetricLocked => '數值未及';
+
+  @override
+  String get studioWiSkipNoPrimaryKey => '未中主詞';
+
+  @override
+  String get studioWiSkipMissingSecondaryKey => '未中次詞';
+
+  @override
+  String get studioWiSkipCooldown => '冷卻中';
+
+  @override
+  String get studioWiSkipProbability => '機緣未中';
+
+  @override
+  String get studioWiSkipGroup => '同組相斥';
+
+  @override
+  String get studioWiSkipBudget => '逾越預算';
+
+  @override
+  String get studioDraftDuplicate => '復寫';
+
+  @override
+  String get studioDraftRename => '更名';
+
+  @override
+  String get studioDraftRenameHint => '鍵入草稿之名';
+
+  @override
+  String get studioImportFileAction => '由 .xml / .lumenflow 載入作坊';
+
+  @override
+  String get studioDownloadXml => '匯出純 XML';
+
+  @override
+  String get studioCopyXml => '抄錄正文';
+
+  @override
+  String get studioCopied => '已錄於剪貼板';
+
+  @override
+  String get studioClearForm => '清空諸項';
+
+  @override
+  String get studioClearFormConfirm => '確欲清空當下諸項設定與圖畫乎？';
+
+  @override
+  String studioValidationFailed(String error) {
+    return '核驗未過：$error';
+  }
+
+  @override
+  String get studioGrowthTextTooLong => '文字逾越上限（名號不逾八十、略述不逾三百、覆寫不逾二千、親密名不逾四十）。';
+
+  @override
+  String get studioAutoSavedIndicator => '已自動存檔';
+
+  @override
+  String get studioInvalidNumberError => '請鍵入有效整數。';
 }

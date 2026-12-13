@@ -19,7 +19,7 @@
 - **13 AI platforms, 4 protocols** – OpenAI, Claude, Gemini, DeepSeek, Kimi, MiniMax, Zhipu, SiliconFlow, Xiaomi MiMo, Grok, OpenRouter, LM Studio and any OpenAI-compatible endpoint.
 - **Agentic tool loop** – built-in tools, DeepSeek web search/fetch and MCP servers, with visible, persisted tool activity.
 - **Long-conversation memory** – rolling summaries, active notes, on-demand recall and a dedicated role-play state viewer.
-- **Role cards & world info** – XML/TXT/`.lumenflow` cards, keyword-activated world info, character growth stages, avatars and illustrations, plus a bundled web card generator.
+- **Role cards & world info** – XML/TXT/`.lumenflow` cards, keyword-activated world info, character growth stages, avatars and illustrations, plus a built-in native Character Card Studio.
 - **Liquid Glass UI** – iOS 26 / macOS 26 style interface with calibrated rendering for every platform (3D refraction on Android/iOS/macOS, a tuned 2D look on Windows/Linux with an optional premium 3D switch).
 - **Local-first** – SQLite storage, credentials stay on the device, `.lumenflow` archives for backup and sharing.
 
@@ -61,7 +61,7 @@
 - Localized built-in cards plus user-imported XML, TXT and `.lumenflow` cards, with tags, language filters, token estimates and duplicate detection. See [built-in presets](./README/presets.md).
 - World info: background and keyword-activated entries with positions/depth, recursion, inclusion groups, probability, sticky/cooldown, token budgets and an activation preview.
 - Character growth blueprints with stages, metrics, transitions and stage images.
-- **Card generator**: a local web page (served by the app on loopback ports 5050–5059, or run `python open_generator.py`) with the same Liquid Glass look. It edits fields, world info and growth, tests activation, keeps multiple drafts (IndexedDB with `localStorage` fallback) and exports `.lumenflow`.
+- **Character Card Studio**: built directly into the app with Liquid Glass UI. It supports structured forms and raw XML/TXT editing, World Info editing (import/merge/export, bulk actions, growth-aware activation testing), character growth blueprints and stage images, avatar/illustration transcoding, multi-draft auto-save (duplicate/rename/delete), direct saving to the local preset library, and `.lumenflow` / `.xml` export.
 
 ### Data & Export
 
@@ -110,7 +110,7 @@ lib/
 ├── services/              # AI service, SQLite, memory, archives, world info, notifications, settings
 ├── utils/                 # Helpers and code-highlight theme
 └── widgets/               # Message bubbles, settings scaffolds, preset views
-assets/                    # Fonts, prompts/presets, card generator, platform icons
+assets/                    # Fonts, prompts/presets, platform icons
 ```
 
 ## Build
@@ -171,7 +171,7 @@ Application source: [MIT](./LICENSE). Bundled Noto Sans SC fonts: SIL OFL 1.1 ([
 
 - [Flutter](https://flutter.dev/), `cupertino_ui`, `material_ui` and [`liquid_glass_widgets`](https://pub.dev/packages/liquid_glass_widgets)
 - AI providers: OpenAI, Anthropic, Google, DeepSeek, Moonshot, MiniMax, Zhipu, SiliconFlow, Xiaomi, xAI, OpenRouter, LM Studio
-- [Noto Sans SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC) (OFL 1.1), [JSZip](https://stuk.github.io/jszip/) (MIT), [Cupertino Icons](https://pub.dev/packages/cupertino_icons)
+- [Noto Sans SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC) (OFL 1.1), [Cupertino Icons](https://pub.dev/packages/cupertino_icons)
 - [Model Context Protocol](https://modelcontextprotocol.io/)
 
 ## Sponsor
