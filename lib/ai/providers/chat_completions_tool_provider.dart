@@ -57,19 +57,18 @@ class ChatCompletionsToolProvider implements AIStreamingProvider {
       );
     }
 
-    final client = _clientFactory();
-    try {
-      for (var attempt = 0; ; attempt++) {
-        request.cancellationToken?.throwIfCancelled();
+    for (var attempt = 0; ; attempt++) {
+      request.cancellationToken?.throwIfCancelled();
 
-        final toolBuilders = <int, _ToolCallBuilder>{};
-        final decoder = SseDecoder();
-        final reasoningBuffer = StringBuffer();
-        var sawTerminal = false;
-        var hasYielded = false;
+      final client = _clientFactory();
+      final toolBuilders = <int, _ToolCallBuilder>{};
+      final decoder = SseDecoder();
+      final reasoningBuffer = StringBuffer();
+      var sawTerminal = false;
+      var hasYielded = false;
 
-        try {
-          final response = await _sendOnce(client, request);
+      try {
+        final response = await _sendOnce(client, request);
           final contentType = (response.headers['content-type'] ??
                   response.headers['Content-Type'] ??
                   '')
@@ -170,10 +169,9 @@ class ChatCompletionsToolProvider implements AIStreamingProvider {
             continue;
           }
           throw aiError;
+        } finally {
+          client.close();
         }
-      }
-    } finally {
-      client.close();
     }
   }
 
@@ -187,6 +185,20 @@ class ChatCompletionsToolProvider implements AIStreamingProvider {
       );
     }
     if (error is SocketException) {
+      return AIError(
+        type: AIErrorType.network,
+        message: error.message,
+        cause: error,
+      );
+    }
+    if (error is HttpException) {
+      return AIError(
+        type: AIErrorType.network,
+        message: error.message,
+        cause: error,
+      );
+    }
+    if (error is TlsException && error is! CertificateException) {
       return AIError(
         type: AIErrorType.network,
         message: error.message,

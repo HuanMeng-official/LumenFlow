@@ -26,6 +26,8 @@ object SnackbarNotificationManager {
     private const val TAG = "LiveUpdate"
     const val CHANNEL_ID = "live_updates_channel_id"
     private const val CHANNEL_NAME = "LumenFlow Live Updates"
+    const val BACKGROUND_CHANNEL_ID = "background_generation_channel_id"
+    private const val BACKGROUND_CHANNEL_NAME = "LumenFlow Background Generation"
     const val NOTIFICATION_ID = 9999
 
     private const val MIN_UPDATE_INTERVAL_MS = 400L
@@ -77,6 +79,17 @@ object SnackbarNotificationManager {
             setShowBadge(false)
         }
         manager.createNotificationChannel(channel)
+
+        val bgChannel = NotificationChannel(
+            BACKGROUND_CHANNEL_ID,
+            BACKGROUND_CHANNEL_NAME,
+            NotificationManager.IMPORTANCE_LOW,
+        ).apply {
+            setSound(null, null)
+            enableVibration(false)
+            setShowBadge(false)
+        }
+        manager.createNotificationChannel(bgChannel)
         return true
     }
 
@@ -196,6 +209,96 @@ object SnackbarNotificationManager {
             Log.w(TAG, "Failed to post Live Update notification", e)
             false
         }
+    }
+
+    /**
+     * Synchronously marks a Live Update session as active before the foreground
+     * service's `onStartCommand` finishes posting its initial notification,
+     * preventing early streaming chunks from being dropped.
+     */
+    @RequiresApi(Build.VERSION_CODES.BAKLAVA)
+    fun prepareSession(
+        context: Context,
+        title: String? = null,
+        statusText: String? = null,
+        shortCriticalText: String? = null,
+    ) {
+        val ctx = context.applicationContext ?: context
+        initialize(ctx)
+        clearPendingCallbacks()
+        sessionId.incrementAndGet()
+        isRunning.set(true)
+        startedAtWallMs = System.currentTimeMillis()
+        lastNotifyElapsedMs = SystemClock.elapsedRealtime()
+
+        customTitle = title?.trim().orEmpty().ifEmpty { "LumenFlow" }
+        defaultStatusText = statusText?.trim().orEmpty().ifEmpty { "Thinking..." }
+        defaultShortCriticalText = sanitizeShortCriticalText(shortCriticalText, "AI")
+    }
+
+    /**
+     * Prepares notification state and returns a Notification suitable for
+     * [AiGenerationForegroundService] to pass into `startForeground()`.
+     * On Android 16+ with [useLiveUpdate] enabled, this returns the full
+     * promoted Live Update ProgressStyle notification sharing [NOTIFICATION_ID]
+     * so there is never a duplicate notification.
+     */
+    fun buildForegroundNotification(
+        context: Context,
+        title: String? = null,
+        statusText: String? = null,
+        shortCriticalText: String? = null,
+        useLiveUpdate: Boolean = false,
+    ): android.app.Notification {
+        val ctx = context.applicationContext ?: context
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            initialize(ctx)
+        }
+
+        val resolvedTitle = title?.trim().orEmpty().ifEmpty { "LumenFlow" }
+        val resolvedStatus = statusText?.trim().orEmpty().ifEmpty { "Thinking..." }
+
+        if (useLiveUpdate && Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+            if (!isRunning.get()) {
+                prepareSession(
+                    context = ctx,
+                    title = resolvedTitle,
+                    statusText = resolvedStatus,
+                    shortCriticalText = shortCriticalText,
+                )
+            }
+
+            val builder = NotificationCompat.Builder(ctx, CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_stat_lumenflow)
+                .setContentTitle(customTitle)
+                .setContentText(defaultStatusText)
+                .setShortCriticalText(defaultShortCriticalText)
+                .setOngoing(true)
+                .setRequestPromotedOngoing(true)
+                .setOnlyAlertOnce(true)
+                .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setWhen(startedAtWallMs)
+                .setShowWhen(true)
+                .setStyle(buildProgressStyle(ctx, progress = 0, isIndeterminate = true))
+
+            buildContentIntent(ctx)?.let { builder.setContentIntent(it) }
+            return builder.build()
+        }
+
+        val builder = NotificationCompat.Builder(ctx, BACKGROUND_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_lumenflow)
+            .setContentTitle(resolvedTitle)
+            .setContentText(resolvedStatus)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+            .setProgress(0, 0, true)
+
+        buildContentIntent(ctx)?.let { builder.setContentIntent(it) }
+        return builder.build()
     }
 
     @RequiresApi(Build.VERSION_CODES.BAKLAVA)

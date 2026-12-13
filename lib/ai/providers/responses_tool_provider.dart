@@ -159,15 +159,14 @@ class ResponsesToolProvider
   Stream<AIStreamEvent> stream(AIRequest request) async* {
     request.cancellationToken?.throwIfCancelled();
 
-    final client = _clientFactory();
-    try {
-      for (var attempt = 0; ; attempt++) {
-        request.cancellationToken?.throwIfCancelled();
+    for (var attempt = 0; ; attempt++) {
+      request.cancellationToken?.throwIfCancelled();
 
-        final builders = <Object, _ToolCallBuilder>{};
-        final indexToKey = <int, Object>{};
-        final reasoningItems = <Map<String, dynamic>>[];
-        final decoder = SseDecoder();
+      final client = _clientFactory();
+      final builders = <Object, _ToolCallBuilder>{};
+      final indexToKey = <int, Object>{};
+      final reasoningItems = <Map<String, dynamic>>[];
+      final decoder = SseDecoder();
         final answer = StringBuffer();
         final reasoning = StringBuffer();
         var sawTerminal = false;
@@ -307,10 +306,9 @@ class ResponsesToolProvider
             continue;
           }
           throw aiError;
+        } finally {
+          client.close();
         }
-      }
-    } finally {
-      client.close();
     }
   }
 
@@ -324,6 +322,20 @@ class ResponsesToolProvider
       );
     }
     if (error is SocketException) {
+      return AIError(
+        type: AIErrorType.network,
+        message: error.message,
+        cause: error,
+      );
+    }
+    if (error is HttpException) {
+      return AIError(
+        type: AIErrorType.network,
+        message: error.message,
+        cause: error,
+      );
+    }
+    if (error is TlsException && error is! CertificateException) {
       return AIError(
         type: AIErrorType.network,
         message: error.message,

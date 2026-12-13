@@ -27,6 +27,7 @@ import '../services/memory_service.dart';
 import '../services/settings_service.dart';
 import '../services/notification_service.dart';
 import '../services/live_update_service.dart';
+import '../services/background_execution_service.dart';
 import '../services/preset_repository.dart';
 import '../services/user_service.dart';
 import '../services/world_info_service.dart';
@@ -114,6 +115,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   final SettingsService _settingsService = SettingsService();
   final NotificationService _notificationService = NotificationService();
   final LiveUpdateService _liveUpdateService = LiveUpdateService();
+  final BackgroundExecutionService _backgroundExecutionService =
+      BackgroundExecutionService();
+  BackgroundTaskLease? _activeBackgroundLease;
   final PresetRepository _presetRepository = PresetRepository.instance;
   final UserService _userService = UserService();
 
@@ -217,7 +221,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     widget.controller?.detach();
     // 取消所有定时器
     _setStateTimer?.cancel();
-    // 释放发送控制器
+    // 释放发送控制器与移动端后台保活租约
+    final lease = _activeBackgroundLease;
+    _activeBackgroundLease = null;
+    if (lease != null) {
+      unawaited(lease.release(keepNotification: false));
+    }
     final controller = _sendController;
     if (controller != null) {
       if (Platform.isAndroid && _liveUpdateService.isAvailable) {
@@ -1107,18 +1116,47 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _scrollToBottom(force: true);
     await _saveCurrentConversation();
 
-    // 启动 Android 16+ Live Update 通知（确保已完成初始化）
+    // 启动移动端后台保活与 Android 16+ Live Update 通知
     final liveUpdateTitle = l10n.liveUpdateAIResponse;
-    var liveUpdateActive = false;
+    var useLiveUpdate = false;
     if (Platform.isAndroid && _liveUpdateEnabled) {
       await _liveUpdateService.initialize();
-      if (_liveUpdateService.isAvailable) {
+      useLiveUpdate = _liveUpdateService.isAvailable;
+    }
+
+    final previousLease = _activeBackgroundLease;
+    _activeBackgroundLease = null;
+    if (previousLease != null) {
+      await previousLease.release(keepNotification: false);
+    }
+
+    final backgroundLease = await _backgroundExecutionService.beginTask(
+      title: liveUpdateTitle,
+      statusText: l10n.liveUpdateThinking,
+      shortCriticalText: l10n.liveUpdateThinkingShort,
+      useLiveUpdate: useLiveUpdate,
+    );
+    _activeBackgroundLease = backgroundLease;
+
+    var liveUpdateActive = false;
+    if (useLiveUpdate) {
+      if (backgroundLease.startedNative) {
+        // Android 前台服务已直接复用 Live Update 通知通道
+        liveUpdateActive = true;
+      } else {
         liveUpdateActive = await _liveUpdateService.startLiveUpdate(
           title: liveUpdateTitle,
           statusText: l10n.liveUpdateThinking,
           shortCriticalText: l10n.liveUpdateThinkingShort,
         );
       }
+    }
+
+    Future<void> releaseBackground({required bool keepNotification}) async {
+      if (identical(_activeBackgroundLease, backgroundLease)) {
+        _activeBackgroundLease = null;
+      }
+      await backgroundLease.release(keepNotification: keepNotification);
     }
 
     final aiMessage =
@@ -1306,8 +1344,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             _isGenerating = false;
           });
         }
+        var keepLiveUpdateNotification = false;
         if (identical(_sendController, controllerRef) && liveUpdateActive) {
           liveUpdateActive = false;
+          keepLiveUpdateNotification = true;
           await _liveUpdateService.complete(
             title: l10n.liveUpdateCompletedTitle(liveUpdateTitle),
             content: message.content.trim().isNotEmpty
@@ -1316,6 +1356,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             shortCriticalText: l10n.liveUpdateCompletedShort,
           );
         }
+        await releaseBackground(keepNotification: keepLiveUpdateNotification);
         final notificationEnabled = await _settingsService
             .getNotificationEnabled();
         if (notificationEnabled) {
@@ -1360,6 +1401,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           liveUpdateActive = false;
           await _liveUpdateService.stopLiveUpdate();
         }
+        await releaseBackground(keepNotification: false);
       },
       onStopped: (message) async {
         _batchedSetState(() {
@@ -1377,6 +1419,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           liveUpdateActive = false;
           await _liveUpdateService.stopLiveUpdate();
         }
+        await releaseBackground(keepNotification: false);
       },
       errorContentBuilder: (error) =>
           '${l10n.errorPrefix}: ${error.toString().replaceAll('Exception: ', '')}',
@@ -1397,6 +1440,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         liveUpdateActive = false;
         await _liveUpdateService.stopLiveUpdate();
       }
+      await releaseBackground(keepNotification: false);
       _batchedSetState(() {
         final index = _findMessageIndexById(aiMessage.id);
         if (index != -1) {
