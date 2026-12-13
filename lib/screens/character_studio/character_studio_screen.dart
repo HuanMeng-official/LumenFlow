@@ -67,6 +67,7 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
       CharacterStudioDraftService.instance;
 
   _StudioTab _activeTab = _StudioTab.character;
+  final Set<_StudioTab> _mountedTabs = {_StudioTab.character};
   bool _isLoading = true;
   bool _isSaving = false;
 
@@ -1247,12 +1248,12 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
     return IndexedStack(
       index: _activeTab.index,
       children: [
-        StudioCharacterTab(
-          fields: _fields,
-          rawMode: _rawMode,
-          rawContent: _rawContent,
-          onFieldsChanged: (f) {
-            setState(() {
+        RepaintBoundary(
+          child: StudioCharacterTab(
+            fields: _fields,
+            rawMode: _rawMode,
+            rawContent: _rawContent,
+            onFieldsChanged: (f) {
               final oldRoleName = _fields.roleName.trim();
               _fields = f;
               final nextRoleName = f.roleName.trim();
@@ -1264,148 +1265,166 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
                 _suppressMetaListeners = false;
                 _nameManuallyEdited = false;
               }
-            });
-            _scheduleAutoSave();
-          },
-          onRawModeChanged: _handleRawModeChanged,
-          onRawContentChanged: (val) {
-            setState(() => _rawContent = val);
-            _scheduleAutoSave();
-          },
+              _scheduleAutoSave();
+            },
+            onRawModeChanged: _handleRawModeChanged,
+            onRawContentChanged: (val) {
+              _rawContent = val;
+              _scheduleAutoSave();
+            },
+          ),
         ),
-        StudioWorldInfoTab(
-          enabled: _worldInfoEnabled,
-          worldInfo: _worldInfo,
-          availableStages: _growthEnabled ? _growthConfig.stages : const [],
-          availableMetrics: _growthEnabled ? _growthConfig.metrics : const [],
-          onEnabledChanged: (v) {
-            setState(() => _worldInfoEnabled = v);
-            _scheduleAutoSave();
-          },
-          onWorldInfoChanged: (wi) {
-            setState(() => _worldInfo = wi);
-            _scheduleAutoSave();
-          },
-        ),
-        StudioGrowthTab(
-          enabled: _growthEnabled,
-          config: _growthConfig,
-          stageAvatarBytes: _stageAvatarBytes,
-          stageIllustrationBytes: _stageIllustrationBytes,
-          onEnabledChanged: (v) {
-            final l10n = AppLocalizations.of(context);
-            setState(() {
-              if (v && l10n != null) {
-                _applyLocalizedDefaultStageIfNeeded(l10n);
-              }
-              _growthEnabled = v;
-            });
-            _scheduleAutoSave();
-          },
-          onConfigChanged: (cfg) {
-            setState(() {
-              _growthConfig = cfg;
-              _hasUnlocalizedDefaultStage = false;
-            });
-            _scheduleAutoSave();
-          },
-          onStageAvatarChanged: (stageId, bytes) {
-            setState(() {
-              if (bytes == null) {
-                _stageAvatarBytes.remove(stageId);
-                _clearedStageAvatars.add(stageId);
-              } else {
-                _stageAvatarBytes[stageId] = bytes;
-                _clearedStageAvatars.remove(stageId);
-              }
-            });
-            _scheduleAutoSave();
-          },
-          onStageIllustrationChanged: (stageId, bytes) {
-            setState(() {
-              if (bytes == null) {
-                _stageIllustrationBytes.remove(stageId);
-                _clearedStageIllustrations.add(stageId);
-              } else {
-                _stageIllustrationBytes[stageId] = bytes;
-                _clearedStageIllustrations.remove(stageId);
-              }
-            });
-            _scheduleAutoSave();
-          },
-          onStageRenamed: (oldId, newId) {
-            setState(() => _remapWorldInfoStage(oldId, newId));
-            _scheduleAutoSave();
-          },
-          onStageDeleted: (stageId) {
-            setState(() => _pruneWorldInfoStage(stageId));
-            _scheduleAutoSave();
-          },
-          onMetricRenamed: (oldId, newId) {
-            setState(() => _remapWorldInfoMetric(oldId, newId));
-            _scheduleAutoSave();
-          },
-          onMetricDeleted: (metricId) {
-            setState(() => _pruneWorldInfoMetric(metricId));
-            _scheduleAutoSave();
-          },
-        ),
-        StudioMetaTab(
-          nameController: _nameCtrl,
-          descriptionController: _descCtrl,
-          authorController: _authorCtrl,
-          versionController: _versionCtrl,
-          tagsController: _tagsCtrl,
-          selectedIcon: _selectedIcon,
-          language: _language,
-          avatarBytes: _avatarBytes,
-          illustrationBytes: _illustrationBytes,
-          onIconChanged: (icon) {
-            setState(() => _selectedIcon = icon);
-            _scheduleAutoSave();
-          },
-          onLanguageChanged: (lang) {
-            setState(() => _language = lang);
-            _scheduleAutoSave();
-          },
-          onAvatarChanged: (bytes) {
-            setState(() {
-              _avatarBytes = bytes;
-              _clearAvatar = bytes == null;
-            });
-            _scheduleAutoSave();
-          },
-          onIllustrationChanged: (bytes) {
-            setState(() {
-              _illustrationBytes = bytes;
-              _clearIllustration = bytes == null;
-            });
-            _scheduleAutoSave();
-          },
-        ),
+        if (_mountedTabs.contains(_StudioTab.worldInfo))
+          RepaintBoundary(
+            child: StudioWorldInfoTab(
+              enabled: _worldInfoEnabled,
+              worldInfo: _worldInfo,
+              availableStages: _growthEnabled ? _growthConfig.stages : const [],
+              availableMetrics:
+                  _growthEnabled ? _growthConfig.metrics : const [],
+              onEnabledChanged: (v) {
+                setState(() => _worldInfoEnabled = v);
+                _scheduleAutoSave();
+              },
+              onWorldInfoChanged: (wi) {
+                setState(() => _worldInfo = wi);
+                _scheduleAutoSave();
+              },
+            ),
+          )
+        else
+          const SizedBox.shrink(),
+        if (_mountedTabs.contains(_StudioTab.growth))
+          RepaintBoundary(
+            child: StudioGrowthTab(
+              enabled: _growthEnabled,
+              config: _growthConfig,
+              stageAvatarBytes: _stageAvatarBytes,
+              stageIllustrationBytes: _stageIllustrationBytes,
+              onEnabledChanged: (v) {
+                final l10n = AppLocalizations.of(context);
+                setState(() {
+                  if (v && l10n != null) {
+                    _applyLocalizedDefaultStageIfNeeded(l10n);
+                  }
+                  _growthEnabled = v;
+                });
+                _scheduleAutoSave();
+              },
+              onConfigChanged: (cfg) {
+                setState(() {
+                  _growthConfig = cfg;
+                  _hasUnlocalizedDefaultStage = false;
+                });
+                _scheduleAutoSave();
+              },
+              onStageAvatarChanged: (stageId, bytes) {
+                setState(() {
+                  if (bytes == null) {
+                    _stageAvatarBytes.remove(stageId);
+                    _clearedStageAvatars.add(stageId);
+                  } else {
+                    _stageAvatarBytes[stageId] = bytes;
+                    _clearedStageAvatars.remove(stageId);
+                  }
+                });
+                _scheduleAutoSave();
+              },
+              onStageIllustrationChanged: (stageId, bytes) {
+                setState(() {
+                  if (bytes == null) {
+                    _stageIllustrationBytes.remove(stageId);
+                    _clearedStageIllustrations.add(stageId);
+                  } else {
+                    _stageIllustrationBytes[stageId] = bytes;
+                    _clearedStageIllustrations.remove(stageId);
+                  }
+                });
+                _scheduleAutoSave();
+              },
+              onStageRenamed: (oldId, newId) {
+                setState(() => _remapWorldInfoStage(oldId, newId));
+                _scheduleAutoSave();
+              },
+              onStageDeleted: (stageId) {
+                setState(() => _pruneWorldInfoStage(stageId));
+                _scheduleAutoSave();
+              },
+              onMetricRenamed: (oldId, newId) {
+                setState(() => _remapWorldInfoMetric(oldId, newId));
+                _scheduleAutoSave();
+              },
+              onMetricDeleted: (metricId) {
+                setState(() => _pruneWorldInfoMetric(metricId));
+                _scheduleAutoSave();
+              },
+            ),
+          )
+        else
+          const SizedBox.shrink(),
+        if (_mountedTabs.contains(_StudioTab.meta))
+          RepaintBoundary(
+            child: StudioMetaTab(
+              nameController: _nameCtrl,
+              descriptionController: _descCtrl,
+              authorController: _authorCtrl,
+              versionController: _versionCtrl,
+              tagsController: _tagsCtrl,
+              selectedIcon: _selectedIcon,
+              language: _language,
+              avatarBytes: _avatarBytes,
+              illustrationBytes: _illustrationBytes,
+              onIconChanged: (icon) {
+                setState(() => _selectedIcon = icon);
+                _scheduleAutoSave();
+              },
+              onLanguageChanged: (lang) {
+                setState(() => _language = lang);
+                _scheduleAutoSave();
+              },
+              onAvatarChanged: (bytes) {
+                setState(() {
+                  _avatarBytes = bytes;
+                  _clearAvatar = bytes == null;
+                });
+                _scheduleAutoSave();
+              },
+              onIllustrationChanged: (bytes) {
+                setState(() {
+                  _illustrationBytes = bytes;
+                  _clearIllustration = bytes == null;
+                });
+                _scheduleAutoSave();
+              },
+            ),
+          )
+        else
+          const SizedBox.shrink(),
         if (_activeTab == _StudioTab.preview)
-          StudioPreviewTab(
-            name: _nameCtrl.text.trim().isNotEmpty
-                ? _nameCtrl.text
-                : _fields.roleName,
-            description: _descCtrl.text,
-            author: _authorCtrl.text,
-            version: _versionCtrl.text,
-            language: _language,
-            tags: parsePresetTags(_tagsCtrl.text),
-            effectiveContent: effective,
-            isXml: isXml,
-            worldInfo: _effectiveWorldInfo,
-            growthConfig: _growthEnabled ? _growthConfig : null,
-            avatarBytes: _avatarBytes,
-            illustrationBytes: _illustrationBytes,
-            isSaving: _isSaving,
-            isEditingExisting: _existingPresetId != null,
-            onSaveToLibrary: _saveToLibrary,
-            onExportArchive: _exportArchive,
-            onDownloadXml: _downloadXml,
-            onImportFile: _importFileIntoStudio,
-            onClearForm: _confirmClearForm,
+          RepaintBoundary(
+            child: StudioPreviewTab(
+              name: _nameCtrl.text.trim().isNotEmpty
+                  ? _nameCtrl.text
+                  : _fields.roleName,
+              description: _descCtrl.text,
+              author: _authorCtrl.text,
+              version: _versionCtrl.text,
+              language: _language,
+              tags: parsePresetTags(_tagsCtrl.text),
+              effectiveContent: effective,
+              isXml: isXml,
+              worldInfo: _effectiveWorldInfo,
+              growthConfig: _growthEnabled ? _growthConfig : null,
+              avatarBytes: _avatarBytes,
+              illustrationBytes: _illustrationBytes,
+              isSaving: _isSaving,
+              isEditingExisting: _existingPresetId != null,
+              onSaveToLibrary: _saveToLibrary,
+              onExportArchive: _exportArchive,
+              onDownloadXml: _downloadXml,
+              onImportFile: _importFileIntoStudio,
+              onClearForm: _confirmClearForm,
+            ),
           )
         else
           const SizedBox.shrink(),
@@ -1479,7 +1498,10 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
                   child: SwiftPressable(
                     onPressed: () {
                       if (_activeTab != item.tab) {
-                        setState(() => _activeTab = item.tab);
+                        setState(() {
+                          _mountedTabs.add(item.tab);
+                          _activeTab = item.tab;
+                        });
                       }
                     },
                     radius: 11,
@@ -1745,8 +1767,10 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
                                   ),
                               ],
                               selected: _activeTab,
-                              onChanged: (tab) =>
-                                  setState(() => _activeTab = tab),
+                              onChanged: (tab) => setState(() {
+                                _mountedTabs.add(tab);
+                                _activeTab = tab;
+                              }),
                             ),
                           ),
                         ),

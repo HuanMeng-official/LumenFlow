@@ -14,6 +14,7 @@ class SettingsSliderTile extends StatelessWidget {
   final int decimalPlaces;
   final bool showValueInRow;
   final ValueChanged<double> onChanged;
+  final ValueChanged<double>? onChangeEnd;
 
   const SettingsSliderTile({
     super.key,
@@ -27,6 +28,7 @@ class SettingsSliderTile extends StatelessWidget {
     this.decimalPlaces = 1,
     this.showValueInRow = false,
     required this.onChanged,
+    this.onChangeEnd,
   });
 
   @override
@@ -82,6 +84,7 @@ class SettingsSliderTile extends StatelessWidget {
             max: max,
             divisions: divisions,
             onChanged: onChanged,
+            onChangeEnd: onChangeEnd,
           ),
         ],
       ),

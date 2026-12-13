@@ -26,6 +26,7 @@ class _MobileHomeShellState extends State<MobileHomeShell> {
   late final ConversationService _conversationService =
       widget.conversationService ?? ConversationService();
   final ValueNotifier<int> _conversationRefreshNotifier = ValueNotifier<int>(0);
+  final Set<int> _mountedTabs = <int>{0};
   int _currentIndex = 0;
   bool _isPushingChat = false;
 
@@ -78,7 +79,10 @@ class _MobileHomeShellState extends State<MobileHomeShell> {
       );
       if (!mounted) return;
       _refreshConversations();
-      setState(() => _currentIndex = 0);
+      setState(() {
+        _mountedTabs.add(0);
+        _currentIndex = 0;
+      });
       await Navigator.of(context, rootNavigator: true).push(
         CupertinoPageRoute<void>(
           builder: (_) => ChatScreen(
@@ -143,32 +147,41 @@ class _MobileHomeShellState extends State<MobileHomeShell> {
                 children: [
                   _buildTabLayer(
                     active: _currentIndex == 0,
-                    child: CupertinoTabView(
-                      builder: (_) => ValueListenableBuilder<int>(
-                        valueListenable: _conversationRefreshNotifier,
-                        builder: (_, refreshToken, _) => ConversationListScreen(
-                          isRootTab: true,
-                          service: _conversationService,
-                          refreshToken: refreshToken,
-                          onConversationSelected: _openConversation,
+                    child: RepaintBoundary(
+                      child: CupertinoTabView(
+                        builder: (_) => ValueListenableBuilder<int>(
+                          valueListenable: _conversationRefreshNotifier,
+                          builder: (_, refreshToken, _) =>
+                              ConversationListScreen(
+                            isRootTab: true,
+                            service: _conversationService,
+                            refreshToken: refreshToken,
+                            onConversationSelected: _openConversation,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                  _buildTabLayer(
-                    active: _currentIndex == 1,
-                    child: CupertinoTabView(
-                      builder: (_) => PresetManagementScreen(
-                        onStartChatWithPreset: _startChatWithPreset,
+                  if (_mountedTabs.contains(1))
+                    _buildTabLayer(
+                      active: _currentIndex == 1,
+                      child: RepaintBoundary(
+                        child: CupertinoTabView(
+                          builder: (_) => PresetManagementScreen(
+                            onStartChatWithPreset: _startChatWithPreset,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                  _buildTabLayer(
-                    active: _currentIndex == 2,
-                    child: CupertinoTabView(
-                      builder: (_) => const SettingsScreen(),
+                  if (_mountedTabs.contains(2))
+                    _buildTabLayer(
+                      active: _currentIndex == 2,
+                      child: RepaintBoundary(
+                        child: CupertinoTabView(
+                          builder: (_) => const SettingsScreen(),
+                        ),
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),
@@ -181,7 +194,10 @@ class _MobileHomeShellState extends State<MobileHomeShell> {
               currentIndex: _currentIndex,
               onTap: (index) {
                 if (_currentIndex != index) {
-                  setState(() => _currentIndex = index);
+                  setState(() {
+                    _mountedTabs.add(index);
+                    _currentIndex = index;
+                  });
                 }
               },
               items: [

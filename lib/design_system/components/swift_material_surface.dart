@@ -142,57 +142,51 @@ ImageFilter buildSwiftGlassFilter(
   );
 }
 
-/// Apple iOS 27 Liquid Glass 半透明材质容器。
-///
-/// 底层接入 `liquid_glass_widgets` 的真实 Fragment Shader 折射引擎（`AdaptiveGlass`）：
-/// - 在 Impeller 平台（Windows / macOS / iOS / Android）自动启用 `GlassQuality.premium`
-///   真实 3D 倒角折射、边缘透镜弯曲与定向镜面高光；
-/// - 在 Skia / Web / 测试环境中无缝降级为轻量着色器或磨砂模糊，零崩溃；
-/// - `radius == 0` 的全宽平条自动走实时 Vibrancy `BackdropFilter` 通道。
-class SwiftMaterialSurface extends StatelessWidget {
-  final Widget child;
+class _SwiftSharedGlassLayerScope extends InheritedWidget {
   final SwiftMaterialTier tier;
-  final double radius;
-  final BorderRadiusGeometry? borderRadius;
-  final EdgeInsetsGeometry? padding;
-  final EdgeInsetsGeometry? margin;
-  final bool enableBlur;
-  final bool showBorder;
   final bool showShadow;
-  final Color? colorOverride;
-  final Color? borderColorOverride;
-  final double borderWidth;
 
-  const SwiftMaterialSurface({
-    super.key,
-    required this.child,
-    this.tier = SwiftMaterialTier.regular,
-    this.radius = SwiftRadius.md,
-    this.borderRadius,
-    this.padding,
-    this.margin,
-    this.enableBlur = true,
-    this.showBorder = true,
-    this.showShadow = false,
-    this.colorOverride,
-    this.borderColorOverride,
-    this.borderWidth = 0.75,
+  const _SwiftSharedGlassLayerScope({
+    required this.tier,
+    required this.showShadow,
+    required super.child,
   });
 
-  double _resolveScalarRadius(BuildContext context) {
-    if (borderRadius == null) return radius;
-    final resolved = borderRadius!.resolve(Directionality.of(context));
-    return resolved.topLeft.x;
+  static _SwiftSharedGlassLayerScope? maybeOf(BuildContext context) {
+    return context
+        .dependOnInheritedWidgetOfExactType<_SwiftSharedGlassLayerScope>();
   }
 
-  LiquidGlassSettings _buildStandardGlassSettings(
-    bool isDark,
-    List<BoxShadow> baseShadows,
-  ) {
-    // 为 2D 轻量着色器（Windows / Linux / Web `GlassQuality.standard`）专门校准的晶透配方：
-    // 不设 `frost` / `rimLight` 以避免 `_withoutNativeMaterial` 二次叠加，同时把 `thickness`
-    // 校准至 `kThicknessReference (10.0)` 附近并配以 Rec.709 饱和度实时高斯模糊，
-    // 兼顾毫秒级冷启动与通透苹果液态玻璃质感。
+  @override
+  bool updateShouldNotify(_SwiftSharedGlassLayerScope oldWidget) =>
+      tier != oldWidget.tier || showShadow != oldWidget.showShadow;
+}
+
+/// 构造指定材质层级与渲染质量对应的 `LiquidGlassSettings` 光学配方。
+LiquidGlassSettings buildSwiftMaterialGlassSettings({
+  required bool isDark,
+  required SwiftMaterialTier tier,
+  required GlassQuality quality,
+  bool showShadow = false,
+  bool frostEnabled = true,
+  Color? colorOverride,
+}) {
+  final baseShadows = isDark
+      ? const <BoxShadow>[]
+      : const <BoxShadow>[
+          BoxShadow(
+            color: Color(0x14000000),
+            blurRadius: 18,
+            offset: Offset(0, 6),
+          ),
+          BoxShadow(
+            color: Color(0x0A000000),
+            blurRadius: 4,
+            offset: Offset(0, 1),
+          ),
+        ];
+
+  if (quality != GlassQuality.premium) {
     LiquidGlassSettings tuned;
     switch (tier) {
       case SwiftMaterialTier.ultraThin:
@@ -293,156 +287,225 @@ class SwiftMaterialSurface extends StatelessWidget {
     return tuned;
   }
 
-  LiquidGlassSettings _buildGlassSettings(bool isDark, GlassQuality quality) {
-    final baseShadows = isDark
-        ? const <BoxShadow>[]
-        : const <BoxShadow>[
-            BoxShadow(
-              color: Color(0x14000000),
-              blurRadius: 18,
-              offset: Offset(0, 6),
-            ),
-            BoxShadow(
-              color: Color(0x0A000000),
-              blurRadius: 4,
-              offset: Offset(0, 1),
-            ),
-          ];
+  // 真正的 Apple Liquid Glass 光学配方：低雾度高通透 + 球面折射倒角 + Fresnel 镜面高光 + 微色散。
+  // ultraThin / thin 省去昂贵的双通道 frost，仅保留单通道 blur + 3D 球面折射；
+  // regular / elevated / sidebar 响应 GlassAdaptiveScope.frostEnabled 步进降载。
+  LiquidGlassSettings tuned;
+  switch (tier) {
+    case SwiftMaterialTier.ultraThin:
+      tuned = LiquidGlassSettings(
+        glassColor: isDark
+            ? const Color(0x14FFFFFF)
+            : const Color(0x22FFFFFF),
+        blur: 3.5,
+        thickness: 24,
+        refractiveIndex: 1.28,
+        lensModel: GlassLensModel.spherical,
+        lightAngle: GlassDefaults.lightAngle,
+        lightIntensity: isDark ? 0.65 : 0.85,
+        ambientStrength: isDark ? 0.06 : 0.14,
+        fresnelStrength: isDark ? 0.55 : 0.68,
+        rimLight: isDark ? 0.85 : 0.90,
+        rimShade: 0.0,
+        chromaticAberration: 0.05,
+        saturation: isDark ? 1.25 : 1.35,
+        edgeAbsorption: isDark ? 0.02 : 0.008,
+        shadowElevation: showShadow ? 0.7 : 0.0,
+        shadow: showShadow ? baseShadows : const <BoxShadow>[],
+        sizeAdaptive: true,
+      );
+    case SwiftMaterialTier.thin:
+      tuned = LiquidGlassSettings(
+        glassColor: isDark
+            ? const Color(0x1AFFFFFF)
+            : const Color(0x28FFFFFF),
+        blur: 4.5,
+        thickness: 26,
+        refractiveIndex: 1.30,
+        lensModel: GlassLensModel.spherical,
+        lightAngle: GlassDefaults.lightAngle,
+        lightIntensity: isDark ? 0.70 : 0.90,
+        ambientStrength: isDark ? 0.08 : 0.15,
+        fresnelStrength: isDark ? 0.60 : 0.72,
+        rimLight: isDark ? 0.90 : 0.95,
+        rimShade: 0.0,
+        chromaticAberration: 0.06,
+        saturation: isDark ? 1.25 : 1.38,
+        edgeAbsorption: isDark ? 0.02 : 0.01,
+        shadowElevation: showShadow ? 0.8 : 0.0,
+        shadow: showShadow ? baseShadows : const <BoxShadow>[],
+        sizeAdaptive: true,
+      );
+    case SwiftMaterialTier.regular:
+      tuned = LiquidGlassSettings(
+        glassColor: isDark
+            ? const Color(0x1EFFFFFF)
+            : const Color(0x2EFFFFFF),
+        blur: frostEnabled ? 4.0 : 5.5,
+        frost: frostEnabled ? 2.0 : 0.0,
+        frostOpacity: frostEnabled ? 0.22 : 0.0,
+        thickness: 28,
+        refractiveIndex: 1.32,
+        lensModel: GlassLensModel.spherical,
+        lightAngle: GlassDefaults.lightAngle,
+        lightIntensity: isDark ? 0.75 : 0.95,
+        ambientStrength: isDark ? 0.08 : 0.16,
+        fresnelStrength: isDark ? 0.62 : 0.75,
+        rimLight: isDark ? 0.95 : 1.0,
+        rimShade: 0.0,
+        chromaticAberration: 0.06,
+        saturation: isDark ? 1.28 : 1.40,
+        edgeAbsorption: isDark ? 0.02 : 0.01,
+        shadowElevation: showShadow ? 0.85 : 0.0,
+        shadow: showShadow ? baseShadows : const <BoxShadow>[],
+        sizeAdaptive: true,
+      );
+    case SwiftMaterialTier.sidebar:
+      tuned = LiquidGlassSettings(
+        glassColor: isDark
+            ? const Color(0x261A1B22)
+            : const Color(0x52FFFFFF),
+        blur: frostEnabled ? 7.0 : 10.0,
+        frost: frostEnabled ? 5.0 : 0.0,
+        frostOpacity: frostEnabled ? 0.36 : 0.0,
+        thickness: 24,
+        refractiveIndex: 1.24,
+        lensModel: GlassLensModel.spherical,
+        lightAngle: GlassDefaults.lightAngle,
+        lightIntensity: isDark ? 0.55 : 0.78,
+        ambientStrength: isDark ? 0.08 : 0.18,
+        fresnelStrength: isDark ? 0.45 : 0.58,
+        rimLight: isDark ? 0.75 : 0.92,
+        rimShade: 0.0,
+        chromaticAberration: 0.03,
+        saturation: isDark ? 1.25 : 1.35,
+        edgeAbsorption: isDark ? 0.02 : 0.008,
+        shadowElevation: showShadow ? 0.90 : 0.0,
+        shadow: showShadow ? baseShadows : const <BoxShadow>[],
+        sizeAdaptive: true,
+      );
+    case SwiftMaterialTier.elevated:
+      tuned = LiquidGlassSettings(
+        glassColor: isDark
+            ? const Color(0x241E2028)
+            : const Color(0x36FFFFFF),
+        blur: frostEnabled ? 4.5 : 6.0,
+        frost: frostEnabled ? 2.0 : 0.0,
+        frostOpacity: frostEnabled ? 0.20 : 0.0,
+        thickness: 32,
+        refractiveIndex: 1.34,
+        lensModel: GlassLensModel.spherical,
+        lightAngle: GlassDefaults.lightAngle,
+        lightIntensity: isDark ? 0.80 : 1.05,
+        ambientStrength: isDark ? 0.10 : 0.18,
+        fresnelStrength: isDark ? 0.65 : 0.78,
+        rimLight: isDark ? 1.0 : 1.05,
+        rimShade: 0.0,
+        chromaticAberration: 0.08,
+        saturation: isDark ? 1.30 : 1.45,
+        edgeAbsorption: isDark ? 0.02 : 0.01,
+        shadowElevation: showShadow ? 1.0 : 0.0,
+        shadow: showShadow ? baseShadows : const <BoxShadow>[],
+        sizeAdaptive: true,
+      );
+  }
 
-    if (quality != GlassQuality.premium) {
-      return _buildStandardGlassSettings(isDark, baseShadows);
-    }
+  if (colorOverride != null) {
+    tuned = tuned.copyWith(glassColor: colorOverride);
+  }
+  return tuned;
+}
 
-    // 真正的 Apple Liquid Glass 光学配方：低雾度高通透 + 球面折射倒角 + Fresnel 镜面高光 + 微色散，
-    // 彻底告别厚重乳白雾面塑料感。
-    LiquidGlassSettings tuned;
-    switch (tier) {
-      case SwiftMaterialTier.ultraThin:
-        tuned = LiquidGlassSettings(
-          glassColor: isDark
-              ? const Color(0x14FFFFFF)
-              : const Color(0x22FFFFFF),
-          blur: 2.5,
-          frost: 1.5,
-          frostOpacity: 0.18,
-          thickness: 24,
-          refractiveIndex: 1.28,
-          lensModel: GlassLensModel.spherical,
-          lightAngle: GlassDefaults.lightAngle,
-          lightIntensity: isDark ? 0.65 : 0.85,
-          ambientStrength: isDark ? 0.06 : 0.14,
-          fresnelStrength: isDark ? 0.55 : 0.68,
-          rimLight: isDark ? 0.85 : 0.90,
-          rimShade: 0.0,
-          chromaticAberration: 0.05,
-          saturation: isDark ? 1.25 : 1.35,
-          edgeAbsorption: isDark ? 0.02 : 0.008,
-          shadowElevation: showShadow ? 0.7 : 0.0,
-          shadow: showShadow ? baseShadows : const <BoxShadow>[],
-          sizeAdaptive: true,
-        );
-      case SwiftMaterialTier.thin:
-        tuned = LiquidGlassSettings(
-          glassColor: isDark
-              ? const Color(0x1AFFFFFF)
-              : const Color(0x28FFFFFF),
-          blur: 3.5,
-          frost: 2.0,
-          frostOpacity: 0.22,
-          thickness: 26,
-          refractiveIndex: 1.30,
-          lensModel: GlassLensModel.spherical,
-          lightAngle: GlassDefaults.lightAngle,
-          lightIntensity: isDark ? 0.70 : 0.90,
-          ambientStrength: isDark ? 0.08 : 0.15,
-          fresnelStrength: isDark ? 0.60 : 0.72,
-          rimLight: isDark ? 0.90 : 0.95,
-          rimShade: 0.0,
-          chromaticAberration: 0.06,
-          saturation: isDark ? 1.25 : 1.38,
-          edgeAbsorption: isDark ? 0.02 : 0.01,
-          shadowElevation: showShadow ? 0.8 : 0.0,
-          shadow: showShadow ? baseShadows : const <BoxShadow>[],
-          sizeAdaptive: true,
-        );
-      case SwiftMaterialTier.regular:
-        tuned = LiquidGlassSettings(
-          glassColor: isDark
-              ? const Color(0x1EFFFFFF)
-              : const Color(0x2EFFFFFF),
-          blur: 4.0,
-          frost: 2.5,
-          frostOpacity: 0.24,
-          thickness: 28,
-          refractiveIndex: 1.32,
-          lensModel: GlassLensModel.spherical,
-          lightAngle: GlassDefaults.lightAngle,
-          lightIntensity: isDark ? 0.75 : 0.95,
-          ambientStrength: isDark ? 0.08 : 0.16,
-          fresnelStrength: isDark ? 0.62 : 0.75,
-          rimLight: isDark ? 0.95 : 1.0,
-          rimShade: 0.0,
-          chromaticAberration: 0.06,
-          saturation: isDark ? 1.28 : 1.40,
-          edgeAbsorption: isDark ? 0.02 : 0.01,
-          shadowElevation: showShadow ? 0.85 : 0.0,
-          shadow: showShadow ? baseShadows : const <BoxShadow>[],
-          sizeAdaptive: true,
-        );
-      case SwiftMaterialTier.sidebar:
-        tuned = LiquidGlassSettings(
-          glassColor: isDark
-              ? const Color(0x261A1B22)
-              : const Color(0x52FFFFFF),
-          blur: 7.0,
-          frost: 6.0,
-          frostOpacity: 0.40,
-          thickness: 24,
-          refractiveIndex: 1.24,
-          lensModel: GlassLensModel.spherical,
-          lightAngle: GlassDefaults.lightAngle,
-          lightIntensity: isDark ? 0.55 : 0.78,
-          ambientStrength: isDark ? 0.08 : 0.18,
-          fresnelStrength: isDark ? 0.45 : 0.58,
-          rimLight: isDark ? 0.75 : 0.92,
-          rimShade: 0.0,
-          chromaticAberration: 0.03,
-          saturation: isDark ? 1.25 : 1.35,
-          edgeAbsorption: isDark ? 0.02 : 0.008,
-          shadowElevation: showShadow ? 0.90 : 0.0,
-          shadow: showShadow ? baseShadows : const <BoxShadow>[],
-          sizeAdaptive: true,
-        );
-      case SwiftMaterialTier.elevated:
-        tuned = LiquidGlassSettings(
-          glassColor: isDark
-              ? const Color(0x241E2028)
-              : const Color(0x36FFFFFF),
-          blur: 4.5,
-          frost: 2.5,
-          frostOpacity: 0.24,
-          thickness: 32,
-          refractiveIndex: 1.34,
-          lensModel: GlassLensModel.spherical,
-          lightAngle: GlassDefaults.lightAngle,
-          lightIntensity: isDark ? 0.80 : 1.05,
-          ambientStrength: isDark ? 0.10 : 0.18,
-          fresnelStrength: isDark ? 0.65 : 0.78,
-          rimLight: isDark ? 1.0 : 1.05,
-          rimShade: 0.0,
-          chromaticAberration: 0.08,
-          saturation: isDark ? 1.30 : 1.45,
-          edgeAbsorption: isDark ? 0.02 : 0.01,
-          shadowElevation: showShadow ? 1.0 : 0.0,
-          shadow: showShadow ? baseShadows : const <BoxShadow>[],
-          sizeAdaptive: true,
-        );
-    }
+/// 共享液态玻璃合批渲染层。
+///
+/// 将同一区域内多个相邻的 [SwiftMaterialSurface]（例如顶栏的 3 个悬浮胶囊）包裹在
+/// 单个 `AdaptiveLiquidGlassLayer` 中，使它们共享一次背景采样与离屏渲染管线，
+/// 大幅降低移动端高刷屏的 GPU 显存带宽开销。
+class SwiftGlassLayer extends StatelessWidget {
+  final Widget child;
+  final SwiftMaterialTier tier;
+  final bool showShadow;
+  final double blendAmount;
 
-    if (colorOverride != null) {
-      tuned = tuned.copyWith(glassColor: colorOverride);
-    }
-    return tuned;
+  const SwiftGlassLayer({
+    super.key,
+    required this.child,
+    this.tier = SwiftMaterialTier.elevated,
+    this.showShadow = true,
+    this.blendAmount = 0.0,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = SwiftColors.isDark(context);
+    final glassQuality = resolveSwiftGlassQuality(context);
+    final frostEnabled =
+        GlassAdaptiveScopeData.maybeOf(context)?.frostEnabled ?? true;
+    final settings = buildSwiftMaterialGlassSettings(
+      isDark: isDark,
+      tier: tier,
+      quality: glassQuality,
+      showShadow: showShadow,
+      frostEnabled: frostEnabled,
+    );
+
+    return AdaptiveLiquidGlassLayer(
+      settings: settings,
+      quality: glassQuality,
+      blendAmount: blendAmount,
+      child: _SwiftSharedGlassLayerScope(
+        tier: tier,
+        showShadow: showShadow,
+        child: child,
+      ),
+    );
+  }
+}
+
+/// Apple iOS 27 Liquid Glass 半透明材质容器。
+///
+/// 底层接入 `liquid_glass_widgets` 的真实 Fragment Shader 折射引擎（`AdaptiveGlass`）：
+/// - 在 Impeller 平台（Windows / macOS / iOS / Android）自动启用 `GlassQuality.premium`
+///   真实 3D 倒角折射、边缘透镜弯曲与定向镜面高光；
+/// - 处于同层级 [SwiftGlassLayer] 内时自动合批渲染（`useOwnLayer: false`），避免重复采样；
+/// - 在 Skia / Web / 测试环境中无缝降级为轻量着色器或磨砂模糊，零崩溃；
+/// - `radius == 0` 的全宽平条自动走实时 Vibrancy `BackdropFilter` 通道。
+class SwiftMaterialSurface extends StatelessWidget {
+  final Widget child;
+  final SwiftMaterialTier tier;
+  final double radius;
+  final BorderRadiusGeometry? borderRadius;
+  final EdgeInsetsGeometry? padding;
+  final EdgeInsetsGeometry? margin;
+  final bool enableBlur;
+  final bool showBorder;
+  final bool showShadow;
+  final bool? useOwnLayer;
+  final Color? colorOverride;
+  final Color? borderColorOverride;
+  final double borderWidth;
+
+  const SwiftMaterialSurface({
+    super.key,
+    required this.child,
+    this.tier = SwiftMaterialTier.regular,
+    this.radius = SwiftRadius.md,
+    this.borderRadius,
+    this.padding,
+    this.margin,
+    this.enableBlur = true,
+    this.showBorder = true,
+    this.showShadow = false,
+    this.useOwnLayer,
+    this.colorOverride,
+    this.borderColorOverride,
+    this.borderWidth = 0.75,
+  });
+
+  double _resolveScalarRadius(BuildContext context) {
+    if (borderRadius == null) return radius;
+    final resolved = borderRadius!.resolve(Directionality.of(context));
+    return resolved.topLeft.x;
   }
 
   @override
@@ -528,11 +591,27 @@ class SwiftMaterialSurface extends StatelessWidget {
     );
 
     final glassQuality = resolveSwiftGlassQuality(context);
+    final frostEnabled =
+        GlassAdaptiveScopeData.maybeOf(context)?.frostEnabled ?? true;
+    final sharedScope = _SwiftSharedGlassLayerScope.maybeOf(context);
+    final canShareLayer = sharedScope != null &&
+        sharedScope.tier == tier &&
+        sharedScope.showShadow == showShadow &&
+        colorOverride == null;
+    final effectiveUseOwnLayer = useOwnLayer ?? !canShareLayer;
+
     Widget glass = AdaptiveGlass(
       shape: shape,
-      settings: _buildGlassSettings(isDark, glassQuality),
+      settings: buildSwiftMaterialGlassSettings(
+        isDark: isDark,
+        tier: tier,
+        quality: glassQuality,
+        showShadow: showShadow,
+        frostEnabled: frostEnabled,
+        colorOverride: colorOverride,
+      ),
       quality: glassQuality,
-      useOwnLayer: true,
+      useOwnLayer: effectiveUseOwnLayer,
       clipBehavior: Clip.antiAlias,
       allowElevation: tier == SwiftMaterialTier.elevated,
       child: content,

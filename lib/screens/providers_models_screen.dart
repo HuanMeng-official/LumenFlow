@@ -55,7 +55,9 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
   late final TextEditingController _newEndpointController;
   late final TextEditingController _newApiKeyController;
 
-  double _temperature = SettingsService.defaultTemperature;
+  final ValueNotifier<double> _temperatureNotifier = ValueNotifier<double>(
+    SettingsService.defaultTemperature,
+  );
   Timer? _saveDebounce;
 
   static const List<String> _availablePlatformTypes = [
@@ -101,6 +103,7 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
     _newNameController.dispose();
     _newEndpointController.dispose();
     _newApiKeyController.dispose();
+    _temperatureNotifier.dispose();
     super.dispose();
   }
 
@@ -122,7 +125,7 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
           : (platforms.any((p) => p.id == currentId)
               ? currentId
               : (platforms.isNotEmpty ? platforms.first.id : null));
-      _temperature = temperature;
+      _temperatureNotifier.value = temperature;
       _maxTokensController.text = maxTokens.toString();
       _systemPromptController.text = systemPrompt;
       _syncSelectedControllers();
@@ -780,19 +783,24 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                     }
                   },
                 ),
-                SettingsSliderTile(
-                  title: l10n.temperature,
-                  value: _temperature,
-                  subtitle: l10n.temperatureDesc,
-                  min: 0.0,
-                  max: 2.0,
-                  divisions: 20,
-                  decimalPlaces: 1,
-                  showValueInRow: true,
-                  onChanged: (value) {
-                    setState(() => _temperature = value);
-                    _settingsService.setTemperature(value);
-                  },
+                ValueListenableBuilder<double>(
+                  valueListenable: _temperatureNotifier,
+                  builder: (context, temperature, _) => SettingsSliderTile(
+                    title: l10n.temperature,
+                    value: temperature,
+                    subtitle: l10n.temperatureDesc,
+                    min: 0.0,
+                    max: 2.0,
+                    divisions: 20,
+                    decimalPlaces: 1,
+                    showValueInRow: true,
+                    onChanged: (value) {
+                      _temperatureNotifier.value = value;
+                    },
+                    onChangeEnd: (value) {
+                      _settingsService.setTemperature(value);
+                    },
+                  ),
                 ),
                 SettingsInputTile(
                   title: l10n.systemPrompt,

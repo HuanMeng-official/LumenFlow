@@ -41,7 +41,9 @@ class _ConversationSettingsScreenState
   bool _memoryCompressionEnabled =
       SettingsService.defaultMemoryCompressionEnabled;
   bool _autoTitleEnabled = SettingsService.defaultAutoTitleEnabled;
-  int _autoTitleRounds = SettingsService.defaultAutoTitleRounds;
+  final ValueNotifier<double> _autoTitleRoundsNotifier = ValueNotifier<double>(
+    SettingsService.defaultAutoTitleRounds.toDouble(),
+  );
 
   @override
   void initState() {
@@ -52,6 +54,7 @@ class _ConversationSettingsScreenState
   @override
   void dispose() {
     _historyContextLengthController.dispose();
+    _autoTitleRoundsNotifier.dispose();
     super.dispose();
   }
 
@@ -70,7 +73,7 @@ class _ConversationSettingsScreenState
       _memoryCompressionEnabled = memoryCompressionEnabled;
       _historyContextLengthController.text = historyContextLength.toString();
       _autoTitleEnabled = autoTitleEnabled;
-      _autoTitleRounds = autoTitleRounds;
+      _autoTitleRoundsNotifier.value = autoTitleRounds.toDouble();
       _isLoading = false;
     });
   }
@@ -107,12 +110,15 @@ class _ConversationSettingsScreenState
     await _settingsService.setAutoTitleEnabled(value);
   }
 
-  /// 实时保存自动标题生成轮数
-  Future<void> _onAutoTitleRoundsChanged(double value) async {
-    setState(() {
-      _autoTitleRounds = value.toInt();
-    });
-    await _settingsService.setAutoTitleRounds(value.toInt());
+  /// 拖动自动标题生成轮数时仅局部刷新滑块，松手后持久化
+  void _onAutoTitleRoundsChanged(double value) {
+    _autoTitleRoundsNotifier.value = value.roundToDouble();
+  }
+
+  Future<void> _onAutoTitleRoundsChangeEnd(double value) async {
+    final rounded = value.round();
+    _autoTitleRoundsNotifier.value = rounded.toDouble();
+    await _settingsService.setAutoTitleRounds(rounded);
   }
 
   @override
@@ -173,17 +179,21 @@ class _ConversationSettingsScreenState
                 onChanged: _onAutoTitleEnabledChanged,
               ),
               if (_autoTitleEnabled)
-                SettingsSliderTile(
-                  title: l10n.generateTiming,
-                  value: _autoTitleRounds.toDouble(),
-                  subtitle: l10n.generateTimingDesc,
-                  min: 1,
-                  max: 10,
-                  divisions: 9,
-                  decimalPlaces: 0,
-                  valueSuffix: ' ${l10n.rounds}',
-                  showValueInRow: true,
-                  onChanged: _onAutoTitleRoundsChanged,
+                ValueListenableBuilder<double>(
+                  valueListenable: _autoTitleRoundsNotifier,
+                  builder: (context, rounds, _) => SettingsSliderTile(
+                    title: l10n.generateTiming,
+                    value: rounds,
+                    subtitle: l10n.generateTimingDesc,
+                    min: 1,
+                    max: 10,
+                    divisions: 9,
+                    decimalPlaces: 0,
+                    valueSuffix: ' ${l10n.rounds}',
+                    showValueInRow: true,
+                    onChanged: _onAutoTitleRoundsChanged,
+                    onChangeEnd: _onAutoTitleRoundsChangeEnd,
+                  ),
                 ),
             ],
           ),

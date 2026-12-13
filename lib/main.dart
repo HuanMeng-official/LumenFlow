@@ -63,6 +63,17 @@ void main() async {
         // Windows / Linux 的质量分级由 SwiftGlassQualityScope 与外观设置中的
         // 「高级 3D 液态玻璃折射」开关控制，避免 GlassAdaptiveScope 静态锁死 standard。
         adaptiveQuality: !isDesktopAngleGlassPlatform,
+        // 面向移动端高刷屏的渐进自适应策略：GPU 吃紧时优先通过 frostStep 卸掉最昂贵的
+        // frost 通道同时保留 3D 球面折射与高光；下限锁在 standard，始终维持真实液态玻璃。
+        adaptiveConfig: const GlassAdaptiveScopeConfig(
+          minQuality: GlassQuality.standard,
+          maxQuality: GlassQuality.premium,
+          targetFrameMs: 12,
+          warmupPremiumThresholdMs: 14.0,
+          warmupStandardThresholdMs: 22.0,
+          frostStep: true,
+          allowStepUp: true,
+        ),
         brightnessResolver: (context) =>
             CupertinoTheme.maybeBrightnessOf(context),
         child: const MyApp(),

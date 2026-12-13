@@ -778,51 +778,74 @@ class _PortraitPresetCard extends StatelessWidget {
     final fontFallback =
         cjkFontFallbackForLocale(Localizations.maybeLocaleOf(context));
 
-    return SwiftPressable(
-      onPressed: onTap,
-      radius: SwiftRadius.lg,
-      pressedScale: 0.975,
-      enableHaptic: true,
-      child: SwiftMaterialSurface(
-        tier: SwiftMaterialTier.sidebar,
+    final isDark = SwiftColors.isDark(context);
+
+    return RepaintBoundary(
+      child: SwiftPressable(
+        onPressed: onTap,
         radius: SwiftRadius.lg,
-        showBorder: true,
-        showShadow: true,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: Container(
-                color: SwiftColors.fillSoft(context),
-                child: illustration != null
-                    ? Image(
-                        image: illustration,
-                        fit: BoxFit.cover,
-                        alignment: Alignment.topCenter,
-                        errorBuilder: (_, _, _) => Center(
-                          child: PresetAvatar(
-                            preset: preset,
-                            size: 54,
-                            showBorder: true,
-                          ),
-                        ),
-                      )
-                    : Center(
-                        child: PresetAvatar(
-                          preset: preset,
-                          size: 54,
-                          showBorder: true,
-                        ),
-                      ),
+        pressedScale: 0.975,
+        enableHaptic: true,
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: SwiftColors.surface(context),
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(SwiftRadius.lg),
+              side: BorderSide(
+                color: isDark
+                    ? const Color(0xFFFFFFFF).withValues(alpha: 0.12)
+                    : const Color(0xFF000000).withValues(alpha: 0.06),
+                width: 0.75,
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 11),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+            shadows: isDark
+                ? const []
+                : const [
+                    BoxShadow(
+                      color: Color(0x0E000000),
+                      blurRadius: 14,
+                      offset: Offset(0, 4),
+                    ),
+                  ],
+          ),
+          child: ClipRSuperellipse(
+            borderRadius: BorderRadius.circular(SwiftRadius.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: Container(
+                    color: SwiftColors.fillSoft(context),
+                    child: illustration != null
+                        ? Image(
+                            image: illustration,
+                            fit: BoxFit.cover,
+                            alignment: Alignment.topCenter,
+                            gaplessPlayback: true,
+                            errorBuilder: (_, _, _) => Center(
+                              child: PresetAvatar(
+                                preset: preset,
+                                size: 54,
+                                showBorder: true,
+                              ),
+                            ),
+                          )
+                        : Center(
+                            child: PresetAvatar(
+                              preset: preset,
+                              size: 54,
+                              showBorder: true,
+                            ),
+                          ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 11),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Row(
+                        children: [
                       Expanded(
                         child: Text(
                           preset.name,
@@ -878,7 +901,9 @@ class _PortraitPresetCard extends StatelessWidget {
                 ],
               ),
             ),
-          ],
+              ],
+            ),
+          ),
         ),
       ),
     );

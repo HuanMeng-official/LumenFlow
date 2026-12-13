@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../../design_system/design_system.dart';
@@ -80,19 +82,63 @@ class _StudioCharacterTabState extends State<StudioCharacterTab> {
   bool _advancedExpanded = false;
   bool _suppressSync = false;
   CharacterStudioFields? _lastEmittedFields;
+  Timer? _tokenDebounce;
+  late final ValueNotifier<int> _tokenCountNotifier = ValueNotifier<int>(
+    _computeTokensNow(),
+  );
+
+  int _computeTokensNow() {
+    final text = widget.rawMode
+        ? _rawCtrl.text
+        : _collectCurrentFields().buildXmlString();
+    return TokenEstimator.estimate(text);
+  }
+
+  void _scheduleTokenRecompute() {
+    _tokenDebounce?.cancel();
+    _tokenDebounce = Timer(const Duration(milliseconds: 150), () {
+      if (!mounted) return;
+      _tokenCountNotifier.value = _computeTokensNow();
+    });
+  }
+
+  CharacterStudioFields _collectCurrentFields() => CharacterStudioFields(
+        roleName: _roleNameCtrl.text,
+        roleNameEn: _roleNameEnCtrl.text,
+        identity: _identityCtrl.text,
+        philosophy: _philosophyCtrl.text,
+        appearance: _appearanceCtrl.text,
+        personality: _personalityCtrl.text,
+        addressing: _addressingCtrl.text,
+        linguistic: _linguisticCtrl.text,
+        behavior: _behaviorCtrl.text,
+        interaction: _interactionCtrl.text,
+        internalMonologue: _internalMonologueCtrl.text,
+        emotionalDepth: _emotionalDepthCtrl.text,
+        knowledgeFilter: _knowledgeFilterCtrl.text,
+        negativeConstraints: _negativeConstraintsCtrl.text,
+        example: _exampleCtrl.text,
+      );
 
   @override
   void didUpdateWidget(covariant StudioCharacterTab oldWidget) {
     super.didUpdateWidget(oldWidget);
+    var needsTokenRefresh = oldWidget.rawMode != widget.rawMode;
     if (oldWidget.fields != widget.fields &&
         !identical(widget.fields, _lastEmittedFields)) {
       _syncFieldControllers(widget.fields);
+      needsTokenRefresh = true;
     }
     if (oldWidget.rawContent != widget.rawContent &&
         _rawCtrl.text != widget.rawContent) {
       _suppressSync = true;
       _rawCtrl.text = widget.rawContent;
       _suppressSync = false;
+      needsTokenRefresh = true;
+    }
+    if (needsTokenRefresh) {
+      _tokenDebounce?.cancel();
+      _tokenCountNotifier.value = _computeTokensNow();
     }
   }
 
@@ -122,29 +168,16 @@ class _StudioCharacterTabState extends State<StudioCharacterTab> {
 
   void _emitFields() {
     if (_suppressSync) return;
-    final next = CharacterStudioFields(
-      roleName: _roleNameCtrl.text,
-      roleNameEn: _roleNameEnCtrl.text,
-      identity: _identityCtrl.text,
-      philosophy: _philosophyCtrl.text,
-      appearance: _appearanceCtrl.text,
-      personality: _personalityCtrl.text,
-      addressing: _addressingCtrl.text,
-      linguistic: _linguisticCtrl.text,
-      behavior: _behaviorCtrl.text,
-      interaction: _interactionCtrl.text,
-      internalMonologue: _internalMonologueCtrl.text,
-      emotionalDepth: _emotionalDepthCtrl.text,
-      knowledgeFilter: _knowledgeFilterCtrl.text,
-      negativeConstraints: _negativeConstraintsCtrl.text,
-      example: _exampleCtrl.text,
-    );
+    final next = _collectCurrentFields();
     _lastEmittedFields = next;
     widget.onFieldsChanged(next);
+    _scheduleTokenRecompute();
   }
 
   @override
   void dispose() {
+    _tokenDebounce?.cancel();
+    _tokenCountNotifier.dispose();
     for (final c in [
       _roleNameCtrl,
       _roleNameEnCtrl,
@@ -216,10 +249,6 @@ class _StudioCharacterTabState extends State<StudioCharacterTab> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final effectiveText = widget.rawMode
-        ? widget.rawContent
-        : widget.fields.buildXmlString();
-    final tokens = TokenEstimator.estimate(effectiveText);
 
     return ListView(
       padding: const EdgeInsets.only(top: 10, bottom: 28),
@@ -255,13 +284,16 @@ class _StudioCharacterTabState extends State<StudioCharacterTab> {
                       color: SwiftColors.accentFill(context),
                       borderRadius: BorderRadius.circular(SwiftRadius.pill),
                     ),
-                    child: Text(
-                      '~$tokens tokens',
-                      style: SwiftTypography.caption(
-                        context,
-                        color: SwiftColors.accent(context),
-                        tabularFigures: true,
-                      ).copyWith(fontWeight: FontWeight.w600),
+                    child: ValueListenableBuilder<int>(
+                      valueListenable: _tokenCountNotifier,
+                      builder: (context, tokens, _) => Text(
+                        '~$tokens tokens',
+                        style: SwiftTypography.caption(
+                          context,
+                          color: SwiftColors.accent(context),
+                          tabularFigures: true,
+                        ).copyWith(fontWeight: FontWeight.w600),
+                      ),
                     ),
                   ),
                 ],
@@ -282,7 +314,10 @@ class _StudioCharacterTabState extends State<StudioCharacterTab> {
                 maxLines: 28,
                 monospace: true,
                 onChanged: (value) {
-                  if (!_suppressSync) widget.onRawContentChanged(value);
+                  if (!_suppressSync) {
+                    widget.onRawContentChanged(value);
+                    _scheduleTokenRecompute();
+                  }
                 },
               ),
             ],

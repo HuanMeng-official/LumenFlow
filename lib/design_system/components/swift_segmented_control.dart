@@ -66,7 +66,10 @@ class SwiftSegmentedControl<T> extends StatelessWidget {
       height: height,
       borderRadius: radius >= 900 ? GlassDefaults.capsuleRadius : radius,
       useOwnLayer: true,
-      quality: resolveSwiftGlassQuality(context),
+      quality: resolveSwiftGlassQuality(
+        context,
+        desired: GlassQuality.standard,
+      ),
       selectedTextStyle: SwiftTypography.subheadline(
         context,
         color: SwiftColors.label(context),

@@ -140,6 +140,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   Timer? _setStateTimer; // 批量setState定时器
   bool _pendingStateUpdate = false; // 是否有待处理的state更新
+  Timer? _streamingNotifyTimer; // 流式单气泡局部刷新节流定时器
+  Message? _pendingStreamingMessage; // 待刷新的最新流式消息快照
+  String? _streamingMessageId; // 当前正在流式输出的消息ID
+  final ValueNotifier<Message?> _streamingMessageNotifier =
+      ValueNotifier<Message?>(null); // 仅驱动正在流式输出的单条气泡重建
   bool _autoScrollToBottom = true; // 是否贴底自动跟随（鼠标滚轮或手势上滑后立即释放）
   bool _isProgrammaticScroll = false; // 区分代码自动滚底与用户手动滚动
   VoidCallback? _scrollListener; // 滚动监听器
@@ -219,8 +224,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   void dispose() {
     _presetRepository.removeListener(_onPresetsChanged);
     widget.controller?.detach();
-    // 取消所有定时器
+    // 取消所有定时器与局部刷新器
     _setStateTimer?.cancel();
+    _streamingNotifyTimer?.cancel();
+    _streamingMessageNotifier.dispose();
     // 释放发送控制器与移动端后台保活租约
     final lease = _activeBackgroundLease;
     _activeBackgroundLease = null;
@@ -439,6 +446,52 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         _currentConversation = updatedConversation;
       });
       widget.onConversationListChanged?.call();
+    }
+  }
+
+  /// 流式输出期间的局部气泡刷新（不触发整页 setState，避免每 100ms 重建顶栏/底栏液态玻璃与全部历史气泡）
+  void _scheduleStreamingBubbleUpdate(Message message) {
+    final index = _findMessageIndexById(message.id);
+    if (index != -1) {
+      _messages[index] = message;
+    }
+    if (_streamingMessageId != message.id) {
+      _batchedSetState(() {});
+      return;
+    }
+    _pendingStreamingMessage = message;
+    if (_streamingNotifyTimer == null || !_streamingNotifyTimer!.isActive) {
+      _streamingNotifyTimer = Timer(const Duration(milliseconds: 50), () {
+        _streamingNotifyTimer = null;
+        final pending = _pendingStreamingMessage;
+        _pendingStreamingMessage = null;
+        if (!mounted || pending == null) return;
+        if (_streamingMessageId == pending.id) {
+          _streamingMessageNotifier.value = pending;
+        }
+      });
+    }
+  }
+
+  /// 结束流式输出并同步最终消息与页面状态
+  void _finishStreamingUpdate(Message message, {required bool isCurrent}) {
+    _streamingNotifyTimer?.cancel();
+    _streamingNotifyTimer = null;
+    _pendingStreamingMessage = null;
+    final index = _findMessageIndexById(message.id);
+    if (index != -1) {
+      _messages[index] = message;
+    }
+    if (_streamingMessageId == message.id) {
+      _streamingMessageId = null;
+      _streamingMessageNotifier.value = null;
+    }
+    if (mounted) {
+      setState(() {
+        if (isCurrent) {
+          _isGenerating = false;
+        }
+      });
     }
   }
 
@@ -1303,12 +1356,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         l10n: l10n,
       ),
       onUpdate: (message) {
-        _batchedSetState(() {
-          final index = _findMessageIndexById(message.id);
-          if (index != -1) {
-            _messages[index] = message;
-          }
-        });
+        _scheduleStreamingBubbleUpdate(message);
         if (identical(_sendController, controllerRef) && liveUpdateActive) {
           final hasContent = message.content.trim().isNotEmpty;
           final reasoning = message.reasoningContent ?? '';
@@ -1333,17 +1381,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         }
       },
       onComplete: (message) async {
-        _batchedSetState(() {
-          final index = _findMessageIndexById(message.id);
-          if (index != -1) {
-            _messages[index] = message;
-          }
-        });
-        if (identical(_sendController, controllerRef) && mounted) {
-          setState(() {
-            _isGenerating = false;
-          });
-        }
+        final isCurrent = identical(_sendController, controllerRef);
+        _finishStreamingUpdate(message, isCurrent: isCurrent);
         var keepLiveUpdateNotification = false;
         if (identical(_sendController, controllerRef) && liveUpdateActive) {
           liveUpdateActive = false;
@@ -1386,36 +1425,18 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         }
       },
       onError: (message) async {
-        _batchedSetState(() {
-          final index = _findMessageIndexById(message.id);
-          if (index != -1) {
-            _messages[index] = message;
-          }
-        });
-        if (identical(_sendController, controllerRef) && mounted) {
-          setState(() {
-            _isGenerating = false;
-          });
-        }
-        if (identical(_sendController, controllerRef) && liveUpdateActive) {
+        final isCurrent = identical(_sendController, controllerRef);
+        _finishStreamingUpdate(message, isCurrent: isCurrent);
+        if (isCurrent && liveUpdateActive) {
           liveUpdateActive = false;
           await _liveUpdateService.stopLiveUpdate();
         }
         await releaseBackground(keepNotification: false);
       },
       onStopped: (message) async {
-        _batchedSetState(() {
-          final index = _findMessageIndexById(message.id);
-          if (index != -1) {
-            _messages[index] = message;
-          }
-        });
-        if (identical(_sendController, controllerRef) && mounted) {
-          setState(() {
-            _isGenerating = false;
-          });
-        }
-        if (identical(_sendController, controllerRef) && liveUpdateActive) {
+        final isCurrent = identical(_sendController, controllerRef);
+        _finishStreamingUpdate(message, isCurrent: isCurrent);
+        if (isCurrent && liveUpdateActive) {
           liveUpdateActive = false;
           await _liveUpdateService.stopLiveUpdate();
         }
@@ -1428,6 +1449,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
     controllerRef = controller;
     _sendController = controller;
+    _streamingMessageId = aiMessage.id;
+    _streamingMessageNotifier.value = aiMessage;
     setState(() {
       _isGenerating = true;
     });
@@ -1441,25 +1464,19 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         await _liveUpdateService.stopLiveUpdate();
       }
       await releaseBackground(keepNotification: false);
-      _batchedSetState(() {
-        final index = _findMessageIndexById(aiMessage.id);
-        if (index != -1) {
-          _messages[index] = Message(
-            id: aiMessage.id,
-            content:
-                '${l10n.errorPrefix}: ${e.toString().replaceAll('Exception: ', '')}',
-            reasoningContent: null,
-            isUser: false,
-            timestamp: aiMessage.timestamp,
-            status: MessageStatus.error,
-          );
-        }
-      });
-      if (mounted) {
-        setState(() {
-          _isGenerating = false;
-        });
-      }
+      final errorMessage = Message(
+        id: aiMessage.id,
+        content:
+            '${l10n.errorPrefix}: ${e.toString().replaceAll('Exception: ', '')}',
+        reasoningContent: null,
+        isUser: false,
+        timestamp: aiMessage.timestamp,
+        status: MessageStatus.error,
+      );
+      _finishStreamingUpdate(
+        errorMessage,
+        isCurrent: identical(_sendController, controllerRef),
+      );
       await _saveCurrentConversation();
     }
   }
@@ -1894,35 +1911,39 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             // 移动端柔和冷色呼吸底纹，让悬浮毛玻璃胶囊与卡片在无自定义壁纸时也能呈现层次感
             if (!widget.embedded && _backgroundImagePath.isEmpty)
               Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: isDark
-                          ? const [
-                              Color(0xFF0A0B10),
-                              Color(0xFF0E1017),
-                              Color(0xFF08090D),
-                            ]
-                          : const [
-                              Color(0xFFEEF1F8),
-                              Color(0xFFF6F7FB),
-                              Color(0xFFEBEFF7),
-                            ],
+                child: RepaintBoundary(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: isDark
+                            ? const [
+                                Color(0xFF0A0B10),
+                                Color(0xFF0E1017),
+                                Color(0xFF08090D),
+                              ]
+                            : const [
+                                Color(0xFFEEF1F8),
+                                Color(0xFFF6F7FB),
+                                Color(0xFFEBEFF7),
+                              ],
+                      ),
                     ),
                   ),
                 ),
               ),
 
-            // 背景层
+            // 背景层（使用 Image.opacity 避免 Opacity 触发全屏离屏 saveLayer）
             if (_backgroundImagePath.isNotEmpty)
               Positioned.fill(
-                child: Opacity(
-                  opacity: _backgroundImageOpacity,
+                child: RepaintBoundary(
                   child: Image.file(
                     File(_backgroundImagePath),
                     fit: BoxFit.cover,
+                    opacity: AlwaysStoppedAnimation<double>(
+                      _backgroundImageOpacity,
+                    ),
                   ),
                 ),
               ),
@@ -1955,29 +1976,51 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                           return const TypingIndicator();
                         }
                         final message = _messages[index];
-                        return MessageBubble(
-                          key: _messageKeys.putIfAbsent(
-                            message.id,
-                            () => GlobalKey(),
-                          ),
-                          message: message,
-                          userProfile: _userProfile,
-                          activePreset: activePreset,
-                          activeStageId: _activeStageIdForPreset(activePreset),
-                          assistantName: _currentModel,
-                          onEdit: _editUserMessage,
-                          onRegenerate: _regenerateAiResponse,
-                          onResubmit: (msg) =>
-                              _resubmitMessage(msg, msg.content),
-                          onVariantChanged: _switchMessageVariant,
-                          onDelete: _deleteMessage,
-                          onContinue: index == _messages.length - 1 &&
-                                  !message.isUser &&
-                                  !_isGenerating
-                              ? _continueGeneration
-                              : null,
-                          onFork: _forkConversation,
+                        final bubbleKey = _messageKeys.putIfAbsent(
+                          message.id,
+                          () => GlobalKey(),
                         );
+                        final activeStageId =
+                            _activeStageIdForPreset(activePreset);
+                        final continueCallback =
+                            index == _messages.length - 1 &&
+                                    !message.isUser &&
+                                    !_isGenerating
+                                ? _continueGeneration
+                                : null;
+
+                        Widget buildBubble(Message currentMessage) =>
+                            MessageBubble(
+                              key: bubbleKey,
+                              message: currentMessage,
+                              userProfile: _userProfile,
+                              activePreset: activePreset,
+                              activeStageId: activeStageId,
+                              assistantName: _currentModel,
+                              onEdit: _editUserMessage,
+                              onRegenerate: _regenerateAiResponse,
+                              onResubmit: (msg) =>
+                                  _resubmitMessage(msg, msg.content),
+                              onVariantChanged: _switchMessageVariant,
+                              onDelete: _deleteMessage,
+                              onContinue: continueCallback,
+                              onFork: _forkConversation,
+                            );
+
+                        if (message.id == _streamingMessageId) {
+                          return ValueListenableBuilder<Message?>(
+                            valueListenable: _streamingMessageNotifier,
+                            builder: (context, streamingMessage, _) {
+                              final resolved =
+                                  streamingMessage != null &&
+                                          streamingMessage.id == message.id
+                                      ? streamingMessage
+                                      : message;
+                              return buildBubble(resolved);
+                            },
+                          );
+                        }
+                        return buildBubble(message);
                       },
                     ),
             ),
@@ -2435,16 +2478,20 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       ),
     );
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(12, topPadding + 6, 12, 6),
-      child: SizedBox(
-        height: 44,
-        child: NavigationToolbar(
-          centerMiddle: true,
-          middleSpacing: 6,
-          leading: leadingPill,
-          middle: middlePill,
-          trailing: trailingPill,
+    return SwiftGlassLayer(
+      tier: SwiftMaterialTier.elevated,
+      showShadow: true,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(12, topPadding + 6, 12, 6),
+        child: SizedBox(
+          height: 44,
+          child: NavigationToolbar(
+            centerMiddle: true,
+            middleSpacing: 6,
+            leading: leadingPill,
+            middle: middlePill,
+            trailing: trailingPill,
+          ),
         ),
       ),
     );
@@ -2455,9 +2502,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final fontFallback =
         cjkFontFallbackForLocale(Localizations.maybeLocaleOf(context));
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 10, 14, 6),
-      child: Row(
+    return SwiftGlassLayer(
+      tier: SwiftMaterialTier.elevated,
+      showShadow: true,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 10, 14, 6),
+        child: Row(
         children: [
           if (widget.leadingDesktopWidget != null) ...[
             SwiftMaterialSurface(
@@ -2592,6 +2642,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             ),
           ),
         ],
+      ),
       ),
     );
   }

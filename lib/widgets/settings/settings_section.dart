@@ -54,27 +54,29 @@ class SettingsSection extends StatelessWidget {
               const SizedBox(height: 16),
             Padding(
               padding: horizontalMargin,
-              child: DecoratedBox(
-                decoration: SwiftShape.decoration(
-                  radius: SwiftRadius.md,
-                  color: cardColor,
-                  side: BorderSide(
-                    color: cardBorderColor,
-                    width: 0.5,
+              child: RepaintBoundary(
+                child: DecoratedBox(
+                  decoration: SwiftShape.decoration(
+                    radius: SwiftRadius.md,
+                    color: cardColor,
+                    side: BorderSide(
+                      color: cardBorderColor,
+                      width: 0.5,
+                    ),
+                    shadows: [
+                      if (!isDark && !inGlass)
+                        BoxShadow(
+                          color: const Color(0xFF000000).withValues(alpha: 0.03),
+                          blurRadius: 10,
+                          offset: const Offset(0, 2),
+                        ),
+                    ],
                   ),
-                  shadows: [
-                    if (!isDark && !inGlass)
-                      BoxShadow(
-                        color: const Color(0xFF000000).withValues(alpha: 0.03),
-                        blurRadius: 10,
-                        offset: const Offset(0, 2),
-                      ),
-                  ],
-                ),
-                child: SwiftSquircleClip(
-                  radius: SwiftRadius.md,
-                  child: Column(
-                    children: _addDividers(context, children),
+                  child: SwiftSquircleClip(
+                    radius: SwiftRadius.md,
+                    child: Column(
+                      children: _addDividers(context, children),
+                    ),
                   ),
                 ),
               ),

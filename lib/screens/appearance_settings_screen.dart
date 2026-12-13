@@ -47,7 +47,8 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
   String _locale = SettingsService.defaultLocale;
   // 聊天背景设置
   String _backgroundImagePath = SettingsService.defaultBackgroundImagePath;
-  double _backgroundImageOpacity = SettingsService.defaultBackgroundImageOpacity;
+  final ValueNotifier<double> _backgroundOpacityNotifier =
+      ValueNotifier<double>(SettingsService.defaultBackgroundImageOpacity);
 
   @override
   void initState() {
@@ -59,6 +60,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _backgroundOpacityNotifier.dispose();
     super.dispose();
   }
 
@@ -87,7 +89,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
       _premiumLiquidGlass = premiumLiquidGlass;
       _locale = locale;
       _backgroundImagePath = backgroundImagePath;
-      _backgroundImageOpacity = backgroundImageOpacity;
+      _backgroundOpacityNotifier.value = backgroundImageOpacity;
       _isLoading = false;
     });
   }
@@ -174,10 +176,12 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
     );
   }
 
-  Future<void> _onBackgroundOpacityChanged(double value) async {
-    setState(() {
-      _backgroundImageOpacity = value;
-    });
+  void _handleBackgroundOpacityChanged(double value) {
+    _backgroundOpacityNotifier.value = value;
+  }
+
+  Future<void> _handleBackgroundOpacityChangeEnd(double value) async {
+    _backgroundOpacityNotifier.value = value;
     await _settingsService.setBackgroundImageOpacity(value);
   }
 
@@ -189,10 +193,6 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
 
   void _handleClearBackgroundImage() {
     _clearBackgroundImage();
-  }
-
-  void _handleBackgroundOpacityChanged(double value) {
-    _onBackgroundOpacityChanged(value);
   }
 
   Future<void> _selectBackgroundImage() async {
@@ -446,16 +446,20 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
                       )
                     : null,
               ),
-              SettingsSliderTile(
-                title: l10n.backgroundOpacity,
-                value: _backgroundImageOpacity,
-                min: 0.0,
-                max: 1.0,
-                divisions: 20,
-                decimalPlaces: 2,
-                subtitle: l10n.backgroundOpacityDesc,
-                showValueInRow: true,
-                onChanged: _handleBackgroundOpacityChanged,
+              ValueListenableBuilder<double>(
+                valueListenable: _backgroundOpacityNotifier,
+                builder: (context, opacity, _) => SettingsSliderTile(
+                  title: l10n.backgroundOpacity,
+                  value: opacity,
+                  min: 0.0,
+                  max: 1.0,
+                  divisions: 20,
+                  decimalPlaces: 2,
+                  subtitle: l10n.backgroundOpacityDesc,
+                  showValueInRow: true,
+                  onChanged: _handleBackgroundOpacityChanged,
+                  onChangeEnd: _handleBackgroundOpacityChangeEnd,
+                ),
               ),
             ],
           ),

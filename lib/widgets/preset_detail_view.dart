@@ -191,8 +191,11 @@ class _PresetDetailViewState extends State<PresetDetailView> {
     final fontFallback =
         cjkFontFallbackForLocale(Localizations.maybeLocaleOf(context));
 
-    return Row(
-      children: [
+    return SwiftGlassLayer(
+      tier: SwiftMaterialTier.elevated,
+      showShadow: true,
+      child: Row(
+        children: [
         Expanded(
           child: Align(
             alignment: Alignment.centerLeft,
@@ -304,6 +307,7 @@ class _PresetDetailViewState extends State<PresetDetailView> {
           ),
         ),
       ],
+      ),
     );
   }
 
@@ -372,24 +376,38 @@ class _PresetDetailViewState extends State<PresetDetailView> {
       ],
     );
 
-    final panel = wide
-        ? SwiftMaterialSurface(
-            tier: SwiftMaterialTier.sidebar,
-            radius: SwiftRadius.lg,
-            showBorder: true,
-            showShadow: true,
-            child: innerStack,
-          )
-        : SwiftSquircleClip(
-            radius: SwiftRadius.lg,
-            child: SwiftMaterialSurface(
-              tier: SwiftMaterialTier.sidebar,
-              radius: SwiftRadius.lg,
-              showBorder: true,
-              showShadow: false,
-              child: innerStack,
+    final isDark = SwiftColors.isDark(context);
+    // 立绘框采用零离屏开销的超椭圆表面容器 + RepaintBoundary，避免外层 sidebar 玻璃与
+    // 右下角 elevated 全屏液态玻璃胶囊形成双层嵌套 BackdropFilter 导致卡顿。
+    final panel = RepaintBoundary(
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: SwiftColors.surface(context),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(SwiftRadius.lg),
+            side: BorderSide(
+              color: isDark
+                  ? const Color(0xFFFFFFFF).withValues(alpha: 0.12)
+                  : const Color(0xFF000000).withValues(alpha: 0.06),
+              width: 0.75,
             ),
-          );
+          ),
+          shadows: wide && !isDark
+              ? const [
+                  BoxShadow(
+                    color: Color(0x12000000),
+                    blurRadius: 18,
+                    offset: Offset(0, 6),
+                  ),
+                ]
+              : const [],
+        ),
+        child: ClipRSuperellipse(
+          borderRadius: BorderRadius.circular(SwiftRadius.lg),
+          child: innerStack,
+        ),
+      ),
+    );
 
     return wide ? panel : SizedBox(height: 300, child: panel);
   }

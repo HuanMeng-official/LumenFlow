@@ -43,13 +43,15 @@ LiquidGlassSettings swiftControlGlassSettings(
     );
   }
 
+  final frostEnabled =
+      GlassAdaptiveScopeData.maybeOf(context)?.frostEnabled ?? true;
   return LiquidGlassSettings(
     glassColor: isDark
         ? (elevated ? const Color(0x281E2028) : const Color(0x1EFFFFFF))
         : (elevated ? const Color(0x42FFFFFF) : const Color(0x36FFFFFF)),
-    blur: elevated ? 4.5 : 3.5,
-    frost: elevated ? 2.5 : 2.0,
-    frostOpacity: 0.24,
+    blur: elevated ? (frostEnabled ? 4.5 : 6.0) : 4.5,
+    frost: elevated && frostEnabled ? 1.8 : 0.0,
+    frostOpacity: elevated && frostEnabled ? 0.18 : 0.0,
     thickness: elevated ? 28 : 22,
     refractiveIndex: 1.30,
     lensModel: GlassLensModel.spherical,
@@ -95,7 +97,10 @@ class SwiftToggle extends StatelessWidget {
       width: 56,
       height: 28,
       useOwnLayer: true,
-      quality: resolveSwiftGlassQuality(context),
+      quality: resolveSwiftGlassQuality(
+        context,
+        desired: GlassQuality.standard,
+      ),
     );
   }
 }
@@ -134,7 +139,10 @@ class SwiftSlider extends StatelessWidget {
       onChangeEnd: onChangeEnd,
       activeColor: activeColor ?? SwiftColors.accent(context),
       useOwnLayer: true,
-      quality: resolveSwiftGlassQuality(context),
+      quality: resolveSwiftGlassQuality(
+        context,
+        desired: GlassQuality.standard,
+      ),
     );
   }
 }
@@ -244,72 +252,93 @@ class _SwiftSearchBarState extends State<SwiftSearchBar> {
                 ? const Color(0x16FFFFFF)
                 : const Color(0x10111827)));
 
+    final Widget innerRow = SizedBox(
+      height: widget.height,
+      child: Row(
+        children: [
+          const SizedBox(width: 12),
+          Icon(
+            CupertinoIcons.search,
+            size: widget.fontSize + 1,
+            color: SwiftColors.labelSecondary(context),
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: CupertinoTextField(
+              controller: _controller,
+              focusNode: _focusNode,
+              autofocus: widget.autofocus,
+              placeholder: widget.placeholder,
+              onChanged: widget.onChanged,
+              onSubmitted: widget.onSubmitted,
+              cursorColor: SwiftColors.accent(context),
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              decoration: const BoxDecoration(
+                color: CupertinoColors.transparent,
+              ),
+              style: TextStyle(
+                fontSize: widget.fontSize,
+                fontFamilyFallback: widget.fontFamilyFallback,
+                color: SwiftColors.label(context),
+              ),
+              placeholderStyle: TextStyle(
+                fontSize: widget.fontSize,
+                fontFamilyFallback: widget.fontFamilyFallback,
+                color: SwiftColors.labelTertiary(context),
+              ),
+            ),
+          ),
+          if (_hasText)
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: SwiftButton(
+                icon: CupertinoIcons.xmark_circle_fill,
+                iconSize: 16,
+                compact: true,
+                padding: const EdgeInsets.all(4),
+                tintColor: SwiftColors.labelTertiary(context),
+                onPressed: () {
+                  _controller.clear();
+                  widget.onChanged?.call('');
+                },
+              ),
+            )
+          else
+            const SizedBox(width: 12),
+        ],
+      ),
+    );
+
+    if (!widget.elevated) {
+      return DecoratedBox(
+        decoration: ShapeDecoration(
+          color: fillOverride,
+          shape: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(SwiftRadius.pill),
+            side: BorderSide(
+              color: _focused
+                  ? SwiftColors.accent(context)
+                      .withValues(alpha: isDark ? 0.65 : 0.55)
+                  : SwiftColors.hairline(context),
+              width: _focused ? 1.15 : 0.6,
+            ),
+          ),
+        ),
+        child: innerRow,
+      );
+    }
+
     return SwiftMaterialSurface(
-      tier: widget.elevated ? SwiftMaterialTier.elevated : SwiftMaterialTier.thin,
+      tier: SwiftMaterialTier.elevated,
       radius: SwiftRadius.pill,
       showBorder: true,
-      showShadow: widget.elevated,
+      showShadow: true,
       colorOverride: fillOverride,
       borderWidth: _focused ? 1.15 : 0.6,
       borderColorOverride: _focused
           ? SwiftColors.accent(context).withValues(alpha: isDark ? 0.65 : 0.55)
-          : (widget.elevated ? null : SwiftColors.hairline(context)),
-      child: SizedBox(
-        height: widget.height,
-        child: Row(
-          children: [
-            const SizedBox(width: 12),
-            Icon(
-              CupertinoIcons.search,
-              size: widget.fontSize + 1,
-              color: SwiftColors.labelSecondary(context),
-            ),
-            const SizedBox(width: 6),
-            Expanded(
-              child: CupertinoTextField(
-                controller: _controller,
-                focusNode: _focusNode,
-                autofocus: widget.autofocus,
-                placeholder: widget.placeholder,
-                onChanged: widget.onChanged,
-                onSubmitted: widget.onSubmitted,
-                cursorColor: SwiftColors.accent(context),
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                decoration: const BoxDecoration(
-                  color: CupertinoColors.transparent,
-                ),
-                style: TextStyle(
-                  fontSize: widget.fontSize,
-                  fontFamilyFallback: widget.fontFamilyFallback,
-                  color: SwiftColors.label(context),
-                ),
-                placeholderStyle: TextStyle(
-                  fontSize: widget.fontSize,
-                  fontFamilyFallback: widget.fontFamilyFallback,
-                  color: SwiftColors.labelTertiary(context),
-                ),
-              ),
-            ),
-            if (_hasText)
-              Padding(
-                padding: const EdgeInsets.only(right: 6),
-                child: SwiftButton(
-                  icon: CupertinoIcons.xmark_circle_fill,
-                  iconSize: 16,
-                  compact: true,
-                  padding: const EdgeInsets.all(4),
-                  tintColor: SwiftColors.labelTertiary(context),
-                  onPressed: () {
-                    _controller.clear();
-                    widget.onChanged?.call('');
-                  },
-                ),
-              )
-            else
-              const SizedBox(width: 12),
-          ],
-        ),
-      ),
+          : null,
+      child: innerRow,
     );
   }
 }
@@ -433,14 +462,20 @@ class _SwiftTextFieldState extends State<SwiftTextField> {
       alpha: isDark ? 0.70 : 0.58,
     );
 
-    return SwiftMaterialSurface(
-      tier: SwiftMaterialTier.ultraThin,
-      radius: widget.radius,
-      showBorder: true,
-      showShadow: false,
-      colorOverride: wellFill,
-      borderWidth: _focused ? 1.15 : 0.6,
-      borderColorOverride: _focused ? activeBorder : idleBorder,
+    // 表单输入框采用零离屏开销的连续曲率超椭圆凹槽，避免页面中十余个输入框各自创建
+    // 独立 BackdropFilter / 3D 折射层导致移动端滚动与打字掉帧。
+    final borderRadius = BorderRadius.circular(widget.radius);
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: wellFill,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: borderRadius,
+          side: BorderSide(
+            color: _focused ? activeBorder : idleBorder,
+            width: _focused ? 1.15 : 0.6,
+          ),
+        ),
+      ),
       child: Row(
         crossAxisAlignment: (widget.maxLines ?? 1) > 1
             ? CrossAxisAlignment.start
@@ -512,13 +547,17 @@ class SwiftLoadingIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final indicatorQuality = resolveSwiftGlassQuality(
+      context,
+      desired: GlassQuality.standard,
+    );
     return GlassProgressIndicator.circular(
       size: size,
       strokeWidth: strokeWidth,
       color: color ?? SwiftColors.accent(context),
       useOwnLayer: true,
-      quality: resolveSwiftGlassQuality(context),
-      settings: swiftControlGlassSettings(context),
+      quality: indicatorQuality,
+      settings: swiftControlGlassSettings(context, quality: indicatorQuality),
     );
   }
 }
