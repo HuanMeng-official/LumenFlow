@@ -176,6 +176,32 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsImported => '設定が正常にインポートされました。';
 
   @override
+  String get exportFullBackup => 'フルバックアップ';
+
+  @override
+  String get exportFullBackupDesc => '全会話・記憶・グローバル記憶・キャラカード・添付ファイル・プロフィール・設定（APIキー含む）を一括保存';
+
+  @override
+  String get importFullBackup => 'フルバックアップから復元';
+
+  @override
+  String get importFullBackupDesc => '.lumenflow フルバックアップからすべてのローカルデータを復元';
+
+  @override
+  String get importFullBackupConfirm => 'ローカルの全会話・記憶・グローバル記憶・カスタムキャラカード・添付ファイル・設定が上書きされます（APIキーはOSの安全なストレージに暗号化保存されます）。復元しますか？';
+
+  @override
+  String get fullBackupInProgress => 'フルバックアップを作成中...';
+
+  @override
+  String get fullBackupRestoring => 'フルバックアップを復元中...';
+
+  @override
+  String fullBackupRestored(int conversations, int memories) {
+    return '$conversations 件の会話、$memories 件のグローバル記憶、および全添付ファイル・キャラカード・設定を復元しました。全画面を最新化するためアプリの再起動をおすすめします。';
+  }
+
+  @override
   String get importFailed => 'インポートに失敗しました';
 
   @override

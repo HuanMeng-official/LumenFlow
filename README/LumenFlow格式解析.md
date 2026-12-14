@@ -7,13 +7,14 @@
 
 ## 1. 概述
 
-`.lumenflow` 是一个 ZIP 容器，根目录必须有 `manifest.json`，并按类型携带一种或多种 payload。同一格式服务三类用途：
+`.lumenflow` 是一个 ZIP 容器，根目录必须有 `manifest.json`，并按类型携带一种或多种 payload。同一格式服务四类用途：
 
 | `_type` | 用途 |
 | --- | --- |
 | `settings` | 应用设置备份 |
 | `conversation` | 对话、记忆、便签、附件，可选内置角色卡 |
 | `character_card` | 独立角色卡 |
+| `full_backup` | 整库一键备份（完整数据库快照、设置与凭据、用户资料、附件、自定义角色卡与工作室草稿） |
 
 读取方必须拒绝未知 `_format`、不支持的 `_version`、未知 `_type`、缺失文件、大小或 SHA-256 不匹配、危险路径，以及旧版 v1 JSON。
 
@@ -66,6 +67,25 @@ character.lumenflow
         └── <stage_id>/
             ├── avatar.png        # 可选
             └── illustration.png  # 可选
+```
+
+### 2.4 整库备份
+
+```text
+backup.lumenflow
+├── manifest.json                 # _type: "full_backup", _contains_secrets: true
+├── database/
+│   └── conversations.db          # SQLite VACUUM INTO 一致性快照
+├── settings/
+│   └── settings.json             # 设置与回填凭据
+├── profile/
+│   └── user_profile.json         # 可选
+└── files/                        # 可选，受管本地目录
+    ├── attachments/...
+    ├── avatars/...
+    ├── backgrounds/...
+    ├── user_prompts/...
+    └── character_studio_drafts/...
 ```
 
 ## 3. manifest.json

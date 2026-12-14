@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
+import '../services/full_backup_service.dart';
 import '../services/live_update_service.dart';
 import '../services/settings_service.dart';
 import '../utils/file_save_utils.dart';
@@ -31,11 +32,14 @@ class AdvancedSettingsScreen extends StatefulWidget {
 class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
     with WidgetsBindingObserver {
   final SettingsService _settingsService = SettingsService();
+  final FullBackupService _fullBackupService = FullBackupService();
   final LiveUpdateService _liveUpdateService = LiveUpdateService();
   bool _notificationEnabled = true;
   bool _liveUpdateEnabled = true;
   bool _liveUpdateAvailable = false;
   bool _canPostPromotedNotifications = true;
+  bool _isExportingFullBackup = false;
+  bool _isRestoringFullBackup = false;
 
   @override
   void initState() {
@@ -159,6 +163,167 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
         ),
       ),
     );
+  }
+
+  Future<void> _exportFullBackup() async {
+    if (_isExportingFullBackup || _isRestoringFullBackup) return;
+    final l10n = AppLocalizations.of(context)!;
+    setState(() {
+      _isExportingFullBackup = true;
+    });
+    try {
+      final backup = await _fullBackupService.exportFullBackup();
+      if (backup.bytes.isEmpty) {
+        throw Exception('备份数据为空，无法导出');
+      }
+
+      final fileName =
+          'lumenflow_backup_${DateTime.now().toIso8601String().substring(0, 10)}.lumenflow';
+
+      final result = await saveExportBytes(
+        fileName: fileName,
+        bytes: backup.bytes,
+      );
+      if (result.isCancelled) {
+        return;
+      }
+
+      if (mounted) {
+        final String content;
+        if (result.locationType == 'saved') {
+          content = l10n.exportSaved;
+        } else {
+          final String locationName;
+          switch (result.locationType) {
+            case 'external':
+              locationName = l10n.externalStorageDirectory;
+              break;
+            case 'app':
+              locationName = l10n.appDocumentsDirectory;
+              break;
+            default:
+              locationName = l10n.downloadDirectory;
+          }
+          content = l10n.exportLocation(locationName, result.filePath);
+        }
+
+        showSwiftAlertDialog<void>(
+          context: context,
+          title: l10n.exportSuccess,
+          message: content,
+          actions: [
+            SwiftDialogAction(
+              label: l10n.ok,
+              isDefault: true,
+              onPressed: () => Navigator.pop(context),
+            ),
+          ],
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        showSwiftAlertDialog<void>(
+          context: context,
+          title: l10n.exportFailed,
+          message: l10n.exportError(e.toString()),
+          actions: [
+            SwiftDialogAction(
+              label: l10n.ok,
+              isDefault: true,
+              onPressed: () => Navigator.pop(context),
+            ),
+          ],
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isExportingFullBackup = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _importFullBackup() async {
+    if (_isExportingFullBackup || _isRestoringFullBackup) return;
+    try {
+      final result = await pickImportFile(
+        allowedExtensions: const ['lumenflow'],
+        dialogTitle: AppLocalizations.of(context)!.importFullBackup,
+      );
+
+      if (result == null || result.path == null) return;
+      final file = File(result.path!);
+      final bytes = await file.readAsBytes();
+
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
+      final bool? confirmed = await showSwiftAlertDialog<bool>(
+        context: context,
+        title: l10n.importFullBackup,
+        message: l10n.importFullBackupConfirm,
+        actions: [
+          SwiftDialogAction(
+            label: l10n.cancel,
+            onPressed: () => Navigator.pop(context, false),
+          ),
+          SwiftDialogAction(
+            label: l10n.importFullBackup,
+            isDestructive: true,
+            onPressed: () => Navigator.pop(context, true),
+          ),
+        ],
+      );
+
+      if (confirmed != true || !mounted) return;
+      setState(() {
+        _isRestoringFullBackup = true;
+      });
+      try {
+        final summary = await _fullBackupService.importFullBackup(bytes);
+        await _loadSettings();
+
+        if (mounted) {
+          showSwiftAlertDialog<void>(
+            context: context,
+            title: l10n.importSuccess,
+            message: l10n.fullBackupRestored(
+              summary.conversationCount,
+              summary.globalMemoryCount,
+            ),
+            actions: [
+              SwiftDialogAction(
+                label: l10n.ok,
+                isDefault: true,
+                onPressed: () => Navigator.pop(context),
+              ),
+            ],
+          );
+        }
+      } finally {
+        if (mounted) {
+          setState(() {
+            _isRestoringFullBackup = false;
+          });
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        final l10n = AppLocalizations.of(context)!;
+        showSwiftAlertDialog<void>(
+          context: context,
+          title: l10n.importFailed,
+          message: l10n.importError(lumenflowErrorMessage(e, l10n)),
+          actions: [
+            SwiftDialogAction(
+              label: l10n.ok,
+              isDefault: true,
+              onPressed: () => Navigator.pop(context),
+            ),
+          ],
+        );
+      }
+    }
   }
 
   Future<void> _exportSettings() async {
@@ -334,6 +499,22 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
           SettingsSection(
             title: l10n.dataManagement,
             children: [
+              SettingsActionTile(
+                icon: CupertinoIcons.archivebox,
+                title: l10n.exportFullBackup,
+                subtitle: _isExportingFullBackup
+                    ? l10n.fullBackupInProgress
+                    : l10n.exportFullBackupDesc,
+                onTap: _exportFullBackup,
+              ),
+              SettingsActionTile(
+                icon: CupertinoIcons.arrow_counterclockwise_circle,
+                title: l10n.importFullBackup,
+                subtitle: _isRestoringFullBackup
+                    ? l10n.fullBackupRestoring
+                    : l10n.importFullBackupDesc,
+                onTap: _importFullBackup,
+              ),
               SettingsActionTile(
                 icon: CupertinoIcons.arrow_down_doc,
                 title: l10n.exportSettings,

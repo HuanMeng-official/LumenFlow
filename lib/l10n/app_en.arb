@@ -87,6 +87,24 @@
   "importSettingsConfirm": "This will overwrite current settings. Are you sure you want to import?",
   "importSuccess": "Import Successful",
   "settingsImported": "Settings have been successfully imported.",
+  "exportFullBackup": "Full Backup",
+  "exportFullBackupDesc": "Pack all chats, memories, global memories, role cards, attachments, profile, and settings (includes API keys)",
+  "importFullBackup": "Restore Full Backup",
+  "importFullBackupDesc": "Restore all local data from a .lumenflow full backup archive",
+  "importFullBackupConfirm": "This will replace all local conversations, memories, global memories, custom role cards, attachments, and settings (API keys will be stored in OS secure storage). Are you sure you want to restore?",
+  "fullBackupInProgress": "Creating full backup...",
+  "fullBackupRestoring": "Restoring full backup...",
+  "fullBackupRestored": "Restored {conversations} conversations, {memories} global memories, and all attachments, role cards, and settings. Restarting the app is recommended so every view refreshes.",
+  "@fullBackupRestored": {
+    "placeholders": {
+      "conversations": {
+        "type": "int"
+      },
+      "memories": {
+        "type": "int"
+      }
+    }
+  },
   "importFailed": "Import Failed",
   "importError": "Error importing settings: {error}",
   "@importError": {

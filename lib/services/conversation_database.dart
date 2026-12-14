@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
@@ -1625,6 +1626,78 @@ class ConversationDatabase {
       createdAt: DateTime.fromMillisecondsSinceEpoch(row['created_at'] as int),
       updatedAt: DateTime.fromMillisecondsSinceEpoch(row['updated_at'] as int),
     );
+  }
+
+  /// 返回当前实例对应的 SQLite 数据库文件路径。
+  Future<String> resolveDatabasePath() async {
+    return _databasePath ?? await PathUtils.getDatabasePath();
+  }
+
+  /// 使用 `VACUUM INTO` 导出一致性单文件 SQLite 快照（无需关闭数据库连接，自动整理并刷盘）。
+  Future<List<int>> exportSnapshotBytes() {
+    return _synchronized(() async {
+      final db = await this.db;
+      final tempDir = await Directory.systemTemp.createTemp('lf_db_snap_');
+      final snapshotFile = File(p.join(tempDir.path, 'conversations.db'));
+      try {
+        db.execute('VACUUM INTO ?', [snapshotFile.path]);
+        return await snapshotFile.readAsBytes();
+      } finally {
+        if (await tempDir.exists()) {
+          await tempDir.delete(recursive: true);
+        }
+      }
+    });
+  }
+
+  /// 整库恢复后，将 `attachments.file_path` 中来自源设备的绝对路径重映射为当前设备的附件目录路径。
+  Future<int> remapAttachmentPaths(String targetAttachmentsDirPath) {
+    return _synchronized(() async {
+      final db = await this.db;
+      final rows = db.select(
+        "SELECT id, file_path FROM attachments WHERE file_path IS NOT NULL AND file_path != ''",
+      );
+      if (rows.isEmpty) return 0;
+
+      var updated = 0;
+      db.execute('BEGIN IMMEDIATE TRANSACTION');
+      try {
+        for (final row in rows) {
+          final id = row['id'] as String;
+          final rawPath = row['file_path'] as String;
+          final baseName = _crossPlatformBasename(rawPath);
+          if (baseName.isEmpty) continue;
+          final candidate = p.join(targetAttachmentsDirPath, baseName);
+          if (File(candidate).existsSync() && candidate != rawPath) {
+            db.execute(
+              'UPDATE attachments SET file_path = ? WHERE id = ?',
+              [candidate, id],
+            );
+            updated++;
+          }
+        }
+        db.execute('COMMIT');
+        return updated;
+      } catch (_) {
+        db.execute('ROLLBACK');
+        rethrow;
+      }
+    });
+  }
+
+  /// 获取跨对话全局记忆条目数量。
+  Future<int> getGlobalMemoryCount() async {
+    final db = await this.db;
+    final result = db.select('SELECT COUNT(*) as count FROM global_memories');
+    return result.first['count'] as int;
+  }
+
+  static String _crossPlatformBasename(String rawPath) {
+    final normalized = rawPath.replaceAll('\\', '/').trim();
+    if (normalized.isEmpty) return '';
+    final segments = normalized.split('/').where((s) => s.isNotEmpty).toList();
+    if (segments.isEmpty) return '';
+    return segments.last;
   }
 
   /// 关闭数据库连接，并把初始化状态重置为未初始化。

@@ -176,6 +176,32 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsImported => '设置已成功导入。';
 
   @override
+  String get exportFullBackup => '整库一键备份';
+
+  @override
+  String get exportFullBackupDesc => '打包全部对话、记忆、全局记忆、角色卡、附件、资料与设置（含 API Key）';
+
+  @override
+  String get importFullBackup => '从整库备份恢复';
+
+  @override
+  String get importFullBackupDesc => '从 .lumenflow 整库备份包还原全部本地数据';
+
+  @override
+  String get importFullBackupConfirm => '这将覆盖本地全部对话、记忆、全局记忆、自定义角色卡、附件与设置（API Key 将自动存入系统级加密存储）。确定要恢复吗？';
+
+  @override
+  String get fullBackupInProgress => '正在打包整库备份...';
+
+  @override
+  String get fullBackupRestoring => '正在恢复整库备份...';
+
+  @override
+  String fullBackupRestored(int conversations, int memories) {
+    return '已恢复 $conversations 条对话、$memories 条全局记忆及全部附件、角色卡与设置。建议重启应用以确保所有界面完全刷新。';
+  }
+
+  @override
   String get importFailed => '导入失败';
 
   @override

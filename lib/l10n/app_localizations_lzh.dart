@@ -176,6 +176,32 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get settingsImported => '規度匯入無恙。';
 
   @override
+  String get exportFullBackup => '整庫一鍵備份';
+
+  @override
+  String get exportFullBackupDesc => '彙聚諸般清談、憶錄、通憶、名刺、附檔、履歷與規度（含密鑰）';
+
+  @override
+  String get importFullBackup => '自整庫備份還原';
+
+  @override
+  String get importFullBackupDesc => '由 .lumenflow 整庫檔還原本地全數資料';
+
+  @override
+  String get importFullBackupConfirm => '此舉將覆本地全數清談、憶錄、通憶、自訂名刺、附檔及規度（密鑰將自動加密入系統密庫）。確欲還原乎？';
+
+  @override
+  String get fullBackupInProgress => '方打包整庫備份……';
+
+  @override
+  String get fullBackupRestoring => '方還原整庫備份……';
+
+  @override
+  String fullBackupRestored(int conversations, int memories) {
+    return '已還原清談 $conversations 篇、通憶 $memories 條及全數附檔、名刺與規度。宜重啟此器以新諸頁。';
+  }
+
+  @override
   String get importFailed => '匯入未果';
 
   @override

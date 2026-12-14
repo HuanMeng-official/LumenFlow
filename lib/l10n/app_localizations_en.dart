@@ -176,6 +176,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsImported => 'Settings have been successfully imported.';
 
   @override
+  String get exportFullBackup => 'Full Backup';
+
+  @override
+  String get exportFullBackupDesc => 'Pack all chats, memories, global memories, role cards, attachments, profile, and settings (includes API keys)';
+
+  @override
+  String get importFullBackup => 'Restore Full Backup';
+
+  @override
+  String get importFullBackupDesc => 'Restore all local data from a .lumenflow full backup archive';
+
+  @override
+  String get importFullBackupConfirm => 'This will replace all local conversations, memories, global memories, custom role cards, attachments, and settings (API keys will be stored in OS secure storage). Are you sure you want to restore?';
+
+  @override
+  String get fullBackupInProgress => 'Creating full backup...';
+
+  @override
+  String get fullBackupRestoring => 'Restoring full backup...';
+
+  @override
+  String fullBackupRestored(int conversations, int memories) {
+    return 'Restored $conversations conversations, $memories global memories, and all attachments, role cards, and settings. Restarting the app is recommended so every view refreshes.';
+  }
+
+  @override
   String get importFailed => 'Import Failed';
 
   @override

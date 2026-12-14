@@ -12,7 +12,7 @@ const int _maxTotalBytes = 512 * 1024 * 1024;
 
 final RegExp _sha256Pattern = RegExp(r'^[a-f0-9]{64}$');
 
-enum LumenflowArchiveType { settings, conversation, characterCard }
+enum LumenflowArchiveType { settings, conversation, characterCard, fullBackup }
 
 String _typeToJson(LumenflowArchiveType type) {
   switch (type) {
@@ -22,6 +22,8 @@ String _typeToJson(LumenflowArchiveType type) {
       return 'conversation';
     case LumenflowArchiveType.characterCard:
       return 'character_card';
+    case LumenflowArchiveType.fullBackup:
+      return 'full_backup';
   }
 }
 
@@ -33,6 +35,8 @@ LumenflowArchiveType _typeFromJson(String value) {
       return LumenflowArchiveType.conversation;
     case 'character_card':
       return LumenflowArchiveType.characterCard;
+    case 'full_backup':
+      return LumenflowArchiveType.fullBackup;
     default:
       throw FormatException('Unsupported lumenflow type: $value');
   }

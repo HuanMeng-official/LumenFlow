@@ -176,6 +176,32 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsImported => '설정이 성공적으로 가져와졌습니다.';
 
   @override
+  String get exportFullBackup => '전체 백업';
+
+  @override
+  String get exportFullBackupDesc => '모든 대화, 기억, 전역 기억, 캐릭터 카드, 첨부 파일, 프로필 및 설정(API 키 포함)을 한 번에 백업';
+
+  @override
+  String get importFullBackup => '전체 백업 복원';
+
+  @override
+  String get importFullBackupDesc => '.lumenflow 전체 백업 파일에서 모든 로컬 데이터 복원';
+
+  @override
+  String get importFullBackupConfirm => '로컬의 모든 대화, 기억, 전역 기억, 사용자 캐릭터 카드, 첨부 파일 및 설정을 덮어씁니다(API 키는 OS 보안 저장소에 암호화되어 저장됩니다). 복원하시겠습니까?';
+
+  @override
+  String get fullBackupInProgress => '전체 백업을 생성하는 중...';
+
+  @override
+  String get fullBackupRestoring => '전체 백업을 복원하는 중...';
+
+  @override
+  String fullBackupRestored(int conversations, int memories) {
+    return '대화 $conversations개, 전역 기억 $memories개와 모든 첨부 파일, 캐릭터 카드 및 설정을 복원했습니다. 모든 화면이 갱신되도록 앱을 재시작하는 것이 좋습니다.';
+  }
+
+  @override
   String get importFailed => '가져오기 실패';
 
   @override

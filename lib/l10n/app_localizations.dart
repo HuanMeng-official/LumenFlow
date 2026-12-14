@@ -418,6 +418,54 @@ abstract class AppLocalizations {
   /// **'Settings have been successfully imported.'**
   String get settingsImported;
 
+  /// No description provided for @exportFullBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Backup'**
+  String get exportFullBackup;
+
+  /// No description provided for @exportFullBackupDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Pack all chats, memories, global memories, role cards, attachments, profile, and settings (includes API keys)'**
+  String get exportFullBackupDesc;
+
+  /// No description provided for @importFullBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Full Backup'**
+  String get importFullBackup;
+
+  /// No description provided for @importFullBackupDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore all local data from a .lumenflow full backup archive'**
+  String get importFullBackupDesc;
+
+  /// No description provided for @importFullBackupConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This will replace all local conversations, memories, global memories, custom role cards, attachments, and settings (API keys will be stored in OS secure storage). Are you sure you want to restore?'**
+  String get importFullBackupConfirm;
+
+  /// No description provided for @fullBackupInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating full backup...'**
+  String get fullBackupInProgress;
+
+  /// No description provided for @fullBackupRestoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring full backup...'**
+  String get fullBackupRestoring;
+
+  /// No description provided for @fullBackupRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored {conversations} conversations, {memories} global memories, and all attachments, role cards, and settings. Restarting the app is recommended so every view refreshes.'**
+  String fullBackupRestored(int conversations, int memories);
+
   /// No description provided for @importFailed.
   ///
   /// In en, this message translates to:

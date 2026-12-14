@@ -7,13 +7,14 @@
 
 ## 1. Overview
 
-A `.lumenflow` file is a ZIP container with a `manifest.json` at its root and one or more typed payload files. A single format serves three uses:
+A `.lumenflow` file is a ZIP container with a `manifest.json` at its root and one or more typed payload files. A single format serves four uses:
 
 | `_type` | Purpose |
 | --- | --- |
 | `settings` | Application settings backup |
 | `conversation` | Conversation, memory, notes, attachments, optional character card |
 | `character_card` | Standalone character card |
+| `full_backup` | Full local database, settings (including credentials), user profile, attachments, custom character cards, and studio drafts |
 
 Readers must reject unknown `_format` values, unsupported `_version` values, unknown `_type` values, missing files, size mismatches, SHA-256 mismatches, unsafe paths, and legacy v1 JSON.
 
@@ -66,6 +67,25 @@ character.lumenflow
         └── <stage_id>/
             ├── avatar.png        # optional
             └── illustration.png  # optional
+```
+
+### 2.4 Full backup
+
+```text
+backup.lumenflow
+├── manifest.json                 # _type: "full_backup", _contains_secrets: true
+├── database/
+│   └── conversations.db          # SQLite VACUUM INTO snapshot
+├── settings/
+│   └── settings.json             # settings + re-hydrated credentials
+├── profile/
+│   └── user_profile.json         # optional
+└── files/                        # optional managed data directories
+    ├── attachments/...
+    ├── avatars/...
+    ├── backgrounds/...
+    ├── user_prompts/...
+    └── character_studio_drafts/...
 ```
 
 ## 3. manifest.json

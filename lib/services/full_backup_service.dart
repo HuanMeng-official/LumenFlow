@@ -1,0 +1,514 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:path/path.dart' as p;
+import 'package:sqlite3/sqlite3.dart';
+
+import '../models/user_profile.dart';
+import '../utils/path_utils.dart';
+import 'conversation_database.dart';
+import 'conversation_service.dart';
+import 'lumenflow_archive.dart';
+import 'preset_repository.dart';
+import 'settings_service.dart';
+import 'user_service.dart';
+import 'version_service.dart';
+
+/// 整库备份导出结果。
+class FullBackupExportResult {
+  const FullBackupExportResult({
+    required this.bytes,
+    required this.conversationCount,
+    required this.globalMemoryCount,
+    required this.fileCount,
+  });
+
+  final List<int> bytes;
+  final int conversationCount;
+  final int globalMemoryCount;
+  final int fileCount;
+}
+
+/// 整库备份恢复结果。
+class FullBackupRestoreResult {
+  const FullBackupRestoreResult({
+    required this.conversationCount,
+    required this.globalMemoryCount,
+    required this.restoredFileCount,
+  });
+
+  final int conversationCount;
+  final int globalMemoryCount;
+  final int restoredFileCount;
+}
+
+/// 整库一键备份与恢复服务。
+///
+/// 打包为 `.lumenflow` v2（`_type: "full_backup"`）归档，包含：
+/// - `database/conversations.db`：通过 `VACUUM INTO` 生成的一致性 SQLite 快照
+///   （全部会话、消息、思考用时、工具调用、会话记忆、角色成长状态与跨对话全局记忆）
+/// - `settings/settings.json`：应用全部配置及已从系统加密存储回填的 API Key 与 MCP 凭据
+/// - `profile/user_profile.json`：用户资料
+/// - `files/{attachments,avatars,backgrounds,user_prompts,character_studio_drafts}/...`：
+///   全部附件、头像、聊天背景、用户自定义角色卡/世界书/成长图与角色卡工作室草稿
+///
+/// 恢复时先完成 ZIP/SHA-256 校验与 SQLite `PRAGMA integrity_check`，再借助临时回滚快照
+/// 替换本地数据，并自动重映射跨设备绝对路径（附件、头像、聊天背景），同时将全部密钥重新
+/// 存入目标设备的系统级加密存储，不在 `SharedPreferences` 落盘明文。
+class FullBackupService {
+  static const String databaseEntryPath = 'database/conversations.db';
+  static const String settingsEntryPath = 'settings/settings.json';
+  static const String userProfileEntryPath = 'profile/user_profile.json';
+  static const String filesPrefix = 'files/';
+
+  static const List<String> managedSubdirectories = <String>[
+    'attachments',
+    'avatars',
+    'backgrounds',
+    'user_prompts',
+    'character_studio_drafts',
+  ];
+
+  static const Map<String, String> _roleBySubdir = <String, String>{
+    'attachments': 'attachment',
+    'avatars': 'avatar',
+    'backgrounds': 'background',
+    'user_prompts': 'user_prompt',
+    'character_studio_drafts': 'studio_draft',
+  };
+
+  static const Set<String> _ignoredFileNames = <String>{
+    '.ds_store',
+    'thumbs.db',
+    'desktop.ini',
+  };
+
+  FullBackupService({
+    ConversationDatabase? database,
+    SettingsService? settingsService,
+    UserService? userService,
+    ConversationService? conversationService,
+    VersionService? versionService,
+    Future<Directory> Function()? appDataDirectoryProvider,
+    Future<void> Function()? onPresetsReload,
+  }) : _database = database ?? ConversationDatabase(),
+       _settingsService = settingsService ?? SettingsService(),
+       _userService = userService ?? UserService(),
+       _conversationService = conversationService ?? ConversationService(),
+       _versionService = versionService ?? VersionService(),
+       _appDataDirectoryProvider =
+           appDataDirectoryProvider ?? PathUtils.getAppDataDirectory,
+       _onPresetsReload =
+           onPresetsReload ??
+           (() => PresetRepository().ensureLoaded(force: true));
+
+  final ConversationDatabase _database;
+  final SettingsService _settingsService;
+  final UserService _userService;
+  final ConversationService _conversationService;
+  final VersionService _versionService;
+  final Future<Directory> Function() _appDataDirectoryProvider;
+  final Future<void> Function() _onPresetsReload;
+
+  /// 导出完整 `.lumenflow` 整库备份。
+  Future<FullBackupExportResult> exportFullBackup() async {
+    final appDataDir = await _appDataDirectoryProvider();
+    if (!await appDataDir.exists()) {
+      await appDataDir.create(recursive: true);
+    }
+
+    final dbBytes = await _database.exportSnapshotBytes();
+    final conversationCount = await _database.getConversationCount();
+    final globalMemoryCount = await _database.getGlobalMemoryCount();
+    final settingsMap = await _settingsService.exportSettingsToJson();
+    final profile = await _userService.getUserProfile();
+    final versionInfo = await _versionService.getVersionInfo();
+
+    final archiveFiles = <LumenflowArchiveFile>[
+      LumenflowArchiveFile(
+        path: databaseEntryPath,
+        role: 'database',
+        bytes: dbBytes,
+      ),
+      LumenflowArchiveFile(
+        path: settingsEntryPath,
+        role: 'settings',
+        bytes: utf8.encode(jsonEncode(settingsMap)),
+      ),
+      LumenflowArchiveFile(
+        path: userProfileEntryPath,
+        role: 'user_profile',
+        bytes: utf8.encode(jsonEncode(profile.toJson())),
+      ),
+    ];
+
+    var userFileCount = 0;
+    for (final subdir in managedSubdirectories) {
+      final dir = Directory(p.join(appDataDir.path, subdir));
+      if (!await dir.exists()) continue;
+      final role = _roleBySubdir[subdir] ?? 'asset';
+      final collected = await _collectDirectoryFiles(
+        rootDir: dir,
+        subdirName: subdir,
+        role: role,
+      );
+      userFileCount += collected.length;
+      archiveFiles.addAll(collected);
+    }
+
+    final manifest = LumenflowManifest(
+      type: LumenflowArchiveType.fullBackup,
+      created: DateTime.now().toUtc(),
+      appVersion: versionInfo['version'] ?? 'unknown',
+      title: 'LumenFlow Full Backup',
+      language: 'und',
+      containsSecrets: true,
+      files: const [],
+    );
+
+    final bytes = LumenflowArchive.write(manifest, archiveFiles);
+    return FullBackupExportResult(
+      bytes: bytes,
+      conversationCount: conversationCount,
+      globalMemoryCount: globalMemoryCount,
+      fileCount: userFileCount,
+    );
+  }
+
+  /// 从 `.lumenflow` 整库备份恢复全部本地数据。
+  Future<FullBackupRestoreResult> importFullBackup(List<int> bytes) async {
+    final archive = LumenflowArchive.read(bytes);
+    if (archive.manifest.type != LumenflowArchiveType.fullBackup) {
+      throw const FormatException('Not a lumenflow full backup archive');
+    }
+
+    final dbBytes = archive.files[databaseEntryPath];
+    if (dbBytes == null || dbBytes.isEmpty) {
+      throw const FormatException('Missing database/conversations.db');
+    }
+
+    final settingsBytes = archive.files[settingsEntryPath];
+    if (settingsBytes == null || settingsBytes.isEmpty) {
+      throw const FormatException('Missing settings/settings.json');
+    }
+
+    final Map<String, dynamic> settingsMap;
+    try {
+      final decoded = jsonDecode(utf8.decode(settingsBytes));
+      if (decoded is! Map) {
+        throw const FormatException('Invalid settings/settings.json');
+      }
+      settingsMap = decoded.cast<String, dynamic>();
+    } on FormatException {
+      rethrow;
+    } catch (_) {
+      throw const FormatException('Invalid settings/settings.json');
+    }
+
+    UserProfile? restoredProfile;
+    final profileBytes = archive.files[userProfileEntryPath];
+    if (profileBytes != null && profileBytes.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(utf8.decode(profileBytes));
+        if (decoded is! Map) {
+          throw const FormatException('Invalid profile/user_profile.json');
+        }
+        restoredProfile = UserProfile.fromJson(decoded.cast<String, dynamic>());
+      } on FormatException {
+        rethrow;
+      } catch (_) {
+        throw const FormatException('Invalid profile/user_profile.json');
+      }
+    }
+
+    // 预校验备份中的 SQLite 文件完整性，确保损坏备份不会动到当前本地数据。
+    await _validateSqliteSnapshot(dbBytes);
+
+    // 预校验所有托管文件路径。
+    final managedFilesBySubdir = <String, List<({String relPath, List<int> bytes})>>{
+      for (final subdir in managedSubdirectories) subdir: [],
+    };
+    var restoredFileCount = 0;
+    for (final entry in archive.files.entries) {
+      final archivePath = entry.key;
+      if (!archivePath.startsWith(filesPrefix)) continue;
+      final rest = archivePath.substring(filesPrefix.length);
+      final slashIndex = rest.indexOf('/');
+      if (slashIndex <= 0 || slashIndex == rest.length - 1) {
+        throw FormatException('Invalid backup file path: $archivePath');
+      }
+      final subdir = rest.substring(0, slashIndex);
+      final relPath = rest.substring(slashIndex + 1);
+      final bucket = managedFilesBySubdir[subdir];
+      if (bucket == null) {
+        throw FormatException('Unsupported backup directory: $subdir');
+      }
+      bucket.add((relPath: relPath, bytes: entry.value));
+      restoredFileCount++;
+    }
+
+    final appDataDir = await _appDataDirectoryProvider();
+    if (!await appDataDir.exists()) {
+      await appDataDir.create(recursive: true);
+    }
+    final dbPath = await _database.resolveDatabasePath();
+    final dbFile = File(dbPath);
+    if (!await dbFile.parent.exists()) {
+      await dbFile.parent.create(recursive: true);
+    }
+
+    // 关闭当前数据库连接，并为当前本地数据创建临时回滚副本。
+    await _database.close();
+    final rollbackDir = await Directory.systemTemp.createTemp('lf_rollback_');
+    try {
+      await _snapshotForRollback(
+        dbFile: dbFile,
+        appDataDir: appDataDir,
+        rollbackDir: rollbackDir,
+      );
+
+      try {
+        // 清理可能残留的 WAL/SHM/Journal 文件，避免旧日志覆盖新数据库。
+        await _deleteIfExists(File('$dbPath-wal'));
+        await _deleteIfExists(File('$dbPath-shm'));
+        await _deleteIfExists(File('$dbPath-journal'));
+
+        // 写入新数据库文件。
+        await dbFile.writeAsBytes(dbBytes, flush: true);
+
+        // 替换 5 个托管数据目录。
+        for (final subdir in managedSubdirectories) {
+          final targetDir = Directory(p.join(appDataDir.path, subdir));
+          if (await targetDir.exists()) {
+            await targetDir.delete(recursive: true);
+          }
+          final files = managedFilesBySubdir[subdir]!;
+          if (files.isEmpty) continue;
+          await targetDir.create(recursive: true);
+          for (final item in files) {
+            final relativeSegments = item.relPath
+                .split('/')
+                .where((s) => s.isNotEmpty)
+                .toList();
+            final destPath = p.joinAll([targetDir.path, ...relativeSegments]);
+            if (!p.isWithin(targetDir.path, destPath)) {
+              throw FormatException('Unsafe restored path: ${item.relPath}');
+            }
+            final destFile = File(destPath);
+            if (!await destFile.parent.exists()) {
+              await destFile.parent.create(recursive: true);
+            }
+            await destFile.writeAsBytes(item.bytes, flush: true);
+          }
+        }
+
+        // 重新打开数据库（自动触发 Schema 迁移）并重映射跨设备附件路径。
+        await _database.db;
+        final attachmentsDirPath = p.join(appDataDir.path, 'attachments');
+        await _database.remapAttachmentPaths(attachmentsDirPath);
+      } catch (_) {
+        await _database.close();
+        await _restoreFromRollback(
+          dbFile: dbFile,
+          appDataDir: appDataDir,
+          rollbackDir: rollbackDir,
+        );
+        rethrow;
+      }
+
+      // 重映射聊天背景路径并导入设置（API Key 与 MCP 请求头自动进入系统级加密存储）。
+      final remappedSettings = Map<String, dynamic>.from(settingsMap);
+      final rawBgPath = remappedSettings['background_image_path'];
+      if (rawBgPath is String && rawBgPath.trim().isNotEmpty) {
+        final bgName = _crossPlatformBasename(rawBgPath);
+        if (bgName.isNotEmpty) {
+          final candidate = p.join(appDataDir.path, 'backgrounds', bgName);
+          if (await File(candidate).exists()) {
+            remappedSettings['background_image_path'] = candidate;
+          }
+        }
+      }
+      await _settingsService.importSettingsFromJson(remappedSettings);
+
+      // 重映射用户头像路径并恢复用户资料。
+      if (restoredProfile != null) {
+        var effectiveProfile = restoredProfile;
+        final rawAvatar = effectiveProfile.avatarPath;
+        if (rawAvatar != null && rawAvatar.trim().isNotEmpty) {
+          final avatarName = _crossPlatformBasename(rawAvatar);
+          if (avatarName.isNotEmpty) {
+            final candidate = p.join(appDataDir.path, 'avatars', avatarName);
+            if (await File(candidate).exists()) {
+              effectiveProfile = effectiveProfile.copyWith(
+                avatarPath: candidate,
+              );
+            }
+          }
+        }
+        await _userService.saveUserProfile(effectiveProfile);
+      }
+
+      // 清空内存缓存并刷新角色预设库（importSettingsFromJson 已自动刷新活跃平台配置缓存）。
+      _conversationService.clearCache();
+      try {
+        await _onPresetsReload();
+      } catch (_) {
+        // 预设热重载失败不阻断已完成的整库恢复。
+      }
+
+      final conversationCount = await _database.getConversationCount();
+      final globalMemoryCount = await _database.getGlobalMemoryCount();
+      return FullBackupRestoreResult(
+        conversationCount: conversationCount,
+        globalMemoryCount: globalMemoryCount,
+        restoredFileCount: restoredFileCount,
+      );
+    } finally {
+      if (await rollbackDir.exists()) {
+        await rollbackDir.delete(recursive: true);
+      }
+    }
+  }
+
+  Future<List<LumenflowArchiveFile>> _collectDirectoryFiles({
+    required Directory rootDir,
+    required String subdirName,
+    required String role,
+  }) async {
+    final result = <LumenflowArchiveFile>[];
+    final entities = await rootDir
+        .list(recursive: true, followLinks: false)
+        .toList();
+    entities.sort((a, b) => a.path.compareTo(b.path));
+
+    for (final entity in entities) {
+      if (entity is! File) continue;
+      if (FileSystemEntity.isLinkSync(entity.path)) continue;
+      final baseName = p.basename(entity.path).toLowerCase();
+      if (_ignoredFileNames.contains(baseName)) continue;
+
+      final relNative = p.relative(entity.path, from: rootDir.path);
+      final relSegments = p.split(relNative);
+      final archivePath = p.posix.joinAll([
+        'files',
+        subdirName,
+        ...relSegments,
+      ]);
+      final bytes = await entity.readAsBytes();
+      result.add(
+        LumenflowArchiveFile(path: archivePath, role: role, bytes: bytes),
+      );
+    }
+    return result;
+  }
+
+  Future<void> _validateSqliteSnapshot(List<int> dbBytes) async {
+    // SQLite 文件头固定为 "SQLite format 3\0"（16 字节）。
+    const sqliteMagic = 'SQLite format 3\u0000';
+    if (dbBytes.length < 16 ||
+        utf8.decode(dbBytes.sublist(0, 16), allowMalformed: true) !=
+            sqliteMagic) {
+      throw const FormatException('Invalid SQLite database header');
+    }
+
+    final tempDir = await Directory.systemTemp.createTemp('lf_db_check_');
+    final tempFile = File(p.join(tempDir.path, 'check.db'));
+    Database? checkDb;
+    try {
+      await tempFile.writeAsBytes(dbBytes, flush: true);
+      checkDb = sqlite3.open(tempFile.path, mode: OpenMode.readOnly);
+      final integrity = checkDb.select('PRAGMA integrity_check');
+      if (integrity.isEmpty || integrity.first.values.first != 'ok') {
+        throw const FormatException('SQLite database integrity check failed');
+      }
+      final tables = checkDb
+          .select("SELECT name FROM sqlite_master WHERE type = 'table'")
+          .map((row) => row['name'] as String)
+          .toSet();
+      if (!tables.contains('conversations') || !tables.contains('messages')) {
+        throw const FormatException(
+          'SQLite database missing required LumenFlow tables',
+        );
+      }
+    } on FormatException {
+      rethrow;
+    } catch (e) {
+      throw FormatException('Invalid SQLite database: $e');
+    } finally {
+      checkDb?.close();
+      if (await tempDir.exists()) {
+        await tempDir.delete(recursive: true);
+      }
+    }
+  }
+
+  Future<void> _snapshotForRollback({
+    required File dbFile,
+    required Directory appDataDir,
+    required Directory rollbackDir,
+  }) async {
+    if (await dbFile.exists()) {
+      await dbFile.copy(p.join(rollbackDir.path, 'conversations.db'));
+    }
+    for (final subdir in managedSubdirectories) {
+      final src = Directory(p.join(appDataDir.path, subdir));
+      if (await src.exists()) {
+        await _copyDirectory(src, Directory(p.join(rollbackDir.path, subdir)));
+      }
+    }
+  }
+
+  Future<void> _restoreFromRollback({
+    required File dbFile,
+    required Directory appDataDir,
+    required Directory rollbackDir,
+  }) async {
+    await _deleteIfExists(File('${dbFile.path}-wal'));
+    await _deleteIfExists(File('${dbFile.path}-shm'));
+    await _deleteIfExists(File('${dbFile.path}-journal'));
+
+    final savedDb = File(p.join(rollbackDir.path, 'conversations.db'));
+    if (await savedDb.exists()) {
+      await savedDb.copy(dbFile.path);
+    } else {
+      await _deleteIfExists(dbFile);
+    }
+
+    for (final subdir in managedSubdirectories) {
+      final dst = Directory(p.join(appDataDir.path, subdir));
+      if (await dst.exists()) {
+        await dst.delete(recursive: true);
+      }
+      final savedSubdir = Directory(p.join(rollbackDir.path, subdir));
+      if (await savedSubdir.exists()) {
+        await _copyDirectory(savedSubdir, dst);
+      }
+    }
+  }
+
+  Future<void> _copyDirectory(Directory source, Directory destination) async {
+    await destination.create(recursive: true);
+    await for (final entity in source.list(followLinks: false)) {
+      final name = p.basename(entity.path);
+      if (entity is File) {
+        await entity.copy(p.join(destination.path, name));
+      } else if (entity is Directory) {
+        await _copyDirectory(entity, Directory(p.join(destination.path, name)));
+      }
+    }
+  }
+
+  Future<void> _deleteIfExists(File file) async {
+    if (await file.exists()) {
+      await file.delete();
+    }
+  }
+
+  static String _crossPlatformBasename(String rawPath) {
+    final normalized = rawPath.replaceAll('\\', '/').trim();
+    if (normalized.isEmpty) return '';
+    final segments = normalized.split('/').where((s) => s.isNotEmpty).toList();
+    if (segments.isEmpty) return '';
+    return segments.last;
+  }
+}

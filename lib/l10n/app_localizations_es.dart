@@ -176,6 +176,32 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsImported => 'Los ajustes se han importado con éxito.';
 
   @override
+  String get exportFullBackup => 'Copia de seguridad completa';
+
+  @override
+  String get exportFullBackupDesc => 'Empaqueta chats, memorias, memorias globales, tarjetas de rol, adjuntos, perfil y ajustes (incluye claves API)';
+
+  @override
+  String get importFullBackup => 'Restaurar copia completa';
+
+  @override
+  String get importFullBackupDesc => 'Restaurar todos los datos locales desde un archivo .lumenflow completo';
+
+  @override
+  String get importFullBackupConfirm => 'Esto reemplazará todas las conversaciones locales, memorias, memorias globales, tarjetas personalizadas, adjuntos y ajustes (las claves API se guardarán cifradas en el almacén del sistema). ¿Deseas restaurar?';
+
+  @override
+  String get fullBackupInProgress => 'Creando copia de seguridad completa...';
+
+  @override
+  String get fullBackupRestoring => 'Restaurando copia de seguridad completa...';
+
+  @override
+  String fullBackupRestored(int conversations, int memories) {
+    return 'Se restauraron $conversations conversaciones, $memories memorias globales y todos los adjuntos, tarjetas y ajustes. Se recomienda reiniciar la app para refrescar todas las vistas.';
+  }
+
+  @override
   String get importFailed => 'Error al importar';
 
   @override
