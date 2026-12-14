@@ -1648,5 +1648,19 @@
         "type": "String"
       }
     }
-  }
+  },
+  "conversationModelSelectorTitle": "이 대화의 모델",
+  "conversationModelBindingHint": "이 대화에만 적용되며 전역 기본 설정은 유지됩니다",
+  "conversationModelFollowGlobal": "전역 기본값 따르기 ({platform} · {model})",
+  "@conversationModelFollowGlobal": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      },
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "conversationModelBoundBadge": "개별"
 }

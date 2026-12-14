@@ -345,9 +345,14 @@ class AIService {
   }
 
   Future<ActivePlatformConfig> _getVerifiedPlatformConfig(
-    AppLocalizations l10n,
-  ) async {
-    final config = await _settingsService.getActivePlatformConfig();
+    AppLocalizations l10n, {
+    String? platformId,
+    String? model,
+  }) async {
+    final config = await _settingsService.resolvePlatformConfig(
+      platformId: platformId,
+      model: model,
+    );
     if (config.apiKey.isEmpty &&
         config.apiType != 'lmstudio' &&
         config.apiType != 'other') {
@@ -373,9 +378,15 @@ class AIService {
     String afterPresetWorldInfoBlock = '',
     List<WorldInfoDepthBlock> atDepthWorldInfo = const [],
     String memoryBlock = '',
+    String? platformId,
+    String? model,
     required AppLocalizations l10n,
   }) async {
-    final config = await _getVerifiedPlatformConfig(l10n);
+    final config = await _getVerifiedPlatformConfig(
+      l10n,
+      platformId: platformId,
+      model: model,
+    );
     final temperature = await _settingsService.getTemperature();
     final maxTokens = await _settingsService.getMaxTokens();
     final enableHistory = await _settingsService.getEnableHistory();
@@ -432,9 +443,15 @@ class AIService {
   Future<String> generateMemoryUpdate({
     required String systemPrompt,
     required String userPrompt,
+    String? platformId,
+    String? model,
     required AppLocalizations l10n,
   }) async {
-    final config = await _getVerifiedPlatformConfig(l10n);
+    final config = await _getVerifiedPlatformConfig(
+      l10n,
+      platformId: platformId,
+      model: model,
+    );
     try {
       final service = _createToolChatService(CompositeToolExecutor(const []));
       final response = await service.runToCompletion(
@@ -475,9 +492,15 @@ class AIService {
     GlobalMemorySaveHandler? globalMemorySaveHandler,
     GlobalMemoryForgetHandler? globalMemoryForgetHandler,
     CrossChatRecallHandler? crossChatRecallHandler,
+    String? platformId,
+    String? model,
     required AppLocalizations l10n,
   }) async* {
-    final config = await _getVerifiedPlatformConfig(l10n);
+    final config = await _getVerifiedPlatformConfig(
+      l10n,
+      platformId: platformId,
+      model: model,
+    );
     final temperature = await _settingsService.getTemperature();
     final maxTokens = await _settingsService.getMaxTokens();
     final enableHistory = await _settingsService.getEnableHistory();
@@ -610,9 +633,15 @@ class AIService {
   /// 生成对话标题（走统一协议层）
   Future<String> generateConversationTitle(
     List<Message> messages, {
+    String? platformId,
+    String? model,
     required AppLocalizations l10n,
   }) async {
-    final config = await _getVerifiedPlatformConfig(l10n);
+    final config = await _getVerifiedPlatformConfig(
+      l10n,
+      platformId: platformId,
+      model: model,
+    );
 
     final summaryMessages = messages.take(6).toList();
     final conversationSummary = summaryMessages
@@ -717,10 +746,17 @@ class AIService {
 
 /// 把 [AIService] 适配成 [MemoryService] 需要的最小客户端。
 class AIServiceMemoryUpdateClient implements MemoryUpdateClient {
-  AIServiceMemoryUpdateClient(this._aiService, this._l10n);
+  AIServiceMemoryUpdateClient(
+    this._aiService,
+    this._l10n, {
+    this.platformId,
+    this.model,
+  });
 
   final AIService _aiService;
   final AppLocalizations _l10n;
+  final String? platformId;
+  final String? model;
 
   @override
   Future<String> generateMemoryUpdate({
@@ -730,6 +766,8 @@ class AIServiceMemoryUpdateClient implements MemoryUpdateClient {
     return _aiService.generateMemoryUpdate(
       systemPrompt: systemPrompt,
       userPrompt: userPrompt,
+      platformId: platformId,
+      model: model,
       l10n: _l10n,
     );
   }

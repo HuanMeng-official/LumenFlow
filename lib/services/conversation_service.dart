@@ -172,6 +172,8 @@ class ConversationService {
     String? title,
     bool promptPresetEnabled = false,
     String promptPresetId = '',
+    String platformId = '',
+    String model = '',
   }) async {
     final conversation = Conversation(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
@@ -181,6 +183,8 @@ class ConversationService {
       messages: [],
       promptPresetEnabled: promptPresetEnabled,
       promptPresetId: promptPresetId,
+      platformId: platformId,
+      model: model,
     );
 
     await _db.createConversation(
@@ -191,6 +195,8 @@ class ConversationService {
       thinkingMode: conversation.thinkingMode,
       promptPresetEnabled: conversation.promptPresetEnabled,
       promptPresetId: conversation.promptPresetId,
+      platformId: conversation.platformId,
+      model: conversation.model,
     );
 
     await setCurrentConversationId(conversation.id);
@@ -261,6 +267,30 @@ class ConversationService {
       thinkingMode: thinkingMode,
       promptPresetEnabled: promptPresetEnabled,
       promptPresetId: promptPresetId,
+    );
+  }
+
+  /// 更新会话级绑定的平台与模型，不改变消息排序。
+  Future<void> updateConversationModel(
+    String conversationId, {
+    required String platformId,
+    required String model,
+  }) async {
+    await _db.updateConversationModel(
+      conversationId,
+      platformId: platformId,
+      model: model,
+    );
+
+    final conversations = _cachedConversations;
+    if (conversations == null) return;
+    final index = conversations.indexWhere(
+      (conversation) => conversation.id == conversationId,
+    );
+    if (index == -1) return;
+    conversations[index] = conversations[index].copyWith(
+      platformId: platformId,
+      model: model,
     );
   }
 
@@ -713,6 +743,8 @@ class ConversationService {
       thinkingMode: source.thinkingMode,
       promptPresetEnabled: source.promptPresetEnabled,
       promptPresetId: source.promptPresetId,
+      platformId: source.platformId,
+      model: source.model,
     );
 
     await _db.importConversation(fork);
@@ -1006,6 +1038,8 @@ class ConversationService {
       promptPresetEnabled: imported.promptPresetEnabled,
       promptPresetId: importedPresetId,
       isPinned: imported.isPinned,
+      platformId: imported.platformId,
+      model: imported.model,
     );
 
     await _db.importConversation(conversation);

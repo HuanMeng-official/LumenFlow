@@ -1727,5 +1727,19 @@
         "type": "String"
       }
     }
-  }
+  },
+  "conversationModelSelectorTitle": "本对话模型",
+  "conversationModelBindingHint": "仅对当前对话生效，不修改全局默认设置",
+  "conversationModelFollowGlobal": "跟随全局默认（{platform} · {model}）",
+  "@conversationModelFollowGlobal": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      },
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "conversationModelBoundBadge": "独立"
 }

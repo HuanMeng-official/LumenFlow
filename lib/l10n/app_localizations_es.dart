@@ -3293,4 +3293,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String tokenUsageEstimatedCompact(String total) {
     return '~$total tokens';
   }
+
+  @override
+  String get conversationModelSelectorTitle => 'Modelo de esta conversación';
+
+  @override
+  String get conversationModelBindingHint => 'Solo aplica a esta conversación; el valor global no cambia';
+
+  @override
+  String conversationModelFollowGlobal(String platform, String model) {
+    return 'Seguir predeterminado global ($platform · $model)';
+  }
+
+  @override
+  String get conversationModelBoundBadge => 'Propio';
 }

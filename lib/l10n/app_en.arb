@@ -1757,5 +1757,19 @@
         "type": "String"
       }
     }
-  }
+  },
+  "conversationModelSelectorTitle": "Conversation Model",
+  "conversationModelBindingHint": "Applies to this conversation only; global default stays unchanged",
+  "conversationModelFollowGlobal": "Follow global default ({platform} · {model})",
+  "@conversationModelFollowGlobal": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      },
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "conversationModelBoundBadge": "Custom"
 }

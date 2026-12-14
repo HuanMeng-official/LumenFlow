@@ -3293,4 +3293,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String tokenUsageEstimatedCompact(String total) {
     return '약 $total tokens';
   }
+
+  @override
+  String get conversationModelSelectorTitle => '이 대화의 모델';
+
+  @override
+  String get conversationModelBindingHint => '이 대화에만 적용되며 전역 기본 설정은 유지됩니다';
+
+  @override
+  String conversationModelFollowGlobal(String platform, String model) {
+    return '전역 기본값 따르기 ($platform · $model)';
+  }
+
+  @override
+  String get conversationModelBoundBadge => '개별';
 }

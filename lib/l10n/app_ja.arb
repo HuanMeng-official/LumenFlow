@@ -1648,5 +1648,19 @@
         "type": "String"
       }
     }
-  }
+  },
+  "conversationModelSelectorTitle": "この会話のモデル",
+  "conversationModelBindingHint": "この会話のみに適用され、グローバル既定は変更されません",
+  "conversationModelFollowGlobal": "グローバル既定に従う（{platform} · {model}）",
+  "@conversationModelFollowGlobal": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      },
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "conversationModelBoundBadge": "個別"
 }

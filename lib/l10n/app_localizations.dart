@@ -6243,6 +6243,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'~{total} tokens'**
   String tokenUsageEstimatedCompact(String total);
+
+  /// No description provided for @conversationModelSelectorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation Model'**
+  String get conversationModelSelectorTitle;
+
+  /// No description provided for @conversationModelBindingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to this conversation only; global default stays unchanged'**
+  String get conversationModelBindingHint;
+
+  /// No description provided for @conversationModelFollowGlobal.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow global default ({platform} · {model})'**
+  String conversationModelFollowGlobal(String platform, String model);
+
+  /// No description provided for @conversationModelBoundBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get conversationModelBoundBadge;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

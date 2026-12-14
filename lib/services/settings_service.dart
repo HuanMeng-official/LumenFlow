@@ -440,6 +440,49 @@ class SettingsService {
     );
   }
 
+  /// 解析指定会话绑定的平台与模型配置；未绑定或绑定平台已被删除时安全回退到全局默认配置。
+  Future<ActivePlatformConfig> resolvePlatformConfig({
+    String? platformId,
+    String? model,
+  }) async {
+    final normalizedPlatformId = platformId?.trim() ?? '';
+    final normalizedModel = model?.trim() ?? '';
+    if (normalizedPlatformId.isEmpty && normalizedModel.isEmpty) {
+      return getActivePlatformConfig();
+    }
+
+    if (normalizedPlatformId.isNotEmpty) {
+      final target = await getPlatformById(normalizedPlatformId);
+      if (target == null) {
+        // 绑定的平台已被删除，回退到全局默认平台及其默认模型，避免跨平台模型名不兼容。
+        return getActivePlatformConfig();
+      }
+      final resolvedModel = normalizedModel.isNotEmpty
+          ? normalizedModel
+          : (target.defaultModel.isNotEmpty
+                ? target.defaultModel
+                : defaultModel);
+      return ActivePlatformConfig(
+        platform: target,
+        endpoint: target.endpoint.isNotEmpty
+            ? target.endpoint
+            : defaultEndpoint,
+        apiKey: target.apiKey,
+        model: resolvedModel,
+        apiType: target.type.isNotEmpty ? target.type : defaultApiType,
+      );
+    }
+
+    final fallback = await getActivePlatformConfig();
+    return ActivePlatformConfig(
+      platform: fallback.platform,
+      endpoint: fallback.endpoint,
+      apiKey: fallback.apiKey,
+      model: normalizedModel,
+      apiType: fallback.apiType,
+    );
+  }
+
   Future<ActivePlatformConfig> _resolveActivePlatformConfig() async {
     await migrateCredentialsIfNeeded();
     final prefs = await SharedPreferences.getInstance();

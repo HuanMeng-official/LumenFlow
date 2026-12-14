@@ -1648,5 +1648,19 @@
         "type": "String"
       }
     }
-  }
+  },
+  "conversationModelSelectorTitle": "本談模型",
+  "conversationModelBindingHint": "僅施於本談，不改全局常設",
+  "conversationModelFollowGlobal": "循全局常設（{platform} · {model}）",
+  "@conversationModelFollowGlobal": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      },
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "conversationModelBoundBadge": "獨定"
 }

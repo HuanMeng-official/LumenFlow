@@ -3293,4 +3293,18 @@ class AppLocalizationsLzh extends AppLocalizations {
   String tokenUsageEstimatedCompact(String total) {
     return '約 $total tokens';
   }
+
+  @override
+  String get conversationModelSelectorTitle => '本談模型';
+
+  @override
+  String get conversationModelBindingHint => '僅施於本談，不改全局常設';
+
+  @override
+  String conversationModelFollowGlobal(String platform, String model) {
+    return '循全局常設（$platform · $model）';
+  }
+
+  @override
+  String get conversationModelBoundBadge => '獨定';
 }

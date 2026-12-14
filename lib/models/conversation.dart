@@ -17,6 +17,15 @@ class Conversation {
   /// 是否置顶；置顶会话排在列表最前。
   final bool isPinned;
 
+  /// 会话级绑定的平台 ID；为空表示跟随全局默认平台。
+  final String platformId;
+
+  /// 会话级绑定的模型名称；为空表示跟随所选平台的默认模型。
+  final String model;
+
+  bool get hasModelBinding =>
+      platformId.trim().isNotEmpty || model.trim().isNotEmpty;
+
   Conversation({
     required this.id,
     required this.title,
@@ -27,6 +36,8 @@ class Conversation {
     this.promptPresetEnabled = false,
     this.promptPresetId = '',
     this.isPinned = false,
+    this.platformId = '',
+    this.model = '',
   });
 
   Conversation copyWith({
@@ -39,6 +50,8 @@ class Conversation {
     bool? promptPresetEnabled,
     String? promptPresetId,
     bool? isPinned,
+    String? platformId,
+    String? model,
   }) {
     return Conversation(
       id: id ?? this.id,
@@ -51,6 +64,8 @@ class Conversation {
           promptPresetEnabled ?? this.promptPresetEnabled,
       promptPresetId: promptPresetId ?? this.promptPresetId,
       isPinned: isPinned ?? this.isPinned,
+      platformId: platformId ?? this.platformId,
+      model: model ?? this.model,
     );
   }
 
@@ -65,6 +80,8 @@ class Conversation {
       'promptPresetEnabled': promptPresetEnabled,
       'promptPresetId': promptPresetId,
       'isPinned': isPinned,
+      if (platformId.isNotEmpty) 'platformId': platformId,
+      if (model.isNotEmpty) 'model': model,
     };
   }
 
@@ -81,6 +98,8 @@ class Conversation {
       promptPresetEnabled: json['promptPresetEnabled'] as bool? ?? false,
       promptPresetId: json['promptPresetId'] as String? ?? '',
       isPinned: json['isPinned'] as bool? ?? false,
+      platformId: json['platformId'] as String? ?? '',
+      model: json['model'] as String? ?? '',
     );
   }
 

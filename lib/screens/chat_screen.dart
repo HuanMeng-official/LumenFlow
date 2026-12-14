@@ -14,6 +14,7 @@ import '../models/character_growth.dart';
 import '../models/conversation_memory.dart';
 import '../models/message.dart';
 import '../models/attachment.dart';
+import '../models/ai_platform.dart';
 import '../models/conversation.dart';
 import '../models/token_usage.dart';
 import '../models/global_memory.dart';
@@ -40,6 +41,7 @@ import '../services/world_info_service.dart';
 import '../utils/app_theme.dart';
 import '../utils/platform_utils.dart';
 import '../utils/preset_sections.dart';
+import '../widgets/conversation_model_picker.dart';
 import '../widgets/desktop/desktop_popover.dart';
 import '../widgets/message_bubble.dart';
 import '../widgets/chat_input.dart';
@@ -139,7 +141,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   Conversation? _currentConversation;
   String _currentTitle = '';
   bool _autoTitleGenerated = false; // 是否已经自动生成过标题
-  String _currentModel = ''; // 当前选中的模型
+  String _boundPlatformId = ''; // 当前会话绑定的平台 ID（空字符串表示跟随全局）
+  String _boundModel = ''; // 当前会话绑定的模型名称（空字符串表示跟随平台默认）
+  String _currentModel = ''; // 当前生效的模型名称（用于顶栏与消息副标题展示）
   UserProfile? _userProfile; // 全局用户信息，预加载避免每个气泡重复加载
 
   // 聊天背景设置
@@ -298,7 +302,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   /// 更新_isConfigured状态变量，控制界面显示和交互
   /// 同时预加载用户头像，避免每个消息气泡重复加载
   Future<void> _checkConfiguration() async {
-    final configured = await _settingsService.isConfigured();
     final liveUpdateEnabled = await _settingsService.getLiveUpdateEnabled();
     final memoryCompressionEnabled = await _settingsService
         .getMemoryCompressionEnabled();
@@ -311,7 +314,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         .getBackgroundImageOpacity();
     if (!mounted) return;
     setState(() {
-      _isConfigured = configured;
       _liveUpdateEnabled = liveUpdateEnabled;
       _memoryCompressionEnabled = memoryCompressionEnabled;
       _userProfile = userProfile;
@@ -319,7 +321,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       _backgroundImageOpacity = backgroundImageOpacity;
     });
 
-    // 加载当前模型
+    // 解析当前会话生效的平台与模型配置，并更新 _isConfigured 与 _currentModel
     await _loadCurrentModel();
   }
 
@@ -392,11 +394,14 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         _thinkingMode = fullConversation.thinkingMode;
         _promptPresetEnabled = fullConversation.promptPresetEnabled;
         _currentPresetId = fullConversation.promptPresetId;
+        _boundPlatformId = fullConversation.platformId;
+        _boundModel = fullConversation.model;
         _autoTitleGenerated = false; // 重置标题生成标志
         _currentMemory = null;
         _stageTransitionBanner = null;
       });
       unawaited(_refreshCurrentMemory(fullConversation.id));
+      await _loadCurrentModel();
 
       // 保存处理后的对话，确保状态更新持久化
       if (processedMessages.length != fullConversation.messages.length) {
@@ -417,10 +422,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   ///
   /// 调用对话服务创建新的对话对象
   /// 重置消息列表和对话标题，更新状态
-  Future<void> _createNewConversation() async {
+  Future<void> _createNewConversation({
+    bool preserveDraftModelBinding = false,
+  }) async {
     final l10n = AppLocalizations.of(context)!;
+    final initialPlatformId = preserveDraftModelBinding ? _boundPlatformId : '';
+    final initialModel = preserveDraftModelBinding ? _boundModel : '';
     final conversation = await _conversationService.createNewConversation(
       title: l10n.newConversation,
+      platformId: initialPlatformId,
+      model: initialModel,
     );
     if (!mounted) return;
     setState(() {
@@ -431,11 +442,14 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       _thinkingMode = conversation.thinkingMode;
       _promptPresetEnabled = conversation.promptPresetEnabled;
       _currentPresetId = conversation.promptPresetId;
+      _boundPlatformId = conversation.platformId;
+      _boundModel = conversation.model;
       _autoTitleGenerated = false; // 重置标题生成标志
       _currentMemory = null;
       _stageTransitionBanner = null;
       _memoryRevision++;
     });
+    await _loadCurrentModel();
     widget.onConversationChanged?.call(conversation.id);
   }
 
@@ -859,7 +873,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   /// 自动生成对话标题
   ///
   /// 在对话达到指定轮次后，调用AI生成更准确的标题
-  Future<void> _generateAutoTitle() async {
+  Future<void> _generateAutoTitle({
+    String? platformId,
+    String? model,
+  }) async {
     // 检查是否启用自动标题生成
     final autoTitleEnabled = await _settingsService.getAutoTitleEnabled();
     if (!autoTitleEnabled) return;
@@ -881,6 +898,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         // 调用AI服务生成标题
         final newTitle = await _aiService.generateConversationTitle(
           _messages,
+          platformId: platformId ?? _boundPlatformId,
+          model: model ?? _boundModel,
           l10n: l10n,
         );
 
@@ -912,6 +931,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     required List<Message> history,
     required int historyRounds,
     required AppLocalizations l10n,
+    String? platformId,
+    String? model,
     bool roleplayMode = false,
     String characterName = '',
     String characterDescription = '',
@@ -920,7 +941,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final store = ConversationMemoryStore(_conversationService);
     final service = MemoryService(
       store: store,
-      client: AIServiceMemoryUpdateClient(_aiService, l10n),
+      client: AIServiceMemoryUpdateClient(
+        _aiService,
+        l10n,
+        platformId: platformId,
+        model: model,
+      ),
       noteStore: store,
     );
     try {
@@ -956,6 +982,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     required String conversationId,
     required List<Message> messages,
     required AppLocalizations l10n,
+    String? platformId,
+    String? model,
     bool roleplayMode = false,
     String characterName = '',
     String characterDescription = '',
@@ -969,7 +997,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final store = ConversationMemoryStore(_conversationService);
     final service = MemoryService(
       store: store,
-      client: AIServiceMemoryUpdateClient(_aiService, l10n),
+      client: AIServiceMemoryUpdateClient(
+        _aiService,
+        l10n,
+        platformId: platformId,
+        model: model,
+      ),
       noteStore: store,
     );
     try {
@@ -1119,7 +1152,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
 
     if (_currentConversation == null) {
-      await _createNewConversation();
+      await _createNewConversation(preserveDraftModelBinding: true);
     }
 
     final previousController = _sendController;
@@ -1253,6 +1286,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
     final conversationId = _currentConversation!.id;
     final titleAtSend = _currentTitle;
+    final sendPlatformId = _boundPlatformId;
+    final sendModel = _boundModel;
     final history =
         historyOverride ?? ChatSendController.buildHistory(_messages);
 
@@ -1276,6 +1311,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         history: history,
         historyRounds: historyRounds,
         l10n: l10n,
+        platformId: sendPlatformId,
+        model: sendModel,
         roleplayMode: roleplayMode,
         characterName: characterName,
         characterDescription: characterDescription,
@@ -1410,6 +1447,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         globalMemorySaveHandler: globalMemorySaveHandler,
         globalMemoryForgetHandler: globalMemoryForgetHandler,
         crossChatRecallHandler: crossChatRecallHandler,
+        platformId: sendPlatformId,
+        model: sendModel,
         l10n: l10n,
       ),
       onUpdate: (message) {
@@ -1472,7 +1511,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 .consolidateAfterTurn(
                   conversationId: conversationId,
                   recentMessages: turnMessages,
-                  client: AIServiceMemoryUpdateClient(_aiService, l10n),
+                  client: AIServiceMemoryUpdateClient(
+                    _aiService,
+                    l10n,
+                    platformId: sendPlatformId,
+                    model: sendModel,
+                  ),
                   hadToolWrite: hadGlobalMemoryToolWrite,
                 )
                 .catchError((Object e) {
@@ -1490,7 +1534,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           if (growthConfig != null) {
             await _consumePendingTransitionTurn(conversationId);
           }
-          await _generateAutoTitle();
+          await _generateAutoTitle(
+            platformId: sendPlatformId,
+            model: sendModel,
+          );
           // 先同步快照消息；后续 await 期间用户可能切换会话。
           final memoryMessages = List<Message>.from(_messages);
           unawaited(
@@ -1498,6 +1545,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               conversationId: conversationId,
               messages: memoryMessages,
               l10n: l10n,
+              platformId: sendPlatformId,
+              model: sendModel,
               roleplayMode: roleplayMode,
               characterName: characterName,
               characterDescription: characterDescription,
@@ -3103,22 +3152,23 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     await _loadBackgroundSettings();
   }
 
-  /// 加载当前模型
+  /// 解析当前会话生效的平台与模型配置（优先会话绑定，缺省或已删除时回退全局默认）。
   Future<void> _loadCurrentModel() async {
-    final currentPlatform = await _settingsService.getCurrentPlatform();
+    final config = await _settingsService.resolvePlatformConfig(
+      platformId: _boundPlatformId,
+      model: _boundModel,
+    );
+    final configured =
+        config.isConfigured ||
+        config.apiType == 'lmstudio' ||
+        (config.apiType == 'other' &&
+            config.endpoint.trim().isNotEmpty &&
+            !config.endpoint.contains('YOUR_LLM_ADDRESS'));
     if (!mounted) return;
-    if (currentPlatform != null && currentPlatform.defaultModel.isNotEmpty) {
-      setState(() {
-        _currentModel = currentPlatform.defaultModel;
-      });
-    } else {
-      // 如果没有配置平台，使用旧版本的模型设置
-      final oldModel = await _settingsService.getModel();
-      if (!mounted) return;
-      setState(() {
-        _currentModel = oldModel;
-      });
-    }
+    setState(() {
+      _currentModel = config.model;
+      _isConfigured = configured;
+    });
   }
 
   /// 加载聊天背景设置
@@ -3134,35 +3184,59 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
   }
 
-  /// 显示模型选择器
-  ///
-  /// 显示模型选择器（宽屏使用顶部就地 Popover，移动端使用底部 ActionSheet）
+  bool _isPlatformSelectable(AIPlatform platform) {
+    if (platform.availableModels.isEmpty && platform.defaultModel.isEmpty) {
+      return false;
+    }
+    if (platform.isConfigured) return true;
+    if (platform.type == 'lmstudio') return true;
+    if (platform.type == 'other' &&
+        platform.endpoint.trim().isNotEmpty &&
+        !platform.endpoint.contains('YOUR_LLM_ADDRESS')) {
+      return true;
+    }
+    return false;
+  }
+
+  /// 显示会话级模型选择器（支持跨已配置平台切换，只绑定当前会话，不修改全局默认）
   Future<void> _showModelSelector({BuildContext? anchorContext}) async {
-    final currentPlatform = await _settingsService.getCurrentPlatform();
+    final globalDefaultConfig = await _settingsService
+        .getActivePlatformConfig();
+    final effectiveConfig = await _settingsService.resolvePlatformConfig(
+      platformId: _boundPlatformId,
+      model: _boundModel,
+    );
+    final allPlatforms = await _settingsService.getPlatforms();
 
     if (!mounted) return;
 
     final l10n = AppLocalizations.of(context)!;
 
-    if (currentPlatform == null) {
-      await showSwiftAlertDialog<void>(
-        context: context,
-        title: l10n.needConfiguration,
-        message: l10n.configureAPIPrompt,
-        actions: [
-          SwiftDialogAction(
-            label: l10n.ok,
-            isDefault: true,
-            onPressed: () => Navigator.pop(context),
-          ),
-        ],
-      );
-      return;
+    final selectable = <AIPlatform>[];
+    final seenIds = <String>{};
+
+    void addIfEligible(AIPlatform? platform, {bool force = false}) {
+      if (platform == null || seenIds.contains(platform.id)) return;
+      final hasModels =
+          platform.availableModels.isNotEmpty ||
+          platform.defaultModel.isNotEmpty ||
+          (platform.id == effectiveConfig.platform.id &&
+              effectiveConfig.model.isNotEmpty);
+      if (!hasModels) return;
+      if (force || _isPlatformSelectable(platform)) {
+        seenIds.add(platform.id);
+        selectable.add(platform);
+      }
     }
 
-    final availableModels = currentPlatform.availableModels;
+    // 排序：当前会话正在使用的平台优先，其次全局默认平台，其余按配置列表顺序排列。
+    addIfEligible(effectiveConfig.platform, force: true);
+    addIfEligible(globalDefaultConfig.platform);
+    for (final platform in allPlatforms) {
+      addIfEligible(platform);
+    }
 
-    if (availableModels.isEmpty) {
+    if (selectable.isEmpty) {
       await showSwiftAlertDialog<void>(
         context: context,
         title: l10n.noModelsAvailable,
@@ -3178,94 +3252,55 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       return;
     }
 
-    if (!mounted) return;
+    final hasExplicitBinding =
+        _boundPlatformId.isNotEmpty || _boundModel.isNotEmpty;
+    final selection = await showConversationModelPicker(
+      context: context,
+      // ignore: use_build_context_synchronously
+      anchorContext: anchorContext?.mounted == true ? anchorContext : null,
+      platforms: selectable,
+      effectiveConfig: effectiveConfig,
+      globalDefaultConfig: globalDefaultConfig,
+      hasExplicitBinding: hasExplicitBinding,
+    );
+    if (selection == null || !mounted) return;
 
-    if (anchorContext != null &&
-        anchorContext.mounted &&
-        useWideLayout(MediaQuery.sizeOf(context))) {
-      await showDesktopPopoverMenu(
-        anchorContext: anchorContext,
-        width: 260,
-        items: [
-          for (final model in availableModels)
-            DesktopPopoverItem(
-              label: model,
-              icon: _getModelIcon(currentPlatform.type),
-              selected: model == currentPlatform.defaultModel,
-              onTap: () => _selectModel(model),
-            ),
-        ],
+    if (selection.followGlobal) {
+      await _applyConversationModelBinding(platformId: '', model: '');
+    } else {
+      await _applyConversationModelBinding(
+        platformId: selection.platformId,
+        model: selection.model,
       );
-      return;
+    }
+  }
+
+  /// 将模型与平台绑定写入当前会话，不改动全局默认设置。
+  Future<void> _applyConversationModelBinding({
+    required String platformId,
+    required String model,
+  }) async {
+    final normalizedPlatformId = platformId.trim();
+    final normalizedModel = model.trim();
+    setState(() {
+      _boundPlatformId = normalizedPlatformId;
+      _boundModel = normalizedModel;
+    });
+
+    final conversation = _currentConversation;
+    if (conversation != null) {
+      final updated = conversation.copyWith(
+        platformId: normalizedPlatformId,
+        model: normalizedModel,
+      );
+      _currentConversation = updated;
+      await _conversationService.updateConversationModel(
+        updated.id,
+        platformId: normalizedPlatformId,
+        model: normalizedModel,
+      );
     }
 
-    showSwiftActionSheet<void>(
-      context: context,
-      title: l10n.currentModel,
-      message: currentPlatform.name,
-      actions: availableModels.map((model) {
-        final isSelected = model == currentPlatform.defaultModel;
-        return SwiftActionSheetAction(
-          isDefault: isSelected,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(_getModelIcon(currentPlatform.type), size: 19),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  model,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              if (isSelected) ...[
-                const SizedBox(width: 8),
-                Icon(
-                  CupertinoIcons.checkmark_alt,
-                  color: SwiftColors.accent(context),
-                  size: 19,
-                ),
-              ],
-            ],
-          ),
-          onPressed: () {
-            Navigator.pop(context);
-            _selectModel(model);
-          },
-        );
-      }).toList(),
-      cancelLabel: l10n.cancel,
-    );
-  }
-
-  /// 根据平台类型获取图标
-  IconData _getModelIcon(String platformType) {
-    return CupertinoIcons.cube_box;
-  }
-
-  /// 选择模型
-  Future<void> _selectModel(String model) async {
-    final currentPlatform = await _settingsService.getCurrentPlatform();
-    if (currentPlatform == null) return;
-
-    // 获取最新的平台数据，确保可用模型列表是最新的
-    final latestPlatform = await _settingsService.getPlatformById(
-      currentPlatform.id,
-    );
-    if (latestPlatform == null) return;
-
-    // 更新当前平台的默认模型，保持现有的可用模型列表
-    await _settingsService.updatePlatformModels(
-      currentPlatform.id,
-      latestPlatform.availableModels, // 使用最新的可用模型列表
-      newDefaultModel: model,
-    );
-
-    // 同步更新全局模型设置，确保AIService使用正确的模型
-    await _settingsService.setModel(model);
-
-    // 重新加载当前模型
     await _loadCurrentModel();
   }
 

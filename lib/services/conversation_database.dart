@@ -84,7 +84,8 @@ class ConversationDatabase {
   /// - v7：新增 `global_memories`，保存仅在普通对话生效的跨对话全局记忆。
   /// - v8：`messages` 新增 `reasoning_duration_ms`，保存每轮思考耗时（毫秒）。
   /// - v9：`messages` 新增 `token_usage`，保存每轮回复的 Token 用量 JSON。
-  static const int schemaVersion = 9;
+  /// - v10：`conversations` 新增 `platform_id` 与 `model`，支持按会话绑定平台和模型。
+  static const int schemaVersion = 10;
 
   Database? _db;
   Future<void>? _initFuture;
@@ -241,6 +242,17 @@ class ConversationDatabase {
       );
     }
 
+    if (!columns.contains('platform_id')) {
+      db.execute(
+        "ALTER TABLE conversations ADD COLUMN platform_id TEXT NOT NULL DEFAULT ''",
+      );
+    }
+    if (!columns.contains('model')) {
+      db.execute(
+        "ALTER TABLE conversations ADD COLUMN model TEXT NOT NULL DEFAULT ''",
+      );
+    }
+
     final messageColumns = db
         .select('PRAGMA table_info(messages)')
         .map((row) => row['name'] as String)
@@ -293,7 +305,9 @@ class ConversationDatabase {
         thinking_mode INTEGER NOT NULL DEFAULT 0,
         prompt_preset_enabled INTEGER NOT NULL DEFAULT 0,
         prompt_preset_id TEXT NOT NULL DEFAULT '',
-        is_pinned INTEGER NOT NULL DEFAULT 0
+        is_pinned INTEGER NOT NULL DEFAULT 0,
+        platform_id TEXT NOT NULL DEFAULT '',
+        model TEXT NOT NULL DEFAULT ''
       )
     ''');
 
@@ -535,7 +549,8 @@ class ConversationDatabase {
 
     final result = db.select('''
       SELECT id, title, created_at, updated_at,
-             thinking_mode, prompt_preset_enabled, prompt_preset_id, is_pinned
+             thinking_mode, prompt_preset_enabled, prompt_preset_id, is_pinned,
+             platform_id, model
       FROM conversations
       ORDER BY is_pinned DESC, updated_at DESC
     ''');
@@ -552,6 +567,8 @@ class ConversationDatabase {
             (row['prompt_preset_enabled'] as int? ?? 0) == 1,
         promptPresetId: row['prompt_preset_id'] as String? ?? '',
         isPinned: (row['is_pinned'] as int? ?? 0) == 1,
+        platformId: row['platform_id'] as String? ?? '',
+        model: row['model'] as String? ?? '',
       );
     }).toList();
   }
@@ -565,7 +582,7 @@ class ConversationDatabase {
     final result = db.select('''
       SELECT c.id, c.title, c.created_at, c.updated_at,
              c.thinking_mode, c.prompt_preset_enabled, c.prompt_preset_id,
-             c.is_pinned
+             c.is_pinned, c.platform_id, c.model
       FROM conversations c
       WHERE instr(lower(c.title), lower(?)) > 0
          OR EXISTS (
@@ -592,6 +609,8 @@ class ConversationDatabase {
             (row['prompt_preset_enabled'] as int? ?? 0) == 1,
         promptPresetId: row['prompt_preset_id'] as String? ?? '',
         isPinned: (row['is_pinned'] as int? ?? 0) == 1,
+        platformId: row['platform_id'] as String? ?? '',
+        model: row['model'] as String? ?? '',
       );
     }).toList();
   }
@@ -603,7 +622,8 @@ class ConversationDatabase {
     // 获取对话
     final conversationResult = db.select('''
       SELECT id, title, created_at, updated_at,
-             thinking_mode, prompt_preset_enabled, prompt_preset_id, is_pinned
+             thinking_mode, prompt_preset_enabled, prompt_preset_id, is_pinned,
+             platform_id, model
       FROM conversations
       WHERE id = ?
     ''', [id]);
@@ -684,6 +704,8 @@ class ConversationDatabase {
       promptPresetEnabled: (row['prompt_preset_enabled'] as int? ?? 0) == 1,
       promptPresetId: row['prompt_preset_id'] as String? ?? '',
       isPinned: (row['is_pinned'] as int? ?? 0) == 1,
+      platformId: row['platform_id'] as String? ?? '',
+      model: row['model'] as String? ?? '',
     );
   }
 
@@ -778,6 +800,8 @@ class ConversationDatabase {
     bool promptPresetEnabled = false,
     String promptPresetId = '',
     bool isPinned = false,
+    String platformId = '',
+    String model = '',
   }) async {
     return _synchronized(() async {
       final db = await this.db;
@@ -785,9 +809,10 @@ class ConversationDatabase {
       db.execute('''
         INSERT INTO conversations (
           id, title, created_at, updated_at,
-          thinking_mode, prompt_preset_enabled, prompt_preset_id, is_pinned
+          thinking_mode, prompt_preset_enabled, prompt_preset_id, is_pinned,
+          platform_id, model
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ''', [
         id,
         title,
@@ -797,6 +822,8 @@ class ConversationDatabase {
         promptPresetEnabled ? 1 : 0,
         promptPresetId,
         isPinned ? 1 : 0,
+        platformId,
+        model,
       ]);
 
       return Conversation(
@@ -809,6 +836,8 @@ class ConversationDatabase {
         promptPresetEnabled: promptPresetEnabled,
         promptPresetId: promptPresetId,
         isPinned: isPinned,
+        platformId: platformId,
+        model: model,
       );
     });
   }
@@ -823,9 +852,10 @@ class ConversationDatabase {
         db.execute('''
           INSERT INTO conversations (
             id, title, created_at, updated_at,
-            thinking_mode, prompt_preset_enabled, prompt_preset_id, is_pinned
+            thinking_mode, prompt_preset_enabled, prompt_preset_id, is_pinned,
+            platform_id, model
           )
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ''', [
           conversation.id,
           conversation.title,
@@ -835,6 +865,8 @@ class ConversationDatabase {
           conversation.promptPresetEnabled ? 1 : 0,
           conversation.promptPresetId,
           conversation.isPinned ? 1 : 0,
+          conversation.platformId,
+          conversation.model,
         ]);
 
         for (final message in conversation.messages) {
@@ -935,9 +967,10 @@ class ConversationDatabase {
         db.execute('''
           INSERT OR REPLACE INTO conversations (
             id, title, created_at, updated_at,
-            thinking_mode, prompt_preset_enabled, prompt_preset_id, is_pinned
+            thinking_mode, prompt_preset_enabled, prompt_preset_id, is_pinned,
+            platform_id, model
           )
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ''', [
           conversation.id,
           conversation.title,
@@ -947,6 +980,8 @@ class ConversationDatabase {
           conversation.promptPresetEnabled ? 1 : 0,
           conversation.promptPresetId,
           conversation.isPinned ? 1 : 0,
+          conversation.platformId,
+          conversation.model,
         ]);
 
         // 删除旧消息
@@ -1045,6 +1080,26 @@ class ConversationDatabase {
         thinkingMode ? 1 : 0,
         promptPresetEnabled ? 1 : 0,
         promptPresetId,
+        conversationId,
+      ]);
+    });
+  }
+
+  /// 更新会话级绑定的平台与模型，不修改更新时间或消息内容。
+  Future<void> updateConversationModel(
+    String conversationId, {
+    required String platformId,
+    required String model,
+  }) async {
+    await _synchronized(() async {
+      final db = await this.db;
+      db.execute('''
+        UPDATE conversations
+        SET platform_id = ?, model = ?
+        WHERE id = ?
+      ''', [
+        platformId,
+        model,
         conversationId,
       ]);
     });
