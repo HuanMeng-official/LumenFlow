@@ -1831,6 +1831,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get builtinUnitConvertDesc => 'Convierte longitud, masa, temperatura y más';
 
   @override
+  String get builtinCurrencyConvert => 'Conversor de divisas';
+
+  @override
+  String get builtinCurrencyConvertDesc => 'Compara y convierte divisas con las tasas diarias de UnionPay, Visa y Mastercard (en línea)';
+
+  @override
   String get worldInfo => 'Información del mundo';
 
   @override

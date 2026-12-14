@@ -1112,6 +1112,8 @@
   "builtinUserProfileDesc": "允许模型在需要时读取你的称呼、性别和生日",
   "builtinUnitConvert": "单位换算",
   "builtinUnitConvertDesc": "换算长度、重量、温度等常用单位",
+  "builtinCurrencyConvert": "货币汇率换算",
+  "builtinCurrencyConvertDesc": "聚合银联、Visa 与 Mastercard 每日汇率换算与对比（需联网）",
   "worldInfo": "世界书",
   "worldInfoPreview": "激活预览",
   "worldInfoBackground": "世界背景",

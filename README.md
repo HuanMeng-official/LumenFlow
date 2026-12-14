@@ -43,7 +43,7 @@
 
 ### Tools & MCP
 
-- **Built-in tools**: current time, date math, lunar calendar, calculator, text compare/statistics, unit conversion, user profile lookup, attachment reading, memory notes and recall.
+- **Built-in tools**: current time, date math, lunar calendar, calculator, text compare/statistics, unit conversion, currency conversion (UnionPay / Visa / Mastercard), user profile lookup, attachment reading, memory notes and recall.
 - **Web search & fetch** (opt-in): powered by the [DeepSeek search API](https://api-docs.deepseek.com/zh-cn/guides/search/). Enable it in *Tool Management* and enter your DeepSeek API Key.
 - **MCP**: connect Streamable HTTP MCP servers and expose their tools to the model.
 - `AgentRunner` alternates model turns and tool calls within a bounded iteration budget. Failed tools are reported back to the model as errors, and every call (arguments and results) is stored with the message.

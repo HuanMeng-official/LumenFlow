@@ -1831,6 +1831,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get builtinUnitConvertDesc => '길이, 무게, 온도 등의 단위 변환';
 
   @override
+  String get builtinCurrencyConvert => '환율 변환';
+
+  @override
+  String get builtinCurrencyConvertDesc => '유니온페이·Visa·Mastercard 일일 환율 통합 비교 및 환산(인터넷 필요)';
+
+  @override
   String get worldInfo => '세계관 정보';
 
   @override

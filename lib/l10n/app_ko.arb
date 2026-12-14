@@ -1033,6 +1033,8 @@
   "builtinUserProfileDesc": "필요할 때 모델이 사용자의 이름, 성별, 생일을 읽을 수 있도록 허용합니다",
   "builtinUnitConvert": "단위 변환",
   "builtinUnitConvertDesc": "길이, 무게, 온도 등의 단위 변환",
+  "builtinCurrencyConvert": "환율 변환",
+  "builtinCurrencyConvertDesc": "유니온페이·Visa·Mastercard 일일 환율 통합 비교 및 환산(인터넷 필요)",
   "worldInfo": "세계관 정보",
   "worldInfoPreview": "활성화 미리보기",
   "worldInfoBackground": "세계 배경",

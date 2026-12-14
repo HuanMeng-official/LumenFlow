@@ -1142,6 +1142,8 @@
   "builtinUserProfileDesc": "Allow the model to read your name, gender, and birthday when needed",
   "builtinUnitConvert": "Unit converter",
   "builtinUnitConvertDesc": "Convert length, mass, temperature, and more",
+  "builtinCurrencyConvert": "Currency converter",
+  "builtinCurrencyConvertDesc": "Compare and convert currencies via UnionPay, Visa, and Mastercard daily rates (online)",
   "worldInfo": "World Info",
   "worldInfoPreview": "Activation Preview",
   "worldInfoBackground": "World Background",

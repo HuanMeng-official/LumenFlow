@@ -36,6 +36,8 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
   bool _builtinTextTools = SettingsService.defaultBuiltinTextToolsEnabled;
   bool _builtinDateMath = SettingsService.defaultBuiltinDateMathEnabled;
   bool _builtinUnitConvert = SettingsService.defaultBuiltinUnitConvertEnabled;
+  bool _builtinCurrencyConvert =
+      SettingsService.defaultBuiltinCurrencyConvertEnabled;
   bool _builtinLunarCalendar =
       SettingsService.defaultBuiltinLunarCalendarEnabled;
   bool _builtinUserProfile = SettingsService.defaultBuiltinUserProfileEnabled;
@@ -83,6 +85,8 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
     final builtinDateMath = await _settingsService.getBuiltinDateMathEnabled();
     final builtinUnitConvert =
         await _settingsService.getBuiltinUnitConvertEnabled();
+    final builtinCurrencyConvert =
+        await _settingsService.getBuiltinCurrencyConvertEnabled();
     final builtinLunarCalendar =
         await _settingsService.getBuiltinLunarCalendarEnabled();
     final builtinUserProfile =
@@ -110,6 +114,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
       _builtinTextTools = builtinTextTools;
       _builtinDateMath = builtinDateMath;
       _builtinUnitConvert = builtinUnitConvert;
+      _builtinCurrencyConvert = builtinCurrencyConvert;
       _builtinLunarCalendar = builtinLunarCalendar;
       _builtinUserProfile = builtinUserProfile;
       _builtinWebSearch = builtinWebSearch;
@@ -659,6 +664,15 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
                 onChanged: (v) async {
                   setState(() => _builtinUnitConvert = v);
                   await _settingsService.setBuiltinUnitConvertEnabled(v);
+                },
+              ),
+              SettingsSwitchTile(
+                title: l10n.builtinCurrencyConvert,
+                value: _builtinCurrencyConvert,
+                subtitle: l10n.builtinCurrencyConvertDesc,
+                onChanged: (v) async {
+                  setState(() => _builtinCurrencyConvert = v);
+                  await _settingsService.setBuiltinCurrencyConvertEnabled(v);
                 },
               ),
               SettingsSwitchTile(

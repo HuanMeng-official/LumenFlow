@@ -1033,6 +1033,8 @@
   "builtinUserProfileDesc": "必要なときにユーザーの名前、性別、誕生日を読み取ることを許可します",
   "builtinUnitConvert": "単位変換",
   "builtinUnitConvertDesc": "長さ・重さ・温度などの単位を変換",
+  "builtinCurrencyConvert": "通貨・為替換算",
+  "builtinCurrencyConvertDesc": "銀聯・Visa・Mastercard の日次為替レートを一括比較・換算（要ネット接続）",
   "worldInfo": "ワールド情報",
   "worldInfoPreview": "発動プレビュー",
   "worldInfoBackground": "世界背景",

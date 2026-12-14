@@ -1831,6 +1831,12 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get builtinUnitConvertDesc => '換算長短、輕重、寒暖諸度';
 
   @override
+  String get builtinCurrencyConvert => '泉幣匯兌';
+
+  @override
+  String get builtinCurrencyConvertDesc => '彙聚銀聯、Visa 及 Mastercard 日更匯率折算對比（須連網）';
+
+  @override
   String get worldInfo => '世界書';
 
   @override

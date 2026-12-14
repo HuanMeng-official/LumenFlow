@@ -51,6 +51,8 @@ class SettingsService {
   static const String _builtinDateMathKey = 'builtin_date_math_enabled';
   static const String _builtinUnitConvertKey =
       'builtin_unit_convert_enabled';
+  static const String _builtinCurrencyConvertKey =
+      'builtin_currency_convert_enabled';
   static const String _builtinLunarCalendarKey =
       'builtin_lunar_calendar_enabled';
   static const String _builtinUserProfileKey = 'builtin_user_profile_enabled';
@@ -82,6 +84,7 @@ class SettingsService {
   static const bool defaultBuiltinTextToolsEnabled = true;
   static const bool defaultBuiltinDateMathEnabled = true;
   static const bool defaultBuiltinUnitConvertEnabled = true;
+  static const bool defaultBuiltinCurrencyConvertEnabled = true;
   static const bool defaultBuiltinLunarCalendarEnabled = true;
   static const bool defaultBuiltinUserProfileEnabled = true;
   static const bool defaultBuiltinWebSearchEnabled = false;
@@ -681,6 +684,18 @@ class SettingsService {
     await prefs.setBool(_builtinUnitConvertKey, enabled);
   }
 
+  /// 是否启用内置货币汇率换算工具（聚合银联 / Visa / Mastercard 每日汇率）。
+  Future<bool> getBuiltinCurrencyConvertEnabled() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_builtinCurrencyConvertKey) ??
+        defaultBuiltinCurrencyConvertEnabled;
+  }
+
+  Future<void> setBuiltinCurrencyConvertEnabled(bool enabled) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_builtinCurrencyConvertKey, enabled);
+  }
+
   /// 是否启用内置农历换算工具。
   Future<bool> getBuiltinLunarCalendarEnabled() async {
     final prefs = await SharedPreferences.getInstance();
@@ -794,6 +809,9 @@ class SettingsService {
     settings[_builtinUnitConvertKey] =
         prefs.getBool(_builtinUnitConvertKey) ??
         defaultBuiltinUnitConvertEnabled;
+    settings[_builtinCurrencyConvertKey] =
+        prefs.getBool(_builtinCurrencyConvertKey) ??
+        defaultBuiltinCurrencyConvertEnabled;
     settings[_builtinLunarCalendarKey] =
         prefs.getBool(_builtinLunarCalendarKey) ??
         defaultBuiltinLunarCalendarEnabled;
@@ -1025,6 +1043,12 @@ class SettingsService {
       await prefs.setBool(
         _builtinUnitConvertKey,
         settings[_builtinUnitConvertKey] as bool,
+      );
+    }
+    if (settings.containsKey(_builtinCurrencyConvertKey)) {
+      await prefs.setBool(
+        _builtinCurrencyConvertKey,
+        settings[_builtinCurrencyConvertKey] as bool,
       );
     }
     if (settings.containsKey(_builtinLunarCalendarKey)) {

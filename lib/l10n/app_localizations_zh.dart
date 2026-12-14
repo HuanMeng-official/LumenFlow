@@ -1831,6 +1831,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get builtinUnitConvertDesc => '换算长度、重量、温度等常用单位';
 
   @override
+  String get builtinCurrencyConvert => '货币汇率换算';
+
+  @override
+  String get builtinCurrencyConvertDesc => '聚合银联、Visa 与 Mastercard 每日汇率换算与对比（需联网）';
+
+  @override
   String get worldInfo => '世界书';
 
   @override

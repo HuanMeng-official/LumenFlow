@@ -1033,6 +1033,8 @@
   "builtinUserProfileDesc": "Permite que el modelo lea tu nombre, género y cumpleaños cuando sea necesario",
   "builtinUnitConvert": "Conversor de unidades",
   "builtinUnitConvertDesc": "Convierte longitud, masa, temperatura y más",
+  "builtinCurrencyConvert": "Conversor de divisas",
+  "builtinCurrencyConvertDesc": "Compara y convierte divisas con las tasas diarias de UnionPay, Visa y Mastercard (en línea)",
   "worldInfo": "Información del mundo",
   "worldInfoPreview": "Vista previa de activación",
   "worldInfoBackground": "Trasfondo del mundo",

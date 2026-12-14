@@ -3448,6 +3448,18 @@ abstract class AppLocalizations {
   /// **'Convert length, mass, temperature, and more'**
   String get builtinUnitConvertDesc;
 
+  /// No description provided for @builtinCurrencyConvert.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency converter'**
+  String get builtinCurrencyConvert;
+
+  /// No description provided for @builtinCurrencyConvertDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare and convert currencies via UnionPay, Visa, and Mastercard daily rates (online)'**
+  String get builtinCurrencyConvertDesc;
+
   /// No description provided for @worldInfo.
   ///
   /// In en, this message translates to:

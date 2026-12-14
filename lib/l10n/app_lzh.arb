@@ -1033,6 +1033,8 @@
   "builtinUserProfileDesc": "許模型於需時取客官之稱謂、性別、生辰",
   "builtinUnitConvert": "度量換算",
   "builtinUnitConvertDesc": "換算長短、輕重、寒暖諸度",
+  "builtinCurrencyConvert": "泉幣匯兌",
+  "builtinCurrencyConvertDesc": "彙聚銀聯、Visa 及 Mastercard 日更匯率折算對比（須連網）",
   "worldInfo": "世界書",
   "worldInfoPreview": "激活預覽",
   "worldInfoBackground": "世界背景",

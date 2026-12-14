@@ -1831,6 +1831,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get builtinUnitConvertDesc => '長さ・重さ・温度などの単位を変換';
 
   @override
+  String get builtinCurrencyConvert => '通貨・為替換算';
+
+  @override
+  String get builtinCurrencyConvertDesc => '銀聯・Visa・Mastercard の日次為替レートを一括比較・換算（要ネット接続）';
+
+  @override
   String get worldInfo => 'ワールド情報';
 
   @override
