@@ -10,6 +10,7 @@ import '../models/global_memory.dart';
 import '../models/memory_note.dart';
 import '../models/message.dart';
 import '../models/roleplay_memory.dart';
+import '../models/token_usage.dart';
 import '../models/attachment.dart';
 import 'dart:async';
 import '../utils/path_utils.dart';
@@ -82,7 +83,8 @@ class ConversationDatabase {
   /// - v6：`messages` 新增 `tool_calls`，保存每轮回复的工具调用与结果。
   /// - v7：新增 `global_memories`，保存仅在普通对话生效的跨对话全局记忆。
   /// - v8：`messages` 新增 `reasoning_duration_ms`，保存每轮思考耗时（毫秒）。
-  static const int schemaVersion = 8;
+  /// - v9：`messages` 新增 `token_usage`，保存每轮回复的 Token 用量 JSON。
+  static const int schemaVersion = 9;
 
   Database? _db;
   Future<void>? _initFuture;
@@ -259,6 +261,9 @@ class ConversationDatabase {
         'ALTER TABLE messages ADD COLUMN reasoning_duration_ms INTEGER',
       );
     }
+    if (!messageColumns.contains('token_usage')) {
+      db.execute('ALTER TABLE messages ADD COLUMN token_usage TEXT');
+    }
 
     final memoryColumns = db
         .select('PRAGMA table_info(conversation_memory)')
@@ -306,6 +311,7 @@ class ConversationDatabase {
         variants TEXT,
         active_variant_index INTEGER NOT NULL DEFAULT 0,
         tool_calls TEXT,
+        token_usage TEXT,
         FOREIGN KEY (conversation_id) REFERENCES conversations (id) ON DELETE CASCADE
       )
     ''');
@@ -462,9 +468,10 @@ class ConversationDatabase {
           db.execute('''
             INSERT OR REPLACE INTO messages (
               id, conversation_id, content, reasoning_content, reasoning_duration_ms,
-              is_user, timestamp, status, variants, active_variant_index, tool_calls
+              is_user, timestamp, status, variants, active_variant_index, tool_calls,
+              token_usage
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           ''', [
             message.id,
             conversation.id,
@@ -481,6 +488,9 @@ class ConversationDatabase {
             message.toolCalls.isEmpty
                 ? null
                 : jsonEncode(message.toolCalls.map((call) => call.toJson()).toList()),
+            message.tokenUsage == null || !message.tokenUsage!.hasData
+                ? null
+                : jsonEncode(message.tokenUsage!.toJson()),
           ]);
 
           // 插入附件
@@ -605,7 +615,8 @@ class ConversationDatabase {
     // 获取消息
     final messagesResult = db.select('''
       SELECT id, content, reasoning_content, reasoning_duration_ms, is_user,
-             timestamp, status, variants, active_variant_index, tool_calls
+             timestamp, status, variants, active_variant_index, tool_calls,
+             token_usage
       FROM messages
       WHERE conversation_id = ?
       ORDER BY timestamp ASC
@@ -639,6 +650,7 @@ class ConversationDatabase {
           ? 0
           : rawVariantIndex.clamp(0, variants.length - 1);
       final toolCalls = _decodeToolCalls(msgRow['tool_calls'] as String?);
+      final tokenUsage = _decodeTokenUsage(msgRow['token_usage'] as String?);
 
       final rawTimestamp = msgRow['timestamp'];
       final rawReasoningDuration = msgRow['reasoning_duration_ms'];
@@ -649,6 +661,7 @@ class ConversationDatabase {
         reasoningDurationMs: rawReasoningDuration is int && rawReasoningDuration >= 0
             ? rawReasoningDuration
             : null,
+        tokenUsage: tokenUsage,
         isUser: (msgRow['is_user'] as int? ?? 0) == 1,
         timestamp: rawTimestamp is int
             ? DateTime.fromMillisecondsSinceEpoch(rawTimestamp)
@@ -743,6 +756,15 @@ class ConversationDatabase {
       return result;
     } catch (_) {
       return const [];
+    }
+  }
+
+  TokenUsage? _decodeTokenUsage(String? raw) {
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      return TokenUsage.fromJson(jsonDecode(raw));
+    } catch (_) {
+      return null;
     }
   }
 
@@ -841,9 +863,10 @@ class ConversationDatabase {
     db.execute('''
       $verb INTO messages (
         id, conversation_id, content, reasoning_content, reasoning_duration_ms,
-        is_user, timestamp, status, variants, active_variant_index, tool_calls
+        is_user, timestamp, status, variants, active_variant_index, tool_calls,
+        token_usage
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ''', [
       message.id,
       conversationId,
@@ -860,6 +883,9 @@ class ConversationDatabase {
       message.toolCalls.isEmpty
           ? null
           : jsonEncode(message.toolCalls.map((call) => call.toJson()).toList()),
+      message.tokenUsage == null || !message.tokenUsage!.hasData
+          ? null
+          : jsonEncode(message.tokenUsage!.toJson()),
     ]);
   }
 
@@ -932,9 +958,10 @@ class ConversationDatabase {
           db.execute('''
             INSERT OR REPLACE INTO messages (
               id, conversation_id, content, reasoning_content, reasoning_duration_ms,
-              is_user, timestamp, status, variants, active_variant_index, tool_calls
+              is_user, timestamp, status, variants, active_variant_index, tool_calls,
+              token_usage
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           ''', [
             message.id,
             conversation.id,
@@ -951,6 +978,9 @@ class ConversationDatabase {
             message.toolCalls.isEmpty
                 ? null
                 : jsonEncode(message.toolCalls.map((call) => call.toJson()).toList()),
+            message.tokenUsage == null || !message.tokenUsage!.hasData
+                ? null
+                : jsonEncode(message.tokenUsage!.toJson()),
           ]);
 
           // 删除旧附件
@@ -1063,7 +1093,7 @@ class ConversationDatabase {
           UPDATE messages
           SET content = ?, reasoning_content = ?, reasoning_duration_ms = ?,
               is_user = ?, timestamp = ?, status = ?, variants = ?,
-              active_variant_index = ?, tool_calls = ?
+              active_variant_index = ?, tool_calls = ?, token_usage = ?
           WHERE id = ?
         ''', [
           message.content,
@@ -1079,6 +1109,9 @@ class ConversationDatabase {
           message.toolCalls.isEmpty
               ? null
               : jsonEncode(message.toolCalls.map((call) => call.toJson()).toList()),
+          message.tokenUsage == null || !message.tokenUsage!.hasData
+              ? null
+              : jsonEncode(message.tokenUsage!.toJson()),
           message.id,
         ]);
 

@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import '../../models/token_usage.dart';
 import '../contracts/ai_content_part.dart';
 import '../contracts/ai_error.dart';
 import '../contracts/ai_message.dart';
@@ -25,6 +26,62 @@ class _ToolCallBuilder {
   /// `content_block_start` is a complete JSON object; if deltas follow, they
   /// replace it instead of being appended to it.
   bool streamingArguments = false;
+}
+
+class _ClaudeUsageAccumulator {
+  int _inputTokens = 0;
+  int _cacheCreationInputTokens = 0;
+  int _cacheReadInputTokens = 0;
+  int _outputTokens = 0;
+  bool _hasData = false;
+
+  void merge(Object? raw) {
+    if (raw is! Map) return;
+    final input = _asNonNegativeInt(raw['input_tokens']);
+    final cacheCreation = _asNonNegativeInt(raw['cache_creation_input_tokens']);
+    final cacheRead = _asNonNegativeInt(raw['cache_read_input_tokens']);
+    final output = _asNonNegativeInt(raw['output_tokens']);
+
+    if (input != null) {
+      _inputTokens = input;
+      _hasData = true;
+    }
+    if (cacheCreation != null) {
+      _cacheCreationInputTokens = cacheCreation;
+      _hasData = true;
+    }
+    if (cacheRead != null) {
+      _cacheReadInputTokens = cacheRead;
+      _hasData = true;
+    }
+    if (output != null) {
+      _outputTokens = output;
+      _hasData = true;
+    }
+  }
+
+  TokenUsage? build() {
+    if (!_hasData) return null;
+    final totalInput =
+        _inputTokens + _cacheCreationInputTokens + _cacheReadInputTokens;
+    final total = totalInput + _outputTokens;
+    if (total <= 0) return null;
+    return TokenUsage(
+      promptTokens: totalInput,
+      completionTokens: _outputTokens,
+      totalTokens: total,
+      cachedTokens: _cacheReadInputTokens > 0 ? _cacheReadInputTokens : null,
+    );
+  }
+
+  static int? _asNonNegativeInt(Object? value) {
+    if (value is int) return value >= 0 ? value : null;
+    if (value is num) {
+      final rounded = value.round();
+      return rounded >= 0 ? rounded : null;
+    }
+    return null;
+  }
 }
 
 /// Streams an Anthropic Messages request with client tools.
@@ -70,6 +127,7 @@ class ClaudeToolProvider
       final builders = <int, _ToolCallBuilder>{};
       final answer = StringBuffer();
         final reasoning = StringBuffer();
+        final usageAcc = _ClaudeUsageAccumulator();
         var sawTerminal = false;
         var hasYielded = false;
 
@@ -124,6 +182,11 @@ class ClaudeToolProvider
                     hasYielded = true;
                     yield AIToolCallsComplete(calls);
                   }
+                  final usage = usageAcc.build();
+                  if (usage != null) {
+                    hasYielded = true;
+                    yield AIUsageEvent(usage);
+                  }
                   return;
                 }
 
@@ -134,6 +197,7 @@ class ClaudeToolProvider
                   builders,
                   answer,
                   reasoning,
+                  usageAcc,
                 );
                 for (final parsedEvent in parsed.events) {
                   hasYielded = true;
@@ -146,6 +210,11 @@ class ClaudeToolProvider
                   if (calls.isNotEmpty) {
                     hasYielded = true;
                     yield AIToolCallsComplete(calls);
+                  }
+                  final usage = usageAcc.build();
+                  if (usage != null) {
+                    hasYielded = true;
+                    yield AIUsageEvent(usage);
                   }
                   return;
                 }
@@ -168,6 +237,7 @@ class ClaudeToolProvider
                 builders,
                 answer,
                 reasoning,
+                usageAcc,
               );
               for (final parsedEvent in parsed.events) {
                 hasYielded = true;
@@ -190,6 +260,11 @@ class ClaudeToolProvider
             if (calls.isNotEmpty) {
               hasYielded = true;
               yield AIToolCallsComplete(calls);
+            }
+            final usage = usageAcc.build();
+            if (usage != null) {
+              hasYielded = true;
+              yield AIUsageEvent(usage);
             }
             return;
           } finally {
@@ -273,6 +348,7 @@ class ClaudeToolProvider
     Map<int, _ToolCallBuilder> builders,
     StringBuffer answer,
     StringBuffer reasoning,
+    _ClaudeUsageAccumulator usageAcc,
   ) {
     dynamic json;
     try {
@@ -383,10 +459,12 @@ class ClaudeToolProvider
       case 'message_start':
         final message = map['message'];
         if (message is Map) {
+          usageAcc.merge(message['usage']);
           _logCacheUsage(message['usage']);
         }
         return (events: const [], terminal: false);
       case 'message_delta':
+        usageAcc.merge(map['usage']);
         _logCacheUsage(map['usage']);
         return (events: const [], terminal: false);
       case 'ping':
@@ -483,6 +561,11 @@ class ClaudeToolProvider
     }
     if (calls.isNotEmpty) {
       yield AIToolCallsComplete(calls);
+    }
+    final usageAcc = _ClaudeUsageAccumulator()..merge(map['usage']);
+    final usage = usageAcc.build();
+    if (usage != null) {
+      yield AIUsageEvent(usage);
     }
   }
 

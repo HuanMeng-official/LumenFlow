@@ -1,3 +1,4 @@
+import '../../models/token_usage.dart';
 import 'ai_tool.dart';
 
 sealed class AIStreamEvent {
@@ -29,4 +30,11 @@ class AIToolResultEvent extends AIStreamEvent {
   final AIToolResult result;
 
   const AIToolResultEvent({required this.call, required this.result});
+}
+
+/// Emitted when a provider reports token usage for a model call.
+class AIUsageEvent extends AIStreamEvent {
+  final TokenUsage usage;
+
+  const AIUsageEvent(this.usage);
 }

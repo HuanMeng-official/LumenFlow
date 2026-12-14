@@ -1684,5 +1684,48 @@
   },
   "studioGrowthTextTooLong": "字段超出长度上限（名称 ≤ 80 字、说明/简述/触发 ≤ 300 字、覆写 ≤ 2000 字、亲密度名称 ≤ 40 字）。",
   "studioAutoSavedIndicator": "已自动保存",
-  "studioInvalidNumberError": "请输入有效的整数数值。"
+  "studioInvalidNumberError": "请输入有效的整数数值。",
+  "tokenUsageTitle": "Token 用量",
+  "tokenUsageEstimatedTitle": "Token 用量（估算）",
+  "tokenUsageInputLabel": "输入",
+  "tokenUsageOutputLabel": "输出",
+  "tokenUsageTotalLabel": "总计",
+  "tokenUsageCachedPart": "缓存 {count}",
+  "@tokenUsageCachedPart": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tokenUsageReasoningPart": "思考 {count}",
+  "@tokenUsageReasoningPart": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tokenUsageCompact": "输入 {input} · 输出 {output} · 共 {total}",
+  "@tokenUsageCompact": {
+    "placeholders": {
+      "input": {
+        "type": "String"
+      },
+      "output": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "tokenUsageEstimatedCompact": "约 {total} tokens",
+  "@tokenUsageEstimatedCompact": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  }
 }

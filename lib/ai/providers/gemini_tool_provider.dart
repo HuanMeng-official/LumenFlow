@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
+import '../../models/token_usage.dart';
 import '../contracts/ai_content_part.dart';
 import '../contracts/ai_error.dart';
 import '../contracts/ai_message.dart';
@@ -64,6 +65,7 @@ class GeminiToolProvider
       final builders = <int, _ToolCallBuilder>{};
       final answer = StringBuffer();
         final reasoning = StringBuffer();
+        TokenUsage? latestUsage;
         var sawEvent = false;
         var hasYielded = false;
 
@@ -115,6 +117,10 @@ class GeminiToolProvider
                     hasYielded = true;
                     yield callEvent;
                   }
+                  if (latestUsage != null && latestUsage.hasData) {
+                    hasYielded = true;
+                    yield AIUsageEvent(latestUsage);
+                  }
                   _markToolResultsSent(request.messages);
                   return;
                 }
@@ -128,6 +134,9 @@ class GeminiToolProvider
                   answer,
                   reasoning,
                 );
+                if (parsed.usage != null && parsed.usage!.hasData) {
+                  latestUsage = parsed.usage;
+                }
                 for (final parsedEvent in parsed.events) {
                   hasYielded = true;
                   yield parsedEvent;
@@ -136,6 +145,10 @@ class GeminiToolProvider
                   await for (final callEvent in _emitToolCalls(builders)) {
                     hasYielded = true;
                     yield callEvent;
+                  }
+                  if (latestUsage != null && latestUsage.hasData) {
+                    hasYielded = true;
+                    yield AIUsageEvent(latestUsage);
                   }
                   _markToolResultsSent(request.messages);
                   return;
@@ -155,6 +168,9 @@ class GeminiToolProvider
                 answer,
                 reasoning,
               );
+              if (parsed.usage != null && parsed.usage!.hasData) {
+                latestUsage = parsed.usage;
+              }
               for (final parsedEvent in parsed.events) {
                 hasYielded = true;
                 yield parsedEvent;
@@ -163,6 +179,10 @@ class GeminiToolProvider
                 await for (final callEvent in _emitToolCalls(builders)) {
                   hasYielded = true;
                   yield callEvent;
+                }
+                if (latestUsage != null && latestUsage.hasData) {
+                  hasYielded = true;
+                  yield AIUsageEvent(latestUsage);
                 }
                 _markToolResultsSent(request.messages);
                 return;
@@ -255,7 +275,7 @@ class GeminiToolProvider
     );
   }
 
-  ({List<AIStreamEvent> events, bool terminal}) _parseEvent(
+  ({List<AIStreamEvent> events, bool terminal, TokenUsage? usage}) _parseEvent(
     String data,
     String? eventName,
     Map<int, String> stepTypes,
@@ -267,10 +287,10 @@ class GeminiToolProvider
     try {
       json = jsonDecode(data);
     } catch (_) {
-      return (events: const [], terminal: false);
+      return (events: const [], terminal: false, usage: null);
     }
     if (json is! Map) {
-      return (events: const [], terminal: false);
+      return (events: const [], terminal: false, usage: null);
     }
 
     final map = json.cast<String, dynamic>();
@@ -298,6 +318,8 @@ class GeminiToolProvider
       _previousInteractionId = interactionId;
     }
 
+    final usage = _extractGeminiUsage(map, interaction);
+
     if (type == 'interaction.status_update') {
       final status = map['status']?.toString() ?? '';
       if (status == 'failed') {
@@ -314,7 +336,7 @@ class GeminiToolProvider
       }
       // Keep reading until interaction.completed so we can capture the
       // interaction id even when requires_action is reported early.
-      return (events: const [], terminal: false);
+      return (events: const [], terminal: false, usage: usage);
     }
 
     switch (type) {
@@ -349,13 +371,13 @@ class GeminiToolProvider
             }
           }
         }
-        return (events: events, terminal: false);
+        return (events: events, terminal: false, usage: usage);
 
       case 'step.delta':
         final index = (map['index'] as num?)?.toInt() ?? 0;
         final delta = map['delta'];
         if (delta is! Map) {
-          return (events: const [], terminal: false);
+          return (events: const [], terminal: false, usage: usage);
         }
         final deltaMap = delta.cast<String, dynamic>();
         final deltaType = deltaMap['type']?.toString() ?? '';
@@ -394,7 +416,7 @@ class GeminiToolProvider
             }
           }
         }
-        return (events: events, terminal: false);
+        return (events: events, terminal: false, usage: usage);
 
       case 'step.stop':
         final index = (map['index'] as num?)?.toInt() ?? 0;
@@ -416,10 +438,10 @@ class GeminiToolProvider
             }
           }
         }
-        return (events: const [], terminal: false);
+        return (events: const [], terminal: false, usage: usage);
 
       case 'interaction.requires_action':
-        return (events: const [], terminal: true);
+        return (events: const [], terminal: true, usage: usage);
 
       case 'interaction.completed':
       case 'interaction.complete':
@@ -439,11 +461,27 @@ class GeminiToolProvider
             message: 'Gemini interaction cancelled',
           );
         }
-        return (events: const [], terminal: true);
+        return (events: const [], terminal: true, usage: usage);
 
       default:
-        return (events: const [], terminal: false);
+        return (events: const [], terminal: false, usage: usage);
     }
+  }
+
+  TokenUsage? _extractGeminiUsage(
+    Map<String, dynamic> map,
+    Object? interaction,
+  ) {
+    if (interaction is Map) {
+      final fromInteraction =
+          TokenUsage.fromProviderMap(interaction['usage']) ??
+          TokenUsage.fromProviderMap(interaction['usageMetadata']);
+      if (fromInteraction != null && fromInteraction.hasData) {
+        return fromInteraction;
+      }
+    }
+    return TokenUsage.fromProviderMap(map['usage']) ??
+        TokenUsage.fromProviderMap(map['usageMetadata']);
   }
 
   Stream<AIStreamEvent> _parseNonStreamingBody(String body) async* {
@@ -522,6 +560,10 @@ class GeminiToolProvider
     }
     if (calls.isNotEmpty) {
       yield AIToolCallsComplete(calls);
+    }
+    final usage = _extractGeminiUsage(map, map['interaction']);
+    if (usage != null && usage.hasData) {
+      yield AIUsageEvent(usage);
     }
   }
 

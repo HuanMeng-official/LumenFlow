@@ -1605,5 +1605,48 @@
   },
   "studioGrowthTextTooLong": "글자 수 제한을 초과했습니다 (이름 80자, 설명 300자, 오버레이 2000자, 친밀도명 40자 이하).",
   "studioAutoSavedIndicator": "자동 저장됨",
-  "studioInvalidNumberError": "유효한 정수를 입력하세요."
+  "studioInvalidNumberError": "유효한 정수를 입력하세요.",
+  "tokenUsageTitle": "토큰 사용량",
+  "tokenUsageEstimatedTitle": "토큰 사용량(추정)",
+  "tokenUsageInputLabel": "입력",
+  "tokenUsageOutputLabel": "출력",
+  "tokenUsageTotalLabel": "합계",
+  "tokenUsageCachedPart": "캐시 {count}",
+  "@tokenUsageCachedPart": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tokenUsageReasoningPart": "추론 {count}",
+  "@tokenUsageReasoningPart": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tokenUsageCompact": "입력 {input} · 출력 {output} · 합계 {total}",
+  "@tokenUsageCompact": {
+    "placeholders": {
+      "input": {
+        "type": "String"
+      },
+      "output": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "tokenUsageEstimatedCompact": "약 {total} tokens",
+  "@tokenUsageEstimatedCompact": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  }
 }

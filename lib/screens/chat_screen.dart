@@ -15,6 +15,7 @@ import '../models/conversation_memory.dart';
 import '../models/message.dart';
 import '../models/attachment.dart';
 import '../models/conversation.dart';
+import '../models/token_usage.dart';
 import '../models/global_memory.dart';
 import '../models/memory_note.dart';
 import '../models/prompt_preset.dart';
@@ -1066,6 +1067,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     String initialAnswer = '',
     String initialReasoning = '',
     int? initialReasoningDurationMs,
+    TokenUsage? initialTokenUsage,
   }) async {
     if (_isPreparingSend) return;
     _isPreparingSend = true;
@@ -1079,6 +1081,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         initialAnswer: initialAnswer,
         initialReasoning: initialReasoning,
         initialReasoningDurationMs: initialReasoningDurationMs,
+        initialTokenUsage: initialTokenUsage,
       );
     } finally {
       _isPreparingSend = false;
@@ -1094,6 +1097,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     String initialAnswer = '',
     String initialReasoning = '',
     int? initialReasoningDurationMs,
+    TokenUsage? initialTokenUsage,
   }) async {
     final l10n = AppLocalizations.of(context)!;
     if (content.trim().isEmpty && attachments.isEmpty) return;
@@ -1381,6 +1385,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       initialAnswer: initialAnswer,
       initialReasoning: initialReasoning,
       initialReasoningDurationMs: initialReasoningDurationMs,
+      initialTokenUsage: initialTokenUsage,
       appendInitialMessage: targetAiMessage == null,
       openStream: () => _aiService.sendMessageStreaming(
         content,
@@ -1696,6 +1701,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               content: target.content,
               reasoningContent: target.reasoningContent,
               reasoningDurationMs: target.reasoningDurationMs,
+              tokenUsage: target.tokenUsage,
               timestamp: target.timestamp,
               status: target.status,
               toolCalls: target.toolCalls,
@@ -1705,6 +1711,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       content: '',
       reasoningContent: null,
       reasoningDurationMs: null,
+      tokenUsage: null,
       timestamp: DateTime.now(),
       status: MessageStatus.sending,
     );
@@ -1712,6 +1719,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       content: '',
       reasoningContent: '',
       reasoningDurationMs: null,
+      tokenUsage: null,
       timestamp: newVariant.timestamp,
       status: MessageStatus.sending,
       variants: [...variants, newVariant],
@@ -1755,6 +1763,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               content: message.content,
               reasoningContent: message.reasoningContent,
               reasoningDurationMs: message.reasoningDurationMs,
+              tokenUsage: message.tokenUsage,
               timestamp: message.timestamp,
               status: message.status,
               toolCalls: message.toolCalls,
@@ -1783,6 +1792,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       initialAnswer: target.content,
       initialReasoning: target.reasoningContent ?? '',
       initialReasoningDurationMs: target.reasoningDurationMs,
+      initialTokenUsage: target.tokenUsage,
     );
   }
 
@@ -1797,6 +1807,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       content: variant.content,
       reasoningContent: variant.reasoningContent ?? '',
       reasoningDurationMs: variant.reasoningDurationMs,
+      tokenUsage: variant.tokenUsage,
       timestamp: variant.timestamp,
       status: variant.status,
       activeVariantIndex: index,

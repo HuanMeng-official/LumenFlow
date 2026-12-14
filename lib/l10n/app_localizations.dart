@@ -6189,6 +6189,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please enter a valid integer.'**
   String get studioInvalidNumberError;
+
+  /// No description provided for @tokenUsageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Token Usage'**
+  String get tokenUsageTitle;
+
+  /// No description provided for @tokenUsageEstimatedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Token Usage (Est.)'**
+  String get tokenUsageEstimatedTitle;
+
+  /// No description provided for @tokenUsageInputLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Input'**
+  String get tokenUsageInputLabel;
+
+  /// No description provided for @tokenUsageOutputLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Output'**
+  String get tokenUsageOutputLabel;
+
+  /// No description provided for @tokenUsageTotalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get tokenUsageTotalLabel;
+
+  /// No description provided for @tokenUsageCachedPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Cached {count}'**
+  String tokenUsageCachedPart(String count);
+
+  /// No description provided for @tokenUsageReasoningPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Reasoning {count}'**
+  String tokenUsageReasoningPart(String count);
+
+  /// No description provided for @tokenUsageCompact.
+  ///
+  /// In en, this message translates to:
+  /// **'In {input} · Out {output} · Total {total}'**
+  String tokenUsageCompact(String input, String output, String total);
+
+  /// No description provided for @tokenUsageEstimatedCompact.
+  ///
+  /// In en, this message translates to:
+  /// **'~{total} tokens'**
+  String tokenUsageEstimatedCompact(String total);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

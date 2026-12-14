@@ -1605,5 +1605,48 @@
   },
   "studioGrowthTextTooLong": "文字逾越上限（名號不逾八十、略述不逾三百、覆寫不逾二千、親密名不逾四十）。",
   "studioAutoSavedIndicator": "已自動存檔",
-  "studioInvalidNumberError": "請鍵入有效整數。"
+  "studioInvalidNumberError": "請鍵入有效整數。",
+  "tokenUsageTitle": "符元之耗",
+  "tokenUsageEstimatedTitle": "符元之耗（約計）",
+  "tokenUsageInputLabel": "入",
+  "tokenUsageOutputLabel": "出",
+  "tokenUsageTotalLabel": "總計",
+  "tokenUsageCachedPart": "緩存 {count}",
+  "@tokenUsageCachedPart": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tokenUsageReasoningPart": "思辨 {count}",
+  "@tokenUsageReasoningPart": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tokenUsageCompact": "入 {input} · 出 {output} · 共 {total}",
+  "@tokenUsageCompact": {
+    "placeholders": {
+      "input": {
+        "type": "String"
+      },
+      "output": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "tokenUsageEstimatedCompact": "約 {total} tokens",
+  "@tokenUsageEstimatedCompact": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  }
 }

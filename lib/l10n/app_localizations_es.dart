@@ -3258,4 +3258,39 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get studioInvalidNumberError => 'Introduce un número entero válido.';
+
+  @override
+  String get tokenUsageTitle => 'Uso de tokens';
+
+  @override
+  String get tokenUsageEstimatedTitle => 'Uso de tokens (est.)';
+
+  @override
+  String get tokenUsageInputLabel => 'Entrada';
+
+  @override
+  String get tokenUsageOutputLabel => 'Salida';
+
+  @override
+  String get tokenUsageTotalLabel => 'Total';
+
+  @override
+  String tokenUsageCachedPart(String count) {
+    return 'Caché $count';
+  }
+
+  @override
+  String tokenUsageReasoningPart(String count) {
+    return 'Razonamiento $count';
+  }
+
+  @override
+  String tokenUsageCompact(String input, String output, String total) {
+    return 'Ent $input · Sal $output · Total $total';
+  }
+
+  @override
+  String tokenUsageEstimatedCompact(String total) {
+    return '~$total tokens';
+  }
 }

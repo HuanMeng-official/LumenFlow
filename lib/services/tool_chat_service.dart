@@ -99,6 +99,11 @@ class ToolChatService {
                 'content': event.result.content,
                 'isError': event.result.isError,
               });
+            } else if (event is AIUsageEvent) {
+              controller.add({
+                'type': 'usage',
+                'usage': event.usage.toJson(),
+              });
             }
           },
           onError: (Object error, StackTrace stackTrace) {

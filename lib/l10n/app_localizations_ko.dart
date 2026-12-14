@@ -3258,4 +3258,39 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get studioInvalidNumberError => '유효한 정수를 입력하세요.';
+
+  @override
+  String get tokenUsageTitle => '토큰 사용량';
+
+  @override
+  String get tokenUsageEstimatedTitle => '토큰 사용량(추정)';
+
+  @override
+  String get tokenUsageInputLabel => '입력';
+
+  @override
+  String get tokenUsageOutputLabel => '출력';
+
+  @override
+  String get tokenUsageTotalLabel => '합계';
+
+  @override
+  String tokenUsageCachedPart(String count) {
+    return '캐시 $count';
+  }
+
+  @override
+  String tokenUsageReasoningPart(String count) {
+    return '추론 $count';
+  }
+
+  @override
+  String tokenUsageCompact(String input, String output, String total) {
+    return '입력 $input · 출력 $output · 합계 $total';
+  }
+
+  @override
+  String tokenUsageEstimatedCompact(String total) {
+    return '약 $total tokens';
+  }
 }

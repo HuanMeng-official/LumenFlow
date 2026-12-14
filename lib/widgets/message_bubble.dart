@@ -15,6 +15,7 @@ import '../l10n/app_localizations.dart';
 import '../models/message.dart';
 import '../models/attachment.dart';
 import '../models/prompt_preset.dart';
+import '../models/token_usage.dart';
 import '../models/user_profile.dart';
 import '../screens/image_preview_screen.dart';
 import '../utils/app_theme.dart';
@@ -24,6 +25,7 @@ import '../utils/file_save_utils.dart';
 import '../utils/markdown_math.dart';
 import '../utils/platform_utils.dart';
 import '../utils/reasoning_duration.dart';
+import '../utils/token_usage_formatter.dart';
 import 'avatar_widget.dart';
 import 'preset_avatar.dart';
 
@@ -445,6 +447,7 @@ class _MessageBubbleState extends State<MessageBubble>
   // 显示消息操作菜单
   void _showMessageMenu() {
     final l10n = AppLocalizations.of(context)!;
+    final displayUsage = resolveDisplayTokenUsage(widget.message);
 
     final primaryColor = SwiftColors.accent(context);
     final destructiveColor = SwiftColors.red(context);
@@ -452,6 +455,9 @@ class _MessageBubbleState extends State<MessageBubble>
       context: context,
       title: l10n.messageOptions,
       message: widget.message.isUser ? l10n.editMessageHint : null,
+      header: displayUsage != null
+          ? _TokenUsageSheetHeader(usage: displayUsage)
+          : null,
       actions: [
         SwiftActionSheetAction(
           onPressed: () {
@@ -921,14 +927,16 @@ class _MessageBubbleState extends State<MessageBubble>
               ? CupertinoColors.systemBlue.darkColor.withValues(alpha: 0.4)
               : CupertinoColors.systemBlue.color.withValues(alpha: 0.4));
 
-    return GestureDetector(
-      onLongPress: _showMessageMenu,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: AppTokens.chatMaxWidth),
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: AppTokens.chatMaxWidth),
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onLongPress: _showMessageMenu,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(
@@ -1894,6 +1902,195 @@ class _ToolCallViewState extends State<_ToolCallView> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// 消息操作表（移动端长按 / 选中消息菜单）顶部的 Token 用量明细卡片。
+class _TokenUsageSheetHeader extends StatelessWidget {
+  const _TokenUsageSheetHeader({required this.usage});
+
+  final TokenUsage usage;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final isDark = SwiftColors.isDark(context);
+    final fill = isDark
+        ? const Color(0xFFFFFFFF).withValues(alpha: 0.08)
+        : const Color(0xFF000000).withValues(alpha: 0.045);
+    final border = isDark
+        ? const Color(0xFFFFFFFF).withValues(alpha: 0.14)
+        : const Color(0xFF000000).withValues(alpha: 0.06);
+
+    if (usage.isEstimated) {
+      return Container(
+        key: const ValueKey('message_sheet_token_usage'),
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        decoration: SwiftShape.decoration(
+          radius: SwiftRadius.md,
+          color: fill,
+          side: BorderSide(color: border, width: 0.5),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              CupertinoIcons.chart_bar,
+              size: 14,
+              color: SwiftColors.labelSecondary(context),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                l10n.tokenUsageEstimatedTitle,
+                style: SwiftTypography.footnote(
+                  context,
+                  color: SwiftColors.labelSecondary(context),
+                ).copyWith(fontSize: 12.5, fontWeight: FontWeight.w500),
+              ),
+            ),
+            Text(
+              l10n.tokenUsageEstimatedCompact(
+                formatTokenCount(usage.totalTokens),
+              ),
+              style: SwiftTypography.footnote(
+                context,
+                color: SwiftColors.label(context),
+                tabularFigures: true,
+              ).copyWith(fontSize: 13, fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final subdetails = formatTokenUsageSubdetails(l10n, usage);
+
+    return Container(
+      key: const ValueKey('message_sheet_token_usage'),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: SwiftShape.decoration(
+        radius: SwiftRadius.md,
+        color: fill,
+        side: BorderSide(color: border, width: 0.5),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                CupertinoIcons.chart_bar,
+                size: 13.5,
+                color: SwiftColors.labelSecondary(context),
+              ),
+              const SizedBox(width: 5),
+              Text(
+                l10n.tokenUsageTitle,
+                style: SwiftTypography.caption(
+                  context,
+                  color: SwiftColors.labelSecondary(context),
+                ).copyWith(fontSize: 11.5, fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: _TokenMetricColumn(
+                  label: l10n.tokenUsageInputLabel,
+                  value: formatTokenCount(usage.promptTokens),
+                ),
+              ),
+              Container(
+                width: 0.5,
+                height: 24,
+                color: SwiftColors.hairline(context),
+              ),
+              Expanded(
+                child: _TokenMetricColumn(
+                  label: l10n.tokenUsageOutputLabel,
+                  value: formatTokenCount(usage.completionTokens),
+                ),
+              ),
+              Container(
+                width: 0.5,
+                height: 24,
+                color: SwiftColors.hairline(context),
+              ),
+              Expanded(
+                child: _TokenMetricColumn(
+                  label: l10n.tokenUsageTotalLabel,
+                  value: formatTokenCount(usage.totalTokens),
+                  highlight: true,
+                ),
+              ),
+            ],
+          ),
+          if (subdetails != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              subdetails,
+              textAlign: TextAlign.center,
+              style: SwiftTypography.caption(
+                context,
+                color: SwiftColors.labelSecondary(context),
+                tabularFigures: true,
+              ).copyWith(fontSize: 11),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _TokenMetricColumn extends StatelessWidget {
+  const _TokenMetricColumn({
+    required this.label,
+    required this.value,
+    this.highlight = false,
+  });
+
+  final String label;
+  final String value;
+  final bool highlight;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          value,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: SwiftTypography.subheadline(
+            context,
+            color: highlight
+                ? SwiftColors.accent(context)
+                : SwiftColors.label(context),
+            weight: FontWeight.w600,
+          ).copyWith(
+            fontSize: 14,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: SwiftTypography.caption(
+            context,
+            color: SwiftColors.labelSecondary(context),
+          ).copyWith(fontSize: 11),
+        ),
+      ],
     );
   }
 }

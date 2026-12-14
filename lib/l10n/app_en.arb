@@ -1714,5 +1714,48 @@
   },
   "studioGrowthTextTooLong": "Text exceeds length limit (name <= 80, summary/description <= 300, overlay <= 2000, intimacy label <= 40).",
   "studioAutoSavedIndicator": "Auto-saved",
-  "studioInvalidNumberError": "Please enter a valid integer."
+  "studioInvalidNumberError": "Please enter a valid integer.",
+  "tokenUsageTitle": "Token Usage",
+  "tokenUsageEstimatedTitle": "Token Usage (Est.)",
+  "tokenUsageInputLabel": "Input",
+  "tokenUsageOutputLabel": "Output",
+  "tokenUsageTotalLabel": "Total",
+  "tokenUsageCachedPart": "Cached {count}",
+  "@tokenUsageCachedPart": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tokenUsageReasoningPart": "Reasoning {count}",
+  "@tokenUsageReasoningPart": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tokenUsageCompact": "In {input} · Out {output} · Total {total}",
+  "@tokenUsageCompact": {
+    "placeholders": {
+      "input": {
+        "type": "String"
+      },
+      "output": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "tokenUsageEstimatedCompact": "~{total} tokens",
+  "@tokenUsageEstimatedCompact": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -110,7 +110,9 @@ class AgentRunner {
           toolChoice: AIToolChoice.none,
         );
         await for (final event in provider.stream(finalRequest)) {
-          if (event is AIAnswerDelta || event is AIReasoningDelta) {
+          if (event is AIAnswerDelta ||
+              event is AIReasoningDelta ||
+              event is AIUsageEvent) {
             yield event;
           }
         }

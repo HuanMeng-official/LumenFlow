@@ -3258,4 +3258,39 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get studioInvalidNumberError => '有効な整数を入力してください。';
+
+  @override
+  String get tokenUsageTitle => 'トークン使用量';
+
+  @override
+  String get tokenUsageEstimatedTitle => 'トークン使用量（推定）';
+
+  @override
+  String get tokenUsageInputLabel => '入力';
+
+  @override
+  String get tokenUsageOutputLabel => '出力';
+
+  @override
+  String get tokenUsageTotalLabel => '合計';
+
+  @override
+  String tokenUsageCachedPart(String count) {
+    return 'キャッシュ $count';
+  }
+
+  @override
+  String tokenUsageReasoningPart(String count) {
+    return '思考 $count';
+  }
+
+  @override
+  String tokenUsageCompact(String input, String output, String total) {
+    return '入力 $input · 出力 $output · 計 $total';
+  }
+
+  @override
+  String tokenUsageEstimatedCompact(String total) {
+    return '約 $total tokens';
+  }
 }

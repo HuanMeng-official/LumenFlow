@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import './attachment.dart';
+import './token_usage.dart';
 
 /// 消息数据模型，表示聊天中的一条消息
 ///
@@ -9,6 +10,7 @@ import './attachment.dart';
 /// - content: 消息文本内容
 /// - reasoningContent: AI思考过程内容（可选）
 /// - reasoningDurationMs: AI思考过程耗时（毫秒，可选）
+/// - tokenUsage: AI单轮回复的 Token 用量（可选）
 /// - isUser: 是否为用户发送的消息（true为用户，false为AI）
 /// - timestamp: 消息时间戳
 /// - status: 消息状态（发送中、已发送、错误）
@@ -24,6 +26,7 @@ class Message {
   final String content;
   final String? reasoningContent;
   final int? reasoningDurationMs;
+  final TokenUsage? tokenUsage;
   final bool isUser;
   final DateTime timestamp;
   final MessageStatus status;
@@ -41,6 +44,7 @@ class Message {
     required this.content,
     this.reasoningContent,
     this.reasoningDurationMs,
+    this.tokenUsage,
     required this.isUser,
     required this.timestamp,
     this.status = MessageStatus.sent,
@@ -57,6 +61,8 @@ class Message {
       'reasoningContent': reasoningContent,
       if (reasoningDurationMs != null)
         'reasoningDurationMs': reasoningDurationMs,
+      if (tokenUsage != null && tokenUsage!.hasData)
+        'tokenUsage': tokenUsage!.toJson(),
       'isUser': isUser,
       'timestamp': timestamp.toIso8601String(),
       'status': status.index,
@@ -86,6 +92,7 @@ class Message {
       reasoningDurationMs: _parseReasoningDurationMs(
         json['reasoningDurationMs'],
       ),
+      tokenUsage: TokenUsage.fromJson(json['tokenUsage']),
       isUser: json['isUser'],
       timestamp: DateTime.parse(json['timestamp']),
       status: MessageStatus.values[json['status']],
@@ -107,6 +114,7 @@ class Message {
     String? content,
     String? reasoningContent,
     Object? reasoningDurationMs = _unset,
+    Object? tokenUsage = _unset,
     bool? isUser,
     DateTime? timestamp,
     MessageStatus? status,
@@ -122,6 +130,9 @@ class Message {
       reasoningDurationMs: identical(reasoningDurationMs, _unset)
           ? this.reasoningDurationMs
           : reasoningDurationMs as int?,
+      tokenUsage: identical(tokenUsage, _unset)
+          ? this.tokenUsage
+          : tokenUsage as TokenUsage?,
       isUser: isUser ?? this.isUser,
       timestamp: timestamp ?? this.timestamp,
       status: status ?? this.status,
@@ -138,6 +149,7 @@ class MessageVariant {
   final String content;
   final String? reasoningContent;
   final int? reasoningDurationMs;
+  final TokenUsage? tokenUsage;
   final DateTime timestamp;
   final MessageStatus status;
   final List<MessageToolCall> toolCalls;
@@ -146,6 +158,7 @@ class MessageVariant {
     required this.content,
     this.reasoningContent,
     this.reasoningDurationMs,
+    this.tokenUsage,
     required this.timestamp,
     required this.status,
     this.toolCalls = const [],
@@ -159,6 +172,7 @@ class MessageVariant {
       reasoningDurationMs: _parseReasoningDurationMs(
         json['reasoningDurationMs'],
       ),
+      tokenUsage: TokenUsage.fromJson(json['tokenUsage']),
       timestamp: DateTime.parse(json['timestamp'] as String),
       status: MessageStatus.values[json['status'] as int],
       toolCalls: rawToolCalls
@@ -177,6 +191,8 @@ class MessageVariant {
       'reasoningContent': reasoningContent,
       if (reasoningDurationMs != null)
         'reasoningDurationMs': reasoningDurationMs,
+      if (tokenUsage != null && tokenUsage!.hasData)
+        'tokenUsage': tokenUsage!.toJson(),
       'timestamp': timestamp.toIso8601String(),
       'status': status.index,
       'toolCalls': toolCalls.map((call) => call.toJson()).toList(),

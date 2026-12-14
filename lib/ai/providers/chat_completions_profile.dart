@@ -37,6 +37,9 @@ class ChatCompletionsProfile {
   /// Some providers reject `tool_choice` while thinking is enabled.
   final bool supportsToolChoiceWithThinking;
 
+  /// Whether streaming requests can send `stream_options: {include_usage: true}`.
+  final bool supportsStreamUsageOption;
+
   /// Multimodal capability flags for OpenAI Chat Completions variants.
   final bool supportsVideoUrl;
   final bool supportsFileUrl;
@@ -55,6 +58,7 @@ class ChatCompletionsProfile {
     this.replaysReasoningContent = false,
     this.omitEmptyReasoningReplay = false,
     this.supportsToolChoiceWithThinking = true,
+    this.supportsStreamUsageOption = true,
     this.supportsVideoUrl = false,
     this.supportsFileUrl = false,
     this.supportsInputAudio = false,

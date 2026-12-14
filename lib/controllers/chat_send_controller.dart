@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../models/message.dart';
+import '../models/token_usage.dart';
 import '../services/conversation_service.dart';
 import '../utils/reasoning_duration.dart';
 
@@ -26,10 +27,12 @@ class ChatSendController {
     String initialAnswer = '',
     String initialReasoning = '',
     int? initialReasoningDurationMs,
+    TokenUsage? initialTokenUsage,
     this._appendInitialMessage = true,
   }) : _answer = StringBuffer(initialAnswer),
        _reasoning = StringBuffer(initialReasoning),
        _toolCalls = List<MessageToolCall>.from(_initialMessage.toolCalls),
+       _tokenUsage = initialTokenUsage,
        _clock = clock ?? DateTime.now,
        _accumulatedReasoningMs =
            initialReasoningDurationMs != null && initialReasoningDurationMs >= 0
@@ -57,6 +60,7 @@ class ChatSendController {
   final StringBuffer _answer;
   final StringBuffer _reasoning;
   final List<MessageToolCall> _toolCalls;
+  TokenUsage? _tokenUsage;
 
   StreamSubscription<Map<String, dynamic>>? _subscription;
   Timer? _persistTimer;
@@ -168,6 +172,13 @@ class ChatSendController {
     }
     if (type == 'tool_status') {
       onToolEvent?.call(chunk);
+      return;
+    }
+    if (type == 'usage') {
+      final incoming = TokenUsage.fromJson(chunk['usage']);
+      if (incoming != null && incoming.hasData) {
+        _tokenUsage = TokenUsage.combine(_tokenUsage, incoming);
+      }
       return;
     }
 
@@ -361,6 +372,7 @@ class ChatSendController {
         content: content,
         reasoningContent: reasoning,
         reasoningDurationMs: reasoningDurationMs,
+        tokenUsage: _tokenUsage,
         timestamp: _initialMessage.timestamp,
         status: status,
         toolCalls: toolCalls,
@@ -374,6 +386,7 @@ class ChatSendController {
       content: content,
       reasoningContent: reasoning,
       reasoningDurationMs: reasoningDurationMs,
+      tokenUsage: _tokenUsage,
       isUser: _initialMessage.isUser,
       timestamp: _initialMessage.timestamp,
       status: status,

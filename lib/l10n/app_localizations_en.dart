@@ -3258,4 +3258,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get studioInvalidNumberError => 'Please enter a valid integer.';
+
+  @override
+  String get tokenUsageTitle => 'Token Usage';
+
+  @override
+  String get tokenUsageEstimatedTitle => 'Token Usage (Est.)';
+
+  @override
+  String get tokenUsageInputLabel => 'Input';
+
+  @override
+  String get tokenUsageOutputLabel => 'Output';
+
+  @override
+  String get tokenUsageTotalLabel => 'Total';
+
+  @override
+  String tokenUsageCachedPart(String count) {
+    return 'Cached $count';
+  }
+
+  @override
+  String tokenUsageReasoningPart(String count) {
+    return 'Reasoning $count';
+  }
+
+  @override
+  String tokenUsageCompact(String input, String output, String total) {
+    return 'In $input · Out $output · Total $total';
+  }
+
+  @override
+  String tokenUsageEstimatedCompact(String total) {
+    return '~$total tokens';
+  }
 }

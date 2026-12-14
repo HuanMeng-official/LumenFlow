@@ -1605,5 +1605,48 @@
   },
   "studioGrowthTextTooLong": "文字数上限を超えています（名前80文字、説明300文字、上書き2000文字、親密度名40文字以内）。",
   "studioAutoSavedIndicator": "自動保存済み",
-  "studioInvalidNumberError": "有効な整数を入力してください。"
+  "studioInvalidNumberError": "有効な整数を入力してください。",
+  "tokenUsageTitle": "トークン使用量",
+  "tokenUsageEstimatedTitle": "トークン使用量（推定）",
+  "tokenUsageInputLabel": "入力",
+  "tokenUsageOutputLabel": "出力",
+  "tokenUsageTotalLabel": "合計",
+  "tokenUsageCachedPart": "キャッシュ {count}",
+  "@tokenUsageCachedPart": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tokenUsageReasoningPart": "思考 {count}",
+  "@tokenUsageReasoningPart": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tokenUsageCompact": "入力 {input} · 出力 {output} · 計 {total}",
+  "@tokenUsageCompact": {
+    "placeholders": {
+      "input": {
+        "type": "String"
+      },
+      "output": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "tokenUsageEstimatedCompact": "約 {total} tokens",
+  "@tokenUsageEstimatedCompact": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  }
 }

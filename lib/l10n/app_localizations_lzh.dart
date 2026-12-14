@@ -3258,4 +3258,39 @@ class AppLocalizationsLzh extends AppLocalizations {
 
   @override
   String get studioInvalidNumberError => '請鍵入有效整數。';
+
+  @override
+  String get tokenUsageTitle => '符元之耗';
+
+  @override
+  String get tokenUsageEstimatedTitle => '符元之耗（約計）';
+
+  @override
+  String get tokenUsageInputLabel => '入';
+
+  @override
+  String get tokenUsageOutputLabel => '出';
+
+  @override
+  String get tokenUsageTotalLabel => '總計';
+
+  @override
+  String tokenUsageCachedPart(String count) {
+    return '緩存 $count';
+  }
+
+  @override
+  String tokenUsageReasoningPart(String count) {
+    return '思辨 $count';
+  }
+
+  @override
+  String tokenUsageCompact(String input, String output, String total) {
+    return '入 $input · 出 $output · 共 $total';
+  }
+
+  @override
+  String tokenUsageEstimatedCompact(String total) {
+    return '約 $total tokens';
+  }
 }

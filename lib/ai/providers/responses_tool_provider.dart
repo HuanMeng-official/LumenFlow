@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
+import '../../models/token_usage.dart';
 import '../contracts/ai_content_part.dart';
 import '../contracts/ai_error.dart';
 import '../contracts/ai_message.dart';
@@ -464,6 +465,7 @@ class ResponsesToolProvider
           reasoningItems,
           answer,
           reasoning,
+          fallbackUsage: map['usage'],
         );
         return (events: events, terminal: true);
       case 'response.failed':
@@ -579,17 +581,28 @@ class ResponsesToolProvider
     Map<int, Object> indexToKey,
     List<Map<String, dynamic>> reasoningItems,
     StringBuffer answer,
-    StringBuffer reasoning,
-  ) {
-    if (rawResponse is! Map) return const [];
+    StringBuffer reasoning, {
+    Object? fallbackUsage,
+  }) {
+    if (rawResponse is! Map) {
+      final usage = TokenUsage.fromProviderMap(fallbackUsage);
+      return usage != null && usage.hasData ? [AIUsageEvent(usage)] : const [];
+    }
     final response = rawResponse.cast<String, dynamic>();
+    final usage =
+        TokenUsage.fromProviderMap(response['usage']) ??
+        TokenUsage.fromProviderMap(fallbackUsage);
     final output = response['output'];
     if (output is! List) {
+      final events = <AIStreamEvent>[];
       final outputText = response['output_text'];
       if (outputText is String && outputText.isNotEmpty) {
-        return _reconcile(outputText, answer, reasoning: false);
+        events.addAll(_reconcile(outputText, answer, reasoning: false));
       }
-      return const [];
+      if (usage != null && usage.hasData) {
+        events.add(AIUsageEvent(usage));
+      }
+      return events;
     }
 
     final completedAnswer = StringBuffer();
@@ -641,6 +654,9 @@ class ResponsesToolProvider
         reasoning: false,
       ),
     );
+    if (usage != null && usage.hasData) {
+      events.add(AIUsageEvent(usage));
+    }
     return events;
   }
 
@@ -812,6 +828,10 @@ class ResponsesToolProvider
       yield AIAnswerDelta(answer.toString());
     }
     yield* _emitToolCalls(builders, reasoningItems);
+    final usage = TokenUsage.fromProviderMap(map['usage']);
+    if (usage != null && usage.hasData) {
+      yield AIUsageEvent(usage);
+    }
   }
 
   void _recordReasoningItem(

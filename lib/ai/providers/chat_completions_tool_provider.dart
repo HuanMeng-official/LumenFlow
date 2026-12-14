@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
+import '../../models/token_usage.dart';
 import '../contracts/ai_error.dart';
 import '../contracts/ai_request.dart';
 import '../contracts/ai_stream_event.dart';
@@ -57,6 +58,8 @@ class ChatCompletionsToolProvider implements AIStreamingProvider {
       );
     }
 
+    var includeStreamUsage = profile.supportsStreamUsageOption;
+
     for (var attempt = 0; ; attempt++) {
       request.cancellationToken?.throwIfCancelled();
 
@@ -64,11 +67,16 @@ class ChatCompletionsToolProvider implements AIStreamingProvider {
       final toolBuilders = <int, _ToolCallBuilder>{};
       final decoder = SseDecoder();
       final reasoningBuffer = StringBuffer();
+      TokenUsage? latestUsage;
       var sawTerminal = false;
       var hasYielded = false;
 
       try {
-        final response = await _sendOnce(client, request);
+        final response = await _sendOnce(
+          client,
+          request,
+          includeStreamUsage: includeStreamUsage,
+        );
           final contentType = (response.headers['content-type'] ??
                   response.headers['Content-Type'] ??
                   '')
@@ -118,11 +126,18 @@ class ChatCompletionsToolProvider implements AIStreamingProvider {
                     hasYielded = true;
                     yield callEvent;
                   }
+                  if (latestUsage != null && latestUsage.hasData) {
+                    hasYielded = true;
+                    yield AIUsageEvent(latestUsage);
+                  }
                   return;
                 }
 
                 final parsed = _parseData(data, toolBuilders, reasoningBuffer);
                 if (parsed.terminal) sawTerminal = true;
+                if (parsed.usage != null && parsed.usage!.hasData) {
+                  latestUsage = parsed.usage;
+                }
                 for (final parsedEvent in parsed.events) {
                   hasYielded = true;
                   yield parsedEvent;
@@ -141,6 +156,9 @@ class ChatCompletionsToolProvider implements AIStreamingProvider {
 
               final parsed = _parseData(data, toolBuilders, reasoningBuffer);
               if (parsed.terminal) sawTerminal = true;
+              if (parsed.usage != null && parsed.usage!.hasData) {
+                latestUsage = parsed.usage;
+              }
               for (final parsedEvent in parsed.events) {
                 hasYielded = true;
                 yield parsedEvent;
@@ -158,12 +176,23 @@ class ChatCompletionsToolProvider implements AIStreamingProvider {
               hasYielded = true;
               yield callEvent;
             }
+            if (latestUsage != null && latestUsage.hasData) {
+              hasYielded = true;
+              yield AIUsageEvent(latestUsage);
+            }
             return;
           } finally {
             await iterator.cancel();
           }
         } catch (error) {
           final aiError = _normalizeStreamError(error);
+          if (!hasYielded &&
+              includeStreamUsage &&
+              _isUnsupportedStreamOptionsError(aiError)) {
+            includeStreamUsage = false;
+            attempt--;
+            continue;
+          }
           if (!hasYielded && aiError.isRetryable && attempt < maxRetries) {
             await _waitRetryDelay(attempt, request.cancellationToken);
             continue;
@@ -317,9 +346,13 @@ class ChatCompletionsToolProvider implements AIStreamingProvider {
     }
 
     yield* _emitToolCalls(builders);
+    final usage = TokenUsage.fromProviderMap(json['usage']);
+    if (usage != null && usage.hasData) {
+      yield AIUsageEvent(usage);
+    }
   }
 
-  ({List<AIStreamEvent> events, bool terminal}) _parseData(
+  ({List<AIStreamEvent> events, bool terminal, TokenUsage? usage}) _parseData(
     String data,
     Map<int, _ToolCallBuilder> builders,
     StringBuffer reasoningBuffer,
@@ -328,10 +361,10 @@ class ChatCompletionsToolProvider implements AIStreamingProvider {
     try {
       json = jsonDecode(data);
     } catch (_) {
-      return (events: const [], terminal: false);
+      return (events: const [], terminal: false, usage: null);
     }
     if (json is! Map) {
-      return (events: const [], terminal: false);
+      return (events: const [], terminal: false, usage: null);
     }
 
     final error = json['error'];
@@ -339,20 +372,22 @@ class ChatCompletionsToolProvider implements AIStreamingProvider {
       throw _errorFromPayload(error);
     }
 
+    final usage = TokenUsage.fromProviderMap(json['usage']);
+
     final choices = json['choices'];
     if (choices is! List || choices.isEmpty) {
-      return (events: const [], terminal: false);
+      return (events: const [], terminal: false, usage: usage);
     }
 
     final choice = choices.first;
     if (choice is! Map) {
-      return (events: const [], terminal: false);
+      return (events: const [], terminal: false, usage: usage);
     }
 
     final terminal = choice['finish_reason'] != null;
     final delta = choice['delta'];
     if (delta is! Map) {
-      return (events: const [], terminal: terminal);
+      return (events: const [], terminal: terminal, usage: usage);
     }
 
     final deltaMap = delta.cast<String, dynamic>();
@@ -395,7 +430,7 @@ class ChatCompletionsToolProvider implements AIStreamingProvider {
       }
     }
 
-    return (events: events, terminal: terminal);
+    return (events: events, terminal: terminal, usage: usage);
   }
 
   String? _extractReasoningDelta(
@@ -526,11 +561,12 @@ class ChatCompletionsToolProvider implements AIStreamingProvider {
 
   Future<http.StreamedResponse> _sendOnce(
     http.Client client,
-    AIRequest request,
-  ) async {
+    AIRequest request, {
+    required bool includeStreamUsage,
+  }) async {
     try {
       final response = await client
-          .send(_buildRequest(request))
+          .send(_buildRequest(request, includeStreamUsage: includeStreamUsage))
           .timeout(connectionTimeout);
 
       if (response.statusCode == 200) {
@@ -602,7 +638,20 @@ class ChatCompletionsToolProvider implements AIStreamingProvider {
     ]);
   }
 
-  http.Request _buildRequest(AIRequest request) {
+  bool _isUnsupportedStreamOptionsError(AIError error) {
+    if (error.statusCode != 400 && error.statusCode != 422) return false;
+    final lower = error.message.toLowerCase();
+    return lower.contains('stream_options') ||
+        lower.contains('include_usage') ||
+        lower.contains('extra_forbidden') ||
+        lower.contains('unknown field') ||
+        lower.contains('unrecognized request argument');
+  }
+
+  http.Request _buildRequest(
+    AIRequest request, {
+    required bool includeStreamUsage,
+  }) {
     final uri = _resolveUrl(request.endpoint);
     final httpRequest = http.Request('POST', uri);
 
@@ -629,6 +678,7 @@ class ChatCompletionsToolProvider implements AIStreamingProvider {
           )
           .toList(),
       'stream': true,
+      if (includeStreamUsage) 'stream_options': const {'include_usage': true},
       profile.tokenField: request.maxTokens,
       'temperature': ?temperature,
     };
