@@ -23,6 +23,7 @@ import '../utils/code_highlight_theme.dart';
 import '../utils/file_save_utils.dart';
 import '../utils/markdown_math.dart';
 import '../utils/platform_utils.dart';
+import '../utils/reasoning_duration.dart';
 import 'avatar_widget.dart';
 import 'preset_avatar.dart';
 
@@ -895,6 +896,14 @@ class _MessageBubbleState extends State<MessageBubble>
     final hasReasoning =
         widget.message.reasoningContent != null &&
         widget.message.reasoningContent!.isNotEmpty;
+    final hasRunningToolCalls = widget.message.toolCalls.any(
+      (call) => call.running,
+    );
+    final isActivelyReasoning =
+        widget.message.status == MessageStatus.sending &&
+        hasReasoning &&
+        widget.message.content.isEmpty &&
+        !hasRunningToolCalls;
     final toolCalls = widget.message.toolCalls;
     final hasToolCalls = toolCalls.isNotEmpty;
 
@@ -1018,7 +1027,14 @@ class _MessageBubbleState extends State<MessageBubble>
                                             Flexible(
                                               child: Text(
                                                 hasReasoning
-                                                    ? l10n.reasoningDone
+                                                    ? formatReasoningHeaderLabel(
+                                                        l10n,
+                                                        durationMs: widget
+                                                            .message
+                                                            .reasoningDurationMs,
+                                                        isThinking:
+                                                            isActivelyReasoning,
+                                                      )
                                                     : l10n.toolCallsLabel,
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
@@ -1033,9 +1049,8 @@ class _MessageBubbleState extends State<MessageBubble>
                                                     ),
                                               ),
                                             ),
-                                            if (toolCalls.any(
-                                              (call) => call.running,
-                                            )) ...[
+                                            if (hasRunningToolCalls ||
+                                                isActivelyReasoning) ...[
                                               const SizedBox(width: 8),
                                               const SwiftLoadingIndicator(
                                                 size: 12,

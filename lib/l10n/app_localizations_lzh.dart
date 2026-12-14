@@ -691,6 +691,37 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get reasoningDone => '已思';
 
   @override
+  String get reasoningThinking => '方思';
+
+  @override
+  String reasoningThinkingWithDuration(String duration) {
+    return '方思 $duration';
+  }
+
+  @override
+  String reasoningDoneWithDuration(String duration) {
+    return '已思 $duration';
+  }
+
+  @override
+  String get durationLessThanOneSecond => '不及 1 秒';
+
+  @override
+  String durationSeconds(int seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
+  String durationMinutes(int minutes) {
+    return '$minutes 分';
+  }
+
+  @override
+  String durationMinutesSeconds(int minutes, int seconds) {
+    return '$minutes 分 $seconds 秒';
+  }
+
+  @override
   String get toolCallsLabel => '工具之召';
 
   @override

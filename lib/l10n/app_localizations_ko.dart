@@ -691,6 +691,37 @@ class AppLocalizationsKo extends AppLocalizations {
   String get reasoningDone => '생각함';
 
   @override
+  String get reasoningThinking => '생각 중';
+
+  @override
+  String reasoningThinkingWithDuration(String duration) {
+    return '생각 중 $duration';
+  }
+
+  @override
+  String reasoningDoneWithDuration(String duration) {
+    return '$duration 동안 생각함';
+  }
+
+  @override
+  String get durationLessThanOneSecond => '1초 미만';
+
+  @override
+  String durationSeconds(int seconds) {
+    return '$seconds초';
+  }
+
+  @override
+  String durationMinutes(int minutes) {
+    return '$minutes분';
+  }
+
+  @override
+  String durationMinutesSeconds(int minutes, int seconds) {
+    return '$minutes분 $seconds초';
+  }
+
+  @override
   String get toolCallsLabel => '도구 호출';
 
   @override

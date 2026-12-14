@@ -279,6 +279,51 @@
   "interfaceLanguage": "界面语言",
   "selectInterfaceLanguage": "选择应用界面语言",
   "reasoningDone": "已思考",
+  "reasoningThinking": "正在思考",
+  "reasoningThinkingWithDuration": "正在思考 {duration}",
+  "@reasoningThinkingWithDuration": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "reasoningDoneWithDuration": "已思考 {duration}",
+  "@reasoningDoneWithDuration": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "durationLessThanOneSecond": "<1 秒",
+  "durationSeconds": "{seconds} 秒",
+  "@durationSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "durationMinutes": "{minutes} 分",
+  "@durationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "durationMinutesSeconds": "{minutes} 分 {seconds} 秒",
+  "@durationMinutesSeconds": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "toolCallsLabel": "工具调用",
   "toolArguments": "参数",
   "toolResult": "结果",

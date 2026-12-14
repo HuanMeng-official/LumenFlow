@@ -1065,6 +1065,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     List<Message>? historyOverride,
     String initialAnswer = '',
     String initialReasoning = '',
+    int? initialReasoningDurationMs,
   }) async {
     if (_isPreparingSend) return;
     _isPreparingSend = true;
@@ -1077,6 +1078,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         historyOverride: historyOverride,
         initialAnswer: initialAnswer,
         initialReasoning: initialReasoning,
+        initialReasoningDurationMs: initialReasoningDurationMs,
       );
     } finally {
       _isPreparingSend = false;
@@ -1091,6 +1093,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     List<Message>? historyOverride,
     String initialAnswer = '',
     String initialReasoning = '',
+    int? initialReasoningDurationMs,
   }) async {
     final l10n = AppLocalizations.of(context)!;
     if (content.trim().isEmpty && attachments.isEmpty) return;
@@ -1377,6 +1380,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       history: history,
       initialAnswer: initialAnswer,
       initialReasoning: initialReasoning,
+      initialReasoningDurationMs: initialReasoningDurationMs,
       appendInitialMessage: targetAiMessage == null,
       openStream: () => _aiService.sendMessageStreaming(
         content,
@@ -1691,6 +1695,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             MessageVariant(
               content: target.content,
               reasoningContent: target.reasoningContent,
+              reasoningDurationMs: target.reasoningDurationMs,
               timestamp: target.timestamp,
               status: target.status,
               toolCalls: target.toolCalls,
@@ -1699,12 +1704,14 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final newVariant = MessageVariant(
       content: '',
       reasoningContent: null,
+      reasoningDurationMs: null,
       timestamp: DateTime.now(),
       status: MessageStatus.sending,
     );
     final prepared = target.copyWith(
       content: '',
       reasoningContent: '',
+      reasoningDurationMs: null,
       timestamp: newVariant.timestamp,
       status: MessageStatus.sending,
       variants: [...variants, newVariant],
@@ -1747,6 +1754,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             MessageVariant(
               content: message.content,
               reasoningContent: message.reasoningContent,
+              reasoningDurationMs: message.reasoningDurationMs,
               timestamp: message.timestamp,
               status: message.status,
               toolCalls: message.toolCalls,
@@ -1774,6 +1782,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       ),
       initialAnswer: target.content,
       initialReasoning: target.reasoningContent ?? '',
+      initialReasoningDurationMs: target.reasoningDurationMs,
     );
   }
 
@@ -1787,6 +1796,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final updated = message.copyWith(
       content: variant.content,
       reasoningContent: variant.reasoningContent ?? '',
+      reasoningDurationMs: variant.reasoningDurationMs,
       timestamp: variant.timestamp,
       status: variant.status,
       activeVariantIndex: index,

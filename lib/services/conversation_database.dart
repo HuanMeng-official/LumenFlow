@@ -80,7 +80,8 @@ class ConversationDatabase {
   ///   结构化状态。
   /// - v6：`messages` 新增 `tool_calls`，保存每轮回复的工具调用与结果。
   /// - v7：新增 `global_memories`，保存仅在普通对话生效的跨对话全局记忆。
-  static const int schemaVersion = 7;
+  /// - v8：`messages` 新增 `reasoning_duration_ms`，保存每轮思考耗时（毫秒）。
+  static const int schemaVersion = 8;
 
   Database? _db;
   Future<void>? _initFuture;
@@ -252,6 +253,11 @@ class ConversationDatabase {
     if (!messageColumns.contains('tool_calls')) {
       db.execute('ALTER TABLE messages ADD COLUMN tool_calls TEXT');
     }
+    if (!messageColumns.contains('reasoning_duration_ms')) {
+      db.execute(
+        'ALTER TABLE messages ADD COLUMN reasoning_duration_ms INTEGER',
+      );
+    }
 
     final memoryColumns = db
         .select('PRAGMA table_info(conversation_memory)')
@@ -292,6 +298,7 @@ class ConversationDatabase {
         conversation_id TEXT NOT NULL,
         content TEXT NOT NULL,
         reasoning_content TEXT,
+        reasoning_duration_ms INTEGER,
         is_user INTEGER NOT NULL,
         timestamp INTEGER NOT NULL,
         status INTEGER NOT NULL,
@@ -453,15 +460,16 @@ class ConversationDatabase {
         for (final message in conversation.messages) {
           db.execute('''
             INSERT OR REPLACE INTO messages (
-              id, conversation_id, content, reasoning_content, is_user,
-              timestamp, status, variants, active_variant_index, tool_calls
+              id, conversation_id, content, reasoning_content, reasoning_duration_ms,
+              is_user, timestamp, status, variants, active_variant_index, tool_calls
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           ''', [
             message.id,
             conversation.id,
             message.content,
             message.reasoningContent,
+            message.reasoningDurationMs,
             message.isUser ? 1 : 0,
             message.timestamp.millisecondsSinceEpoch,
             message.status.index,
@@ -595,8 +603,8 @@ class ConversationDatabase {
 
     // 获取消息
     final messagesResult = db.select('''
-      SELECT id, content, reasoning_content, is_user, timestamp, status,
-             variants, active_variant_index, tool_calls
+      SELECT id, content, reasoning_content, reasoning_duration_ms, is_user,
+             timestamp, status, variants, active_variant_index, tool_calls
       FROM messages
       WHERE conversation_id = ?
       ORDER BY timestamp ASC
@@ -632,10 +640,14 @@ class ConversationDatabase {
       final toolCalls = _decodeToolCalls(msgRow['tool_calls'] as String?);
 
       final rawTimestamp = msgRow['timestamp'];
+      final rawReasoningDuration = msgRow['reasoning_duration_ms'];
       messages.add(Message(
         id: messageId,
         content: msgRow['content'] as String? ?? '',
         reasoningContent: msgRow['reasoning_content'] as String?,
+        reasoningDurationMs: rawReasoningDuration is int && rawReasoningDuration >= 0
+            ? rawReasoningDuration
+            : null,
         isUser: (msgRow['is_user'] as int? ?? 0) == 1,
         timestamp: rawTimestamp is int
             ? DateTime.fromMillisecondsSinceEpoch(rawTimestamp)
@@ -827,15 +839,16 @@ class ConversationDatabase {
     final verb = replace ? 'INSERT OR REPLACE' : 'INSERT';
     db.execute('''
       $verb INTO messages (
-        id, conversation_id, content, reasoning_content, is_user,
-        timestamp, status, variants, active_variant_index, tool_calls
+        id, conversation_id, content, reasoning_content, reasoning_duration_ms,
+        is_user, timestamp, status, variants, active_variant_index, tool_calls
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ''', [
       message.id,
       conversationId,
       message.content,
       message.reasoningContent,
+      message.reasoningDurationMs,
       message.isUser ? 1 : 0,
       message.timestamp.millisecondsSinceEpoch,
       message.status.index,
@@ -917,15 +930,16 @@ class ConversationDatabase {
         for (final message in conversation.messages) {
           db.execute('''
             INSERT OR REPLACE INTO messages (
-              id, conversation_id, content, reasoning_content, is_user,
-              timestamp, status, variants, active_variant_index, tool_calls
+              id, conversation_id, content, reasoning_content, reasoning_duration_ms,
+              is_user, timestamp, status, variants, active_variant_index, tool_calls
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           ''', [
             message.id,
             conversation.id,
             message.content,
             message.reasoningContent,
+            message.reasoningDurationMs,
             message.isUser ? 1 : 0,
             message.timestamp.millisecondsSinceEpoch,
             message.status.index,
@@ -1046,12 +1060,14 @@ class ConversationDatabase {
 
         db.execute('''
           UPDATE messages
-          SET content = ?, reasoning_content = ?, is_user = ?, timestamp = ?,
-              status = ?, variants = ?, active_variant_index = ?, tool_calls = ?
+          SET content = ?, reasoning_content = ?, reasoning_duration_ms = ?,
+              is_user = ?, timestamp = ?, status = ?, variants = ?,
+              active_variant_index = ?, tool_calls = ?
           WHERE id = ?
         ''', [
           message.content,
           message.reasoningContent,
+          message.reasoningDurationMs,
           message.isUser ? 1 : 0,
           message.timestamp.millisecondsSinceEpoch,
           message.status.index,

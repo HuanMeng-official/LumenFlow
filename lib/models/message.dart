@@ -8,6 +8,7 @@ import './attachment.dart';
 /// - id: 消息唯一标识符
 /// - content: 消息文本内容
 /// - reasoningContent: AI思考过程内容（可选）
+/// - reasoningDurationMs: AI思考过程耗时（毫秒，可选）
 /// - isUser: 是否为用户发送的消息（true为用户，false为AI）
 /// - timestamp: 消息时间戳
 /// - status: 消息状态（发送中、已发送、错误）
@@ -17,9 +18,12 @@ import './attachment.dart';
 /// - toJson/fromJson: 支持JSON序列化和反序列化
 /// - copyWith: 创建消息的副本并修改指定字段
 class Message {
+  static const Object _unset = Object();
+
   final String id;
   final String content;
   final String? reasoningContent;
+  final int? reasoningDurationMs;
   final bool isUser;
   final DateTime timestamp;
   final MessageStatus status;
@@ -36,6 +40,7 @@ class Message {
     required this.id,
     required this.content,
     this.reasoningContent,
+    this.reasoningDurationMs,
     required this.isUser,
     required this.timestamp,
     this.status = MessageStatus.sent,
@@ -50,6 +55,8 @@ class Message {
       'id': id,
       'content': content,
       'reasoningContent': reasoningContent,
+      if (reasoningDurationMs != null)
+        'reasoningDurationMs': reasoningDurationMs,
       'isUser': isUser,
       'timestamp': timestamp.toIso8601String(),
       'status': status.index,
@@ -76,6 +83,9 @@ class Message {
       id: json['id'],
       content: json['content'],
       reasoningContent: json['reasoningContent'],
+      reasoningDurationMs: _parseReasoningDurationMs(
+        json['reasoningDurationMs'],
+      ),
       isUser: json['isUser'],
       timestamp: DateTime.parse(json['timestamp']),
       status: MessageStatus.values[json['status']],
@@ -96,6 +106,7 @@ class Message {
     String? id,
     String? content,
     String? reasoningContent,
+    Object? reasoningDurationMs = _unset,
     bool? isUser,
     DateTime? timestamp,
     MessageStatus? status,
@@ -108,6 +119,9 @@ class Message {
       id: id ?? this.id,
       content: content ?? this.content,
       reasoningContent: reasoningContent ?? this.reasoningContent,
+      reasoningDurationMs: identical(reasoningDurationMs, _unset)
+          ? this.reasoningDurationMs
+          : reasoningDurationMs as int?,
       isUser: isUser ?? this.isUser,
       timestamp: timestamp ?? this.timestamp,
       status: status ?? this.status,
@@ -123,6 +137,7 @@ class Message {
 class MessageVariant {
   final String content;
   final String? reasoningContent;
+  final int? reasoningDurationMs;
   final DateTime timestamp;
   final MessageStatus status;
   final List<MessageToolCall> toolCalls;
@@ -130,6 +145,7 @@ class MessageVariant {
   const MessageVariant({
     required this.content,
     this.reasoningContent,
+    this.reasoningDurationMs,
     required this.timestamp,
     required this.status,
     this.toolCalls = const [],
@@ -140,6 +156,9 @@ class MessageVariant {
     return MessageVariant(
       content: json['content'] as String? ?? '',
       reasoningContent: json['reasoningContent'] as String?,
+      reasoningDurationMs: _parseReasoningDurationMs(
+        json['reasoningDurationMs'],
+      ),
       timestamp: DateTime.parse(json['timestamp'] as String),
       status: MessageStatus.values[json['status'] as int],
       toolCalls: rawToolCalls
@@ -156,11 +175,22 @@ class MessageVariant {
     return {
       'content': content,
       'reasoningContent': reasoningContent,
+      if (reasoningDurationMs != null)
+        'reasoningDurationMs': reasoningDurationMs,
       'timestamp': timestamp.toIso8601String(),
       'status': status.index,
       'toolCalls': toolCalls.map((call) => call.toJson()).toList(),
     };
   }
+}
+
+int? _parseReasoningDurationMs(Object? value) {
+  if (value is int) return value >= 0 ? value : null;
+  if (value is num) {
+    final rounded = value.round();
+    return rounded >= 0 ? rounded : null;
+  }
+  return null;
 }
 
 /// AI 在一次回复中执行的一次工具调用。

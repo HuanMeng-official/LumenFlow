@@ -691,6 +691,37 @@ class AppLocalizationsJa extends AppLocalizations {
   String get reasoningDone => '思考しました';
 
   @override
+  String get reasoningThinking => '思考中';
+
+  @override
+  String reasoningThinkingWithDuration(String duration) {
+    return '思考中 $duration';
+  }
+
+  @override
+  String reasoningDoneWithDuration(String duration) {
+    return '$duration思考しました';
+  }
+
+  @override
+  String get durationLessThanOneSecond => '1秒未満';
+
+  @override
+  String durationSeconds(int seconds) {
+    return '$seconds秒';
+  }
+
+  @override
+  String durationMinutes(int minutes) {
+    return '$minutes分';
+  }
+
+  @override
+  String durationMinutesSeconds(int minutes, int seconds) {
+    return '$minutes分$seconds秒';
+  }
+
+  @override
   String get toolCallsLabel => 'ツール呼び出し';
 
   @override

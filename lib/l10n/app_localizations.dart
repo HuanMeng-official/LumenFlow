@@ -1420,6 +1420,48 @@ abstract class AppLocalizations {
   /// **'Thought'**
   String get reasoningDone;
 
+  /// No description provided for @reasoningThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking'**
+  String get reasoningThinking;
+
+  /// No description provided for @reasoningThinkingWithDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking {duration}'**
+  String reasoningThinkingWithDuration(String duration);
+
+  /// No description provided for @reasoningDoneWithDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Thought for {duration}'**
+  String reasoningDoneWithDuration(String duration);
+
+  /// No description provided for @durationLessThanOneSecond.
+  ///
+  /// In en, this message translates to:
+  /// **'<1s'**
+  String get durationLessThanOneSecond;
+
+  /// No description provided for @durationSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds}s'**
+  String durationSeconds(int seconds);
+
+  /// No description provided for @durationMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}m'**
+  String durationMinutes(int minutes);
+
+  /// No description provided for @durationMinutesSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}m {seconds}s'**
+  String durationMinutesSeconds(int minutes, int seconds);
+
   /// No description provided for @toolCallsLabel.
   ///
   /// In en, this message translates to:

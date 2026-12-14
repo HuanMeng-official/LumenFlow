@@ -691,6 +691,37 @@ class AppLocalizationsEs extends AppLocalizations {
   String get reasoningDone => 'Pensado';
 
   @override
+  String get reasoningThinking => 'Pensando';
+
+  @override
+  String reasoningThinkingWithDuration(String duration) {
+    return 'Pensando $duration';
+  }
+
+  @override
+  String reasoningDoneWithDuration(String duration) {
+    return 'Pensado durante $duration';
+  }
+
+  @override
+  String get durationLessThanOneSecond => '<1 s';
+
+  @override
+  String durationSeconds(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String durationMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String durationMinutesSeconds(int minutes, int seconds) {
+    return '$minutes min $seconds s';
+  }
+
+  @override
   String get toolCallsLabel => 'Llamadas a herramientas';
 
   @override

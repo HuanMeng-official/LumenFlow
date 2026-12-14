@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../models/message.dart';
 import '../services/conversation_service.dart';
+import '../utils/reasoning_duration.dart';
 
 /// Owns one streaming AI send: append the placeholder, consume chunks,
 /// persist intermediate/final states, and ignore events after finalization.
@@ -20,12 +21,22 @@ class ChatSendController {
     required this._errorContentBuilder,
     required this._emptyResponseContent,
     this._persistInterval = const Duration(milliseconds: 500),
+    this._reasoningTickInterval = const Duration(milliseconds: 250),
+    DateTime Function()? clock,
     String initialAnswer = '',
     String initialReasoning = '',
+    int? initialReasoningDurationMs,
     this._appendInitialMessage = true,
   }) : _answer = StringBuffer(initialAnswer),
        _reasoning = StringBuffer(initialReasoning),
-       _toolCalls = List<MessageToolCall>.from(_initialMessage.toolCalls);
+       _toolCalls = List<MessageToolCall>.from(_initialMessage.toolCalls),
+       _clock = clock ?? DateTime.now,
+       _accumulatedReasoningMs =
+           initialReasoningDurationMs != null && initialReasoningDurationMs >= 0
+               ? initialReasoningDurationMs
+               : 0,
+       _hasReasoningTiming =
+           initialReasoningDurationMs != null && initialReasoningDurationMs >= 0;
 
   final ConversationService _conversationService;
   final String _conversationId;
@@ -39,6 +50,8 @@ class ChatSendController {
   final String Function(Object error) _errorContentBuilder;
   final String _emptyResponseContent;
   final Duration _persistInterval;
+  final Duration _reasoningTickInterval;
+  final DateTime Function() _clock;
   final bool _appendInitialMessage;
 
   final StringBuffer _answer;
@@ -47,7 +60,12 @@ class ChatSendController {
 
   StreamSubscription<Map<String, dynamic>>? _subscription;
   Timer? _persistTimer;
+  Timer? _reasoningTickTimer;
   DateTime? _lastPersistAt;
+  DateTime? _reasoningSpanStart;
+  int _accumulatedReasoningMs;
+  bool _hasReasoningTiming;
+  int? _lastEmittedReasoningSecond;
   Message? _pendingPersist;
   bool _started = false;
   bool _finalized = false;
@@ -103,6 +121,7 @@ class ChatSendController {
 
     final type = chunk['type'] as String?;
     if (type == 'tool_call') {
+      _pauseReasoningTimer();
       _toolCalls.add(
         MessageToolCall(
           id: chunk['id'] as String? ?? '',
@@ -116,6 +135,7 @@ class ChatSendController {
       return;
     }
     if (type == 'tool_result') {
+      _pauseReasoningTimer();
       final id = chunk['id'] as String? ?? '';
       final name = chunk['name'] as String? ?? '';
       var index = id.isEmpty
@@ -155,8 +175,14 @@ class ChatSendController {
     final content = chunk['content'] as String? ?? '';
 
     if (type == 'reasoning') {
+      _startReasoningTimer();
       _reasoning.write(content);
+      final durationMs = _currentReasoningDurationMs();
+      if (durationMs != null) {
+        _lastEmittedReasoningSecond = roundReasoningDurationSeconds(durationMs);
+      }
     } else {
+      _pauseReasoningTimer();
       _answer.write(content);
     }
 
@@ -168,6 +194,8 @@ class ChatSendController {
   Future<void> _handleDone() async {
     if (!_active || _finalized) return;
 
+    _pauseReasoningTimer();
+
     if (_receivedChunks == 0 && _toolCalls.isEmpty) {
       await _finalizeError(null, empty: true);
       return;
@@ -178,6 +206,7 @@ class ChatSendController {
 
   void _handleError(Object error, StackTrace stackTrace) {
     if (!_active || _finalized) return;
+    _pauseReasoningTimer();
     unawaited(_finalizeError(error));
   }
 
@@ -185,6 +214,7 @@ class ChatSendController {
     if (!_active || _finalized) return;
 
     _active = false;
+    _pauseReasoningTimer();
     final subscription = _subscription;
     _subscription = null;
     if (subscription != null) {
@@ -198,6 +228,7 @@ class ChatSendController {
   Future<void> dispose() async {
     _active = false;
     _finalized = true;
+    _pauseReasoningTimer();
     _persistTimer?.cancel();
     _persistTimer = null;
     _pendingPersist = null;
@@ -207,6 +238,8 @@ class ChatSendController {
 
   Future<void> _finalizeError(Object? error, {bool empty = false}) async {
     if (_finalized) return;
+
+    _pauseReasoningTimer();
 
     final errorContent = empty
         ? _emptyResponseContent
@@ -231,6 +264,7 @@ class ChatSendController {
 
     _finalized = true;
     _active = false;
+    _pauseReasoningTimer();
     _persistTimer?.cancel();
     _persistTimer = null;
     _pendingPersist = null;
@@ -261,6 +295,54 @@ class ChatSendController {
     );
   }
 
+  void _startReasoningTimer() {
+    _hasReasoningTiming = true;
+    if (_reasoningSpanStart != null) return;
+    _reasoningSpanStart = _clock();
+    if (_reasoningTickInterval > Duration.zero) {
+      _reasoningTickTimer?.cancel();
+      _reasoningTickTimer = Timer.periodic(
+        _reasoningTickInterval,
+        (_) => _onReasoningTick(),
+      );
+    }
+  }
+
+  void _onReasoningTick() {
+    if (!_active || _finalized || _reasoningSpanStart == null) {
+      _reasoningTickTimer?.cancel();
+      _reasoningTickTimer = null;
+      return;
+    }
+    final durationMs = _currentReasoningDurationMs();
+    if (durationMs == null) return;
+    final rounded = roundReasoningDurationSeconds(durationMs);
+    if (rounded != _lastEmittedReasoningSecond) {
+      _lastEmittedReasoningSecond = rounded;
+      _onUpdate(_build(MessageStatus.sending));
+    }
+  }
+
+  void _pauseReasoningTimer() {
+    _reasoningTickTimer?.cancel();
+    _reasoningTickTimer = null;
+    final start = _reasoningSpanStart;
+    if (start == null) return;
+    _reasoningSpanStart = null;
+    final elapsed = _clock().difference(start).inMilliseconds;
+    if (elapsed > 0) {
+      _accumulatedReasoningMs += elapsed;
+    }
+  }
+
+  int? _currentReasoningDurationMs() {
+    if (!_hasReasoningTiming) return null;
+    final start = _reasoningSpanStart;
+    if (start == null) return _accumulatedReasoningMs;
+    final elapsed = _clock().difference(start).inMilliseconds;
+    return _accumulatedReasoningMs + (elapsed > 0 ? elapsed : 0);
+  }
+
   Message _buildMessage(
     String content,
     String? reasoning,
@@ -269,6 +351,8 @@ class ChatSendController {
     var variants = _initialMessage.variants;
     var activeVariantIndex = _initialMessage.activeVariantIndex;
     final toolCalls = List<MessageToolCall>.from(_toolCalls);
+    final reasoningDurationMs =
+        reasoning == null || reasoning.isEmpty ? null : _currentReasoningDurationMs();
 
     if (variants.isNotEmpty) {
       final updated = List<MessageVariant>.from(variants);
@@ -276,6 +360,7 @@ class ChatSendController {
       updated[index] = MessageVariant(
         content: content,
         reasoningContent: reasoning,
+        reasoningDurationMs: reasoningDurationMs,
         timestamp: _initialMessage.timestamp,
         status: status,
         toolCalls: toolCalls,
@@ -288,6 +373,7 @@ class ChatSendController {
       id: _initialMessage.id,
       content: content,
       reasoningContent: reasoning,
+      reasoningDurationMs: reasoningDurationMs,
       isUser: _initialMessage.isUser,
       timestamp: _initialMessage.timestamp,
       status: status,

@@ -689,6 +689,7 @@ class ConversationService {
           id: messageId,
           content: sourceMessage.content,
           reasoningContent: sourceMessage.reasoningContent,
+          reasoningDurationMs: sourceMessage.reasoningDurationMs,
           isUser: sourceMessage.isUser,
           timestamp: sourceMessage.timestamp,
           status: sourceMessage.status == MessageStatus.sending
@@ -977,6 +978,7 @@ class ConversationService {
           id: messageId,
           content: message.content,
           reasoningContent: message.reasoningContent,
+          reasoningDurationMs: message.reasoningDurationMs,
           isUser: message.isUser,
           timestamp: message.timestamp,
           status: message.status == MessageStatus.sending
