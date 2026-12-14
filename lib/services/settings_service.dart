@@ -7,9 +7,17 @@ import '../ai/mcp/mcp_models.dart';
 import '../models/active_platform_config.dart';
 import '../models/ai_platform.dart';
 import 'lumenflow_archive.dart';
+import 'secure_credential_store.dart';
 import 'version_service.dart';
 
 class SettingsService {
+  SettingsService({SecureCredentialStore? credentialStore})
+    : _credentialStoreOverride = credentialStore;
+
+  final SecureCredentialStore? _credentialStoreOverride;
+
+  SecureCredentialStore get _credentialStore =>
+      _credentialStoreOverride ?? SecureCredentialStore.instance;
   static const String _apiEndpointKey = 'api_endpoint';
   static const String _apiKeyKey = 'api_key';
   static const String _modelKey = 'model';
@@ -90,6 +98,9 @@ class SettingsService {
 
   static ActivePlatformConfig? _cachedActiveConfig;
   static Future<ActivePlatformConfig>? _activeConfigFuture;
+  static Future<void>? _migrationFuture;
+  static String? _lastCleanPlatformsRaw;
+  static String? _lastCleanMcpRaw;
 
   static void _invalidateActiveConfig() {
     _cachedActiveConfig = null;
@@ -98,7 +109,202 @@ class SettingsService {
 
   /// Clears the resolved active-platform snapshot (tests and write paths).
   @visibleForTesting
-  static void clearActiveConfigCache() => _invalidateActiveConfig();
+  static void clearActiveConfigCache() {
+    _invalidateActiveConfig();
+    _lastCleanPlatformsRaw = null;
+    _lastCleanMcpRaw = null;
+  }
+
+  /// 将旧版本保存在 `SharedPreferences` 中的明文凭据（平台 API Key、旧版 API Key、
+  /// 联网搜索 API Key 与 MCP 请求头）迁移至系统级加密存储，并在加密写入成功后清除明文。
+  ///
+  /// 幂等且崩溃安全：若加密存储写入失败，不会清理 `SharedPreferences` 原值，避免密钥丢失。
+  Future<void> migrateCredentialsIfNeeded() {
+    if (_credentialStoreOverride != null) {
+      return _performCredentialMigration(_credentialStoreOverride);
+    }
+    return _migrationFuture ??= _performCredentialMigration(
+      _credentialStore,
+    ).whenComplete(() {
+      _migrationFuture = null;
+    });
+  }
+
+  Future<void> _performCredentialMigration(SecureCredentialStore store) async {
+    final prefs = await SharedPreferences.getInstance();
+    final hasLegacyKeyEntry = prefs.containsKey(_apiKeyKey);
+    final hasWebSearchKeyEntry = prefs.containsKey(_builtinWebSearchApiKeyKey);
+    final platformsRaw = prefs.getString(_platformsKey);
+    final mcpRaw = prefs.getString(_mcpServersKey);
+
+    final useFastPath = _credentialStoreOverride == null;
+    if (useFastPath &&
+        !hasLegacyKeyEntry &&
+        !hasWebSearchKeyEntry &&
+        platformsRaw == _lastCleanPlatformsRaw &&
+        mcpRaw == _lastCleanMcpRaw) {
+      return;
+    }
+
+    final legacyPlain = hasLegacyKeyEntry
+        ? (prefs.getString(_apiKeyKey) ?? '')
+        : '';
+    final webSearchPlain = hasWebSearchKeyEntry
+        ? (prefs.getString(_builtinWebSearchApiKeyKey) ?? '').trim()
+        : '';
+
+    List<AIPlatform>? parsedPlatforms;
+    var hasPlatformPlainSecrets = false;
+    final platformSecretsToMigrate = <String, String>{};
+    if (platformsRaw != null && platformsRaw.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(platformsRaw);
+        if (decoded is List) {
+          final platforms = decoded
+              .map((e) => AIPlatform.fromJson((e as Map).cast<String, dynamic>()))
+              .toList();
+          parsedPlatforms = platforms;
+          for (final platform in platforms) {
+            if (platform.apiKey.isNotEmpty) {
+              hasPlatformPlainSecrets = true;
+              platformSecretsToMigrate[platform.id] = platform.apiKey;
+            }
+          }
+        }
+      } catch (_) {
+        // 损坏 JSON 保持原样，交由 _parsePlatforms 回退默认列表。
+      }
+    }
+
+    List<McpServerConfig>? parsedMcpServers;
+    var hasMcpPlainSecrets = false;
+    final mcpHeadersToMigrate = <String, Map<String, String>>{};
+    if (mcpRaw != null && mcpRaw.isNotEmpty) {
+      final servers = _decodeMcpServersRaw(mcpRaw);
+      parsedMcpServers = servers;
+      for (final server in servers) {
+        if (server.headers.isNotEmpty) {
+          hasMcpPlainSecrets = true;
+          mcpHeadersToMigrate[server.id] = Map<String, String>.unmodifiable(
+            server.headers,
+          );
+        }
+      }
+    }
+
+    final needsVaultWrite =
+        legacyPlain.isNotEmpty ||
+        webSearchPlain.isNotEmpty ||
+        hasPlatformPlainSecrets ||
+        hasMcpPlainSecrets;
+
+    if (needsVaultWrite) {
+      // 先写入系统级加密存储；只有成功写入后才清除 SharedPreferences 中的明文。
+      await store.update((current) {
+        final mergedPlatformKeys = Map<String, String>.from(
+          current.platformApiKeys,
+        );
+        for (final entry in platformSecretsToMigrate.entries) {
+          if ((mergedPlatformKeys[entry.key] ?? '').isEmpty) {
+            mergedPlatformKeys[entry.key] = entry.value;
+          }
+        }
+
+        final mergedMcpHeaders = Map<String, Map<String, String>>.from(
+          current.mcpHeaders,
+        );
+        for (final entry in mcpHeadersToMigrate.entries) {
+          if ((mergedMcpHeaders[entry.key] ?? const {}).isEmpty) {
+            mergedMcpHeaders[entry.key] = entry.value;
+          }
+        }
+
+        return current.copyWith(
+          legacyApiKey: current.legacyApiKey.isNotEmpty
+              ? current.legacyApiKey
+              : legacyPlain,
+          webSearchApiKey: current.webSearchApiKey.isNotEmpty
+              ? current.webSearchApiKey
+              : webSearchPlain,
+          platformApiKeys: Map<String, String>.unmodifiable(mergedPlatformKeys),
+          mcpHeaders: Map<String, Map<String, String>>.unmodifiable(
+            mergedMcpHeaders,
+          ),
+        );
+      });
+    }
+
+    if (hasLegacyKeyEntry) {
+      await prefs.remove(_apiKeyKey);
+    }
+    if (hasWebSearchKeyEntry) {
+      await prefs.remove(_builtinWebSearchApiKeyKey);
+    }
+
+    var finalPlatformsRaw = platformsRaw;
+    if (hasPlatformPlainSecrets && parsedPlatforms != null) {
+      finalPlatformsRaw = _encodeSanitizedPlatforms(parsedPlatforms);
+      await prefs.setString(_platformsKey, finalPlatformsRaw);
+    }
+
+    var finalMcpRaw = mcpRaw;
+    if (hasMcpPlainSecrets && parsedMcpServers != null) {
+      finalMcpRaw = _encodeSanitizedMcpServers(parsedMcpServers);
+      await prefs.setString(_mcpServersKey, finalMcpRaw);
+    }
+
+    if (useFastPath) {
+      _lastCleanPlatformsRaw = finalPlatformsRaw;
+      _lastCleanMcpRaw = finalMcpRaw;
+    }
+  }
+
+  static String _encodeSanitizedPlatforms(List<AIPlatform> platforms) {
+    return jsonEncode(
+      platforms.map((platform) => platform.copyWith(apiKey: '').toJson()).toList(),
+    );
+  }
+
+  static String _encodeSanitizedMcpServers(List<McpServerConfig> servers) {
+    return jsonEncode(
+      servers
+          .map(
+            (server) => McpServerConfig(
+              id: server.id,
+              name: server.name,
+              url: server.url,
+              headers: const {},
+              enabled: server.enabled,
+            ).toJson(),
+          )
+          .toList(),
+    );
+  }
+
+  static List<McpServerConfig> _decodeMcpServersRaw(Object? raw) {
+    if (raw == null) return const [];
+    Object? decoded = raw;
+    if (raw is String) {
+      if (raw.isEmpty) return const [];
+      try {
+        decoded = jsonDecode(raw);
+      } catch (_) {
+        return const [];
+      }
+    }
+    if (decoded is! List) return const [];
+
+    final servers = <McpServerConfig>[];
+    for (final item in decoded) {
+      if (item is! Map) continue;
+      try {
+        servers.add(McpServerConfig.fromJson(item.cast<String, dynamic>()));
+      } catch (_) {
+        // Skip malformed entries.
+      }
+    }
+    return servers;
+  }
 
   Future<String> getApiEndpoint() async =>
       (await getActivePlatformConfig()).endpoint;
@@ -112,8 +318,14 @@ class SettingsService {
   Future<String> getApiKey() async => (await getActivePlatformConfig()).apiKey;
 
   Future<void> setApiKey(String apiKey) async {
+    await migrateCredentialsIfNeeded();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_apiKeyKey, apiKey);
+    await _credentialStore.update(
+      (current) => current.copyWith(legacyApiKey: apiKey),
+    );
+    if (prefs.containsKey(_apiKeyKey)) {
+      await prefs.remove(_apiKeyKey);
+    }
     _invalidateActiveConfig();
   }
 
@@ -226,8 +438,13 @@ class SettingsService {
   }
 
   Future<ActivePlatformConfig> _resolveActivePlatformConfig() async {
+    await migrateCredentialsIfNeeded();
     final prefs = await SharedPreferences.getInstance();
-    final platforms = _parsePlatforms(prefs.getString(_platformsKey));
+    final vault = await _credentialStore.load();
+    final platforms = _hydratePlatforms(
+      _parsePlatforms(prefs.getString(_platformsKey)),
+      vault,
+    );
     final currentId = prefs.getString(_currentPlatformIdKey) ?? 'openai';
 
     AIPlatform? selected;
@@ -254,7 +471,7 @@ class SettingsService {
       return ActivePlatformConfig(
         platform: active,
         endpoint: prefs.getString(_apiEndpointKey) ?? defaultEndpoint,
-        apiKey: prefs.getString(_apiKeyKey) ?? '',
+        apiKey: vault.legacyApiKey,
         model: prefs.getString(_modelKey) ?? defaultModel,
         apiType: prefs.getString(_apiTypeKey) ?? defaultApiType,
       );
@@ -502,26 +719,36 @@ class SettingsService {
 
   /// 内置网页搜索与抓取工具专用的 DeepSeek API Key。
   Future<String> getBuiltinWebSearchApiKey() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(_builtinWebSearchApiKeyKey) ??
-        defaultBuiltinWebSearchApiKey;
+    await migrateCredentialsIfNeeded();
+    final vault = await _credentialStore.load();
+    return vault.webSearchApiKey.isNotEmpty
+        ? vault.webSearchApiKey
+        : defaultBuiltinWebSearchApiKey;
   }
 
   Future<void> setBuiltinWebSearchApiKey(String apiKey) async {
+    await migrateCredentialsIfNeeded();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_builtinWebSearchApiKeyKey, apiKey.trim());
+    await _credentialStore.update(
+      (current) => current.copyWith(webSearchApiKey: apiKey.trim()),
+    );
+    if (prefs.containsKey(_builtinWebSearchApiKeyKey)) {
+      await prefs.remove(_builtinWebSearchApiKeyKey);
+    }
   }
 
   /// 导出所有设置为JSON格式的Map
   /// 返回包含所有设置键值对的Map
   Future<Map<String, dynamic>> exportSettingsToJson() async {
+    await migrateCredentialsIfNeeded();
     final prefs = await SharedPreferences.getInstance();
+    final vault = await _credentialStore.load();
     final Map<String, dynamic> settings = {};
 
     // 收集所有设置键值对
     settings[_apiEndpointKey] =
         prefs.getString(_apiEndpointKey) ?? defaultEndpoint;
-    settings[_apiKeyKey] = prefs.getString(_apiKeyKey) ?? '';
+    settings[_apiKeyKey] = vault.legacyApiKey;
     settings[_modelKey] = prefs.getString(_modelKey) ?? defaultModel;
     settings[_temperatureKey] =
         prefs.getDouble(_temperatureKey) ?? defaultTemperature;
@@ -575,9 +802,9 @@ class SettingsService {
         defaultBuiltinUserProfileEnabled;
     settings[_builtinWebSearchKey] =
         prefs.getBool(_builtinWebSearchKey) ?? defaultBuiltinWebSearchEnabled;
-    settings[_builtinWebSearchApiKeyKey] =
-        prefs.getString(_builtinWebSearchApiKeyKey) ??
-        defaultBuiltinWebSearchApiKey;
+    settings[_builtinWebSearchApiKeyKey] = vault.webSearchApiKey.isNotEmpty
+        ? vault.webSearchApiKey
+        : defaultBuiltinWebSearchApiKey;
     settings[_backgroundImagePathKey] =
         prefs.getString(_backgroundImagePathKey) ?? defaultBackgroundImagePath;
     settings[_backgroundImageOpacityKey] =
@@ -587,11 +814,31 @@ class SettingsService {
         prefs.getBool(_backgroundImageEnabledKey) ??
         defaultBackgroundImageEnabled;
 
-    // 导出平台设置
-    settings[_platformsKey] = prefs.getString(_platformsKey);
+    // 导出平台设置与 MCP 服务器（重新注入安全存储中的凭据，供归档迁移使用）
+    if (prefs.containsKey(_platformsKey)) {
+      final hydratedPlatforms = _hydratePlatforms(
+        _parsePlatforms(prefs.getString(_platformsKey)),
+        vault,
+      );
+      settings[_platformsKey] = jsonEncode(
+        hydratedPlatforms.map((p) => p.toJson()).toList(),
+      );
+    } else {
+      settings[_platformsKey] = null;
+    }
     settings[_currentPlatformIdKey] =
         prefs.getString(_currentPlatformIdKey) ?? 'openai';
-    settings[_mcpServersKey] = prefs.getString(_mcpServersKey);
+    if (prefs.containsKey(_mcpServersKey)) {
+      final hydratedMcp = _hydrateMcpServers(
+        _decodeMcpServersRaw(prefs.getString(_mcpServersKey)),
+        vault,
+      );
+      settings[_mcpServersKey] = jsonEncode(
+        hydratedMcp.map((s) => s.toJson()).toList(),
+      );
+    } else {
+      settings[_mcpServersKey] = null;
+    }
 
     return settings;
   }
@@ -638,7 +885,7 @@ class SettingsService {
       );
     }
     if (settings.containsKey(_apiKeyKey)) {
-      await prefs.setString(_apiKeyKey, settings[_apiKeyKey] as String);
+      await setApiKey(settings[_apiKeyKey] as String);
     }
     if (settings.containsKey(_modelKey)) {
       await prefs.setString(_modelKey, settings[_modelKey] as String);
@@ -770,9 +1017,8 @@ class SettingsService {
       );
     }
     if (settings.containsKey(_builtinWebSearchApiKeyKey)) {
-      await prefs.setString(
-        _builtinWebSearchApiKeyKey,
-        (settings[_builtinWebSearchApiKeyKey] as String).trim(),
+      await setBuiltinWebSearchApiKey(
+        settings[_builtinWebSearchApiKeyKey] as String,
       );
     }
     if (settings.containsKey(_builtinUnitConvertKey)) {
@@ -806,10 +1052,14 @@ class SettingsService {
       );
     }
 
-    // 导入平台设置
+    // 导入平台设置（凭据进入加密存储，SharedPreferences 仅保留脱敏元数据）
     if (settings.containsKey(_platformsKey) &&
         settings[_platformsKey] != null) {
-      await prefs.setString(_platformsKey, settings[_platformsKey] as String);
+      final rawPlatforms = settings[_platformsKey];
+      final platformsJson = rawPlatforms is String
+          ? rawPlatforms
+          : jsonEncode(rawPlatforms);
+      await savePlatforms(_parsePlatforms(platformsJson));
     }
     if (settings.containsKey(_currentPlatformIdKey)) {
       await prefs.setString(
@@ -819,12 +1069,8 @@ class SettingsService {
     }
     if (settings.containsKey(_mcpServersKey) &&
         settings[_mcpServersKey] != null) {
-      final rawMcpServers = settings[_mcpServersKey];
-      if (rawMcpServers is String) {
-        await prefs.setString(_mcpServersKey, rawMcpServers);
-      } else if (rawMcpServers is List) {
-        await prefs.setString(_mcpServersKey, jsonEncode(rawMcpServers));
-      }
+      final importedServers = _decodeMcpServersRaw(settings[_mcpServersKey]);
+      await saveMcpServers(importedServers);
     }
 
     _invalidateActiveConfig();
@@ -852,8 +1098,47 @@ class SettingsService {
 
   /// 获取所有AI平台配置
   Future<List<AIPlatform>> getPlatforms() async {
+    await migrateCredentialsIfNeeded();
     final prefs = await SharedPreferences.getInstance();
-    return _parsePlatforms(prefs.getString(_platformsKey));
+    final vault = await _credentialStore.load();
+    return _hydratePlatforms(
+      _parsePlatforms(prefs.getString(_platformsKey)),
+      vault,
+    );
+  }
+
+  List<AIPlatform> _hydratePlatforms(
+    List<AIPlatform> platforms,
+    CredentialVault vault,
+  ) {
+    return platforms
+        .map(
+          (platform) => platform.copyWith(
+            apiKey: vault.platformApiKeys[platform.id] ?? platform.apiKey,
+          ),
+        )
+        .toList();
+  }
+
+  List<McpServerConfig> _hydrateMcpServers(
+    List<McpServerConfig> servers,
+    CredentialVault vault,
+  ) {
+    return servers
+        .map((server) {
+          final secureHeaders = vault.mcpHeaders[server.id];
+          if (secureHeaders == null || secureHeaders.isEmpty) {
+            return server;
+          }
+          return McpServerConfig(
+            id: server.id,
+            name: server.name,
+            url: server.url,
+            headers: Map<String, String>.from(secureHeaders),
+            enabled: server.enabled,
+          );
+        })
+        .toList();
   }
 
   List<AIPlatform> _parsePlatforms(String? platformsJson) {
@@ -873,11 +1158,26 @@ class SettingsService {
     }
   }
 
-  /// 保存所有AI平台配置
+  /// 保存所有AI平台配置（API Key 写入系统级加密存储，SharedPreferences 仅保存脱敏元数据）
   Future<void> savePlatforms(List<AIPlatform> platforms) async {
+    await migrateCredentialsIfNeeded();
     final prefs = await SharedPreferences.getInstance();
-    final platformsJson = jsonEncode(platforms.map((p) => p.toJson()).toList());
-    await prefs.setString(_platformsKey, platformsJson);
+    final nextPlatformKeys = <String, String>{};
+    for (final platform in platforms) {
+      if (platform.apiKey.isNotEmpty) {
+        nextPlatformKeys[platform.id] = platform.apiKey;
+      }
+    }
+    await _credentialStore.update(
+      (current) => current.copyWith(
+        platformApiKeys: Map<String, String>.unmodifiable(nextPlatformKeys),
+      ),
+    );
+    final sanitizedJson = _encodeSanitizedPlatforms(platforms);
+    await prefs.setString(_platformsKey, sanitizedJson);
+    if (_credentialStoreOverride == null) {
+      _lastCleanPlatformsRaw = sanitizedJson;
+    }
     _invalidateActiveConfig();
   }
 
@@ -943,7 +1243,7 @@ class SettingsService {
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_apiEndpointKey, endpoint);
-    await prefs.setString(_apiKeyKey, apiKey);
+    await setApiKey(apiKey);
     await prefs.setString(_apiTypeKey, type);
     _invalidateActiveConfig();
 
@@ -1051,10 +1351,12 @@ class SettingsService {
       return;
     }
 
+    await migrateCredentialsIfNeeded();
     final prefs = await SharedPreferences.getInstance();
+    final vault = await _credentialStore.load();
     final oldApiType = prefs.getString(_apiTypeKey) ?? defaultApiType;
     final oldEndpoint = prefs.getString(_apiEndpointKey) ?? defaultEndpoint;
-    final oldApiKey = prefs.getString(_apiKeyKey) ?? '';
+    final oldApiKey = vault.legacyApiKey;
     final oldModel = prefs.getString(_modelKey) ?? defaultModel;
 
     if (oldApiKey.isEmpty) return;
@@ -1088,36 +1390,35 @@ class SettingsService {
 
   /// 获取已配置的 MCP 服务器。
   Future<List<McpServerConfig>> getMcpServers() async {
+    await migrateCredentialsIfNeeded();
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_mcpServersKey);
     if (raw == null || raw.isEmpty) return const [];
 
-    try {
-      final decoded = jsonDecode(raw);
-      if (decoded is! List) return const [];
-
-      final servers = <McpServerConfig>[];
-      for (final item in decoded) {
-        if (item is! Map) continue;
-        try {
-          servers.add(McpServerConfig.fromJson(item.cast<String, dynamic>()));
-        } catch (_) {
-          // Skip malformed entries.
-        }
-      }
-      return servers;
-    } catch (_) {
-      return const [];
-    }
+    final vault = await _credentialStore.load();
+    return _hydrateMcpServers(_decodeMcpServersRaw(raw), vault);
   }
 
-  /// 保存 MCP 服务器配置。
+  /// 保存 MCP 服务器配置（自定义 Headers 写入系统级加密存储，SharedPreferences 仅保存脱敏元数据）。
   Future<void> saveMcpServers(List<McpServerConfig> servers) async {
+    await migrateCredentialsIfNeeded();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-      _mcpServersKey,
-      jsonEncode(servers.map((server) => server.toJson()).toList()),
+    final nextHeaders = <String, Map<String, String>>{};
+    for (final server in servers) {
+      if (server.headers.isNotEmpty) {
+        nextHeaders[server.id] = Map<String, String>.unmodifiable(server.headers);
+      }
+    }
+    await _credentialStore.update(
+      (current) => current.copyWith(
+        mcpHeaders: Map<String, Map<String, String>>.unmodifiable(nextHeaders),
+      ),
     );
+    final sanitizedJson = _encodeSanitizedMcpServers(servers);
+    await prefs.setString(_mcpServersKey, sanitizedJson);
+    if (_credentialStoreOverride == null) {
+      _lastCleanMcpRaw = sanitizedJson;
+    }
   }
 
   /// 获取默认平台列表

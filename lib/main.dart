@@ -86,6 +86,11 @@ void main() async {
     _initDesktopWindow();
     unawaited(_warmUpLiquidGlass(settingsService));
     unawaited(
+      settingsService.migrateCredentialsIfNeeded().catchError((Object e) {
+        debugPrint('凭据加密存储迁移失败: $e');
+      }),
+    );
+    unawaited(
       NotificationService().initialize().catchError((Object e) {
         debugPrint('通知服务初始化失败: $e');
       }),

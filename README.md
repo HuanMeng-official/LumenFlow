@@ -21,7 +21,7 @@
 - **Long-conversation memory** – rolling summaries, active notes, on-demand recall and a dedicated role-play state viewer.
 - **Role cards & world info** – XML/TXT/`.lumenflow` cards, keyword-activated world info, character growth stages, avatars and illustrations, plus a built-in native Character Card Studio.
 - **Liquid Glass UI** – iOS 26 / macOS 26 style interface with calibrated rendering for every platform (3D refraction on Android/iOS/macOS, a tuned 2D look on Windows/Linux with an optional premium 3D switch).
-- **Local-first** – SQLite storage, credentials stay on the device, `.lumenflow` archives for backup and sharing.
+- **Local-first** – SQLite storage, API keys and MCP credentials encrypted via OS secure storage (Android Keystore, iOS/macOS Keychain, Windows DPAPI, Linux libsecret), `.lumenflow` archives for backup and sharing.
 
 ## Features
 
@@ -119,8 +119,8 @@ Requirements:
 
 - Flutter 3.50+ / Dart 3.14+
 - Android: Android SDK 37, JDK 21 (minSdk 29)
-- Windows: Visual Studio 2022 with *Desktop development with C++*
-- Linux: GTK 3, clang, cmake, ninja, pkg-config
+- Windows: Visual Studio 2022 with *Desktop development with C++* (including C++ ATL)
+- Linux: GTK 3, clang, cmake, ninja, pkg-config, `libsecret-1-dev` (plus a runtime Secret Service keyring)
 - macOS / iOS: Xcode on a macOS host
 
 ```bash

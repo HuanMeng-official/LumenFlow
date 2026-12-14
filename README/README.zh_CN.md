@@ -21,7 +21,7 @@
 - **长对话记忆**：滚动摘要、主动笔记、按需回忆，以及角色扮演专用状态页。
 - **角色卡与世界书**：支持 XML/TXT/`.lumenflow` 角色卡、关键词触发世界书、角色成长阶段、头像与立绘，并内置原生角色卡工作室。
 - **液态玻璃界面**：对齐 iOS 26 / macOS 26 风格，并针对各平台校准渲染（Android/iOS/macOS 使用 3D 折射；Windows/Linux 使用调校过的 2D 效果，可选开启高级 3D）。
-- **本地优先**：SQLite 存储，凭据仅保存在设备上，支持 `.lumenflow` 归档备份与分享。
+- **本地优先**：SQLite 存储，API Key 与 MCP 凭据经系统级安全存储加密（Android Keystore、iOS/macOS Keychain、Windows DPAPI、Linux libsecret），支持 `.lumenflow` 归档备份与分享。
 
 ## 功能
 
@@ -119,8 +119,8 @@ assets/                    # 字体、提示词/预设、平台图标
 
 - Flutter 3.50+ / Dart 3.14+
 - Android：Android SDK 37、JDK 21（minSdk 29）
-- Windows：Visual Studio 2022（使用 C++ 的桌面开发）
-- Linux：GTK 3、clang、cmake、ninja、pkg-config
+- Windows：Visual Studio 2022（使用 C++ 的桌面开发，含 C++ ATL）
+- Linux：GTK 3、clang、cmake、ninja、pkg-config、`libsecret-1-dev`（运行时需 Secret Service 钥匙环服务）
 - macOS / iOS：需在 macOS 主机上使用 Xcode
 
 ```bash
