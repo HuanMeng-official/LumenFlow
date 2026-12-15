@@ -3349,4 +3349,64 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get backupPassphraseEncryptAndExport => '暗号化してエクスポート';
+
+  @override
+  String get skillsSectionTitle => 'AI スキル';
+
+  @override
+  String get skillsSectionFooter => 'SKILL.md または ZIP スキルパッケージをインポートすると、会話内容に応じて AI が自動でスキルと参考資料を読み込みます。';
+
+  @override
+  String get skillsEmptyTitle => 'インポート済みのスキルはありません';
+
+  @override
+  String get skillsEmptyDesc => '単体の SKILL.md ファイル、または SKILL.md と参考資料を含む ZIP パッケージに対応しています。';
+
+  @override
+  String get skillsImportAction => 'スキルをインポート（SKILL.md / ZIP）';
+
+  @override
+  String skillsImportSuccess(String name) => 'スキル「$name」をインポートしました';
+
+  @override
+  String get skillsImportFailed => 'スキルのインポートに失敗しました';
+
+  @override
+  String get skillsImportInvalidFormat => '有効なスキルファイルではありません。SKILL.md または SKILL.md を含む ZIP ファイルを指定してください。';
+
+  @override
+  String get skillsImportMissingSkillFile => 'ZIP パッケージ内に SKILL.md が見つかりませんでした。';
+
+  @override
+  String get skillsImportAmbiguousSkillFile => 'ZIP 内に複数の SKILL.md が含まれています。1 つの ZIP につき 1 スキルにしてください。';
+
+  @override
+  String get skillsImportTooLarge => 'スキルファイルが 10 MB の上限を超えています。';
+
+  @override
+  String get skillsImportUnsafePath => '安全でないファイルパスが含まれているため、インポートを拒否しました。';
+
+  @override
+  String get skillsOverwriteTitle => 'スキルは既に存在します';
+
+  @override
+  String skillsOverwriteConfirm(String name) => '同名のスキル「$name」が既に存在します。新しいファイルで上書き更新しますか？';
+
+  @override
+  String get skillsOverwriteAction => '上書き更新';
+
+  @override
+  String get skillsDeleteTitle => 'スキルを削除';
+
+  @override
+  String skillsDeleteConfirm(String name) => 'スキル「$name」と付属の参考資料を削除しますか？';
+
+  @override
+  String skillsResourceCount(int count) => '参考資料 $count 件';
+
+  @override
+  String get skillsDetailResources => '付属の参考資料';
+
+  @override
+  String get skillsDetailInstructions => 'スキル手順';
 }

@@ -1785,5 +1785,53 @@
   "backupPassphraseEnterPlaceholder": "Enter passphrase",
   "backupPassphraseEmpty": "Please enter the passphrase.",
   "backupPassphraseUnlock": "Unlock & Continue",
-  "backupPassphraseEncryptAndExport": "Encrypt & Export"
+  "backupPassphraseEncryptAndExport": "Encrypt & Export",
+  "skillsSectionTitle": "AI Skills",
+  "skillsSectionFooter": "Import SKILL.md files or ZIP skill packages so the AI can automatically load matching workflows and references when needed.",
+  "skillsEmptyTitle": "No Skills Imported",
+  "skillsEmptyDesc": "Import a standalone SKILL.md file or a ZIP package containing SKILL.md and reference docs.",
+  "skillsImportAction": "Import Skill (SKILL.md / ZIP)",
+  "skillsImportSuccess": "Imported skill \"{name}\"",
+  "@skillsImportSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "skillsImportFailed": "Failed to Import Skill",
+  "skillsImportInvalidFormat": "Not a valid skill file. Please import a SKILL.md file or a ZIP package containing SKILL.md.",
+  "skillsImportMissingSkillFile": "No SKILL.md file found in the ZIP package.",
+  "skillsImportAmbiguousSkillFile": "Multiple SKILL.md files found in the ZIP. Please package one skill per ZIP.",
+  "skillsImportTooLarge": "The skill file exceeds the 10 MB size limit.",
+  "skillsImportUnsafePath": "The skill package contains an unsafe file path and was rejected.",
+  "skillsOverwriteTitle": "Skill Already Exists",
+  "skillsOverwriteConfirm": "A skill named \"{name}\" already exists. Overwrite it with the imported version?",
+  "@skillsOverwriteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "skillsOverwriteAction": "Overwrite",
+  "skillsDeleteTitle": "Delete Skill",
+  "skillsDeleteConfirm": "Delete skill \"{name}\" and its bundled reference files?",
+  "@skillsDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "skillsResourceCount": "{count} reference files",
+  "@skillsResourceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "skillsDetailResources": "Bundled References",
+  "skillsDetailInstructions": "Skill Instructions"
 }

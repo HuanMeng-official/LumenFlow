@@ -3349,4 +3349,64 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get backupPassphraseEncryptAndExport => '암호화하여 내보내기';
+
+  @override
+  String get skillsSectionTitle => 'AI 스킬';
+
+  @override
+  String get skillsSectionFooter => 'SKILL.md 또는 ZIP 스킬 패키지를 가져오면 대화 중 필요할 때 AI가 자동으로 해당 스킬과 참고 자료를 불러옵니다.';
+
+  @override
+  String get skillsEmptyTitle => '가져온 스킬이 없습니다';
+
+  @override
+  String get skillsEmptyDesc => '단일 SKILL.md 파일 또는 SKILL.md와 참고 자료가 포함된 ZIP 패키지를 가져올 수 있습니다.';
+
+  @override
+  String get skillsImportAction => '스킬 가져오기 (SKILL.md / ZIP)';
+
+  @override
+  String skillsImportSuccess(String name) => '스킬 "$name"을(를) 가져왔습니다';
+
+  @override
+  String get skillsImportFailed => '스킬 가져오기 실패';
+
+  @override
+  String get skillsImportInvalidFormat => '유효한 스킬 파일이 아닙니다. SKILL.md 또는 SKILL.md가 포함된 ZIP 파일을 선택해 주세요.';
+
+  @override
+  String get skillsImportMissingSkillFile => 'ZIP 패키지에서 SKILL.md 파일을 찾을 수 없습니다.';
+
+  @override
+  String get skillsImportAmbiguousSkillFile => 'ZIP 안에 여러 개의 SKILL.md가 있습니다. ZIP 하나에 스킬 하나만 담아 주세요.';
+
+  @override
+  String get skillsImportTooLarge => '스킬 파일 크기가 10 MB 제한을 초과했습니다.';
+
+  @override
+  String get skillsImportUnsafePath => '안전하지 않은 파일 경로가 포함되어 가져오기가 거부되었습니다.';
+
+  @override
+  String get skillsOverwriteTitle => '스킬이 이미 존재합니다';
+
+  @override
+  String skillsOverwriteConfirm(String name) => '같은 이름의 스킬 "$name"이(가) 이미 있습니다. 새 파일로 덮어쓸까요?';
+
+  @override
+  String get skillsOverwriteAction => '덮어쓰기';
+
+  @override
+  String get skillsDeleteTitle => '스킬 삭제';
+
+  @override
+  String skillsDeleteConfirm(String name) => '스킬 "$name"과(와) 포함된 참고 자료를 삭제하시겠습니까?';
+
+  @override
+  String skillsResourceCount(int count) => '참고 자료 $count개';
+
+  @override
+  String get skillsDetailResources => '포함된 참고 자료';
+
+  @override
+  String get skillsDetailInstructions => '스킬 지침';
 }

@@ -1676,5 +1676,53 @@
   "backupPassphraseEnterPlaceholder": "パスワードを入力",
   "backupPassphraseEmpty": "パスワードを入力してください。",
   "backupPassphraseUnlock": "ロック解除して続行",
-  "backupPassphraseEncryptAndExport": "暗号化してエクスポート"
+  "backupPassphraseEncryptAndExport": "暗号化してエクスポート",
+  "skillsSectionTitle": "AI スキル",
+  "skillsSectionFooter": "SKILL.md または ZIP スキルパッケージをインポートすると、会話内容に応じて AI が自動でスキルと参考資料を読み込みます。",
+  "skillsEmptyTitle": "インポート済みのスキルはありません",
+  "skillsEmptyDesc": "単体の SKILL.md ファイル、または SKILL.md と参考資料を含む ZIP パッケージに対応しています。",
+  "skillsImportAction": "スキルをインポート（SKILL.md / ZIP）",
+  "skillsImportSuccess": "スキル「{name}」をインポートしました",
+  "@skillsImportSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "skillsImportFailed": "スキルのインポートに失敗しました",
+  "skillsImportInvalidFormat": "有効なスキルファイルではありません。SKILL.md または SKILL.md を含む ZIP ファイルを指定してください。",
+  "skillsImportMissingSkillFile": "ZIP パッケージ内に SKILL.md が見つかりませんでした。",
+  "skillsImportAmbiguousSkillFile": "ZIP 内に複数の SKILL.md が含まれています。1 つの ZIP につき 1 スキルにしてください。",
+  "skillsImportTooLarge": "スキルファイルが 10 MB の上限を超えています。",
+  "skillsImportUnsafePath": "安全でないファイルパスが含まれているため、インポートを拒否しました。",
+  "skillsOverwriteTitle": "スキルは既に存在します",
+  "skillsOverwriteConfirm": "同名のスキル「{name}」が既に存在します。新しいファイルで上書き更新しますか？",
+  "@skillsOverwriteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "skillsOverwriteAction": "上書き更新",
+  "skillsDeleteTitle": "スキルを削除",
+  "skillsDeleteConfirm": "スキル「{name}」と付属の参考資料を削除しますか？",
+  "@skillsDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "skillsResourceCount": "参考資料 {count} 件",
+  "@skillsResourceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "skillsDetailResources": "付属の参考資料",
+  "skillsDetailInstructions": "スキル手順"
 }

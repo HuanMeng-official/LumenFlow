@@ -3349,4 +3349,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupPassphraseEncryptAndExport => 'Encrypt & Export';
+
+  @override
+  String get skillsSectionTitle => 'AI Skills';
+
+  @override
+  String get skillsSectionFooter => 'Import SKILL.md files or ZIP skill packages so the AI can automatically load matching workflows and references when needed.';
+
+  @override
+  String get skillsEmptyTitle => 'No Skills Imported';
+
+  @override
+  String get skillsEmptyDesc => 'Import a standalone SKILL.md file or a ZIP package containing SKILL.md and reference docs.';
+
+  @override
+  String get skillsImportAction => 'Import Skill (SKILL.md / ZIP)';
+
+  @override
+  String skillsImportSuccess(String name) => 'Imported skill "$name"';
+
+  @override
+  String get skillsImportFailed => 'Failed to Import Skill';
+
+  @override
+  String get skillsImportInvalidFormat => 'Not a valid skill file. Please import a SKILL.md file or a ZIP package containing SKILL.md.';
+
+  @override
+  String get skillsImportMissingSkillFile => 'No SKILL.md file found in the ZIP package.';
+
+  @override
+  String get skillsImportAmbiguousSkillFile => 'Multiple SKILL.md files found in the ZIP. Please package one skill per ZIP.';
+
+  @override
+  String get skillsImportTooLarge => 'The skill file exceeds the 10 MB size limit.';
+
+  @override
+  String get skillsImportUnsafePath => 'The skill package contains an unsafe file path and was rejected.';
+
+  @override
+  String get skillsOverwriteTitle => 'Skill Already Exists';
+
+  @override
+  String skillsOverwriteConfirm(String name) => 'A skill named "$name" already exists. Overwrite it with the imported version?';
+
+  @override
+  String get skillsOverwriteAction => 'Overwrite';
+
+  @override
+  String get skillsDeleteTitle => 'Delete Skill';
+
+  @override
+  String skillsDeleteConfirm(String name) => 'Delete skill "$name" and its bundled reference files?';
+
+  @override
+  String skillsResourceCount(int count) => '$count reference files';
+
+  @override
+  String get skillsDetailResources => 'Bundled References';
+
+  @override
+  String get skillsDetailInstructions => 'Skill Instructions';
 }

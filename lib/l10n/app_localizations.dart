@@ -6351,6 +6351,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Encrypt & Export'**
   String get backupPassphraseEncryptAndExport;
+
+  /// No description provided for @skillsSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Skills'**
+  String get skillsSectionTitle;
+
+  /// No description provided for @skillsSectionFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Import SKILL.md files or ZIP skill packages so the AI can automatically load matching workflows and references when needed.'**
+  String get skillsSectionFooter;
+
+  /// No description provided for @skillsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Skills Imported'**
+  String get skillsEmptyTitle;
+
+  /// No description provided for @skillsEmptyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a standalone SKILL.md file or a ZIP package containing SKILL.md and reference docs.'**
+  String get skillsEmptyDesc;
+
+  /// No description provided for @skillsImportAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Skill (SKILL.md / ZIP)'**
+  String get skillsImportAction;
+
+  /// No description provided for @skillsImportSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported skill "{name}"'**
+  String skillsImportSuccess(String name);
+
+  /// No description provided for @skillsImportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to Import Skill'**
+  String get skillsImportFailed;
+
+  /// No description provided for @skillsImportInvalidFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a valid skill file. Please import a SKILL.md file or a ZIP package containing SKILL.md.'**
+  String get skillsImportInvalidFormat;
+
+  /// No description provided for @skillsImportMissingSkillFile.
+  ///
+  /// In en, this message translates to:
+  /// **'No SKILL.md file found in the ZIP package.'**
+  String get skillsImportMissingSkillFile;
+
+  /// No description provided for @skillsImportAmbiguousSkillFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple SKILL.md files found in the ZIP. Please package one skill per ZIP.'**
+  String get skillsImportAmbiguousSkillFile;
+
+  /// No description provided for @skillsImportTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The skill file exceeds the 10 MB size limit.'**
+  String get skillsImportTooLarge;
+
+  /// No description provided for @skillsImportUnsafePath.
+  ///
+  /// In en, this message translates to:
+  /// **'The skill package contains an unsafe file path and was rejected.'**
+  String get skillsImportUnsafePath;
+
+  /// No description provided for @skillsOverwriteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill Already Exists'**
+  String get skillsOverwriteTitle;
+
+  /// No description provided for @skillsOverwriteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'A skill named "{name}" already exists. Overwrite it with the imported version?'**
+  String skillsOverwriteConfirm(String name);
+
+  /// No description provided for @skillsOverwriteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Overwrite'**
+  String get skillsOverwriteAction;
+
+  /// No description provided for @skillsDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Skill'**
+  String get skillsDeleteTitle;
+
+  /// No description provided for @skillsDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete skill "{name}" and its bundled reference files?'**
+  String skillsDeleteConfirm(String name);
+
+  /// No description provided for @skillsResourceCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} reference files'**
+  String skillsResourceCount(int count);
+
+  /// No description provided for @skillsDetailResources.
+  ///
+  /// In en, this message translates to:
+  /// **'Bundled References'**
+  String get skillsDetailResources;
+
+  /// No description provided for @skillsDetailInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill Instructions'**
+  String get skillsDetailInstructions;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -3349,4 +3349,64 @@ class AppLocalizationsLzh extends AppLocalizations {
 
   @override
   String get backupPassphraseEncryptAndExport => '加密並導出';
+
+  @override
+  String get skillsSectionTitle => '智械技藝';
+
+  @override
+  String get skillsSectionFooter => '導入 SKILL.md 或技藝卷包後，智械於清談之際自會按需召用相應法門與典籍。';
+
+  @override
+  String get skillsEmptyTitle => '尚未導入技藝';
+
+  @override
+  String get skillsEmptyDesc => '支援單篇 SKILL.md 文檔，或內含 SKILL.md 及參考典籍之 ZIP 卷包。';
+
+  @override
+  String get skillsImportAction => '導入技藝（SKILL.md / ZIP）';
+
+  @override
+  String skillsImportSuccess(String name) => '已導入技藝「$name」';
+
+  @override
+  String get skillsImportFailed => '導入技藝未果';
+
+  @override
+  String get skillsImportInvalidFormat => '非有效技藝文檔。請確認所選為 SKILL.md 或內含 SKILL.md 之 ZIP 卷包。';
+
+  @override
+  String get skillsImportMissingSkillFile => '卷包內未見 SKILL.md 文檔。';
+
+  @override
+  String get skillsImportAmbiguousSkillFile => '卷包內含多篇 SKILL.md，請每次僅導入單一技藝包。';
+
+  @override
+  String get skillsImportTooLarge => '技藝檔案逾 10 MB 之限，未能導入。';
+
+  @override
+  String get skillsImportUnsafePath => '技藝卷包含危殆路徑，已拒納。';
+
+  @override
+  String get skillsOverwriteTitle => '技藝已存';
+
+  @override
+  String skillsOverwriteConfirm(String name) => '已有同名技藝「$name」，欲以新檔覆之乎？';
+
+  @override
+  String get skillsOverwriteAction => '覆而更新';
+
+  @override
+  String get skillsDeleteTitle => '刪去技藝';
+
+  @override
+  String skillsDeleteConfirm(String name) => '確欲刪去技藝「$name」及其所附典籍乎？';
+
+  @override
+  String skillsResourceCount(int count) => '附錄典籍 $count 篇';
+
+  @override
+  String get skillsDetailResources => '所附典籍';
+
+  @override
+  String get skillsDetailInstructions => '技藝章法';
 }

@@ -1755,5 +1755,53 @@
   "backupPassphraseEnterPlaceholder": "输入口令",
   "backupPassphraseEmpty": "请输入口令",
   "backupPassphraseUnlock": "解锁并继续",
-  "backupPassphraseEncryptAndExport": "加密并导出"
+  "backupPassphraseEncryptAndExport": "加密并导出",
+  "skillsSectionTitle": "AI 技能",
+  "skillsSectionFooter": "导入 SKILL.md 或技能压缩包后，AI 会在聊天中自动按需调用对应技能和参考资料。",
+  "skillsEmptyTitle": "还没有导入技能",
+  "skillsEmptyDesc": "支持导入单个 SKILL.md 文件，或包含 SKILL.md 与参考资料的 ZIP 技能包。",
+  "skillsImportAction": "导入技能（SKILL.md / ZIP）",
+  "skillsImportSuccess": "已导入技能「{name}」",
+  "@skillsImportSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "skillsImportFailed": "导入技能失败",
+  "skillsImportInvalidFormat": "未识别到有效的技能文件。请确认导入的是 SKILL.md 或包含 SKILL.md 的 ZIP 压缩包。",
+  "skillsImportMissingSkillFile": "压缩包内未找到 SKILL.md 文件。",
+  "skillsImportAmbiguousSkillFile": "压缩包内包含多个 SKILL.md，请每次只导入一个技能包。",
+  "skillsImportTooLarge": "技能文件体积超过 10 MB 限制，无法导入。",
+  "skillsImportUnsafePath": "技能压缩包内包含不安全的文件路径，已拒绝导入。",
+  "skillsOverwriteTitle": "技能已存在",
+  "skillsOverwriteConfirm": "已存在同名技能「{name}」，是否用新导入的文件覆盖更新？",
+  "@skillsOverwriteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "skillsOverwriteAction": "覆盖更新",
+  "skillsDeleteTitle": "删除技能",
+  "skillsDeleteConfirm": "确定删除技能「{name}」及其附带资料吗？",
+  "@skillsDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "skillsResourceCount": "{count} 份参考资料",
+  "@skillsResourceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "skillsDetailResources": "附带参考资料",
+  "skillsDetailInstructions": "技能指令"
 }

@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:path/path.dart' as p;
 
 import '../ai/mcp/mcp_client.dart';
 import '../ai/mcp/mcp_models.dart';
@@ -6,9 +9,13 @@ import '../ai/providers/ai_provider_factory.dart';
 import '../ai/tools/builtin_web_search_tool.dart';
 import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
+import '../models/agent_skill.dart';
 import '../services/settings_service.dart';
+import '../services/skill_parser.dart';
+import '../services/skill_service.dart';
 import '../services/version_service.dart';
 import '../utils/app_theme.dart';
+import '../utils/import_file_picker.dart';
 import '../widgets/settings/settings_page_scaffold.dart';
 import '../widgets/settings/settings_section.dart';
 import '../widgets/settings/settings_switch_tile.dart';
@@ -30,7 +37,10 @@ class ToolManagementScreen extends StatefulWidget {
 
 class _ToolManagementScreenState extends State<ToolManagementScreen> {
   final SettingsService _settingsService = SettingsService();
+  final SkillService _skillService = SkillService();
   bool _isLoading = true;
+  bool _isImportingSkill = false;
+  List<AgentSkill> _skills = const [];
   bool _addTimeToPrompt = SettingsService.defaultAddTimeToPrompt;
   bool _builtinCalculator = SettingsService.defaultBuiltinCalculatorEnabled;
   bool _builtinTextTools = SettingsService.defaultBuiltinTextToolsEnabled;
@@ -59,6 +69,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
   void initState() {
     super.initState();
     _loadSettings();
+    _loadSkills();
   }
 
   @override
@@ -134,6 +145,16 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
       _activePlatformType = config.apiType;
       _isLoading = false;
     });
+  }
+
+  Future<void> _loadSkills() async {
+    try {
+      final skills = await _skillService.listSkills();
+      if (!mounted) return;
+      setState(() => _skills = skills);
+    } catch (_) {
+      // Ignore transient disk read errors when loading skills list.
+    }
   }
 
   void _beginEditServer(McpServerConfig? server) {
@@ -290,6 +311,146 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
           onPressed: () => Navigator.pop(context),
         ),
       ],
+    );
+  }
+
+  String _skillImportErrorText(Object error, AppLocalizations l10n) {
+    if (error is SkillImportException) {
+      switch (error.code) {
+        case SkillImportErrorCode.missingSkillFile:
+          return l10n.skillsImportMissingSkillFile;
+        case SkillImportErrorCode.ambiguousSkillFile:
+          return l10n.skillsImportAmbiguousSkillFile;
+        case SkillImportErrorCode.tooLarge:
+          return l10n.skillsImportTooLarge;
+        case SkillImportErrorCode.unsafePath:
+          return l10n.skillsImportUnsafePath;
+        case SkillImportErrorCode.invalidFormat:
+        case SkillImportErrorCode.duplicateSkill:
+          return l10n.skillsImportInvalidFormat;
+      }
+    }
+    return error.toString();
+  }
+
+  Future<void> _importSkill() async {
+    if (_isImportingSkill) return;
+    final l10n = AppLocalizations.of(context)!;
+    setState(() => _isImportingSkill = true);
+    try {
+      final picked = await pickImportFile(
+        allowedExtensions: const ['md', 'zip', 'skill'],
+        dialogTitle: l10n.skillsImportAction,
+      );
+      if (picked == null || picked.path == null) return;
+
+      final file = File(picked.path!);
+      if (await file.length() > SkillParser.maxImportBytes) {
+        throw const SkillImportException(
+          'Skill package is too large',
+          code: SkillImportErrorCode.tooLarge,
+        );
+      }
+      final bytes = await file.readAsBytes();
+      final fileName =
+          picked.name.trim().isNotEmpty ? picked.name : p.basename(file.path);
+
+      AgentSkill imported;
+      try {
+        imported = await _skillService.importFromBytes(
+          bytes,
+          fileName: fileName,
+          overwrite: false,
+        );
+      } on SkillAlreadyExistsException catch (duplicate) {
+        if (!mounted) return;
+        final overwrite = await showSwiftAlertDialog<bool>(
+          context: context,
+          title: l10n.skillsOverwriteTitle,
+          message: l10n.skillsOverwriteConfirm(duplicate.skillName),
+          actions: [
+            SwiftDialogAction(
+              label: l10n.cancel,
+              onPressed: () => Navigator.pop(context, false),
+            ),
+            SwiftDialogAction(
+              label: l10n.skillsOverwriteAction,
+              isDefault: true,
+              onPressed: () => Navigator.pop(context, true),
+            ),
+          ],
+        );
+        if (overwrite != true || !mounted) return;
+        imported = await _skillService.importFromBytes(
+          bytes,
+          fileName: fileName,
+          overwrite: true,
+        );
+      }
+
+      final updated = await _skillService.listSkills();
+      if (!mounted) return;
+      setState(() => _skills = updated);
+      _showNotice(l10n.importSuccess, l10n.skillsImportSuccess(imported.name));
+    } catch (error) {
+      if (!mounted) return;
+      _showNotice(
+        l10n.skillsImportFailed,
+        _skillImportErrorText(error, l10n),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isImportingSkill = false);
+      }
+    }
+  }
+
+  Future<void> _toggleSkill(AgentSkill skill, bool enabled) async {
+    await _skillService.setSkillEnabled(skill.id, enabled);
+    final updated = await _skillService.listSkills();
+    if (!mounted) return;
+    setState(() => _skills = updated);
+  }
+
+  Future<bool> _deleteSkill(AgentSkill skill) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showSwiftAlertDialog<bool>(
+      context: context,
+      title: l10n.skillsDeleteTitle,
+      message: l10n.skillsDeleteConfirm(skill.name),
+      actions: [
+        SwiftDialogAction(
+          label: l10n.cancel,
+          onPressed: () => Navigator.pop(context, false),
+        ),
+        SwiftDialogAction(
+          label: l10n.delete,
+          isDestructive: true,
+          onPressed: () => Navigator.pop(context, true),
+        ),
+      ],
+    );
+    if (confirmed != true) return false;
+
+    await _skillService.deleteSkill(skill.id);
+    final updated = await _skillService.listSkills();
+    if (!mounted) return true;
+    setState(() => _skills = updated);
+    return true;
+  }
+
+  Future<void> _openSkillDetail(AgentSkill skill) async {
+    await showSwiftModalWindow<void>(
+      context: context,
+      title: skill.name,
+      maxWidth: 560,
+      maxHeight: 620,
+      showCloseButton: true,
+      builder: (_) => _SkillDetailModal(
+        skill: skill,
+        skillService: _skillService,
+        onDelete: () => _deleteSkill(skill),
+      ),
     );
   }
 
@@ -704,6 +865,134 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
             ],
           ),
           SettingsSection(
+            title: l10n.skillsSectionTitle,
+            footer: _platformSupportsTools
+                ? l10n.skillsSectionFooter
+                : l10n.mcpPlatformUnsupported,
+            children: [
+              if (_skills.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.skillsEmptyTitle,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
+                          color: AppTokens.label(context),
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        l10n.skillsEmptyDesc,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          height: 1.4,
+                          color: AppTokens.labelSecondary(context),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              for (final skill in _skills)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 11,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => _openSkillDetail(skill),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      skill.name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 15.5,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppTokens.label(context),
+                                      ),
+                                    ),
+                                  ),
+                                  if (skill.resourcePaths.isNotEmpty) ...[
+                                    const SizedBox(width: 8),
+                                    SwiftBadge(
+                                      label: l10n.skillsResourceCount(
+                                        skill.resourcePaths.length,
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                              if (skill.description.isNotEmpty) ...[
+                                const SizedBox(height: 3),
+                                Text(
+                                  skill.description,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    height: 1.35,
+                                    color: AppTokens.labelSecondary(context),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      SwiftToggle(
+                        value: skill.enabled,
+                        onChanged: (value) => _toggleSkill(skill, value),
+                      ),
+                    ],
+                  ),
+                ),
+              SwiftPressable(
+                onPressed: _isImportingSkill ? null : _importSkill,
+                pressedScale: 0.992,
+                radius: 0,
+                enableHaptic: true,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 13,
+                ),
+                child: Row(
+                  children: [
+                    Text(
+                      '+ ${l10n.skillsImportAction}',
+                      style: SwiftTypography.body(
+                        context,
+                        color: _isImportingSkill
+                            ? SwiftColors.labelTertiary(context)
+                            : SwiftColors.accent(context),
+                      ).copyWith(fontSize: 15, fontWeight: FontWeight.w500),
+                    ),
+                    if (_isImportingSkill) ...[
+                      const SizedBox(width: 8),
+                      const SwiftLoadingIndicator(size: 14),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+          SettingsSection(
             title: l10n.mcpServers,
             footer: _mcpStatusMessage ??
                 (_platformSupportsTools
@@ -1049,5 +1338,201 @@ class _HeaderDraft {
   void dispose() {
     keyController.dispose();
     valueController.dispose();
+  }
+}
+
+class _SkillDetailModal extends StatefulWidget {
+  const _SkillDetailModal({
+    required this.skill,
+    required this.skillService,
+    required this.onDelete,
+  });
+
+  final AgentSkill skill;
+  final SkillService skillService;
+  final Future<bool> Function() onDelete;
+
+  @override
+  State<_SkillDetailModal> createState() => _SkillDetailModalState();
+}
+
+class _SkillDetailModalState extends State<_SkillDetailModal> {
+  String? _selectedResource;
+  String _content = '';
+  bool _loading = true;
+  String? _loadError;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadContent(null);
+  }
+
+  Future<void> _loadContent(String? resourcePath) async {
+    setState(() {
+      _selectedResource = resourcePath;
+      _loading = true;
+      _loadError = null;
+    });
+    try {
+      final text = resourcePath == null
+          ? await widget.skillService.readSkillMarkdown(widget.skill.id)
+          : await widget.skillService.readSkillResource(
+              widget.skill,
+              resourcePath,
+            );
+      if (!mounted) return;
+      setState(() {
+        _content = text;
+        _loading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _loadError = error.toString();
+        _loading = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final skill = widget.skill;
+    final metaSummary = [
+      if (skill.metadata['version'] != null) 'v${skill.metadata['version']}',
+      if (skill.metadata['author'] != null) skill.metadata['author']!,
+      if (skill.metadata['license'] != null) skill.metadata['license']!,
+    ].join(' · ');
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 8, 18, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (skill.description.isNotEmpty)
+            Text(
+              skill.description,
+              style: TextStyle(
+                fontSize: 13.5,
+                height: 1.45,
+                color: AppTokens.labelSecondary(context),
+              ),
+            ),
+          if (metaSummary.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              metaSummary,
+              style: TextStyle(
+                fontSize: 12,
+                color: SwiftColors.labelTertiary(context),
+              ),
+            ),
+          ],
+          if (skill.resourcePaths.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(
+              l10n.skillsDetailResources,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: AppTokens.labelSecondary(context),
+              ),
+            ),
+            const SizedBox(height: 6),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  SwiftButton(
+                    label: SkillParser.skillFileName,
+                    compact: true,
+                    fontSize: 12.5,
+                    style: _selectedResource == null
+                        ? SwiftButtonStyle.filled
+                        : SwiftButtonStyle.tinted,
+                    onPressed: () => _loadContent(null),
+                  ),
+                  for (final res in skill.resourcePaths) ...[
+                    const SizedBox(width: 6),
+                    SwiftButton(
+                      label: res,
+                      compact: true,
+                      fontSize: 12.5,
+                      style: _selectedResource == res
+                          ? SwiftButtonStyle.filled
+                          : SwiftButtonStyle.tinted,
+                      onPressed: () => _loadContent(res),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ] else ...[
+            const SizedBox(height: 12),
+            Text(
+              l10n.skillsDetailInstructions,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: AppTokens.labelSecondary(context),
+              ),
+            ),
+          ],
+          const SizedBox(height: 8),
+          Expanded(
+            child: SwiftCard(
+              radius: 12,
+              padding: const EdgeInsets.all(12),
+              child: _loading
+                  ? const Center(child: SwiftLoadingIndicator())
+                  : _loadError != null
+                      ? Center(
+                          child: Text(
+                            _loadError!,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: SwiftColors.red(context),
+                            ),
+                          ),
+                        )
+                      : SingleChildScrollView(
+                          child: Text(
+                            _content,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              height: 1.5,
+                              color: AppTokens.label(context),
+                            ),
+                          ),
+                        ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              SwiftButton(
+                label: l10n.delete,
+                compact: true,
+                style: SwiftButtonStyle.destructive,
+                onPressed: () async {
+                  final deleted = await widget.onDelete();
+                  if (deleted && context.mounted) {
+                    Navigator.of(context).pop();
+                  }
+                },
+              ),
+              const Spacer(),
+              SwiftButton(
+                label: l10n.ok,
+                compact: true,
+                style: SwiftButtonStyle.filled,
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 }

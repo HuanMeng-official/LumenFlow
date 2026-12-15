@@ -1676,5 +1676,53 @@
   "backupPassphraseEnterPlaceholder": "Introduce la contraseña",
   "backupPassphraseEmpty": "Por favor, introduce la contraseña.",
   "backupPassphraseUnlock": "Desbloquear y continuar",
-  "backupPassphraseEncryptAndExport": "Cifrar y exportar"
+  "backupPassphraseEncryptAndExport": "Cifrar y exportar",
+  "skillsSectionTitle": "Habilidades de IA",
+  "skillsSectionFooter": "Importa archivos SKILL.md o paquetes ZIP para que la IA cargue automáticamente los flujos y referencias adecuados cuando los necesite.",
+  "skillsEmptyTitle": "Sin habilidades importadas",
+  "skillsEmptyDesc": "Admite un archivo SKILL.md individual o un paquete ZIP con SKILL.md y documentos de referencia.",
+  "skillsImportAction": "Importar habilidad (SKILL.md / ZIP)",
+  "skillsImportSuccess": "Habilidad \"{name}\" importada",
+  "@skillsImportSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "skillsImportFailed": "Error al importar habilidad",
+  "skillsImportInvalidFormat": "No es un archivo de habilidad válido. Selecciona un SKILL.md o un ZIP que contenga SKILL.md.",
+  "skillsImportMissingSkillFile": "No se encontró ningún archivo SKILL.md en el paquete ZIP.",
+  "skillsImportAmbiguousSkillFile": "El ZIP contiene varios archivos SKILL.md. Empaqueta solo una habilidad por ZIP.",
+  "skillsImportTooLarge": "El archivo de habilidad supera el límite de 10 MB.",
+  "skillsImportUnsafePath": "El paquete contiene una ruta de archivo no segura y fue rechazado.",
+  "skillsOverwriteTitle": "La habilidad ya existe",
+  "skillsOverwriteConfirm": "Ya existe una habilidad llamada \"{name}\". ¿Deseas sobrescribirla con el nuevo archivo?",
+  "@skillsOverwriteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "skillsOverwriteAction": "Sobrescribir",
+  "skillsDeleteTitle": "Eliminar habilidad",
+  "skillsDeleteConfirm": "¿Eliminar la habilidad \"{name}\" y sus documentos adjuntos?",
+  "@skillsDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "skillsResourceCount": "{count} archivos de referencia",
+  "@skillsResourceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "skillsDetailResources": "Referencias incluidas",
+  "skillsDetailInstructions": "Instrucciones de la habilidad"
 }

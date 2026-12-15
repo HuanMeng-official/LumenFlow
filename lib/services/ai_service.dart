@@ -21,6 +21,7 @@ import '../ai/tools/builtin_lunar_calendar_tool.dart';
 import '../ai/tools/builtin_memory_note_tool.dart';
 import '../ai/tools/builtin_memory_recall_tool.dart';
 import '../ai/tools/builtin_read_attachment_tool.dart';
+import '../ai/tools/builtin_skill_tool.dart';
 import '../ai/tools/builtin_text_tools.dart';
 import '../ai/tools/builtin_time_tool.dart';
 import '../ai/tools/builtin_unit_convert_tool.dart';
@@ -30,12 +31,14 @@ import '../ai/tools/composite_tool_executor.dart';
 import '../ai/transport/attachment_encoder.dart';
 import '../l10n/app_localizations.dart';
 import '../models/active_platform_config.dart';
+import '../models/agent_skill.dart';
 import '../models/attachment.dart';
 import '../models/message.dart';
 import '../utils/ai_tools/time_utils.dart';
 import 'memory_policy.dart';
 import 'memory_service.dart';
 import 'settings_service.dart';
+import 'skill_service.dart';
 import 'system_prompt_builder.dart';
 import 'tool_chat_service.dart';
 import 'version_service.dart';
@@ -51,16 +54,19 @@ class AIService {
     SettingsService? settingsService,
     VersionService? versionService,
     AttachmentEncoder? attachmentEncoder,
+    SkillService? skillService,
     this._toolManagerFactory,
     this._toolChatServiceFactory,
     this.toolRefreshInterval = const Duration(seconds: 30),
   }) : _settingsService = settingsService ?? SettingsService(),
        _versionService = versionService ?? VersionService(),
-       _attachmentEncoder = attachmentEncoder ?? AttachmentEncoder();
+       _attachmentEncoder = attachmentEncoder ?? AttachmentEncoder(),
+       _skillService = skillService ?? SkillService();
 
   final SettingsService _settingsService;
   final VersionService _versionService;
   final AttachmentEncoder _attachmentEncoder;
+  final SkillService _skillService;
   final McpToolManager Function(List<McpServerConfig> servers)?
   _toolManagerFactory;
   final ToolChatService Function(AIToolExecutor executor)?
@@ -99,6 +105,7 @@ class AIService {
     String webSearchApiKey = '',
     DeepSeekSearchClient? webSearchClient,
     AttachmentToolContext? attachmentContext,
+    List<AgentSkill> enabledSkills = const [],
     McpToolManager? manager,
     MemoryNoteSink? memoryNoteSink,
     MemoryRecallHandler? memoryRecallHandler,
@@ -131,6 +138,11 @@ class AIService {
       ],
       if (attachmentContext != null)
         BuiltInReadAttachmentTool(context: attachmentContext),
+      if (enabledSkills.isNotEmpty)
+        BuiltInSkillTool(
+          skillService: _skillService,
+          enabledSkills: enabledSkills,
+        ),
       if (memoryNoteSink != null) MemoryNoteTool(sink: memoryNoteSink),
       if (memoryRecallHandler != null)
         MemoryRecallTool(handler: memoryRecallHandler),
@@ -260,6 +272,7 @@ class AIService {
     String worldInfoBlock = '',
     String beforePresetWorldInfoBlock = '',
     String afterPresetWorldInfoBlock = '',
+    String skillsCatalogBlock = '',
     String globalMemoryBlock = '',
     String memoryBlock = '',
     bool memoryNoteEnabled = false,
@@ -279,6 +292,7 @@ class AIService {
       beforePresetPrompt: beforePresetWorldInfoBlock,
       presetPrompt: presetSystemPrompt,
       afterPresetPrompt: afterPresetWorldInfoBlock,
+      skillsCatalogBlock: skillsCatalogBlock,
       noteInstruction: memoryNoteEnabled ? l10n.memoryNoteInstruction : '',
       recallInstruction: memoryRecallEnabled
           ? l10n.memoryRecallInstruction
@@ -318,6 +332,7 @@ class AIService {
     String worldInfoBlock = '',
     String beforePresetWorldInfoBlock = '',
     String afterPresetWorldInfoBlock = '',
+    String skillsCatalogBlock = '',
     String globalMemoryBlock = '',
     String memoryBlock = '',
     bool memoryNoteEnabled = false,
@@ -331,6 +346,7 @@ class AIService {
       worldInfoBlock: worldInfoBlock,
       beforePresetWorldInfoBlock: beforePresetWorldInfoBlock,
       afterPresetWorldInfoBlock: afterPresetWorldInfoBlock,
+      skillsCatalogBlock: skillsCatalogBlock,
       globalMemoryBlock: globalMemoryBlock,
       memoryBlock: memoryBlock,
       memoryNoteEnabled: memoryNoteEnabled,
@@ -515,12 +531,18 @@ class AIService {
     final enableHistory = await _settingsService.getEnableHistory();
     final historyContextLength = await _settingsService
         .getHistoryContextLength();
+    final supportsTools = AIProviderFactory.supportsTools(config.apiType);
+    final enabledSkills = supportsTools
+        ? await _skillService.getEnabledSkills()
+        : const <AgentSkill>[];
+    final skillsCatalogBlock = SkillService.formatSkillsCatalog(enabledSkills);
     final systemPrompt = await _buildSystemPrompt(
       presetSystemPrompt,
       l10n,
       worldInfoBlock: worldInfoBlock,
       beforePresetWorldInfoBlock: beforePresetWorldInfoBlock,
       afterPresetWorldInfoBlock: afterPresetWorldInfoBlock,
+      skillsCatalogBlock: skillsCatalogBlock,
       globalMemoryBlock: globalMemoryBlock,
       memoryBlock: memoryBlock,
       memoryNoteEnabled: memoryNoteSink != null,
@@ -538,7 +560,6 @@ class AIService {
 
     DeepSeekSearchClient? webSearchClient;
     try {
-      final supportsTools = AIProviderFactory.supportsTools(config.apiType);
       final encoded = await _attachmentEncoder.encode(
         message: message,
         attachments: attachments,
@@ -600,6 +621,7 @@ class AIService {
           webSearchApiKey: webSearchApiKey,
           webSearchClient: webSearchClient,
           attachmentContext: encoded.textToolContext,
+          enabledSkills: enabledSkills,
           manager: manager,
           memoryNoteSink: memoryNoteSink,
           memoryRecallHandler: memoryRecallHandler,

@@ -163,6 +163,16 @@ class PathUtils {
     return backgroundsDir.path;
   }
 
+  /// 获取用户导入的 AI 技能（Skills）目录路径
+  static Future<String> getSkillsDirPath() async {
+    final appDir = await getAppDataDirectory();
+    final skillsDir = Directory('${appDir.path}/skills');
+    if (!await skillsDir.exists()) {
+      await skillsDir.create(recursive: true);
+    }
+    return skillsDir.path;
+  }
+
   /// 迁移旧数据到新位置（如果需要）
   ///
   /// 检查旧的应用文档目录中是否存在数据文件，如果存在且新位置不存在，

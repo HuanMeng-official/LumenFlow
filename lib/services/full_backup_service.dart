@@ -67,6 +67,7 @@ class FullBackupService {
     'backgrounds',
     'user_prompts',
     'character_studio_drafts',
+    'skills',
   ];
 
   static const Map<String, String> _roleBySubdir = <String, String>{
@@ -75,6 +76,7 @@ class FullBackupService {
     'backgrounds': 'background',
     'user_prompts': 'user_prompt',
     'character_studio_drafts': 'studio_draft',
+    'skills': 'skill',
   };
 
   static const Set<String> _ignoredFileNames = <String>{

@@ -3349,4 +3349,64 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get backupPassphraseEncryptAndExport => '加密并导出';
+
+  @override
+  String get skillsSectionTitle => 'AI 技能';
+
+  @override
+  String get skillsSectionFooter => '导入 SKILL.md 或技能压缩包后，AI 会在聊天中自动按需调用对应技能和参考资料。';
+
+  @override
+  String get skillsEmptyTitle => '还没有导入技能';
+
+  @override
+  String get skillsEmptyDesc => '支持导入单个 SKILL.md 文件，或包含 SKILL.md 与参考资料的 ZIP 技能包。';
+
+  @override
+  String get skillsImportAction => '导入技能（SKILL.md / ZIP）';
+
+  @override
+  String skillsImportSuccess(String name) => '已导入技能「$name」';
+
+  @override
+  String get skillsImportFailed => '导入技能失败';
+
+  @override
+  String get skillsImportInvalidFormat => '未识别到有效的技能文件。请确认导入的是 SKILL.md 或包含 SKILL.md 的 ZIP 压缩包。';
+
+  @override
+  String get skillsImportMissingSkillFile => '压缩包内未找到 SKILL.md 文件。';
+
+  @override
+  String get skillsImportAmbiguousSkillFile => '压缩包内包含多个 SKILL.md，请每次只导入一个技能包。';
+
+  @override
+  String get skillsImportTooLarge => '技能文件体积超过 10 MB 限制，无法导入。';
+
+  @override
+  String get skillsImportUnsafePath => '技能压缩包内包含不安全的文件路径，已拒绝导入。';
+
+  @override
+  String get skillsOverwriteTitle => '技能已存在';
+
+  @override
+  String skillsOverwriteConfirm(String name) => '已存在同名技能「$name」，是否用新导入的文件覆盖更新？';
+
+  @override
+  String get skillsOverwriteAction => '覆盖更新';
+
+  @override
+  String get skillsDeleteTitle => '删除技能';
+
+  @override
+  String skillsDeleteConfirm(String name) => '确定删除技能「$name」及其附带资料吗？';
+
+  @override
+  String skillsResourceCount(int count) => '$count 份参考资料';
+
+  @override
+  String get skillsDetailResources => '附带参考资料';
+
+  @override
+  String get skillsDetailInstructions => '技能指令';
 }

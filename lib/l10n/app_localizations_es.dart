@@ -3349,4 +3349,64 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get backupPassphraseEncryptAndExport => 'Cifrar y exportar';
+
+  @override
+  String get skillsSectionTitle => 'Habilidades de IA';
+
+  @override
+  String get skillsSectionFooter => 'Importa archivos SKILL.md o paquetes ZIP para que la IA cargue automáticamente los flujos y referencias adecuados cuando los necesite.';
+
+  @override
+  String get skillsEmptyTitle => 'Sin habilidades importadas';
+
+  @override
+  String get skillsEmptyDesc => 'Admite un archivo SKILL.md individual o un paquete ZIP con SKILL.md y documentos de referencia.';
+
+  @override
+  String get skillsImportAction => 'Importar habilidad (SKILL.md / ZIP)';
+
+  @override
+  String skillsImportSuccess(String name) => 'Habilidad "$name" importada';
+
+  @override
+  String get skillsImportFailed => 'Error al importar habilidad';
+
+  @override
+  String get skillsImportInvalidFormat => 'No es un archivo de habilidad válido. Selecciona un SKILL.md o un ZIP que contenga SKILL.md.';
+
+  @override
+  String get skillsImportMissingSkillFile => 'No se encontró ningún archivo SKILL.md en el paquete ZIP.';
+
+  @override
+  String get skillsImportAmbiguousSkillFile => 'El ZIP contiene varios archivos SKILL.md. Empaqueta solo una habilidad por ZIP.';
+
+  @override
+  String get skillsImportTooLarge => 'El archivo de habilidad supera el límite de 10 MB.';
+
+  @override
+  String get skillsImportUnsafePath => 'El paquete contiene una ruta de archivo no segura y fue rechazado.';
+
+  @override
+  String get skillsOverwriteTitle => 'La habilidad ya existe';
+
+  @override
+  String skillsOverwriteConfirm(String name) => 'Ya existe una habilidad llamada "$name". ¿Deseas sobrescribirla con el nuevo archivo?';
+
+  @override
+  String get skillsOverwriteAction => 'Sobrescribir';
+
+  @override
+  String get skillsDeleteTitle => 'Eliminar habilidad';
+
+  @override
+  String skillsDeleteConfirm(String name) => '¿Eliminar la habilidad "$name" y sus documentos adjuntos?';
+
+  @override
+  String skillsResourceCount(int count) => '$count archivos de referencia';
+
+  @override
+  String get skillsDetailResources => 'Referencias incluidas';
+
+  @override
+  String get skillsDetailInstructions => 'Instrucciones de la habilidad';
 }
