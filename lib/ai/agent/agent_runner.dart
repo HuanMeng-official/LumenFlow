@@ -15,12 +15,22 @@ class AgentRunner {
     required this.executor,
     this.maxIterations = 5,
     this.maxToolCallsPerRound = 16,
+    this.silentSideEffectTools = defaultSilentSideEffectTools,
   });
+
+  /// 纯写入型静默记忆工具：当模型在同一轮已向用户输出回复正文，且本轮调用的
+  /// 全部工具均属于此集合并执行成功时，直接结束本轮，避免再请求模型导致重复输出。
+  static const Set<String> defaultSilentSideEffectTools = <String>{
+    'save_global_memory',
+    'forget_global_memory',
+    'remember_note',
+  };
 
   final AIStreamingProvider provider;
   final AIToolExecutor executor;
   final int maxIterations;
   final int maxToolCallsPerRound;
+  final Set<String> silentSideEffectTools;
 
   Stream<AIStreamEvent> run(AIRequest request) async* {
     // Provider instances keep tool-loop state (Claude thinking blocks, Gemini
@@ -33,6 +43,8 @@ class AgentRunner {
 
     final messages = List<AIMessage>.from(request.messages);
     final tools = request.tools.isNotEmpty ? request.tools : executor.tools;
+    var hasEmittedAnswer = false;
+    var lastEmittedEndsWithNewline = true;
 
     for (var iteration = 0; iteration < maxIterations; iteration++) {
       final currentRequest = request.copyWith(
@@ -45,9 +57,21 @@ class AgentRunner {
       final answer = StringBuffer();
       final reasoning = StringBuffer();
       var toolCalls = const <AIToolCall>[];
+      var emittedAnswerInThisRound = false;
 
       await for (final event in provider.stream(currentRequest)) {
         if (event is AIAnswerDelta) {
+          if (event.text.isNotEmpty) {
+            if (!emittedAnswerInThisRound &&
+                hasEmittedAnswer &&
+                !lastEmittedEndsWithNewline &&
+                !event.text.startsWith('\n')) {
+              yield const AIAnswerDelta('\n\n');
+            }
+            emittedAnswerInThisRound = true;
+            hasEmittedAnswer = true;
+            lastEmittedEndsWithNewline = event.text.endsWith('\n');
+          }
           answer.write(event.text);
           yield event;
         } else if (event is AIReasoningDelta) {
@@ -74,6 +98,7 @@ class AgentRunner {
         ),
       );
 
+      final executedResults = <AIToolResult>[];
       for (var index = 0; index < toolCalls.length; index++) {
         final call = toolCalls[index];
         request.cancellationToken?.throwIfCancelled();
@@ -102,6 +127,7 @@ class AgentRunner {
           }
         }
 
+        executedResults.add(result);
         yield AIToolResultEvent(call: call, result: result);
         messages.add(
           AIMessage.tool(
@@ -113,6 +139,17 @@ class AgentRunner {
         );
       }
 
+      final hasSubstantiveAnswer = answer.toString().trim().isNotEmpty;
+      final onlySucceededSilentTools =
+          executedResults.isNotEmpty &&
+          executedResults.every(
+            (result) =>
+                !result.isError && silentSideEffectTools.contains(result.name),
+          );
+      if (hasSubstantiveAnswer && onlySucceededSilentTools) {
+        return;
+      }
+
       if (isLastIteration) {
         request.cancellationToken?.throwIfCancelled();
         // Give the model one tool-free turn to summarize the tool results
@@ -122,10 +159,22 @@ class AgentRunner {
           tools: const [],
           toolChoice: AIToolChoice.none,
         );
+        var emittedAnswerInFinal = false;
         await for (final event in provider.stream(finalRequest)) {
-          if (event is AIAnswerDelta ||
-              event is AIReasoningDelta ||
-              event is AIUsageEvent) {
+          if (event is AIAnswerDelta) {
+            if (event.text.isNotEmpty) {
+              if (!emittedAnswerInFinal &&
+                  hasEmittedAnswer &&
+                  !lastEmittedEndsWithNewline &&
+                  !event.text.startsWith('\n')) {
+                yield const AIAnswerDelta('\n\n');
+              }
+              emittedAnswerInFinal = true;
+              hasEmittedAnswer = true;
+              lastEmittedEndsWithNewline = event.text.endsWith('\n');
+            }
+            yield event;
+          } else if (event is AIReasoningDelta || event is AIUsageEvent) {
             yield event;
           }
         }
