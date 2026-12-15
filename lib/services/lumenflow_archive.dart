@@ -229,6 +229,8 @@ class LumenflowArchive {
       throw const FormatException('Lumenflow archive is too large');
     }
 
+    _preflightValidateZip(bytes);
+
     final Archive archive;
     try {
       archive = ZipDecoder().decodeBytes(bytes);
@@ -257,7 +259,7 @@ class LumenflowArchive {
       }
 
       final limit = name == _manifestPath ? _maxManifestBytes : _maxFileBytes;
-      if (file.size > limit) {
+      if (file.size < 0 || file.size > limit) {
         throw FormatException('File too large: $name');
       }
       declaredTotal += file.size;
@@ -418,6 +420,45 @@ class LumenflowArchive {
     }
 
     return ZipEncoder().encode(archive);
+  }
+
+  /// 在调用 `ZipDecoder.decodeBytes` 之前先检查中央目录，阻止符号链接预解压、
+  /// 负值 Zip64 尺寸绕过、超高条目数以及 LZMA 等大字典解压炸弹。
+  static void _preflightValidateZip(List<int> bytes) {
+    final directory = ZipDirectory();
+    try {
+      directory.read(InputMemoryStream(bytes));
+    } catch (_) {
+      _throwNotArchive(bytes);
+    }
+
+    if (directory.fileHeaders.length > _maxArchiveEntries) {
+      throw const FormatException('Too many entries in lumenflow archive');
+    }
+
+    var declaredTotal = 0;
+    for (final header in directory.fileHeaders) {
+      final entryMode = header.externalFileAttributes >> 16;
+      if (header.versionMadeBy >> 8 == 3 && (entryMode & 0xf000) == 0xa000) {
+        throw const FormatException('Symlink entries are not supported');
+      }
+      final zipFile = header.file;
+      if (zipFile == null) continue;
+
+      final method = zipFile.compressionMethod;
+      if (method != CompressionType.none && method != CompressionType.deflate) {
+        throw FormatException('Unsupported compression method: $method');
+      }
+
+      final size = zipFile.uncompressedSize;
+      if (size < 0 || size > _maxFileBytes) {
+        throw FormatException('Invalid archive entry size: ${zipFile.filename}');
+      }
+      declaredTotal += size;
+      if (declaredTotal > _maxTotalBytes) {
+        throw const FormatException('Lumenflow archive is too large');
+      }
+    }
   }
 
   static List<int> _decompressBounded(ArchiveFile file, int limit) {
