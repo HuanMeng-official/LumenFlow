@@ -44,7 +44,7 @@ class LocalWebParser {
   const LocalWebParser._();
 
   static const double bingWeight = 1.2;
-  static const double baiduWeight = 1.0;
+  static const double baiduWeight = 0.8;
   static const int rrfK = 60;
   static const int defaultMaxResults = 8;
   static const int maxResultsLimit = 8;
@@ -396,7 +396,7 @@ class LocalWebParser {
     return hits;
   }
 
-  /// 使用 RRF（倒数排名融合）去重并合并 Bing（权重 1.2）与百度（权重 1.0）结果。
+  /// 使用 RRF（倒数排名融合）去重并合并 Bing（权重 1.2）与百度（权重 0.8）结果。
   ///
   /// - Bing 使用还原后的真实 URL（去除末尾斜杠）作为去重键；
   /// - 百度使用清洗后的标题（小写、去空格与标点）作为去重键；
