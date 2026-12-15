@@ -100,7 +100,7 @@ class FullBackupService {
            appDataDirectoryProvider ?? PathUtils.getAppDataDirectory,
        _onPresetsReload =
            onPresetsReload ??
-           (() => PresetRepository().ensureLoaded(force: true));
+           (() => PresetRepository.instance.ensureLoaded(force: true));
 
   final ConversationDatabase _database;
   final SettingsService _settingsService;
@@ -257,107 +257,140 @@ class FullBackupService {
       await dbFile.parent.create(recursive: true);
     }
 
-    // 关闭当前数据库连接，并为当前本地数据创建临时回滚副本。
-    await _database.close();
+    // 在替换任何本地数据前先拍下当前设置与资料快照，确保后续失败也能完整回滚。
+    Map<String, dynamic>? previousSettings;
+    UserProfile? previousProfile;
+    try {
+      previousSettings = await _settingsService.exportSettingsToJson();
+    } catch (_) {
+      previousSettings = null;
+    }
+    try {
+      previousProfile = await _userService.getUserProfile();
+    } catch (_) {
+      previousProfile = null;
+    }
+
     final rollbackDir = await Directory.systemTemp.createTemp('lf_rollback_');
     try {
-      await _snapshotForRollback(
-        dbFile: dbFile,
-        appDataDir: appDataDir,
-        rollbackDir: rollbackDir,
-      );
+      await _database.runDuringMaintenance(() async {
+        await _snapshotForRollback(
+          dbFile: dbFile,
+          appDataDir: appDataDir,
+          rollbackDir: rollbackDir,
+        );
+      });
 
       try {
-        // 清理可能残留的 WAL/SHM/Journal 文件，避免旧日志覆盖新数据库。
-        await _deleteIfExists(File('$dbPath-wal'));
-        await _deleteIfExists(File('$dbPath-shm'));
-        await _deleteIfExists(File('$dbPath-journal'));
+        await _database.runDuringMaintenance(() async {
+          // 清理可能残留的 WAL/SHM/Journal 文件，避免旧日志覆盖新数据库。
+          await _deleteIfExists(File('$dbPath-wal'));
+          await _deleteIfExists(File('$dbPath-shm'));
+          await _deleteIfExists(File('$dbPath-journal'));
 
-        // 写入新数据库文件。
-        await dbFile.writeAsBytes(dbBytes, flush: true);
+          // 写入新数据库文件。
+          await dbFile.writeAsBytes(dbBytes, flush: true);
 
-        // 替换 5 个托管数据目录。
-        for (final subdir in managedSubdirectories) {
-          final targetDir = Directory(p.join(appDataDir.path, subdir));
-          if (await targetDir.exists()) {
-            await targetDir.delete(recursive: true);
-          }
-          final files = managedFilesBySubdir[subdir]!;
-          if (files.isEmpty) continue;
-          await targetDir.create(recursive: true);
-          for (final item in files) {
-            final relativeSegments = item.relPath
-                .split('/')
-                .where((s) => s.isNotEmpty)
-                .toList();
-            final destPath = p.joinAll([targetDir.path, ...relativeSegments]);
-            if (!p.isWithin(targetDir.path, destPath)) {
-              throw FormatException('Unsafe restored path: ${item.relPath}');
+          // 替换 5 个托管数据目录。
+          for (final subdir in managedSubdirectories) {
+            final targetDir = Directory(p.join(appDataDir.path, subdir));
+            if (await targetDir.exists()) {
+              await targetDir.delete(recursive: true);
             }
-            final destFile = File(destPath);
-            if (!await destFile.parent.exists()) {
-              await destFile.parent.create(recursive: true);
+            final files = managedFilesBySubdir[subdir]!;
+            if (files.isEmpty) continue;
+            await targetDir.create(recursive: true);
+            for (final item in files) {
+              final relativeSegments = item.relPath
+                  .split('/')
+                  .where((s) => s.isNotEmpty)
+                  .toList();
+              final destPath = p.joinAll([targetDir.path, ...relativeSegments]);
+              if (!p.isWithin(targetDir.path, destPath)) {
+                throw FormatException('Unsafe restored path: ${item.relPath}');
+              }
+              final destFile = File(destPath);
+              if (!await destFile.parent.exists()) {
+                await destFile.parent.create(recursive: true);
+              }
+              await destFile.writeAsBytes(item.bytes, flush: true);
             }
-            await destFile.writeAsBytes(item.bytes, flush: true);
           }
-        }
+        });
 
         // 重新打开数据库（自动触发 Schema 迁移）并重映射跨设备附件路径。
         await _database.db;
         final attachmentsDirPath = p.join(appDataDir.path, 'attachments');
         await _database.remapAttachmentPaths(attachmentsDirPath);
-      } catch (_) {
-        await _database.close();
-        await _restoreFromRollback(
-          dbFile: dbFile,
-          appDataDir: appDataDir,
-          rollbackDir: rollbackDir,
-        );
-        rethrow;
-      }
 
-      // 重映射聊天背景路径并导入设置（API Key 与 MCP 请求头自动进入系统级加密存储）。
-      final backgroundsDir = p.join(appDataDir.path, 'backgrounds');
-      final remappedSettings = Map<String, dynamic>.from(settingsMap);
-      final rawBgPath = remappedSettings['background_image_path'];
-      if (rawBgPath is String && rawBgPath.trim().isNotEmpty) {
-        final bgName = _crossPlatformBasename(rawBgPath);
-        final candidate =
-            bgName.isEmpty ? '' : p.join(backgroundsDir, bgName);
-        if (candidate.isNotEmpty &&
-            await PathUtils.isPathWithinDirectory(candidate, backgroundsDir) &&
-            await File(candidate).exists()) {
-          remappedSettings['background_image_path'] = candidate;
-        } else {
-          remappedSettings['background_image_path'] =
-              SettingsService.defaultBackgroundImagePath;
-        }
-      }
-      await _settingsService.importSettingsFromJson(
-        remappedSettings,
-        allowedBackgroundsDir: backgroundsDir,
-      );
-
-      // 重映射用户头像路径并恢复用户资料。
-      if (restoredProfile != null) {
-        var effectiveProfile = restoredProfile;
-        final rawAvatar = effectiveProfile.avatarPath;
-        if (rawAvatar != null && rawAvatar.trim().isNotEmpty) {
-          final avatarsDir = p.join(appDataDir.path, 'avatars');
-          final avatarName = _crossPlatformBasename(rawAvatar);
+        // 重映射聊天背景路径并导入设置（API Key 与 MCP 请求头自动进入系统级加密存储）。
+        final backgroundsDir = p.join(appDataDir.path, 'backgrounds');
+        final remappedSettings = Map<String, dynamic>.from(settingsMap);
+        final rawBgPath = remappedSettings['background_image_path'];
+        if (rawBgPath is String && rawBgPath.trim().isNotEmpty) {
+          final bgName = _crossPlatformBasename(rawBgPath);
           final candidate =
-              avatarName.isEmpty ? '' : p.join(avatarsDir, avatarName);
+              bgName.isEmpty ? '' : p.join(backgroundsDir, bgName);
           if (candidate.isNotEmpty &&
-              await PathUtils.isPathWithinDirectory(candidate, avatarsDir) &&
+              await PathUtils.isPathWithinDirectory(candidate, backgroundsDir) &&
               await File(candidate).exists()) {
-            effectiveProfile = effectiveProfile.copyWith(
-              avatarPath: candidate,
-            );
+            remappedSettings['background_image_path'] = candidate;
           } else {
-            effectiveProfile = effectiveProfile.copyWith(clearAvatarPath: true);
+            remappedSettings['background_image_path'] =
+                SettingsService.defaultBackgroundImagePath;
           }
         }
-        await _userService.saveUserProfile(effectiveProfile);
+        await _settingsService.importSettingsFromJson(
+          remappedSettings,
+          allowedBackgroundsDir: backgroundsDir,
+          clearMissingCollections: true,
+        );
+
+        // 重映射用户头像路径并恢复用户资料。
+        if (restoredProfile != null) {
+          var effectiveProfile = restoredProfile;
+          final rawAvatar = effectiveProfile.avatarPath;
+          if (rawAvatar != null && rawAvatar.trim().isNotEmpty) {
+            final avatarsDir = p.join(appDataDir.path, 'avatars');
+            final avatarName = _crossPlatformBasename(rawAvatar);
+            final candidate =
+                avatarName.isEmpty ? '' : p.join(avatarsDir, avatarName);
+            if (candidate.isNotEmpty &&
+                await PathUtils.isPathWithinDirectory(candidate, avatarsDir) &&
+                await File(candidate).exists()) {
+              effectiveProfile = effectiveProfile.copyWith(
+                avatarPath: candidate,
+              );
+            } else {
+              effectiveProfile = effectiveProfile.copyWith(clearAvatarPath: true);
+            }
+          }
+          await _userService.saveUserProfile(effectiveProfile);
+        }
+      } catch (_) {
+        await _database.runDuringMaintenance(() async {
+          await _restoreFromRollback(
+            dbFile: dbFile,
+            appDataDir: appDataDir,
+            rollbackDir: rollbackDir,
+          );
+        });
+        if (previousSettings != null) {
+          try {
+            await _settingsService.importSettingsFromJson(
+              previousSettings,
+              allowedBackgroundsDir: p.join(appDataDir.path, 'backgrounds'),
+              clearMissingCollections: true,
+            );
+          } catch (_) {}
+        }
+        if (previousProfile != null) {
+          try {
+            await _userService.saveUserProfile(previousProfile);
+          } catch (_) {}
+        }
+        _conversationService.clearCache();
+        rethrow;
       }
 
       // 清空内存缓存并刷新角色预设库（importSettingsFromJson 已自动刷新活跃平台配置缓存）。

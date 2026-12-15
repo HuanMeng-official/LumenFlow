@@ -83,9 +83,6 @@ class FlutterSecureStorageBackend implements SecureStorageBackend {
     } on MissingPluginException {
       _pluginUnavailable = true;
       return _missingPluginFallback[key];
-    } on FlutterError {
-      _pluginUnavailable = true;
-      return _missingPluginFallback[key];
     }
   }
 
@@ -100,9 +97,6 @@ class FlutterSecureStorageBackend implements SecureStorageBackend {
     } on MissingPluginException {
       _pluginUnavailable = true;
       _missingPluginFallback[key] = value;
-    } on FlutterError {
-      _pluginUnavailable = true;
-      _missingPluginFallback[key] = value;
     }
   }
 
@@ -115,9 +109,6 @@ class FlutterSecureStorageBackend implements SecureStorageBackend {
     try {
       await _storage.delete(key: key);
     } on MissingPluginException {
-      _pluginUnavailable = true;
-      _missingPluginFallback.remove(key);
-    } on FlutterError {
       _pluginUnavailable = true;
       _missingPluginFallback.remove(key);
     }

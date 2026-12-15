@@ -938,6 +938,7 @@ class SettingsService {
     Map<String, dynamic> settings, {
     bool overwrite = true,
     String? allowedBackgroundsDir,
+    bool clearMissingCollections = false,
   }) async {
     final prefs = await SharedPreferences.getInstance();
 
@@ -1137,8 +1138,11 @@ class SettingsService {
           ? rawPlatforms
           : jsonEncode(rawPlatforms);
       await savePlatforms(_parsePlatforms(platformsJson));
+    } else if (clearMissingCollections) {
+      await savePlatforms(const []);
     }
-    if (settings.containsKey(_currentPlatformIdKey)) {
+    if (settings.containsKey(_currentPlatformIdKey) &&
+        settings[_currentPlatformIdKey] is String) {
       await prefs.setString(
         _currentPlatformIdKey,
         settings[_currentPlatformIdKey] as String,
@@ -1148,6 +1152,8 @@ class SettingsService {
         settings[_mcpServersKey] != null) {
       final importedServers = _decodeMcpServersRaw(settings[_mcpServersKey]);
       await saveMcpServers(importedServers);
+    } else if (clearMissingCollections) {
+      await saveMcpServers(const []);
     }
 
     _invalidateActiveConfig();

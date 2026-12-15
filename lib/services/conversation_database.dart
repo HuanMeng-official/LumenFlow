@@ -104,16 +104,65 @@ class ConversationDatabase {
 
   // 异步锁 - 防止同一 isolate 内的并发写操作
   Completer<void>? _writeLock;
+  Completer<void>? _maintenanceLock;
+
+  static void _tryRollback(Database db) {
+    try {
+      db.execute('ROLLBACK');
+    } catch (_) {
+      // SQLite 可能已因磁盘满或 I/O 错误自动回滚，忽略二次异常以免掩盖原错误。
+    }
+  }
 
   /// 获取数据库实例
   Future<Database> get db async {
-    final pending = _initFuture;
-    if (pending != null) {
-      await pending;
-    } else if (_db == null) {
-      await _ensureInitialized();
+    while (true) {
+      final maintenance = _maintenanceLock;
+      if (maintenance != null) {
+        await maintenance.future;
+        continue;
+      }
+      final pending = _initFuture;
+      if (pending != null) {
+        await pending;
+      } else if (_db == null) {
+        await _ensureInitialized();
+      }
+      final current = _db;
+      if (current != null && _maintenanceLock == null) {
+        return current;
+      }
     }
-    return _db!;
+  }
+
+  /// 在独占维护窗口内关闭数据库并阻止并发重开，用于整库备份恢复与回滚。
+  Future<T> runDuringMaintenance<T>(Future<T> Function() action) {
+    return _synchronized(() async {
+      final gate = Completer<void>();
+      _maintenanceLock = gate;
+      try {
+        final pending = _initFuture;
+        if (pending != null) {
+          try {
+            await pending;
+          } catch (_) {
+            // 忽略进行中的初始化失败，继续关闭维护。
+          }
+        }
+        final existing = _db;
+        _db = null;
+        _initFuture = null;
+        existing?.close();
+        return await action();
+      } finally {
+        if (identical(_maintenanceLock, gate)) {
+          _maintenanceLock = null;
+        }
+        if (!gate.isCompleted) {
+          gate.complete();
+        }
+      }
+    });
   }
 
   /// 单飞初始化：并发调用共享同一个 Future，结束后清除以便失败重试。
@@ -153,7 +202,8 @@ class ConversationDatabase {
       final db = sqlite3.open(dbPath);
       opened = db;
 
-      // 启用外键约束，否则 ON DELETE CASCADE 不会生效
+      // 配置忙等待超时与外键约束，避免短暂锁竞争直接失败。
+      db.execute('PRAGMA busy_timeout = 5000');
       db.execute('PRAGMA foreign_keys = ON');
 
       // 建表与迁移放在同一个事务里，避免中途失败留下半套结构。
@@ -163,7 +213,7 @@ class ConversationDatabase {
         await _migrateSchema(db);
         db.execute('COMMIT');
       } catch (_) {
-        db.execute('ROLLBACK');
+        _tryRollback(db);
         rethrow;
       }
 
@@ -538,7 +588,7 @@ class ConversationDatabase {
 
       db.execute('COMMIT');
     } catch (e) {
-      db.execute('ROLLBACK');
+      _tryRollback(db);
       rethrow;
     }
   }
@@ -878,7 +928,7 @@ class ConversationDatabase {
 
         db.execute('COMMIT');
       } catch (_) {
-        db.execute('ROLLBACK');
+        _tryRollback(db);
         rethrow;
       }
     });
@@ -1043,7 +1093,7 @@ class ConversationDatabase {
 
         db.execute('COMMIT');
       } catch (_) {
-        db.execute('ROLLBACK');
+        _tryRollback(db);
         rethrow;
       }
     });
@@ -1122,7 +1172,7 @@ class ConversationDatabase {
         _touchConversation(db, conversationId, message.timestamp);
         db.execute('COMMIT');
       } catch (_) {
-        db.execute('ROLLBACK');
+        _tryRollback(db);
         rethrow;
       }
     });
@@ -1178,7 +1228,7 @@ class ConversationDatabase {
         _touchConversation(db, conversationId, message.timestamp);
         db.execute('COMMIT');
       } catch (_) {
-        db.execute('ROLLBACK');
+        _tryRollback(db);
         rethrow;
       }
     });
@@ -1201,7 +1251,7 @@ class ConversationDatabase {
         db.execute('DELETE FROM conversations WHERE id = ?', [conversationId]);
         db.execute('COMMIT');
       } catch (_) {
-        db.execute('ROLLBACK');
+        _tryRollback(db);
         rethrow;
       }
     });
@@ -1278,7 +1328,7 @@ class ConversationDatabase {
         );
         db.execute('COMMIT');
       } catch (_) {
-        db.execute('ROLLBACK');
+        _tryRollback(db);
         rethrow;
       }
     });
@@ -1331,7 +1381,7 @@ class ConversationDatabase {
         );
         db.execute('COMMIT');
       } catch (_) {
-        db.execute('ROLLBACK');
+        _tryRollback(db);
         rethrow;
       }
     });
@@ -1595,7 +1645,7 @@ class ConversationDatabase {
         }
         db.execute('COMMIT');
       } catch (_) {
-        db.execute('ROLLBACK');
+        _tryRollback(db);
         rethrow;
       }
     });
@@ -1782,7 +1832,7 @@ class ConversationDatabase {
         db.execute('COMMIT');
         return updated;
       } catch (_) {
-        db.execute('ROLLBACK');
+        _tryRollback(db);
         rethrow;
       }
     });
@@ -1805,9 +1855,17 @@ class ConversationDatabase {
 
   /// 关闭数据库连接，并把初始化状态重置为未初始化。
   Future<void> close() async {
-    final db = _db;
-    _db = null;
-    _initFuture = null;
-    db?.close();
+    await _synchronized(() async {
+      final pending = _initFuture;
+      if (pending != null) {
+        try {
+          await pending;
+        } catch (_) {}
+      }
+      final db = _db;
+      _db = null;
+      _initFuture = null;
+      db?.close();
+    });
   }
 }
