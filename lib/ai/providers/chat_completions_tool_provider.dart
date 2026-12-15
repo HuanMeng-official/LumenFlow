@@ -653,7 +653,7 @@ class ChatCompletionsToolProvider implements AIStreamingProvider {
     required bool includeStreamUsage,
   }) {
     final uri = _resolveUrl(request.endpoint);
-    final httpRequest = http.Request('POST', uri);
+    final httpRequest = http.Request('POST', uri)..followRedirects = false;
 
     httpRequest.headers['Content-Type'] = 'application/json';
     httpRequest.headers['Accept'] = 'text/event-stream, application/json';
@@ -707,7 +707,9 @@ class ChatCompletionsToolProvider implements AIStreamingProvider {
     }
 
     final uri = Uri.tryParse(raw);
-    if (uri == null || !uri.hasScheme) {
+    if (uri == null ||
+        (uri.scheme != 'http' && uri.scheme != 'https') ||
+        uri.host.isEmpty) {
       throw const AIError(
         type: AIErrorType.invalidResponse,
         message: 'Invalid API endpoint',

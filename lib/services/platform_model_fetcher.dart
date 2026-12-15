@@ -1,12 +1,60 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import '../ai/providers/claude_tool_provider.dart';
 import '../models/ai_platform.dart';
 
+const Duration _modelFetchTimeout = Duration(seconds: 20);
+const int _maxModelResponseBytes = 5 * 1024 * 1024;
+const int _maxErrorSnippetChars = 512;
+
+Uri _parseValidatedModelsUri(String rawUrl) {
+  final uri = Uri.tryParse(rawUrl.trim());
+  if (uri == null ||
+      (uri.scheme != 'http' && uri.scheme != 'https') ||
+      uri.host.isEmpty) {
+    throw const FormatException('Invalid API endpoint');
+  }
+  return uri;
+}
+
+String _redactUriForError(Uri uri) {
+  return uri.replace(userInfo: '', query: '', fragment: '').toString();
+}
+
+String _truncateErrorBody(String body) {
+  final trimmed = body.trim();
+  if (trimmed.length <= _maxErrorSnippetChars) return trimmed;
+  return '${trimmed.substring(0, _maxErrorSnippetChars)}...';
+}
+
+Future<String> _readBoundedResponseBody(HttpClientResponse response) async {
+  final bytes = <int>[];
+  await for (final chunk in response.timeout(_modelFetchTimeout)) {
+    if (bytes.length + chunk.length > _maxModelResponseBytes) {
+      throw const FormatException('API response exceeds size limit');
+    }
+    bytes.addAll(chunk);
+  }
+  return utf8.decode(bytes, allowMalformed: true);
+}
+
+List<String> _extractIdList(dynamic rawList) {
+  if (rawList is! List) {
+    throw Exception('API returned invalid format');
+  }
+  return rawList
+      .whereType<Map>()
+      .map((m) => m['id'])
+      .whereType<String>()
+      .where((id) => id.isNotEmpty)
+      .toList();
+}
+
 /// 从 AI 平台接口拉取可用模型 ID 列表的共享辅助工具。
 Future<List<String>> fetchPlatformModelsFromApi(AIPlatform platform) async {
-  final client = HttpClient()..connectionTimeout = const Duration(seconds: 20);
+  final client = HttpClient()..connectionTimeout = _modelFetchTimeout;
   var normalizedEndpoint = platform.endpoint.trim();
   while (normalizedEndpoint.endsWith('/')) {
     normalizedEndpoint =
@@ -32,22 +80,23 @@ Future<List<String>> fetchPlatformModelsFromApi(AIPlatform platform) async {
       if (endpoint.endsWith('/models')) {
         endpoint = endpoint.substring(0, endpoint.length - '/models'.length);
       }
-      final modelsUrl = '$endpoint/models';
-      final request = await client.getUrl(Uri.parse(modelsUrl));
+      final modelsUri = _parseValidatedModelsUri('$endpoint/models');
+      final request = await client.getUrl(modelsUri).timeout(_modelFetchTimeout);
+      request.followRedirects = false;
       if (platform.apiKey.isNotEmpty) {
         request.headers.add('x-goog-api-key', platform.apiKey);
       }
-      final response = await request.close();
-      final responseBody = await response.transform(utf8.decoder).join();
+      final response = await request.close().timeout(_modelFetchTimeout);
+      final responseBody = await _readBoundedResponseBody(response);
 
       if (response.statusCode != 200) {
         throw Exception(
-          'API returned error: ${response.statusCode}\nURL: $modelsUrl\n$responseBody',
+          'API returned error: ${response.statusCode}\nURL: ${_redactUriForError(modelsUri)}\n${_truncateErrorBody(responseBody)}',
         );
       }
 
       final data = jsonDecode(responseBody);
-      if (data is Map && data.containsKey('models')) {
+      if (data is Map && data['models'] is List) {
         final modelsData = data['models'] as List;
         const excludedPatterns = [
           'embedding',
@@ -61,9 +110,12 @@ Future<List<String>> fetchPlatformModelsFromApi(AIPlatform platform) async {
           'deep-research',
         ];
         return modelsData
+            .whereType<Map>()
             .where((m) {
-              final name = m['name'] as String? ?? '';
-              final methods = m['supportedGenerationMethods'] as List? ?? [];
+              final name = m['name'];
+              if (name is! String || name.isEmpty) return false;
+              final rawMethods = m['supportedGenerationMethods'];
+              final methods = rawMethods is List ? rawMethods : const [];
               if (!methods.contains('generateContent') &&
                   !methods.contains('interactions')) {
                 return false;
@@ -80,50 +132,51 @@ Future<List<String>> fetchPlatformModelsFromApi(AIPlatform platform) async {
     }
 
     if (platform.type == 'zhipu') {
-      final modelsUrl = '$normalizedEndpoint/models';
-      final request = await client.getUrl(Uri.parse(modelsUrl));
+      final modelsUri = _parseValidatedModelsUri('$normalizedEndpoint/models');
+      final request = await client.getUrl(modelsUri).timeout(_modelFetchTimeout);
+      request.followRedirects = false;
       if (platform.apiKey.isNotEmpty) {
         request.headers.add('Authorization', 'Bearer ${platform.apiKey}');
       }
-      final response = await request.close();
-      final responseBody = await response.transform(utf8.decoder).join();
+      final response = await request.close().timeout(_modelFetchTimeout);
+      final responseBody = await _readBoundedResponseBody(response);
 
       if (response.statusCode != 200) {
         throw Exception(
-          'API returned error: ${response.statusCode}\n$responseBody',
+          'API returned error: ${response.statusCode}\n${_truncateErrorBody(responseBody)}',
         );
       }
       final data = jsonDecode(responseBody);
       if (data is Map && data.containsKey('data')) {
-        return (data['data'] as List).map((m) => m['id'] as String).toList();
+        return _extractIdList(data['data']);
       }
       throw Exception('API returned invalid format');
     }
 
     if (platform.type == 'claude') {
-      final modelsUrl = '$normalizedEndpoint/models';
-      final request = await client.getUrl(Uri.parse(modelsUrl));
-      request.headers.add('X-Api-Key', platform.apiKey);
+      final modelsUri = _parseValidatedModelsUri('$normalizedEndpoint/models');
+      final request = await client.getUrl(modelsUri).timeout(_modelFetchTimeout);
+      request.followRedirects = false;
+      if (platform.apiKey.isNotEmpty) {
+        request.headers.add('X-Api-Key', platform.apiKey);
+      }
       request.headers.add(
         'anthropic-version',
         ClaudeToolProvider.defaultAnthropicVersion,
       );
       request.headers.add('Content-Type', 'application/json');
 
-      final response = await request.close();
-      final responseBody = await response.transform(utf8.decoder).join();
+      final response = await request.close().timeout(_modelFetchTimeout);
+      final responseBody = await _readBoundedResponseBody(response);
 
       if (response.statusCode != 200) {
         throw Exception(
-          'API returned error: ${response.statusCode}\nURL: $modelsUrl\n$responseBody',
+          'API returned error: ${response.statusCode}\nURL: ${_redactUriForError(modelsUri)}\n${_truncateErrorBody(responseBody)}',
         );
       }
       final data = jsonDecode(responseBody);
       if (data is Map && data.containsKey('data')) {
-        return (data['data'] as List)
-            .where((m) => m is Map && m['id'] != null)
-            .map((m) => m['id'] as String)
-            .toList();
+        return _extractIdList(data['data']);
       }
       throw Exception('API returned invalid format');
     }
@@ -136,7 +189,9 @@ Future<List<String>> fetchPlatformModelsFromApi(AIPlatform platform) async {
     } else {
       modelsUrl = '$normalizedEndpoint/v1/models';
     }
-    final request = await client.getUrl(Uri.parse(modelsUrl));
+    final modelsUri = _parseValidatedModelsUri(modelsUrl);
+    final request = await client.getUrl(modelsUri).timeout(_modelFetchTimeout);
+    request.followRedirects = false;
     if (platform.apiKey.isNotEmpty) {
       request.headers.add('Authorization', 'Bearer ${platform.apiKey}');
       if (platform.type == 'xiaomimimo') {
@@ -144,20 +199,20 @@ Future<List<String>> fetchPlatformModelsFromApi(AIPlatform platform) async {
       }
     }
 
-    final response = await request.close();
-    final responseBody = await response.transform(utf8.decoder).join();
+    final response = await request.close().timeout(_modelFetchTimeout);
+    final responseBody = await _readBoundedResponseBody(response);
 
     if (response.statusCode != 200) {
       throw Exception(
-        'API returned error: ${response.statusCode}\n$responseBody',
+        'API returned error: ${response.statusCode}\n${_truncateErrorBody(responseBody)}',
       );
     }
     final data = jsonDecode(responseBody);
     if (data is Map && data.containsKey('data')) {
-      return (data['data'] as List).map((m) => m['id'] as String).toList();
+      return _extractIdList(data['data']);
     }
     throw Exception('API returned invalid format');
   } finally {
-    client.close();
+    client.close(force: true);
   }
 }

@@ -1041,7 +1041,8 @@ class ResponsesToolProvider
   }
 
   http.Request _buildRequest(AIRequest request) {
-    final httpRequest = http.Request('POST', _resolveUrl(request.endpoint));
+    final httpRequest = http.Request('POST', _resolveUrl(request.endpoint))
+      ..followRedirects = false;
 
     httpRequest.headers['Content-Type'] = 'application/json';
     httpRequest.headers['Accept'] = 'text/event-stream, application/json';
@@ -1208,7 +1209,9 @@ class ResponsesToolProvider
     }
 
     final uri = Uri.tryParse(raw);
-    if (uri == null || !uri.hasScheme) {
+    if (uri == null ||
+        (uri.scheme != 'http' && uri.scheme != 'https') ||
+        uri.host.isEmpty) {
       throw const AIError(
         type: AIErrorType.invalidResponse,
         message: 'Invalid API endpoint',

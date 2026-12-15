@@ -635,6 +635,16 @@ class McpClient implements McpConnection {
     );
   }
 
+  Uri _parseServerUri() {
+    final uri = Uri.tryParse(config.url.trim());
+    if (uri == null ||
+        (uri.scheme != 'http' && uri.scheme != 'https') ||
+        uri.host.isEmpty) {
+      throw const McpException('Invalid MCP server URL');
+    }
+    return uri;
+  }
+
   Future<dynamic> _post(
     Map<String, dynamic> payload, {
     required String method,
@@ -644,7 +654,8 @@ class McpClient implements McpConnection {
     bool stateless = false,
     String? protocolVersionOverride,
   }) async {
-    final request = http.Request('POST', Uri.parse(config.url));
+    final request = http.Request('POST', _parseServerUri())
+      ..followRedirects = false;
     request.headers.addAll(
       _buildHeaders(
         method: method,
@@ -713,8 +724,12 @@ class McpClient implements McpConnection {
         // Fall through to plain HTTP error formatting.
       }
     }
+    const maxErrorChars = 512;
+    final safeBody = trimmed.length > maxErrorChars
+        ? '${trimmed.substring(0, maxErrorChars)}...'
+        : trimmed;
     return McpException(
-      'HTTP $statusCode: $body',
+      'HTTP $statusCode: $safeBody',
       code: statusCode,
       httpStatus: statusCode,
     );
@@ -804,7 +819,8 @@ class McpClient implements McpConnection {
     String? protocolVersion,
   ) async {
     try {
-      final request = http.Request('DELETE', Uri.parse(config.url));
+      final request = http.Request('DELETE', _parseServerUri())
+        ..followRedirects = false;
       request.headers.addAll({
         ...config.headers,
         'mcp-session-id': sessionId,
