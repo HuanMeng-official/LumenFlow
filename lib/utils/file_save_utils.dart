@@ -65,8 +65,12 @@ Future<SaveExportResult> saveExportBytes({
     await targetDir.create(recursive: true);
   }
 
-  final targetFile = File('${targetDir.path}/$fileName');
-  await targetFile.writeAsBytes(bytes);
+  final safeFileName = _sanitizeExportFileName(fileName);
+  final targetFile = File(p.join(targetDir.path, safeFileName));
+  if (!p.isWithin(p.normalize(targetDir.path), p.normalize(targetFile.path))) {
+    throw FormatException('Unsafe export file name: $fileName');
+  }
+  await targetFile.writeAsBytes(bytes, flush: true);
 
   return SaveExportResult(
     filePath: targetFile.path,
@@ -74,11 +78,24 @@ Future<SaveExportResult> saveExportBytes({
   );
 }
 
+String _sanitizeExportFileName(String rawName) {
+  final normalized = rawName.replaceAll('\\', '/');
+  var base = p.posix.basename(normalized).trim();
+  base = base
+      .replaceAll(RegExp(r'[\\/:*?"<>|\u0000-\u001F]'), '_')
+      .replaceAll('..', '_')
+      .trim();
+  if (base.isEmpty || base == '.' || base == '..') {
+    return 'lumenflow_export.bin';
+  }
+  return base;
+}
+
 String _mimeTypeForFileName(String fileName) {
   switch (p.extension(fileName).toLowerCase()) {
     case '.json':
-    case '.lumenflow':
       return 'application/json';
+    case '.lumenflow':
     case '.zip':
       return 'application/zip';
     case '.pdf':

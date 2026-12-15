@@ -48,10 +48,20 @@ class AttachmentEncoder {
       return EncodedUserMessage(text: message, parts: const []);
     }
 
-    final totalSize = attachments.fold<int>(
-      0,
-      (sum, attachment) => sum + (attachment.fileSize ?? 0),
-    );
+    final attachmentsDirPath = await PathUtils.getAttachmentsDirPath();
+    var totalSize = 0;
+    for (final attachment in attachments) {
+      if (attachment.filePath != null &&
+          await PathUtils.isPathWithinDirectory(
+            attachment.filePath!,
+            attachmentsDirPath,
+          ) &&
+          await _fileService.fileExists(attachment.filePath!)) {
+        totalSize += await _fileService.getFileSize(attachment.filePath!);
+      } else {
+        totalSize += attachment.fileSize ?? 0;
+      }
+    }
     if (totalSize > maxTotalAttachmentsSize) {
       throw Exception(
         l10n.providerTotalSizeExceeded(maxTotalAttachmentsSize ~/ (1024 * 1024)),
@@ -164,8 +174,8 @@ class AttachmentEncoder {
       }
 
       final file = File(attachment.filePath!);
-      final fileSize =
-          attachment.fileSize ?? await _fileService.getFileSize(attachment.filePath!);
+      // 始终以磁盘真实文件大小为准，防止伪造或缺失元数据绕过体积上限。
+      final fileSize = await _fileService.getFileSize(attachment.filePath!);
 
       if (fileSize > maxFileSizeForBase64) {
         return AITextPart(

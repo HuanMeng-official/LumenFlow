@@ -1560,8 +1560,11 @@ class ConversationService {
         if (await file.exists()) {
           final fileBytes = await file.readAsBytes();
 
-          // 生成唯一的文件名
-          String baseName = attachment.fileName;
+          // 生成唯一且安全的文件名，避免 ZIP 路径遍历
+          String baseName = _sanitizeAttachmentName(attachment.fileName);
+          if (baseName.isEmpty) {
+            baseName = 'attachment_${usedNames.length + 1}';
+          }
           String zipPath = 'attachments/$baseName';
           int counter = 1;
 

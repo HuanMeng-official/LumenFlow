@@ -6,8 +6,17 @@ import '../utils/path_utils.dart';
 import '../models/attachment.dart';
 
 class FileService {
-  int _importedAttachmentCounter = 0;
-  int _attachmentCounter = 0;
+  static final RegExp _safeExtensionPattern = RegExp(r'^\.[A-Za-z0-9]{1,16}$');
+  static int _importedAttachmentCounter = 0;
+  static int _attachmentCounter = 0;
+
+  static String _sanitizeExtension(String rawPathOrName) {
+    final ext = path.extension(rawPathOrName);
+    if (_safeExtensionPattern.hasMatch(ext)) {
+      return ext.toLowerCase();
+    }
+    return '';
+  }
 
   Future<String> saveAttachment(File file) async {
     final attachmentsDirPath = await PathUtils.getAttachmentsDirPath();
@@ -16,7 +25,7 @@ class FileService {
     final stamp = DateTime.now().microsecondsSinceEpoch;
     final counter = _attachmentCounter++;
     final fileName =
-        'attachment_${stamp}_$counter${path.extension(file.path)}';
+        'attachment_${stamp}_$counter${_sanitizeExtension(file.path)}';
     final savedFile = File(path.join(attachmentsDir.path, fileName));
 
     await file.copy(savedFile.path);
@@ -27,7 +36,7 @@ class FileService {
   Future<String> saveAttachmentBytes(List<int> bytes, String fileName) async {
     final attachmentsDirPath = await PathUtils.getAttachmentsDirPath();
     final attachmentsDir = Directory(attachmentsDirPath);
-    final extension = path.extension(fileName);
+    final extension = _sanitizeExtension(fileName);
     final stamp = DateTime.now().microsecondsSinceEpoch;
     final counter = _importedAttachmentCounter++;
     final savedFile = File(

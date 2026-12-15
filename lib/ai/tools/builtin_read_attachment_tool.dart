@@ -95,8 +95,8 @@ class BuiltInReadAttachmentTool implements AIToolExecutor {
     }
 
     try {
-      final fileSize =
-          attachment.fileSize ?? await _fileService.getFileSize(filePath);
+      // 始终以磁盘真实文件大小为准，避免伪造元数据绕过上限。
+      final fileSize = await _fileService.getFileSize(filePath);
       if (fileSize > maxReadableBytes) {
         return _error(
           call,

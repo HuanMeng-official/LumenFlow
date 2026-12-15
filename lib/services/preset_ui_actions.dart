@@ -257,6 +257,10 @@ class PresetUiActions {
     final safeName = preset.name
         .replaceAll(RegExp(r'[^\w一-鿿-]'), '')
         .replaceAll(RegExp(r'\s+'), '_');
+    final safeId = preset.id
+        .replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_')
+        .trim();
+    final fallbackBase = safeId.isEmpty ? 'preset' : safeId;
 
     try {
       final isText =
@@ -264,7 +268,7 @@ class PresetUiActions {
           !preset.systemPrompt.trimLeft().startsWith('<system_instruction');
       if (!isText) {
         final bytes = await _promptService.exportCharacterCardArchive(preset);
-        final fileName = '${safeName.isEmpty ? preset.id : safeName}.lumenflow';
+        final fileName = '${safeName.isEmpty ? fallbackBase : safeName}.lumenflow';
         final result = await saveExportBytes(fileName: fileName, bytes: bytes);
         if (result.isCancelled) return;
         if (context.mounted) {
@@ -289,7 +293,7 @@ class PresetUiActions {
         return;
       }
       final fileName =
-          '${safeName.isEmpty ? preset.id : safeName}_${DateTime.now().millisecondsSinceEpoch}.txt';
+          '${safeName.isEmpty ? fallbackBase : safeName}_${DateTime.now().millisecondsSinceEpoch}.txt';
       final result = await saveExportBytes(
         fileName: fileName,
         bytes: utf8.encode(content),

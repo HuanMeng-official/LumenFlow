@@ -75,6 +75,10 @@ class CharacterCardArchivePreview {
 
 /// 预设提示词服务，负责加载和管理预设提示词
 class PromptService {
+  static final RegExp _safePresetIdPattern = RegExp(r'^[A-Za-z0-9_-]{1,128}$');
+
+  static bool _isSafePresetId(String id) => _safePresetIdPattern.hasMatch(id);
+
   PromptService({
     SettingsService? settingsService,
     AssetBundle? assetBundle,
@@ -322,6 +326,9 @@ class PromptService {
     bool useCharacterDirectory = false,
   }) async {
     try {
+      if (!_isSafePresetId(id)) {
+        return null;
+      }
       final normalized = await AvatarService.normalizePng(
         bytes,
         maxDimension: maxDimension,
@@ -329,6 +336,12 @@ class PromptService {
       );
       if (useCharacterDirectory) {
         final presetDir = Directory(path.join(userPresetsDir.path, id));
+        if (!path.isWithin(
+          path.normalize(userPresetsDir.path),
+          path.normalize(presetDir.path),
+        )) {
+          return null;
+        }
         await presetDir.create(recursive: true);
         final file = File(path.join(presetDir.path, '$kind.png'));
         await file.writeAsBytes(normalized, flush: true);
@@ -336,6 +349,12 @@ class PromptService {
       }
       final fileName = '$id.$kind.png';
       final file = File(path.join(userPresetsDir.path, fileName));
+      if (!path.isWithin(
+        path.normalize(userPresetsDir.path),
+        path.normalize(file.path),
+      )) {
+        return null;
+      }
       await file.writeAsBytes(normalized, flush: true);
       return fileName;
     } catch (_) {
@@ -1983,9 +2002,16 @@ class PromptService {
     final existing = existingIndex >= 0 ? currentPresets[existingIndex] : null;
 
     final id = existing?.id ?? 'user_${DateTime.now().microsecondsSinceEpoch}';
+    if (!_isSafePresetId(id)) {
+      throw FormatException('Unsafe preset id: $id');
+    }
+    final normalizedUserPresetsRoot = path.normalize(userPresetsDir.path);
     final extension = isXml ? 'xml' : 'txt';
     final promptRelPath = '$id/character.$extension';
     final promptDest = File(path.join(userPresetsDir.path, promptRelPath));
+    if (!path.isWithin(normalizedUserPresetsRoot, path.normalize(promptDest.path))) {
+      throw FormatException('Unsafe preset prompt path: $promptRelPath');
+    }
     await promptDest.parent.create(recursive: true);
     await promptDest.writeAsString(validation.content);
 
@@ -2059,6 +2085,12 @@ class PromptService {
     final stageAvatarPaths = <String, String>{};
     final stageIllustrationPaths = <String, String>{};
     final stagesRootDir = Directory(path.join(userPresetsDir.path, '$id/stages'));
+    if (!path.isWithin(
+      normalizedUserPresetsRoot,
+      path.normalize(stagesRootDir.path),
+    )) {
+      throw FormatException('Unsafe preset stages directory for id: $id');
+    }
 
     if (validatedGrowth != null) {
       final activeStageIds = validatedGrowth.stages.map((s) => s.id).toSet();
