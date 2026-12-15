@@ -14,6 +14,7 @@ class NotificationService {
       FlutterLocalNotificationsPlugin();
 
   bool _isInitialized = false;
+  Future<void>? _initFuture;
 
   /// 应用是否在前台
   bool _isAppInForeground = true;
@@ -30,6 +31,24 @@ class NotificationService {
   /// 配置通知插件并请求必要权限
   Future<void> initialize() async {
     if (_isInitialized) return;
+    final pending = _initFuture;
+    if (pending != null) {
+      return pending;
+    }
+
+    final future = _initializeInternal();
+    _initFuture = future;
+    try {
+      await future;
+    } finally {
+      if (identical(_initFuture, future)) {
+        _initFuture = null;
+      }
+    }
+  }
+
+  Future<void> _initializeInternal() async {
+    if (_isInitialized) return;
 
     const initializationSettingsAndroid =
         AndroidInitializationSettings('@mipmap/ic_launcher');
@@ -41,7 +60,7 @@ class NotificationService {
     final initializationSettingsWindows = WindowsInitializationSettings(
       appName: 'LumenFlow',
       appUserModelId: 'com.lumenflow.app',
-      guid: '550E8400-E29B-41D4-A716-446655440000',
+      guid: '7C2E9A41-8B53-4F26-9E14-A6C0D8B3E512',
     );
 
     final initializationSettingsLinux = LinuxInitializationSettings(
@@ -90,12 +109,12 @@ class NotificationService {
       return;
     }
 
-    // 获取内容预览（最多 100 个字符）
+    // 获取内容预览（按 Unicode 码点截断最多 100 字，避免截断 Emoji 代理对）
     String preview = content.trim();
     if (preview.isEmpty) {
       preview = 'AI 回复已完成';
-    } else if (preview.length > 100) {
-      preview = '${preview.substring(0, 97)}...';
+    } else if (preview.runes.length > 100) {
+      preview = '${String.fromCharCodes(preview.runes.take(97))}...';
     }
 
     // 使用对话标题作为通知标题，如果未提供则使用默认标题
@@ -142,7 +161,6 @@ class NotificationService {
       title: title, // 标题 - 使用对话标题
       body: preview, // 内容 - 使用预览内容
       notificationDetails: notificationDetails,
-      payload: content, // 点击时传递完整内容
     );
 
   }

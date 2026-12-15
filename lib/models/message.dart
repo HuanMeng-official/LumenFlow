@@ -95,7 +95,7 @@ class Message {
       tokenUsage: TokenUsage.fromJson(json['tokenUsage']),
       isUser: json['isUser'],
       timestamp: DateTime.parse(json['timestamp']),
-      status: MessageStatus.values[json['status']],
+      status: _parseMessageStatus(json['status']),
       attachments: attachmentsJson.map((a) => Attachment.fromJson(a)).toList(),
       variants: variants,
       activeVariantIndex: activeIndex,
@@ -174,7 +174,7 @@ class MessageVariant {
       ),
       tokenUsage: TokenUsage.fromJson(json['tokenUsage']),
       timestamp: DateTime.parse(json['timestamp'] as String),
-      status: MessageStatus.values[json['status'] as int],
+      status: _parseMessageStatus(json['status']),
       toolCalls: rawToolCalls
           .map(
             (value) => MessageToolCall.fromJson(
@@ -292,3 +292,10 @@ class MessageToolCall {
 /// - error: 消息发送/接收失败
 /// - stopped: 消息生成被用户手动停止
 enum MessageStatus { sending, sent, error, stopped }
+
+MessageStatus _parseMessageStatus(dynamic raw) {
+  if (raw is int && raw >= 0 && raw < MessageStatus.values.length) {
+    return MessageStatus.values[raw];
+  }
+  return MessageStatus.sent;
+}

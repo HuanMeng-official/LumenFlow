@@ -139,13 +139,10 @@ class CharacterStudioDraftService {
       final dir = _resolveDraftDir(root, draft.id);
       await dir.create(recursive: true);
 
-      // 原子写入 draft.json，避免写入中断导致损坏。
+      // 原子替换 draft.json（不先删旧文件），避免写入中断或文件锁冲突导致草稿丢失。
       final metaFile = File(path.join(dir.path, 'draft.json'));
       final tmpFile = File(path.join(dir.path, 'draft.json.tmp'));
       await tmpFile.writeAsString(jsonEncode(draft.toJson()), flush: true);
-      if (await metaFile.exists()) {
-        await metaFile.delete();
-      }
       await tmpFile.rename(metaFile.path);
 
       Future<void> syncFile(String rel, Uint8List? bytes) async {

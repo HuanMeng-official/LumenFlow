@@ -294,7 +294,12 @@ class WorldInfoService {
         continue;
       }
 
-      if (!stickyActive && _isCoolingDown(entry, timing)) {
+      if (!stickyActive &&
+          _isCoolingDown(
+            entry,
+            timing,
+            matchedLatest: timing.distanceFromEnd == 0,
+          )) {
         reasons[entry.id] = WorldInfoSkipReason.cooldown;
         continue;
       }
@@ -346,7 +351,11 @@ class WorldInfoService {
               continue;
             }
             // 递归激活同样受冷却约束，避免绕过直接命中阶段的冷却检查。
-            if (_isCoolingDown(entry, _scanEntryTiming(entry, messages))) {
+            if (_isCoolingDown(
+              entry,
+              _scanEntryTiming(entry, messages),
+              viaRecursion: true,
+            )) {
               reasons[entry.id] = WorldInfoSkipReason.cooldown;
               continue;
             }
@@ -489,8 +498,21 @@ class WorldInfoService {
     );
   }
 
-  static bool _isCoolingDown(WorldInfoEntry entry, _EntryTiming timing) {
+  static bool _isCoolingDown(
+    WorldInfoEntry entry,
+    _EntryTiming timing, {
+    bool viaRecursion = false,
+    bool matchedLatest = false,
+  }) {
     if (entry.cooldown <= 0) return false;
+    if (viaRecursion || !matchedLatest) {
+      final last = timing.lastMatchIndex;
+      if (last != null &&
+          timing.distanceFromEnd > 0 &&
+          timing.distanceFromEnd <= entry.cooldown) {
+        return true;
+      }
+    }
     final previous = timing.previousDistanceFromEnd;
     if (previous == null) return false;
     return previous > 0 && previous <= entry.cooldown;

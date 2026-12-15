@@ -349,58 +349,61 @@ class GlobalMemoryService {
     required List<Message> recentMessages,
     required MemoryUpdateClient client,
     bool hadToolWrite = false,
-  }) {
-    return _serialized(() async {
-      final existing = await _store.loadAll();
-      final validMessages = recentMessages
-          .where(
-            (m) =>
-                m.status != MessageStatus.error && m.content.trim().isNotEmpty,
-          )
-          .toList(growable: false);
+  }) async {
+    final validMessages = recentMessages
+        .where(
+          (m) =>
+              m.status != MessageStatus.error && m.content.trim().isNotEmpty,
+        )
+        .toList(growable: false);
 
-      if (validMessages.isEmpty && !hadToolWrite) {
-        return GlobalMemoryConsolidationResult(
-          added: 0,
-          updated: 0,
-          deleted: 0,
-          totalAfter: existing.length,
-        );
-      }
+    final snapshot = await _serialized(() => _store.loadAll());
 
-      final tail = validMessages.length > 6
-          ? validMessages.sublist(validMessages.length - 6)
-          : validMessages;
-
-      // 跳过无实质内容的极短寒暄（且本轮未写入工具记忆、当前条目不多时）以节省成本
-      final latestUserText = tail
-          .where((m) => m.isUser)
-          .map((m) => m.content.trim())
-          .fold<String>('', (_, text) => text);
-      if (!hadToolWrite && latestUserText.length < 6 && existing.length < 2) {
-        return GlobalMemoryConsolidationResult(
-          added: 0,
-          updated: 0,
-          deleted: 0,
-          totalAfter: existing.length,
-        );
-      }
-
-      final userPrompt = _buildConsolidationUserPrompt(
-        existing: existing,
-        recentMessages: tail,
-        deduplicateOnly: false,
+    if (validMessages.isEmpty && !hadToolWrite) {
+      return GlobalMemoryConsolidationResult(
+        added: 0,
+        updated: 0,
+        deleted: 0,
+        totalAfter: snapshot.length,
       );
+    }
 
-      final rawOutput = await client
-          .generateMemoryUpdate(
-            systemPrompt: _consolidationSystemPrompt,
-            userPrompt: userPrompt,
-          )
-          .timeout(updateTimeout);
+    final tail = validMessages.length > 6
+        ? validMessages.sublist(validMessages.length - 6)
+        : validMessages;
 
+    // 跳过无实质内容的极短寒暄（且本轮未写入工具记忆、当前条目不多时）以节省成本
+    final latestUserText = tail
+        .where((m) => m.isUser)
+        .map((m) => m.content.trim())
+        .fold<String>('', (_, text) => text);
+    if (!hadToolWrite && latestUserText.length < 6 && snapshot.length < 2) {
+      return GlobalMemoryConsolidationResult(
+        added: 0,
+        updated: 0,
+        deleted: 0,
+        totalAfter: snapshot.length,
+      );
+    }
+
+    final userPrompt = _buildConsolidationUserPrompt(
+      existing: snapshot,
+      recentMessages: tail,
+      deduplicateOnly: false,
+    );
+
+    // 慢速 LLM 网络调用在串行锁外执行，避免阻塞手动编辑与实时工具记忆写入。
+    final rawOutput = await client
+        .generateMemoryUpdate(
+          systemPrompt: _consolidationSystemPrompt,
+          userPrompt: userPrompt,
+        )
+        .timeout(updateTimeout);
+
+    return _serialized(() async {
+      final latest = await _store.loadAll();
       return _applyModelPatch(
-        existing: existing,
+        existing: latest,
         rawOutput: rawOutput,
         conversationId: conversationId,
         allowAdd: true,
@@ -411,33 +414,34 @@ class GlobalMemoryService {
   /// 手动触发一次纯去重与冲突整理（管理页「AI 智能去重整理」按钮调用）。
   Future<GlobalMemoryConsolidationResult> deduplicateNow({
     required MemoryUpdateClient client,
-  }) {
-    return _serialized(() async {
-      final existing = await _store.loadAll();
-      if (existing.length <= 1) {
-        return GlobalMemoryConsolidationResult(
-          added: 0,
-          updated: 0,
-          deleted: 0,
-          totalAfter: existing.length,
-        );
-      }
-
-      final userPrompt = _buildConsolidationUserPrompt(
-        existing: existing,
-        recentMessages: const [],
-        deduplicateOnly: true,
+  }) async {
+    final snapshot = await _serialized(() => _store.loadAll());
+    if (snapshot.length <= 1) {
+      return GlobalMemoryConsolidationResult(
+        added: 0,
+        updated: 0,
+        deleted: 0,
+        totalAfter: snapshot.length,
       );
+    }
 
-      final rawOutput = await client
-          .generateMemoryUpdate(
-            systemPrompt: _deduplicateOnlySystemPrompt,
-            userPrompt: userPrompt,
-          )
-          .timeout(updateTimeout);
+    final userPrompt = _buildConsolidationUserPrompt(
+      existing: snapshot,
+      recentMessages: const [],
+      deduplicateOnly: true,
+    );
 
+    final rawOutput = await client
+        .generateMemoryUpdate(
+          systemPrompt: _deduplicateOnlySystemPrompt,
+          userPrompt: userPrompt,
+        )
+        .timeout(updateTimeout);
+
+    return _serialized(() async {
+      final latest = await _store.loadAll();
       return _applyModelPatch(
-        existing: existing,
+        existing: latest,
         rawOutput: rawOutput,
         conversationId: null,
         allowAdd: false,

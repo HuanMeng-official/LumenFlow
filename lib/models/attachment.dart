@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:path/path.dart' as p;
 
 enum AttachmentType {
   image,
@@ -35,7 +36,7 @@ class Attachment {
       fileName: json['fileName'],
       filePath: json['filePath'],
       url: json['url'],
-      type: AttachmentType.values[json['type']],
+      type: _parseAttachmentType(json['type']),
       fileSize: json['fileSize'],
       mimeType: json['mimeType'],
       createdAt: DateTime.parse(json['createdAt']),
@@ -71,8 +72,18 @@ class Attachment {
     }
   }
 
+  static AttachmentType _parseAttachmentType(dynamic raw) {
+    if (raw is int && raw >= 0 && raw < AttachmentType.values.length) {
+      return AttachmentType.values[raw];
+    }
+    return AttachmentType.other;
+  }
+
   static AttachmentType getTypeFromFile(File file) {
-    final extension = file.path.toLowerCase().split('.').last;
+    final extWithDot = p.extension(file.path).toLowerCase();
+    final extension = extWithDot.startsWith('.')
+        ? extWithDot.substring(1)
+        : extWithDot;
     switch (extension) {
       case 'jpg':
       case 'jpeg':

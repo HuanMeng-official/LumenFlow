@@ -18,7 +18,18 @@ class UserService {
       return defaultProfile;
     }
 
-    return UserProfile.fromJson(jsonDecode(profileString));
+    try {
+      final decoded = jsonDecode(profileString);
+      if (decoded is Map<String, dynamic>) {
+        return UserProfile.fromJson(decoded);
+      }
+      if (decoded is Map) {
+        return UserProfile.fromJson(decoded.cast<String, dynamic>());
+      }
+    } catch (_) {
+      // 损坏的本地资料 JSON 安全回退到默认资料，避免启动崩溃。
+    }
+    return UserProfile.getDefault();
   }
 
   Future<void> saveUserProfile(UserProfile profile) async {
