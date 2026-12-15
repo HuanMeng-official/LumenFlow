@@ -637,13 +637,14 @@ class PromptService {
       if (map['_version'] != null && map['_version'] != 1) {
         return const _CharacterMeta();
       }
-      final tags =
-          (map['tags'] as List<dynamic>?)
-              ?.whereType<String>()
-              .where((tag) => tag.trim().isNotEmpty)
-              .map((tag) => tag.trim())
-              .toList(growable: false) ??
-          const <String>[];
+      final rawTags = map['tags'];
+      final tags = rawTags is List
+          ? rawTags
+                .whereType<String>()
+                .where((tag) => tag.trim().isNotEmpty)
+                .map((tag) => tag.trim())
+                .toList(growable: false)
+          : const <String>[];
       return _CharacterMeta(
         name: _optionalTrimmed(map['name']),
         description: _optionalTrimmed(map['description']),
@@ -1022,8 +1023,10 @@ class PromptService {
           )
           .toList(),
     });
-    // 写失败必须让调用方知道，否则 UI 会误报导入/编辑成功。
-    await userPresetsFile.writeAsString(jsonString);
+    // 原子写入 user_presets.json，避免写入中断导致索引文件截断损坏。
+    final tmpFile = File('${userPresetsFile.path}.tmp');
+    await tmpFile.writeAsString(jsonString, flush: true);
+    await tmpFile.rename(userPresetsFile.path);
   }
 
   /// 角色卡文件大小上限（200 KB）。

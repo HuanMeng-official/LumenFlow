@@ -231,11 +231,11 @@ class PromptPreset {
       illustrationFile: json['illustration_file'] as String?,
       contentHash: json['content_hash'] as String?,
       language: json['language'] as String?,
-      tags:
-          (json['tags'] as List<dynamic>?)?.whereType<String>().toList(
-            growable: false,
-          ) ??
-          const [],
+      tags: json['tags'] is List
+          ? (json['tags'] as List)
+                .whereType<String>()
+                .toList(growable: false)
+          : const [],
       createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
       updatedAt: DateTime.tryParse(json['updated_at'] as String? ?? ''),
     );

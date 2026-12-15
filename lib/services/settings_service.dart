@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -103,13 +104,41 @@ class SettingsService {
 
   static ActivePlatformConfig? _cachedActiveConfig;
   static Future<ActivePlatformConfig>? _activeConfigFuture;
+  static int _activeConfigGeneration = 0;
   static Future<void>? _migrationFuture;
+  static Future<void>? _platformMutationTail;
   static String? _lastCleanPlatformsRaw;
   static String? _lastCleanMcpRaw;
 
   static void _invalidateActiveConfig() {
+    _activeConfigGeneration++;
     _cachedActiveConfig = null;
     _activeConfigFuture = null;
+  }
+
+  static Future<T> _serializedPlatformMutation<T>(Future<T> Function() action) {
+    final previous = _platformMutationTail;
+    final completer = Completer<T>();
+
+    Future<void> run() async {
+      try {
+        completer.complete(await action());
+      } catch (error, stackTrace) {
+        completer.completeError(error, stackTrace);
+      }
+    }
+
+    late final Future<void> tail;
+    tail = (previous == null
+            ? run()
+            : previous.catchError((Object _) {}).then((_) => run()))
+        .whenComplete(() {
+          if (identical(_platformMutationTail, tail)) {
+            _platformMutationTail = null;
+          }
+        });
+    _platformMutationTail = tail;
+    return completer.future;
   }
 
   /// Clears the resolved active-platform snapshot (tests and write paths).
@@ -426,20 +455,36 @@ class SettingsService {
 
   /// Resolves the current platform (or legacy fallback) into one snapshot.
   Future<ActivePlatformConfig> getActivePlatformConfig() {
+    if (_credentialStoreOverride != null) {
+      return _resolveActivePlatformConfig();
+    }
     final cached = _cachedActiveConfig;
     if (cached != null) return Future.value(cached);
 
-    return _activeConfigFuture ??= _resolveActivePlatformConfig().then(
+    final existing = _activeConfigFuture;
+    if (existing != null) return existing;
+
+    final generation = _activeConfigGeneration;
+    late final Future<ActivePlatformConfig> future;
+    future = _resolveActivePlatformConfig().then(
       (config) {
-        _cachedActiveConfig = config;
-        _activeConfigFuture = null;
+        if (generation == _activeConfigGeneration) {
+          _cachedActiveConfig = config;
+        }
+        if (identical(_activeConfigFuture, future)) {
+          _activeConfigFuture = null;
+        }
         return config;
       },
       onError: (Object error, StackTrace stackTrace) {
-        _activeConfigFuture = null;
+        if (identical(_activeConfigFuture, future)) {
+          _activeConfigFuture = null;
+        }
         Error.throwWithStackTrace(error, stackTrace);
       },
     );
+    _activeConfigFuture = future;
+    return future;
   }
 
   /// 解析指定会话绑定的平台与模型配置；未绑定或绑定平台已被删除时安全回退到全局默认配置。
@@ -942,169 +987,79 @@ class SettingsService {
   }) async {
     final prefs = await SharedPreferences.getInstance();
 
-    // 只导入存在的键值对
-    if (settings.containsKey(_apiEndpointKey)) {
-      await prefs.setString(
-        _apiEndpointKey,
-        settings[_apiEndpointKey] as String,
-      );
+    bool canWrite(String key) => overwrite || !prefs.containsKey(key);
+
+    Future<void> setStringIfValid(String key) async {
+      final value = settings[key];
+      if (value is String && canWrite(key)) {
+        await prefs.setString(key, value);
+      }
     }
-    if (settings.containsKey(_apiKeyKey)) {
+
+    Future<void> setBoolIfValid(String key) async {
+      final value = settings[key];
+      if (value is bool && canWrite(key)) {
+        await prefs.setBool(key, value);
+      }
+    }
+
+    Future<void> setIntIfValid(String key) async {
+      final value = settings[key];
+      if (value is int && canWrite(key)) {
+        await prefs.setInt(key, value);
+      } else if (value is num && value.isFinite && canWrite(key)) {
+        await prefs.setInt(key, value.toInt());
+      }
+    }
+
+    Future<void> setDoubleIfValid(String key) async {
+      final value = settings[key];
+      if (value is num && value.isFinite && canWrite(key)) {
+        await prefs.setDouble(key, value.toDouble());
+      }
+    }
+
+    // 只导入存在且类型合法的键值对
+    await setStringIfValid(_apiEndpointKey);
+    if (settings[_apiKeyKey] is String && canWrite(_apiKeyKey)) {
       await setApiKey(settings[_apiKeyKey] as String);
     }
-    if (settings.containsKey(_modelKey)) {
-      await prefs.setString(_modelKey, settings[_modelKey] as String);
-    }
-    if (settings.containsKey(_temperatureKey)) {
-      await prefs.setDouble(
-        _temperatureKey,
-        (settings[_temperatureKey] as num).toDouble(),
-      );
-    }
-    if (settings.containsKey(_maxTokensKey)) {
-      await prefs.setInt(_maxTokensKey, settings[_maxTokensKey] as int);
-    }
-    if (settings.containsKey(_enableHistoryKey)) {
-      await prefs.setBool(
-        _enableHistoryKey,
-        settings[_enableHistoryKey] as bool,
-      );
-    }
-    if (settings.containsKey(_historyContextLengthKey)) {
-      await prefs.setInt(
-        _historyContextLengthKey,
-        settings[_historyContextLengthKey] as int,
-      );
-    }
-    if (settings.containsKey(_memoryCompressionEnabledKey)) {
-      await prefs.setBool(
-        _memoryCompressionEnabledKey,
-        settings[_memoryCompressionEnabledKey] as bool,
-      );
-    }
-    if (settings.containsKey(_globalMemoryEnabledKey)) {
-      await prefs.setBool(
-        _globalMemoryEnabledKey,
-        settings[_globalMemoryEnabledKey] as bool,
-      );
-    }
-    if (settings.containsKey(_customSystemPromptKey)) {
-      await prefs.setString(
-        _customSystemPromptKey,
-        settings[_customSystemPromptKey] as String,
-      );
-    }
-    if (settings.containsKey(_apiTypeKey)) {
-      await prefs.setString(_apiTypeKey, settings[_apiTypeKey] as String);
-    }
-    if (settings.containsKey(_darkModeKey)) {
-      await prefs.setBool(_darkModeKey, settings[_darkModeKey] as bool);
-    }
-    if (settings.containsKey(_followSystemThemeKey)) {
-      await prefs.setBool(
-        _followSystemThemeKey,
-        settings[_followSystemThemeKey] as bool,
-      );
-    }
-    if (settings.containsKey(_appThemeKey)) {
-      await prefs.setString(_appThemeKey, settings[_appThemeKey] as String);
-    }
-    if (settings.containsKey(_thinkingModeKey)) {
-      await prefs.setBool(_thinkingModeKey, settings[_thinkingModeKey] as bool);
-    }
-    if (settings.containsKey(_autoTitleEnabledKey)) {
-      await prefs.setBool(
-        _autoTitleEnabledKey,
-        settings[_autoTitleEnabledKey] as bool,
-      );
-    }
-    if (settings.containsKey(_autoTitleRoundsKey)) {
-      await prefs.setInt(
-        _autoTitleRoundsKey,
-        settings[_autoTitleRoundsKey] as int,
-      );
-    }
-    if (settings.containsKey(_localeKey)) {
-      await prefs.setString(_localeKey, settings[_localeKey] as String);
-    }
-    if (settings.containsKey(_notificationEnabledKey)) {
-      await prefs.setBool(
-        _notificationEnabledKey,
-        settings[_notificationEnabledKey] as bool,
-      );
-    }
-    if (settings.containsKey(_liveUpdateEnabledKey)) {
-      await prefs.setBool(
-        _liveUpdateEnabledKey,
-        settings[_liveUpdateEnabledKey] as bool,
-      );
-    }
-    if (settings.containsKey(_premiumLiquidGlassKey)) {
-      await prefs.setBool(
-        _premiumLiquidGlassKey,
-        settings[_premiumLiquidGlassKey] as bool,
-      );
-    }
-    if (settings.containsKey(_addTimeToPromptKey)) {
-      await prefs.setBool(
-        _addTimeToPromptKey,
-        settings[_addTimeToPromptKey] as bool,
-      );
-    }
-    if (settings.containsKey(_builtinCalculatorKey)) {
-      await prefs.setBool(
-        _builtinCalculatorKey,
-        settings[_builtinCalculatorKey] as bool,
-      );
-    }
-    if (settings.containsKey(_builtinTextToolsKey)) {
-      await prefs.setBool(
-        _builtinTextToolsKey,
-        settings[_builtinTextToolsKey] as bool,
-      );
-    }
-    if (settings.containsKey(_builtinDateMathKey)) {
-      await prefs.setBool(
-        _builtinDateMathKey,
-        settings[_builtinDateMathKey] as bool,
-      );
-    }
-    if (settings.containsKey(_builtinUserProfileKey)) {
-      await prefs.setBool(
-        _builtinUserProfileKey,
-        settings[_builtinUserProfileKey] as bool,
-      );
-    }
-    if (settings.containsKey(_builtinWebSearchKey)) {
-      await prefs.setBool(
-        _builtinWebSearchKey,
-        settings[_builtinWebSearchKey] as bool,
-      );
-    }
-    if (settings.containsKey(_builtinWebSearchApiKeyKey)) {
+    await setStringIfValid(_modelKey);
+    await setDoubleIfValid(_temperatureKey);
+    await setIntIfValid(_maxTokensKey);
+    await setBoolIfValid(_enableHistoryKey);
+    await setIntIfValid(_historyContextLengthKey);
+    await setBoolIfValid(_memoryCompressionEnabledKey);
+    await setBoolIfValid(_globalMemoryEnabledKey);
+    await setStringIfValid(_customSystemPromptKey);
+    await setStringIfValid(_apiTypeKey);
+    await setBoolIfValid(_darkModeKey);
+    await setBoolIfValid(_followSystemThemeKey);
+    await setStringIfValid(_appThemeKey);
+    await setBoolIfValid(_thinkingModeKey);
+    await setBoolIfValid(_autoTitleEnabledKey);
+    await setIntIfValid(_autoTitleRoundsKey);
+    await setStringIfValid(_localeKey);
+    await setBoolIfValid(_notificationEnabledKey);
+    await setBoolIfValid(_liveUpdateEnabledKey);
+    await setBoolIfValid(_premiumLiquidGlassKey);
+    await setBoolIfValid(_addTimeToPromptKey);
+    await setBoolIfValid(_builtinCalculatorKey);
+    await setBoolIfValid(_builtinTextToolsKey);
+    await setBoolIfValid(_builtinDateMathKey);
+    await setBoolIfValid(_builtinUserProfileKey);
+    await setBoolIfValid(_builtinWebSearchKey);
+    if (settings[_builtinWebSearchApiKeyKey] is String &&
+        canWrite(_builtinWebSearchApiKeyKey)) {
       await setBuiltinWebSearchApiKey(
         settings[_builtinWebSearchApiKeyKey] as String,
       );
     }
-    if (settings.containsKey(_builtinUnitConvertKey)) {
-      await prefs.setBool(
-        _builtinUnitConvertKey,
-        settings[_builtinUnitConvertKey] as bool,
-      );
-    }
-    if (settings.containsKey(_builtinCurrencyConvertKey)) {
-      await prefs.setBool(
-        _builtinCurrencyConvertKey,
-        settings[_builtinCurrencyConvertKey] as bool,
-      );
-    }
-    if (settings.containsKey(_builtinLunarCalendarKey)) {
-      await prefs.setBool(
-        _builtinLunarCalendarKey,
-        settings[_builtinLunarCalendarKey] as bool,
-      );
-    }
-    if (settings.containsKey(_backgroundImagePathKey)) {
+    await setBoolIfValid(_builtinUnitConvertKey);
+    await setBoolIfValid(_builtinCurrencyConvertKey);
+    await setBoolIfValid(_builtinLunarCalendarKey);
+    if (settings[_backgroundImagePathKey] is String &&
+        canWrite(_backgroundImagePathKey)) {
       final rawBgPath = settings[_backgroundImagePathKey] as String;
       var sanitizedBgPath = defaultBackgroundImagePath;
       if (rawBgPath.trim().isNotEmpty) {
@@ -1117,41 +1072,29 @@ class SettingsService {
       }
       await prefs.setString(_backgroundImagePathKey, sanitizedBgPath);
     }
-    if (settings.containsKey(_backgroundImageOpacityKey)) {
-      await prefs.setDouble(
-        _backgroundImageOpacityKey,
-        (settings[_backgroundImageOpacityKey] as num).toDouble(),
-      );
-    }
-    if (settings.containsKey(_backgroundImageEnabledKey)) {
-      await prefs.setBool(
-        _backgroundImageEnabledKey,
-        settings[_backgroundImageEnabledKey] as bool,
-      );
-    }
+    await setDoubleIfValid(_backgroundImageOpacityKey);
+    await setBoolIfValid(_backgroundImageEnabledKey);
 
     // 导入平台设置（凭据进入加密存储，SharedPreferences 仅保留脱敏元数据）
     if (settings.containsKey(_platformsKey) &&
         settings[_platformsKey] != null) {
-      final rawPlatforms = settings[_platformsKey];
-      final platformsJson = rawPlatforms is String
-          ? rawPlatforms
-          : jsonEncode(rawPlatforms);
-      await savePlatforms(_parsePlatforms(platformsJson));
+      if (canWrite(_platformsKey)) {
+        final rawPlatforms = settings[_platformsKey];
+        final platformsJson = rawPlatforms is String
+            ? rawPlatforms
+            : jsonEncode(rawPlatforms);
+        await savePlatforms(_parsePlatforms(platformsJson));
+      }
     } else if (clearMissingCollections) {
       await savePlatforms(const []);
     }
-    if (settings.containsKey(_currentPlatformIdKey) &&
-        settings[_currentPlatformIdKey] is String) {
-      await prefs.setString(
-        _currentPlatformIdKey,
-        settings[_currentPlatformIdKey] as String,
-      );
-    }
+    await setStringIfValid(_currentPlatformIdKey);
     if (settings.containsKey(_mcpServersKey) &&
         settings[_mcpServersKey] != null) {
-      final importedServers = _decodeMcpServersRaw(settings[_mcpServersKey]);
-      await saveMcpServers(importedServers);
+      if (canWrite(_mcpServersKey)) {
+        final importedServers = _decodeMcpServersRaw(settings[_mcpServersKey]);
+        await saveMcpServers(importedServers);
+      }
     } else if (clearMissingCollections) {
       await saveMcpServers(const []);
     }
@@ -1231,10 +1174,23 @@ class SettingsService {
     }
 
     try {
-      final List<dynamic> decoded = jsonDecode(platformsJson);
-      return decoded
-          .map((e) => AIPlatform.fromJson(e as Map<String, dynamic>))
-          .toList();
+      final decoded = jsonDecode(platformsJson);
+      if (decoded is! List) {
+        return _getDefaultPlatforms();
+      }
+      if (decoded.isEmpty) {
+        return <AIPlatform>[];
+      }
+      final result = <AIPlatform>[];
+      for (final item in decoded) {
+        if (item is! Map) continue;
+        try {
+          result.add(AIPlatform.fromJson(item.cast<String, dynamic>()));
+        } catch (_) {
+          // 跳过单条损坏配置，不拖累其余有效平台。
+        }
+      }
+      return result.isEmpty ? _getDefaultPlatforms() : result;
     } catch (e) {
       // 解析失败，返回默认列表
       return _getDefaultPlatforms();
@@ -1265,19 +1221,21 @@ class SettingsService {
   }
 
   /// 添加或更新一个AI平台配置
-  Future<void> savePlatform(AIPlatform platform) async {
-    final platforms = await getPlatforms();
-    final index = platforms.indexWhere((p) => p.id == platform.id);
+  Future<void> savePlatform(AIPlatform platform) {
+    return _serializedPlatformMutation(() async {
+      final platforms = await getPlatforms();
+      final index = platforms.indexWhere((p) => p.id == platform.id);
 
-    if (index >= 0) {
-      // 更新现有平台
-      platforms[index] = platform;
-    } else {
-      // 添加新平台
-      platforms.add(platform);
-    }
+      if (index >= 0) {
+        // 更新现有平台
+        platforms[index] = platform;
+      } else {
+        // 添加新平台
+        platforms.add(platform);
+      }
 
-    await savePlatforms(platforms);
+      await savePlatforms(platforms);
+    });
   }
 
   /// 保存单平台配置：更新同类型平台或创建新平台，并设为当前平台。
@@ -1285,72 +1243,77 @@ class SettingsService {
     required String type,
     required String endpoint,
     required String apiKey,
-  }) async {
-    final platforms = await getPlatforms();
-    final active = await getCurrentPlatform();
+  }) {
+    return _serializedPlatformMutation(() async {
+      final platforms = await getPlatforms();
+      final active = await getCurrentPlatform();
 
-    int index = -1;
-    if (active != null && active.type == type) {
-      index = platforms.indexWhere((platform) => platform.id == active.id);
-    }
-
-    if (index < 0) {
-      final matches = platforms
-          .where((platform) => platform.type == type)
-          .toList();
-      if (matches.length == 1) {
-        index = platforms.indexWhere(
-          (platform) => platform.id == matches.single.id,
-        );
+      int index = -1;
+      if (active != null && active.type == type) {
+        index = platforms.indexWhere((platform) => platform.id == active.id);
       }
-    }
 
-    final base = index >= 0
-        ? platforms[index]
-        : AIPlatform.createDefaultPlatform(type)
-              .copyWith(id: '${type}_${DateTime.now().millisecondsSinceEpoch}');
-    final updated = base.copyWith(
-      type: type,
-      endpoint: endpoint,
-      apiKey: apiKey,
-    );
+      if (index < 0) {
+        final matches = platforms
+            .where((platform) => platform.type == type)
+            .toList();
+        if (matches.length == 1) {
+          index = platforms.indexWhere(
+            (platform) => platform.id == matches.single.id,
+          );
+        }
+      }
 
-    if (index >= 0) {
-      platforms[index] = updated;
-    } else {
-      platforms.add(updated);
-    }
+      final base = index >= 0
+          ? platforms[index]
+          : AIPlatform.createDefaultPlatform(type).copyWith(
+              id: '${type}_${DateTime.now().microsecondsSinceEpoch}',
+            );
+      final updated = base.copyWith(
+        type: type,
+        endpoint: endpoint,
+        apiKey: apiKey,
+      );
 
-    await savePlatforms(platforms);
-    await setCurrentPlatformId(updated.id);
+      if (index >= 0) {
+        platforms[index] = updated;
+      } else {
+        platforms.add(updated);
+      }
 
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_apiEndpointKey, endpoint);
-    await setApiKey(apiKey);
-    await prefs.setString(_apiTypeKey, type);
-    _invalidateActiveConfig();
+      await savePlatforms(platforms);
+      await setCurrentPlatformId(updated.id);
 
-    return updated;
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_apiEndpointKey, endpoint);
+      await setApiKey(apiKey);
+      await prefs.setString(_apiTypeKey, type);
+      _invalidateActiveConfig();
+
+      return updated;
+    });
   }
 
   /// 删除一个AI平台配置
-  Future<void> deletePlatform(String platformId) async {
-    final platforms = await getPlatforms();
-    platforms.removeWhere((p) => p.id == platformId);
-    await savePlatforms(platforms);
+  Future<void> deletePlatform(String platformId) {
+    return _serializedPlatformMutation(() async {
+      final platforms = await getPlatforms();
+      platforms.removeWhere((p) => p.id == platformId);
+      await savePlatforms(platforms);
 
-    // 如果删除的是当前平台，优先切换到剩余平台中第一个已配置的平台
-    final currentPlatformId = await getCurrentPlatformId();
-    if (currentPlatformId == platformId) {
-      final remainingPlatforms = await getPlatforms();
-      if (remainingPlatforms.isNotEmpty) {
-        final next = remainingPlatforms.firstWhere(
-          (platform) => platform.isConfigured,
-          orElse: () => remainingPlatforms.first,
-        );
-        await setCurrentPlatformId(next.id);
+      // 如果删除的是当前平台，优先切换到剩余平台中第一个已配置的平台
+      final currentPlatformId = await getCurrentPlatformId();
+      if (currentPlatformId == platformId) {
+        final remainingPlatforms = await getPlatforms();
+        if (remainingPlatforms.isNotEmpty) {
+          final next = remainingPlatforms.firstWhere(
+            (platform) => platform.isConfigured,
+            orElse: () => remainingPlatforms.first,
+          );
+          await setCurrentPlatformId(next.id);
+        }
       }
-    }
+    });
   }
 
   /// 获取当前选中的平台ID
@@ -1396,20 +1359,22 @@ class SettingsService {
     String platformId,
     List<String> models, {
     String? newDefaultModel,
-  }) async {
-    final platforms = await getPlatforms();
-    final index = platforms.indexWhere((p) => p.id == platformId);
+  }) {
+    return _serializedPlatformMutation(() async {
+      final platforms = await getPlatforms();
+      final index = platforms.indexWhere((p) => p.id == platformId);
 
-    if (index >= 0) {
-      final platform = platforms[index];
-      final updatedPlatform = platform.copyWith(
-        availableModels: models,
-        defaultModel: newDefaultModel ?? platform.defaultModel,
-        lastModelUpdate: DateTime.now(),
-      );
-      platforms[index] = updatedPlatform;
-      await savePlatforms(platforms);
-    }
+      if (index >= 0) {
+        final platform = platforms[index];
+        final updatedPlatform = platform.copyWith(
+          availableModels: models,
+          defaultModel: newDefaultModel ?? platform.defaultModel,
+          lastModelUpdate: DateTime.now(),
+        );
+        platforms[index] = updatedPlatform;
+        await savePlatforms(platforms);
+      }
+    });
   }
 
   /// 检查是否有任何平台已配置

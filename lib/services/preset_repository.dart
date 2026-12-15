@@ -40,24 +40,28 @@ class PresetRepository extends ChangeNotifier {
 
   /// 确保列表已加载；语言变化或 [force] 时重新加载。
   Future<void> ensureLoaded({bool force = false}) async {
-    final active = _loadFuture;
-    if (active != null) {
-      await active;
-      if (!force) {
-        // 等待期间语言可能已经变化；重新检查后再决定是否返回。
-        final locale = await _settingsService.getLocale();
-        if (_isLoaded && _loadedLocale == locale) return;
+    while (true) {
+      final active = _loadFuture;
+      if (active != null) {
+        await active;
+        if (!force) {
+          // 等待期间语言可能已经变化；重新检查后再决定是否返回。
+          final locale = await _settingsService.getLocale();
+          if (_isLoaded && _loadedLocale == locale) return;
+        }
+        continue;
       }
-    }
 
-    final future = _ensureLoaded(force: force);
-    _loadFuture = future;
-    try {
-      await future;
-    } finally {
-      if (identical(_loadFuture, future)) {
-        _loadFuture = null;
+      final future = _ensureLoaded(force: force);
+      _loadFuture = future;
+      try {
+        await future;
+      } finally {
+        if (identical(_loadFuture, future)) {
+          _loadFuture = null;
+        }
       }
+      return;
     }
   }
 
