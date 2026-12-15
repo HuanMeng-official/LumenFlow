@@ -31,9 +31,29 @@ enum CardRateNetwork {
     'https://cdn.jsdelivr.net/gh/cary17/daily-exchange-rates@data/latest/$fileName',
   );
 
+  Uri get fastlyUri => Uri.parse(
+    'https://fastly.jsdelivr.net/gh/cary17/daily-exchange-rates@data/latest/$fileName',
+  );
+
+  Uri get gcoreUri => Uri.parse(
+    'https://gcore.jsdelivr.net/gh/cary17/daily-exchange-rates@data/latest/$fileName',
+  );
+
+  Uri get jsdMirrorUri => Uri.parse(
+    'https://cdn.jsdmirror.com/gh/cary17/daily-exchange-rates@data/latest/$fileName',
+  );
+
   Uri get fallbackUri => Uri.parse(
     'https://raw.githubusercontent.com/cary17/daily-exchange-rates/data/latest/$fileName',
   );
+
+  List<({String label, Uri uri})> get candidateSources => [
+    (label: '$displayName (jsDelivr)', uri: primaryUri),
+    (label: '$displayName (jsDelivr Fastly)', uri: fastlyUri),
+    (label: '$displayName (jsDelivr Gcore)', uri: gcoreUri),
+    (label: '$displayName (jsdMirror)', uri: jsdMirrorUri),
+    (label: '$displayName (GitHub Raw)', uri: fallbackUri),
+  ];
 }
 
 class _NetworkRateTable {
@@ -55,11 +75,12 @@ class _NetworkRateTable {
 
 /// 聚合UnionPay、Visa 与 Mastercard 每日汇率的内置货币换算工具。
 ///
-/// 数据源：
-/// - `https://cdn.jsdelivr.net/gh/cary17/daily-exchange-rates@data/latest/unionpay.json`
-/// - `https://cdn.jsdelivr.net/gh/cary17/daily-exchange-rates@data/latest/visa.json`
-/// - `https://cdn.jsdelivr.net/gh/cary17/daily-exchange-rates@data/latest/mastercard.json`
-/// （jsDelivr 不可用时自动回退至同仓库 GitHub Raw 地址）
+/// 数据源（按顺序自动兜底回退）：
+/// - `https://cdn.jsdelivr.net/gh/cary17/daily-exchange-rates@data/latest/{unionpay,visa,mastercard}.json`
+/// - `https://fastly.jsdelivr.net/gh/cary17/daily-exchange-rates@data/latest/{unionpay,visa,mastercard}.json`
+/// - `https://gcore.jsdelivr.net/gh/cary17/daily-exchange-rates@data/latest/{unionpay,visa,mastercard}.json`
+/// - `https://cdn.jsdmirror.com/gh/cary17/daily-exchange-rates@data/latest/{unionpay,visa,mastercard}.json`
+/// - `https://raw.githubusercontent.com/cary17/daily-exchange-rates/data/latest/{unionpay,visa,mastercard}.json`
 ///
 /// 特点：
 /// - 默认并发查询三大卡组织并聚合返回对比报价，也支持按 `network` 指定单个卡组织；
@@ -69,7 +90,7 @@ class BuiltInCurrencyConvertTool implements AIToolExecutor {
   BuiltInCurrencyConvertTool({
     this.enabled = true,
     this._client,
-    this.timeout = const Duration(seconds: 15),
+    this.timeout = const Duration(seconds: 6),
     this.cacheTtl = const Duration(hours: 1),
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
@@ -431,10 +452,7 @@ class BuiltInCurrencyConvertTool implements AIToolExecutor {
       return (table: cached, fromCache: true);
     }
 
-    final sources = <({String label, Uri uri})>[
-      (label: '${network.displayName} (jsDelivr)', uri: network.primaryUri),
-      (label: '${network.displayName} (GitHub Raw)', uri: network.fallbackUri),
-    ];
+    final sources = network.candidateSources;
 
     final errors = <String>[];
     for (final source in sources) {
