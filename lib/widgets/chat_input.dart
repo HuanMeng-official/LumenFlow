@@ -420,6 +420,7 @@ class _ChatInputState extends State<ChatInput> {
           }
         }
 
+        if (!mounted) return;
         if (attachments.isNotEmpty) {
           final newAttachments = List<Attachment>.from(_attachments)
             ..addAll(attachments);
@@ -429,7 +430,6 @@ class _ChatInputState extends State<ChatInput> {
             widget.onAttachmentsSelected!(attachments);
           }
         } else {
-          if (!mounted) return;
           final l10n = AppLocalizations.of(context);
           if (l10n != null) {
             _showErrorDialog(l10n.noValidFiles, l10n.noValidFilesMessage);
@@ -450,8 +450,10 @@ class _ChatInputState extends State<ChatInput> {
     }
   }
 
+  bool _isSending = false;
+
   Future<void> _sendMessage() async {
-    if (!_canSend) return;
+    if (!_canSend || _isSending) return;
 
     if (widget.isGenerating) {
       SwiftHaptics.medium();
@@ -462,23 +464,28 @@ class _ChatInputState extends State<ChatInput> {
       return;
     }
 
-    SwiftHaptics.light();
+    _isSending = true;
+    try {
+      SwiftHaptics.light();
 
-    // 发送前校验角色预设；不可用时中止并保留输入框草稿。
-    if (widget.promptPresetEnabled &&
-        widget.currentPresetId.isNotEmpty &&
-        widget.currentPresetUnavailable) {
-      final l10n = AppLocalizations.of(context)!;
-      final disableAndSend = await showPresetUnavailableDialog(context, l10n);
-      if (!disableAndSend) return;
-      widget.onPromptPresetEnabledChanged?.call(false);
+      // 发送前校验角色预设；不可用时中止并保留输入框草稿。
+      if (widget.promptPresetEnabled &&
+          widget.currentPresetId.isNotEmpty &&
+          widget.currentPresetUnavailable) {
+        final l10n = AppLocalizations.of(context)!;
+        final disableAndSend = await showPresetUnavailableDialog(context, l10n);
+        if (!disableAndSend || !mounted) return;
+        widget.onPromptPresetEnabledChanged?.call(false);
+      }
+
+      // 正常发送消息
+      final attachmentsToSend = List<Attachment>.from(_attachments);
+      widget.onSendMessage(_controller.text, attachmentsToSend);
+      _controller.clear();
+      _updateAttachments([]);
+    } finally {
+      _isSending = false;
     }
-
-    // 正常发送消息
-    final attachmentsToSend = List<Attachment>.from(_attachments);
-    widget.onSendMessage(_controller.text, attachmentsToSend);
-    _controller.clear();
-    _updateAttachments([]);
   }
 
   @override

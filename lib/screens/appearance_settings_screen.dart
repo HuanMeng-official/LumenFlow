@@ -100,6 +100,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
       _followSystemTheme = value;
     });
     await _settingsService.setFollowSystemTheme(value);
+    if (!mounted) return;
     _updateAppBrightness();
   }
 
@@ -111,6 +112,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
       _appTheme = newValue;
     });
     await _settingsService.setAppTheme(newValue);
+    if (!mounted) return;
     _updateAppBrightness();
   }
 
@@ -145,6 +147,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
       _locale = newValue;
     });
     await _settingsService.setLocale(newValue);
+    if (!mounted) return;
 
     // 语言更改需要重启应用才能生效
     _showRestartDialog();
@@ -242,10 +245,11 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
         }
 
         // 更新设置
+        await _settingsService.setBackgroundImagePath(newFilePath);
+        if (!mounted) return;
         setState(() {
           _backgroundImagePath = newFilePath;
         });
-        await _settingsService.setBackgroundImagePath(newFilePath);
 
       }
     } catch (e) {
@@ -306,10 +310,13 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
       }
 
       // 清除设置
+      await _settingsService.setBackgroundImagePath(
+        SettingsService.defaultBackgroundImagePath,
+      );
+      if (!mounted) return;
       setState(() {
         _backgroundImagePath = SettingsService.defaultBackgroundImagePath;
       });
-      await _settingsService.setBackgroundImagePath(SettingsService.defaultBackgroundImagePath);
     }
   }
 

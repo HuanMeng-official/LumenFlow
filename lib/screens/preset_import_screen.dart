@@ -140,7 +140,7 @@ class _PresetImportScreenState extends State<PresetImportScreen> {
           ),
         ],
       );
-      if (confirmed == true) {
+      if (confirmed == true && mounted) {
         return _runImport(allowDuplicate: true);
       }
       return null;

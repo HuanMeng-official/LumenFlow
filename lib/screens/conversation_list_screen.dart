@@ -265,9 +265,11 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
 
     try {
       await _conversationService.setCurrentConversationId(conversation.id);
-      setState(() {
-        _currentConversationId = conversation.id;
-      });
+      if (mounted) {
+        setState(() {
+          _currentConversationId = conversation.id;
+        });
+      }
       // 只传递对话 ID，由 ChatScreen 负责加载完整对话
       widget.onConversationSelected(conversation.id);
       if (!widget.embedded &&
@@ -299,14 +301,15 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
         ),
       ],
     );
-    if (confirmed != true) return;
+    if (confirmed != true || !mounted) return;
     final wasCurrent = conversation.id == _currentConversationId;
-    await _conversationService.deleteConversation(conversation.id);
-    await _loadConversations();
-
     if (wasCurrent) {
+      // 先通知聊天页切离并停止正在运行的流式生成，再删库，避免旧流向已删会话回写。
       widget.onConversationSelected(null);
     }
+    await _conversationService.deleteConversation(conversation.id);
+    if (!mounted) return;
+    await _loadConversations();
   }
 
   Future<void> _togglePinned(Conversation conversation) async {

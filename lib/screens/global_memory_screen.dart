@@ -220,48 +220,56 @@ class _GlobalMemoryScreenState extends State<GlobalMemoryScreen> {
       );
     }
 
-    final saved = isWide
-        ? await showSwiftModalWindow<bool>(
-            context: context,
-            title: title,
-            maxWidth: 480,
-            maxHeight: 360,
-            showCloseButton: true,
-            builder: (modalContext) {
-              return StatefulBuilder(
-                builder: (ctx, setModalState) => SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-                  child: buildEditorBody(
-                    modalContext,
-                    setModalState,
-                    showHeaderRow: false,
-                  ),
-                ),
-              );
-            },
-          )
-        : await showSwiftSheet<bool>(
-            context: context,
-            builder: (sheetContext) {
-              return StatefulBuilder(
-                builder: (ctx, setSheetState) {
-                  final bottomInset = MediaQuery.viewInsetsOf(ctx).bottom;
-                  return SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(16, 12, 16, 16 + bottomInset),
+    bool? saved;
+    String text = '';
+    try {
+      saved = isWide
+          ? await showSwiftModalWindow<bool>(
+              context: context,
+              title: title,
+              maxWidth: 480,
+              maxHeight: 360,
+              showCloseButton: true,
+              builder: (modalContext) {
+                return StatefulBuilder(
+                  builder: (ctx, setModalState) => SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
                     child: buildEditorBody(
-                      sheetContext,
-                      setSheetState,
-                      showHeaderRow: true,
+                      modalContext,
+                      setModalState,
+                      showHeaderRow: false,
                     ),
-                  );
-                },
-              );
-            },
-          );
+                  ),
+                );
+              },
+            )
+          : await showSwiftSheet<bool>(
+              context: context,
+              builder: (sheetContext) {
+                return StatefulBuilder(
+                  builder: (ctx, setSheetState) {
+                    final bottomInset = MediaQuery.viewInsetsOf(ctx).bottom;
+                    return SingleChildScrollView(
+                      padding: EdgeInsets.fromLTRB(16, 12, 16, 16 + bottomInset),
+                      child: buildEditorBody(
+                        sheetContext,
+                        setSheetState,
+                        showHeaderRow: true,
+                      ),
+                    );
+                  },
+                );
+              },
+            );
+      text = controller.text.trim();
+    } finally {
+      Future<void>.delayed(
+        const Duration(milliseconds: 300),
+        controller.dispose,
+      );
+    }
 
-    final text = controller.text.trim();
-    controller.dispose();
-
+    if (!mounted) return;
     if (saved == true && text.isNotEmpty) {
       await _service.saveManual(
         id: existing?.id,

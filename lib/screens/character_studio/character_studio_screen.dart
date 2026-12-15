@@ -924,39 +924,44 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
           ? draft.customTitle
           : draft.displayTitle,
     );
-    final newName = await showSwiftAlertDialog<String>(
-      context: context,
-      title: l10n.studioDraftRename,
-      content: Padding(
-        padding: const EdgeInsets.only(top: 10),
-        child: SwiftTextField(
-          controller: ctrl,
-          placeholder: l10n.studioDraftRenameHint,
-          radius: 10,
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+    String? newName;
+    try {
+      newName = await showSwiftAlertDialog<String>(
+        context: context,
+        title: l10n.studioDraftRename,
+        content: Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: SwiftTextField(
+            controller: ctrl,
+            placeholder: l10n.studioDraftRenameHint,
+            radius: 10,
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+          ),
         ),
-      ),
-      actions: [
-        SwiftDialogAction(
-          label: l10n.cancel,
-          onPressed: () => Navigator.pop(context),
-        ),
-        SwiftDialogAction(
-          label: l10n.save,
-          isDefault: true,
-          onPressed: () => Navigator.pop(context, ctrl.text.trim()),
-        ),
-      ],
-    );
-    ctrl.dispose();
-    if (newName == null || !mounted) return;
+        actions: [
+          SwiftDialogAction(
+            label: l10n.cancel,
+            onPressed: () => Navigator.pop(context),
+          ),
+          SwiftDialogAction(
+            label: l10n.save,
+            isDefault: true,
+            onPressed: () => Navigator.pop(context, ctrl.text.trim()),
+          ),
+        ],
+      );
+    } finally {
+      Future<void>.delayed(const Duration(milliseconds: 300), ctrl.dispose);
+    }
+    final trimmedName = newName;
+    if (trimmedName == null || !mounted) return;
     final updated = draft.copyWith(
-      customTitle: newName,
+      customTitle: trimmedName,
       updatedAt: DateTime.now(),
     );
     await _draftService.saveDraft(updated);
     if (draft.id == _draftId && mounted) {
-      setState(() => _draftCustomTitle = newName);
+      setState(() => _draftCustomTitle = trimmedName);
     }
   }
 

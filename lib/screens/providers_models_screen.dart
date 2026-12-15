@@ -93,6 +93,7 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
 
   @override
   void dispose() {
+    _flushPendingPlatformSave();
     _saveDebounce?.cancel();
     _nameController.dispose();
     _endpointController.dispose();
@@ -151,6 +152,7 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
   }
 
   void _selectPlatform(AIPlatform platform) {
+    _flushPendingPlatformSave();
     setState(() {
       _selectedPlatformId = platform.id;
       _isAddingPlatform = false;
@@ -158,28 +160,54 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
     });
   }
 
+  void _flushPendingPlatformSave() {
+    if (_saveDebounce == null || !_saveDebounce!.isActive) return;
+    _saveDebounce?.cancel();
+    _saveDebounce = null;
+    final selected = _selectedPlatform;
+    if (selected == null) return;
+    final updated = selected.copyWith(
+      name: _nameController.text.trim().isEmpty
+          ? selected.name
+          : _nameController.text.trim(),
+      endpoint: _endpointController.text.trim(),
+      apiKey: _apiKeyController.text.trim(),
+    );
+    final idx = _platforms.indexWhere((p) => p.id == updated.id);
+    if (idx >= 0) {
+      _platforms[idx] = updated;
+    }
+    unawaited(_persistPlatformDraft(updated));
+  }
+
+  Future<void> _persistPlatformDraft(AIPlatform updated) async {
+    await _settingsService.savePlatform(updated);
+    if (updated.id == _currentPlatformId) {
+      await _settingsService.setApiEndpoint(updated.endpoint);
+      await _settingsService.setApiKey(updated.apiKey);
+    }
+    if (!mounted) return;
+    setState(() {
+      final idx = _platforms.indexWhere((p) => p.id == updated.id);
+      if (idx >= 0) _platforms[idx] = updated;
+    });
+  }
+
   void _schedulePlatformSave() {
     _saveDebounce?.cancel();
-    _saveDebounce = Timer(const Duration(milliseconds: 250), () async {
-      final selected = _selectedPlatform;
-      if (selected == null) return;
-      final updated = selected.copyWith(
+    final targetPlatform = _selectedPlatform;
+    if (targetPlatform == null) return;
+    _saveDebounce = Timer(const Duration(milliseconds: 250), () {
+      _saveDebounce = null;
+      if (!mounted || _selectedPlatform?.id != targetPlatform.id) return;
+      final updated = targetPlatform.copyWith(
         name: _nameController.text.trim().isEmpty
-            ? selected.name
+            ? targetPlatform.name
             : _nameController.text.trim(),
         endpoint: _endpointController.text.trim(),
         apiKey: _apiKeyController.text.trim(),
       );
-      await _settingsService.savePlatform(updated);
-      if (selected.id == _currentPlatformId) {
-        await _settingsService.setApiEndpoint(updated.endpoint);
-        await _settingsService.setApiKey(updated.apiKey);
-      }
-      if (!mounted) return;
-      setState(() {
-        final idx = _platforms.indexWhere((p) => p.id == updated.id);
-        if (idx >= 0) _platforms[idx] = updated;
-      });
+      unawaited(_persistPlatformDraft(updated));
     });
   }
 
@@ -253,6 +281,7 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
       apiKey: _apiKeyController.text.trim(),
     );
     await _settingsService.savePlatform(livePlatform);
+    if (!mounted) return;
 
     setState(() => _isRefreshingModels = true);
     try {
@@ -299,6 +328,7 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
     );
     await _settingsService.savePlatform(created);
     await _settingsService.setCurrentPlatformId(created.id);
+    if (!mounted) return;
     _newNameController.clear();
     _newEndpointController.clear();
     _newApiKeyController.clear();

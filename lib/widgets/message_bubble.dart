@@ -59,7 +59,6 @@ class CodeBlockBuilder extends MarkdownElementBuilder {
       codeContent: codeContent,
       language: language,
       brightness: brightness,
-      context: context,
     );
   }
 
@@ -125,13 +124,11 @@ class _CodeBlockWithCopyButton extends StatefulWidget {
   final String codeContent;
   final String language;
   final Brightness brightness;
-  final BuildContext context;
 
   const _CodeBlockWithCopyButton({
     required this.codeContent,
     required this.language,
     required this.brightness,
-    required this.context,
   });
 
   @override
@@ -143,7 +140,7 @@ class __CodeBlockWithCopyButtonState extends State<_CodeBlockWithCopyButton> {
   bool _isCopied = false;
 
   Future<void> _copyCodeToClipboard() async {
-    final l10n = AppLocalizations.of(widget.context)!;
+    final l10n = AppLocalizations.of(context)!;
 
     try {
       await Clipboard.setData(ClipboardData(text: widget.codeContent));
@@ -165,45 +162,48 @@ class __CodeBlockWithCopyButtonState extends State<_CodeBlockWithCopyButton> {
       // 显示成功提示
       _showCopySuccessToast(l10n.copySuccess);
     } catch (error) {
+      if (!mounted) return;
       // 显示错误提示
       _showCopyErrorToast(l10n.copyError(error.toString()));
     }
   }
 
   void _showCopySuccessToast(String message) {
-    final l10n = AppLocalizations.of(widget.context)!;
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context)!;
     showSwiftAlertDialog<void>(
-      context: widget.context,
+      context: context,
       title: l10n.copySuccessTitle,
       message: message,
       actions: [
         SwiftDialogAction(
           label: l10n.ok,
           isDefault: true,
-          onPressed: () => Navigator.of(widget.context).pop(),
+          onPressed: () => Navigator.of(context).pop(),
         ),
       ],
     );
   }
 
   void _showCopyErrorToast(String message) {
-    final l10n = AppLocalizations.of(widget.context)!;
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context)!;
     showSwiftAlertDialog<void>(
-      context: widget.context,
+      context: context,
       title: l10n.error,
       message: message,
       actions: [
         SwiftDialogAction(
           label: l10n.ok,
           isDefault: true,
-          onPressed: () => Navigator.of(widget.context).pop(),
+          onPressed: () => Navigator.of(context).pop(),
         ),
       ],
     );
   }
 
   Future<void> _downloadCode() async {
-    final l10n = AppLocalizations.of(widget.context)!;
+    final l10n = AppLocalizations.of(context)!;
     final extension = codeFileExtension(widget.language);
     final fileName = 'code_${DateTime.now().millisecondsSinceEpoch}.$extension';
     try {
@@ -221,15 +221,16 @@ class __CodeBlockWithCopyButtonState extends State<_CodeBlockWithCopyButton> {
   }
 
   void _showActionToast(String title, String message) {
+    if (!mounted) return;
     showSwiftAlertDialog<void>(
-      context: widget.context,
+      context: context,
       title: title,
       message: message,
       actions: [
         SwiftDialogAction(
-          label: AppLocalizations.of(widget.context)!.ok,
+          label: AppLocalizations.of(context)!.ok,
           isDefault: true,
-          onPressed: () => Navigator.of(widget.context).pop(),
+          onPressed: () => Navigator.of(context).pop(),
         ),
       ],
     );

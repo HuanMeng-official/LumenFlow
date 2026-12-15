@@ -62,6 +62,8 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
     _load();
   }
 
+  int _loadGeneration = 0;
+
   @override
   void didUpdateWidget(covariant MemoryViewerScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -75,18 +77,20 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
   }
 
   Future<void> _load() async {
+    final generation = ++_loadGeneration;
+    final targetConversationId = widget.conversationId;
     try {
       final conversation = await _conversationService.getConversationById(
-        widget.conversationId,
+        targetConversationId,
       );
       final memory = await _conversationService.getConversationMemory(
-        widget.conversationId,
+        targetConversationId,
       );
       final pendingNotes = await _conversationService.getMemoryNotes(
-        widget.conversationId,
+        targetConversationId,
         onlyPending: true,
       );
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration) return;
       setState(() {
         _conversation = conversation;
         _memory = memory;
@@ -94,7 +98,7 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
         _isLoading = false;
       });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration) return;
       setState(() {
         _isLoading = false;
       });
@@ -102,7 +106,6 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
   }
 
   Future<void> _reload() async {
-    if (_isLoading) return;
     setState(() {
       _isLoading = true;
     });

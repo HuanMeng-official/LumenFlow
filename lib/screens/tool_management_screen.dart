@@ -65,15 +65,25 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
   void dispose() {
     _mcpNameController.dispose();
     _mcpUrlController.dispose();
-    _disposeHeaderDrafts();
+    _disposeHeaderDrafts(defer: false);
     super.dispose();
   }
 
-  void _disposeHeaderDrafts() {
-    for (final draft in _headerDrafts) {
-      draft.dispose();
-    }
+  void _disposeHeaderDrafts({bool defer = true}) {
+    final removed = List<_HeaderDraft>.of(_headerDrafts);
     _headerDrafts.clear();
+    if (removed.isEmpty) return;
+    if (!defer) {
+      for (final draft in removed) {
+        draft.dispose();
+      }
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      for (final draft in removed) {
+        draft.dispose();
+      }
+    });
   }
 
   Future<void> _loadSettings() async {
@@ -232,7 +242,10 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
     if (!mounted) return;
     setState(() {
       _servers = updated;
-      if (_editingServerId == server.id) _editingServerId = null;
+      if (_editingServerId == server.id) {
+        _editingServerId = null;
+        _disposeHeaderDrafts();
+      }
     });
   }
 
@@ -503,6 +516,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
           for (int i = 0; i < _headerDrafts.length; i++) ...[
             const SizedBox(height: 6),
             Row(
+              key: ValueKey(_headerDrafts[i]),
               children: [
                 Expanded(
                   child: SwiftTextField(
@@ -534,8 +548,11 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
                   compact: true,
                   tintColor: SwiftColors.red(context),
                   onPressed: () {
+                    late final _HeaderDraft removed;
                     setState(() {
-                      final removed = _headerDrafts.removeAt(i);
+                      removed = _headerDrafts.removeAt(i);
+                    });
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
                       removed.dispose();
                     });
                   },
