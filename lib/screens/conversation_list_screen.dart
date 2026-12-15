@@ -43,6 +43,7 @@ class ConversationListController {
 
 class ConversationListScreen extends StatefulWidget {
   final Function(String? conversationId) onConversationSelected;
+  final Future<void> Function(String conversationId)? onBeforeDeleteConversation;
   final bool embedded;
   final bool compact;
   final bool isRootTab;
@@ -55,6 +56,7 @@ class ConversationListScreen extends StatefulWidget {
   const ConversationListScreen({
     super.key,
     required this.onConversationSelected,
+    this.onBeforeDeleteConversation,
     this.embedded = false,
     this.compact = false,
     this.isRootTab = false,
@@ -302,14 +304,18 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
       ],
     );
     if (confirmed != true || !mounted) return;
-    final wasCurrent = conversation.id == _currentConversationId;
-    if (wasCurrent) {
-      // 先通知聊天页切离并停止正在运行的流式生成，再删库，避免旧流向已删会话回写。
-      widget.onConversationSelected(null);
-    }
+    final activeId = widget.selectedConversationId ?? _currentConversationId;
+    final wasCurrent =
+        conversation.id == activeId || conversation.id == _currentConversationId;
+    // 删库前先通知宿主：若聊天区正在展示该会话，立即中止流式生成并清空界面，避免旧流向已删会话回写。
+    await widget.onBeforeDeleteConversation?.call(conversation.id);
     await _conversationService.deleteConversation(conversation.id);
     if (!mounted) return;
     await _loadConversations();
+    if (wasCurrent) {
+      // 删库完成后再通知宿主切换到剩余最近对话，或保持右侧空白态。
+      widget.onConversationSelected(null);
+    }
   }
 
   Future<void> _togglePinned(Conversation conversation) async {

@@ -191,6 +191,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     widget.controller?.attach(
       openConversation: _setCurrentConversation,
       createNewConversation: _createNewConversation,
+      clearCurrentConversation: _clearToEmptyConversation,
       refreshConfiguration: () => unawaited(_checkConfiguration()),
     );
 
@@ -237,6 +238,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       widget.controller?.attach(
         openConversation: _setCurrentConversation,
         createNewConversation: _createNewConversation,
+        clearCurrentConversation: _clearToEmptyConversation,
         refreshConfiguration: () => unawaited(_checkConfiguration()),
       );
     }
@@ -500,6 +502,41 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     await _loadCurrentModel();
     if (!mounted || createToken != _conversationSessionToken) return;
     widget.onConversationChanged?.call(conversation.id);
+  }
+
+  /// 将右侧聊天界面清空为空白待发状态（不向数据库写入新记录）。
+  ///
+  /// 用于删除当前对话前中止流式生成并重置界面，防止旧消息滞留或向已删会话回写。
+  Future<void> _clearToEmptyConversation({String? onlyIfId}) async {
+    if (onlyIfId != null && _currentConversation?.id != onlyIfId) {
+      return;
+    }
+    final resetToken = ++_conversationSessionToken;
+    await _stopActiveGenerationForReset();
+    if (!mounted || resetToken != _conversationSessionToken) return;
+
+    final l10n = AppLocalizations.of(context)!;
+    setState(() {
+      _currentConversation = null;
+      _messages.clear();
+      _messageKeys.clear();
+      _currentTitle = l10n.newConversation;
+      _thinkingMode = false;
+      _promptPresetEnabled = false;
+      _currentPresetId = '';
+      _boundPlatformId = '';
+      _boundModel = '';
+      _autoTitleGenerated = false;
+      _currentMemory = null;
+      _stageTransitionBanner = null;
+      _isGenerating = false;
+      _isLoading = false;
+      _memoryStatus = null;
+      _memoryRevision++;
+    });
+    await _loadCurrentModel();
+    if (!mounted || resetToken != _conversationSessionToken) return;
+    widget.onConversationChanged?.call(null);
   }
 
   /// 保存当前对话
@@ -2085,12 +2122,18 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       CupertinoPageRoute(
         builder: (context) => ConversationListScreen(
           service: _conversationService,
+          selectedConversationId: _currentConversation?.id,
+          onBeforeDeleteConversation: (deletedId) async {
+            if (_currentConversation?.id == deletedId) {
+              await _clearToEmptyConversation();
+            }
+          },
           onConversationSelected: (conversationId) {
             if (conversationId != null) {
               // 使用统一的入口加载对话
               _setCurrentConversation(conversationId);
             } else {
-              _createNewConversation();
+              _clearToEmptyConversation();
             }
           },
         ),

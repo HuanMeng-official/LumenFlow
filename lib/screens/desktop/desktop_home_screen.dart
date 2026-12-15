@@ -117,6 +117,10 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
     setState(() => _sidebarRefreshToken++);
   }
 
+  Future<void> _handleBeforeDeleteConversation(String conversationId) async {
+    await _chatController.clearCurrentConversation(onlyIfId: conversationId);
+  }
+
   Future<void> _handleConversationSelected(String? conversationId) async {
     if (conversationId != null) {
       await _chatController.openConversation(conversationId);
@@ -126,7 +130,7 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
     final conversations = await _conversationService.loadConversations();
     final nextConversation = mostRecentlyUpdatedConversation(conversations);
     if (nextConversation == null) {
-      await _chatController.createNewConversation();
+      await _chatController.clearCurrentConversation();
     } else {
       await _chatController.openConversation(nextConversation.id);
     }
@@ -415,6 +419,8 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
                       controller: _conversationListController,
                       refreshToken: _sidebarRefreshToken,
                       selectedConversationId: _currentConversationId,
+                      onBeforeDeleteConversation:
+                          _handleBeforeDeleteConversation,
                       onConversationSelected: _handleConversationSelected,
                     ),
                     PresetManagementScreen(
