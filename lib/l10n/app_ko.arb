@@ -1261,7 +1261,7 @@
   "premiumLiquidGlass": "고급 3D 리퀴드 글래스 굴절",
   "premiumLiquidGlassDesc": "Windows 및 Linux에서 전체 3D 렌즈 굴절 셰이더를 활성화합니다. 전환 시나 실행 직후 예열 중 잠시 버벅임이 발생할 수 있습니다.",
   "builtinWebSearch": "웹 검색 및 가져오기",
-  "builtinWebSearchDesc": "DeepSeek API로 실시간 웹 검색 및 웹페이지 본문 추출 수행",
+  "builtinWebSearchDesc": "API 키 없이 로컬에서 Bing 및 바이두 검색과 웹페이지 본문 읽기를 수행합니다",
   "webSearchConfigTitle": "웹 검색 및 가져오기 설정",
   "webSearchConfigDesc": "DeepSeek 공식 검색 및 가져오기 API(/v1/tools/search, /v1/tools/fetch)를 통해 모델에 실시간 웹 검색과 Markdown 본문 추출 기능을 제공합니다.",
   "webSearchApiKeyLabel": "DeepSeek API Key",

@@ -1370,7 +1370,7 @@
   "premiumLiquidGlass": "Premium 3D Liquid Glass",
   "premiumLiquidGlassDesc": "Enable full 3D lens refraction shaders on Windows and Linux. May cause a brief stutter when toggling or warming up after launch.",
   "builtinWebSearch": "Web Search & Fetch",
-  "builtinWebSearchDesc": "Search the live web and fetch page Markdown via DeepSeek API",
+  "builtinWebSearchDesc": "Search locally via Bing & Baidu and read clean web page text without an API key",
   "webSearchConfigTitle": "Web Search & Fetch Settings",
   "webSearchConfigDesc": "Uses DeepSeek official Search & Fetch APIs (/v1/tools/search and /v1/tools/fetch) to give models live web search and Markdown page extraction.",
   "webSearchApiKeyLabel": "DeepSeek API Key",

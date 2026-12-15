@@ -4291,7 +4291,7 @@ abstract class AppLocalizations {
   /// No description provided for @builtinWebSearchDesc.
   ///
   /// In en, this message translates to:
-  /// **'Search the live web and fetch page Markdown via DeepSeek API'**
+  /// **'Search locally via Bing & Baidu and read clean web page text without an API key'**
   String get builtinWebSearchDesc;
 
   /// No description provided for @webSearchConfigTitle.
@@ -6385,7 +6385,7 @@ abstract class AppLocalizations {
   /// No description provided for @skillsImportSuccess.
   ///
   /// In en, this message translates to:
-  /// **'Imported skill "{name}"'**
+  /// **'Imported skill \"{name}\"'**
   String skillsImportSuccess(String name);
 
   /// No description provided for @skillsImportFailed.
@@ -6433,7 +6433,7 @@ abstract class AppLocalizations {
   /// No description provided for @skillsOverwriteConfirm.
   ///
   /// In en, this message translates to:
-  /// **'A skill named "{name}" already exists. Overwrite it with the imported version?'**
+  /// **'A skill named \"{name}\" already exists. Overwrite it with the imported version?'**
   String skillsOverwriteConfirm(String name);
 
   /// No description provided for @skillsOverwriteAction.
@@ -6451,7 +6451,7 @@ abstract class AppLocalizations {
   /// No description provided for @skillsDeleteConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Delete skill "{name}" and its bundled reference files?'**
+  /// **'Delete skill \"{name}\" and its bundled reference files?'**
   String skillsDeleteConfirm(String name);
 
   /// No description provided for @skillsResourceCount.

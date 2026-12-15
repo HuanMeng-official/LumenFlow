@@ -2271,7 +2271,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get builtinWebSearch => 'Web検索と取得';
 
   @override
-  String get builtinWebSearchDesc => 'DeepSeek API でリアルタイムの Web 検索とページ本文抽出を行う';
+  String get builtinWebSearchDesc => 'Bing と Baidu をローカルで検索し、API キー不要で Web ページの本文を読み取ります';
 
   @override
   String get webSearchConfigTitle => 'Web検索と取得の設定';
@@ -3366,7 +3366,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get skillsImportAction => 'スキルをインポート（SKILL.md / ZIP）';
 
   @override
-  String skillsImportSuccess(String name) => 'スキル「$name」をインポートしました';
+  String skillsImportSuccess(String name) {
+    return 'スキル「$name」をインポートしました';
+  }
 
   @override
   String get skillsImportFailed => 'スキルのインポートに失敗しました';
@@ -3390,7 +3392,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get skillsOverwriteTitle => 'スキルは既に存在します';
 
   @override
-  String skillsOverwriteConfirm(String name) => '同名のスキル「$name」が既に存在します。新しいファイルで上書き更新しますか？';
+  String skillsOverwriteConfirm(String name) {
+    return '同名のスキル「$name」が既に存在します。新しいファイルで上書き更新しますか？';
+  }
 
   @override
   String get skillsOverwriteAction => '上書き更新';
@@ -3399,10 +3403,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get skillsDeleteTitle => 'スキルを削除';
 
   @override
-  String skillsDeleteConfirm(String name) => 'スキル「$name」と付属の参考資料を削除しますか？';
+  String skillsDeleteConfirm(String name) {
+    return 'スキル「$name」と付属の参考資料を削除しますか？';
+  }
 
   @override
-  String skillsResourceCount(int count) => '参考資料 $count 件';
+  String skillsResourceCount(int count) {
+    return '参考資料 $count 件';
+  }
 
   @override
   String get skillsDetailResources => '付属の参考資料';

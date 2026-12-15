@@ -1261,7 +1261,7 @@
   "premiumLiquidGlass": "高度な 3D リキッドガラス屈折",
   "premiumLiquidGlassDesc": "Windows と Linux で完全な 3D レンズ屈折シェーダーを有効にします。切り替え時や起動直後のウォームアップ時にわずかな引っかかりが生じる場合があります。",
   "builtinWebSearch": "Web検索と取得",
-  "builtinWebSearchDesc": "DeepSeek API でリアルタイムの Web 検索とページ本文抽出を行う",
+  "builtinWebSearchDesc": "Bing と Baidu をローカルで検索し、API キー不要で Web ページの本文を読み取ります",
   "webSearchConfigTitle": "Web検索と取得の設定",
   "webSearchConfigDesc": "DeepSeek 公式の検索・取得 API（/v1/tools/search および /v1/tools/fetch）を使用して、モデルに最新情報の検索と Markdown 本文取得を提供します。",
   "webSearchApiKeyLabel": "DeepSeek API Key",

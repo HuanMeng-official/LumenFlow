@@ -2271,7 +2271,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get builtinWebSearch => '웹 검색 및 가져오기';
 
   @override
-  String get builtinWebSearchDesc => 'DeepSeek API로 실시간 웹 검색 및 웹페이지 본문 추출 수행';
+  String get builtinWebSearchDesc => 'API 키 없이 로컬에서 Bing 및 바이두 검색과 웹페이지 본문 읽기를 수행합니다';
 
   @override
   String get webSearchConfigTitle => '웹 검색 및 가져오기 설정';
@@ -3366,7 +3366,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get skillsImportAction => '스킬 가져오기 (SKILL.md / ZIP)';
 
   @override
-  String skillsImportSuccess(String name) => '스킬 "$name"을(를) 가져왔습니다';
+  String skillsImportSuccess(String name) {
+    return '스킬 \"$name\"을(를) 가져왔습니다';
+  }
 
   @override
   String get skillsImportFailed => '스킬 가져오기 실패';
@@ -3390,7 +3392,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get skillsOverwriteTitle => '스킬이 이미 존재합니다';
 
   @override
-  String skillsOverwriteConfirm(String name) => '같은 이름의 스킬 "$name"이(가) 이미 있습니다. 새 파일로 덮어쓸까요?';
+  String skillsOverwriteConfirm(String name) {
+    return '같은 이름의 스킬 \"$name\"이(가) 이미 있습니다. 새 파일로 덮어쓸까요?';
+  }
 
   @override
   String get skillsOverwriteAction => '덮어쓰기';
@@ -3399,10 +3403,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get skillsDeleteTitle => '스킬 삭제';
 
   @override
-  String skillsDeleteConfirm(String name) => '스킬 "$name"과(와) 포함된 참고 자료를 삭제하시겠습니까?';
+  String skillsDeleteConfirm(String name) {
+    return '스킬 \"$name\"과(와) 포함된 참고 자료를 삭제하시겠습니까?';
+  }
 
   @override
-  String skillsResourceCount(int count) => '참고 자료 $count개';
+  String skillsResourceCount(int count) {
+    return '참고 자료 $count개';
+  }
 
   @override
   String get skillsDetailResources => '포함된 참고 자료';

@@ -2271,7 +2271,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get builtinWebSearch => '网页搜索与抓取';
 
   @override
-  String get builtinWebSearchDesc => '通过 DeepSeek API 进行实时联网搜索与网页正文抓取';
+  String get builtinWebSearchDesc => '本地聚合 Bing 与百度搜索，并直接读取网页正文，无需额外配置';
 
   @override
   String get webSearchConfigTitle => '网页搜索与抓取设置';
@@ -3366,7 +3366,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get skillsImportAction => '导入技能（SKILL.md / ZIP）';
 
   @override
-  String skillsImportSuccess(String name) => '已导入技能「$name」';
+  String skillsImportSuccess(String name) {
+    return '已导入技能「$name」';
+  }
 
   @override
   String get skillsImportFailed => '导入技能失败';
@@ -3390,7 +3392,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get skillsOverwriteTitle => '技能已存在';
 
   @override
-  String skillsOverwriteConfirm(String name) => '已存在同名技能「$name」，是否用新导入的文件覆盖更新？';
+  String skillsOverwriteConfirm(String name) {
+    return '已存在同名技能「$name」，是否用新导入的文件覆盖更新？';
+  }
 
   @override
   String get skillsOverwriteAction => '覆盖更新';
@@ -3399,10 +3403,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get skillsDeleteTitle => '删除技能';
 
   @override
-  String skillsDeleteConfirm(String name) => '确定删除技能「$name」及其附带资料吗？';
+  String skillsDeleteConfirm(String name) {
+    return '确定删除技能「$name」及其附带资料吗？';
+  }
 
   @override
-  String skillsResourceCount(int count) => '$count 份参考资料';
+  String skillsResourceCount(int count) {
+    return '$count 份参考资料';
+  }
 
   @override
   String get skillsDetailResources => '附带参考资料';

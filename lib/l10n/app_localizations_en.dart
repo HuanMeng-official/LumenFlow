@@ -2271,7 +2271,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get builtinWebSearch => 'Web Search & Fetch';
 
   @override
-  String get builtinWebSearchDesc => 'Search the live web and fetch page Markdown via DeepSeek API';
+  String get builtinWebSearchDesc => 'Search locally via Bing & Baidu and read clean web page text without an API key';
 
   @override
   String get webSearchConfigTitle => 'Web Search & Fetch Settings';
@@ -3366,7 +3366,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get skillsImportAction => 'Import Skill (SKILL.md / ZIP)';
 
   @override
-  String skillsImportSuccess(String name) => 'Imported skill "$name"';
+  String skillsImportSuccess(String name) {
+    return 'Imported skill \"$name\"';
+  }
 
   @override
   String get skillsImportFailed => 'Failed to Import Skill';
@@ -3390,7 +3392,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get skillsOverwriteTitle => 'Skill Already Exists';
 
   @override
-  String skillsOverwriteConfirm(String name) => 'A skill named "$name" already exists. Overwrite it with the imported version?';
+  String skillsOverwriteConfirm(String name) {
+    return 'A skill named \"$name\" already exists. Overwrite it with the imported version?';
+  }
 
   @override
   String get skillsOverwriteAction => 'Overwrite';
@@ -3399,10 +3403,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get skillsDeleteTitle => 'Delete Skill';
 
   @override
-  String skillsDeleteConfirm(String name) => 'Delete skill "$name" and its bundled reference files?';
+  String skillsDeleteConfirm(String name) {
+    return 'Delete skill \"$name\" and its bundled reference files?';
+  }
 
   @override
-  String skillsResourceCount(int count) => '$count reference files';
+  String skillsResourceCount(int count) {
+    return '$count reference files';
+  }
 
   @override
   String get skillsDetailResources => 'Bundled References';

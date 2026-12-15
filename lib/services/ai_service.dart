@@ -102,8 +102,7 @@ class AIService {
     required bool lunarCalendarEnabled,
     bool userProfileEnabled = true,
     bool webSearchEnabled = false,
-    String webSearchApiKey = '',
-    DeepSeekSearchClient? webSearchClient,
+    LocalWebSearchClient? webSearchClient,
     AttachmentToolContext? attachmentContext,
     List<AgentSkill> enabledSkills = const [],
     McpToolManager? manager,
@@ -113,7 +112,6 @@ class AIService {
     GlobalMemoryForgetHandler? globalMemoryForgetHandler,
     CrossChatRecallHandler? crossChatRecallHandler,
   }) {
-    final trimmedWebSearchKey = webSearchApiKey.trim();
     return CompositeToolExecutor([
       if (timeEnabled) BuiltInTimeTool(),
       if (calculatorEnabled) BuiltInCalculatorTool(),
@@ -126,15 +124,9 @@ class AIService {
       if (currencyConvertEnabled) BuiltInCurrencyConvertTool(),
       if (lunarCalendarEnabled) BuiltInLunarCalendarTool(),
       if (userProfileEnabled) BuiltInUserProfileTool(),
-      if (webSearchEnabled && trimmedWebSearchKey.isNotEmpty) ...[
-        BuiltInWebSearchTool(
-          apiKey: trimmedWebSearchKey,
-          searchClient: webSearchClient,
-        ),
-        BuiltInWebFetchTool(
-          apiKey: trimmedWebSearchKey,
-          searchClient: webSearchClient,
-        ),
+      if (webSearchEnabled) ...[
+        BuiltInWebSearchTool(searchClient: webSearchClient),
+        BuiltInWebFetchTool(searchClient: webSearchClient),
       ],
       if (attachmentContext != null)
         BuiltInReadAttachmentTool(context: attachmentContext),
@@ -558,7 +550,7 @@ class AIService {
       notice: l10n.worldInfoInjectionNotice,
     );
 
-    DeepSeekSearchClient? webSearchClient;
+    LocalWebSearchClient? webSearchClient;
     try {
       final encoded = await _attachmentEncoder.encode(
         message: message,
@@ -600,12 +592,8 @@ class AIService {
             .getBuiltinUserProfileEnabled();
         final webSearchEnabled = await _settingsService
             .getBuiltinWebSearchEnabled();
-        final webSearchApiKey = await _settingsService
-            .getBuiltinWebSearchApiKey();
-        if (webSearchEnabled && webSearchApiKey.trim().isNotEmpty) {
-          webSearchClient = DeepSeekSearchClient(
-            apiKey: webSearchApiKey.trim(),
-          );
+        if (webSearchEnabled) {
+          webSearchClient = LocalWebSearchClient();
         }
 
         executor = buildToolExecutor(
@@ -618,7 +606,6 @@ class AIService {
           lunarCalendarEnabled: lunarCalendarEnabled,
           userProfileEnabled: userProfileEnabled,
           webSearchEnabled: webSearchEnabled,
-          webSearchApiKey: webSearchApiKey,
           webSearchClient: webSearchClient,
           attachmentContext: encoded.textToolContext,
           enabledSkills: enabledSkills,

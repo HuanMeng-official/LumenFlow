@@ -2271,7 +2271,7 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get builtinWebSearch => '網頁檢索與擷取';
 
   @override
-  String get builtinWebSearchDesc => '藉 DeepSeek API 即時檢索萬維網並擷取正文';
+  String get builtinWebSearchDesc => '於本地彙集 Bing 與百度檢索並擷取網頁正文，無須另設密鑰';
 
   @override
   String get webSearchConfigTitle => '網頁檢索與擷取設定';
@@ -3366,7 +3366,9 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get skillsImportAction => '導入技藝（SKILL.md / ZIP）';
 
   @override
-  String skillsImportSuccess(String name) => '已導入技藝「$name」';
+  String skillsImportSuccess(String name) {
+    return '已導入技藝「$name」';
+  }
 
   @override
   String get skillsImportFailed => '導入技藝未果';
@@ -3390,7 +3392,9 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get skillsOverwriteTitle => '技藝已存';
 
   @override
-  String skillsOverwriteConfirm(String name) => '已有同名技藝「$name」，欲以新檔覆之乎？';
+  String skillsOverwriteConfirm(String name) {
+    return '已有同名技藝「$name」，欲以新檔覆之乎？';
+  }
 
   @override
   String get skillsOverwriteAction => '覆而更新';
@@ -3399,10 +3403,14 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get skillsDeleteTitle => '刪去技藝';
 
   @override
-  String skillsDeleteConfirm(String name) => '確欲刪去技藝「$name」及其所附典籍乎？';
+  String skillsDeleteConfirm(String name) {
+    return '確欲刪去技藝「$name」及其所附典籍乎？';
+  }
 
   @override
-  String skillsResourceCount(int count) => '附錄典籍 $count 篇';
+  String skillsResourceCount(int count) {
+    return '附錄典籍 $count 篇';
+  }
 
   @override
   String get skillsDetailResources => '所附典籍';

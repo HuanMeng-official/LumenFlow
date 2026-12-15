@@ -1261,7 +1261,7 @@
   "premiumLiquidGlass": "高階立體琉璃折射",
   "premiumLiquidGlassDesc": "於 Windows 與 Linux 啟全套立體透鏡著色器，初啟或切換時或有須臾遲滯",
   "builtinWebSearch": "網頁檢索與擷取",
-  "builtinWebSearchDesc": "藉 DeepSeek API 即時檢索萬維網並擷取正文",
+  "builtinWebSearchDesc": "於本地彙集 Bing 與百度檢索並擷取網頁正文，無須另設密鑰",
   "webSearchConfigTitle": "網頁檢索與擷取設定",
   "webSearchConfigDesc": "調用 DeepSeek 官設檢索與擷取接口（/v1/tools/search 及 /v1/tools/fetch），為模型供即時檢索與 Markdown 正文提取。",
   "webSearchApiKeyLabel": "DeepSeek API 密鑰",

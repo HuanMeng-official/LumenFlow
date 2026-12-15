@@ -1340,7 +1340,7 @@
   "premiumLiquidGlass": "高级 3D 液态玻璃折射",
   "premiumLiquidGlassDesc": "在 Windows 与 Linux 上启用完整 3D 透镜折射着色器，开启或启动后预热时可能短暂卡顿",
   "builtinWebSearch": "网页搜索与抓取",
-  "builtinWebSearchDesc": "通过 DeepSeek API 进行实时联网搜索与网页正文抓取",
+  "builtinWebSearchDesc": "本地聚合 Bing 与百度搜索，并直接读取网页正文，无需额外配置",
   "webSearchConfigTitle": "网页搜索与抓取设置",
   "webSearchConfigDesc": "使用 DeepSeek 官方搜索与抓取 API（/v1/tools/search 与 /v1/tools/fetch）为对话模型提供联网检索和 Markdown 正文提取。",
   "webSearchApiKeyLabel": "DeepSeek API Key",

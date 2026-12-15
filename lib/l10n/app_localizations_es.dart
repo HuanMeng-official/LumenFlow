@@ -2271,7 +2271,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get builtinWebSearch => 'Búsqueda y obtención web';
 
   @override
-  String get builtinWebSearchDesc => 'Busca en la web en tiempo real y extrae páginas en Markdown con la API de DeepSeek';
+  String get builtinWebSearchDesc => 'Busca localmente en Bing y Baidu y lee el contenido web sin clave API';
 
   @override
   String get webSearchConfigTitle => 'Configuración de búsqueda y obtención web';
@@ -3366,7 +3366,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get skillsImportAction => 'Importar habilidad (SKILL.md / ZIP)';
 
   @override
-  String skillsImportSuccess(String name) => 'Habilidad "$name" importada';
+  String skillsImportSuccess(String name) {
+    return 'Habilidad \"$name\" importada';
+  }
 
   @override
   String get skillsImportFailed => 'Error al importar habilidad';
@@ -3390,7 +3392,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get skillsOverwriteTitle => 'La habilidad ya existe';
 
   @override
-  String skillsOverwriteConfirm(String name) => 'Ya existe una habilidad llamada "$name". ¿Deseas sobrescribirla con el nuevo archivo?';
+  String skillsOverwriteConfirm(String name) {
+    return 'Ya existe una habilidad llamada \"$name\". ¿Deseas sobrescribirla con el nuevo archivo?';
+  }
 
   @override
   String get skillsOverwriteAction => 'Sobrescribir';
@@ -3399,10 +3403,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get skillsDeleteTitle => 'Eliminar habilidad';
 
   @override
-  String skillsDeleteConfirm(String name) => '¿Eliminar la habilidad "$name" y sus documentos adjuntos?';
+  String skillsDeleteConfirm(String name) {
+    return '¿Eliminar la habilidad \"$name\" y sus documentos adjuntos?';
+  }
 
   @override
-  String skillsResourceCount(int count) => '$count archivos de referencia';
+  String skillsResourceCount(int count) {
+    return '$count archivos de referencia';
+  }
 
   @override
   String get skillsDetailResources => 'Referencias incluidas';
