@@ -331,6 +331,11 @@ class BuiltInCurrencyConvertTool implements AIToolExecutor {
         }
 
         final converted = amount * lookup.rate;
+        if (!converted.isFinite) {
+          unavailable[network.id] =
+              'Converted amount overflowed finite numeric range.';
+          continue;
+        }
         quotes[network.id] = <String, dynamic>{
           'network': network.displayName,
           'rate': lookup.rate,

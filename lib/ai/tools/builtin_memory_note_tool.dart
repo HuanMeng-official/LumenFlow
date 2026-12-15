@@ -59,7 +59,8 @@ class MemoryNoteTool implements AIToolExecutor {
   @override
   Future<AIToolResult> execute(AIToolCall call) async {
     final kind = parseMemoryNoteKind(call.arguments['kind']);
-    final text = (call.arguments['text'] as String?)?.trim() ?? '';
+    final rawText = call.arguments['text'];
+    final text = rawText is String ? rawText.trim() : '';
 
     if (kind == null) {
       return _error(

@@ -93,6 +93,9 @@ class LiveUpdateService {
     String? shortCriticalText,
   }) async {
     await initialize();
+    if (!_isInitialized) {
+      await initialize();
+    }
     if (!_isAvailable) {
       return false;
     }
@@ -119,6 +122,9 @@ class LiveUpdateService {
     String? shortCriticalText,
     String? fallbackText,
   }) async {
+    if (!_isInitialized) {
+      await initialize();
+    }
     if (!_isAvailable) {
       return false;
     }
@@ -169,6 +175,9 @@ class LiveUpdateService {
     String? content,
     String? shortCriticalText,
   }) async {
+    if (!_isInitialized) {
+      await initialize();
+    }
     if (!_isAvailable) {
       return false;
     }
@@ -190,6 +199,9 @@ class LiveUpdateService {
 
   /// 停止并取消 Live Update 通知
   Future<bool> stopLiveUpdate() async {
+    if (!_isInitialized) {
+      await initialize();
+    }
     if (!_isAvailable) {
       return false;
     }

@@ -42,7 +42,8 @@ class CrossChatRecallTool implements AIToolExecutor {
 
   @override
   Future<AIToolResult> execute(AIToolCall call) async {
-    final query = (call.arguments['query'] as String?)?.trim() ?? '';
+    final rawQuery = call.arguments['query'];
+    final query = rawQuery is String ? rawQuery.trim() : '';
     if (query.isEmpty) {
       return _error(call, 'Cross-chat recall query is empty.');
     }

@@ -101,12 +101,14 @@ class GlobalMemoryTool implements AIToolExecutor {
   }
 
   Future<AIToolResult> _executeSave(AIToolCall call) async {
-    final content = (call.arguments['content'] as String?)?.trim() ?? '';
+    final rawContent = call.arguments['content'];
+    final content = rawContent is String ? rawContent.trim() : '';
     if (content.isEmpty) {
       return _error(call, 'Global memory content is empty.');
     }
     final category = parseGlobalMemoryCategory(call.arguments['category']);
-    final replaceId = (call.arguments['replace_id'] as String?)?.trim();
+    final rawReplaceId = call.arguments['replace_id'];
+    final replaceId = rawReplaceId is String ? rawReplaceId.trim() : null;
 
     try {
       final result = await onSave(
@@ -132,8 +134,10 @@ class GlobalMemoryTool implements AIToolExecutor {
   }
 
   Future<AIToolResult> _executeForget(AIToolCall call) async {
-    final id = (call.arguments['id'] as String?)?.trim();
-    final query = (call.arguments['query'] as String?)?.trim();
+    final rawId = call.arguments['id'];
+    final rawQuery = call.arguments['query'];
+    final id = rawId is String ? rawId.trim() : null;
+    final query = rawQuery is String ? rawQuery.trim() : null;
     if ((id == null || id.isEmpty) && (query == null || query.isEmpty)) {
       return _error(call, 'Provide either id or query to forget a memory.');
     }

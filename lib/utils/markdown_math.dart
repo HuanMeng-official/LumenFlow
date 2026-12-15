@@ -16,18 +16,25 @@ class MarkdownMathData {
   final Map<int, String> blockMath;
 }
 
+final RegExp _fencedCodePattern = RegExp(
+  r'(^```[\s\S]*?^```|^~~~[\s\S]*?^~~~)',
+  multiLine: true,
+);
+final RegExp _blockMathPattern = RegExp(
+  r'(?<!\\)\$\$([\s\S]+?)(?<!\\)\$\$',
+);
+final RegExp _inlineMathPattern = RegExp(
+  r'(?<!\\)\$(?!\$)([^\n$]+?)(?<!\\)\$(?!\$)',
+);
+
 /// 把 `$...$` / `$$...$$` 替换成占位符，代码围栏和行内代码里的内容不动。
 MarkdownMathData prepareMarkdownMath(String markdown) {
   final inlineMath = <int, String>{};
   final blockMath = <int, String>{};
-  final fenced = RegExp(
-    r'(^```[\s\S]*?^```|^~~~[\s\S]*?^~~~)',
-    multiLine: true,
-  );
   final buffer = StringBuffer();
   var cursor = 0;
 
-  for (final match in fenced.allMatches(markdown)) {
+  for (final match in _fencedCodePattern.allMatches(markdown)) {
     buffer.write(
       _processNonCode(
         markdown.substring(cursor, match.start),
@@ -54,12 +61,65 @@ String _processNonCode(
   Map<int, String> inlineMath,
   Map<int, String> blockMath,
 ) {
-  // 行内代码按反引号拆分，只处理偶数段（代码段之外）。
-  final parts = text.split('`');
-  for (var i = 0; i < parts.length; i += 2) {
-    parts[i] = _processMath(parts[i], inlineMath, blockMath);
+  if (!text.contains('`')) {
+    return _processMath(text, inlineMath, blockMath);
   }
-  return parts.join('`');
+  // 遵循 CommonMark 行内代码规范：用相同长度的反引号串配对闭合，避免多反引号或未闭合反引号错位。
+  final out = StringBuffer();
+  var index = 0;
+  var plainStart = 0;
+  while (index < text.length) {
+    if (text.codeUnitAt(index) != 0x60 /* ` */) {
+      index++;
+      continue;
+    }
+    var runEnd = index;
+    while (runEnd < text.length && text.codeUnitAt(runEnd) == 0x60) {
+      runEnd++;
+    }
+    final tickLen = runEnd - index;
+    var search = runEnd;
+    var closingStart = -1;
+    while (search < text.length) {
+      if (text.codeUnitAt(search) != 0x60) {
+        search++;
+        continue;
+      }
+      var closeEnd = search;
+      while (closeEnd < text.length && text.codeUnitAt(closeEnd) == 0x60) {
+        closeEnd++;
+      }
+      if (closeEnd - search == tickLen) {
+        closingStart = search;
+        search = closeEnd;
+        break;
+      }
+      search = closeEnd;
+    }
+
+    if (closingStart != -1) {
+      if (index > plainStart) {
+        out.write(
+          _processMath(
+            text.substring(plainStart, index),
+            inlineMath,
+            blockMath,
+          ),
+        );
+      }
+      out.write(text.substring(index, search));
+      index = search;
+      plainStart = search;
+    } else {
+      index = runEnd;
+    }
+  }
+  if (plainStart < text.length) {
+    out.write(
+      _processMath(text.substring(plainStart), inlineMath, blockMath),
+    );
+  }
+  return out.toString();
 }
 
 String _processMath(
@@ -67,26 +127,20 @@ String _processMath(
   Map<int, String> inlineMath,
   Map<int, String> blockMath,
 ) {
-  var result = text.replaceAllMapped(
-    RegExp(r'(?<!\\)\$\$([\s\S]+?)(?<!\\)\$\$'),
-    (match) {
-      final tex = match.group(1)!.trim();
-      if (tex.isEmpty) return match.group(0)!;
-      final index = blockMath.length;
-      blockMath[index] = tex;
-      return '\n\n@@LFMBLOCK$index@@\n\n';
-    },
-  );
-  result = result.replaceAllMapped(
-    RegExp(r'(?<!\\)\$(?!\$)([^\n$]+?)(?<!\\)\$(?!\$)'),
-    (match) {
-      final tex = match.group(1)!.trim();
-      if (tex.isEmpty) return match.group(0)!;
-      final index = inlineMath.length;
-      inlineMath[index] = tex;
-      return '@@LFMATH$index@@';
-    },
-  );
+  var result = text.replaceAllMapped(_blockMathPattern, (match) {
+    final tex = match.group(1)!.trim();
+    if (tex.isEmpty) return match.group(0)!;
+    final index = blockMath.length;
+    blockMath[index] = tex;
+    return '\n\n@@LFMBLOCK$index@@\n\n';
+  });
+  result = result.replaceAllMapped(_inlineMathPattern, (match) {
+    final tex = match.group(1)!.trim();
+    if (tex.isEmpty) return match.group(0)!;
+    final index = inlineMath.length;
+    inlineMath[index] = tex;
+    return '@@LFMATH$index@@';
+  });
   return result;
 }
 
@@ -167,8 +221,12 @@ class _MathBlockSyntax extends md.BlockSyntax {
 
   final Map<int, String> values;
 
+  static final RegExp _blockPlaceholderPattern = RegExp(
+    r'^@@LFMBLOCK(\d+)@@\s*$',
+  );
+
   @override
-  RegExp get pattern => RegExp(r'^@@LFMBLOCK(\d+)@@\s*$');
+  RegExp get pattern => _blockPlaceholderPattern;
 
   @override
   md.Node? parse(md.BlockParser parser) {

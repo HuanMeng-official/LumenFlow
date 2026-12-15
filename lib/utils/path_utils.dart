@@ -187,6 +187,12 @@ class PathUtils {
 
     if (await oldDbFile.exists() && !await newDbFile.exists()) {
       await oldDbFile.copy(newDbFile.path);
+      for (final suffix in const ['-wal', '-shm']) {
+        final sidecar = File('${oldDbFile.path}$suffix');
+        if (await sidecar.exists()) {
+          await sidecar.copy('${newDbFile.path}$suffix');
+        }
+      }
     }
 
     // 迁移附件目录
@@ -224,8 +230,9 @@ class PathUtils {
       await destination.create(recursive: true);
     }
 
-    final files = await source.list().toList();
+    final files = await source.list(followLinks: false).toList();
     for (final file in files) {
+      if (await FileSystemEntity.isLink(file.path)) continue;
       final name = p.basename(file.path);
       if (file is File) {
         final destFile = File(p.join(destination.path, name));
