@@ -1,7 +1,62 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:markdown/markdown.dart' as md;
+import 'package:url_launcher/url_launcher.dart';
+
+final RegExp _invalidHostCharsPattern = RegExp(r'[\s*<>"`{}|\\^]');
+
+/// 仅放行允许外部打开的安全协议（防止 AI 输出 `file://`、`javascript:` 等危险链接）。
+Uri? parseSafeExternalUri(String? rawHref) {
+  final trimmed = rawHref?.trim() ?? '';
+  if (trimmed.isEmpty) return null;
+  final uri = Uri.tryParse(trimmed);
+  if (uri == null || !uri.hasScheme) return null;
+  final scheme = uri.scheme.toLowerCase();
+  if (scheme == 'http' || scheme == 'https') {
+    if (uri.host.isEmpty || _invalidHostCharsPattern.hasMatch(uri.host)) {
+      return null;
+    }
+    return uri;
+  }
+  if (scheme == 'mailto') {
+    return uri.path.trim().isNotEmpty ? uri : null;
+  }
+  return null;
+}
+
+/// 通过系统默认浏览器或邮件应用打开 Markdown 中的外部安全链接。
+Future<bool> launchExternalMarkdownLink(String? rawHref) async {
+  final uri = parseSafeExternalUri(rawHref);
+  if (uri == null) return false;
+  try {
+    final launched = await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+    );
+    if (launched) return true;
+    return await launchUrl(uri, mode: LaunchMode.platformDefault);
+  } catch (_) {
+    return false;
+  }
+}
+
+/// 适配中文与加粗/标点混排的 GFM 扩展集。
+///
+/// 替换 `markdown` 默认的 `AutolinkExtensionSyntax`：原版按 ASCII 空白截断，
+/// 遇到 `**https://www.deepseek.com**，对话入口是` 会把 `**` 与后续中文吞进 URL，
+/// 既破坏加粗渲染又导致 `href` 含非法字符无法打开。
+final md.ExtensionSet cjkSafeMarkdownExtensionSet = md.ExtensionSet(
+  md.ExtensionSet.gitHubFlavored.blockSyntaxes,
+  List<md.InlineSyntax>.unmodifiable(<md.InlineSyntax>[
+    md.InlineHtmlSyntax(),
+    md.StrikethroughSyntax(),
+    _CjkSafeAutolinkSyntax(),
+  ]),
+);
 
 /// 预处理后的 Markdown 与公式表。
 class MarkdownMathData {
@@ -168,11 +223,13 @@ class MathMarkdownBody extends StatelessWidget {
     this.builders = const {},
     this.styleSheet,
     this.clearCodeBlockWrapper = true,
+    this.onTapLink,
   });
 
   final String data;
   final Map<String, MarkdownElementBuilder> builders;
   final MarkdownStyleSheet? styleSheet;
+  final MarkdownTapLinkCallback? onTapLink;
 
   /// 是否清掉 MarkdownBody 给 `pre` 自动加的背景和内边距。
   ///
@@ -192,10 +249,16 @@ class MathMarkdownBody extends StatelessWidget {
         : baseStyleSheet;
     return MarkdownBody(
       data: math.markdown,
+      extensionSet: cjkSafeMarkdownExtensionSet,
       inlineSyntaxes: mathInlineSyntaxes(math),
       blockSyntaxes: mathBlockSyntaxes(math),
       builders: {...builders, ...mathMarkdownBuilders()},
       styleSheet: effectiveStyleSheet,
+      onTapLink:
+          onTapLink ??
+          (text, href, title) {
+            unawaited(launchExternalMarkdownLink(href ?? text));
+          },
     );
   }
 }
@@ -272,5 +335,215 @@ class _MathElementBuilder extends MarkdownElementBuilder {
         child: math,
       ),
     );
+  }
+}
+
+/// 兼容中文语境与 Markdown 强调符号的自动链接解析器。
+///
+/// 相比默认 GFM `AutolinkExtensionSyntax`：
+/// 1. 允许紧跟中文字符或全角标点开始（如 `官网是https://...`、`（https://...）`）。
+/// 2. 域名之后仅允许合法端口 `:port` 或以 `/`、`?`、`#` 引导的路径/查询/锚点，
+///    绝不把紧跟域名后的 `**`、中文标点或正文吞入 URL。
+/// 3. 路径段遇 Markdown 定界符（`*`、`` ` ``、`|`、`[`、`]`、`{`、`}`、`<`、`>`、`"`）
+///    或全角/CJK 标点即停止，并剥离末尾多余标点与未配对右括号。
+class _CjkSafeAutolinkSyntax extends md.InlineSyntax {
+  static const String _linkPattern =
+      r'(?:https?:\/\/|www\.)'
+      r'(?:[-_a-z0-9]{1,63}\.){0,125}(?:[-a-z0-9]{1,63}\.[-a-z0-9]{1,63})'
+      r'(?::\d{1,5})?'
+      r'(?:[/?#][^\s<>"`*\[\]{}|\u2000-\u206F\u3000-\u303F\uFE10-\uFE1F\uFE30-\uFE6F\uFF00-\uFFEF]*)?';
+
+  static const String _emailPattern =
+      r'[-_.+a-z0-9]{1,64}@(?:[-_a-z0-9]{1,63}\.)+[-_a-z0-9]{0,63}[a-z0-9]';
+
+  _CjkSafeAutolinkSyntax()
+    : super('($_linkPattern)|($_emailPattern)', caseSensitive: false);
+
+  static final RegExp _linkOnly = RegExp(
+    _linkPattern,
+    multiLine: true,
+    caseSensitive: false,
+  );
+  static final RegExp _emailOnly = RegExp(
+    _emailPattern,
+    multiLine: true,
+    caseSensitive: false,
+  );
+  static final RegExp _percentEscapePattern = RegExp(r'%[0-9A-Fa-f]{2}');
+  static final RegExp _trailingHtmlEntityPattern = RegExp(r'&[0-9a-zA-Z]+;$');
+
+  static const Set<int> _validAsciiLinkPrecedingChars = {
+    0x0A, // \n
+    0x0D, // \r
+    0x09, // \t
+    0x20, // space
+    0x2A, // *
+    0x5F, // _
+    0x7E, // ~
+    0x28, // (
+    0x3E, // >
+    0x3A, // :
+    0x3B, // ;
+    0x2C, // ,
+    0x7C, // |
+  };
+
+  static const Set<int> _trailingTrimChars = {
+    0x2E, // .
+    0x2C, // ,
+    0x3B, // ;
+    0x3A, // :
+    0x21, // !
+    0x3F, // ?
+    0x7E, // ~
+    0x5F, // _
+    0x27, // '
+  };
+
+  static bool _isValidLinkPrecedingChar(int codeUnit) {
+    if (codeUnit >= 0x80) return true;
+    return _validAsciiLinkPrecedingChars.contains(codeUnit);
+  }
+
+  static bool _isEmailLocalChar(int codeUnit) {
+    return (codeUnit >= 0x30 && codeUnit <= 0x39) || // 0-9
+        (codeUnit >= 0x41 && codeUnit <= 0x5A) || // A-Z
+        (codeUnit >= 0x61 && codeUnit <= 0x7A) || // a-z
+        codeUnit == 0x2D || // -
+        codeUnit == 0x5F || // _
+        codeUnit == 0x2E || // .
+        codeUnit == 0x2B; // +
+  }
+
+  @override
+  bool tryMatch(md.InlineParser parser, [int? startMatchPos]) {
+    startMatchPos ??= parser.pos;
+    final firstChar = parser.charAt(startMatchPos);
+
+    Match? startMatch;
+    var isEmailLink = false;
+
+    final maybeUrl =
+        firstChar == 0x68 || // h
+        firstChar == 0x48 || // H
+        firstChar == 0x77 || // w
+        firstChar == 0x57; // W
+    if (maybeUrl) {
+      final validLinkStart =
+          startMatchPos == 0 ||
+          _isValidLinkPrecedingChar(parser.charAt(startMatchPos - 1));
+      if (validLinkStart) {
+        startMatch = _linkOnly.matchAsPrefix(parser.source, startMatchPos);
+      }
+    }
+
+    if (startMatch == null && _isEmailLocalChar(firstChar)) {
+      final validEmailStart =
+          startMatchPos == 0 ||
+          !_isEmailLocalChar(parser.charAt(startMatchPos - 1));
+      if (validEmailStart) {
+        startMatch = _emailOnly.matchAsPrefix(parser.source, startMatchPos);
+        isEmailLink = startMatch != null;
+      }
+    }
+
+    if (startMatch == null) {
+      return false;
+    }
+
+    // 与 GFM 规范一致：邮箱后紧跟 `_` 或 `-` 时不识别为邮箱自动链接。
+    if (isEmailLink && parser.source.length > startMatch.end) {
+      final nextChar = parser.charAt(startMatch.end);
+      if (nextChar == 0x5F /* _ */ || nextChar == 0x2D /* - */) {
+        return false;
+      }
+    }
+
+    parser.writeText();
+    return _emitLink(parser, startMatch.group(0)!, isEmailLink: isEmailLink);
+  }
+
+  @override
+  bool onMatch(md.InlineParser parser, Match match) {
+    final isEmailLink = match.group(2) != null;
+    return _emitLink(parser, match.group(0)!, isEmailLink: isEmailLink);
+  }
+
+  bool _emitLink(
+    md.InlineParser parser,
+    String matched, {
+    required bool isEmailLink,
+  }) {
+    final consumeLength = isEmailLink
+        ? matched.length
+        : _getConsumeLength(matched);
+    if (consumeLength <= 0) return false;
+
+    final rawText = matched.substring(0, consumeLength);
+    final displayText = parser.encodeHtml
+        ? const HtmlEscape(HtmlEscapeMode.element).convert(rawText)
+        : rawText;
+
+    var destination = rawText;
+    if (isEmailLink) {
+      destination = 'mailto:$destination';
+    } else if (destination.toLowerCase().startsWith('www.')) {
+      destination = 'https://$destination';
+    }
+
+    final anchor = md.Element.text('a', displayText)
+      ..attributes['href'] = _encodeHref(destination);
+
+    parser
+      ..addNode(anchor)
+      ..consume(consumeLength);
+    return true;
+  }
+
+  static String _encodeHref(String destination) {
+    return destination.splitMapJoin(
+      _percentEscapePattern,
+      onMatch: (match) => match.group(0)!,
+      onNonMatch: Uri.encodeFull,
+    );
+  }
+
+  static int _getConsumeLength(String text) {
+    var end = text.length;
+    while (end > 0) {
+      final last = text.codeUnitAt(end - 1);
+      if (last == 0x3B /* ; */) {
+        final entity = _trailingHtmlEntityPattern.firstMatch(
+          text.substring(0, end),
+        );
+        if (entity != null) {
+          end -= entity.group(0)!.length;
+          continue;
+        }
+        end--;
+        continue;
+      }
+      if (_trailingTrimChars.contains(last)) {
+        end--;
+        continue;
+      }
+      if (last == 0x29 /* ) */) {
+        var balance = 0;
+        for (var i = 0; i < end; i++) {
+          final c = text.codeUnitAt(i);
+          if (c == 0x28 /* ( */) {
+            balance++;
+          } else if (c == 0x29 /* ) */) {
+            balance--;
+          }
+        }
+        if (balance < 0) {
+          end--;
+          continue;
+        }
+      }
+      break;
+    }
+    return end;
   }
 }
