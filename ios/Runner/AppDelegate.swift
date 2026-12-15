@@ -6,7 +6,8 @@ import UserNotifications
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private var backgroundExecutionChannel: FlutterMethodChannel?
   private var backgroundTaskId: UIBackgroundTaskIdentifier = .invalid
-  private var activeBackgroundTasks: Int = 0
+  private var activeLeaseIds: Set<String> = []
+  private var legacyActiveCount: Int = 0
 
   override func application(
     _ application: UIApplication,
@@ -34,29 +35,47 @@ import UserNotifications
   }
 
   private func handleBackgroundExecutionCall(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    let args = call.arguments as? [String: Any]
+    let leaseId = args?["leaseId"] as? String
+
     switch call.method {
     case "beginTask":
       DispatchQueue.main.async {
-        self.activeBackgroundTasks += 1
         if self.backgroundTaskId == .invalid {
-          var taskId: UIBackgroundTaskIdentifier = .invalid
-          taskId = UIApplication.shared.beginBackgroundTask(withName: "LumenFlowAIGeneration") { [weak self] in
+          let taskId = UIApplication.shared.beginBackgroundTask(withName: "LumenFlowAIGeneration") { [weak self] in
             guard let self = self else { return }
             if self.backgroundTaskId != .invalid {
               let expiringId = self.backgroundTaskId
               self.backgroundTaskId = .invalid
-              self.activeBackgroundTasks = 0
+              self.activeLeaseIds.removeAll()
+              self.legacyActiveCount = 0
               UIApplication.shared.endBackgroundTask(expiringId)
             }
           }
           self.backgroundTaskId = taskId
         }
-        result(self.backgroundTaskId != .invalid)
+        guard self.backgroundTaskId != .invalid else {
+          result(false)
+          return
+        }
+        if let leaseId = leaseId, !leaseId.isEmpty {
+          self.activeLeaseIds.insert(leaseId)
+        } else {
+          self.legacyActiveCount += 1
+        }
+        result(true)
       }
     case "endTask":
       DispatchQueue.main.async {
-        self.activeBackgroundTasks = max(0, self.activeBackgroundTasks - 1)
-        if self.activeBackgroundTasks == 0 && self.backgroundTaskId != .invalid {
+        if let leaseId = leaseId, !leaseId.isEmpty {
+          guard self.activeLeaseIds.remove(leaseId) != nil else {
+            result(true)
+            return
+          }
+        } else {
+          self.legacyActiveCount = max(0, self.legacyActiveCount - 1)
+        }
+        if self.activeLeaseIds.isEmpty && self.legacyActiveCount == 0 && self.backgroundTaskId != .invalid {
           let finishedId = self.backgroundTaskId
           self.backgroundTaskId = .invalid
           UIApplication.shared.endBackgroundTask(finishedId)

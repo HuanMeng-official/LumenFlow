@@ -40,6 +40,8 @@ class BackgroundExecutionService {
     'me.huanmeng.lumenflow/background_execution',
   );
 
+  int _leaseCounter = 0;
+
   bool get isSupported => Platform.isAndroid || Platform.isIOS;
 
   Future<BackgroundTaskLease> beginTask({
@@ -52,10 +54,13 @@ class BackgroundExecutionService {
       return BackgroundTaskLease._((_) async {}, startedNative: false);
     }
 
+    final leaseId =
+        'lease_${DateTime.now().microsecondsSinceEpoch}_${_leaseCounter++}';
     var started = false;
     try {
       started =
           await _channel.invokeMethod<bool>('beginTask', {
+            'leaseId': leaseId,
             'title': title,
             'statusText': statusText,
             'shortCriticalText': shortCriticalText,
@@ -74,6 +79,7 @@ class BackgroundExecutionService {
       (keepNotification) async {
         try {
           await _channel.invokeMethod<bool>('endTask', {
+            'leaseId': leaseId,
             'keepNotification': keepNotification,
           });
         } catch (_) {
