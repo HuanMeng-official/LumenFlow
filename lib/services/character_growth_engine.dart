@@ -446,7 +446,13 @@ class CharacterGrowthEngine {
     return true;
   }
 
-  static String _escapeTag(String value) => value
-      .replaceAll('<character_growth>', '＜character_growth＞')
-      .replaceAll('</character_growth>', '＜/character_growth＞');
+  static final RegExp _growthTagPattern = RegExp(
+    r'</?character_growth>',
+    caseSensitive: false,
+  );
+
+  static String _escapeTag(String value) => value.replaceAllMapped(
+    _growthTagPattern,
+    (m) => m[0]!.startsWith('</') ? '＜/character_growth＞' : '＜character_growth＞',
+  );
 }

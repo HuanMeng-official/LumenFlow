@@ -14,11 +14,13 @@ class AgentRunner {
     required this.provider,
     required this.executor,
     this.maxIterations = 5,
+    this.maxToolCallsPerRound = 16,
   });
 
   final AIStreamingProvider provider;
   final AIToolExecutor executor;
   final int maxIterations;
+  final int maxToolCallsPerRound;
 
   Stream<AIStreamEvent> run(AIRequest request) async* {
     // Provider instances keep tool-loop state (Claude thinking blocks, Gemini
@@ -72,21 +74,32 @@ class AgentRunner {
         ),
       );
 
-      for (final call in toolCalls) {
+      for (var index = 0; index < toolCalls.length; index++) {
+        final call = toolCalls[index];
         request.cancellationToken?.throwIfCancelled();
         AIToolResult result;
-        try {
-          result = await _executeTool(call, request.cancellationToken);
-        } catch (error) {
-          if (error is AIError && error.type == AIErrorType.cancelled) {
-            rethrow;
-          }
+        if (index >= maxToolCallsPerRound) {
           result = AIToolResult(
             toolCallId: call.id,
             name: call.name,
-            content: error.toString(),
+            content:
+                'Tool call skipped: exceeded per-round limit of $maxToolCallsPerRound calls.',
             isError: true,
           );
+        } else {
+          try {
+            result = await _executeTool(call, request.cancellationToken);
+          } catch (error) {
+            if (error is AIError && error.type == AIErrorType.cancelled) {
+              rethrow;
+            }
+            result = AIToolResult(
+              toolCallId: call.id,
+              name: call.name,
+              content: error.toString(),
+              isError: true,
+            );
+          }
         }
 
         yield AIToolResultEvent(call: call, result: result);

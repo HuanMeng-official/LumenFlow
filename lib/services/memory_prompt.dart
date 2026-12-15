@@ -153,17 +153,27 @@ String _factLine(MemoryFact fact) {
   return _escapeMemoryTags(fact.text.trim());
 }
 
-String _escapeMemoryTags(String value) => value
-    .replaceAll('<memory>', '＜memory＞')
-    .replaceAll('</memory>', '＜/memory＞');
+final RegExp _memoryTagPattern = RegExp(
+  r'</?memory>',
+  caseSensitive: false,
+);
+final RegExp _promptTagPattern = RegExp(
+  r'</?(conversation|current_memory|pending_notes)>',
+  caseSensitive: false,
+);
 
-String _escapePromptTags(String value) => value
-    .replaceAll('<conversation>', '＜conversation＞')
-    .replaceAll('</conversation>', '＜/conversation＞')
-    .replaceAll('<current_memory>', '＜current_memory＞')
-    .replaceAll('</current_memory>', '＜/current_memory＞')
-    .replaceAll('<pending_notes>', '＜pending_notes＞')
-    .replaceAll('</pending_notes>', '＜/pending_notes＞');
+String _escapeMemoryTags(String value) => value.replaceAllMapped(
+  _memoryTagPattern,
+  (m) => m[0]!.startsWith('</') ? '＜/memory＞' : '＜memory＞',
+);
+
+String _escapePromptTags(String value) => value.replaceAllMapped(
+  _promptTagPattern,
+  (m) {
+    final tag = m[1]!.toLowerCase();
+    return m[0]!.startsWith('</') ? '＜/$tag＞' : '＜$tag＞';
+  },
+);
 
 /// 记忆更新模型的 system prompt。
 String buildMemoryUpdateSystemPrompt() {
