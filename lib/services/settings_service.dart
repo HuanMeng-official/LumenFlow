@@ -90,7 +90,7 @@ class SettingsService {
   static const bool defaultBuiltinCurrencyConvertEnabled = true;
   static const bool defaultBuiltinLunarCalendarEnabled = true;
   static const bool defaultBuiltinUserProfileEnabled = true;
-  static const bool defaultBuiltinWebSearchEnabled = false;
+  static const bool defaultBuiltinWebSearchEnabled = true;
   static const String defaultBuiltinWebSearchApiKey = '';
 
   static const String defaultEndpoint = 'https://api.openai.com/v1';

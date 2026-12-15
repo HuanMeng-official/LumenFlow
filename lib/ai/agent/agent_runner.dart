@@ -154,8 +154,22 @@ class AgentRunner {
         request.cancellationToken?.throwIfCancelled();
         // Give the model one tool-free turn to summarize the tool results
         // instead of failing the whole request at the iteration limit.
+        // 在最后一条 tool 结果中明确告知工具调用轮次已达上限，避免 DeepSeek 等
+        // 模型在 tools 被清空后仍输出原始 <｜DSML｜...> 工具调用标记。
+        final finalMessages = List<AIMessage>.from(messages);
+        if (finalMessages.isNotEmpty &&
+            finalMessages.last.role == AIMessageRole.tool) {
+          final lastTool = finalMessages.last;
+          finalMessages[finalMessages.length - 1] = AIMessage.tool(
+            toolCallId: lastTool.toolCallId ?? '',
+            name: lastTool.name,
+            content:
+                '${lastTool.content}\n\n[System note: Tool call limit reached. Do not call any more tools or emit tool-call markup; answer the user directly based on the gathered information.]',
+            isError: lastTool.isError,
+          );
+        }
         final finalRequest = request.copyWith(
-          messages: messages,
+          messages: finalMessages,
           tools: const [],
           toolChoice: AIToolChoice.none,
         );

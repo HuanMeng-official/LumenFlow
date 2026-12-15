@@ -17,8 +17,6 @@ class LocalWebSearchException implements Exception {
   String toString() => message;
 }
 
-/// 100% 纯 Dart 的本地联网搜索与正文读取客户端。
-///
 /// - `search`: 并发请求 Bing（cn.bing.com）与百度（www.baidu.com），单引擎 4 秒硬超时熔断，
 ///   在后台 Isolate 完成 DOM 解析、Bing 追踪链本地 Base64 解码与 RRF 倒数排名融合。
 /// - `fetch`: 自动跟随 HTTP 30x 重定向（兼容百度中转链）、8 秒硬超时、2 MB 流式体积上限、
@@ -102,14 +100,12 @@ class LocalWebSearchClient {
     }
 
     if (useIsolate) {
-      return Isolate.run(
-        () => parseAndFuseSearchInIsolate(
-          bingBytes: bingRaw.bytes,
-          bingContentType: bingRaw.contentType,
-          baiduBytes: baiduRaw.bytes,
-          baiduContentType: baiduRaw.contentType,
-          maxResults: clampedCount,
-        ),
+      return _runSearchInIsolate(
+        bingBytes: bingRaw.bytes,
+        bingContentType: bingRaw.contentType,
+        baiduBytes: baiduRaw.bytes,
+        baiduContentType: baiduRaw.contentType,
+        maxResults: clampedCount,
       );
     }
     return parseAndFuseSearchInIsolate(
@@ -173,13 +169,11 @@ class LocalWebSearchClient {
     final effectiveIsPlainText = _isPlainTextContentType(targetContentType);
     final ExtractedWebPage extracted;
     if (useIsolate) {
-      extracted = await Isolate.run(
-        () => decodeAndExtractWebPageInIsolate(
-          bytes: targetBytes,
-          contentType: targetContentType,
-          isPlainText: effectiveIsPlainText,
-          maxChars: maxFetchChars,
-        ),
+      extracted = await _runExtractInIsolate(
+        bytes: targetBytes,
+        contentType: targetContentType,
+        isPlainText: effectiveIsPlainText,
+        maxChars: maxFetchChars,
       );
     } else {
       extracted = decodeAndExtractWebPageInIsolate(
@@ -486,6 +480,41 @@ class LocalWebSearchClient {
     }
     final mime = rawContentType.split(';').first.trim().toLowerCase();
     return mime == 'text/plain' || mime == 'text/markdown';
+  }
+
+  static Future<({List<LocalSearchHit> hits, String formattedText})>
+  _runSearchInIsolate({
+    required Uint8List? bingBytes,
+    required String? bingContentType,
+    required Uint8List? baiduBytes,
+    required String? baiduContentType,
+    required int maxResults,
+  }) {
+    return Isolate.run(
+      () => parseAndFuseSearchInIsolate(
+        bingBytes: bingBytes,
+        bingContentType: bingContentType,
+        baiduBytes: baiduBytes,
+        baiduContentType: baiduContentType,
+        maxResults: maxResults,
+      ),
+    );
+  }
+
+  static Future<ExtractedWebPage> _runExtractInIsolate({
+    required Uint8List bytes,
+    required String? contentType,
+    required bool isPlainText,
+    required int maxChars,
+  }) {
+    return Isolate.run(
+      () => decodeAndExtractWebPageInIsolate(
+        bytes: bytes,
+        contentType: contentType,
+        isPlainText: isPlainText,
+        maxChars: maxChars,
+      ),
+    );
   }
 
   void close() {
