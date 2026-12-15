@@ -3309,16 +3309,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get conversationModelBoundBadge => 'Propio';
 
   @override
-  String get lumenflowPassphraseRequired => 'Este archivo LumenFlow está cifrado. Introduce la frase de contraseña.';
+  String get lumenflowPassphraseRequired => 'Esta copia de seguridad está cifrada. Introduce la contraseña.';
 
   @override
-  String get lumenflowInvalidPassphrase => 'Frase de contraseña incorrecta o archivo dañado.';
+  String get lumenflowInvalidPassphrase => 'Contraseña incorrecta o archivo de copia dañado.';
 
   @override
   String get backupPassphraseSetTitle => 'Establecer contraseña de copia';
 
   @override
-  String get backupPassphraseSetMessage => 'Esta copia usa el formato cifrado v2.1 para proteger tus claves API y datos privados. Guárdala bien: si la olvidas, no podrás recuperar la copia.';
+  String get backupPassphraseSetMessage => 'Establece una contraseña para cifrar y proteger tus claves API y datos privados. Guárdala bien: si la olvidas, no podrás recuperar la copia.';
 
   @override
   String get backupPassphrasePlaceholder => 'Introduce la contraseña (mín. 6 caracteres)';
@@ -3336,7 +3336,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get backupPassphraseEnterTitle => 'Introducir contraseña de copia';
 
   @override
-  String get backupPassphraseEnterMessage => 'Este archivo .lumenflow está cifrado. Introduce la contraseña usada al exportarlo para continuar.';
+  String get backupPassphraseEnterMessage => 'Esta copia de seguridad está cifrada. Introduce la contraseña que elegiste al exportarla para continuar.';
 
   @override
   String get backupPassphraseEnterPlaceholder => 'Introduce la contraseña';
@@ -3345,7 +3345,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get backupPassphraseEmpty => 'Por favor, introduce la contraseña.';
 
   @override
-  String get backupPassphraseUnlock => 'Descifrar y continuar';
+  String get backupPassphraseUnlock => 'Desbloquear y continuar';
 
   @override
   String get backupPassphraseEncryptAndExport => 'Cifrar y exportar';

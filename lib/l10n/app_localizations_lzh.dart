@@ -3309,19 +3309,19 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get conversationModelBoundBadge => '獨定';
 
   @override
-  String get lumenflowPassphraseRequired => '此 LumenFlow 檔已加秘鎖，請賜口令';
+  String get lumenflowPassphraseRequired => '此備份已設秘鎖，請輸入口令';
 
   @override
-  String get lumenflowInvalidPassphrase => '解鎖口令有誤，或檔卷已損';
+  String get lumenflowInvalidPassphrase => '口令有誤，或備份檔已損';
 
   @override
-  String get backupPassphraseSetTitle => '設備份秘鑰口令';
+  String get backupPassphraseSetTitle => '設備份口令';
 
   @override
-  String get backupPassphraseSetMessage => '備份將以 v2.1 口令秘鎖封存，護持密鑰與私隱。務請謹記此令，遺忘則無以復原。';
+  String get backupPassphraseSetMessage => '請為此備份設一口令，以護持密鑰與私隱。務請謹記，遺忘則無以復原。';
 
   @override
-  String get backupPassphrasePlaceholder => '輸入秘鎖口令（至少六字）';
+  String get backupPassphrasePlaceholder => '輸入口令（至少六字）';
 
   @override
   String get backupPassphraseConfirmPlaceholder => '再輸口令以驗之';
@@ -3333,16 +3333,16 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get backupPassphraseMismatch => '前後所輸口令不符';
 
   @override
-  String get backupPassphraseEnterTitle => '輸入解鎖口令';
+  String get backupPassphraseEnterTitle => '輸入備份口令';
 
   @override
-  String get backupPassphraseEnterMessage => '此 .lumenflow 檔已以口令封存，請輸入封存時所定口令以續行。';
+  String get backupPassphraseEnterMessage => '此備份已以口令封存，請輸入導出時所定口令以續行。';
 
   @override
-  String get backupPassphraseEnterPlaceholder => '輸入解鎖口令';
+  String get backupPassphraseEnterPlaceholder => '輸入口令';
 
   @override
-  String get backupPassphraseEmpty => '請先輸入解鎖口令';
+  String get backupPassphraseEmpty => '請先輸入口令';
 
   @override
   String get backupPassphraseUnlock => '解鎖並續行';

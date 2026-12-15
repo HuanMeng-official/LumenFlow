@@ -6271,13 +6271,13 @@ abstract class AppLocalizations {
   /// No description provided for @lumenflowPassphraseRequired.
   ///
   /// In en, this message translates to:
-  /// **'This LumenFlow archive is encrypted. Please enter the passphrase.'**
+  /// **'This backup is encrypted. Please enter the passphrase.'**
   String get lumenflowPassphraseRequired;
 
   /// No description provided for @lumenflowInvalidPassphrase.
   ///
   /// In en, this message translates to:
-  /// **'Incorrect passphrase or corrupted archive.'**
+  /// **'Incorrect passphrase or corrupted backup file.'**
   String get lumenflowInvalidPassphrase;
 
   /// No description provided for @backupPassphraseSetTitle.
@@ -6289,13 +6289,13 @@ abstract class AppLocalizations {
   /// No description provided for @backupPassphraseSetMessage.
   ///
   /// In en, this message translates to:
-  /// **'This backup uses the encrypted v2.1 format to protect API keys and private data. Keep your passphrase safe—forgotten passphrases cannot be recovered.'**
+  /// **'Set a passphrase to encrypt and protect your API keys and private data. Please keep it safe—if forgotten, the backup cannot be recovered.'**
   String get backupPassphraseSetMessage;
 
   /// No description provided for @backupPassphrasePlaceholder.
   ///
   /// In en, this message translates to:
-  /// **'Enter passphrase (min. 6 characters)'**
+  /// **'Enter passphrase (at least 6 characters)'**
   String get backupPassphrasePlaceholder;
 
   /// No description provided for @backupPassphraseConfirmPlaceholder.
@@ -6325,7 +6325,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupPassphraseEnterMessage.
   ///
   /// In en, this message translates to:
-  /// **'This .lumenflow archive is encrypted. Enter the passphrase used during export to continue.'**
+  /// **'This backup is encrypted. Enter the passphrase you set when exporting to continue.'**
   String get backupPassphraseEnterMessage;
 
   /// No description provided for @backupPassphraseEnterPlaceholder.

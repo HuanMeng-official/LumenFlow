@@ -3309,43 +3309,43 @@ class AppLocalizationsJa extends AppLocalizations {
   String get conversationModelBoundBadge => '個別';
 
   @override
-  String get lumenflowPassphraseRequired => 'この LumenFlow アーカイブは暗号化されています。パスフレーズを入力してください。';
+  String get lumenflowPassphraseRequired => 'このバックアップは暗号化されています。パスワードを入力してください。';
 
   @override
-  String get lumenflowInvalidPassphrase => 'パスフレーズが正しくないか、アーカイブが破損しています。';
+  String get lumenflowInvalidPassphrase => 'パスワードが正しくないか、バックアップファイルが破損しています。';
 
   @override
-  String get backupPassphraseSetTitle => 'バックアップ暗号化パスフレーズを設定';
+  String get backupPassphraseSetTitle => 'バックアップのパスワードを設定';
 
   @override
-  String get backupPassphraseSetMessage => 'API キーやプライバシーデータを保護するため、バックアップは v2.1 暗号化形式で保存されます。パスフレーズを忘れると復元できないため、大切に保管してください。';
+  String get backupPassphraseSetMessage => 'API キーやプライバシーデータを守るため、バックアップをパスワードで暗号化します。忘れると復元できないため、大切に保管してください。';
 
   @override
-  String get backupPassphrasePlaceholder => 'パスフレーズを入力（6文字以上）';
+  String get backupPassphrasePlaceholder => 'パスワードを入力（6文字以上）';
 
   @override
-  String get backupPassphraseConfirmPlaceholder => 'パスフレーズを再入力';
+  String get backupPassphraseConfirmPlaceholder => 'パスワードを再入力';
 
   @override
-  String get backupPassphraseTooShort => 'パスフレーズは6文字以上で入力してください。';
+  String get backupPassphraseTooShort => 'パスワードは6文字以上で入力してください。';
 
   @override
-  String get backupPassphraseMismatch => '入力されたパスフレーズが一致しません。';
+  String get backupPassphraseMismatch => '入力されたパスワードが一致しません。';
 
   @override
-  String get backupPassphraseEnterTitle => 'バックアップ復号パスフレーズを入力';
+  String get backupPassphraseEnterTitle => 'バックアップのパスワードを入力';
 
   @override
-  String get backupPassphraseEnterMessage => 'この .lumenflow アーカイブは暗号化されています。エクスポート時に設定したパスフレーズを入力してください。';
+  String get backupPassphraseEnterMessage => 'このバックアップは暗号化されています。エクスポート時に設定したパスワードを入力してください。';
 
   @override
-  String get backupPassphraseEnterPlaceholder => 'パスフレーズを入力';
+  String get backupPassphraseEnterPlaceholder => 'パスワードを入力';
 
   @override
-  String get backupPassphraseEmpty => 'パスフレーズを入力してください。';
+  String get backupPassphraseEmpty => 'パスワードを入力してください。';
 
   @override
-  String get backupPassphraseUnlock => '復号して続行';
+  String get backupPassphraseUnlock => 'ロック解除して続行';
 
   @override
   String get backupPassphraseEncryptAndExport => '暗号化してエクスポート';

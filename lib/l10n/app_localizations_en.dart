@@ -3309,19 +3309,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get conversationModelBoundBadge => 'Custom';
 
   @override
-  String get lumenflowPassphraseRequired => 'This LumenFlow archive is encrypted. Please enter the passphrase.';
+  String get lumenflowPassphraseRequired => 'This backup is encrypted. Please enter the passphrase.';
 
   @override
-  String get lumenflowInvalidPassphrase => 'Incorrect passphrase or corrupted archive.';
+  String get lumenflowInvalidPassphrase => 'Incorrect passphrase or corrupted backup file.';
 
   @override
   String get backupPassphraseSetTitle => 'Set Backup Passphrase';
 
   @override
-  String get backupPassphraseSetMessage => 'This backup uses the encrypted v2.1 format to protect API keys and private data. Keep your passphrase safe—forgotten passphrases cannot be recovered.';
+  String get backupPassphraseSetMessage => 'Set a passphrase to encrypt and protect your API keys and private data. Please keep it safe—if forgotten, the backup cannot be recovered.';
 
   @override
-  String get backupPassphrasePlaceholder => 'Enter passphrase (min. 6 characters)';
+  String get backupPassphrasePlaceholder => 'Enter passphrase (at least 6 characters)';
 
   @override
   String get backupPassphraseConfirmPlaceholder => 'Confirm passphrase';
@@ -3336,7 +3336,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupPassphraseEnterTitle => 'Enter Backup Passphrase';
 
   @override
-  String get backupPassphraseEnterMessage => 'This .lumenflow archive is encrypted. Enter the passphrase used during export to continue.';
+  String get backupPassphraseEnterMessage => 'This backup is encrypted. Enter the passphrase you set when exporting to continue.';
 
   @override
   String get backupPassphraseEnterPlaceholder => 'Enter passphrase';
