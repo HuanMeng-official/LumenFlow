@@ -388,9 +388,12 @@ class _GlobalMemoryScreenState extends State<GlobalMemoryScreen> {
       embedded: widget.embedded,
       child: _isLoading
           ? const Center(child: SwiftLoadingIndicator())
-          : ListView(
-              padding: const EdgeInsets.only(top: 10, bottom: 32),
-              children: [
+          : Builder(
+              builder: (innerCtx) => ListView(
+                padding:
+                    MediaQuery.paddingOf(innerCtx) +
+                    const EdgeInsets.only(top: 10, bottom: 32),
+                children: [
                 // 分类筛选与操作条
                 Center(
                   child: ConstrainedBox(
@@ -566,7 +569,8 @@ class _GlobalMemoryScreenState extends State<GlobalMemoryScreen> {
                         ),
                     ],
                   ),
-              ],
+                ],
+              ),
             ),
     );
   }
