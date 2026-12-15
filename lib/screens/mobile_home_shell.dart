@@ -99,10 +99,17 @@ class _MobileHomeShellState extends State<MobileHomeShell> {
     }
   }
 
-  Widget _buildTabLayer({required bool active, required Widget child}) {
+  Widget _buildTabLayer({
+    required Key key,
+    required bool active,
+    required Widget child,
+  }) {
     // 使用 Visibility(maintainSize: true) 替代 Offstage/IndexedStack，
     // 隐藏 Tab 跳过绘制与交互但保持正常布局，避免子页内 SelectableRegion 触发未布局断言。
+    // 必须绑定稳定 Key：否则按 0 -> 2 -> 1 顺序懒挂载时，Flutter 会按位置把 Tab 2 的
+    // CupertinoTabView(NavigatorState) 错复用到新插入的 Tab 1，导致选中「角色预设」却显示「设置」。
     return Positioned.fill(
+      key: key,
       child: IgnorePointer(
         ignoring: !active,
         child: ExcludeFocus(
@@ -146,6 +153,7 @@ class _MobileHomeShellState extends State<MobileHomeShell> {
               child: Stack(
                 children: [
                   _buildTabLayer(
+                    key: const ValueKey<int>(0),
                     active: _currentIndex == 0,
                     child: RepaintBoundary(
                       child: CupertinoTabView(
@@ -164,6 +172,7 @@ class _MobileHomeShellState extends State<MobileHomeShell> {
                   ),
                   if (_mountedTabs.contains(1))
                     _buildTabLayer(
+                      key: const ValueKey<int>(1),
                       active: _currentIndex == 1,
                       child: RepaintBoundary(
                         child: CupertinoTabView(
@@ -175,6 +184,7 @@ class _MobileHomeShellState extends State<MobileHomeShell> {
                     ),
                   if (_mountedTabs.contains(2))
                     _buildTabLayer(
+                      key: const ValueKey<int>(2),
                       active: _currentIndex == 2,
                       child: RepaintBoundary(
                         child: CupertinoTabView(
