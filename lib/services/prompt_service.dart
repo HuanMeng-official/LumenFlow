@@ -1038,6 +1038,19 @@ class PromptService {
   Future<PresetValidationResult> validatePresetFile(File file) async {
     Uint8List bytes;
     try {
+      final length = await file.length();
+      if (length == 0) {
+        return const PresetValidationResult(
+          errors: [PresetValidationError.emptyFile],
+          warnings: [],
+        );
+      }
+      if (length > maxPresetFileBytes) {
+        return const PresetValidationResult(
+          errors: [PresetValidationError.fileTooLarge],
+          warnings: [],
+        );
+      }
       bytes = await file.readAsBytes();
     } catch (_) {
       return const PresetValidationResult(
@@ -1197,6 +1210,19 @@ class PromptService {
   Future<PresetValidationResult> validateTextFile(File file) async {
     List<int> bytes;
     try {
+      final length = await file.length();
+      if (length == 0) {
+        return const PresetValidationResult(
+          errors: [PresetValidationError.emptyFile],
+          warnings: [],
+        );
+      }
+      if (length > maxPresetFileBytes) {
+        return const PresetValidationResult(
+          errors: [PresetValidationError.fileTooLarge],
+          warnings: [],
+        );
+      }
       bytes = await file.readAsBytes();
     } catch (_) {
       return const PresetValidationResult(

@@ -254,6 +254,10 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
 
       if (result == null || result.path == null) return;
       final file = File(result.path!);
+      const maxBackupBytes = 512 * 1024 * 1024;
+      if (await file.length() > maxBackupBytes) {
+        throw const FormatException('Lumenflow archive is too large');
+      }
       final bytes = await file.readAsBytes();
 
       if (!mounted) return;
@@ -401,6 +405,10 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
 
       if (result != null && result.path != null) {
         final file = File(result.path!);
+        const maxSettingsArchiveBytes = 16 * 1024 * 1024;
+        if (await file.length() > maxSettingsArchiveBytes) {
+          throw const FormatException('Lumenflow archive is too large');
+        }
         final bytes = await file.readAsBytes();
 
         if (!mounted) return;

@@ -113,6 +113,23 @@ class PresetUiActions {
       late final PresetValidationResult validation;
 
       if (isLumenflow) {
+        const maxCharacterArchiveBytes = 64 * 1024 * 1024;
+        final archiveSize = await sourceFile.length();
+        if (archiveSize > maxCharacterArchiveBytes) {
+          if (context.mounted) {
+            await showMessage(
+              context,
+              title: l10n.error,
+              message: l10n.importFailedError(
+                lumenflowErrorMessage(
+                  const FormatException('Lumenflow archive is too large'),
+                  l10n,
+                ),
+              ),
+            );
+          }
+          return null;
+        }
         characterArchiveBytes = await sourceFile.readAsBytes();
         try {
           archivePreview = await _promptService.inspectCharacterCardArchive(

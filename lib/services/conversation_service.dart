@@ -25,6 +25,7 @@ import '../utils/file_save_utils.dart';
 import '../utils/path_utils.dart';
 
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
 
 import 'conversation_archive_payload.dart';
@@ -94,8 +95,27 @@ class ConversationService {
   List<Conversation>? _cachedConversations;
   bool _isCacheDirty = false;
 
-  /// 内存缓存已加载消息的对话ID
-  final Set<String> _loadedConversationIds = {};
+  /// 完整消息体 LRU 缓存上限，避免长时间切换会话导致内存持续增长。
+  static const int _maxLoadedConversations = 8;
+
+  /// 内存缓存已加载消息的对话ID（按最近访问顺序排列，队首最旧）
+  final LinkedHashSet<String> _loadedConversationIds = LinkedHashSet<String>();
+
+  void _markConversationLoaded(String id) {
+    _loadedConversationIds.remove(id);
+    _loadedConversationIds.add(id);
+    while (_loadedConversationIds.length > _maxLoadedConversations) {
+      final oldestId = _loadedConversationIds.first;
+      _loadedConversationIds.remove(oldestId);
+      final cached = _cachedConversations;
+      if (cached != null) {
+        final index = cached.indexWhere((c) => c.id == oldestId);
+        if (index != -1 && cached[index].messages.isNotEmpty) {
+          cached[index] = cached[index].copyWith(messages: const []);
+        }
+      }
+    }
+  }
 
   /// 置顶会话始终排在未置顶会话之前；同组内按更新时间倒序。
   void _sortConversations(List<Conversation> conversations) {
@@ -122,7 +142,7 @@ class ConversationService {
     // The list entries are metadata stubs, not fully loaded conversations.
     _loadedConversationIds.clear();
     _isCacheDirty = false;
-    return conversations;
+    return List.from(conversations);
   }
 
   /// 搜索标题、消息正文或思考内容；空查询回退到完整列表。
@@ -239,7 +259,7 @@ class ConversationService {
     }
 
     if (_cachedConversations != null) {
-      _loadedConversationIds.add(conversation.id);
+      _markConversationLoaded(conversation.id);
     }
   }
 
@@ -433,7 +453,9 @@ class ConversationService {
     // 先检查缓存
     if (_loadedConversationIds.contains(id) && _cachedConversations != null) {
       try {
-        return _cachedConversations!.firstWhere((c) => c.id == id);
+        final hit = _cachedConversations!.firstWhere((c) => c.id == id);
+        _markConversationLoaded(id);
+        return hit;
       } catch (e) {
         // 缓存中找不到，继续从数据库加载
       }
@@ -452,7 +474,7 @@ class ConversationService {
           _cachedConversations!.add(conversation);
           _sortConversations(_cachedConversations!);
         }
-        _loadedConversationIds.add(id);
+        _markConversationLoaded(id);
       }
     }
 
@@ -476,6 +498,7 @@ class ConversationService {
           title: title,
           updatedAt: DateTime.now(),
         );
+        _sortConversations(_cachedConversations!);
       }
     }
   }
@@ -800,7 +823,7 @@ class ConversationService {
     final cached = _cachedConversations;
     if (cached != null) {
       cached.add(fork);
-      _loadedConversationIds.add(fork.id);
+      _markConversationLoaded(fork.id);
       _sortConversations(cached);
       _isCacheDirty = false;
     } else {
@@ -1106,7 +1129,7 @@ class ConversationService {
     final cached = _cachedConversations;
     if (cached != null) {
       cached.add(conversation);
-      _loadedConversationIds.add(conversation.id);
+      _markConversationLoaded(conversation.id);
       _sortConversations(cached);
       _isCacheDirty = false;
     } else {
@@ -1663,10 +1686,16 @@ class ConversationService {
       }
 
       try {
-        final fileBytes = file.readAsBytesSync();
-
         if (attachment.type == AttachmentType.image) {
-          // 图片附件：显示缩略图
+          // 图片附件：限制最大 25MB 后读取缩略图，避免大图 OOM
+          const maxPdfImageBytes = 25 * 1024 * 1024;
+          if (file.lengthSync() > maxPdfImageBytes) {
+            attachmentWidgets.add(
+              _buildFileInfoWidget(attachment, l10n, '图片文件过大，已省略预览'),
+            );
+            continue;
+          }
+          final fileBytes = file.readAsBytesSync();
           try {
             final image = pw.MemoryImage(fileBytes);
             attachmentWidgets.add(
@@ -1698,13 +1727,20 @@ class ConversationService {
             );
           }
         } else if (attachment.type == AttachmentType.document) {
-          // 文档附件：显示文件信息和内容预览（如果是文本文件）
+          // 文档附件：显示文件信息和内容预览（仅读取前 5000 字节，避免整文件读入内存）
           if (attachment.mimeType?.startsWith('text/') == true ||
               attachment.fileName.toLowerCase().endsWith('.txt') ||
               attachment.fileName.toLowerCase().endsWith('.md')) {
             try {
+              final raf = file.openSync();
+              final List<int> previewBytes;
+              try {
+                previewBytes = raf.readSync(5000);
+              } finally {
+                raf.closeSync();
+              }
               final content = utf8.decode(
-                fileBytes.take(5000).toList(),
+                previewBytes,
                 allowMalformed: true,
               ); // 限制预览长度；截断可能落在多字节字符中间
               attachmentWidgets.add(

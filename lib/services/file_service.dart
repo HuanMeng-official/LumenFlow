@@ -250,25 +250,6 @@ class FileService {
     return false;
   }
 
-  Future<void> cleanupOldAttachments({int days = 30}) async {
-    final attachmentsDirPath = await PathUtils.getAttachmentsDirPath();
-    final attachmentsDir = Directory(attachmentsDirPath);
-
-    if (!await attachmentsDir.exists()) return;
-
-    final cutoffDate = DateTime.now().subtract(Duration(days: days));
-    final files = await attachmentsDir.list().toList();
-
-    for (final file in files) {
-      if (file is File) {
-        final stat = await file.stat();
-        if (stat.modified.isBefore(cutoffDate)) {
-          await file.delete();
-        }
-      }
-    }
-  }
-
   Future<String> getAttachmentsDirPath() async {
     return await PathUtils.getAttachmentsDirPath();
   }
