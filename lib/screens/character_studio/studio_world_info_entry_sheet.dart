@@ -280,6 +280,13 @@ class _WorldInfoEntryEditorPageState extends State<_WorldInfoEntryEditorPage> {
           );
           return;
         }
+        if (isUnsafeWorldInfoRegex(key)) {
+          _showValidationError(
+            l10n.studioWiEntryInvalidTitle,
+            l10n.studioWiEntryRegexInvalid,
+          );
+          return;
+        }
         try {
           RegExp(key, caseSensitive: _caseSensitive);
         } on FormatException {

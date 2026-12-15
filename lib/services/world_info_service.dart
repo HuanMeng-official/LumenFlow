@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import '../models/message.dart';
 import '../models/world_info.dart';
 import '../utils/token_estimator.dart';
@@ -627,6 +629,36 @@ class WorldInfoService {
     return best;
   }
 
+  static const int _maxCachedRegexes = 512;
+  static final LinkedHashMap<String, RegExp?> _regexCache =
+      LinkedHashMap<String, RegExp?>();
+
+  static RegExp? _getCachedRegex({
+    required String cacheKey,
+    required String pattern,
+    required bool caseSensitive,
+    bool checkSafety = false,
+  }) {
+    if (_regexCache.containsKey(cacheKey)) {
+      final hit = _regexCache.remove(cacheKey);
+      _regexCache[cacheKey] = hit;
+      return hit;
+    }
+    RegExp? compiled;
+    if (!checkSafety || !isUnsafeWorldInfoRegex(pattern)) {
+      try {
+        compiled = RegExp(pattern, caseSensitive: caseSensitive);
+      } on FormatException {
+        compiled = null;
+      }
+    }
+    if (_regexCache.length >= _maxCachedRegexes) {
+      _regexCache.remove(_regexCache.keys.first);
+    }
+    _regexCache[cacheKey] = compiled;
+    return compiled;
+  }
+
   static bool _matches(WorldInfoEntry entry, String key, String scanText) {
     switch (entry.match) {
       case WorldInfoMatchMode.substring:
@@ -635,19 +667,20 @@ class WorldInfoService {
         if (_cjkPattern.hasMatch(key)) {
           return _contains(scanText, key, entry.caseSensitive);
         }
-        final regex = RegExp(
-          r'\b' + RegExp.escape(key) + r'\b',
+        final regex = _getCachedRegex(
+          cacheKey: 'w|${entry.caseSensitive ? 1 : 0}|$key',
+          pattern: r'\b' + RegExp.escape(key) + r'\b',
           caseSensitive: entry.caseSensitive,
         );
-        return regex.hasMatch(scanText);
+        return regex?.hasMatch(scanText) ?? false;
       case WorldInfoMatchMode.regex:
-        try {
-          final regex = RegExp(key, caseSensitive: entry.caseSensitive);
-          return regex.hasMatch(scanText);
-        } on FormatException {
-          // 解析阶段已校验；这里兜底手动构造的 WorldInfoEntry。
-          return false;
-        }
+        final regex = _getCachedRegex(
+          cacheKey: 'r|${entry.caseSensitive ? 1 : 0}|$key',
+          pattern: key,
+          caseSensitive: entry.caseSensitive,
+          checkSafety: true,
+        );
+        return regex?.hasMatch(scanText) ?? false;
     }
   }
 

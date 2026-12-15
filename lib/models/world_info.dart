@@ -515,10 +515,99 @@ int? _optionalInt(Map<String, dynamic> json, String key) {
   return value;
 }
 
+/// 检测可能导致灾难性回溯（ReDoS）的高危正则构造：
+/// - 反向引用（`\1`..`\9`、`\k<...>`）
+/// - 嵌套量词（含 `+`/`*`/`{m,}` 的分组外部再次施加重复量词）
+bool isUnsafeWorldInfoRegex(String pattern) {
+  var inCharClass = false;
+  var escaped = false;
+  // 每个栈帧记录当前括号分组内是否出现了重复量词。
+  final groupHasQuantifier = <bool>[false];
+
+  bool isRepeatQuantifier(int index) {
+    if (index >= pattern.length) return false;
+    final ch = pattern.codeUnitAt(index);
+    if (ch == 0x2B /* + */ || ch == 0x2A /* * */) {
+      return true;
+    }
+    if (ch == 0x7B /* { */) {
+      final close = pattern.indexOf('}', index + 1);
+      if (close > index + 1) {
+        final body = pattern.substring(index + 1, close);
+        final parts = body.split(',');
+        if (parts.length == 1) {
+          final count = int.tryParse(parts[0].trim());
+          return count != null && count > 1;
+        }
+        if (parts.length == 2) {
+          final max = parts[1].trim().isEmpty
+              ? null
+              : int.tryParse(parts[1].trim());
+          return max == null || max > 1;
+        }
+      }
+    }
+    return false;
+  }
+
+  for (var i = 0; i < pattern.length; i++) {
+    final ch = pattern.codeUnitAt(i);
+    if (escaped) {
+      escaped = false;
+      if (!inCharClass) {
+        // 反向引用 \1-\9 或命名反向引用 \k<...>
+        if ((ch >= 0x31 && ch <= 0x39) || ch == 0x6B /* k */) {
+          return true;
+        }
+      }
+      continue;
+    }
+    if (ch == 0x5C /* \ */) {
+      escaped = true;
+      continue;
+    }
+    if (inCharClass) {
+      if (ch == 0x5D /* ] */) {
+        inCharClass = false;
+      }
+      continue;
+    }
+    if (ch == 0x5B /* [ */) {
+      inCharClass = true;
+      continue;
+    }
+    if (ch == 0x28 /* ( */) {
+      groupHasQuantifier.add(false);
+      continue;
+    }
+    if (ch == 0x29 /* ) */) {
+      if (groupHasQuantifier.length > 1) {
+        final hadInnerQuantifier = groupHasQuantifier.removeLast();
+        if (hadInnerQuantifier && isRepeatQuantifier(i + 1)) {
+          return true;
+        }
+        if (hadInnerQuantifier) {
+          groupHasQuantifier[groupHasQuantifier.length - 1] = true;
+        }
+      }
+      continue;
+    }
+    if (isRepeatQuantifier(i)) {
+      groupHasQuantifier[groupHasQuantifier.length - 1] = true;
+    }
+  }
+  return false;
+}
+
 void _validateRegexKeys(List<String> keys, bool caseSensitive, String entryId) {
   for (final key in keys) {
     if (key.runes.length > _maxWorldInfoRegexRunes) {
       throw FormatException('Regex is too long for world info entry $entryId');
+    }
+    if (isUnsafeWorldInfoRegex(key)) {
+      throw FormatException(
+        'Unsafe backtracking regex for world info entry $entryId',
+      );
     }
     try {
       RegExp(key, caseSensitive: caseSensitive);
