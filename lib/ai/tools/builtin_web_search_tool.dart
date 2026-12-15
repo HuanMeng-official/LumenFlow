@@ -296,12 +296,24 @@ class BuiltInWebSearchTool implements AIToolExecutor {
     required String apiKey,
     this.enabled = true,
     http.Client? client,
+    DeepSeekSearchClient? searchClient,
     String baseUrl = DeepSeekSearchClient.defaultBaseUrl,
-  }) : _client = DeepSeekSearchClient(
-          apiKey: apiKey,
-          client: client,
-          baseUrl: baseUrl,
-        );
+  }) : _ownsSearchClient = searchClient == null,
+       _client =
+           searchClient ??
+           DeepSeekSearchClient(
+             apiKey: apiKey,
+             client: client,
+             baseUrl: baseUrl,
+           );
+
+  final bool _ownsSearchClient;
+
+  void close() {
+    if (_ownsSearchClient) {
+      _client.close();
+    }
+  }
 
   static const String toolName = 'builtin__web_search';
 
@@ -356,7 +368,7 @@ class BuiltInWebSearchTool implements AIToolExecutor {
   Future<AIToolResult> execute(AIToolCall call) async {
     final query = call.arguments['query']?.toString() ?? '';
     final rawCount = call.arguments['count'];
-    final count = rawCount is num
+    final count = (rawCount is num && rawCount.isFinite)
         ? rawCount.toInt()
         : (int.tryParse(rawCount?.toString() ?? '') ??
             DeepSeekSearchClient.defaultSearchCount);
@@ -395,12 +407,24 @@ class BuiltInWebFetchTool implements AIToolExecutor {
     required String apiKey,
     this.enabled = true,
     http.Client? client,
+    DeepSeekSearchClient? searchClient,
     String baseUrl = DeepSeekSearchClient.defaultBaseUrl,
-  }) : _client = DeepSeekSearchClient(
-          apiKey: apiKey,
-          client: client,
-          baseUrl: baseUrl,
-        );
+  }) : _ownsSearchClient = searchClient == null,
+       _client =
+           searchClient ??
+           DeepSeekSearchClient(
+             apiKey: apiKey,
+             client: client,
+             baseUrl: baseUrl,
+           );
+
+  final bool _ownsSearchClient;
+
+  void close() {
+    if (_ownsSearchClient) {
+      _client.close();
+    }
+  }
 
   static const String toolName = 'builtin__web_fetch';
 

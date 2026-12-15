@@ -97,6 +97,7 @@ class AIService {
     bool userProfileEnabled = true,
     bool webSearchEnabled = false,
     String webSearchApiKey = '',
+    DeepSeekSearchClient? webSearchClient,
     AttachmentToolContext? attachmentContext,
     McpToolManager? manager,
     MemoryNoteSink? memoryNoteSink,
@@ -119,8 +120,14 @@ class AIService {
       if (lunarCalendarEnabled) BuiltInLunarCalendarTool(),
       if (userProfileEnabled) BuiltInUserProfileTool(),
       if (webSearchEnabled && trimmedWebSearchKey.isNotEmpty) ...[
-        BuiltInWebSearchTool(apiKey: trimmedWebSearchKey),
-        BuiltInWebFetchTool(apiKey: trimmedWebSearchKey),
+        BuiltInWebSearchTool(
+          apiKey: trimmedWebSearchKey,
+          searchClient: webSearchClient,
+        ),
+        BuiltInWebFetchTool(
+          apiKey: trimmedWebSearchKey,
+          searchClient: webSearchClient,
+        ),
       ],
       if (attachmentContext != null)
         BuiltInReadAttachmentTool(context: attachmentContext),
@@ -527,6 +534,7 @@ class AIService {
       notice: l10n.worldInfoInjectionNotice,
     );
 
+    DeepSeekSearchClient? webSearchClient;
     try {
       final supportsTools = AIProviderFactory.supportsTools(config.apiType);
       final encoded = await _attachmentEncoder.encode(
@@ -571,6 +579,11 @@ class AIService {
             .getBuiltinWebSearchEnabled();
         final webSearchApiKey = await _settingsService
             .getBuiltinWebSearchApiKey();
+        if (webSearchEnabled && webSearchApiKey.trim().isNotEmpty) {
+          webSearchClient = DeepSeekSearchClient(
+            apiKey: webSearchApiKey.trim(),
+          );
+        }
 
         executor = buildToolExecutor(
           timeEnabled: addTimeToPrompt,
@@ -583,6 +596,7 @@ class AIService {
           userProfileEnabled: userProfileEnabled,
           webSearchEnabled: webSearchEnabled,
           webSearchApiKey: webSearchApiKey,
+          webSearchClient: webSearchClient,
           attachmentContext: encoded.textToolContext,
           manager: manager,
           memoryNoteSink: memoryNoteSink,
@@ -627,6 +641,8 @@ class AIService {
       }
     } catch (e) {
       throw _handleError(e, l10n);
+    } finally {
+      webSearchClient?.close();
     }
   }
 
