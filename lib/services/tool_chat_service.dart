@@ -125,13 +125,19 @@ class ToolChatService {
       }
     };
 
+    controller.onPause = () {
+      innerSubscription?.pause();
+    };
+
+    controller.onResume = () {
+      innerSubscription?.resume();
+    };
+
     controller.onCancel = () {
       token.cancel();
       final sub = innerSubscription;
       innerSubscription = null;
-      if (sub != null) {
-        unawaited(sub.cancel());
-      }
+      return sub?.cancel();
     };
 
     return controller.stream;

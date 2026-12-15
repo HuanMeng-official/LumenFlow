@@ -12,6 +12,7 @@ import '../contracts/ai_request.dart';
 import '../contracts/ai_stream_event.dart';
 import '../contracts/ai_tool.dart';
 import '../contracts/cancellation_token.dart';
+import '../transport/http_stream_utils.dart';
 import '../transport/sse_decoder.dart';
 import 'chat_completions_tool_provider.dart'
     show AIStreamingProvider, ResettableStreamingProvider;
@@ -164,6 +165,9 @@ class ResponsesToolProvider
       request.cancellationToken?.throwIfCancelled();
 
       final client = _clientFactory();
+      final removeClientCancel = request.cancellationToken?.addListener(
+        client.close,
+      );
       final builders = <Object, _ToolCallBuilder>{};
       final indexToKey = <int, Object>{};
       final reasoningItems = <Map<String, dynamic>>[];
@@ -182,9 +186,11 @@ class ResponsesToolProvider
                   .toLowerCase();
 
           if (contentType.contains('application/json')) {
-            final body = await response.stream
-                .bytesToString()
-                .timeout(streamingTimeout);
+            final body = await readBoundedUtf8Stream(
+              response.stream,
+              timeout: streamingTimeout,
+              token: request.cancellationToken,
+            );
             await for (final event in _parseNonStreamingBody(body)) {
               hasYielded = true;
               yield event;
@@ -194,6 +200,7 @@ class ResponsesToolProvider
 
           if (contentType.isNotEmpty &&
               !contentType.contains('text/event-stream')) {
+            drainAndIgnore(response.stream);
             throw AIError(
               type: AIErrorType.invalidResponse,
               message: 'Unexpected response content type: $contentType',
@@ -203,14 +210,13 @@ class ResponsesToolProvider
           final iterator = StreamIterator<String>(
             response.stream.timeout(streamingTimeout).transform(utf8.decoder),
           );
+          final removeStreamCancel = request.cancellationToken?.addListener(() {
+            unawaited(iterator.cancel().catchError((Object _) {}));
+          });
 
           try {
-            while (true) {
-              final hasNext = await _nextOrCancel(
-                iterator,
-                request.cancellationToken,
-              );
-              if (!hasNext) break;
+            while (await iterator.moveNext()) {
+              request.cancellationToken?.throwIfCancelled();
 
               for (final event in decoder.add(iterator.current)) {
                 final data = event.data.trim();
@@ -255,6 +261,7 @@ class ResponsesToolProvider
               }
             }
 
+            request.cancellationToken?.throwIfCancelled();
             for (final event in decoder.flush()) {
               final data = event.data.trim();
               if (data.isEmpty) continue;
@@ -298,6 +305,7 @@ class ResponsesToolProvider
             }
             return;
           } finally {
+            removeStreamCancel?.call();
             await iterator.cancel();
           }
         } catch (error) {
@@ -308,6 +316,7 @@ class ResponsesToolProvider
           }
           throw aiError;
         } finally {
+          removeClientCancel?.call();
           client.close();
         }
     }
@@ -943,45 +952,35 @@ class ResponsesToolProvider
     );
   }
 
-  Future<bool> _nextOrCancel(
-    StreamIterator<String> iterator,
-    CancellationToken? token,
-  ) {
-    final next = iterator.moveNext();
-    if (token == null) return next;
-
-    token.throwIfCancelled();
-    return Future.any<bool>([
-      next,
-      token.whenCancelled.then<bool>((_) {
-        throw const AIError(
-          type: AIErrorType.cancelled,
-          message: 'Request cancelled',
-        );
-      }),
-    ]);
-  }
-
   Future<http.StreamedResponse> _sendOnce(
     http.Client client,
     AIRequest request,
   ) async {
     try {
-      final response = await client
-          .send(_buildRequest(request))
-          .timeout(connectionTimeout);
+      final response = await raceWithCancellation(
+        client.send(_buildRequest(request)).timeout(connectionTimeout),
+        request.cancellationToken,
+      );
 
       if (response.statusCode == 200) {
         return response;
       }
 
-      final body = await response.stream
-          .transform(utf8.decoder)
-          .join()
-          .timeout(connectionTimeout);
+      final body = await readBoundedUtf8Stream(
+        response.stream,
+        timeout: connectionTimeout,
+        token: request.cancellationToken,
+        maxBytes: defaultMaxErrorBodyBytes,
+      );
       throw _errorFromResponse(response.statusCode, body);
     } on AIError {
       rethrow;
+    } on CertificateException catch (error) {
+      throw AIError(
+        type: AIErrorType.invalidResponse,
+        message: error.message,
+        cause: error,
+      );
     } on TimeoutException catch (error) {
       throw AIError(
         type: AIErrorType.timeout,
@@ -1024,20 +1023,7 @@ class ResponsesToolProvider
   Future<void> _waitRetryDelay(int attempt, CancellationToken? token) async {
     if (retryBaseDelay <= Duration.zero) return;
     final delay = retryBaseDelay * (1 << attempt);
-    if (token == null) {
-      await Future<void>.delayed(delay);
-      return;
-    }
-    token.throwIfCancelled();
-    await Future.any<void>([
-      Future<void>.delayed(delay),
-      token.whenCancelled.then<void>((_) {
-        throw const AIError(
-          type: AIErrorType.cancelled,
-          message: 'Request cancelled',
-        );
-      }),
-    ]);
+    await raceWithCancellation(Future<void>.delayed(delay), token);
   }
 
   http.Request _buildRequest(AIRequest request) {
