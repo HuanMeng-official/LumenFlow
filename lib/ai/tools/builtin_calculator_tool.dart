@@ -260,11 +260,25 @@ class _Tokenizer {
 }
 
 class _ExpressionParser {
+  static const int _maxRecursionDepth = 64;
+
   _ExpressionParser(String expression)
       : _tokens = _Tokenizer(expression).tokenize();
 
   final List<_Token> _tokens;
   int _index = 0;
+  int _depth = 0;
+
+  T _withDepth<T>(T Function() action) {
+    if (++_depth > _maxRecursionDepth) {
+      throw const FormatException('Expression nesting depth exceeds limit.');
+    }
+    try {
+      return action();
+    } finally {
+      _depth--;
+    }
+  }
 
   _Token get _current => _tokens[_index];
 
@@ -316,10 +330,10 @@ class _ExpressionParser {
 
   double _parseUnary() {
     if (_match(_TokenType.plus)) {
-      return _parseUnary();
+      return _withDepth(_parseUnary);
     }
     if (_match(_TokenType.minus)) {
-      return -_parseUnary();
+      return -_withDepth(_parseUnary);
     }
     return _parsePower();
   }
@@ -330,7 +344,7 @@ class _ExpressionParser {
       return base;
     }
 
-    final exponent = _parseUnary();
+    final exponent = _withDepth(_parseUnary);
     final result = math.pow(base, exponent).toDouble();
     if (!result.isFinite) {
       throw const FormatException('Result is not a finite number.');
@@ -346,18 +360,20 @@ class _ExpressionParser {
     if (_match(_TokenType.identifier)) {
       final name = _tokens[_index - 1].text.toLowerCase();
       if (_match(_TokenType.leftParen)) {
-        final arguments = <double>[];
-        if (!_check(_TokenType.rightParen)) {
-          arguments.add(_parseAdditive());
-          while (_match(_TokenType.comma)) {
+        return _withDepth(() {
+          final arguments = <double>[];
+          if (!_check(_TokenType.rightParen)) {
             arguments.add(_parseAdditive());
+            while (_match(_TokenType.comma)) {
+              arguments.add(_parseAdditive());
+            }
           }
-        }
-        _expect(
-          _TokenType.rightParen,
-          'Expected ")" after $name arguments.',
-        );
-        return _callFunction(name, arguments);
+          _expect(
+            _TokenType.rightParen,
+            'Expected ")" after $name arguments.',
+          );
+          return _callFunction(name, arguments);
+        });
       }
 
       switch (name) {
@@ -371,9 +387,11 @@ class _ExpressionParser {
     }
 
     if (_match(_TokenType.leftParen)) {
-      final value = _parseAdditive();
-      _expect(_TokenType.rightParen, 'Expected ")".');
-      return value;
+      return _withDepth(() {
+        final value = _parseAdditive();
+        _expect(_TokenType.rightParen, 'Expected ")".');
+        return value;
+      });
     }
 
     throw FormatException(

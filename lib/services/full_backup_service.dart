@@ -433,6 +433,23 @@ class FullBackupService {
       if (integrity.isEmpty || integrity.first.values.first != 'ok') {
         throw const FormatException('SQLite database integrity check failed');
       }
+      final userVersion =
+          checkDb.select('PRAGMA user_version').first.values.first;
+      if (userVersion is! int ||
+          userVersion < 0 ||
+          userVersion > ConversationDatabase.schemaVersion) {
+        throw FormatException(
+          'Unsupported SQLite database schema version: $userVersion',
+        );
+      }
+      final unsafeObjects = checkDb.select(
+        "SELECT type, name FROM sqlite_master WHERE type IN ('trigger', 'view')",
+      );
+      if (unsafeObjects.isNotEmpty) {
+        throw const FormatException(
+          'SQLite database contains unsupported triggers or views',
+        );
+      }
       final tables = checkDb
           .select("SELECT name FROM sqlite_master WHERE type = 'table'")
           .map((row) => row['name'] as String)
@@ -440,6 +457,32 @@ class FullBackupService {
       if (!tables.contains('conversations') || !tables.contains('messages')) {
         throw const FormatException(
           'SQLite database missing required LumenFlow tables',
+        );
+      }
+      final conversationCols = checkDb
+          .select('PRAGMA table_info(conversations)')
+          .map((row) => row['name'] as String)
+          .toSet();
+      const requiredConversationCols = {'id', 'title', 'created_at', 'updated_at'};
+      if (!conversationCols.containsAll(requiredConversationCols)) {
+        throw const FormatException(
+          'SQLite conversations table missing required columns',
+        );
+      }
+      final messageCols = checkDb
+          .select('PRAGMA table_info(messages)')
+          .map((row) => row['name'] as String)
+          .toSet();
+      const requiredMessageCols = {
+        'id',
+        'conversation_id',
+        'content',
+        'is_user',
+        'timestamp',
+      };
+      if (!messageCols.containsAll(requiredMessageCols)) {
+        throw const FormatException(
+          'SQLite messages table missing required columns',
         );
       }
     } on FormatException {
