@@ -52,8 +52,10 @@ void main() async {
       appBrightness.value =
           appTheme == 'dark' ? Brightness.dark : Brightness.light;
     }
+    final String accentId = await settingsService.getAppAccentColor();
+    appAccentColor.value = AppAccentColor.fromId(accentId);
   } catch (e) {
-    // 使用默认亮色模式
+    // 使用默认亮色与默认主题色
   }
 
   runApp(
@@ -183,9 +185,11 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<Brightness>(
-      valueListenable: appBrightness,
-      builder: (context, brightness, child) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([appBrightness, appAccentColor]),
+      builder: (context, child) {
+        final brightness = appBrightness.value;
+        final accent = appAccentColor.value;
         return CupertinoApp(
           title: '流光',
           localizationsDelegates: const [
@@ -212,9 +216,13 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             Locale('es'),
           ],
           locale: _locale,
-          theme: buildAppTheme(brightness, _locale),
+          theme: buildAppTheme(brightness, _locale, accentColor: accent),
           builder: (context, child) => Theme(
-            data: buildMaterialAppTheme(brightness, _locale),
+            data: buildMaterialAppTheme(
+              brightness,
+              _locale,
+              accentColor: accent,
+            ),
             child: child ?? const SizedBox.shrink(),
           ),
           home: const AdaptiveHome(),

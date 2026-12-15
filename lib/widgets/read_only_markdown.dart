@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart'
     show MarkdownStyleSheet;
 
+import '../design_system/tokens/swift_tokens.dart';
 import '../utils/app_theme.dart';
 import '../utils/markdown_math.dart';
 
@@ -50,7 +51,7 @@ class ReadOnlyMarkdown extends StatelessWidget {
 
     return MarkdownStyleSheet(
       p: base,
-      a: base.copyWith(color: CupertinoColors.activeBlue.resolveFrom(context)),
+      a: base.copyWith(color: SwiftColors.accent(context)),
       em: base.copyWith(fontStyle: FontStyle.italic),
       strong: base.copyWith(fontWeight: FontWeight.w600),
       del: base.copyWith(decoration: TextDecoration.lineThrough),

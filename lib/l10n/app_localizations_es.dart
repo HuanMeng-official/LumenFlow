@@ -3417,4 +3417,34 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get skillsDetailInstructions => 'Instrucciones de la habilidad';
+
+  @override
+  String get accentColor => 'Color de acento';
+
+  @override
+  String get accentColorDesc => 'Elige el color principal de la aplicación';
+
+  @override
+  String get accentColorBlue => 'Azul';
+
+  @override
+  String get accentColorIndigo => 'Índigo';
+
+  @override
+  String get accentColorPurple => 'Púrpura';
+
+  @override
+  String get accentColorPink => 'Rosa';
+
+  @override
+  String get accentColorOrange => 'Naranja';
+
+  @override
+  String get accentColorGreen => 'Verde';
+
+  @override
+  String get accentColorTeal => 'Verde azulado';
+
+  @override
+  String get accentColorGraphite => 'Grafito';
 }

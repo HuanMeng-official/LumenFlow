@@ -43,6 +43,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
   bool _isLoading = true;
   bool _followSystemTheme = SettingsService.defaultFollowSystemTheme;
   String _appTheme = SettingsService.defaultAppTheme;
+  AppAccentColor _accentColor = appAccentColor.value;
   bool _premiumLiquidGlass = SettingsService.defaultPremiumLiquidGlassEnabled;
   String _locale = SettingsService.defaultLocale;
   // 聊天背景设置
@@ -76,6 +77,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
   Future<void> _loadSettings() async {
     final followSystemTheme = await _settingsService.getFollowSystemTheme();
     final appTheme = await _settingsService.getAppTheme();
+    final accentColorId = await _settingsService.getAppAccentColor();
     final premiumLiquidGlass =
         await _settingsService.getPremiumLiquidGlassEnabled();
     final locale = await _settingsService.getLocale();
@@ -86,6 +88,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
     setState(() {
       _followSystemTheme = followSystemTheme;
       _appTheme = appTheme;
+      _accentColor = AppAccentColor.fromId(accentColorId);
       _premiumLiquidGlass = premiumLiquidGlass;
       _locale = locale;
       _backgroundImagePath = backgroundImagePath;
@@ -114,6 +117,37 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
     await _settingsService.setAppTheme(newValue);
     if (!mounted) return;
     _updateAppBrightness();
+  }
+
+  /// 实时保存并应用主题强调色
+  Future<void> _onAccentColorChanged(AppAccentColor preset) async {
+    if (_accentColor == preset && appAccentColor.value == preset) return;
+    setState(() {
+      _accentColor = preset;
+    });
+    appAccentColor.value = preset;
+    await _settingsService.setAppAccentColor(preset.id);
+  }
+
+  String _accentColorLabel(AppLocalizations l10n, AppAccentColor preset) {
+    switch (preset) {
+      case AppAccentColor.blue:
+        return l10n.accentColorBlue;
+      case AppAccentColor.indigo:
+        return l10n.accentColorIndigo;
+      case AppAccentColor.purple:
+        return l10n.accentColorPurple;
+      case AppAccentColor.pink:
+        return l10n.accentColorPink;
+      case AppAccentColor.orange:
+        return l10n.accentColorOrange;
+      case AppAccentColor.green:
+        return l10n.accentColorGreen;
+      case AppAccentColor.teal:
+        return l10n.accentColorTeal;
+      case AppAccentColor.graphite:
+        return l10n.accentColorGraphite;
+    }
   }
 
   /// 实时保存 Windows / Linux 高级 3D 液态玻璃折射开关
@@ -423,6 +457,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
                   ),
                 ),
               ),
+              _buildAccentColorTile(context, l10n),
               if (isDesktopAngleGlassPlatform)
                 SettingsSwitchTile(
                   title: l10n.premiumLiquidGlass,
@@ -483,6 +518,190 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
           ),
           const SizedBox(height: 32),
         ],
+      ),
+    );
+  }
+
+  Widget _buildAccentColorTile(BuildContext context, AppLocalizations l10n) {
+    final brightness = CupertinoTheme.of(context).brightness ?? Brightness.light;
+    final selectedLabel = _accentColorLabel(l10n, _accentColor);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final inline = constraints.maxWidth >= 440;
+        final dotSize = inline ? 22.0 : 26.0;
+        final swatches = [
+          for (final preset in AppAccentColor.values)
+            _buildAccentSwatch(
+              context,
+              preset: preset,
+              color: preset.resolve(brightness),
+              label: _accentColorLabel(l10n, preset),
+              selected: preset == _accentColor,
+              size: dotSize,
+            ),
+        ];
+
+        if (inline) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.accentColor,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                          color: AppTokens.label(context),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        selectedLabel,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppTokens.labelSecondary(context),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (int i = 0; i < swatches.length; i++) ...[
+                      if (i > 0) const SizedBox(width: 4),
+                      swatches[i],
+                    ],
+                  ],
+                ),
+              ],
+            ),
+          );
+        }
+
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.accentColor,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                            color: AppTokens.label(context),
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          l10n.accentColorDesc,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppTokens.labelSecondary(context),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    selectedLabel,
+                    style: SwiftTypography.subheadline(
+                      context,
+                      color: AppTokens.labelSecondary(context),
+                      weight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: swatches,
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildAccentSwatch(
+    BuildContext context, {
+    required AppAccentColor preset,
+    required Color color,
+    required String label,
+    required bool selected,
+    required double size,
+  }) {
+    final isDark = SwiftColors.isDark(context);
+    final innerDotSize = size * 0.34;
+    return SwiftPressable(
+      key: ValueKey('accent_color_${preset.id}'),
+      semanticLabel: label,
+      pressedScale: 0.88,
+      radius: SwiftRadius.pill,
+      enableHaptic: true,
+      padding: const EdgeInsets.all(3),
+      hoverColor: color.withValues(alpha: isDark ? 0.22 : 0.14),
+      pressedColor: color.withValues(alpha: isDark ? 0.30 : 0.20),
+      onPressed: () => _onAccentColorChanged(preset),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        curve: Curves.easeOutCubic,
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: color,
+          border: Border.all(
+            color: isDark
+                ? const Color(0xFFFFFFFF).withValues(alpha: 0.18)
+                : const Color(0xFF000000).withValues(alpha: 0.10),
+            width: 0.75,
+          ),
+          boxShadow: selected
+              ? [
+                  BoxShadow(
+                    color: color.withValues(alpha: 0.35),
+                    blurRadius: 6,
+                    offset: const Offset(0, 1.5),
+                  ),
+                ]
+              : null,
+        ),
+        child: Center(
+          child: AnimatedScale(
+            scale: selected ? 1.0 : 0.0,
+            duration: const Duration(milliseconds: 160),
+            curve: Curves.easeOutBack,
+            child: AnimatedOpacity(
+              opacity: selected ? 1.0 : 0.0,
+              duration: const Duration(milliseconds: 120),
+              child: Container(
+                width: innerDotSize,
+                height: innerDotSize,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: CupertinoColors.white,
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

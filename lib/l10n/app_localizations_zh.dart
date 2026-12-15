@@ -3417,4 +3417,34 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get skillsDetailInstructions => '技能指令';
+
+  @override
+  String get accentColor => '主题色';
+
+  @override
+  String get accentColorDesc => '选择应用主色调，即时生效';
+
+  @override
+  String get accentColorBlue => '经典蓝';
+
+  @override
+  String get accentColorIndigo => '靛蓝';
+
+  @override
+  String get accentColorPurple => '星云紫';
+
+  @override
+  String get accentColorPink => '樱花粉';
+
+  @override
+  String get accentColorOrange => '琥珀橙';
+
+  @override
+  String get accentColorGreen => '森野绿';
+
+  @override
+  String get accentColorTeal => '青碧';
+
+  @override
+  String get accentColorGraphite => '石墨灰';
 }

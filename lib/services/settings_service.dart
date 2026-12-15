@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../ai/mcp/mcp_models.dart';
 import '../models/active_platform_config.dart';
 import '../models/ai_platform.dart';
+import '../utils/app_theme.dart';
 import '../utils/path_utils.dart';
 import 'lumenflow_archive.dart';
 import 'secure_credential_store.dart';
@@ -36,6 +37,7 @@ class SettingsService {
   static const String _darkModeKey = 'dark_mode';
   static const String _followSystemThemeKey = 'follow_system_theme';
   static const String _appThemeKey = 'app_theme';
+  static const String _appAccentColorKey = 'app_accent_color';
   static const String _thinkingModeKey = 'thinking_mode';
   static const String _autoTitleEnabledKey = 'auto_title_enabled';
   static const String _autoTitleRoundsKey = 'auto_title_rounds';
@@ -70,6 +72,7 @@ class SettingsService {
   static const bool defaultDarkMode = false;
   static const bool defaultFollowSystemTheme = true;
   static const String defaultAppTheme = 'light';
+  static const String defaultAppAccentColor = 'blue';
   static const bool defaultThinkingMode = false;
   static const bool defaultAutoTitleEnabled = true;
   static const int defaultAutoTitleRounds = 3;
@@ -611,6 +614,17 @@ class SettingsService {
     await prefs.setString(_appThemeKey, appTheme);
   }
 
+  Future<String> getAppAccentColor() async {
+    final prefs = await SharedPreferences.getInstance();
+    return AppAccentColor.fromId(prefs.getString(_appAccentColorKey)).id;
+  }
+
+  Future<void> setAppAccentColor(String accentColor) async {
+    final normalized = AppAccentColor.fromId(accentColor).id;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_appAccentColorKey, normalized);
+  }
+
   Future<bool> getThinkingMode() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool(_thinkingModeKey) ?? defaultThinkingMode;
@@ -874,6 +888,9 @@ class SettingsService {
     settings[_followSystemThemeKey] =
         prefs.getBool(_followSystemThemeKey) ?? defaultFollowSystemTheme;
     settings[_appThemeKey] = prefs.getString(_appThemeKey) ?? defaultAppTheme;
+    settings[_appAccentColorKey] = AppAccentColor.fromId(
+      prefs.getString(_appAccentColorKey),
+    ).id;
     settings[_thinkingModeKey] =
         prefs.getBool(_thinkingModeKey) ?? defaultThinkingMode;
     settings[_autoTitleEnabledKey] =
@@ -1042,6 +1059,12 @@ class SettingsService {
     await setBoolIfValid(_darkModeKey);
     await setBoolIfValid(_followSystemThemeKey);
     await setStringIfValid(_appThemeKey);
+    final rawAccent = settings[_appAccentColorKey];
+    if (rawAccent is String && canWrite(_appAccentColorKey)) {
+      final preset = AppAccentColor.fromId(rawAccent);
+      await prefs.setString(_appAccentColorKey, preset.id);
+      appAccentColor.value = preset;
+    }
     await setBoolIfValid(_thinkingModeKey);
     await setBoolIfValid(_autoTitleEnabledKey);
     await setIntIfValid(_autoTitleRoundsKey);

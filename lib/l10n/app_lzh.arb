@@ -1724,5 +1724,15 @@
     }
   },
   "skillsDetailResources": "所附典籍",
-  "skillsDetailInstructions": "技藝章法"
+  "skillsDetailInstructions": "技藝章法",
+  "accentColor": "介面主色",
+  "accentColorDesc": "擇定主調之色，即時見效",
+  "accentColorBlue": "滄藍",
+  "accentColorIndigo": "靛青",
+  "accentColorPurple": "紫霞",
+  "accentColorPink": "桃粉",
+  "accentColorOrange": "琥珀",
+  "accentColorGreen": "竹青",
+  "accentColorTeal": "碧青",
+  "accentColorGraphite": "墨灰"
 }

@@ -1833,5 +1833,15 @@
     }
   },
   "skillsDetailResources": "Bundled References",
-  "skillsDetailInstructions": "Skill Instructions"
+  "skillsDetailInstructions": "Skill Instructions",
+  "accentColor": "Accent Color",
+  "accentColorDesc": "Choose the app's primary accent color",
+  "accentColorBlue": "Blue",
+  "accentColorIndigo": "Indigo",
+  "accentColorPurple": "Purple",
+  "accentColorPink": "Pink",
+  "accentColorOrange": "Orange",
+  "accentColorGreen": "Green",
+  "accentColorTeal": "Teal",
+  "accentColorGraphite": "Graphite"
 }

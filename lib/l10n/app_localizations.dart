@@ -6471,6 +6471,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Skill Instructions'**
   String get skillsDetailInstructions;
+
+  /// No description provided for @accentColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent Color'**
+  String get accentColor;
+
+  /// No description provided for @accentColorDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the app\'s primary accent color'**
+  String get accentColorDesc;
+
+  /// No description provided for @accentColorBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get accentColorBlue;
+
+  /// No description provided for @accentColorIndigo.
+  ///
+  /// In en, this message translates to:
+  /// **'Indigo'**
+  String get accentColorIndigo;
+
+  /// No description provided for @accentColorPurple.
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get accentColorPurple;
+
+  /// No description provided for @accentColorPink.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get accentColorPink;
+
+  /// No description provided for @accentColorOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get accentColorOrange;
+
+  /// No description provided for @accentColorGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get accentColorGreen;
+
+  /// No description provided for @accentColorTeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Teal'**
+  String get accentColorTeal;
+
+  /// No description provided for @accentColorGraphite.
+  ///
+  /// In en, this message translates to:
+  /// **'Graphite'**
+  String get accentColorGraphite;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

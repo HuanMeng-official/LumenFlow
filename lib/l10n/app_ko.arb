@@ -1724,5 +1724,15 @@
     }
   },
   "skillsDetailResources": "포함된 참고 자료",
-  "skillsDetailInstructions": "스킬 지침"
+  "skillsDetailInstructions": "스킬 지침",
+  "accentColor": "강조 색상",
+  "accentColorDesc": "앱의 기본 강조 색상을 선택합니다",
+  "accentColorBlue": "블루",
+  "accentColorIndigo": "인디고",
+  "accentColorPurple": "퍼플",
+  "accentColorPink": "핑크",
+  "accentColorOrange": "오렌지",
+  "accentColorGreen": "그린",
+  "accentColorTeal": "틸",
+  "accentColorGraphite": "그래파이트"
 }

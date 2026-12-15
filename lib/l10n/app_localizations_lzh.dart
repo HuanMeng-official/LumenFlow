@@ -3417,4 +3417,34 @@ class AppLocalizationsLzh extends AppLocalizations {
 
   @override
   String get skillsDetailInstructions => '技藝章法';
+
+  @override
+  String get accentColor => '介面主色';
+
+  @override
+  String get accentColorDesc => '擇定主調之色，即時見效';
+
+  @override
+  String get accentColorBlue => '滄藍';
+
+  @override
+  String get accentColorIndigo => '靛青';
+
+  @override
+  String get accentColorPurple => '紫霞';
+
+  @override
+  String get accentColorPink => '桃粉';
+
+  @override
+  String get accentColorOrange => '琥珀';
+
+  @override
+  String get accentColorGreen => '竹青';
+
+  @override
+  String get accentColorTeal => '碧青';
+
+  @override
+  String get accentColorGraphite => '墨灰';
 }

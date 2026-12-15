@@ -3417,4 +3417,34 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get skillsDetailInstructions => '스킬 지침';
+
+  @override
+  String get accentColor => '강조 색상';
+
+  @override
+  String get accentColorDesc => '앱의 기본 강조 색상을 선택합니다';
+
+  @override
+  String get accentColorBlue => '블루';
+
+  @override
+  String get accentColorIndigo => '인디고';
+
+  @override
+  String get accentColorPurple => '퍼플';
+
+  @override
+  String get accentColorPink => '핑크';
+
+  @override
+  String get accentColorOrange => '오렌지';
+
+  @override
+  String get accentColorGreen => '그린';
+
+  @override
+  String get accentColorTeal => '틸';
+
+  @override
+  String get accentColorGraphite => '그래파이트';
 }

@@ -197,7 +197,10 @@ abstract final class SwiftColors {
   // --- 语义强调色 ---
 
   static Color accent(BuildContext context) =>
-      isDark(context) ? const Color(0xFF0A84FF) : const Color(0xFF007AFF);
+      CupertinoDynamicColor.resolve(
+        CupertinoTheme.of(context).primaryColor,
+        context,
+      );
 
   static Color accentFill(BuildContext context) =>
       accent(context).withValues(alpha: isDark(context) ? 0.18 : 0.11);

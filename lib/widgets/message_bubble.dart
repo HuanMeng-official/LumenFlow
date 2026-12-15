@@ -798,7 +798,7 @@ class _MessageBubbleState extends State<MessageBubble>
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
           color: widget.message.isUser
-              ? CupertinoColors.systemBlue.withValues(alpha: 0.3)
+              ? SwiftColors.accent(context).withValues(alpha: 0.3)
               : (brightness == Brightness.dark
                     ? CupertinoColors.systemGrey4.darkColor
                     : CupertinoColors.systemGrey4.color),
@@ -819,7 +819,7 @@ class _MessageBubbleState extends State<MessageBubble>
                 _getAttachmentIcon(AttachmentType.image),
                 size: 20,
                 color: widget.message.isUser
-                    ? CupertinoColors.systemBlue
+                    ? SwiftColors.accent(context)
                     : (brightness == Brightness.dark
                           ? CupertinoColors.systemGrey.darkColor
                           : CupertinoColors.systemGrey.color),
@@ -924,9 +924,7 @@ class _MessageBubbleState extends State<MessageBubble>
     // 根据消息类型和主题确定选择颜色
     final selectionColor = widget.message.isUser
         ? CupertinoColors.white.withValues(alpha: 0.4)
-        : (brightness == Brightness.dark
-              ? CupertinoColors.systemBlue.darkColor.withValues(alpha: 0.4)
-              : CupertinoColors.systemBlue.color.withValues(alpha: 0.4));
+        : SwiftColors.accent(context).withValues(alpha: 0.35);
 
     return Center(
       child: ConstrainedBox(
@@ -990,8 +988,8 @@ class _MessageBubbleState extends State<MessageBubble>
                                           SwiftColors.accent(context),
                                           Color.lerp(
                                             SwiftColors.accent(context),
-                                            const Color(0xFF0055D4),
-                                            0.18,
+                                            const Color(0xFF000000),
+                                            0.16,
                                           )!,
                                         ],
                                       ),
@@ -1472,7 +1470,7 @@ class _MessageBubbleState extends State<MessageBubble>
                                         .copyWith(
                                           color: widget.message.isUser
                                               ? CupertinoColors.white
-                                              : CupertinoColors.systemBlue,
+                                              : SwiftColors.accent(context),
                                           fontSize: 16,
                                           decoration: TextDecoration.underline,
                                           height: 1.5,
@@ -1532,7 +1530,7 @@ class _MessageBubbleState extends State<MessageBubble>
                                       border: Border(
                                         left: BorderSide(
                                           color: widget.message.isUser
-                                              ? CupertinoColors.systemBlue
+                                              ? SwiftColors.accent(context)
                                               : CupertinoColors.systemGrey,
                                           width: 4,
                                         ),

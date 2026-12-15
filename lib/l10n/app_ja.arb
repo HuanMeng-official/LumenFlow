@@ -1724,5 +1724,15 @@
     }
   },
   "skillsDetailResources": "付属の参考資料",
-  "skillsDetailInstructions": "スキル手順"
+  "skillsDetailInstructions": "スキル手順",
+  "accentColor": "アクセントカラー",
+  "accentColorDesc": "アプリのメインカラーを選択（即時反映）",
+  "accentColorBlue": "ブルー",
+  "accentColorIndigo": "インディゴ",
+  "accentColorPurple": "パープル",
+  "accentColorPink": "ピンク",
+  "accentColorOrange": "オレンジ",
+  "accentColorGreen": "グリーン",
+  "accentColorTeal": "ティール",
+  "accentColorGraphite": "グラファイト"
 }

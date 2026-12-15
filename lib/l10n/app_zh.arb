@@ -1803,5 +1803,15 @@
     }
   },
   "skillsDetailResources": "附带参考资料",
-  "skillsDetailInstructions": "技能指令"
+  "skillsDetailInstructions": "技能指令",
+  "accentColor": "主题色",
+  "accentColorDesc": "选择应用主色调，即时生效",
+  "accentColorBlue": "经典蓝",
+  "accentColorIndigo": "靛蓝",
+  "accentColorPurple": "星云紫",
+  "accentColorPink": "樱花粉",
+  "accentColorOrange": "琥珀橙",
+  "accentColorGreen": "森野绿",
+  "accentColorTeal": "青碧",
+  "accentColorGraphite": "石墨灰"
 }

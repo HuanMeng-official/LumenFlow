@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 
+import '../design_system/tokens/swift_tokens.dart';
 import '../models/prompt_preset.dart';
 import '../utils/preset_icons.dart';
 
@@ -66,7 +67,7 @@ class PresetAvatar extends StatelessWidget {
         cacheWidth: cacheSize,
         cacheHeight: cacheSize,
         errorBuilder: (context, error, stackTrace) =>
-            _fallbackIcon(withBackground: true),
+            _fallbackIcon(context, withBackground: true),
       );
     } else if (assetPath != null) {
       avatar = Image.asset(
@@ -77,10 +78,10 @@ class PresetAvatar extends StatelessWidget {
         cacheWidth: cacheSize,
         cacheHeight: cacheSize,
         errorBuilder: (context, error, stackTrace) =>
-            _fallbackIcon(withBackground: true),
+            _fallbackIcon(context, withBackground: true),
       );
     } else {
-      avatar = _fallbackIcon();
+      avatar = _fallbackIcon(context);
     }
 
     return Container(
@@ -102,11 +103,11 @@ class PresetAvatar extends StatelessWidget {
     );
   }
 
-  Widget _fallbackIcon({bool withBackground = false}) {
+  Widget _fallbackIcon(BuildContext context, {bool withBackground = false}) {
     final icon = Icon(
       presetIconForName(preset.icon),
       size: size * 0.56,
-      color: iconColor ?? CupertinoColors.activeBlue,
+      color: iconColor ?? SwiftColors.accent(context),
     );
     if (withBackground && backgroundColor != null) {
       return Container(

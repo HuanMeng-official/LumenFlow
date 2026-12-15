@@ -3,8 +3,78 @@ import 'package:material_ui/material_ui.dart' as material;
 
 import '../design_system/tokens/swift_tokens.dart';
 
+/// 预设应用主题色（同时针对浅色/深色画布与白色前景对比度调校）。
+enum AppAccentColor {
+  blue(
+    id: 'blue',
+    lightColor: Color(0xFF007AFF),
+    darkColor: Color(0xFF0A84FF),
+  ),
+  indigo(
+    id: 'indigo',
+    lightColor: Color(0xFF5856D6),
+    darkColor: Color(0xFF6E6CF0),
+  ),
+  purple(
+    id: 'purple',
+    lightColor: Color(0xFF9A42C8),
+    darkColor: Color(0xFFB25CE6),
+  ),
+  pink(
+    id: 'pink',
+    lightColor: Color(0xFFE62E5C),
+    darkColor: Color(0xFFF2446E),
+  ),
+  orange(
+    id: 'orange',
+    lightColor: Color(0xFFE06800),
+    darkColor: Color(0xFFEC7D1C),
+  ),
+  green(
+    id: 'green',
+    lightColor: Color(0xFF249A48),
+    darkColor: Color(0xFF2EB85C),
+  ),
+  teal(
+    id: 'teal',
+    lightColor: Color(0xFF008C9E),
+    darkColor: Color(0xFF1CA5B8),
+  ),
+  graphite(
+    id: 'graphite',
+    lightColor: Color(0xFF585C66),
+    darkColor: Color(0xFF7E8391),
+  );
+
+  const AppAccentColor({
+    required this.id,
+    required this.lightColor,
+    required this.darkColor,
+  });
+
+  final String id;
+  final Color lightColor;
+  final Color darkColor;
+
+  Color resolve(Brightness brightness) =>
+      brightness == Brightness.dark ? darkColor : lightColor;
+
+  static AppAccentColor fromId(String? id) {
+    if (id == null || id.isEmpty) return AppAccentColor.blue;
+    for (final preset in AppAccentColor.values) {
+      if (preset.id == id) return preset;
+    }
+    return AppAccentColor.blue;
+  }
+}
+
 /// 全局主题亮度通知器
 final ValueNotifier<Brightness> appBrightness = ValueNotifier(Brightness.light);
+
+/// 全局主题强调色通知器
+final ValueNotifier<AppAccentColor> appAccentColor = ValueNotifier(
+  AppAccentColor.blue,
+);
 
 /// 随包携带的默认字体，保证各平台中文都使用一致的字形。
 const String appFontFamily = 'NotoSansSC';
@@ -133,12 +203,16 @@ abstract final class AppTokens {
   static const double chatMaxWidth = 760;
 }
 
-CupertinoThemeData buildAppTheme(Brightness brightness, Locale locale) {
+CupertinoThemeData buildAppTheme(
+  Brightness brightness,
+  Locale locale, {
+  AppAccentColor? accentColor,
+}) {
   final fontFamily = appFontFamilyForLocale(locale);
   final fontFallback = cjkFontFallbackForLocale(locale);
   final baseTextTheme = CupertinoThemeData(brightness: brightness).textTheme;
   final isDark = brightness == Brightness.dark;
-  final primary = isDark ? const Color(0xFF0A84FF) : const Color(0xFF007AFF);
+  final primary = (accentColor ?? appAccentColor.value).resolve(brightness);
 
   TextStyle withFallback(TextStyle style) {
     return style.copyWith(
@@ -175,10 +249,13 @@ CupertinoThemeData buildAppTheme(Brightness brightness, Locale locale) {
 /// 这里给它们注入同一套字体，避免混用系统默认字体。
 material.ThemeData buildMaterialAppTheme(
   Brightness brightness,
-  Locale locale,
-) {
+  Locale locale, {
+  AppAccentColor? accentColor,
+}) {
+  final primary = (accentColor ?? appAccentColor.value).resolve(brightness);
   return material.ThemeData(
     brightness: brightness,
+    primaryColor: primary,
     fontFamily: appFontFamilyForLocale(locale),
     fontFamilyFallback: cjkFontFallbackForLocale(locale),
   );

@@ -1724,5 +1724,15 @@
     }
   },
   "skillsDetailResources": "Referencias incluidas",
-  "skillsDetailInstructions": "Instrucciones de la habilidad"
+  "skillsDetailInstructions": "Instrucciones de la habilidad",
+  "accentColor": "Color de acento",
+  "accentColorDesc": "Elige el color principal de la aplicación",
+  "accentColorBlue": "Azul",
+  "accentColorIndigo": "Índigo",
+  "accentColorPurple": "Púrpura",
+  "accentColorPink": "Rosa",
+  "accentColorOrange": "Naranja",
+  "accentColorGreen": "Verde",
+  "accentColorTeal": "Verde azulado",
+  "accentColorGraphite": "Grafito"
 }
