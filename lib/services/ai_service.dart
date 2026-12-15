@@ -172,6 +172,7 @@ class AIService {
     final servers = (await _settingsService.getMcpServers())
         .where((server) => server.enabled)
         .toList();
+    if (_disposed) return null;
 
     if (servers.isEmpty) {
       await _toolManager?.dispose();
@@ -211,6 +212,7 @@ class AIService {
     await _toolManager?.dispose();
     final appVersion = _cachedAppVersion ??=
         await _versionService.getAppVersion();
+    if (_disposed) return null;
     final clientVersion = appVersion.isNotEmpty
         ? appVersion
         : McpClient.defaultClientVersion;
@@ -735,7 +737,7 @@ class AIService {
         e.toString().contains('API Error: ') ||
         e.toString().contains('Gemini API错误: ') ||
         e.toString().contains('Gemini API Error: ')) {
-      return e as Exception;
+      return e is Exception ? e : Exception(e.toString());
     }
 
     final errorMsg = e.toString();

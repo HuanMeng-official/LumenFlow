@@ -68,10 +68,18 @@ class GeminiToolProvider
       final stepTypes = <int, String>{};
       final builders = <int, _ToolCallBuilder>{};
       final answer = StringBuffer();
-        final reasoning = StringBuffer();
-        TokenUsage? latestUsage;
-        var sawEvent = false;
-        var hasYielded = false;
+      final reasoning = StringBuffer();
+      TokenUsage? latestUsage;
+      String? pendingInteractionId;
+      var sawEvent = false;
+      var hasYielded = false;
+
+      void commitInteractionId() {
+        final id = pendingInteractionId;
+        if (id != null && id.isNotEmpty) {
+          _previousInteractionId = id;
+        }
+      }
 
         try {
           final response = await _sendOnce(client, request);
@@ -127,6 +135,7 @@ class GeminiToolProvider
                     hasYielded = true;
                     yield AIUsageEvent(latestUsage);
                   }
+                  commitInteractionId();
                   _markToolResultsSent(request.messages);
                   return;
                 }
@@ -140,6 +149,10 @@ class GeminiToolProvider
                   answer,
                   reasoning,
                 );
+                if (parsed.interactionId != null &&
+                    parsed.interactionId!.isNotEmpty) {
+                  pendingInteractionId = parsed.interactionId;
+                }
                 if (parsed.usage != null && parsed.usage!.hasData) {
                   latestUsage = parsed.usage;
                 }
@@ -156,6 +169,7 @@ class GeminiToolProvider
                     hasYielded = true;
                     yield AIUsageEvent(latestUsage);
                   }
+                  commitInteractionId();
                   _markToolResultsSent(request.messages);
                   return;
                 }
@@ -165,7 +179,20 @@ class GeminiToolProvider
             request.cancellationToken?.throwIfCancelled();
             for (final event in decoder.flush()) {
               final data = event.data.trim();
-              if (data.isEmpty || data == '[DONE]') continue;
+              if (data.isEmpty) continue;
+              if (data == '[DONE]') {
+                await for (final callEvent in _emitToolCalls(builders)) {
+                  hasYielded = true;
+                  yield callEvent;
+                }
+                if (latestUsage != null && latestUsage.hasData) {
+                  hasYielded = true;
+                  yield AIUsageEvent(latestUsage);
+                }
+                commitInteractionId();
+                _markToolResultsSent(request.messages);
+                return;
+              }
               sawEvent = true;
               final parsed = _parseEvent(
                 data,
@@ -175,6 +202,10 @@ class GeminiToolProvider
                 answer,
                 reasoning,
               );
+              if (parsed.interactionId != null &&
+                  parsed.interactionId!.isNotEmpty) {
+                pendingInteractionId = parsed.interactionId;
+              }
               if (parsed.usage != null && parsed.usage!.hasData) {
                 latestUsage = parsed.usage;
               }
@@ -191,6 +222,7 @@ class GeminiToolProvider
                   hasYielded = true;
                   yield AIUsageEvent(latestUsage);
                 }
+                commitInteractionId();
                 _markToolResultsSent(request.messages);
                 return;
               }
@@ -284,7 +316,13 @@ class GeminiToolProvider
     );
   }
 
-  ({List<AIStreamEvent> events, bool terminal, TokenUsage? usage}) _parseEvent(
+  ({
+    List<AIStreamEvent> events,
+    bool terminal,
+    TokenUsage? usage,
+    String? interactionId,
+  })
+  _parseEvent(
     String data,
     String? eventName,
     Map<int, String> stepTypes,
@@ -296,10 +334,20 @@ class GeminiToolProvider
     try {
       json = jsonDecode(data);
     } catch (_) {
-      return (events: const [], terminal: false, usage: null);
+      return (
+        events: const [],
+        terminal: false,
+        usage: null,
+        interactionId: null,
+      );
     }
     if (json is! Map) {
-      return (events: const [], terminal: false, usage: null);
+      return (
+        events: const [],
+        terminal: false,
+        usage: null,
+        interactionId: null,
+      );
     }
 
     final map = json.cast<String, dynamic>();
@@ -315,16 +363,17 @@ class GeminiToolProvider
       throw _errorFromPayload(error);
     }
 
+    String? detectedInteractionId;
     final interaction = map['interaction'];
     if (interaction is Map) {
       final id = interaction['id'];
       if (id is String && id.isNotEmpty) {
-        _previousInteractionId = id;
+        detectedInteractionId = id;
       }
     }
     final interactionId = map['interaction_id'];
     if (interactionId is String && interactionId.isNotEmpty) {
-      _previousInteractionId = interactionId;
+      detectedInteractionId = interactionId;
     }
 
     final usage = _extractGeminiUsage(map, interaction);
@@ -345,7 +394,7 @@ class GeminiToolProvider
       }
       // Keep reading until interaction.completed so we can capture the
       // interaction id even when requires_action is reported early.
-      return (events: const [], terminal: false, usage: usage);
+      return (events: const [], terminal: false, usage: usage, interactionId: detectedInteractionId);
     }
 
     switch (type) {
@@ -380,13 +429,13 @@ class GeminiToolProvider
             }
           }
         }
-        return (events: events, terminal: false, usage: usage);
+        return (events: events, terminal: false, usage: usage, interactionId: detectedInteractionId);
 
       case 'step.delta':
         final index = (map['index'] as num?)?.toInt() ?? 0;
         final delta = map['delta'];
         if (delta is! Map) {
-          return (events: const [], terminal: false, usage: usage);
+          return (events: const [], terminal: false, usage: usage, interactionId: detectedInteractionId);
         }
         final deltaMap = delta.cast<String, dynamic>();
         final deltaType = deltaMap['type']?.toString() ?? '';
@@ -425,7 +474,7 @@ class GeminiToolProvider
             }
           }
         }
-        return (events: events, terminal: false, usage: usage);
+        return (events: events, terminal: false, usage: usage, interactionId: detectedInteractionId);
 
       case 'step.stop':
         final index = (map['index'] as num?)?.toInt() ?? 0;
@@ -447,10 +496,10 @@ class GeminiToolProvider
             }
           }
         }
-        return (events: const [], terminal: false, usage: usage);
+        return (events: const [], terminal: false, usage: usage, interactionId: detectedInteractionId);
 
       case 'interaction.requires_action':
-        return (events: const [], terminal: true, usage: usage);
+        return (events: const [], terminal: true, usage: usage, interactionId: detectedInteractionId);
 
       case 'interaction.completed':
       case 'interaction.complete':
@@ -470,10 +519,10 @@ class GeminiToolProvider
             message: 'Gemini interaction cancelled',
           );
         }
-        return (events: const [], terminal: true, usage: usage);
+        return (events: const [], terminal: true, usage: usage, interactionId: detectedInteractionId);
 
       default:
-        return (events: const [], terminal: false, usage: usage);
+        return (events: const [], terminal: false, usage: usage, interactionId: detectedInteractionId);
     }
   }
 
@@ -518,16 +567,15 @@ class GeminiToolProvider
     }
 
     final id = map['id'];
-    if (id is String && id.isNotEmpty) {
-      _previousInteractionId = id;
-    }
-
     final steps = map['steps'];
     if (steps is! List) {
       throw const AIError(
         type: AIErrorType.invalidResponse,
         message: 'Response contains no steps',
       );
+    }
+    if (id is String && id.isNotEmpty) {
+      _previousInteractionId = id;
     }
 
     final answer = StringBuffer();

@@ -108,11 +108,26 @@ class ClaudeToolProvider
 
   /// Raw assistant content blocks from the previous response. Thinking blocks
   /// carry signatures and must be sent back unchanged during tool use.
-  List<Map<String, dynamic>>? _pendingAssistantBlocks;
+  /// Preserves signed `thinking` / `redacted_thinking` blocks keyed by the
+  /// first tool_use id of each assistant turn so retries and multi-round tool
+  /// loops replay them unchanged.
+  final Map<String, List<Map<String, dynamic>>> _assistantBlocksByFirstCallId =
+      {};
+
+  void _recordAssistantBlocks(
+    List<AIToolCall> calls,
+    Map<int, Map<String, dynamic>> blocks,
+  ) {
+    if (calls.isEmpty) return;
+    final built = _buildAssistantBlocks(blocks);
+    if (built != null && built.isNotEmpty) {
+      _assistantBlocksByFirstCallId[calls.first.id] = built;
+    }
+  }
 
   @override
   void resetState() {
-    _pendingAssistantBlocks = null;
+    _assistantBlocksByFirstCallId.clear();
   }
 
   @override
@@ -183,7 +198,7 @@ class ClaudeToolProvider
                 if (data == '[DONE]') {
                   sawTerminal = true;
                   final calls = _buildToolCalls(builders, blocks);
-                  _pendingAssistantBlocks = _buildAssistantBlocks(blocks);
+                  _recordAssistantBlocks(calls, blocks);
                   if (calls.isNotEmpty) {
                     hasYielded = true;
                     yield AIToolCallsComplete(calls);
@@ -212,7 +227,7 @@ class ClaudeToolProvider
                 if (parsed.terminal) {
                   sawTerminal = true;
                   final calls = _buildToolCalls(builders, blocks);
-                  _pendingAssistantBlocks = _buildAssistantBlocks(blocks);
+                  _recordAssistantBlocks(calls, blocks);
                   if (calls.isNotEmpty) {
                     hasYielded = true;
                     yield AIToolCallsComplete(calls);
@@ -263,7 +278,7 @@ class ClaudeToolProvider
             }
 
             final calls = _buildToolCalls(builders, blocks);
-            _pendingAssistantBlocks = _buildAssistantBlocks(blocks);
+            _recordAssistantBlocks(calls, blocks);
             if (calls.isNotEmpty) {
               hasYielded = true;
               yield AIToolCallsComplete(calls);
@@ -560,7 +575,7 @@ class ClaudeToolProvider
     }
 
     final calls = _buildToolCalls(builders, blocks);
-    _pendingAssistantBlocks = _buildAssistantBlocks(blocks);
+    _recordAssistantBlocks(calls, blocks);
 
     if (reasoning.isNotEmpty) {
       yield AIReasoningDelta(reasoning.toString());
@@ -747,7 +762,12 @@ class ClaudeToolProvider
           );
           index++;
         case AIMessageRole.assistant:
-          final pending = _pendingAssistantBlocks;
+          final firstCallId = message.toolCalls.isEmpty
+              ? null
+              : message.toolCalls.first.id;
+          final savedBlocks = firstCallId == null
+              ? null
+              : _assistantBlocksByFirstCallId[firstCallId];
           if (message.toolCalls.isEmpty) {
             if (message.content.trim().isNotEmpty) {
               _appendClaudeMessage(
@@ -758,10 +778,13 @@ class ClaudeToolProvider
                 ],
               );
             }
-          } else if (pending != null &&
-              _blocksMatch(pending, message.toolCalls)) {
-            _appendClaudeMessage(messages, role: 'assistant', blocks: pending);
-            _pendingAssistantBlocks = null;
+          } else if (savedBlocks != null &&
+              _blocksMatch(savedBlocks, message.toolCalls)) {
+            _appendClaudeMessage(
+              messages,
+              role: 'assistant',
+              blocks: savedBlocks,
+            );
           } else {
             final content = <Map<String, dynamic>>[];
             if (message.content.trim().isNotEmpty) {

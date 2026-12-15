@@ -513,15 +513,17 @@ class McpClient implements McpConnection {
 
   /// Retries once after a stateful server reports that the session has expired.
   Future<T> _withSessionRetry<T>(Future<T> Function() action) async {
+    final wasStateful = _protocolEra == McpProtocolEra.stateful;
     try {
       return await action();
     } on McpException catch (error) {
       final status = error.httpStatus ?? error.code;
-      if (_protocolEra != McpProtocolEra.stateful || status != 404) {
+      if (!wasStateful || status != 404) {
         rethrow;
       }
       // 另一个并发请求可能已经在重建会话；此时不要再次清空它。
-      if (_initializationFuture == null) {
+      if (_initializationFuture == null &&
+          _protocolEra == McpProtocolEra.stateful) {
         _resetState();
       }
       await _ensureInitialized();
