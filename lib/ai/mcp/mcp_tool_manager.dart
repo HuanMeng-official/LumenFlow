@@ -35,6 +35,7 @@ class McpToolManager implements AIToolExecutor {
   final Map<String, String> _errors = {};
 
   List<AIToolDefinition> _definitions = const [];
+  int _refreshGeneration = 0;
 
   Map<String, String> get errors => Map.unmodifiable(_errors);
 
@@ -42,10 +43,23 @@ class McpToolManager implements AIToolExecutor {
   List<AIToolDefinition> get tools => _definitions;
 
   Future<void> refresh() async {
+    final generation = ++_refreshGeneration;
     await dispose();
+    if (generation != _refreshGeneration) return;
 
     final enabled = _servers.where((server) => server.enabled).toList();
     final results = await Future.wait(enabled.map(_connect));
+
+    if (generation != _refreshGeneration) {
+      for (final result in results) {
+        try {
+          await result.connection?.close();
+        } catch (_) {
+          // Ignore cleanup errors for superseded refreshes.
+        }
+      }
+      return;
+    }
 
     for (final result in results) {
       if (result.error != null) {

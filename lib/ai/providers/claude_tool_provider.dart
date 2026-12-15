@@ -411,21 +411,21 @@ class ClaudeToolProvider
           case 'text_delta':
             final text = deltaMap['text'];
             if (text is String && text.isNotEmpty) {
-              block['text'] = '${block['text'] ?? ''}$text';
+              _appendBlockBuffer(block, 'text', text);
               answer.write(text);
               events.add(AIAnswerDelta(text));
             }
           case 'thinking_delta':
             final thinking = deltaMap['thinking'];
             if (thinking is String && thinking.isNotEmpty) {
-              block['thinking'] = '${block['thinking'] ?? ''}$thinking';
+              _appendBlockBuffer(block, 'thinking', thinking);
               reasoning.write(thinking);
               events.add(AIReasoningDelta(thinking));
             }
           case 'signature_delta':
             final signature = deltaMap['signature'];
             if (signature is String && signature.isNotEmpty) {
-              block['signature'] = '${block['signature'] ?? ''}$signature';
+              _appendBlockBuffer(block, 'signature', signature);
             }
           case 'input_json_delta':
             final partial = deltaMap['partial_json'];
@@ -578,6 +578,30 @@ class ClaudeToolProvider
     }
   }
 
+  static void _appendBlockBuffer(
+    Map<String, dynamic> block,
+    String key,
+    String delta,
+  ) {
+    final existing = block[key];
+    if (existing is StringBuffer) {
+      existing.write(delta);
+    } else if (existing is String && existing.isNotEmpty) {
+      block[key] = StringBuffer(existing)..write(delta);
+    } else {
+      block[key] = StringBuffer(delta);
+    }
+  }
+
+  static Map<String, dynamic> _materializeBlock(Map<String, dynamic> block) {
+    final materialized = <String, dynamic>{};
+    for (final entry in block.entries) {
+      final value = entry.value;
+      materialized[entry.key] = value is StringBuffer ? value.toString() : value;
+    }
+    return materialized;
+  }
+
   List<Map<String, dynamic>>? _buildAssistantBlocks(
     Map<int, Map<String, dynamic>> blocks,
   ) {
@@ -587,7 +611,7 @@ class ClaudeToolProvider
     final indexes = blocks.keys.toList()..sort();
 
     for (final index in indexes) {
-      final block = blocks[index]!;
+      final block = _materializeBlock(blocks[index]!);
       final type = block['type'];
       if (type == 'text') {
         final text = block['text'];

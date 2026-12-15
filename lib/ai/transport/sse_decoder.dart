@@ -11,34 +11,68 @@ class SseEvent {
 /// line) are returned. Call [flush] to emit a trailing event without a final
 /// blank line.
 class SseDecoder {
+  SseDecoder({this.maxBufferChars = 16 * 1024 * 1024});
+
+  final int maxBufferChars;
   final StringBuffer _buffer = StringBuffer();
+  bool _pendingCarriageReturn = false;
+  bool _endsWithNewline = false;
 
   List<SseEvent> add(String chunk) {
     if (chunk.isEmpty) return const [];
 
-    _buffer.write(chunk);
-    _normalizeBuffer();
+    final normalized = _normalizeChunk(chunk);
+    if (normalized.isEmpty) return const [];
+
+    if (_buffer.length + normalized.length > maxBufferChars) {
+      _buffer.clear();
+      throw const FormatException('SSE event buffer exceeded size limit');
+    }
+
+    final mightHaveDelimiter =
+        normalized.contains('\n\n') ||
+        (_endsWithNewline && normalized.startsWith('\n'));
+    _buffer.write(normalized);
+    _endsWithNewline = normalized.endsWith('\n');
+
+    if (!mightHaveDelimiter) {
+      return const [];
+    }
     return _drain();
   }
 
   List<SseEvent> flush() {
+    if (_pendingCarriageReturn) {
+      _pendingCarriageReturn = false;
+      _buffer.write('\n');
+    }
     if (_buffer.isEmpty) return const [];
 
-    _normalizeBuffer();
     final content = _buffer.toString();
     _buffer.clear();
+    _endsWithNewline = false;
 
     final event = _parse(content);
     return event == null ? const [] : [event];
   }
 
-  void _normalizeBuffer() {
-    final current = _buffer.toString();
-    if (!current.contains('\r')) return;
-
-    _buffer
-      ..clear()
-      ..write(current.replaceAll('\r\n', '\n'));
+  String _normalizeChunk(String chunk) {
+    var input = chunk;
+    if (_pendingCarriageReturn) {
+      _pendingCarriageReturn = false;
+      if (input.startsWith('\n')) {
+        input = input.substring(1);
+      }
+      input = '\n$input';
+    }
+    if (input.endsWith('\r')) {
+      _pendingCarriageReturn = true;
+      input = input.substring(0, input.length - 1);
+    }
+    if (!input.contains('\r')) {
+      return input;
+    }
+    return input.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
   }
 
   List<SseEvent> _drain() {
@@ -48,9 +82,11 @@ class SseDecoder {
 
     if (content.endsWith('\n\n')) {
       parts.removeLast();
+      _endsWithNewline = false;
     } else {
       final tail = parts.removeLast();
       _buffer.write(tail);
+      _endsWithNewline = tail.endsWith('\n');
     }
 
     final events = <SseEvent>[];

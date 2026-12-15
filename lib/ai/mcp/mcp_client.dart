@@ -3,7 +3,9 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../contracts/ai_error.dart';
 import '../contracts/ai_tool.dart';
+import '../transport/http_stream_utils.dart';
 import '../transport/sse_decoder.dart';
 import 'mcp_models.dart';
 
@@ -31,12 +33,14 @@ class McpClient implements McpConnection {
     this.timeout = const Duration(seconds: 20),
     this.clientName = defaultClientName,
     this.clientVersion = defaultClientVersion,
-  }) : _client = client ?? http.Client();
+  }) : _ownsClient = client == null,
+       _client = client ?? http.Client();
 
   final McpServerConfig config;
   final Duration timeout;
   final String clientName;
   final String clientVersion;
+  final bool _ownsClient;
   final http.Client _client;
 
   static const String defaultClientName = 'LumenFlow';
@@ -677,7 +681,10 @@ class McpClient implements McpConnection {
     }
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      final body = await _withTimeout(response.stream.bytesToString());
+      final body = await _readBoundedBody(
+        response.stream,
+        maxBytes: defaultMaxErrorBodyBytes,
+      );
       throw _buildHttpError(response.statusCode, body);
     }
 
@@ -697,7 +704,7 @@ class McpClient implements McpConnection {
       return _readSseResponse(response.stream, id: payload['id']);
     }
 
-    final body = await _withTimeout(response.stream.bytesToString());
+    final body = await _readBoundedBody(response.stream);
     if (body.trim().isEmpty) {
       throw const McpException('Empty response');
     }
@@ -735,11 +742,29 @@ class McpClient implements McpConnection {
     );
   }
 
+  Future<String> _readBoundedBody(
+    Stream<List<int>> stream, {
+    int maxBytes = defaultMaxHttpBodyBytes,
+  }) async {
+    try {
+      return await readBoundedUtf8Stream(
+        stream,
+        timeout: timeout,
+        maxBytes: maxBytes,
+      );
+    } on TimeoutException {
+      throw const McpException('MCP request timed out');
+    } on AIError catch (error) {
+      throw McpException(error.message);
+    }
+  }
+
   Future<Map<String, dynamic>> _readSseResponse(
     Stream<List<int>> stream, {
     required Object? id,
   }) async {
     final decoder = SseDecoder();
+    final deadline = DateTime.now().add(timeout);
 
     dynamic parse(String data) {
       try {
@@ -749,10 +774,19 @@ class McpClient implements McpConnection {
       }
     }
 
+    final iterator = StreamIterator<String>(
+      stream.transform(const Utf8Decoder(allowMalformed: true)),
+    );
     try {
-      await for (final chunk
-          in stream.timeout(timeout).transform(utf8.decoder)) {
-        for (final event in decoder.add(chunk)) {
+      while (true) {
+        final remaining = deadline.difference(DateTime.now());
+        if (remaining <= Duration.zero) {
+          throw const McpException('MCP request timed out');
+        }
+        final hasNext = await iterator.moveNext().timeout(remaining);
+        if (!hasNext) break;
+
+        for (final event in decoder.add(iterator.current)) {
           final data = event.data.trim();
           if (data.isEmpty) continue;
           final decoded = parse(data);
@@ -763,6 +797,10 @@ class McpClient implements McpConnection {
       }
     } on TimeoutException {
       throw const McpException('MCP request timed out');
+    } on FormatException catch (error) {
+      throw McpException('Invalid SSE stream: ${error.message}');
+    } finally {
+      await iterator.cancel();
     }
 
     for (final event in decoder.flush()) {
@@ -853,6 +891,8 @@ class McpClient implements McpConnection {
       await _terminateStatefulSession(sessionId, protocolVersion);
     }
 
-    _client.close();
+    if (_ownsClient) {
+      _client.close();
+    }
   }
 }
