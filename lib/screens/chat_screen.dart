@@ -189,6 +189,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _presetRepository.addListener(_onPresetsChanged);
 
     widget.controller?.attach(
+      owner: this,
       openConversation: _setCurrentConversation,
       createNewConversation: _createNewConversation,
       clearCurrentConversation: _clearToEmptyConversation,
@@ -234,8 +235,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   void didUpdateWidget(covariant ChatScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.controller != widget.controller) {
-      oldWidget.controller?.detach();
+      oldWidget.controller?.detach(this);
       widget.controller?.attach(
+        owner: this,
         openConversation: _setCurrentConversation,
         createNewConversation: _createNewConversation,
         clearCurrentConversation: _clearToEmptyConversation,
@@ -257,7 +259,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   void dispose() {
     _conversationSessionToken++;
     _presetRepository.removeListener(_onPresetsChanged);
-    widget.controller?.detach();
+    widget.controller?.detach(this);
     // 取消所有定时器与局部刷新器
     _setStateTimer?.cancel();
     _streamingNotifyTimer?.cancel();

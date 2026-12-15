@@ -18,18 +18,23 @@ import '../widgets/desktop/desktop_popover.dart';
 
 /// 桌面侧栏统一顶栏向会话列表分派操作（导入、刷新）的控制器。
 class ConversationListController {
+  Object? _owner;
   Future<void> Function()? _importConversation;
   Future<void> Function()? _createNewConversation;
 
   void attach({
+    required Object owner,
     required Future<void> Function() importConversation,
     required Future<void> Function() createNewConversation,
   }) {
+    _owner = owner;
     _importConversation = importConversation;
     _createNewConversation = createNewConversation;
   }
 
-  void detach() {
+  void detach(Object owner) {
+    if (!identical(_owner, owner)) return;
+    _owner = null;
     _importConversation = null;
     _createNewConversation = null;
   }
@@ -87,6 +92,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
     super.initState();
     _conversationService = widget.service ?? ConversationService();
     widget.controller?.attach(
+      owner: this,
       importConversation: _importConversation,
       createNewConversation: _createNewConversation,
     );
@@ -97,8 +103,9 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
   void didUpdateWidget(covariant ConversationListScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.controller != widget.controller) {
-      oldWidget.controller?.detach();
+      oldWidget.controller?.detach(this);
       widget.controller?.attach(
+        owner: this,
         importConversation: _importConversation,
         createNewConversation: _createNewConversation,
       );
@@ -110,7 +117,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
 
   @override
   void dispose() {
-    widget.controller?.detach();
+    widget.controller?.detach(this);
     _searchTimer?.cancel();
     _searchController.dispose();
     super.dispose();

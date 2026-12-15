@@ -470,7 +470,7 @@ class SwiftGlassLayer extends StatelessWidget {
 /// - 处于同层级 [SwiftGlassLayer] 内时自动合批渲染（`useOwnLayer: false`），避免重复采样；
 /// - 在 Skia / Web / 测试环境中无缝降级为轻量着色器或磨砂模糊，零崩溃；
 /// - `radius == 0` 的全宽平条自动走实时 Vibrancy `BackdropFilter` 通道。
-class SwiftMaterialSurface extends StatelessWidget {
+class SwiftMaterialSurface extends StatefulWidget {
   final Widget child;
   final SwiftMaterialTier tier;
   final double radius;
@@ -502,9 +502,19 @@ class SwiftMaterialSurface extends StatelessWidget {
     this.borderWidth = 0.75,
   });
 
+  @override
+  State<SwiftMaterialSurface> createState() => _SwiftMaterialSurfaceState();
+}
+
+class _SwiftMaterialSurfaceState extends State<SwiftMaterialSurface> {
+  /// 为子组件树提供稳定身份：当 `AdaptiveGlass` 在 `standard` / `premium` / `minimal`
+  /// 或 `enableBlur` 等渲染分支间切换外层包装类型时，Flutter 会直接 reparent 子树，
+  /// 避免内部的侧栏列表、设置弹窗、输入框等有状态组件被销毁重建（丢失焦点、分页或控制器绑定）。
+  final GlobalKey _contentKey = GlobalKey();
+
   double _resolveScalarRadius(BuildContext context) {
-    if (borderRadius == null) return radius;
-    final resolved = borderRadius!.resolve(Directionality.of(context));
+    if (widget.borderRadius == null) return widget.radius;
+    final resolved = widget.borderRadius!.resolve(Directionality.of(context));
     return resolved.topLeft.x;
   }
 
@@ -512,54 +522,60 @@ class SwiftMaterialSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = SwiftColors.isDark(context);
     final effectiveBorderRadius =
-        borderRadius ?? BorderRadius.circular(radius);
+        widget.borderRadius ?? BorderRadius.circular(widget.radius);
     final scalarRadius = _resolveScalarRadius(context);
+    final Widget keyedChild = KeyedSubtree(
+      key: _contentKey,
+      child: widget.child,
+    );
 
     // 不启用模糊：直接走实心超椭圆表面
-    if (!enableBlur) {
-      final opaqueFill = colorOverride ??
-          (tier == SwiftMaterialTier.sidebar
+    if (!widget.enableBlur) {
+      final opaqueFill = widget.colorOverride ??
+          (widget.tier == SwiftMaterialTier.sidebar
               ? SwiftColors.sidebarOpaque(context)
               : SwiftColors.elevatedOpaque(context));
-      final borderColor = borderColorOverride ?? SwiftColors.hairline(context);
+      final borderColor =
+          widget.borderColorOverride ?? SwiftColors.hairline(context);
       Widget result = ClipRSuperellipse(
         borderRadius: effectiveBorderRadius,
         child: Container(
-          padding: padding,
+          padding: widget.padding,
           decoration: ShapeDecoration(
             color: opaqueFill,
             shape: RoundedSuperellipseBorder(
               borderRadius: effectiveBorderRadius,
-              side: showBorder
-                  ? BorderSide(color: borderColor, width: borderWidth)
+              side: widget.showBorder
+                  ? BorderSide(color: borderColor, width: widget.borderWidth)
                   : BorderSide.none,
             ),
           ),
-          child: child,
+          child: keyedChild,
         ),
       );
-      if (margin != null) {
-        result = Padding(padding: margin!, child: result);
+      if (widget.margin != null) {
+        result = Padding(padding: widget.margin!, child: result);
       }
       return result;
     }
 
     // 全宽直角条（radius == 0）：走轻量 Vibrancy BackdropFilter 避免倒角折边
-    if (scalarRadius <= 0 && borderRadius == null) {
-      final fillColor = colorOverride ?? SwiftColors.materialFill(context, tier);
-      final sigma = SwiftColors.materialBlurSigma(context, tier);
+    if (scalarRadius <= 0 && widget.borderRadius == null) {
+      final fillColor =
+          widget.colorOverride ?? SwiftColors.materialFill(context, widget.tier);
+      final sigma = SwiftColors.materialBlurSigma(context, widget.tier);
       Widget bar = ClipRect(
         child: BackdropFilter(
           filter: buildSwiftGlassFilter(sigma, isDark: isDark),
           child: Container(
-            padding: padding,
+            padding: widget.padding,
             color: fillColor,
-            child: child,
+            child: keyedChild,
           ),
         ),
       );
-      if (margin != null) {
-        bar = Padding(padding: margin!, child: bar);
+      if (widget.margin != null) {
+        bar = Padding(padding: widget.margin!, child: bar);
       }
       return bar;
     }
@@ -573,20 +589,24 @@ class SwiftMaterialSurface extends StatelessWidget {
 
     // 保持子树结构恒定，避免 borderColorOverride 或 padding 在聚焦/失焦等状态切换时
     // 增删外层包装节点导致内部 CupertinoTextField 等有状态子组件被卸载重建并丢失焦点。
-    final hasCustomBorder = borderColorOverride != null && showBorder;
+    final hasCustomBorder =
+        widget.borderColorOverride != null && widget.showBorder;
     final Widget content = DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: hasCustomBorder
           ? ShapeDecoration(
               shape: RoundedSuperellipseBorder(
                 borderRadius: effectiveBorderRadius,
-                side: BorderSide(color: borderColorOverride!, width: borderWidth),
+                side: BorderSide(
+                  color: widget.borderColorOverride!,
+                  width: widget.borderWidth,
+                ),
               ),
             )
           : const BoxDecoration(),
       child: Padding(
-        padding: padding ?? EdgeInsets.zero,
-        child: child,
+        padding: widget.padding ?? EdgeInsets.zero,
+        child: keyedChild,
       ),
     );
 
@@ -595,30 +615,30 @@ class SwiftMaterialSurface extends StatelessWidget {
         GlassAdaptiveScopeData.maybeOf(context)?.frostEnabled ?? true;
     final sharedScope = _SwiftSharedGlassLayerScope.maybeOf(context);
     final canShareLayer = sharedScope != null &&
-        sharedScope.tier == tier &&
-        sharedScope.showShadow == showShadow &&
-        colorOverride == null;
-    final effectiveUseOwnLayer = useOwnLayer ?? !canShareLayer;
+        sharedScope.tier == widget.tier &&
+        sharedScope.showShadow == widget.showShadow &&
+        widget.colorOverride == null;
+    final effectiveUseOwnLayer = widget.useOwnLayer ?? !canShareLayer;
 
     Widget glass = AdaptiveGlass(
       shape: shape,
       settings: buildSwiftMaterialGlassSettings(
         isDark: isDark,
-        tier: tier,
+        tier: widget.tier,
         quality: glassQuality,
-        showShadow: showShadow,
+        showShadow: widget.showShadow,
         frostEnabled: frostEnabled,
-        colorOverride: colorOverride,
+        colorOverride: widget.colorOverride,
       ),
       quality: glassQuality,
       useOwnLayer: effectiveUseOwnLayer,
       clipBehavior: Clip.antiAlias,
-      allowElevation: tier == SwiftMaterialTier.elevated,
+      allowElevation: widget.tier == SwiftMaterialTier.elevated,
       child: content,
     );
 
-    if (margin != null) {
-      glass = Padding(padding: margin!, child: glass);
+    if (widget.margin != null) {
+      glass = Padding(padding: widget.margin!, child: glass);
     }
     return glass;
   }
