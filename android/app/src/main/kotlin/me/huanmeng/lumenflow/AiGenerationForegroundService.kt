@@ -111,8 +111,12 @@ class AiGenerationForegroundService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP -> {
+                if (serviceRequested) {
+                    // 新的前台任务已请求启动，忽略过期的停止指令以免释放新任务的 WakeLock。
+                    return START_NOT_STICKY
+                }
                 val keepNotification = intent.getBooleanExtra(EXTRA_KEEP_NOTIFICATION, false)
-                stopGracefully(keepNotification)
+                stopGracefully(keepNotification, startId = startId)
                 return START_NOT_STICKY
             }
             else -> {
@@ -172,7 +176,7 @@ class AiGenerationForegroundService : Service() {
         super.onDestroy()
     }
 
-    private fun stopGracefully(keepNotification: Boolean) {
+    private fun stopGracefully(keepNotification: Boolean, startId: Int? = null) {
         serviceActive = false
         releaseWakeLock()
         try {
@@ -185,7 +189,11 @@ class AiGenerationForegroundService : Service() {
         } catch (e: Exception) {
             Log.w(TAG, "stopForeground failed", e)
         }
-        stopSelf()
+        if (startId != null) {
+            stopSelfResult(startId)
+        } else {
+            stopSelf()
+        }
     }
 
     private fun acquireWakeLock() {

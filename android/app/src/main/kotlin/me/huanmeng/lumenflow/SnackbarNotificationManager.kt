@@ -277,7 +277,7 @@ object SnackbarNotificationManager {
                 .setRequestPromotedOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setCategory(NotificationCompat.CATEGORY_PROGRESS)
-                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
                 .setWhen(startedAtWallMs)
                 .setShowWhen(true)
                 .setStyle(buildProgressStyle(ctx, progress = 0, isIndeterminate = true))
@@ -328,13 +328,17 @@ object SnackbarNotificationManager {
             .setRequestPromotedOngoing(true)
             .setOnlyAlertOnce(true)
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
-            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setWhen(startedAtWallMs)
             .setShowWhen(true)
             .setStyle(buildProgressStyle(ctx, progress = 0, isIndeterminate = true))
 
         buildContentIntent(ctx)?.let { builder.setContentIntent(it) }
-        return postNotification(ctx, manager, builder)
+        val posted = postNotification(ctx, manager, builder)
+        if (!posted) {
+            isRunning.set(false)
+        }
+        return posted
     }
 
     @RequiresApi(Build.VERSION_CODES.BAKLAVA)
@@ -371,7 +375,7 @@ object SnackbarNotificationManager {
                 .setRequestPromotedOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setCategory(NotificationCompat.CATEGORY_PROGRESS)
-                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
                 .setWhen(startedAtWallMs)
                 .setShowWhen(true)
                 .setStyle(buildProgressStyle(ctx, progress = progress, isIndeterminate = isIndeterminate))
@@ -417,7 +421,7 @@ object SnackbarNotificationManager {
             .setAutoCancel(true)
             .setOnlyAlertOnce(true)
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
-            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setStyle(buildProgressStyle(ctx, progress = 100, isIndeterminate = false, isComplete = true))
 
         buildContentIntent(ctx)?.let { builder.setContentIntent(it) }
