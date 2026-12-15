@@ -160,6 +160,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       ValueNotifier<Message?>(null); // 仅驱动正在流式输出的单条气泡重建
   bool _autoScrollToBottom = true; // 是否贴底自动跟随（鼠标滚轮或手势上滑后立即释放）
   bool _isProgrammaticScroll = false; // 区分代码自动滚底与用户手动滚动
+  int _scrollGeneration = 0; // 避免重叠滚动动画提前重置 _isProgrammaticScroll
   VoidCallback? _scrollListener; // 滚动监听器
 
   // AI生成控制相关变量
@@ -170,7 +171,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   int _memoryNoteCounter = 0; // 主动记忆便签的本地序号
 
   // 对话加载控制
-  bool _isLoadingConversation = false; // 防止重复加载对话
+  int _conversationSessionToken = 0; // 会话切换/新建/清空/销毁代际令牌，防止异步串台
+  Locale? _lastAppliedLocale; // 避免桌面窗口缩放触发 didChangeDependencies 重复读配置
   bool _inspectorOpen = false; // 桌面右侧检查器抽屉开关
   int _inspectorTab = 0; // 0: 记忆档案, 1: 世界书
   ConversationMemory? _currentMemory; // 当前对话的记忆缓存（用于成长阶段与世界书门控）
@@ -214,13 +216,29 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   /// 初始化应用：检查配置并加载当前对话
   Future<void> _initializeApp() async {
+    final startupToken = _conversationSessionToken;
     await _checkConfiguration();
+    if (!mounted || _conversationSessionToken != startupToken) return;
 
     final conversationId =
         widget.initialConversationId ??
         await _conversationService.resolveConversationForStartup();
+    if (!mounted || _conversationSessionToken != startupToken) return;
     if (conversationId != null) {
       await _setCurrentConversation(conversationId);
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant ChatScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller?.detach();
+      widget.controller?.attach(
+        openConversation: _setCurrentConversation,
+        createNewConversation: _createNewConversation,
+        refreshConfiguration: () => unawaited(_checkConfiguration()),
+      );
     }
   }
 
@@ -235,6 +253,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _conversationSessionToken++;
     _presetRepository.removeListener(_onPresetsChanged);
     widget.controller?.detach();
     // 取消所有定时器与局部刷新器
@@ -289,10 +308,14 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // 只处理依赖变化（Theme / Provider / Locale），不重建业务数据
+    final currentLocale = Localizations.maybeLocaleOf(context);
+    if (_lastAppliedLocale == currentLocale && _lastAppliedLocale != null) {
+      return;
+    }
+    _lastAppliedLocale = currentLocale;
+    // 只在首次挂载或语言变更时刷新，避免桌面缩放每一帧重复读配置。
     _loadCurrentModel();
     _loadBackgroundSettings();
-    // 语言变化时仓库会自动重新加载预设。
     unawaited(_presetRepository.ensureLoaded());
   }
 
@@ -325,97 +348,115 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     await _loadCurrentModel();
   }
 
+  Future<void> _stopActiveGenerationForReset() async {
+    final activeController = _sendController;
+    _sendController = null;
+    if (activeController != null) {
+      if (activeController.isActive) {
+        await activeController.stop();
+      } else {
+        await activeController.dispose();
+      }
+    }
+    final lease = _activeBackgroundLease;
+    _activeBackgroundLease = null;
+    if (lease != null) {
+      await lease.release(keepNotification: false);
+    }
+    _streamingNotifyTimer?.cancel();
+    _streamingNotifyTimer = null;
+    _pendingStreamingMessage = null;
+    _streamingMessageId = null;
+    if (mounted) {
+      _streamingMessageNotifier.value = null;
+    }
+  }
+
   /// 设置当前对话（统一的对话加载入口）
   ///
   /// 根据对话ID从数据库加载完整对话（包含消息），更新界面状态
   /// 这是所有对话切换操作的唯一入口点
   Future<void> _setCurrentConversation(String conversationId) async {
-    // 防止重复加载对话
-    if (_isLoadingConversation) {
-      return;
-    }
-
     // 如果已经是当前对话，且对话不为空，则跳过加载
     if (_currentConversation?.id == conversationId && _messages.isNotEmpty) {
       return;
     }
 
+    final loadToken = ++_conversationSessionToken;
+
     // 切换对话前先停止并持久化当前生成，避免加载时丢弃半成品 AI 消息
     final activeController = _sendController;
     if (activeController != null &&
-        activeController.isActive &&
         _currentConversation?.id != conversationId) {
-      await activeController.stop();
+      await _stopActiveGenerationForReset();
     }
 
-    if (!mounted) return;
-    _isLoadingConversation = true;
+    if (!mounted || loadToken != _conversationSessionToken) return;
 
-    try {
-      final l10n = AppLocalizations.of(context)!;
-      final fullConversation = await _conversationService.getConversationById(
-        conversationId,
-      );
+    final l10n = AppLocalizations.of(context)!;
+    final fullConversation = await _conversationService.getConversationById(
+      conversationId,
+    );
 
-      if (!mounted || fullConversation == null) {
-        return;
-      }
+    if (!mounted ||
+        loadToken != _conversationSessionToken ||
+        fullConversation == null) {
+      return;
+    }
 
-      // 清理不完整的消息：将状态为sending的AI消息标记为error
-      final processedMessages = <Message>[];
-      for (final message in fullConversation.messages) {
-        if (!message.isUser && message.status == MessageStatus.sending) {
-          // 如果AI消息处于sending状态，说明上次会话可能异常中断
-          // 如果消息内容为空，完全删除该消息；否则标记为error并保留已有内容
-          if (message.content.isEmpty) {
-            // 内容为空，完全删除
-            continue;
-          } else {
-            // 有部分内容，标记为error并添加提示
-            processedMessages.add(
-              message.copyWith(
-                status: MessageStatus.error,
-                content: '${message.content}\n\n[${l10n.responseInterrupted}]',
-              ),
-            );
-          }
+    // 清理不完整的消息：将状态为sending的AI消息标记为error
+    final processedMessages = <Message>[];
+    for (final message in fullConversation.messages) {
+      if (!message.isUser && message.status == MessageStatus.sending) {
+        if (message.content.isEmpty) {
+          continue;
         } else {
-          processedMessages.add(message);
+          processedMessages.add(
+            message.copyWith(
+              status: MessageStatus.error,
+              content: '${message.content}\n\n[${l10n.responseInterrupted}]',
+            ),
+          );
         }
+      } else {
+        processedMessages.add(message);
       }
-
-      setState(() {
-        _currentConversation = fullConversation;
-        _messages
-          ..clear()
-          ..addAll(processedMessages);
-        _messageKeys.clear();
-        _currentTitle = fullConversation.title;
-        _thinkingMode = fullConversation.thinkingMode;
-        _promptPresetEnabled = fullConversation.promptPresetEnabled;
-        _currentPresetId = fullConversation.promptPresetId;
-        _boundPlatformId = fullConversation.platformId;
-        _boundModel = fullConversation.model;
-        _autoTitleGenerated = false; // 重置标题生成标志
-        _currentMemory = null;
-        _stageTransitionBanner = null;
-      });
-      unawaited(_refreshCurrentMemory(fullConversation.id));
-      await _loadCurrentModel();
-
-      // 保存处理后的对话，确保状态更新持久化
-      if (processedMessages.length != fullConversation.messages.length) {
-        await _conversationService.updateConversation(
-          fullConversation.copyWith(messages: processedMessages),
-        );
-      }
-
-      await _conversationService.setCurrentConversationId(fullConversation.id);
-      widget.onConversationChanged?.call(fullConversation.id);
-      _scrollToBottom(force: true);
-    } finally {
-      _isLoadingConversation = false;
     }
+
+    setState(() {
+      _currentConversation = fullConversation;
+      _messages
+        ..clear()
+        ..addAll(processedMessages);
+      _messageKeys.clear();
+      _currentTitle = fullConversation.title;
+      _thinkingMode = fullConversation.thinkingMode;
+      _promptPresetEnabled = fullConversation.promptPresetEnabled;
+      _currentPresetId = fullConversation.promptPresetId;
+      _boundPlatformId = fullConversation.platformId;
+      _boundModel = fullConversation.model;
+      _autoTitleGenerated = false; // 重置标题生成标志
+      _currentMemory = null;
+      _stageTransitionBanner = null;
+      _isGenerating = false;
+      _isLoading = false;
+      _memoryStatus = null;
+    });
+    unawaited(_refreshCurrentMemory(fullConversation.id));
+    await _loadCurrentModel();
+    if (!mounted || loadToken != _conversationSessionToken) return;
+
+    // 保存处理后的对话，确保状态更新持久化
+    if (processedMessages.length != fullConversation.messages.length) {
+      await _conversationService.updateConversation(
+        fullConversation.copyWith(messages: processedMessages),
+      );
+    }
+
+    await _conversationService.setCurrentConversationId(fullConversation.id);
+    if (!mounted || loadToken != _conversationSessionToken) return;
+    widget.onConversationChanged?.call(fullConversation.id);
+    _scrollToBottom(force: true);
   }
 
   /// 创建新的对话
@@ -425,6 +466,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   Future<void> _createNewConversation({
     bool preserveDraftModelBinding = false,
   }) async {
+    final createToken = ++_conversationSessionToken;
+    await _stopActiveGenerationForReset();
+    if (!mounted || createToken != _conversationSessionToken) return;
+
     final l10n = AppLocalizations.of(context)!;
     final initialPlatformId = preserveDraftModelBinding ? _boundPlatformId : '';
     final initialModel = preserveDraftModelBinding ? _boundModel : '';
@@ -433,7 +478,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       platformId: initialPlatformId,
       model: initialModel,
     );
-    if (!mounted) return;
+    if (!mounted || createToken != _conversationSessionToken) return;
     setState(() {
       _currentConversation = conversation;
       _messages.clear();
@@ -447,9 +492,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       _autoTitleGenerated = false; // 重置标题生成标志
       _currentMemory = null;
       _stageTransitionBanner = null;
+      _isGenerating = false;
+      _isLoading = false;
+      _memoryStatus = null;
       _memoryRevision++;
     });
     await _loadCurrentModel();
+    if (!mounted || createToken != _conversationSessionToken) return;
     widget.onConversationChanged?.call(conversation.id);
   }
 
@@ -501,6 +550,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _streamingNotifyTimer?.cancel();
     _streamingNotifyTimer = null;
     _pendingStreamingMessage = null;
+    if (!mounted) {
+      _streamingMessageId = null;
+      return;
+    }
     final index = _findMessageIndexById(message.id);
     if (index != -1) {
       _messages[index] = message;
@@ -509,13 +562,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       _streamingMessageId = null;
       _streamingMessageNotifier.value = null;
     }
-    if (mounted) {
-      setState(() {
-        if (isCurrent) {
-          _isGenerating = false;
-        }
-      });
-    }
+    setState(() {
+      if (isCurrent) {
+        _isGenerating = false;
+      }
+    });
   }
 
   /// 批量setState（流式输出期间使用）
@@ -548,6 +599,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       if (!force && !_autoScrollToBottom) return;
       final target = _scrollController.position.maxScrollExtent;
       if ((target - _scrollController.position.pixels).abs() < 1.0) return;
+      final generation = ++_scrollGeneration;
       _isProgrammaticScroll = true;
       _scrollController
           .animateTo(
@@ -556,7 +608,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             curve: Curves.easeOut,
           )
           .whenComplete(() {
-            _isProgrammaticScroll = false;
+            if (_scrollGeneration == generation) {
+              _isProgrammaticScroll = false;
+            }
           });
     });
   }
@@ -877,46 +931,51 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     String? platformId,
     String? model,
   }) async {
+    final targetConversationId = _currentConversation?.id;
+    if (targetConversationId == null || _autoTitleGenerated) return;
+    final snapshotMessages = List<Message>.from(_messages);
+    final effectivePlatformId = platformId ?? _boundPlatformId;
+    final effectiveModel = model ?? _boundModel;
+
     // 检查是否启用自动标题生成
     final autoTitleEnabled = await _settingsService.getAutoTitleEnabled();
-    if (!autoTitleEnabled) return;
-
-    // 如果已经生成过标题，不再生成
-    if (_autoTitleGenerated) return;
+    if (!autoTitleEnabled || !mounted) return;
 
     // 获取配置的生成轮次
     final autoTitleRounds = await _settingsService.getAutoTitleRounds();
+    if (!mounted) return;
 
     // 计算实际对话轮次（用户消息数量）
-    final userMessageCount = _messages.where((msg) => msg.isUser).length;
+    final userMessageCount = snapshotMessages.where((msg) => msg.isUser).length;
 
     // 检查是否达到生成轮次
     if (userMessageCount >= autoTitleRounds) {
       try {
-        if (!mounted) return;
         final l10n = AppLocalizations.of(context)!;
         // 调用AI服务生成标题
         final newTitle = await _aiService.generateConversationTitle(
-          _messages,
-          platformId: platformId ?? _boundPlatformId,
-          model: model ?? _boundModel,
+          snapshotMessages,
+          platformId: effectivePlatformId,
+          model: effectiveModel,
           l10n: l10n,
         );
 
-        // 更新对话标题
-        if (_currentConversation != null && newTitle.isNotEmpty) {
+        // 始终更新发起请求时锁定的目标会话 ID，防止切会话后串写新会话标题
+        if (newTitle.isNotEmpty) {
           await _conversationService.updateConversationTitle(
-            _currentConversation!.id,
+            targetConversationId,
             newTitle,
           );
           if (!mounted) return;
-          setState(() {
-            _currentTitle = newTitle;
-            _currentConversation = _currentConversation!.copyWith(
-              title: newTitle,
-            );
-            _autoTitleGenerated = true; // 标记已生成
-          });
+          if (_currentConversation?.id == targetConversationId) {
+            setState(() {
+              _currentTitle = newTitle;
+              _currentConversation = _currentConversation!.copyWith(
+                title: newTitle,
+              );
+              _autoTitleGenerated = true; // 标记已生成
+            });
+          }
           widget.onConversationListChanged?.call();
         }
       } catch (e) {
@@ -1154,10 +1213,17 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (_currentConversation == null) {
       await _createNewConversation(preserveDraftModelBinding: true);
     }
+    if (!mounted || _currentConversation == null) return;
+    final sessionToken = _conversationSessionToken;
 
     final previousController = _sendController;
-    if (previousController != null && previousController.isActive) {
-      await previousController.stop();
+    if (previousController != null) {
+      if (previousController.isActive) {
+        await previousController.stop();
+      } else {
+        await previousController.dispose();
+      }
+      if (!mounted || sessionToken != _conversationSessionToken) return;
     }
 
     // 获取预设提示词内容（如果预设模式启用）
@@ -1196,10 +1262,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
       if (_messages.length == 1 && _currentConversation != null) {
         final newTitle = Conversation.generateTitle(content);
+        final targetId = _currentConversation!.id;
         await _conversationService.updateConversationTitle(
-          _currentConversation!.id,
+          targetId,
           newTitle,
         );
+        if (!mounted || sessionToken != _conversationSessionToken) return;
         setState(() {
           _currentTitle = newTitle;
           _currentConversation = _currentConversation!.copyWith(
@@ -1216,12 +1284,14 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
     _scrollToBottom(force: true);
     await _saveCurrentConversation();
+    if (!mounted || sessionToken != _conversationSessionToken) return;
 
     // 启动移动端后台保活与 Android 16+ Live Update 通知
     final liveUpdateTitle = l10n.liveUpdateAIResponse;
     var useLiveUpdate = false;
     if (Platform.isAndroid && _liveUpdateEnabled) {
       await _liveUpdateService.initialize();
+      if (!mounted || sessionToken != _conversationSessionToken) return;
       useLiveUpdate = _liveUpdateService.isAvailable;
     }
 
@@ -1229,6 +1299,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _activeBackgroundLease = null;
     if (previousLease != null) {
       await previousLease.release(keepNotification: false);
+      if (!mounted || sessionToken != _conversationSessionToken) return;
     }
 
     final backgroundLease = await _backgroundExecutionService.beginTask(
@@ -1237,6 +1308,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       shortCriticalText: l10n.liveUpdateThinkingShort,
       useLiveUpdate: useLiveUpdate,
     );
+    if (!mounted || sessionToken != _conversationSessionToken) {
+      await backgroundLease.release(keepNotification: false);
+      return;
+    }
     _activeBackgroundLease = backgroundLease;
 
     var liveUpdateActive = false;
@@ -1250,6 +1325,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           statusText: l10n.liveUpdateThinking,
           shortCriticalText: l10n.liveUpdateThinkingShort,
         );
+        if (!mounted || sessionToken != _conversationSessionToken) {
+          if (liveUpdateActive) {
+            await _liveUpdateService.stopLiveUpdate();
+          }
+          if (identical(_activeBackgroundLease, backgroundLease)) {
+            _activeBackgroundLease = null;
+          }
+          await backgroundLease.release(keepNotification: false);
+          return;
+        }
       }
     }
 
@@ -1500,6 +1585,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             conversationTitle: titleAtSend,
           );
         }
+        if (!mounted) return;
         if (globalMemoryEnabled) {
           final turnMessages = <Message>[
             ...history,
@@ -1530,7 +1616,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 }),
           );
         }
-        if (_currentConversation?.id == conversationId) {
+        if (mounted && _currentConversation?.id == conversationId) {
           if (growthConfig != null) {
             await _consumePendingTransitionTurn(conversationId);
           }
@@ -1577,6 +1663,15 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           '${l10n.errorPrefix}: ${error.toString().replaceAll('Exception: ', '')}',
       emptyResponseContent: '${l10n.errorPrefix}: API未返回任何响应内容',
     );
+
+    if (!mounted || sessionToken != _conversationSessionToken) {
+      if (liveUpdateActive) {
+        liveUpdateActive = false;
+        await _liveUpdateService.stopLiveUpdate();
+      }
+      await releaseBackground(keepNotification: false);
+      return;
+    }
 
     controllerRef = controller;
     _sendController = controller;
@@ -1659,6 +1754,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         ],
       );
 
+      if (!mounted) return;
       if (editedContent != null &&
           editedContent.trim().isNotEmpty &&
           editedContent != message.content) {
@@ -1675,9 +1771,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   /// 重新提交消息（编辑后或原样重新提交）
   Future<void> _resubmitMessage(Message message, String newContent) async {
-    // 停止当前正在进行的生成
-    if (_isGenerating) {
-      _stopGenerating();
+    // 停止当前正在进行的生成并等待持久化完成，避免旧流回写覆盖截断状态
+    if (_sendController != null) {
+      await _stopActiveGenerationForReset();
+      if (!mounted) return;
     }
 
     final messageIndex = _findMessageIndexById(message.id);
@@ -1692,8 +1789,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       });
     }
 
-    // 删除该消息之后的所有消息（包括对应的AI响应）
+    // 删除该消息之后的所有消息（包括对应的AI响应）并清理过期 GlobalKey
     setState(() {
+      for (var i = messageIndex + 1; i < _messages.length; i++) {
+        _messageKeys.remove(_messages[i].id);
+      }
       _messages.removeRange(messageIndex + 1, _messages.length);
     });
 
@@ -1727,13 +1827,14 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       ],
     );
 
-    if (confirmed != true) {
+    if (confirmed != true || !mounted) {
       return;
     }
 
-    // 停止当前正在进行的生成
-    if (_isGenerating) {
-      _stopGenerating();
+    // 停止当前正在进行的生成并等待持久化完成
+    if (_sendController != null) {
+      await _stopActiveGenerationForReset();
+      if (!mounted) return;
     }
 
     final messageIndex = _findMessageIndexById(message.id);
@@ -1779,12 +1880,17 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         ? <Message>[]
         : List<Message>.from(_messages.sublist(0, messageIndex - 1));
 
-    // 保留目标消息并追加新版本，删除它之后的消息。
+    // 保留目标消息并追加新版本，删除它之后的消息并清理过期 GlobalKey。
+    if (!mounted) return;
     setState(() {
+      for (var i = messageIndex + 1; i < _messages.length; i++) {
+        _messageKeys.remove(_messages[i].id);
+      }
       _messages.removeRange(messageIndex + 1, _messages.length);
       _messages[messageIndex] = prepared;
     });
     await _saveCurrentConversation();
+    if (!mounted) return;
 
     await _sendMessage(
       userMessage.content,
@@ -1830,6 +1936,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       _messages[messageIndex] = target;
     });
     await _saveCurrentConversation();
+    if (!mounted) return;
 
     await _sendMessage(
       l10n.continueGenerationPrompt,
@@ -1892,14 +1999,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         ),
       ],
     );
-    if (confirmed != true) return;
+    if (confirmed != true || !mounted) return;
 
-    if (_isGenerating) {
-      _stopGenerating();
+    if (_sendController != null) {
+      await _stopActiveGenerationForReset();
+      if (!mounted) return;
     }
     setState(() {
       _messages.removeWhere((item) => item.id == message.id);
       _messageKeys.remove(message.id);
+      _isGenerating = false;
     });
     await _saveCurrentConversation();
   }
@@ -2011,12 +2120,18 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       ],
     );
     if (confirmed != true || !mounted) return;
+    _conversationSessionToken++;
+    await _stopActiveGenerationForReset();
+    if (!mounted) return;
     final conversationId = _currentConversation?.id;
     setState(() {
       _messages.clear();
       _messageKeys.clear();
       _currentMemory = null;
       _stageTransitionBanner = null;
+      _isGenerating = false;
+      _isLoading = false;
+      _memoryStatus = null;
       _memoryRevision++;
     });
     if (conversationId != null) {

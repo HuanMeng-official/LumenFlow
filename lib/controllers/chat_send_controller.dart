@@ -73,8 +73,11 @@ class ChatSendController {
   Message? _pendingPersist;
   bool _started = false;
   bool _finalized = false;
+  bool _disposed = false;
   bool _active = true;
   int _receivedChunks = 0;
+  Future<void>? _inFlightPersist;
+  Future<void>? _finalizeFuture;
 
   bool get isActive => _active && !_finalized;
 
@@ -222,7 +225,14 @@ class ChatSendController {
   }
 
   Future<void> stop() async {
-    if (!_active || _finalized) return;
+    if (_finalized) {
+      final pending = _finalizeFuture;
+      if (pending != null) {
+        await pending;
+      }
+      return;
+    }
+    if (!_active) return;
 
     _active = false;
     _pauseReasoningTimer();
@@ -237,6 +247,7 @@ class ChatSendController {
   }
 
   Future<void> dispose() async {
+    _disposed = true;
     _active = false;
     _finalized = true;
     _pauseReasoningTimer();
@@ -270,8 +281,10 @@ class ChatSendController {
   Future<void> _finalize(
     Message message,
     void Function(Message message) callback,
-  ) async {
-    if (_finalized) return;
+  ) {
+    if (_finalized) {
+      return _finalizeFuture ?? Future<void>.value();
+    }
 
     _finalized = true;
     _active = false;
@@ -280,16 +293,29 @@ class ChatSendController {
     _persistTimer = null;
     _pendingPersist = null;
 
-    await _subscription?.cancel();
-    _subscription = null;
+    final future = () async {
+      await _subscription?.cancel();
+      _subscription = null;
 
-    try {
-      await _conversationService.updateMessage(_conversationId, message);
-    } catch (_) {
-      // Final persistence is best-effort; the UI callback still runs.
-    }
+      final pendingPersist = _inFlightPersist;
+      if (pendingPersist != null) {
+        try {
+          await pendingPersist;
+        } catch (_) {}
+      }
 
-    callback(message);
+      try {
+        await _conversationService.updateMessage(_conversationId, message);
+      } catch (_) {
+        // Final persistence is best-effort; the UI callback still runs.
+      }
+
+      if (!_disposed) {
+        callback(message);
+      }
+    }();
+    _finalizeFuture = future;
+    return future;
   }
 
   void _emitToolUpdate() {
@@ -427,12 +453,24 @@ class ChatSendController {
   }
 
   void _persist(Message message) {
-    unawaited(
-      _conversationService.updateMessage(_conversationId, message).catchError((
-        Object _,
-      ) {
-        // Intermediate persistence failures are non-fatal.
-      }),
-    );
+    final previous = _inFlightPersist;
+    late final Future<void> next;
+    next = (previous ?? Future<void>.value())
+        .catchError((Object _) {})
+        .then((_) async {
+          if (_finalized) return;
+          try {
+            await _conversationService.updateMessage(_conversationId, message);
+          } catch (_) {
+            // Intermediate persistence failures are non-fatal.
+          }
+        })
+        .whenComplete(() {
+          if (identical(_inFlightPersist, next)) {
+            _inFlightPersist = null;
+          }
+        });
+    _inFlightPersist = next;
+    unawaited(next);
   }
 }
