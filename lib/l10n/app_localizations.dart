@@ -6267,6 +6267,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Custom'**
   String get conversationModelBoundBadge;
+
+  /// No description provided for @lumenflowPassphraseRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This LumenFlow archive is encrypted. Please enter the passphrase.'**
+  String get lumenflowPassphraseRequired;
+
+  /// No description provided for @lumenflowInvalidPassphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect passphrase or corrupted archive.'**
+  String get lumenflowInvalidPassphrase;
+
+  /// No description provided for @backupPassphraseSetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set Backup Passphrase'**
+  String get backupPassphraseSetTitle;
+
+  /// No description provided for @backupPassphraseSetMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup uses the encrypted v2.1 format to protect API keys and private data. Keep your passphrase safe—forgotten passphrases cannot be recovered.'**
+  String get backupPassphraseSetMessage;
+
+  /// No description provided for @backupPassphrasePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter passphrase (min. 6 characters)'**
+  String get backupPassphrasePlaceholder;
+
+  /// No description provided for @backupPassphraseConfirmPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm passphrase'**
+  String get backupPassphraseConfirmPlaceholder;
+
+  /// No description provided for @backupPassphraseTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Passphrase must be at least 6 characters.'**
+  String get backupPassphraseTooShort;
+
+  /// No description provided for @backupPassphraseMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passphrases do not match.'**
+  String get backupPassphraseMismatch;
+
+  /// No description provided for @backupPassphraseEnterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter Backup Passphrase'**
+  String get backupPassphraseEnterTitle;
+
+  /// No description provided for @backupPassphraseEnterMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This .lumenflow archive is encrypted. Enter the passphrase used during export to continue.'**
+  String get backupPassphraseEnterMessage;
+
+  /// No description provided for @backupPassphraseEnterPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter passphrase'**
+  String get backupPassphraseEnterPlaceholder;
+
+  /// No description provided for @backupPassphraseEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the passphrase.'**
+  String get backupPassphraseEmpty;
+
+  /// No description provided for @backupPassphraseUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock & Continue'**
+  String get backupPassphraseUnlock;
+
+  /// No description provided for @backupPassphraseEncryptAndExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypt & Export'**
+  String get backupPassphraseEncryptAndExport;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

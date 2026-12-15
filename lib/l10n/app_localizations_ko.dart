@@ -3307,4 +3307,46 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get conversationModelBoundBadge => '개별';
+
+  @override
+  String get lumenflowPassphraseRequired => '이 LumenFlow 아카이브는 암호화되어 있습니다. 암호를 입력해 주세요.';
+
+  @override
+  String get lumenflowInvalidPassphrase => '암호가 올바르지 않거나 아카이브가 손상되었습니다.';
+
+  @override
+  String get backupPassphraseSetTitle => '백업 암호 설정';
+
+  @override
+  String get backupPassphraseSetMessage => 'API 키와 개인 데이터를 보호하기 위해 백업이 암호화된 v2.1 형식으로 저장됩니다. 암호를 분실하면 복구할 수 없으므로 안전하게 보관하세요.';
+
+  @override
+  String get backupPassphrasePlaceholder => '암호 입력 (최소 6자)';
+
+  @override
+  String get backupPassphraseConfirmPlaceholder => '암호 다시 입력';
+
+  @override
+  String get backupPassphraseTooShort => '암호는 최소 6자 이상이어야 합니다.';
+
+  @override
+  String get backupPassphraseMismatch => '입력한 암호가 일치하지 않습니다.';
+
+  @override
+  String get backupPassphraseEnterTitle => '백업 복호화 암호 입력';
+
+  @override
+  String get backupPassphraseEnterMessage => '이 .lumenflow 아카이브는 암호화되어 있습니다. 내보낼 때 설정한 암호를 입력해 계속하세요.';
+
+  @override
+  String get backupPassphraseEnterPlaceholder => '암호 입력';
+
+  @override
+  String get backupPassphraseEmpty => '암호를 입력해 주세요.';
+
+  @override
+  String get backupPassphraseUnlock => '복호화 후 계속';
+
+  @override
+  String get backupPassphraseEncryptAndExport => '암호화하여 내보내기';
 }

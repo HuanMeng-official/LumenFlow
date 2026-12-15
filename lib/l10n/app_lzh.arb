@@ -1662,5 +1662,19 @@
       }
     }
   },
-  "conversationModelBoundBadge": "獨定"
+  "conversationModelBoundBadge": "獨定",
+  "lumenflowPassphraseRequired": "此 LumenFlow 檔已加秘鎖，請賜口令",
+  "lumenflowInvalidPassphrase": "解鎖口令有誤，或檔卷已損",
+  "backupPassphraseSetTitle": "設備份秘鑰口令",
+  "backupPassphraseSetMessage": "備份將以 v2.1 口令秘鎖封存，護持密鑰與私隱。務請謹記此令，遺忘則無以復原。",
+  "backupPassphrasePlaceholder": "輸入秘鎖口令（至少六字）",
+  "backupPassphraseConfirmPlaceholder": "再輸口令以驗之",
+  "backupPassphraseTooShort": "口令至少須六字以上",
+  "backupPassphraseMismatch": "前後所輸口令不符",
+  "backupPassphraseEnterTitle": "輸入解鎖口令",
+  "backupPassphraseEnterMessage": "此 .lumenflow 檔已以口令封存，請輸入封存時所定口令以續行。",
+  "backupPassphraseEnterPlaceholder": "輸入解鎖口令",
+  "backupPassphraseEmpty": "請先輸入解鎖口令",
+  "backupPassphraseUnlock": "解鎖並續行",
+  "backupPassphraseEncryptAndExport": "加密並導出"
 }

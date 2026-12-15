@@ -1,6 +1,6 @@
 # LumenFlow 格式说明
 
-> 版本：**2.0**  
+> 版本：**2.1**（向后兼容读取 **2.0**）  
 > 扩展名：`.lumenflow`  
 > 容器：**ZIP**（`application/zip`）  
 > 状态：v1 `.lumenflow` 不再支持。
@@ -116,15 +116,16 @@ backup.lumenflow
 | 字段 | 类型 | 必需 | 说明 |
 | --- | --- | --- | --- |
 | `_format` | string | 是 | 固定为 `lumenflow` |
-| `_version` | string | 是 | 容器版本，当前为 `2.0` |
-| `_type` | string | 是 | `settings`、`conversation` 或 `character_card` |
+| `_version` | string | 是 | 容器版本：`2.0`（明文）或 `2.1`（口令加密） |
+| `_type` | string | 是 | `settings`、`conversation`、`character_card` 或 `full_backup` |
 | `_created` | string | 是 | UTC ISO 8601 创建时间 |
 | `_app_version` | string | 是 | 导出方应用版本 |
-| `_min_reader_version` | string | 是 | 最低读取版本，当前为 `2.0` |
+| `_min_reader_version` | string | 是 | 最低读取版本（v2.0 为 `2.0`，v2.1 为 `2.1`） |
 | `_title` | string | 是 | 人类可读标题 |
 | `_language` | string | 是 | 语言代码，或 `und` |
-| `_contains_secrets` | boolean | 否 | payload 可能包含 API Key 时为 `true` |
+| `_contains_secrets` | boolean | 否 | payload 可能包含 API Key 等凭据时为 `true` |
 | `includes_character` | boolean | 否 | 存在 `character/` 时为 `true` |
+| `encryption` | object | 仅 v2.1 | 口令加密参数块（v2.1 必需，v2.0 禁止出现） |
 | `files` | array | 是 | payload 文件；**不包含 `manifest.json` 自身** |
 
 每个 `files` 条目包含 `path`、`role`、`size`、`sha256`。读取方只暴露 manifest 列出的文件，ZIP 中多余条目忽略。列出的文件必须存在、大小一致、SHA-256 一致。
@@ -133,7 +134,10 @@ backup.lumenflow
 
 | role | 常见路径 |
 | --- | --- |
+| `encrypted_payload` | `payload.enc`（仅 v2.1 外层加密容器） |
+| `database` | `database/conversations.db` |
 | `settings` | `settings/settings.json` |
+| `user_profile` | `profile/user_profile.json` |
 | `conversation` | `conversation/conversation.json` |
 | `attachment` | `conversation/attachments/…` |
 | `meta` | `character/meta.json` |
@@ -145,16 +149,45 @@ backup.lumenflow
 | `stage_avatar` | `character/stages/<stage_id>/avatar.png` |
 | `stage_illustration` | `character/stages/<stage_id>/illustration.png` |
 
+### 3.2 口令加密（版本 2.1）
+
+包含凭据的归档（`settings` 与 `full_backup`，`_contains_secrets: true`）默认以 **v2.1 口令加密容器**导出，确保 API Key、MCP 鉴权 Header、聊天记录数据库与附件均不会以明文落盘。
+
+v2.1 外层 ZIP 结构：
+
+```text
+backup.lumenflow
+├── manifest.json                 # _version: "2.1", _min_reader_version: "2.1", encryption: { ... }
+└── payload.enc                   # AES-256-GCM 密文 || 16 字节认证标签（以不压缩方式存储）
+```
+
+`encryption` 对象字段：
+
+| 字段 | 类型 | 约束 |
+| --- | --- | --- |
+| `algorithm` | string | 固定为 `AES-256-GCM` |
+| `kdf` | string | 固定为 `PBKDF2-HMAC-SHA256` |
+| `iterations` | integer | 写入默认 `210000`；读取方仅接受 `100000`–`1000000` |
+| `salt` | string | Base64 编码的随机盐（写入 16 字节；读取接受 16–64 字节） |
+| `nonce` | string | Base64 编码的 12 字节随机 GCM Nonce |
+
+加解密与校验流程：
+1. 先按 v2.0 规范生成内层 ZIP（完成 payload 压缩并记录每个文件的 SHA-256）。
+2. 使用 `PBKDF2-HMAC-SHA256(UTF8(passphrase), salt, iterations)` 派生 256 位密钥。
+3. 使用 `AES-256-GCM`、随机 `nonce` 与附加认证数据（AAD）`UTF8("lumenflow:2.1:<_type>")` 加密内层 ZIP 字节。
+4. 将 `ciphertext || tag` 以不压缩方式（`CompressionType.none`）写入外层 `payload.enc`（`role: "encrypted_payload"`），并在外层 `manifest.json` 中记录其大小与 SHA-256。
+5. 读取时先校验外层 ZIP 与 `payload.enc` 的大小和 SHA-256，再用用户口令与 AAD 认证解密，随后解析内层 v2.0 归档（拒绝嵌套 v2.1），并强制校验内层 `_type` 与外层 `_type` 一致。
+
 ## 4. 安全与上限
 
-- 拒绝空路径、绝对路径、盘符、反斜杠、`.`/`..` 段、空段、大小写冲突路径。
+- 拒绝空路径、绝对路径、盘符、反斜杠、`.`/`..` 段、空段、大小写冲突路径、符号链接及不支持的 ZIP 压缩方式。
 - 路径统一使用 `/`。
-- 解压后总 payload 上限：**512 MB**。
+- 解压后总 payload 上限（及外层 `payload.enc` 上限）：**512 MB**。
 - 单文件上限：**256 MB**。
 - 条目数上限：**5000**。
 - payload 路径不得为 `manifest.json`。
 - 非 ZIP 的 v1 JSON 直接抛出 `FormatException('Legacy lumenflow v1 is not supported')`。
-- 设置归档的 `_contains_secrets` 为 `true`，因为其中包含 API Key 与平台凭据。
+- 设置与整库备份归档的 `_contains_secrets` 为 `true`，包含 API Key 与 MCP 凭据，新导出强制使用 v2.1 口令加密。
 
 ## 5. payload 结构
 
@@ -348,6 +381,7 @@ match：`substring` / `word` / `regex`。
 
 ## 8. 兼容性
 
-- 只支持 v2 容器。
+- 支持 v2.1（口令加密）与 v2.0（明文）两种容器版本。
+- 历史 v2.0 明文 `settings` 与 `full_backup` 归档仍可向后兼容导入；新导出的 `settings` 与 `full_backup` 归档均使用 v2.1 口令加密。
 - 裸 `.json` 对话导入仍保留，但不带附件与角色卡。
 - 原生世界书格式**不兼容** SillyTavern。

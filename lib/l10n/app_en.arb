@@ -1771,5 +1771,19 @@
       }
     }
   },
-  "conversationModelBoundBadge": "Custom"
+  "conversationModelBoundBadge": "Custom",
+  "lumenflowPassphraseRequired": "This LumenFlow archive is encrypted. Please enter the passphrase.",
+  "lumenflowInvalidPassphrase": "Incorrect passphrase or corrupted archive.",
+  "backupPassphraseSetTitle": "Set Backup Passphrase",
+  "backupPassphraseSetMessage": "This backup uses the encrypted v2.1 format to protect API keys and private data. Keep your passphrase safe—forgotten passphrases cannot be recovered.",
+  "backupPassphrasePlaceholder": "Enter passphrase (min. 6 characters)",
+  "backupPassphraseConfirmPlaceholder": "Confirm passphrase",
+  "backupPassphraseTooShort": "Passphrase must be at least 6 characters.",
+  "backupPassphraseMismatch": "Passphrases do not match.",
+  "backupPassphraseEnterTitle": "Enter Backup Passphrase",
+  "backupPassphraseEnterMessage": "This .lumenflow archive is encrypted. Enter the passphrase used during export to continue.",
+  "backupPassphraseEnterPlaceholder": "Enter passphrase",
+  "backupPassphraseEmpty": "Please enter the passphrase.",
+  "backupPassphraseUnlock": "Unlock & Continue",
+  "backupPassphraseEncryptAndExport": "Encrypt & Export"
 }

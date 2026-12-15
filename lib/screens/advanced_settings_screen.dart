@@ -4,6 +4,7 @@ import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../services/full_backup_service.dart';
 import '../services/live_update_service.dart';
+import '../services/lumenflow_archive.dart';
 import '../services/settings_service.dart';
 import '../utils/file_save_utils.dart';
 import '../utils/import_file_picker.dart';
@@ -40,6 +41,7 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
   bool _canPostPromotedNotifications = true;
   bool _isExportingFullBackup = false;
   bool _isRestoringFullBackup = false;
+  bool _isSettingsArchiveBusy = false;
 
   @override
   void initState() {
@@ -165,14 +167,124 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
     );
   }
 
+  static const int _minBackupPassphraseLength = 6;
+
+  Future<String?> _promptSetBackupPassphrase(AppLocalizations l10n) async {
+    final passController = TextEditingController();
+    final confirmController = TextEditingController();
+    final errorNotifier = ValueNotifier<String?>(null);
+
+    void submit() {
+      final pass = passController.text;
+      final confirm = confirmController.text;
+      if (pass.length < _minBackupPassphraseLength) {
+        errorNotifier.value = l10n.backupPassphraseTooShort;
+        return;
+      }
+      if (pass != confirm) {
+        errorNotifier.value = l10n.backupPassphraseMismatch;
+        return;
+      }
+      Navigator.pop(context, pass);
+    }
+
+    try {
+      return await showSwiftAlertDialog<String>(
+        context: context,
+        title: l10n.backupPassphraseSetTitle,
+        message: l10n.backupPassphraseSetMessage,
+        content: _SetPassphraseDialogBody(
+          passController: passController,
+          confirmController: confirmController,
+          errorNotifier: errorNotifier,
+          passPlaceholder: l10n.backupPassphrasePlaceholder,
+          confirmPlaceholder: l10n.backupPassphraseConfirmPlaceholder,
+          onSubmit: submit,
+        ),
+        actions: [
+          SwiftDialogAction(
+            label: l10n.cancel,
+            onPressed: () => Navigator.pop(context),
+          ),
+          SwiftDialogAction(
+            label: l10n.backupPassphraseEncryptAndExport,
+            isDefault: true,
+            onPressed: submit,
+          ),
+        ],
+      );
+    } finally {
+      passController.clear();
+      confirmController.clear();
+      Future<void>.delayed(const Duration(milliseconds: 300), () {
+        passController.dispose();
+        confirmController.dispose();
+        errorNotifier.dispose();
+      });
+    }
+  }
+
+  Future<String?> _promptEnterBackupPassphrase(
+    AppLocalizations l10n, {
+    String? initialError,
+  }) async {
+    final passController = TextEditingController();
+    final errorNotifier = ValueNotifier<String?>(initialError);
+
+    void submit() {
+      final pass = passController.text;
+      if (pass.isEmpty) {
+        errorNotifier.value = l10n.backupPassphraseEmpty;
+        return;
+      }
+      Navigator.pop(context, pass);
+    }
+
+    try {
+      return await showSwiftAlertDialog<String>(
+        context: context,
+        title: l10n.backupPassphraseEnterTitle,
+        message: l10n.backupPassphraseEnterMessage,
+        content: _EnterPassphraseDialogBody(
+          passController: passController,
+          errorNotifier: errorNotifier,
+          placeholder: l10n.backupPassphraseEnterPlaceholder,
+          onSubmit: submit,
+        ),
+        actions: [
+          SwiftDialogAction(
+            label: l10n.cancel,
+            onPressed: () => Navigator.pop(context),
+          ),
+          SwiftDialogAction(
+            label: l10n.backupPassphraseUnlock,
+            isDefault: true,
+            onPressed: submit,
+          ),
+        ],
+      );
+    } finally {
+      passController.clear();
+      Future<void>.delayed(const Duration(milliseconds: 300), () {
+        passController.dispose();
+        errorNotifier.dispose();
+      });
+    }
+  }
+
   Future<void> _exportFullBackup() async {
     if (_isExportingFullBackup || _isRestoringFullBackup) return;
     final l10n = AppLocalizations.of(context)!;
+    final passphrase = await _promptSetBackupPassphrase(l10n);
+    if (passphrase == null || !mounted) return;
+
     setState(() {
       _isExportingFullBackup = true;
     });
     try {
-      final backup = await _fullBackupService.exportFullBackup();
+      final backup = await _fullBackupService.exportFullBackup(
+        passphrase: passphrase,
+      );
       if (backup.bytes.isEmpty) {
         throw Exception('备份数据为空，无法导出');
       }
@@ -259,6 +371,10 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
         throw const FormatException('Lumenflow archive is too large');
       }
       final bytes = await file.readAsBytes();
+      final manifest = LumenflowArchive.inspectManifest(bytes);
+      if (manifest.type != LumenflowArchiveType.fullBackup) {
+        throw const FormatException('Not a lumenflow full backup archive');
+      }
 
       if (!mounted) return;
       final l10n = AppLocalizations.of(context)!;
@@ -280,35 +396,55 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
       );
 
       if (confirmed != true || !mounted) return;
-      setState(() {
-        _isRestoringFullBackup = true;
-      });
-      try {
-        final summary = await _fullBackupService.importFullBackup(bytes);
-        await _loadSettings();
 
-        if (mounted) {
-          showSwiftAlertDialog<void>(
-            context: context,
-            title: l10n.importSuccess,
-            message: l10n.fullBackupRestored(
-              summary.conversationCount,
-              summary.globalMemoryCount,
-            ),
-            actions: [
-              SwiftDialogAction(
-                label: l10n.ok,
-                isDefault: true,
-                onPressed: () => Navigator.pop(context),
-              ),
-            ],
+      String? passphraseError;
+      while (mounted) {
+        String? passphrase;
+        if (manifest.isEncrypted) {
+          passphrase = await _promptEnterBackupPassphrase(
+            l10n,
+            initialError: passphraseError,
           );
+          if (passphrase == null || !mounted) return;
         }
-      } finally {
-        if (mounted) {
-          setState(() {
-            _isRestoringFullBackup = false;
-          });
+
+        setState(() {
+          _isRestoringFullBackup = true;
+        });
+        try {
+          final summary = await _fullBackupService.importFullBackup(
+            bytes,
+            passphrase: passphrase,
+          );
+          await _loadSettings();
+
+          if (mounted) {
+            showSwiftAlertDialog<void>(
+              context: context,
+              title: l10n.importSuccess,
+              message: l10n.fullBackupRestored(
+                summary.conversationCount,
+                summary.globalMemoryCount,
+              ),
+              actions: [
+                SwiftDialogAction(
+                  label: l10n.ok,
+                  isDefault: true,
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ],
+            );
+          }
+          return;
+        } on LumenflowInvalidPassphraseException {
+          if (!manifest.isEncrypted) rethrow;
+          passphraseError = l10n.lumenflowInvalidPassphrase;
+        } finally {
+          if (mounted) {
+            setState(() {
+              _isRestoringFullBackup = false;
+            });
+          }
         }
       }
     } catch (e) {
@@ -331,9 +467,18 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
   }
 
   Future<void> _exportSettings() async {
+    if (_isSettingsArchiveBusy) return;
     final l10n = AppLocalizations.of(context)!;
+    final passphrase = await _promptSetBackupPassphrase(l10n);
+    if (passphrase == null || !mounted) return;
+
+    setState(() {
+      _isSettingsArchiveBusy = true;
+    });
     try {
-      final bytes = await _settingsService.exportSettingsArchive();
+      final bytes = await _settingsService.exportSettingsArchive(
+        passphrase: passphrase,
+      );
       if (bytes.isEmpty) {
         throw Exception('设置数据为空，无法导出');
       }
@@ -393,10 +538,17 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
           ],
         );
       }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSettingsArchiveBusy = false;
+        });
+      }
     }
   }
 
   Future<void> _importSettings() async {
+    if (_isSettingsArchiveBusy) return;
     try {
       final result = await pickImportFile(
         allowedExtensions: const ['lumenflow'],
@@ -410,6 +562,10 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
           throw const FormatException('Lumenflow archive is too large');
         }
         final bytes = await file.readAsBytes();
+        final manifest = LumenflowArchive.inspectManifest(bytes);
+        if (manifest.type != LumenflowArchiveType.settings) {
+          throw const FormatException('Not a lumenflow settings archive');
+        }
 
         if (!mounted) return;
         final l10n = AppLocalizations.of(context)!;
@@ -430,22 +586,52 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
           ],
         );
 
-        if (confirmed == true) {
-          await _settingsService.importSettingsArchive(bytes);
+        if (confirmed != true || !mounted) return;
 
-          if (mounted) {
-            showSwiftAlertDialog<void>(
-              context: context,
-              title: l10n.importSuccess,
-              message: l10n.settingsImported,
-              actions: [
-                SwiftDialogAction(
-                  label: l10n.ok,
-                  isDefault: true,
-                  onPressed: () => Navigator.pop(context),
-                ),
-              ],
+        String? passphraseError;
+        while (mounted) {
+          String? passphrase;
+          if (manifest.isEncrypted) {
+            passphrase = await _promptEnterBackupPassphrase(
+              l10n,
+              initialError: passphraseError,
             );
+            if (passphrase == null || !mounted) return;
+          }
+
+          setState(() {
+            _isSettingsArchiveBusy = true;
+          });
+          try {
+            await _settingsService.importSettingsArchive(
+              bytes,
+              passphrase: passphrase,
+            );
+
+            if (mounted) {
+              showSwiftAlertDialog<void>(
+                context: context,
+                title: l10n.importSuccess,
+                message: l10n.settingsImported,
+                actions: [
+                  SwiftDialogAction(
+                    label: l10n.ok,
+                    isDefault: true,
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ],
+              );
+            }
+            return;
+          } on LumenflowInvalidPassphraseException {
+            if (!manifest.isEncrypted) rethrow;
+            passphraseError = l10n.lumenflowInvalidPassphrase;
+          } finally {
+            if (mounted) {
+              setState(() {
+                _isSettingsArchiveBusy = false;
+              });
+            }
           }
         }
       }
@@ -553,6 +739,167 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
           const SizedBox(height: 32),
         ],
       ),
+    );
+  }
+}
+
+class _SetPassphraseDialogBody extends StatefulWidget {
+  const _SetPassphraseDialogBody({
+    required this.passController,
+    required this.confirmController,
+    required this.errorNotifier,
+    required this.passPlaceholder,
+    required this.confirmPlaceholder,
+    required this.onSubmit,
+  });
+
+  final TextEditingController passController;
+  final TextEditingController confirmController;
+  final ValueNotifier<String?> errorNotifier;
+  final String passPlaceholder;
+  final String confirmPlaceholder;
+  final VoidCallback onSubmit;
+
+  @override
+  State<_SetPassphraseDialogBody> createState() =>
+      _SetPassphraseDialogBodyState();
+}
+
+class _SetPassphraseDialogBodyState extends State<_SetPassphraseDialogBody> {
+  bool _obscurePass = true;
+  bool _obscureConfirm = true;
+
+  void _clearError() {
+    if (widget.errorNotifier.value != null) {
+      widget.errorNotifier.value = null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final secondaryColor = SwiftColors.labelSecondary(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SwiftDialogTextField(
+          controller: widget.passController,
+          placeholder: widget.passPlaceholder,
+          autofocus: true,
+          obscureText: _obscurePass,
+          textInputAction: TextInputAction.next,
+          onChanged: (_) => _clearError(),
+          suffixIcon: Icon(
+            _obscurePass ? CupertinoIcons.eye : CupertinoIcons.eye_slash,
+            size: 18,
+            color: secondaryColor,
+          ),
+          onSuffixTap: () => setState(() => _obscurePass = !_obscurePass),
+        ),
+        const SizedBox(height: 10),
+        SwiftDialogTextField(
+          controller: widget.confirmController,
+          placeholder: widget.confirmPlaceholder,
+          obscureText: _obscureConfirm,
+          textInputAction: TextInputAction.done,
+          onChanged: (_) => _clearError(),
+          onSubmitted: (_) => widget.onSubmit(),
+          suffixIcon: Icon(
+            _obscureConfirm ? CupertinoIcons.eye : CupertinoIcons.eye_slash,
+            size: 18,
+            color: secondaryColor,
+          ),
+          onSuffixTap: () => setState(() => _obscureConfirm = !_obscureConfirm),
+        ),
+        ValueListenableBuilder<String?>(
+          valueListenable: widget.errorNotifier,
+          builder: (context, error, _) {
+            if (error == null || error.isEmpty) {
+              return const SizedBox.shrink();
+            }
+            return Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                error,
+                style: SwiftTypography.caption(
+                  context,
+                  color: SwiftColors.red(context),
+                ).copyWith(fontSize: 12.5),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _EnterPassphraseDialogBody extends StatefulWidget {
+  const _EnterPassphraseDialogBody({
+    required this.passController,
+    required this.errorNotifier,
+    required this.placeholder,
+    required this.onSubmit,
+  });
+
+  final TextEditingController passController;
+  final ValueNotifier<String?> errorNotifier;
+  final String placeholder;
+  final VoidCallback onSubmit;
+
+  @override
+  State<_EnterPassphraseDialogBody> createState() =>
+      _EnterPassphraseDialogBodyState();
+}
+
+class _EnterPassphraseDialogBodyState
+    extends State<_EnterPassphraseDialogBody> {
+  bool _obscure = true;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SwiftDialogTextField(
+          controller: widget.passController,
+          placeholder: widget.placeholder,
+          autofocus: true,
+          obscureText: _obscure,
+          textInputAction: TextInputAction.done,
+          onChanged: (_) {
+            if (widget.errorNotifier.value != null) {
+              widget.errorNotifier.value = null;
+            }
+          },
+          onSubmitted: (_) => widget.onSubmit(),
+          suffixIcon: Icon(
+            _obscure ? CupertinoIcons.eye : CupertinoIcons.eye_slash,
+            size: 18,
+            color: SwiftColors.labelSecondary(context),
+          ),
+          onSuffixTap: () => setState(() => _obscure = !_obscure),
+        ),
+        ValueListenableBuilder<String?>(
+          valueListenable: widget.errorNotifier,
+          builder: (context, error, _) {
+            if (error == null || error.isEmpty) {
+              return const SizedBox.shrink();
+            }
+            return Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                error,
+                style: SwiftTypography.caption(
+                  context,
+                  color: SwiftColors.red(context),
+                ).copyWith(fontSize: 12.5),
+              ),
+            );
+          },
+        ),
+      ],
     );
   }
 }

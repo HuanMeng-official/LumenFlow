@@ -1,7 +1,14 @@
 import '../l10n/app_localizations.dart';
+import '../services/lumenflow_archive.dart';
 
 /// 把归档/世界书/头像相关的底层异常映射成用户可读的本地化文案。
 String lumenflowErrorMessage(Object error, AppLocalizations l10n) {
+  if (error is LumenflowPassphraseRequiredException) {
+    return l10n.lumenflowPassphraseRequired;
+  }
+  if (error is LumenflowInvalidPassphraseException) {
+    return l10n.lumenflowInvalidPassphrase;
+  }
   if (error is FormatException) {
     final message = error.message;
     if (message.contains('Legacy lumenflow v1')) {

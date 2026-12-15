@@ -3307,4 +3307,46 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get conversationModelBoundBadge => '個別';
+
+  @override
+  String get lumenflowPassphraseRequired => 'この LumenFlow アーカイブは暗号化されています。パスフレーズを入力してください。';
+
+  @override
+  String get lumenflowInvalidPassphrase => 'パスフレーズが正しくないか、アーカイブが破損しています。';
+
+  @override
+  String get backupPassphraseSetTitle => 'バックアップ暗号化パスフレーズを設定';
+
+  @override
+  String get backupPassphraseSetMessage => 'API キーやプライバシーデータを保護するため、バックアップは v2.1 暗号化形式で保存されます。パスフレーズを忘れると復元できないため、大切に保管してください。';
+
+  @override
+  String get backupPassphrasePlaceholder => 'パスフレーズを入力（6文字以上）';
+
+  @override
+  String get backupPassphraseConfirmPlaceholder => 'パスフレーズを再入力';
+
+  @override
+  String get backupPassphraseTooShort => 'パスフレーズは6文字以上で入力してください。';
+
+  @override
+  String get backupPassphraseMismatch => '入力されたパスフレーズが一致しません。';
+
+  @override
+  String get backupPassphraseEnterTitle => 'バックアップ復号パスフレーズを入力';
+
+  @override
+  String get backupPassphraseEnterMessage => 'この .lumenflow アーカイブは暗号化されています。エクスポート時に設定したパスフレーズを入力してください。';
+
+  @override
+  String get backupPassphraseEnterPlaceholder => 'パスフレーズを入力';
+
+  @override
+  String get backupPassphraseEmpty => 'パスフレーズを入力してください。';
+
+  @override
+  String get backupPassphraseUnlock => '復号して続行';
+
+  @override
+  String get backupPassphraseEncryptAndExport => '暗号化してエクスポート';
 }

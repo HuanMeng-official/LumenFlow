@@ -66,8 +66,8 @@
 ### Data & Export
 
 - SQLite with foreign keys, indexes and transactions; history, search, edit, regenerate, resubmit and per-conversation settings.
-- Export TXT, JSON, PDF (embedded Noto Sans SC, subset per document) and `.lumenflow` archives; import `.lumenflow` v2 and raw JSON. See the [format specification](./LumenFlowFormatSpecification.md).
-- One-click full backup & restore (SQLite snapshot, global memories, attachments, custom character cards, studio drafts, profile, settings & credentials) as well as settings-only backup through `.lumenflow` archives.
+- Export TXT, JSON, PDF (embedded Noto Sans SC, subset per document) and `.lumenflow` archives; import `.lumenflow` v2.0/v2.1 and raw JSON. See the [format specification](./LumenFlowFormatSpecification.md).
+- One-click full backup & restore (SQLite snapshot, global memories, attachments, custom character cards, studio drafts, profile, settings & credentials) as well as settings-only backup through passphrase-encrypted `.lumenflow` v2.1 archives (PBKDF2-HMAC-SHA256 + AES-256-GCM; backward-compatible with v2.0 imports).
 
 ### Experience
 

@@ -404,8 +404,13 @@ class SwiftDialogTextField extends StatefulWidget {
   final TextEditingController controller;
   final String? placeholder;
   final bool autofocus;
+  final bool obscureText;
+  final TextInputAction? textInputAction;
+  final Widget? suffixIcon;
+  final VoidCallback? onSuffixTap;
   final int? minLines;
   final int? maxLines;
+  final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
 
   const SwiftDialogTextField({
@@ -413,8 +418,13 @@ class SwiftDialogTextField extends StatefulWidget {
     required this.controller,
     this.placeholder,
     this.autofocus = false,
+    this.obscureText = false,
+    this.textInputAction,
+    this.suffixIcon,
+    this.onSuffixTap,
     this.minLines,
     this.maxLines = 1,
+    this.onChanged,
     this.onSubmitted,
   });
 
@@ -437,9 +447,14 @@ class _SwiftDialogTextFieldState extends State<SwiftDialogTextField> {
       controller: widget.controller,
       focusNode: _focusNode,
       autofocus: widget.autofocus,
+      obscureText: widget.obscureText,
+      textInputAction: widget.textInputAction,
+      suffixIcon: widget.suffixIcon,
+      onSuffixTap: widget.onSuffixTap,
       placeholder: widget.placeholder,
       minLines: widget.minLines,
       maxLines: widget.maxLines,
+      onChanged: widget.onChanged,
       onSubmitted: widget.onSubmitted,
       radius: 12,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),

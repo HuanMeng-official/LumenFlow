@@ -3307,4 +3307,46 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get conversationModelBoundBadge => 'Propio';
+
+  @override
+  String get lumenflowPassphraseRequired => 'Este archivo LumenFlow está cifrado. Introduce la frase de contraseña.';
+
+  @override
+  String get lumenflowInvalidPassphrase => 'Frase de contraseña incorrecta o archivo dañado.';
+
+  @override
+  String get backupPassphraseSetTitle => 'Establecer contraseña de copia';
+
+  @override
+  String get backupPassphraseSetMessage => 'Esta copia usa el formato cifrado v2.1 para proteger tus claves API y datos privados. Guárdala bien: si la olvidas, no podrás recuperar la copia.';
+
+  @override
+  String get backupPassphrasePlaceholder => 'Introduce la contraseña (mín. 6 caracteres)';
+
+  @override
+  String get backupPassphraseConfirmPlaceholder => 'Confirma la contraseña';
+
+  @override
+  String get backupPassphraseTooShort => 'La contraseña debe tener al menos 6 caracteres.';
+
+  @override
+  String get backupPassphraseMismatch => 'Las contraseñas no coinciden.';
+
+  @override
+  String get backupPassphraseEnterTitle => 'Introducir contraseña de copia';
+
+  @override
+  String get backupPassphraseEnterMessage => 'Este archivo .lumenflow está cifrado. Introduce la contraseña usada al exportarlo para continuar.';
+
+  @override
+  String get backupPassphraseEnterPlaceholder => 'Introduce la contraseña';
+
+  @override
+  String get backupPassphraseEmpty => 'Por favor, introduce la contraseña.';
+
+  @override
+  String get backupPassphraseUnlock => 'Descifrar y continuar';
+
+  @override
+  String get backupPassphraseEncryptAndExport => 'Cifrar y exportar';
 }

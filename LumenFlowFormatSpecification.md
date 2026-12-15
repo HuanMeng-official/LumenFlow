@@ -1,6 +1,6 @@
 # LumenFlow Format Specification
 
-> Version: **2.0**  
+> Version: **2.1** (backward-compatible reader for **2.0**)  
 > Extension: `.lumenflow`  
 > Container: **ZIP** (`application/zip`)  
 > Status: v1 `.lumenflow` files are not supported.
@@ -116,15 +116,16 @@ backup.lumenflow
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `_format` | string | yes | Fixed value `lumenflow` |
-| `_version` | string | yes | Container version, currently `2.0` |
-| `_type` | string | yes | `settings`, `conversation`, or `character_card` |
+| `_version` | string | yes | Container version: `2.0` (unencrypted) or `2.1` (passphrase-encrypted) |
+| `_type` | string | yes | `settings`, `conversation`, `character_card`, or `full_backup` |
 | `_created` | string | yes | UTC ISO 8601 creation timestamp |
 | `_app_version` | string | yes | Exporter application version |
-| `_min_reader_version` | string | yes | Minimum reader version, currently `2.0` |
+| `_min_reader_version` | string | yes | Minimum reader version (`2.0` for v2.0, `2.1` for v2.1) |
 | `_title` | string | yes | Human-readable title |
 | `_language` | string | yes | BCP-47-style language code, or `und` |
 | `_contains_secrets` | boolean | no | `true` when the payload can contain API keys |
 | `includes_character` | boolean | no | `true` when `character/` is present |
+| `encryption` | object | v2.1 only | Passphrase encryption parameters (required for v2.1, forbidden for v2.0) |
 | `files` | array | yes | Payload files; **does not include `manifest.json` itself** |
 
 Each `files` entry has `path`, `role`, `size`, and `sha256`. The reader exposes only files listed in the manifest; extra ZIP entries are ignored. Every listed file must exist, match its recorded size, and match its SHA-256.
@@ -133,7 +134,10 @@ Each `files` entry has `path`, `role`, `size`, and `sha256`. The reader exposes 
 
 | Role | Typical path |
 | --- | --- |
+| `encrypted_payload` | `payload.enc` (v2.1 outer encrypted container only) |
+| `database` | `database/conversations.db` |
 | `settings` | `settings/settings.json` |
+| `user_profile` | `profile/user_profile.json` |
 | `conversation` | `conversation/conversation.json` |
 | `attachment` | `conversation/attachments/…` |
 | `meta` | `character/meta.json` |
@@ -145,16 +149,45 @@ Each `files` entry has `path`, `role`, `size`, and `sha256`. The reader exposes 
 | `stage_avatar` | `character/stages/<stage_id>/avatar.png` |
 | `stage_illustration` | `character/stages/<stage_id>/illustration.png` |
 
+### 3.2 Passphrase Encryption (Version 2.1)
+
+Archives that contain credentials (`settings` and `full_backup`, where `_contains_secrets: true`) are exported as **v2.1** passphrase-encrypted containers so sensitive data (API keys, MCP authorization headers, chat history, database, and attachments) never lands on disk in plaintext.
+
+Outer ZIP layout for v2.1:
+
+```text
+backup.lumenflow
+├── manifest.json                 # _version: "2.1", _min_reader_version: "2.1", encryption: { ... }
+└── payload.enc                   # AES-256-GCM ciphertext || 16-byte authentication tag (stored uncompressed)
+```
+
+`encryption` object fields:
+
+| Field | Type | Constraints |
+| --- | --- | --- |
+| `algorithm` | string | Fixed `AES-256-GCM` |
+| `kdf` | string | Fixed `PBKDF2-HMAC-SHA256` |
+| `iterations` | integer | Default `210000`; reader accepts `100000`–`1000000` |
+| `salt` | string | Base64-encoded random salt (`16` bytes on write; `16`–`64` bytes accepted on read) |
+| `nonce` | string | Base64-encoded random `12`-byte GCM nonce |
+
+Encryption & verification procedure:
+1. Build the inner unencrypted v2.0 `.lumenflow` ZIP (which compresses payload files and records their SHA-256 hashes).
+2. Derive a 256-bit key using `PBKDF2-HMAC-SHA256(UTF8(passphrase), salt, iterations)`.
+3. Encrypt the inner ZIP bytes with `AES-256-GCM` using `nonce` and Additional Authenticated Data (AAD) `UTF8("lumenflow:2.1:<_type>")`.
+4. Store `ciphertext || tag` as `payload.enc` (`role: "encrypted_payload"`, `CompressionType.none`) and record its size and SHA-256 in the outer `manifest.json`.
+5. On read, verify the outer ZIP and `payload.enc` SHA-256, authenticate and decrypt with the passphrase and AAD, parse the inner v2.0 archive (nested v2.1 is rejected), and verify that the inner `_type` matches the outer `_type`.
+
 ## 4. Security and limits
 
-- Reject empty, absolute, drive-qualified, backslash-containing, `.`/`..` segment, empty-segment, and case-insensitively duplicated paths.
+- Reject empty, absolute, drive-qualified, backslash-containing, `.`/`..` segment, empty-segment, case-insensitively duplicated paths, symlinks, and unsupported ZIP compression methods.
 - Normalize paths with `/`.
-- Maximum total uncompressed payload: **512 MB**.
+- Maximum total uncompressed payload (and outer `payload.enc`): **512 MB**.
 - Maximum single file: **256 MB**.
 - Maximum archive entries: **5000**.
 - Reject `manifest.json` as a payload path.
 - Reject non-ZIP v1 JSON with `FormatException('Legacy lumenflow v1 is not supported')`.
-- Settings archives set `_contains_secrets: true` because they include API keys and platform credentials.
+- Settings and full backup archives set `_contains_secrets: true` because they include API keys and MCP credentials, and all new exports are passphrase-encrypted using v2.1.
 
 ## 5. Payload schemas
 
@@ -347,6 +380,7 @@ The generator omits `character/world_info.json` when both background and entries
 
 ## 8. Compatibility
 
-- v2 is the only supported container version.
+- v2.1 (passphrase-encrypted) and v2.0 (unencrypted) are the supported container versions.
+- Legacy v2.0 `settings` and `full_backup` archives remain readable for backward compatibility; all new `settings` and `full_backup` exports use v2.1 passphrase encryption.
 - Standalone raw `.json` conversation import remains available and carries no attachments or character files.
 - The native world info format is **not** SillyTavern-compatible.

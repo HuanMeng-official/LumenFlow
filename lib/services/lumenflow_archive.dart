@@ -4,6 +4,14 @@ import 'dart:typed_data';
 import 'package:archive/archive.dart';
 import 'package:crypto/crypto.dart';
 
+import 'lumenflow_archive_crypto.dart';
+
+export 'lumenflow_archive_crypto.dart'
+    show
+        LumenflowEncryptionMetadata,
+        LumenflowInvalidPassphraseException,
+        LumenflowPassphraseRequiredException;
+
 const String _manifestPath = 'manifest.json';
 const int _maxManifestBytes = 1 * 1024 * 1024;
 const int _maxArchiveEntries = 5000;
@@ -87,11 +95,17 @@ class LumenflowManifest {
     required this.files,
     this.containsSecrets = false,
     this.includesCharacter = false,
+    this.archiveVersion = version,
+    this.encryption,
   });
 
   static const String format = 'lumenflow';
   static const String version = '2.0';
   static const String minReaderVersion = '2.0';
+  static const String encryptedVersion = '2.1';
+  static const String encryptedMinReaderVersion = '2.1';
+  static const String encryptedPayloadPath = 'payload.enc';
+  static const String encryptedPayloadRole = 'encrypted_payload';
 
   final LumenflowArchiveType type;
   final DateTime created;
@@ -100,20 +114,28 @@ class LumenflowManifest {
   final String language;
   final bool containsSecrets;
   final bool includesCharacter;
+  final String archiveVersion;
+  final LumenflowEncryptionMetadata? encryption;
   final List<LumenflowManifestEntry> files;
+
+  bool get isEncrypted => encryption != null;
+
+  String get effectiveMinReaderVersion =>
+      isEncrypted ? encryptedMinReaderVersion : minReaderVersion;
 
   Map<String, dynamic> toJson() {
     return {
       '_format': format,
-      '_version': version,
+      '_version': archiveVersion,
       '_type': _typeToJson(type),
       '_created': created.toUtc().toIso8601String(),
       '_app_version': appVersion,
-      '_min_reader_version': minReaderVersion,
+      '_min_reader_version': effectiveMinReaderVersion,
       '_title': title,
       '_language': language,
       '_contains_secrets': containsSecrets,
       'includes_character': includesCharacter,
+      if (encryption != null) 'encryption': encryption!.toJson(),
       'files': files.map((entry) => entry.toJson()).toList(),
     };
   }
@@ -122,15 +144,34 @@ class LumenflowManifest {
     if (json['_format'] != format) {
       throw const FormatException('Invalid lumenflow manifest format');
     }
-    if (json['_version'] != version) {
-      throw FormatException(
-        'Unsupported lumenflow version: ${json['_version']}',
-      );
+    final rawVersion = json['_version'];
+    if (rawVersion != version && rawVersion != encryptedVersion) {
+      throw FormatException('Unsupported lumenflow version: $rawVersion');
     }
-    if (json['_min_reader_version'] != minReaderVersion) {
+    final isV21 = rawVersion == encryptedVersion;
+    final expectedMinReader =
+        isV21 ? encryptedMinReaderVersion : minReaderVersion;
+    if (json['_min_reader_version'] != expectedMinReader) {
       throw FormatException(
         'Unsupported minimum reader version: '
         '${json['_min_reader_version']}',
+      );
+    }
+
+    final rawEncryption = json['encryption'];
+    LumenflowEncryptionMetadata? encryption;
+    if (isV21) {
+      if (rawEncryption is! Map) {
+        throw const FormatException(
+          'Missing encryption metadata for lumenflow v2.1',
+        );
+      }
+      encryption = LumenflowEncryptionMetadata.fromJson(
+        rawEncryption.cast<String, dynamic>(),
+      );
+    } else if (rawEncryption != null) {
+      throw const FormatException(
+        'Encryption metadata is not allowed in lumenflow v2.0',
       );
     }
 
@@ -202,6 +243,16 @@ class LumenflowManifest {
       );
     }
 
+    if (isV21) {
+      if (files.length != 1 ||
+          files.single.path != encryptedPayloadPath ||
+          files.single.role != encryptedPayloadRole) {
+        throw const FormatException(
+          'Encrypted lumenflow v2.1 archive must contain only payload.enc',
+        );
+      }
+    }
+
     return LumenflowManifest(
       type: type,
       created: created,
@@ -210,6 +261,8 @@ class LumenflowManifest {
       language: language,
       containsSecrets: containsSecrets,
       includesCharacter: includesCharacter,
+      archiveVersion: rawVersion as String,
+      encryption: encryption,
       files: files,
     );
   }
@@ -221,7 +274,80 @@ class LumenflowArchive {
   final LumenflowManifest manifest;
   final Map<String, List<int>> files;
 
+  /// 仅解析并校验外层 `manifest.json`，不解压或解密正文载荷。
+  ///
+  /// 适用于导入前快速判断归档类型（`manifest.type`）以及是否为 v2.1 口令加密归档
+  /// （`manifest.isEncrypted`）。
+  static LumenflowManifest inspectManifest(List<int> bytes) {
+    return _decodeContainerHeader(bytes).manifest;
+  }
+
+  /// 同步读取未加密的 v2.0 `.lumenflow` 归档。
+  ///
+  /// 若归档为 v2.1 口令加密格式，将抛出 [LumenflowPassphraseRequiredException]，
+  /// 调用方应改用 [readAsync] 并提供口令。
   static LumenflowArchive read(List<int> bytes) {
+    final container = _readRawContainer(bytes);
+    if (container.manifest.isEncrypted) {
+      throw const LumenflowPassphraseRequiredException();
+    }
+    return container;
+  }
+
+  /// 异步读取 `.lumenflow` 归档，兼容 v2.0 明文归档与 v2.1 口令加密归档。
+  ///
+  /// 当归档为 v2.1 加密格式时，会先校验外层 `payload.enc` 的大小与 SHA-256，
+  /// 再使用 [passphrase] 在独立 Isolate 中派生密钥并完成 AES-256-GCM 解密与
+  /// AAD/认证标签校验，最后校验内层 v2.0 归档完整性及类型一致性。
+  static Future<LumenflowArchive> readAsync(
+    List<int> bytes, {
+    String? passphrase,
+  }) async {
+    final container = _readRawContainer(bytes);
+    if (!container.manifest.isEncrypted) {
+      return container;
+    }
+
+    final encryption = container.manifest.encryption!;
+    final encryptedPayload =
+        container.files[LumenflowManifest.encryptedPayloadPath];
+    if (encryptedPayload == null) {
+      throw const FormatException('Missing payload.enc');
+    }
+
+    final innerBytes = await LumenflowArchiveCrypto.decrypt(
+      ciphertextWithTag: encryptedPayload,
+      metadata: encryption,
+      passphrase: passphrase,
+      version: container.manifest.archiveVersion,
+      archiveType: _typeToJson(container.manifest.type),
+    );
+
+    final inner = read(innerBytes);
+    if (inner.manifest.type != container.manifest.type) {
+      throw const FormatException('Encrypted payload archive type mismatch');
+    }
+
+    final mergedManifest = LumenflowManifest(
+      type: container.manifest.type,
+      created: container.manifest.created,
+      appVersion: container.manifest.appVersion,
+      title: container.manifest.title,
+      language: container.manifest.language,
+      containsSecrets:
+          container.manifest.containsSecrets || inner.manifest.containsSecrets,
+      includesCharacter:
+          container.manifest.includesCharacter ||
+          inner.manifest.includesCharacter,
+      archiveVersion: container.manifest.archiveVersion,
+      encryption: encryption,
+      files: inner.manifest.files,
+    );
+    return LumenflowArchive(manifest: mergedManifest, files: inner.files);
+  }
+
+  static ({LumenflowManifest manifest, Map<String, ArchiveFile> archiveFiles})
+  _decodeContainerHeader(List<int> bytes) {
     if (bytes.length < 2 || bytes[0] != 0x50 || bytes[1] != 0x4B) {
       _throwNotArchive(bytes);
     }
@@ -258,7 +384,7 @@ class LumenflowArchive {
         throw FormatException('Duplicate archive entry: $name');
       }
 
-      final limit = name == _manifestPath ? _maxManifestBytes : _maxFileBytes;
+      final limit = _entrySizeLimit(name);
       if (file.size < 0 || file.size > limit) {
         throw FormatException('File too large: $name');
       }
@@ -305,6 +431,13 @@ class LumenflowArchive {
     if (manifest.files.length + 1 > _maxArchiveEntries) {
       throw const FormatException('Too many files in lumenflow archive');
     }
+    return (manifest: manifest, archiveFiles: archiveFiles);
+  }
+
+  static LumenflowArchive _readRawContainer(List<int> bytes) {
+    final header = _decodeContainerHeader(bytes);
+    final manifest = header.manifest;
+    final archiveFiles = header.archiveFiles;
 
     final files = <String, List<int>>{};
     final seenPaths = <String>{};
@@ -320,7 +453,8 @@ class LumenflowArchive {
       if (!seenPaths.add(path.toLowerCase())) {
         throw FormatException('Duplicate manifest path: $path');
       }
-      if (entry.size > _maxFileBytes) {
+      final entryMax = _entrySizeLimit(path);
+      if (entry.size > entryMax) {
         throw FormatException('File too large: $path');
       }
       if (!_sha256Pattern.hasMatch(entry.sha256)) {
@@ -337,7 +471,7 @@ class LumenflowArchive {
       if (remaining <= 0) {
         throw const FormatException('Lumenflow archive is too large');
       }
-      final limit = remaining < _maxFileBytes ? remaining : _maxFileBytes;
+      final limit = remaining < entryMax ? remaining : entryMax;
       final content = _decompressBounded(zipped, limit);
       if (content.length != entry.size) {
         throw FormatException('Size mismatch for $path');
@@ -353,6 +487,12 @@ class LumenflowArchive {
     }
 
     return LumenflowArchive(manifest: manifest, files: files);
+  }
+
+  static int _entrySizeLimit(String path) {
+    if (path == _manifestPath) return _maxManifestBytes;
+    if (path == LumenflowManifest.encryptedPayloadPath) return _maxTotalBytes;
+    return _maxFileBytes;
   }
 
   static List<int> write(
@@ -422,6 +562,71 @@ class LumenflowArchive {
     return ZipEncoder().encode(archive);
   }
 
+  /// 生成口令加密的 `.lumenflow` v2.1 归档。
+  ///
+  /// 内层先按 v2.0 规范压缩并计算各文件 SHA-256，再用 PBKDF2-HMAC-SHA256 +
+  /// AES-256-GCM 加密封装为外层 `payload.enc`，防止备份中的 API Key、MCP 凭据、
+  /// 数据库与附件明文落盘。
+  static Future<List<int>> writeEncrypted(
+    LumenflowManifest manifest,
+    List<LumenflowArchiveFile> files, {
+    required String passphrase,
+    int iterations = LumenflowEncryptionMetadata.defaultIterations,
+  }) async {
+    if (passphrase.isEmpty) {
+      throw const FormatException('Passphrase must not be empty');
+    }
+
+    final innerBytes = write(manifest, files);
+    final encrypted = await LumenflowArchiveCrypto.encrypt(
+      plaintext: innerBytes,
+      passphrase: passphrase,
+      version: LumenflowManifest.encryptedVersion,
+      archiveType: _typeToJson(manifest.type),
+      iterations: iterations,
+    );
+
+    final ciphertext = encrypted.ciphertextWithTag;
+    if (ciphertext.length > _maxTotalBytes) {
+      throw const FormatException('Lumenflow archive is too large');
+    }
+
+    final payloadEntry = LumenflowManifestEntry(
+      path: LumenflowManifest.encryptedPayloadPath,
+      role: LumenflowManifest.encryptedPayloadRole,
+      size: ciphertext.length,
+      sha256: sha256.convert(ciphertext).toString(),
+    );
+
+    final outerManifest = LumenflowManifest(
+      type: manifest.type,
+      created: manifest.created,
+      appVersion: manifest.appVersion,
+      title: manifest.title,
+      language: manifest.language,
+      containsSecrets: manifest.containsSecrets,
+      includesCharacter: manifest.includesCharacter,
+      archiveVersion: LumenflowManifest.encryptedVersion,
+      encryption: encrypted.metadata,
+      files: [payloadEntry],
+    );
+
+    final manifestBytes = utf8.encode(jsonEncode(outerManifest.toJson()));
+    final outerArchive = Archive()
+      ..addFile(
+        ArchiveFile(_manifestPath, manifestBytes.length, manifestBytes),
+      )
+      ..addFile(
+        ArchiveFile.noCompress(
+          LumenflowManifest.encryptedPayloadPath,
+          ciphertext.length,
+          ciphertext,
+        ),
+      );
+
+    return ZipEncoder().encode(outerArchive);
+  }
+
   /// 在调用 `ZipDecoder.decodeBytes` 之前先检查中央目录，阻止符号链接预解压、
   /// 负值 Zip64 尺寸绕过、超高条目数以及 LZMA 等大字典解压炸弹。
   static void _preflightValidateZip(List<int> bytes) {
@@ -451,7 +656,8 @@ class LumenflowArchive {
       }
 
       final size = zipFile.uncompressedSize;
-      if (size < 0 || size > _maxFileBytes) {
+      final limit = _entrySizeLimit(zipFile.filename);
+      if (size < 0 || size > limit) {
         throw FormatException('Invalid archive entry size: ${zipFile.filename}');
       }
       declaredTotal += size;

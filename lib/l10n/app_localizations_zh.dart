@@ -3307,4 +3307,46 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get conversationModelBoundBadge => '独立';
+
+  @override
+  String get lumenflowPassphraseRequired => '此 LumenFlow 归档已加密，请输入口令';
+
+  @override
+  String get lumenflowInvalidPassphrase => '解密口令错误或归档已损坏';
+
+  @override
+  String get backupPassphraseSetTitle => '设置备份加密口令';
+
+  @override
+  String get backupPassphraseSetMessage => '备份将升级为 v2.1 口令加密格式，用于保护 API Key 与隐私数据。请妥善保管口令，遗忘后将无法恢复备份。';
+
+  @override
+  String get backupPassphrasePlaceholder => '输入加密口令（至少 6 位）';
+
+  @override
+  String get backupPassphraseConfirmPlaceholder => '再次输入加密口令';
+
+  @override
+  String get backupPassphraseTooShort => '口令长度至少需要 6 位';
+
+  @override
+  String get backupPassphraseMismatch => '两次输入的口令不一致';
+
+  @override
+  String get backupPassphraseEnterTitle => '输入备份解密口令';
+
+  @override
+  String get backupPassphraseEnterMessage => '此 .lumenflow 归档已使用口令加密，请输入导出时设置的口令以继续。';
+
+  @override
+  String get backupPassphraseEnterPlaceholder => '输入解密口令';
+
+  @override
+  String get backupPassphraseEmpty => '请输入解密口令';
+
+  @override
+  String get backupPassphraseUnlock => '解密并继续';
+
+  @override
+  String get backupPassphraseEncryptAndExport => '加密并导出';
 }

@@ -951,8 +951,10 @@ class SettingsService {
     return settings;
   }
 
-  /// 导出所有设置为 v2 `.lumenflow` ZIP 归档。
-  Future<List<int>> exportSettingsArchive() async {
+  /// 导出所有设置为口令加密的 v2.1 `.lumenflow` ZIP 归档。
+  Future<List<int>> exportSettingsArchive({
+    required String passphrase,
+  }) async {
     final settings = await exportSettingsToJson();
     final versionInfo = await VersionService().getVersionInfo();
     final content = utf8.encode(jsonEncode(settings));
@@ -967,13 +969,17 @@ class SettingsService {
       files: const [],
     );
 
-    return LumenflowArchive.write(manifest, [
-      LumenflowArchiveFile(
-        path: 'settings/settings.json',
-        role: 'settings',
-        bytes: content,
-      ),
-    ]);
+    return LumenflowArchive.writeEncrypted(
+      manifest,
+      [
+        LumenflowArchiveFile(
+          path: 'settings/settings.json',
+          role: 'settings',
+          bytes: content,
+        ),
+      ],
+      passphrase: passphrase,
+    );
   }
 
   /// 从JSON Map导入设置
@@ -1102,9 +1108,15 @@ class SettingsService {
     _invalidateActiveConfig();
   }
 
-  /// 从 v2 `.lumenflow` ZIP 归档导入设置。
-  Future<void> importSettingsArchive(List<int> bytes) async {
-    final archive = LumenflowArchive.read(bytes);
+  /// 从 `.lumenflow` 归档导入设置（支持 v2.1 口令加密归档，并兼容旧版 v2.0 归档）。
+  Future<void> importSettingsArchive(
+    List<int> bytes, {
+    String? passphrase,
+  }) async {
+    final archive = await LumenflowArchive.readAsync(
+      bytes,
+      passphrase: passphrase,
+    );
     if (archive.manifest.type != LumenflowArchiveType.settings) {
       throw const FormatException('Not a lumenflow settings archive');
     }

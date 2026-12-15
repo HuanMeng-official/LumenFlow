@@ -44,7 +44,7 @@ class FullBackupRestoreResult {
 
 /// 整库一键备份与恢复服务。
 ///
-/// 打包为 `.lumenflow` v2（`_type: "full_backup"`）归档，包含：
+/// 打包为口令加密的 `.lumenflow` v2.1（`_type: "full_backup"`）归档，包含：
 /// - `database/conversations.db`：通过 `VACUUM INTO` 生成的一致性 SQLite 快照
 ///   （全部会话、消息、思考用时、工具调用、会话记忆、角色成长状态与跨对话全局记忆）
 /// - `settings/settings.json`：应用全部配置及已从系统加密存储回填的 API Key 与 MCP 凭据
@@ -110,8 +110,10 @@ class FullBackupService {
   final Future<Directory> Function() _appDataDirectoryProvider;
   final Future<void> Function() _onPresetsReload;
 
-  /// 导出完整 `.lumenflow` 整库备份。
-  Future<FullBackupExportResult> exportFullBackup() async {
+  /// 导出完整口令加密的 `.lumenflow` v2.1 整库备份。
+  Future<FullBackupExportResult> exportFullBackup({
+    required String passphrase,
+  }) async {
     final appDataDir = await _appDataDirectoryProvider();
     if (!await appDataDir.exists()) {
       await appDataDir.create(recursive: true);
@@ -166,7 +168,11 @@ class FullBackupService {
       files: const [],
     );
 
-    final bytes = LumenflowArchive.write(manifest, archiveFiles);
+    final bytes = await LumenflowArchive.writeEncrypted(
+      manifest,
+      archiveFiles,
+      passphrase: passphrase,
+    );
     return FullBackupExportResult(
       bytes: bytes,
       conversationCount: conversationCount,
@@ -175,9 +181,15 @@ class FullBackupService {
     );
   }
 
-  /// 从 `.lumenflow` 整库备份恢复全部本地数据。
-  Future<FullBackupRestoreResult> importFullBackup(List<int> bytes) async {
-    final archive = LumenflowArchive.read(bytes);
+  /// 从 `.lumenflow` 整库备份恢复全部本地数据（支持 v2.1 加密备份，兼容旧版 v2.0 备份）。
+  Future<FullBackupRestoreResult> importFullBackup(
+    List<int> bytes, {
+    String? passphrase,
+  }) async {
+    final archive = await LumenflowArchive.readAsync(
+      bytes,
+      passphrase: passphrase,
+    );
     if (archive.manifest.type != LumenflowArchiveType.fullBackup) {
       throw const FormatException('Not a lumenflow full backup archive');
     }

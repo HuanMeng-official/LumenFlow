@@ -1662,5 +1662,19 @@
       }
     }
   },
-  "conversationModelBoundBadge": "Propio"
+  "conversationModelBoundBadge": "Propio",
+  "lumenflowPassphraseRequired": "Este archivo LumenFlow está cifrado. Introduce la frase de contraseña.",
+  "lumenflowInvalidPassphrase": "Frase de contraseña incorrecta o archivo dañado.",
+  "backupPassphraseSetTitle": "Establecer contraseña de copia",
+  "backupPassphraseSetMessage": "Esta copia usa el formato cifrado v2.1 para proteger tus claves API y datos privados. Guárdala bien: si la olvidas, no podrás recuperar la copia.",
+  "backupPassphrasePlaceholder": "Introduce la contraseña (mín. 6 caracteres)",
+  "backupPassphraseConfirmPlaceholder": "Confirma la contraseña",
+  "backupPassphraseTooShort": "La contraseña debe tener al menos 6 caracteres.",
+  "backupPassphraseMismatch": "Las contraseñas no coinciden.",
+  "backupPassphraseEnterTitle": "Introducir contraseña de copia",
+  "backupPassphraseEnterMessage": "Este archivo .lumenflow está cifrado. Introduce la contraseña usada al exportarlo para continuar.",
+  "backupPassphraseEnterPlaceholder": "Introduce la contraseña",
+  "backupPassphraseEmpty": "Por favor, introduce la contraseña.",
+  "backupPassphraseUnlock": "Descifrar y continuar",
+  "backupPassphraseEncryptAndExport": "Cifrar y exportar"
 }
