@@ -1,9 +1,14 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 /// 路径工具类，提供跨平台的应用数据目录访问
 class PathUtils {
+  /// 仅供测试注入的应用数据目录提供器，用于隔离测试文件系统。
+  @visibleForTesting
+  static Future<Directory> Function()? debugAppDataDirectoryProvider;
+
   /// 获取应用数据目录
   ///
   /// 平台特定行为：
@@ -11,6 +16,15 @@ class PathUtils {
   /// - iOS: 返回应用支持目录 (Library/Application Support)
   /// - Windows/Linux/macOS: 返回用户主目录下的 `.lumenflow` 隐藏文件夹
   static Future<Directory> getAppDataDirectory() async {
+    final override = debugAppDataDirectoryProvider;
+    if (override != null) {
+      final dir = await override();
+      if (!await dir.exists()) {
+        await dir.create(recursive: true);
+      }
+      return dir;
+    }
+
     if (Platform.isAndroid) {
       // Android 平台使用标准应用文档目录
       return await getApplicationDocumentsDirectory();
@@ -29,7 +43,7 @@ class PathUtils {
         homeDir = Platform.environment['HOME'];
       }
 
-      if (homeDir == null) {
+      if (homeDir == null || homeDir.trim().isEmpty) {
         // 如果无法获取用户主目录，回退到当前工作目录
         return Directory.current;
       }
@@ -40,6 +54,76 @@ class PathUtils {
       }
 
       return appDataDir;
+    }
+  }
+
+  /// 校验 [candidatePath] 是否严格位于 [rootDirPath] 之内且不是符号链接。
+  ///
+  /// 同时在目标存在时解析真实符号链接路径，防止通过父目录软链接逃逸。
+  static Future<bool> isPathWithinDirectory(
+    String candidatePath,
+    String rootDirPath,
+  ) async {
+    if (candidatePath.trim().isEmpty || rootDirPath.trim().isEmpty) {
+      return false;
+    }
+    final normalizedRoot = p.normalize(p.absolute(rootDirPath));
+    final normalizedCandidate = p.normalize(p.absolute(candidatePath));
+    if (!p.isWithin(normalizedRoot, normalizedCandidate)) {
+      return false;
+    }
+    try {
+      if (await FileSystemEntity.isLink(normalizedCandidate)) {
+        return false;
+      }
+      final rootDir = Directory(normalizedRoot);
+      if (await rootDir.exists() &&
+          await FileSystemEntity.type(normalizedCandidate, followLinks: false) !=
+              FileSystemEntityType.notFound) {
+        final realRoot = await rootDir.resolveSymbolicLinks();
+        final realCandidate =
+            await File(normalizedCandidate).resolveSymbolicLinks();
+        if (!p.isWithin(realRoot, realCandidate)) {
+          return false;
+        }
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// [isPathWithinDirectory] 的同步版本（用于 SQLite 事务等同步路径）。
+  static bool isPathWithinDirectorySync(
+    String candidatePath,
+    String rootDirPath,
+  ) {
+    if (candidatePath.trim().isEmpty || rootDirPath.trim().isEmpty) {
+      return false;
+    }
+    final normalizedRoot = p.normalize(p.absolute(rootDirPath));
+    final normalizedCandidate = p.normalize(p.absolute(candidatePath));
+    if (!p.isWithin(normalizedRoot, normalizedCandidate)) {
+      return false;
+    }
+    try {
+      if (FileSystemEntity.isLinkSync(normalizedCandidate)) {
+        return false;
+      }
+      final rootDir = Directory(normalizedRoot);
+      if (rootDir.existsSync() &&
+          FileSystemEntity.typeSync(normalizedCandidate, followLinks: false) !=
+              FileSystemEntityType.notFound) {
+        final realRoot = rootDir.resolveSymbolicLinksSync();
+        final realCandidate =
+            File(normalizedCandidate).resolveSymbolicLinksSync();
+        if (!p.isWithin(realRoot, realCandidate)) {
+          return false;
+        }
+      }
+      return true;
+    } catch (_) {
+      return false;
     }
   }
 

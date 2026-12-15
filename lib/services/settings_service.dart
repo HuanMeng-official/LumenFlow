@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -6,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../ai/mcp/mcp_models.dart';
 import '../models/active_platform_config.dart';
 import '../models/ai_platform.dart';
+import '../utils/path_utils.dart';
 import 'lumenflow_archive.dart';
 import 'secure_credential_store.dart';
 import 'version_service.dart';
@@ -935,6 +937,7 @@ class SettingsService {
   Future<void> importSettingsFromJson(
     Map<String, dynamic> settings, {
     bool overwrite = true,
+    String? allowedBackgroundsDir,
   }) async {
     final prefs = await SharedPreferences.getInstance();
 
@@ -1101,10 +1104,17 @@ class SettingsService {
       );
     }
     if (settings.containsKey(_backgroundImagePathKey)) {
-      await prefs.setString(
-        _backgroundImagePathKey,
-        settings[_backgroundImagePathKey] as String,
-      );
+      final rawBgPath = settings[_backgroundImagePathKey] as String;
+      var sanitizedBgPath = defaultBackgroundImagePath;
+      if (rawBgPath.trim().isNotEmpty) {
+        final bgDir =
+            allowedBackgroundsDir ?? await PathUtils.getBackgroundsDirPath();
+        if (await PathUtils.isPathWithinDirectory(rawBgPath, bgDir) &&
+            await File(rawBgPath).exists()) {
+          sanitizedBgPath = rawBgPath;
+        }
+      }
+      await prefs.setString(_backgroundImagePathKey, sanitizedBgPath);
     }
     if (settings.containsKey(_backgroundImageOpacityKey)) {
       await prefs.setDouble(

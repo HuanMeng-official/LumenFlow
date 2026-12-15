@@ -317,32 +317,44 @@ class FullBackupService {
       }
 
       // 重映射聊天背景路径并导入设置（API Key 与 MCP 请求头自动进入系统级加密存储）。
+      final backgroundsDir = p.join(appDataDir.path, 'backgrounds');
       final remappedSettings = Map<String, dynamic>.from(settingsMap);
       final rawBgPath = remappedSettings['background_image_path'];
       if (rawBgPath is String && rawBgPath.trim().isNotEmpty) {
         final bgName = _crossPlatformBasename(rawBgPath);
-        if (bgName.isNotEmpty) {
-          final candidate = p.join(appDataDir.path, 'backgrounds', bgName);
-          if (await File(candidate).exists()) {
-            remappedSettings['background_image_path'] = candidate;
-          }
+        final candidate =
+            bgName.isEmpty ? '' : p.join(backgroundsDir, bgName);
+        if (candidate.isNotEmpty &&
+            await PathUtils.isPathWithinDirectory(candidate, backgroundsDir) &&
+            await File(candidate).exists()) {
+          remappedSettings['background_image_path'] = candidate;
+        } else {
+          remappedSettings['background_image_path'] =
+              SettingsService.defaultBackgroundImagePath;
         }
       }
-      await _settingsService.importSettingsFromJson(remappedSettings);
+      await _settingsService.importSettingsFromJson(
+        remappedSettings,
+        allowedBackgroundsDir: backgroundsDir,
+      );
 
       // 重映射用户头像路径并恢复用户资料。
       if (restoredProfile != null) {
         var effectiveProfile = restoredProfile;
         final rawAvatar = effectiveProfile.avatarPath;
         if (rawAvatar != null && rawAvatar.trim().isNotEmpty) {
+          final avatarsDir = p.join(appDataDir.path, 'avatars');
           final avatarName = _crossPlatformBasename(rawAvatar);
-          if (avatarName.isNotEmpty) {
-            final candidate = p.join(appDataDir.path, 'avatars', avatarName);
-            if (await File(candidate).exists()) {
-              effectiveProfile = effectiveProfile.copyWith(
-                avatarPath: candidate,
-              );
-            }
+          final candidate =
+              avatarName.isEmpty ? '' : p.join(avatarsDir, avatarName);
+          if (candidate.isNotEmpty &&
+              await PathUtils.isPathWithinDirectory(candidate, avatarsDir) &&
+              await File(candidate).exists()) {
+            effectiveProfile = effectiveProfile.copyWith(
+              avatarPath: candidate,
+            );
+          } else {
+            effectiveProfile = effectiveProfile.copyWith(clearAvatarPath: true);
           }
         }
         await _userService.saveUserProfile(effectiveProfile);

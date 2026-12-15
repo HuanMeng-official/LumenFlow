@@ -689,12 +689,18 @@ class ConversationService {
       ) {
         final attachment = sourceMessage.attachments[attachmentIndex];
         // 复制附件文件，避免源会话删除后分叉会话的附件一起失效。
-        String? copiedPath = attachment.filePath;
+        String? copiedPath;
         if (attachment.filePath != null && attachment.filePath!.isNotEmpty) {
           try {
-            final sourceFile = File(attachment.filePath!);
-            if (await sourceFile.exists()) {
-              copiedPath = await fileService.saveAttachment(sourceFile);
+            final attachmentsDirPath = await PathUtils.getAttachmentsDirPath();
+            if (await PathUtils.isPathWithinDirectory(
+              attachment.filePath!,
+              attachmentsDirPath,
+            )) {
+              final sourceFile = File(attachment.filePath!);
+              if (await sourceFile.exists()) {
+                copiedPath = await fileService.saveAttachment(sourceFile);
+              }
             }
           } catch (error) {
             debugPrint('Could not copy fork attachment: $error');
@@ -1432,10 +1438,17 @@ class ConversationService {
     Conversation conversation,
   ) async {
     final attachmentFiles = <String, Attachment>{};
+    final attachmentsDirPath = await PathUtils.getAttachmentsDirPath();
 
     for (final message in conversation.messages) {
       for (final attachment in message.attachments) {
         if (attachment.filePath != null && attachment.filePath!.isNotEmpty) {
+          if (!await PathUtils.isPathWithinDirectory(
+            attachment.filePath!,
+            attachmentsDirPath,
+          )) {
+            continue;
+          }
           final file = File(attachment.filePath!);
           if (await file.exists()) {
             attachmentFiles[attachment.filePath!] = attachment;
@@ -1585,12 +1598,12 @@ class ConversationService {
     final attachmentWidgets = <pw.Widget>[];
 
     for (final attachment in attachments) {
-      // 尝试从attachmentFiles映射中获取文件路径，否则使用附件自带的路径
+      // 仅使用经 _collectAttachmentFiles 目录边界校验过的受管附件路径。
       String? filePath;
-      if (attachment.filePath != null && attachment.filePath!.isNotEmpty) {
+      if (attachment.filePath != null &&
+          attachmentFiles.containsKey(attachment.filePath)) {
         filePath = attachment.filePath;
       } else {
-        // 在映射中查找
         for (final entry in attachmentFiles.entries) {
           if (entry.value.id == attachment.id) {
             filePath = entry.key;

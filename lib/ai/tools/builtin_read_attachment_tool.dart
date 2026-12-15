@@ -4,6 +4,7 @@ import 'dart:io';
 import '../contracts/ai_tool.dart';
 import '../contracts/ai_tool_executor.dart';
 import '../../services/file_service.dart';
+import '../../utils/path_utils.dart';
 import 'attachment_tool_context.dart';
 
 /// Reads text attachments from the current user message on demand.
@@ -78,6 +79,13 @@ class BuiltInReadAttachmentTool implements AIToolExecutor {
     final filePath = attachment.filePath;
     if (filePath == null || filePath.isEmpty) {
       return _error(call, 'Attachment "$id" has no file path.');
+    }
+    final attachmentsDirPath = await PathUtils.getAttachmentsDirPath();
+    if (!await PathUtils.isPathWithinDirectory(filePath, attachmentsDirPath)) {
+      return _error(
+        call,
+        'Attachment "$id" file path is outside the managed attachments directory.',
+      );
     }
     if (!await _fileService.fileExists(filePath)) {
       return _error(

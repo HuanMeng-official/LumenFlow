@@ -224,14 +224,19 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
         final targetFile = File(newFilePath);
         await sourceFile.copy(targetFile.path);
 
-        // 删除旧的背景图片（如果有）
+        // 删除旧的背景图片（仅限受管 backgrounds 目录内）
         if (_backgroundImagePath.isNotEmpty && _backgroundImagePath != newFilePath) {
-          final oldFile = File(_backgroundImagePath);
-          if (await oldFile.exists()) {
-            try {
-              await oldFile.delete();
-            } catch (e) {
-              // 忽略删除错误
+          if (await PathUtils.isPathWithinDirectory(
+            _backgroundImagePath,
+            backgroundsDirPath,
+          )) {
+            final oldFile = File(_backgroundImagePath);
+            if (await oldFile.exists()) {
+              try {
+                await oldFile.delete();
+              } catch (e) {
+                // 忽略删除错误
+              }
             }
           }
         }
@@ -282,14 +287,20 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
     );
 
     if (confirmed == true) {
-      // 删除文件
+      // 删除文件（仅限受管 backgrounds 目录内）
       if (_backgroundImagePath.isNotEmpty) {
-        final file = File(_backgroundImagePath);
-        if (await file.exists()) {
-          try {
-            await file.delete();
-          } catch (e) {
-            // 忽略删除错误
+        final backgroundsDirPath = await PathUtils.getBackgroundsDirPath();
+        if (await PathUtils.isPathWithinDirectory(
+          _backgroundImagePath,
+          backgroundsDirPath,
+        )) {
+          final file = File(_backgroundImagePath);
+          if (await file.exists()) {
+            try {
+              await file.delete();
+            } catch (e) {
+              // 忽略删除错误
+            }
           }
         }
       }

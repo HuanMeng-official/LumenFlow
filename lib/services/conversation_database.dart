@@ -1754,12 +1754,27 @@ class ConversationDatabase {
           final id = row['id'] as String;
           final rawPath = row['file_path'] as String;
           final baseName = _crossPlatformBasename(rawPath);
-          if (baseName.isEmpty) continue;
-          final candidate = p.join(targetAttachmentsDirPath, baseName);
-          if (File(candidate).existsSync() && candidate != rawPath) {
+          final candidate =
+              baseName.isEmpty ? '' : p.join(targetAttachmentsDirPath, baseName);
+          final validCandidate = candidate.isNotEmpty &&
+              PathUtils.isPathWithinDirectorySync(
+                candidate,
+                targetAttachmentsDirPath,
+              ) &&
+              File(candidate).existsSync();
+          if (validCandidate) {
+            if (candidate != rawPath) {
+              db.execute(
+                'UPDATE attachments SET file_path = ? WHERE id = ?',
+                [candidate, id],
+              );
+              updated++;
+            }
+          } else {
+            // 备份内不存在对应受管附件时必须清空原路径，禁止保留外部任意路径。
             db.execute(
-              'UPDATE attachments SET file_path = ? WHERE id = ?',
-              [candidate, id],
+              'UPDATE attachments SET file_path = NULL WHERE id = ?',
+              [id],
             );
             updated++;
           }

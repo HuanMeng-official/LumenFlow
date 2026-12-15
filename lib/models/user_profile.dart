@@ -23,6 +23,7 @@ class UserProfile {
     String? id,
     String? username,
     String? avatarPath,
+    bool clearAvatarPath = false,
     String? avatarEmoji,
     String? gender,
     DateTime? birthday,
@@ -32,7 +33,7 @@ class UserProfile {
     return UserProfile(
       id: id ?? this.id,
       username: username ?? this.username,
-      avatarPath: avatarPath ?? this.avatarPath,
+      avatarPath: clearAvatarPath ? null : (avatarPath ?? this.avatarPath),
       avatarEmoji: avatarEmoji ?? this.avatarEmoji,
       gender: gender ?? this.gender,
       birthday: birthday ?? this.birthday,

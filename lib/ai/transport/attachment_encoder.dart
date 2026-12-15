@@ -3,6 +3,7 @@ import 'dart:io';
 import '../../l10n/app_localizations.dart';
 import '../../models/attachment.dart';
 import '../../services/file_service.dart';
+import '../../utils/path_utils.dart';
 import '../contracts/ai_content_part.dart';
 import '../tools/attachment_tool_context.dart';
 
@@ -141,7 +142,14 @@ class AttachmentEncoder {
       final mimeType = _effectiveMimeType(attachment);
       final mediaType = _mediaTypeFor(mimeType, attachment.fileName);
 
-      if (attachment.filePath == null ||
+      final attachmentsDirPath = await PathUtils.getAttachmentsDirPath();
+      final isAllowedPath =
+          attachment.filePath != null &&
+          await PathUtils.isPathWithinDirectory(
+            attachment.filePath!,
+            attachmentsDirPath,
+          );
+      if (!isAllowedPath ||
           !await _fileService.fileExists(attachment.filePath!)) {
         if (hasHttpUrl && mediaType != null) {
           return AIMediaPart(

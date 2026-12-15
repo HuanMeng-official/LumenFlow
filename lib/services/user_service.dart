@@ -41,7 +41,12 @@ class UserService {
   }
 
   Future<void> deleteAvatarImage(String? avatarPath) async {
-    if (avatarPath == null) return;
+    if (avatarPath == null || avatarPath.trim().isEmpty) return;
+
+    final avatarsDirPath = await PathUtils.getAvatarsDirPath();
+    if (!await PathUtils.isPathWithinDirectory(avatarPath, avatarsDirPath)) {
+      return;
+    }
 
     final file = File(avatarPath);
     if (await file.exists()) {

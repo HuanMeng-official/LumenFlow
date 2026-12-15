@@ -39,7 +39,12 @@ class FileService {
   }
 
   Future<void> deleteAttachment(String? filePath) async {
-    if (filePath == null) return;
+    if (filePath == null || filePath.trim().isEmpty) return;
+
+    final attachmentsDirPath = await PathUtils.getAttachmentsDirPath();
+    if (!await PathUtils.isPathWithinDirectory(filePath, attachmentsDirPath)) {
+      return;
+    }
 
     final file = File(filePath);
     if (await file.exists()) {
