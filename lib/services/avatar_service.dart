@@ -167,18 +167,18 @@ class AvatarService {
   }
 
   static Future<(int, int)> _readSize(Uint8List bytes) async {
-    ui.Codec? codec;
-    ui.Image? image;
+    ui.ImmutableBuffer? buffer;
+    ui.ImageDescriptor? descriptor;
     try {
-      codec = await ui.instantiateImageCodec(bytes);
-      final frame = await codec.getNextFrame();
-      image = frame.image;
-      return (image.width, image.height);
+      // 仅解析图像头读取宽高，避免在校验尺寸上限前解码整张未压缩位图导致 OOM。
+      buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
+      descriptor = await ui.ImageDescriptor.encoded(buffer);
+      return (descriptor.width, descriptor.height);
     } catch (_) {
-      throw const FormatException('Invalid PNG image');
+      throw const FormatException('Invalid image');
     } finally {
-      image?.dispose();
-      codec?.dispose();
+      descriptor?.dispose();
+      buffer?.dispose();
     }
   }
 
