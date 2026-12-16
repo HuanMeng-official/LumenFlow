@@ -13,6 +13,8 @@ class LocalSearchHit {
     required this.snippet,
     required this.engine,
     required this.rank,
+    this.hintUrl,
+    this.sourceLabel,
   });
 
   final String title;
@@ -20,6 +22,12 @@ class LocalSearchHit {
   final String snippet;
   final String engine;
   final int rank;
+
+  /// 仅用于去重/降权判断的目标地址提示（如百度 `.c-container[mu]`），不改写对外展示链接。
+  final String? hintUrl;
+
+  /// 搜索结果卡片展示的来源站点名（如百度结果底部站点标识），用于识别需要登录的平台。
+  final String? sourceLabel;
 }
 
 /// 网页正文清洗结果。
@@ -45,55 +53,98 @@ class LocalWebParser {
 
   static const double bingWeight = 1.2;
   static const double baiduWeight = 0.8;
+
+  /// 对知乎、小红书、微信公众号、抖音、快手、微博等强登录墙/强反爬平台的 RRF 降权系数。
+  /// 不直接剔除，保证开放站点稳定排在前列，同时在全网仅该平台有结果时仍保留摘要兜底。
+  static const double loginWalledWeightMultiplier = 0.25;
+
+  /// 对百度百科等偶发触发前端 JS 质询（如 `__PARIS_CHALLENGE_START__`）站点的轻度降权系数，
+  /// 让维基百科、官方文档等更稳定可读的开放来源优先排在前面。
+  static const double softDemotedWeightMultiplier = 0.6;
   static const int rrfK = 60;
+
+  static const Set<String> loginWalledDomains = <String>{
+    'zhihu.com',
+    'xiaohongshu.com',
+    'xhslink.com',
+    'mp.weixin.qq.com',
+    'douyin.com',
+    'iesdouyin.com',
+    'kuaishou.com',
+    'chenzhongtech.com',
+    'weibo.com',
+    'weibo.cn',
+  };
+
+  static const Set<String> softDemotedDomains = <String>{
+    'baike.baidu.com',
+    'wapbaike.baidu.com',
+  };
+
+  static const Set<String> _loginWalledSourceLabels = <String>{
+    '知乎',
+    '知乎专栏',
+    '小红书',
+    '微信公众号',
+    '微信公众平台',
+    '抖音',
+    '抖音短视频',
+    '快手',
+    '微博',
+    '新浪微博',
+  };
+
+  static final RegExp _loginWalledTitleSuffixPattern = RegExp(
+    r'[\s\-_|—–·]+(?:知乎|知乎专栏|小红书|微信公众号|微信公众平台|抖音|快手|微博|新浪微博)\s*$',
+  );
   static const int defaultMaxResults = 8;
   static const int maxResultsLimit = 8;
   static const int defaultMaxContentChars = 5000;
-  static const int minReadableChars = 150;
+  static const int minReadableChars = 60;
+  static const int minMetaFallbackChars = 40;
 
   static const String unreadablePageMessage =
       '该页面无法直接读取，请尝试读取其他搜索结果链接。';
 
-  static const Set<String> _noiseTags = <String>{
+  static const Set<String> _hardNonContentTags = <String>{
     'script',
     'style',
     'noscript',
     'svg',
     'iframe',
     'canvas',
+    'template',
+    'link',
+    'meta',
+  };
+
+  static const Set<String> _noiseTags = <String>{
+    ..._hardNonContentTags,
     'nav',
     'header',
     'footer',
     'aside',
     'form',
     'button',
-    'template',
-    'link',
-    'meta',
   };
 
+  /// 仅匹配高度确定的噪声区块词元，避免 `has-sidebar`、`with-header`、`page-banner`
+  /// 等常见外层布局类名误删整页正文。
   static const Set<String> _noiseClassTokens = <String>{
     'ad',
     'ads',
     'advert',
     'advertisement',
     'adbox',
-    'banner',
     'sponsor',
     'sponsored',
     'sidebar',
-    'side',
     'comment',
     'comments',
     'commentlist',
-    'menu',
     'navbar',
-    'nav',
-    'navigation',
     'breadcrumb',
     'breadcrumbs',
-    'footer',
-    'header',
     'popup',
     'modal',
     'cookie',
@@ -108,6 +159,29 @@ class LocalWebParser {
     'pager',
     'guanggao',
     'tuiguang',
+  };
+
+  /// 若类名/ID 包含这些外层布局或正文语义修饰词，则绝不将其当作噪声节点删除。
+  static const Set<String> _layoutWrapperTokens = <String>{
+    'has',
+    'with',
+    'no',
+    'without',
+    'page',
+    'layout',
+    'wrapper',
+    'wrap',
+    'container',
+    'root',
+    'app',
+    'main',
+    'content',
+    'article',
+    'post',
+    'entry',
+    'detail',
+    'body',
+    'primary',
   };
 
   static const Set<String> _blockTags = <String>{
@@ -160,6 +234,7 @@ class LocalWebParser {
     '验证您是真人',
     '百度安全验证',
     'wappass.baidu.com',
+    '__paris_challenge_start__',
     'checking your browser',
     'just a moment',
     'attention required! | cloudflare',
@@ -175,6 +250,11 @@ class LocalWebParser {
 
   static final RegExp _metaCharsetPattern = RegExp(
     r'''<meta[^>]+charset\s*=\s*["']?\s*([a-zA-Z0-9._-]+)''',
+    caseSensitive: false,
+  );
+
+  static final RegExp _metaHttpEquivCharsetPattern = RegExp(
+    r'''<meta[^>]+content\s*=\s*["'][^"']*charset\s*=\s*([a-zA-Z0-9._-]+)''',
     caseSensitive: false,
   );
 
@@ -196,12 +276,14 @@ class LocalWebParser {
 
     String? charsetName = _extractCharsetFromHeader(contentTypeHeader);
     if (charsetName == null) {
-      final probeLen = bytes.length < 2048 ? bytes.length : 2048;
+      final probeLen = bytes.length < 8192 ? bytes.length : 8192;
       final headAscii = latin1.decode(
         Uint8List.sublistView(bytes, 0, probeLen),
         allowInvalid: true,
       );
-      charsetName = _metaCharsetPattern.firstMatch(headAscii)?.group(1);
+      charsetName =
+          _metaCharsetPattern.firstMatch(headAscii)?.group(1) ??
+          _metaHttpEquivCharsetPattern.firstMatch(headAscii)?.group(1);
     }
 
     if (charsetName != null) {
@@ -219,7 +301,31 @@ class LocalWebParser {
       }
     }
 
-    return utf8.decode(bytes, allowMalformed: true);
+    final utf8Text = utf8.decode(bytes, allowMalformed: true);
+    if (_hasHighReplacementRatio(utf8Text)) {
+      try {
+        final gbkText = gbk.decode(bytes);
+        if (!_hasHighReplacementRatio(gbkText)) {
+          return gbkText;
+        }
+      } catch (_) {
+        // 保持 UTF-8 容错解码结果。
+      }
+    }
+    return utf8Text;
+  }
+
+  static bool _hasHighReplacementRatio(String text) {
+    if (text.isEmpty) return false;
+    var malformed = 0;
+    final sampleLen = text.length < 4096 ? text.length : 4096;
+    for (var i = 0; i < sampleLen; i++) {
+      if (text.codeUnitAt(i) == 0xFFFD) {
+        malformed++;
+        if (malformed >= 6) return true;
+      }
+    }
+    return false;
   }
 
   static String? _extractCharsetFromHeader(String? contentTypeHeader) {
@@ -382,6 +488,14 @@ class LocalWebParser {
         }
       }
 
+      final muAttr = (container.attributes['mu'] ?? '').trim();
+      final hintUrl = _isHttpUrl(muAttr) ? muAttr : null;
+      final sourceElement =
+          container.querySelector('.cosc-source-text') ??
+          container.querySelector('.c-showurl') ??
+          container.querySelector('[class*="source"]');
+      final sourceLabel = _cleanInlineText(sourceElement?.text ?? '');
+
       rank++;
       hits.add(
         LocalSearchHit(
@@ -390,17 +504,93 @@ class LocalWebParser {
           snippet: snippet,
           engine: 'baidu',
           rank: rank,
+          hintUrl: hintUrl,
+          sourceLabel: sourceLabel.isEmpty ? null : sourceLabel,
         ),
       );
     }
     return hits;
   }
 
+  /// 判断某条搜索结果是否属于需要登录才能查看正文的强封闭平台。
+  static bool isLoginWalledHit(LocalSearchHit hit) {
+    if (_isLoginWalledUrl(hit.url) || _isLoginWalledUrl(hit.hintUrl)) {
+      return true;
+    }
+    final label = hit.sourceLabel?.trim() ?? '';
+    if (label.isNotEmpty) {
+      for (final marker in _loginWalledSourceLabels) {
+        if (label == marker || label.startsWith('$marker ')) {
+          return true;
+        }
+      }
+      if (label.contains('zhihu.com') ||
+          label.contains('xiaohongshu.com') ||
+          label.contains('mp.weixin.qq.com') ||
+          label.contains('douyin.com') ||
+          label.contains('kuaishou.com') ||
+          label.contains('weibo.com')) {
+        return true;
+      }
+    }
+    // 仅对无法直接看出目标域名的中转链接检查标题末尾平台后缀，避免误伤开放站点报道这些平台的文章。
+    final uri = Uri.tryParse(hit.url);
+    final isOpaqueRedirect =
+        uri != null &&
+        uri.host.toLowerCase().contains('baidu.com') &&
+        uri.path.contains('/link');
+    if (isOpaqueRedirect &&
+        _loginWalledTitleSuffixPattern.hasMatch(hit.title)) {
+      return true;
+    }
+    return false;
+  }
+
+  /// 计算单条搜索结果的站点可读性权重系数（1.0 / 0.6 / 0.25）。
+  static double domainWeightMultiplier(LocalSearchHit hit) {
+    if (isLoginWalledHit(hit)) return loginWalledWeightMultiplier;
+    if (_matchesDomainSet(hit.url, softDemotedDomains) ||
+        _matchesDomainSet(hit.hintUrl, softDemotedDomains)) {
+      return softDemotedWeightMultiplier;
+    }
+    final label = hit.sourceLabel?.trim() ?? '';
+    if (label == '百度百科' || label.contains('baike.baidu.com')) {
+      return softDemotedWeightMultiplier;
+    }
+    final uri = Uri.tryParse(hit.url);
+    final isOpaqueRedirect =
+        uri != null &&
+        uri.host.toLowerCase().contains('baidu.com') &&
+        uri.path.contains('/link');
+    if (isOpaqueRedirect &&
+        RegExp(r'[\s\-_|—–·]+百度百科\s*$').hasMatch(hit.title)) {
+      return softDemotedWeightMultiplier;
+    }
+    return 1.0;
+  }
+
+  static bool _isLoginWalledUrl(String? rawUrl) =>
+      _matchesDomainSet(rawUrl, loginWalledDomains);
+
+  static bool _matchesDomainSet(String? rawUrl, Set<String> domains) {
+    if (rawUrl == null || rawUrl.trim().isEmpty) return false;
+    final host = Uri.tryParse(rawUrl.trim())?.host.toLowerCase() ?? '';
+    if (host.isEmpty) return false;
+    for (final domain in domains) {
+      if (host == domain || host.endsWith('.$domain')) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   /// 使用 RRF（倒数排名融合）去重并合并 Bing（权重 1.2）与百度（权重 0.8）结果。
   ///
   /// - Bing 使用还原后的真实 URL（去除末尾斜杠）作为去重键；
   /// - 百度使用清洗后的标题（小写、去空格与标点）作为去重键；
-  /// - 若两家命中同一条，得分叠加并优先保留 Bing 的真实直链。
+  /// - 若两家命中同一条，得分叠加并优先保留 Bing 的真实直链；
+  /// - 对知乎、小红书、微信公众号、抖音、快手等需要登录的平台乘以降权系数，
+  ///   并对偶发反爬质询的百度百科轻度降权，让可直接抓取的开放站点优先排在前列。
   static List<LocalSearchHit> fuseSearchResults({
     required List<LocalSearchHit> bingHits,
     required List<LocalSearchHit> baiduHits,
@@ -413,9 +603,11 @@ class LocalWebParser {
     for (final hit in bingHits) {
       final urlKey = normalizeUrlDedupKey(hit.url);
       final titleKey = normalizeTitleDedupKey(hit.title);
-      final score = bingWeight / (rrfK + hit.rank);
+      final multiplier = domainWeightMultiplier(hit);
+      final score = (bingWeight * multiplier) / (rrfK + hit.rank);
 
-      final existing = byUrlKey[urlKey] ?? (titleKey.isNotEmpty ? byTitleKey[titleKey] : null);
+      final existing =
+          byUrlKey[urlKey] ?? (titleKey.isNotEmpty ? byTitleKey[titleKey] : null);
       if (existing != null) {
         existing.score += score;
         if (existing.snippet.isEmpty && hit.snippet.isNotEmpty) {
@@ -431,6 +623,7 @@ class LocalWebParser {
         engine: 'bing',
         score: score,
         firstOrder: entries.length,
+        weightMultiplier: multiplier,
       );
       entries.add(entry);
       if (urlKey.isNotEmpty) byUrlKey[urlKey] = entry;
@@ -440,18 +633,24 @@ class LocalWebParser {
     for (final hit in baiduHits) {
       final titleKey = normalizeTitleDedupKey(hit.title);
       if (titleKey.isEmpty) continue;
-      final score = baiduWeight / (rrfK + hit.rank);
+      final hitMultiplier = domainWeightMultiplier(hit);
 
       final existing = byTitleKey[titleKey];
       if (existing != null) {
-        // 两家命中同一条：叠加 RRF 得分并优先保留 Bing 真实直链。
-        existing.score += score;
+        // 两家命中同一条：叠加 RRF 得分并优先保留 Bing 真实直链；若任一侧命中更严格降权则同步收敛。
+        if (hitMultiplier < existing.weightMultiplier) {
+          existing.score *= hitMultiplier / existing.weightMultiplier;
+          existing.weightMultiplier = hitMultiplier;
+        }
+        existing.score +=
+            (baiduWeight * existing.weightMultiplier) / (rrfK + hit.rank);
         if (existing.snippet.isEmpty && hit.snippet.isNotEmpty) {
           existing.snippet = hit.snippet;
         }
         continue;
       }
 
+      final score = (baiduWeight * hitMultiplier) / (rrfK + hit.rank);
       final entry = _FusedEntry(
         title: hit.title,
         url: hit.url,
@@ -459,6 +658,7 @@ class LocalWebParser {
         engine: 'baidu',
         score: score,
         firstOrder: entries.length,
+        weightMultiplier: hitMultiplier,
       );
       entries.add(entry);
       byTitleKey[titleKey] = entry;
@@ -502,26 +702,31 @@ class LocalWebParser {
     return buffer.toString().trimRight();
   }
 
-  /// 检测百度/普通 HTML 中的客户端跳转链接（用于 `web_fetch` 自动跟随百度中转页）。
+  /// 检测百度/普通 HTML 中的客户端跳转链接（用于 `web_fetch` 自动跟随中转页）。
   static String? extractClientRedirectUrl(String html, String baseUrl) {
-    if (html.isEmpty || html.length > 65536) return null;
+    if (html.isEmpty || html.length > 262144) return null;
 
-    // 1. 百度 link?url 返回的 window.location.replace("...")
+    // 1. 百度 link?url 等返回的 JS 重定向（location.replace / location.href）
     final jsMatch = RegExp(
-      r'''window\.location\.replace\(\s*["'](https?://[^"']+)["']\s*\)''',
+      r'''(?:window|self|top)?\.?location(?:\.href)?\s*(?:\.replace\(\s*|=\s*)["'](https?://[^"'<>\\s]+)["']''',
       caseSensitive: false,
     ).firstMatch(html);
     if (jsMatch != null) {
       return jsMatch.group(1)?.trim();
     }
 
-    // 2. <meta http-equiv="refresh" content="0;url=...">
-    final metaMatch = RegExp(
-      r'''<meta[^>]+http-equiv\s*=\s*["']?refresh["']?[^>]+content\s*=\s*["'][^"']*url\s*=\s*([^"'\s>]+)''',
+    // 2. <meta http-equiv="refresh" content="0;url=...">（兼容属性顺序互换）
+    final metaTags = RegExp(
+      r'''<meta\b[^>]*http-equiv\s*=\s*["']?refresh["']?[^>]*>''',
       caseSensitive: false,
-    ).firstMatch(html);
-    if (metaMatch != null) {
-      final raw = metaMatch.group(1)?.trim() ?? '';
+    ).allMatches(html);
+    for (final tagMatch in metaTags) {
+      final tag = tagMatch.group(0) ?? '';
+      final urlMatch = RegExp(
+        r'''content\s*=\s*["'][^"']*?url\s*=\s*([^"'\s>;]+)''',
+        caseSensitive: false,
+      ).firstMatch(tag);
+      final raw = urlMatch?.group(1)?.trim() ?? '';
       if (raw.isNotEmpty) {
         return _resolveHref(raw, baseUrl);
       }
@@ -529,11 +734,11 @@ class LocalWebParser {
     return null;
   }
 
-  /// 网页正文清洗四步法：
-  /// 1. 提取 `<title>`；
-  /// 2. 删除噪声标签与广告/侧边栏/评论/菜单节点；
-  /// 3. 依次定位 `article` → `main` → `[role="main"]` → `body`；
-  /// 4. 提取纯文本、折叠空白与多余换行，并做反爬/过短兜底与字数截断。
+  /// 网页正文清洗（多级容错）：
+  /// 1. 预先提取 `<title>`、JSON-LD、内联 SPA 状态（`__NEXT_DATA__`/`__NUXT__`/`__INITIAL_STATE__`/`__remixContext`）与 Meta/OG 摘要；
+  /// 2. 安全剔除噪声节点（保护主语义祖先、外层布局容器及正文占比 >60% 的大容器）；
+  /// 3. 按 `article` → `main` → `[role="main"]` → 常见正文容器 → `body` 抽取正文；
+  /// 4. 若严格模式内容不足，自动回退温和模式（仅删脚本/样式等硬噪声），再回退 JSON-LD / 内联 SPA 状态 / Meta 摘要。
   static ExtractedWebPage extractWebPageContent(
     String html, {
     bool isPlainText = false,
@@ -550,10 +755,31 @@ class LocalWebParser {
 
     final document = html_parser.parse(html);
 
-    // 第一步：提取 title
-    final title = _cleanInlineText(document.querySelector('title')?.text ?? '');
+    // 第一步：在删除 <script>/<meta> 前预先提取标题、JSON-LD、Meta 摘要，并暂存潜在 SPA 状态脚本（仅在 Pass 3 延迟解析）
+    var title = _cleanInlineText(document.querySelector('title')?.text ?? '');
+    if (title.isEmpty) {
+      title = _extractMetaContent(document, const [
+        'meta[property="og:title"]',
+        'meta[name="twitter:title"]',
+      ]);
+    }
+    final jsonLdText = _extractJsonLdContent(document);
+    final embeddedStateCandidates = _collectEmbeddedStateScriptCandidates(
+      document,
+    );
+    final metaDescription = _extractMetaContent(document, const [
+      'meta[property="og:description"]',
+      'meta[name="description"]',
+      'meta[name="twitter:description"]',
+    ]);
 
-    // 第二步：在 DOM 树中彻底删除噪声节点
+    // 统计原始 body 纯文本基线（仅忽略脚本/样式），防止误删包裹全页的外层 div
+    final protectedAncestors = _collectSemanticAncestors(document);
+    final bodyBaselineLen = _estimateVisibleTextLength(
+      document.body ?? document.documentElement,
+    );
+
+    // 第二步：安全删除噪声节点
     final toRemove = <dom.Element>[];
     for (final element in document.querySelectorAll('*')) {
       final tag = element.localName?.toLowerCase() ?? '';
@@ -564,12 +790,21 @@ class LocalWebParser {
         continue;
       }
 
-      // 保护主语义容器不被误删
-      if (tag == 'article' || tag == 'main' || element.attributes['role'] == 'main') {
+      if (tag == 'article' ||
+          tag == 'main' ||
+          element.attributes['role'] == 'main' ||
+          protectedAncestors.contains(element)) {
         continue;
       }
 
       if (_hasNoiseClassOrId(element)) {
+        // 若该节点承载了整页 60% 以上的文本，它大概率是外层布局容器而非侧边栏/广告
+        if (bodyBaselineLen >= 200) {
+          final nodeLen = _estimateVisibleTextLength(element);
+          if (nodeLen * 100 >= bodyBaselineLen * 60) {
+            continue;
+          }
+        }
         toRemove.add(element);
       }
     }
@@ -577,27 +812,68 @@ class LocalWebParser {
       element.remove();
     }
 
-    // 第三步：按优先级定位正文主容器（article → main → [role="main"] → body）
-    final primaryCandidates = <dom.Element>[
-      ...document.querySelectorAll('article'),
-      ...document.querySelectorAll('main'),
-      ...document.querySelectorAll('[role="main"]'),
-    ];
+    // 第三步：按优先级定位正文主容器
+    var bestText = _extractBestContainerText(document);
 
-    String bestText = '';
-    for (final candidate in primaryCandidates) {
-      final text = _normalizePlainText(_extractStructuredText(candidate));
-      if (text.length >= minReadableChars && text.length > bestText.length) {
-        bestText = text;
+    // 温和回退（Pass 2）：仅当严格清洗后内容不足可读下限时，重新解析并只删除 script/style 等硬噪声
+    if (_countEffectiveChars(bestText) < minReadableChars) {
+      final gentleDoc = html_parser.parse(html);
+      for (final element in gentleDoc.querySelectorAll('*').toList()) {
+        final tag = element.localName?.toLowerCase() ?? '';
+        if (_hardNonContentTags.contains(tag)) {
+          element.remove();
+        }
+      }
+      final gentleBody = gentleDoc.body ?? gentleDoc.documentElement;
+      if (gentleBody != null) {
+        final gentleText = _normalizePlainText(
+          _extractStructuredText(gentleBody),
+        );
+        if (_countEffectiveChars(gentleText) > _countEffectiveChars(bestText)) {
+          bestText = gentleText;
+        }
       }
     }
 
-    if (bestText.length < minReadableChars) {
-      final body = document.body ?? document.documentElement;
-      if (body != null) {
-        final bodyText = _normalizePlainText(_extractStructuredText(body));
-        if (bodyText.length > bestText.length) {
-          bestText = bodyText;
+    // 若页面本身明确是反爬/安全验证拦截页，绝不用 Meta 拼凑假成功
+    final looksBlocked =
+        bestText.length < 600 && looksLikeChallengePage('$title\n$bestText');
+
+    // 结构化兜底（Pass 3）：常见 SPA / Next.js / Nuxt / Remix 页常把完整正文塞在 JSON-LD 或内联状态 JSON 中
+    if (!looksBlocked && _countEffectiveChars(bestText) < minReadableChars) {
+      final embeddedStateText = _extractEmbeddedStateContent(
+        embeddedStateCandidates,
+      );
+      final structuredCandidates = <String>[
+        if (jsonLdText.isNotEmpty) jsonLdText,
+        if (embeddedStateText.isNotEmpty) embeddedStateText,
+      ]..sort(
+        (a, b) => _countEffectiveChars(b).compareTo(_countEffectiveChars(a)),
+      );
+      final richestStructured =
+          structuredCandidates.isNotEmpty ? structuredCandidates.first : '';
+
+      if (_countEffectiveChars(richestStructured) >= minReadableChars) {
+        bestText = richestStructured;
+      } else {
+        final combinedMeta = <String>[
+          if (richestStructured.isNotEmpty) richestStructured,
+          if (metaDescription.isNotEmpty &&
+              !richestStructured.contains(metaDescription))
+            metaDescription,
+          if (bestText.isNotEmpty &&
+              !richestStructured.contains(bestText) &&
+              !metaDescription.contains(bestText))
+            bestText,
+        ].join('\n\n').trim();
+        if (_countEffectiveChars(combinedMeta) >= minMetaFallbackChars &&
+            !looksLikeChallengePage('$title\n$combinedMeta')) {
+          return _finalizeExtractedPage(
+            title: title,
+            text: combinedMeta,
+            maxChars: maxChars,
+            minCharsOverride: minMetaFallbackChars,
+          );
         }
       }
     }
@@ -609,16 +885,475 @@ class LocalWebParser {
     );
   }
 
+  static Set<dom.Element> _collectSemanticAncestors(dom.Document document) {
+    final ancestors = <dom.Element>{};
+    final anchors = document.querySelectorAll(
+      'article, main, [role="main"], .rich_media_content, .markdown-body, '
+      '.J-lemma-content, .lemma-summary, .main-content',
+    );
+    for (final anchor in anchors) {
+      var parent = anchor.parent;
+      while (parent != null) {
+        ancestors.add(parent);
+        parent = parent.parent;
+      }
+    }
+    return ancestors;
+  }
+
+  static int _estimateVisibleTextLength(dom.Element? root) {
+    if (root == null) return 0;
+    var count = 0;
+    void walk(dom.Node node) {
+      if (node is dom.Text) {
+        count += node.text.trim().length;
+        return;
+      }
+      if (node is dom.Element) {
+        final tag = node.localName?.toLowerCase() ?? '';
+        if (_hardNonContentTags.contains(tag)) return;
+        for (final child in node.nodes) {
+          walk(child);
+        }
+      }
+    }
+
+    walk(root);
+    return count;
+  }
+
+  static String _extractBestContainerText(dom.Document document) {
+    final primaryCandidates = <dom.Element>[
+      ...document.querySelectorAll('article'),
+      ...document.querySelectorAll('main'),
+      ...document.querySelectorAll('[role="main"]'),
+      ...document.querySelectorAll(
+        '.rich_media_content, .markdown-body, .article-content, '
+        '.post-content, .entry-content, .J-lemma-content, .lemma-summary, '
+        '.main-content, #js_content, #article-content, #content',
+      ),
+    ];
+
+    var bestText = '';
+    var bestEffective = 0;
+    for (final candidate in primaryCandidates) {
+      final text = _normalizePlainText(_extractStructuredText(candidate));
+      final effective = _countEffectiveChars(text);
+      if (effective >= minReadableChars && effective > bestEffective) {
+        bestText = text;
+        bestEffective = effective;
+      }
+    }
+
+    if (bestEffective < minReadableChars) {
+      final body = document.body ?? document.documentElement;
+      if (body != null) {
+        final bodyText = _normalizePlainText(_extractStructuredText(body));
+        final bodyEffective = _countEffectiveChars(bodyText);
+        if (bodyEffective > bestEffective) {
+          bestText = bodyText;
+        }
+      }
+    }
+
+    return bestText;
+  }
+
+  static String _extractMetaContent(
+    dom.Document document,
+    List<String> selectors,
+  ) {
+    for (final selector in selectors) {
+      final content = _cleanInlineText(
+        document.querySelector(selector)?.attributes['content'] ?? '',
+      );
+      if (content.isNotEmpty) return content;
+    }
+    return '';
+  }
+
+  static String _extractJsonLdContent(dom.Document document) {
+    final blocks = document.querySelectorAll(
+      'script[type="application/ld+json"]',
+    );
+    if (blocks.isEmpty) return '';
+
+    final collected = <String>[];
+    void visit(Object? node) {
+      if (node is List) {
+        for (final item in node) {
+          visit(item);
+        }
+        return;
+      }
+      if (node is Map) {
+        for (final key in const ['articleBody', 'text', 'description']) {
+          final value = node[key];
+          if (value is String) {
+            final cleaned = _normalizePlainText(value);
+            if (cleaned.isNotEmpty && !collected.contains(cleaned)) {
+              collected.add(cleaned);
+            }
+          }
+        }
+        final graph = node['@graph'];
+        if (graph != null) visit(graph);
+        final mainEntity = node['mainEntity'];
+        if (mainEntity != null) visit(mainEntity);
+      }
+    }
+
+    for (final block in blocks) {
+      final raw = block.text.trim();
+      if (raw.isEmpty || raw.length > 200000) continue;
+      try {
+        visit(jsonDecode(raw));
+      } catch (_) {
+        // 忽略非法 JSON-LD 块。
+      }
+    }
+
+    if (collected.isEmpty) return '';
+    collected.sort(
+      (a, b) => _countEffectiveChars(b).compareTo(_countEffectiveChars(a)),
+    );
+    return collected.first;
+  }
+
+  static const Set<String> _embeddedStateScriptIds = <String>{
+    '__next_data__',
+    '__nuxt_data__',
+    'initial-state',
+    'js-initialdata',
+    '__initial_data__',
+  };
+
+  static final RegExp _embeddedStateAssignmentPattern = RegExp(
+    r'''(?:window|self|globalThis)\s*\.\s*(?:__INITIAL_STATE__|__NUXT__|__PRELOADED_STATE__|__remixContext|__DATA__|INITIAL_DATA|PAGE_DATA)\s*=''',
+  );
+
+  static const Set<String> _preferredStateContentKeys = <String>{
+    'articlebody',
+    'articlecontent',
+    'postcontent',
+    'content',
+    'body',
+    'markdown',
+    'md',
+    'mdcontent',
+    'htmlcontent',
+    'richtext',
+    'text',
+    'detail',
+    'summary',
+    'abstract',
+    'excerpt',
+    'description',
+    'intro',
+    'lead',
+    'answer',
+  };
+
+  static final RegExp _htmlTagFragmentPattern = RegExp(
+    r'<\s*/?\s*(?:p|div|br|h[1-6]|li|ul|ol|blockquote|pre|section|article|span)\b',
+    caseSensitive: false,
+  );
+
+  static List<({String text, bool isJsonTag})>
+  _collectEmbeddedStateScriptCandidates(dom.Document document) {
+    final candidates = <({String text, bool isJsonTag})>[];
+    for (final script in document.querySelectorAll('script')) {
+      final type = (script.attributes['type'] ?? '').trim().toLowerCase();
+      if (type == 'application/ld+json') continue;
+      final id = (script.attributes['id'] ?? '').trim().toLowerCase();
+      final raw = script.text.trim();
+      if (raw.isEmpty || raw.length > 1000000) continue;
+
+      final isJsonTag =
+          _embeddedStateScriptIds.contains(id) ||
+          ((type == 'application/json' || type == 'text/json') &&
+              raw.length >= 80 &&
+              (raw.startsWith('{') || raw.startsWith('[')));
+      if (isJsonTag) {
+        candidates.add((text: raw, isJsonTag: true));
+        continue;
+      }
+
+      if (_embeddedStateAssignmentPattern.hasMatch(raw)) {
+        candidates.add((text: raw, isJsonTag: false));
+      }
+    }
+    return candidates;
+  }
+
+  /// 从 Next.js (`#__NEXT_DATA__`)、Nuxt (`#__NUXT_DATA__`/`window.__NUXT__`)、
+  /// Remix (`window.__remixContext`) 及 `window.__INITIAL_STATE__` 等内联水合 JSON 中抢救正文。
+  static String _extractEmbeddedStateContent(
+    List<({String text, bool isJsonTag})> candidates,
+  ) {
+    if (candidates.isEmpty) return '';
+
+    final preferredSegments = <String>[];
+    final arrayFallbackSegments = <String>[];
+    var visitedNodes = 0;
+    const maxVisitedNodes = 6000;
+    const maxDepth = 24;
+
+    void collectSegment(String raw, {required bool preferred}) {
+      final cleaned = _cleanStateStringValue(raw);
+      if (cleaned.isEmpty) return;
+      final effective = _countEffectiveChars(cleaned);
+      final minLen = preferred ? 24 : 45;
+      if (effective < minLen) return;
+      if (_looksLikeCodeOrNoise(cleaned)) return;
+
+      final target = preferred ? preferredSegments : arrayFallbackSegments;
+      for (final existing in target) {
+        if (existing == cleaned || existing.contains(cleaned)) return;
+      }
+      target.removeWhere((existing) => cleaned.contains(existing));
+      target.add(cleaned);
+    }
+
+    void walk(Object? node, {required int depth, required bool inPreferredKey}) {
+      if (node == null || depth > maxDepth || visitedNodes >= maxVisitedNodes) {
+        return;
+      }
+      visitedNodes++;
+
+      if (node is String) {
+        if (inPreferredKey) {
+          collectSegment(node, preferred: true);
+        } else if (depth <= 3) {
+          // Nuxt 3 `#__NUXT_DATA__` 等扁平数组格式没有对象键名，放宽顶层数组字符串兜底
+          collectSegment(node, preferred: false);
+        }
+        return;
+      }
+
+      if (node is List) {
+        for (final item in node) {
+          if (visitedNodes >= maxVisitedNodes) break;
+          walk(item, depth: depth + 1, inPreferredKey: inPreferredKey);
+        }
+        return;
+      }
+
+      if (node is Map) {
+        for (final entry in node.entries) {
+          if (visitedNodes >= maxVisitedNodes) break;
+          final key = entry.key.toString().toLowerCase();
+          final nextPreferred =
+              inPreferredKey || _preferredStateContentKeys.contains(key);
+          walk(
+            entry.value,
+            depth: depth + 1,
+            inPreferredKey: nextPreferred,
+          );
+        }
+      }
+    }
+
+    for (final candidate in candidates) {
+      if (visitedNodes >= maxVisitedNodes) break;
+      final parsed = candidate.isJsonTag
+          ? _tryDecodeJson(candidate.text)
+          : _extractAssignedJsonValue(candidate.text);
+      if (parsed != null) {
+        walk(parsed, depth: 0, inPreferredKey: false);
+      }
+    }
+
+    final chosen =
+        preferredSegments.isNotEmpty ? preferredSegments : arrayFallbackSegments;
+    if (chosen.isEmpty) return '';
+
+    final buffer = StringBuffer();
+    for (final segment in chosen) {
+      if (buffer.isNotEmpty) buffer.write('\n\n');
+      buffer.write(segment);
+      if (buffer.length >= defaultMaxContentChars * 2) break;
+    }
+    return _normalizePlainText(buffer.toString());
+  }
+
+  static Object? _tryDecodeJson(String raw) {
+    try {
+      return jsonDecode(raw);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// 从 `window.__INITIAL_STATE__ = {...};` 或 `window.__INITIAL_STATE__ = JSON.parse("...");`
+  /// 中安全截取首个括号配对完整的 JSON 值并解码。
+  static Object? _extractAssignedJsonValue(String script) {
+    for (final match in _embeddedStateAssignmentPattern.allMatches(script)) {
+      var index = match.end;
+      while (index < script.length &&
+          (script.codeUnitAt(index) == 0x20 ||
+              script.codeUnitAt(index) == 0x09 ||
+              script.codeUnitAt(index) == 0x0A ||
+              script.codeUnitAt(index) == 0x0D)) {
+        index++;
+      }
+      if (index >= script.length) continue;
+
+      // 兼容 JSON.parse("...") 包装形式
+      if (script.startsWith('JSON.parse(', index)) {
+        var strStart = index + 'JSON.parse('.length;
+        while (strStart < script.length &&
+            script.codeUnitAt(strStart) == 0x20) {
+          strStart++;
+        }
+        final literal = _extractQuotedStringLiteral(script, strStart);
+        if (literal != null) {
+          final innerJson = _tryDecodeJson(literal);
+          if (innerJson is String) {
+            final parsed = _tryDecodeJson(innerJson);
+            if (parsed != null) return parsed;
+          }
+        }
+        continue;
+      }
+
+      final ch = script.codeUnitAt(index);
+      if (ch == 0x7B /* { */ || ch == 0x5B /* [ */) {
+        final slice = _extractBalancedJsonLiteral(script, index);
+        if (slice != null) {
+          final parsed = _tryDecodeJson(slice);
+          if (parsed != null) return parsed;
+        }
+      }
+    }
+    return null;
+  }
+
+  static String? _extractQuotedStringLiteral(String source, int start) {
+    if (start >= source.length || source.codeUnitAt(start) != 0x22 /* " */) {
+      return null;
+    }
+    var escaped = false;
+    for (var i = start + 1; i < source.length; i++) {
+      final c = source.codeUnitAt(i);
+      if (escaped) {
+        escaped = false;
+        continue;
+      }
+      if (c == 0x5C /* \ */) {
+        escaped = true;
+        continue;
+      }
+      if (c == 0x22 /* " */) {
+        return source.substring(start, i + 1);
+      }
+    }
+    return null;
+  }
+
+  static String? _extractBalancedJsonLiteral(String source, int start) {
+    if (start >= source.length) return null;
+    final openChar = source.codeUnitAt(start);
+    if (openChar != 0x7B /* { */ && openChar != 0x5B /* [ */) return null;
+
+    var depth = 0;
+    var inString = false;
+    var escaped = false;
+    for (var i = start; i < source.length; i++) {
+      final c = source.codeUnitAt(i);
+      if (inString) {
+        if (escaped) {
+          escaped = false;
+        } else if (c == 0x5C /* \ */) {
+          escaped = true;
+        } else if (c == 0x22 /* " */) {
+          inString = false;
+        }
+        continue;
+      }
+      if (c == 0x22 /* " */) {
+        inString = true;
+      } else if (c == 0x7B /* { */ || c == 0x5B /* [ */) {
+        depth++;
+      } else if (c == 0x7D /* } */ || c == 0x5D /* ] */) {
+        depth--;
+        if (depth == 0) {
+          return source.substring(start, i + 1);
+        }
+      }
+    }
+    return null;
+  }
+
+  static String _cleanStateStringValue(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return '';
+    if (_htmlTagFragmentPattern.hasMatch(trimmed)) {
+      final fragment = html_parser.parseFragment(trimmed);
+      for (final el in fragment.querySelectorAll('*').toList()) {
+        final tag = el.localName?.toLowerCase() ?? '';
+        if (_hardNonContentTags.contains(tag)) {
+          el.remove();
+        }
+      }
+      return _normalizePlainText(_extractStructuredText(fragment));
+    }
+    return _normalizePlainText(trimmed);
+  }
+
+  static bool _looksLikeCodeOrNoise(String text) {
+    final lower = text.toLowerCase();
+    if (lower.startsWith('http://') ||
+        lower.startsWith('https://') ||
+        lower.startsWith('data:') ||
+        lower.startsWith('blob:') ||
+        lower.startsWith('javascript:') ||
+        lower.startsWith('//')) {
+      return true;
+    }
+    if (lower.contains('function(') ||
+        lower.contains('function (') ||
+        lower.contains('=> {') ||
+        lower.contains('@media') ||
+        lower.contains('background-color:') ||
+        lower.contains('border-radius:') ||
+        lower.contains('var(--') ||
+        lower.contains('<svg')) {
+      return true;
+    }
+    // 纯符号/路径/编码串（有效字母或中文占比过低）
+    var readableChars = 0;
+    var totalNonSpace = 0;
+    for (final rune in text.runes) {
+      if (rune <= 0x20) continue;
+      totalNonSpace++;
+      final isAsciiAlphaNum =
+          (rune >= 0x30 && rune <= 0x39) ||
+          (rune >= 0x41 && rune <= 0x5A) ||
+          (rune >= 0x61 && rune <= 0x7A);
+      final isCjk = rune >= 0x4E00 && rune <= 0x9FFF;
+      if (isAsciiAlphaNum || isCjk) {
+        readableChars++;
+      }
+    }
+    if (totalNonSpace == 0) return true;
+    return readableChars * 100 < totalNonSpace * 45;
+  }
+
+  static int _countEffectiveChars(String text) =>
+      text.replaceAll(RegExp(r'\s+'), '').length;
+
   static ExtractedWebPage _finalizeExtractedPage({
     required String title,
     required String text,
     required int maxChars,
+    int minCharsOverride = minReadableChars,
   }) {
-    final effectiveChars = text.replaceAll(RegExp(r'\s+'), '').length;
+    final effectiveChars = _countEffectiveChars(text);
     final looksBlocked =
         text.length < 600 && looksLikeChallengePage('$title\n$text');
 
-    if (effectiveChars < minReadableChars || looksBlocked) {
+    if (effectiveChars < minCharsOverride || looksBlocked) {
       return ExtractedWebPage(
         title: title,
         content: '',
@@ -685,13 +1420,17 @@ class LocalWebParser {
             .toLowerCase();
     if (raw.trim().isEmpty) return false;
     final tokens = raw.split(RegExp(r'[\s_\-:]+'));
+    var matchedNoise = false;
     for (final token in tokens) {
       if (token.isEmpty) continue;
+      if (_layoutWrapperTokens.contains(token)) {
+        return false;
+      }
       if (_noiseClassTokens.contains(token)) {
-        return true;
+        matchedNoise = true;
       }
     }
-    return false;
+    return matchedNoise;
   }
 
   static bool _hasAncestorIn(dom.Element element, Set<dom.Element> ancestors) {
@@ -722,6 +1461,12 @@ class LocalWebParser {
           walk(child);
         }
         if (isBlock) buffer.write('\n');
+        return;
+      }
+      if (current is dom.DocumentFragment || current is dom.Document) {
+        for (final child in current.nodes) {
+          walk(child);
+        }
       }
     }
 
@@ -774,6 +1519,7 @@ class _FusedEntry {
     required this.engine,
     required this.score,
     required this.firstOrder,
+    this.weightMultiplier = 1.0,
   });
 
   final String title;
@@ -782,6 +1528,7 @@ class _FusedEntry {
   final String engine;
   double score;
   final int firstOrder;
+  double weightMultiplier;
 }
 
 /// 顶层 Isolate 入口：并发解析 Bing 与百度 HTML 并执行 RRF 融合。
