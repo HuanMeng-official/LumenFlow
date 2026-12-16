@@ -299,6 +299,8 @@
   "toolResult": "結果",
   "toolCallRunning": "行之中…",
   "toolResultEmpty": "（無所得）",
+  "toolResultShowMore": "展觀全篇",
+  "toolResultShowLess": "收合",
   "downloadDirectory": "拓本之所",
   "externalStorageDirectory": "外庫",
   "appDocumentsDirectory": "本器書閣",

@@ -145,14 +145,14 @@ class _SwiftDisclosureGroupState extends State<SwiftDisclosureGroup>
                 if (t <= 0.001 && !widget.isExpanded) {
                   return const SizedBox.shrink();
                 }
+                if (t >= 0.999 && widget.isExpanded) {
+                  return child!;
+                }
                 return ClipRect(
                   child: Align(
                     alignment: Alignment.topCenter,
                     heightFactor: t,
-                    child: Opacity(
-                      opacity: Curves.easeOut.transform(t),
-                      child: child,
-                    ),
+                    child: child,
                   ),
                 );
               },

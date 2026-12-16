@@ -625,7 +625,7 @@ class _MessageBubbleState extends State<MessageBubble>
   }
 
   @override
-  bool get wantKeepAlive => false;
+  bool get wantKeepAlive => _isReasoningExpanded;
 
   @override
   void didUpdateWidget(covariant MessageBubble oldWidget) {
@@ -633,6 +633,7 @@ class _MessageBubbleState extends State<MessageBubble>
     if (oldWidget.message.toolCalls.isEmpty &&
         widget.message.toolCalls.isNotEmpty) {
       _isReasoningExpanded = true;
+      updateKeepAlive();
     }
   }
 
@@ -1016,6 +1017,7 @@ class _MessageBubbleState extends State<MessageBubble>
                                           setState(() {
                                             _isReasoningExpanded = expanded;
                                           });
+                                          updateKeepAlive();
                                         },
                                         radius: SwiftRadius.md,
                                         header: Row(
@@ -1079,10 +1081,14 @@ class _MessageBubbleState extends State<MessageBubble>
                                                   crossAxisAlignment:
                                                       CrossAxisAlignment.start,
                                                   children: [
-                                                    for (final call
-                                                        in toolCalls)
+                                                    for (var i = 0;
+                                                        i < toolCalls.length;
+                                                        i++)
                                                       _ToolCallView(
-                                                        call: call,
+                                                        key: ValueKey(
+                                                          '${toolCalls[i].id}_$i',
+                                                        ),
+                                                        call: toolCalls[i],
                                                         l10n: l10n,
                                                         fallback: cjkFallback,
                                                       ),
@@ -1728,6 +1734,7 @@ class _MessageBubbleState extends State<MessageBubble>
 /// 思考区里的一次工具调用，可展开查看参数与结果。
 class _ToolCallView extends StatefulWidget {
   const _ToolCallView({
+    super.key,
     required this.call,
     required this.l10n,
     required this.fallback,
@@ -1742,7 +1749,33 @@ class _ToolCallView extends StatefulWidget {
 }
 
 class _ToolCallViewState extends State<_ToolCallView> {
+  static const int _resultPreviewMaxLines = 12;
+  static const int _resultPreviewMaxChars = 600;
+
   bool _expanded = false;
+  bool _showFullResult = false;
+
+  /// 为过长的工具结果生成预览片段，避免在消息列表内嵌套纵向滚动容器抢占桌面滚轮。
+  ({String text, bool truncated}) _formatResultPreview(String text) {
+    final lines = text.split('\n');
+    var truncated = false;
+    var preview = text;
+    if (lines.length > _resultPreviewMaxLines) {
+      preview = lines.take(_resultPreviewMaxLines).join('\n');
+      truncated = true;
+    }
+    if (preview.characters.length > _resultPreviewMaxChars) {
+      preview = preview.characters
+          .take(_resultPreviewMaxChars)
+          .toString()
+          .trimRight();
+      truncated = true;
+    }
+    if (truncated) {
+      preview = '$preview…';
+    }
+    return (text: preview, truncated: truncated);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1844,60 +1877,111 @@ class _ToolCallViewState extends State<_ToolCallView> {
             radius: 8,
             color: SwiftColors.fillSoft(context),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (arguments.trim().isNotEmpty) ...[
-                Text(
-                  l10n.toolArguments,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: secondaryColor,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                SelectableText(
-                  arguments,
-                  scrollPhysics: const NeverScrollableScrollPhysics(),
-                  style: TextStyle(
-                    fontSize: 12,
-                    height: 1.4,
-                    color: labelColor,
-                    fontFamily: 'JetBrains Mono',
-                    fontFamilyFallback: monospaceFallback,
-                  ),
-                ),
-              ],
-              if (result != null) ...[
-                if (arguments.trim().isNotEmpty) const SizedBox(height: 8),
-                Text(
-                  l10n.toolResult,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: call.isError ? errorColor : secondaryColor,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 260),
-                  child: SingleChildScrollView(
-                    child: SelectableText(
-                      result.isEmpty ? l10n.toolResultEmpty : result,
-                      scrollPhysics: const NeverScrollableScrollPhysics(),
-                      style: TextStyle(
-                        fontSize: 12,
-                        height: 1.4,
-                        color: call.isError ? errorColor : labelColor,
-                        fontFamily: 'JetBrains Mono',
-                        fontFamilyFallback: monospaceFallback,
-                      ),
+          child: SelectableRegion(
+            selectionControls: cupertinoTextSelectionControls,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (arguments.trim().isNotEmpty) ...[
+                  Text(
+                    l10n.toolArguments,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: secondaryColor,
                     ),
                   ),
-                ),
+                  const SizedBox(height: 4),
+                  Text(
+                    arguments,
+                    style: TextStyle(
+                      fontSize: 12,
+                      height: 1.4,
+                      color: labelColor,
+                      fontFamily: 'JetBrains Mono',
+                      fontFamilyFallback: monospaceFallback,
+                    ),
+                  ),
+                ],
+                if (result != null) ...[
+                  if (arguments.trim().isNotEmpty) const SizedBox(height: 8),
+                  Text(
+                    l10n.toolResult,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: call.isError ? errorColor : secondaryColor,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Builder(
+                    builder: (context) {
+                      final rawResult =
+                          result.isEmpty ? l10n.toolResultEmpty : result;
+                      final preview = _formatResultPreview(rawResult);
+                      final displayText =
+                          _showFullResult || !preview.truncated
+                              ? rawResult
+                              : preview.text;
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            displayText,
+                            style: TextStyle(
+                              fontSize: 12,
+                              height: 1.4,
+                              color: call.isError ? errorColor : labelColor,
+                              fontFamily: 'JetBrains Mono',
+                              fontFamilyFallback: monospaceFallback,
+                            ),
+                          ),
+                          if (preview.truncated) ...[
+                            const SizedBox(height: 6),
+                            SwiftPressable(
+                              onPressed: () {
+                                setState(() {
+                                  _showFullResult = !_showFullResult;
+                                });
+                              },
+                              radius: 6,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 3,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    _showFullResult
+                                        ? l10n.toolResultShowLess
+                                        : l10n.toolResultShowMore,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: SwiftColors.accent(context),
+                                      fontFamilyFallback: widget.fallback,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 2),
+                                  Icon(
+                                    _showFullResult
+                                        ? CupertinoIcons.chevron_up
+                                        : CupertinoIcons.chevron_down,
+                                    size: 11,
+                                    color: SwiftColors.accent(context),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ],
+                      );
+                    },
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

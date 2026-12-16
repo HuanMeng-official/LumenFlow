@@ -763,6 +763,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get toolResultEmpty => '(결과 없음)';
 
   @override
+  String get toolResultShowMore => '전체 보기';
+
+  @override
+  String get toolResultShowLess => '접기';
+
+  @override
   String get downloadDirectory => '다운로드 디렉터리';
 
   @override

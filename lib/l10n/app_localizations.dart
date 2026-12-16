@@ -1540,6 +1540,18 @@ abstract class AppLocalizations {
   /// **'(empty result)'**
   String get toolResultEmpty;
 
+  /// No description provided for @toolResultShowMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get toolResultShowMore;
+
+  /// No description provided for @toolResultShowLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get toolResultShowLess;
+
   /// No description provided for @downloadDirectory.
   ///
   /// In en, this message translates to:

@@ -377,6 +377,8 @@
   "toolResult": "Result",
   "toolCallRunning": "Running…",
   "toolResultEmpty": "(empty result)",
+  "toolResultShowMore": "Show all",
+  "toolResultShowLess": "Show less",
   "downloadDirectory": "Download Directory",
   "externalStorageDirectory": "External Storage Directory",
   "appDocumentsDirectory": "App Documents Directory",

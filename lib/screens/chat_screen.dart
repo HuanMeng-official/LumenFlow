@@ -2271,7 +2271,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                       ),
                       itemCount: _messages.length + (_isLoading ? 1 : 0),
                       physics: const AlwaysScrollableScrollPhysics(),
-                      addAutomaticKeepAlives: false,
+                      addAutomaticKeepAlives: true,
                       addRepaintBoundaries: true,
                       scrollCacheExtent: ScrollCacheExtent.pixels(500),
                       itemBuilder: (context, index) {

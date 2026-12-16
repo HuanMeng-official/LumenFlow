@@ -299,6 +299,8 @@
   "toolResult": "Resultado",
   "toolCallRunning": "Ejecutando…",
   "toolResultEmpty": "(resultado vacío)",
+  "toolResultShowMore": "Mostrar todo",
+  "toolResultShowLess": "Mostrar menos",
   "downloadDirectory": "Directorio de descargas",
   "externalStorageDirectory": "Directorio de almacenamiento externo",
   "appDocumentsDirectory": "Directorio de documentos de la app",

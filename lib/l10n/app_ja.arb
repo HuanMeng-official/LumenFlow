@@ -299,6 +299,8 @@
   "toolResult": "結果",
   "toolCallRunning": "実行中…",
   "toolResultEmpty": "（結果なし）",
+  "toolResultShowMore": "すべて表示",
+  "toolResultShowLess": "折りたたむ",
   "downloadDirectory": "ダウンロードディレクトリ",
   "externalStorageDirectory": "外部ストレージディレクトリ",
   "appDocumentsDirectory": "アプリ文書ディレクトリ",

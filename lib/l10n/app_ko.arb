@@ -299,6 +299,8 @@
   "toolResult": "결과",
   "toolCallRunning": "실행 중…",
   "toolResultEmpty": "(결과 없음)",
+  "toolResultShowMore": "전체 보기",
+  "toolResultShowLess": "접기",
   "downloadDirectory": "다운로드 디렉터리",
   "externalStorageDirectory": "외부 저장 디렉터리",
   "appDocumentsDirectory": "앱 문서 디렉터리",

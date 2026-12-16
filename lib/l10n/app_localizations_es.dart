@@ -763,6 +763,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get toolResultEmpty => '(resultado vacío)';
 
   @override
+  String get toolResultShowMore => 'Mostrar todo';
+
+  @override
+  String get toolResultShowLess => 'Mostrar menos';
+
+  @override
   String get downloadDirectory => 'Directorio de descargas';
 
   @override

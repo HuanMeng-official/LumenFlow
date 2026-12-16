@@ -763,6 +763,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get toolResultEmpty => '（結果なし）';
 
   @override
+  String get toolResultShowMore => 'すべて表示';
+
+  @override
+  String get toolResultShowLess => '折りたたむ';
+
+  @override
   String get downloadDirectory => 'ダウンロードディレクトリ';
 
   @override

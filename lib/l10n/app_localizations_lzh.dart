@@ -763,6 +763,12 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get toolResultEmpty => '（無所得）';
 
   @override
+  String get toolResultShowMore => '展觀全篇';
+
+  @override
+  String get toolResultShowLess => '收合';
+
+  @override
   String get downloadDirectory => '拓本之所';
 
   @override

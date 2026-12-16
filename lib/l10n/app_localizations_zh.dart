@@ -763,6 +763,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get toolResultEmpty => '（空结果）';
 
   @override
+  String get toolResultShowMore => '展开全部';
+
+  @override
+  String get toolResultShowLess => '收起';
+
+  @override
   String get downloadDirectory => '下载目录';
 
   @override

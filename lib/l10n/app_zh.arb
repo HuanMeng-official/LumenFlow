@@ -347,6 +347,8 @@
   "toolResult": "结果",
   "toolCallRunning": "执行中…",
   "toolResultEmpty": "（空结果）",
+  "toolResultShowMore": "展开全部",
+  "toolResultShowLess": "收起",
   "downloadDirectory": "下载目录",
   "externalStorageDirectory": "外部存储目录",
   "appDocumentsDirectory": "应用文档目录",

@@ -763,6 +763,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toolResultEmpty => '(empty result)';
 
   @override
+  String get toolResultShowMore => 'Show all';
+
+  @override
+  String get toolResultShowLess => 'Show less';
+
+  @override
   String get downloadDirectory => 'Download Directory';
 
   @override
