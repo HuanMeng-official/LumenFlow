@@ -657,6 +657,27 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tapToChangeAvatar => 'Toca para cambiar el avatar';
 
   @override
+  String get avatarFrame => 'Marco de avatar';
+
+  @override
+  String get avatarFrameSubtitle => 'Elige un marco para tu avatar, se aplica al instante';
+
+  @override
+  String get avatarFrameNone => 'Ninguno';
+
+  @override
+  String get avatarFrameLiquidGlass => 'Prisma líquido';
+
+  @override
+  String get avatarFrameSakura => 'Sakura';
+
+  @override
+  String get avatarFrameCatEars => 'Orejas de gato';
+
+  @override
+  String get avatarFrameButterfly => 'Mariposa';
+
+  @override
   String get username => 'Nombre de usuario';
 
   @override

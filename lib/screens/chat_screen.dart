@@ -187,6 +187,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     // 添加生命周期观察者
     WidgetsBinding.instance.addObserver(this);
     _presetRepository.addListener(_onPresetsChanged);
+    UserService.profileNotifier.addListener(_onUserProfileChanged);
 
     widget.controller?.attach(
       owner: this,
@@ -253,12 +254,22 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
   }
 
+  /// 用户资料（头像、头像框、用户名）修改后实时同步聊天气泡头像。
+  void _onUserProfileChanged() {
+    final updated = UserService.profileNotifier.value;
+    if (!mounted || updated == null) return;
+    setState(() {
+      _userProfile = updated;
+    });
+  }
+
   List<PromptPreset> get _presets => _presetRepository.presets;
 
   @override
   void dispose() {
     _conversationSessionToken++;
     _presetRepository.removeListener(_onPresetsChanged);
+    UserService.profileNotifier.removeListener(_onUserProfileChanged);
     widget.controller?.detach(this);
     // 取消所有定时器与局部刷新器
     _setStateTimer?.cancel();

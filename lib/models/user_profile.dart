@@ -1,18 +1,24 @@
+import 'avatar_frame.dart';
+
 class UserProfile {
   final String id;
   final String username;
   final String? avatarPath;
   final String? avatarEmoji;
+  final String avatarFrameId;
   final String? gender;
   final DateTime? birthday;
   final DateTime createdAt;
   final DateTime updatedAt;
+
+  AvatarFrame get avatarFrame => AvatarFrame.fromId(avatarFrameId);
 
   UserProfile({
     required this.id,
     required this.username,
     this.avatarPath,
     this.avatarEmoji,
+    this.avatarFrameId = 'none',
     this.gender,
     this.birthday,
     required this.createdAt,
@@ -25,6 +31,7 @@ class UserProfile {
     String? avatarPath,
     bool clearAvatarPath = false,
     String? avatarEmoji,
+    String? avatarFrameId,
     String? gender,
     DateTime? birthday,
     DateTime? createdAt,
@@ -35,6 +42,7 @@ class UserProfile {
       username: username ?? this.username,
       avatarPath: clearAvatarPath ? null : (avatarPath ?? this.avatarPath),
       avatarEmoji: avatarEmoji ?? this.avatarEmoji,
+      avatarFrameId: avatarFrameId ?? this.avatarFrameId,
       gender: gender ?? this.gender,
       birthday: birthday ?? this.birthday,
       createdAt: createdAt ?? this.createdAt,
@@ -48,6 +56,7 @@ class UserProfile {
       'username': username,
       'avatarPath': avatarPath,
       'avatarEmoji': avatarEmoji,
+      'avatarFrameId': avatarFrameId,
       'gender': gender,
       'birthday': birthday?.toIso8601String(),
       'createdAt': createdAt.toIso8601String(),
@@ -61,6 +70,7 @@ class UserProfile {
       username: json['username'] as String,
       avatarPath: json['avatarPath'] as String?,
       avatarEmoji: json['avatarEmoji'] as String?,
+      avatarFrameId: AvatarFrame.fromId(json['avatarFrameId'] as String?).id,
       gender: json['gender'] as String?,
       birthday: json['birthday'] != null ? DateTime.parse(json['birthday'] as String) : null,
       createdAt: DateTime.parse(json['createdAt'] as String),

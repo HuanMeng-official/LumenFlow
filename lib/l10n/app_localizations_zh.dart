@@ -657,6 +657,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tapToChangeAvatar => '点击更换头像';
 
   @override
+  String get avatarFrame => '头像框';
+
+  @override
+  String get avatarFrameSubtitle => '选择头像装饰，全局即时生效';
+
+  @override
+  String get avatarFrameNone => '无';
+
+  @override
+  String get avatarFrameLiquidGlass => '液态棱镜';
+
+  @override
+  String get avatarFrameSakura => '樱花物语';
+
+  @override
+  String get avatarFrameCatEars => '软萌猫耳';
+
+  @override
+  String get avatarFrameButterfly => '幻蝶轻舞';
+
+  @override
   String get username => '用户名';
 
   @override

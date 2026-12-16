@@ -54,6 +54,7 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
     );
     _presetRepository.addListener(_onPresetsChanged);
     _presetRepository.ensureLoaded();
+    UserService.profileNotifier.addListener(_onUserProfileChanged);
     _loadUserProfile();
   }
 
@@ -61,7 +62,16 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
   void dispose() {
     _sidebarController.dispose();
     _presetRepository.removeListener(_onPresetsChanged);
+    UserService.profileNotifier.removeListener(_onUserProfileChanged);
     super.dispose();
+  }
+
+  void _onUserProfileChanged() {
+    final updated = UserService.profileNotifier.value;
+    if (!mounted || updated == null) return;
+    setState(() {
+      _userProfile = updated;
+    });
   }
 
   void _toggleSidebar() {

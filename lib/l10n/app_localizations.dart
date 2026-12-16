@@ -1348,6 +1348,48 @@ abstract class AppLocalizations {
   /// **'Tap to change avatar'**
   String get tapToChangeAvatar;
 
+  /// No description provided for @avatarFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Avatar Frame'**
+  String get avatarFrame;
+
+  /// No description provided for @avatarFrameSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a frame for your avatar, applied everywhere instantly'**
+  String get avatarFrameSubtitle;
+
+  /// No description provided for @avatarFrameNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get avatarFrameNone;
+
+  /// No description provided for @avatarFrameLiquidGlass.
+  ///
+  /// In en, this message translates to:
+  /// **'Liquid Prism'**
+  String get avatarFrameLiquidGlass;
+
+  /// No description provided for @avatarFrameSakura.
+  ///
+  /// In en, this message translates to:
+  /// **'Sakura'**
+  String get avatarFrameSakura;
+
+  /// No description provided for @avatarFrameCatEars.
+  ///
+  /// In en, this message translates to:
+  /// **'Cat Ears'**
+  String get avatarFrameCatEars;
+
+  /// No description provided for @avatarFrameButterfly.
+  ///
+  /// In en, this message translates to:
+  /// **'Butterfly'**
+  String get avatarFrameButterfly;
+
   /// No description provided for @username.
   ///
   /// In en, this message translates to:

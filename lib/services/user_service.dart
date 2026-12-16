@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:path/path.dart' as path;
 import '../utils/path_utils.dart';
@@ -7,6 +8,10 @@ import '../models/user_profile.dart';
 
 class UserService {
   static const String _userProfileKey = 'user_profile';
+
+  /// 全局用户资料变更通知，确保在设置页修改头像或头像框后侧栏与聊天气泡实时同步。
+  static final ValueNotifier<UserProfile?> profileNotifier =
+      ValueNotifier<UserProfile?>(null);
 
   Future<UserProfile> getUserProfile() async {
     final prefs = await SharedPreferences.getInstance();
@@ -21,21 +26,28 @@ class UserService {
     try {
       final decoded = jsonDecode(profileString);
       if (decoded is Map<String, dynamic>) {
-        return UserProfile.fromJson(decoded);
+        final profile = UserProfile.fromJson(decoded);
+        profileNotifier.value = profile;
+        return profile;
       }
       if (decoded is Map) {
-        return UserProfile.fromJson(decoded.cast<String, dynamic>());
+        final profile = UserProfile.fromJson(decoded.cast<String, dynamic>());
+        profileNotifier.value = profile;
+        return profile;
       }
     } catch (_) {
       // 损坏的本地资料 JSON 安全回退到默认资料，避免启动崩溃。
     }
-    return UserProfile.getDefault();
+    final fallback = UserProfile.getDefault();
+    profileNotifier.value = fallback;
+    return fallback;
   }
 
   Future<void> saveUserProfile(UserProfile profile) async {
     final prefs = await SharedPreferences.getInstance();
     final updatedProfile = profile.copyWith(updatedAt: DateTime.now());
     await prefs.setString(_userProfileKey, jsonEncode(updatedProfile.toJson()));
+    profileNotifier.value = updatedProfile;
   }
 
   Future<String> saveAvatarImage(File imageFile) async {

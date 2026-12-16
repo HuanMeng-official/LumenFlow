@@ -657,6 +657,27 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tapToChangeAvatar => 'タップしてアバターを変更';
 
   @override
+  String get avatarFrame => 'アバターフレーム';
+
+  @override
+  String get avatarFrameSubtitle => 'アバターの装飾を選択（すぐに全体へ反映）';
+
+  @override
+  String get avatarFrameNone => 'なし';
+
+  @override
+  String get avatarFrameLiquidGlass => 'プリズム';
+
+  @override
+  String get avatarFrameSakura => '桜の舞';
+
+  @override
+  String get avatarFrameCatEars => 'ねこみみ';
+
+  @override
+  String get avatarFrameButterfly => '幻蝶';
+
+  @override
   String get username => 'ユーザー名';
 
   @override

@@ -657,6 +657,27 @@ class AppLocalizationsKo extends AppLocalizations {
   String get tapToChangeAvatar => '탭하여 아바타 변경';
 
   @override
+  String get avatarFrame => '아바타 프레임';
+
+  @override
+  String get avatarFrameSubtitle => '아바타 장식 선택, 즉시 전체 적용';
+
+  @override
+  String get avatarFrameNone => '없음';
+
+  @override
+  String get avatarFrameLiquidGlass => '리퀴드 프리즘';
+
+  @override
+  String get avatarFrameSakura => '벚꽃';
+
+  @override
+  String get avatarFrameCatEars => '고양이 귀';
+
+  @override
+  String get avatarFrameButterfly => '나비';
+
+  @override
   String get username => '사용자 이름';
 
   @override

@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
+import '../models/avatar_frame.dart';
 import '../models/user_profile.dart';
 import '../services/user_service.dart';
 import '../utils/app_theme.dart';
@@ -180,6 +181,170 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     );
   }
 
+  Future<void> _onAvatarFrameChanged(AvatarFrame frame) async {
+    if (_userProfile == null || _userProfile!.avatarFrame == frame) return;
+    final updated = _userProfile!.copyWith(avatarFrameId: frame.id);
+    setState(() => _userProfile = updated);
+    await _userService.saveUserProfile(updated);
+  }
+
+  String _avatarFrameLabel(AppLocalizations l10n, AvatarFrame frame) {
+    switch (frame) {
+      case AvatarFrame.none:
+        return l10n.avatarFrameNone;
+      case AvatarFrame.liquidGlass:
+        return l10n.avatarFrameLiquidGlass;
+      case AvatarFrame.sakura:
+        return l10n.avatarFrameSakura;
+      case AvatarFrame.catEars:
+        return l10n.avatarFrameCatEars;
+      case AvatarFrame.butterfly:
+        return l10n.avatarFrameButterfly;
+    }
+  }
+
+  Widget _buildAvatarFramePicker(BuildContext context, AppLocalizations l10n) {
+    final profile = _userProfile!;
+    final selectedFrame = profile.avatarFrame;
+    final accent = SwiftColors.accent(context);
+    final isDark = SwiftColors.isDark(context);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.avatarFrame,
+                      style: SwiftTypography.body(context).copyWith(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w500,
+                        height: 1.32,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.avatarFrameSubtitle,
+                      style: SwiftTypography.footnote(context).copyWith(
+                        fontSize: 12.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                _avatarFrameLabel(l10n, selectedFrame),
+                style: SwiftTypography.subheadline(
+                  context,
+                  color: accent,
+                  weight: FontWeight.w500,
+                ).copyWith(fontSize: 13.5),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              const spacing = 10.0;
+              final columns = constraints.maxWidth >= 420 ? 5 : 3;
+              final itemWidth =
+                  (constraints.maxWidth - spacing * (columns - 1)) / columns;
+              return Wrap(
+                spacing: spacing,
+                runSpacing: spacing,
+                children: [
+                  for (final frame in AvatarFrame.values)
+                    _buildFrameOptionTile(
+                      context,
+                      l10n: l10n,
+                      profile: profile,
+                      frame: frame,
+                      selected: frame == selectedFrame,
+                      width: itemWidth,
+                      accent: accent,
+                      isDark: isDark,
+                    ),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFrameOptionTile(
+    BuildContext context, {
+    required AppLocalizations l10n,
+    required UserProfile profile,
+    required AvatarFrame frame,
+    required bool selected,
+    required double width,
+    required Color accent,
+    required bool isDark,
+  }) {
+    final label = _avatarFrameLabel(l10n, frame);
+    final bgColor = selected
+        ? accent.withValues(alpha: isDark ? 0.20 : 0.11)
+        : (isDark
+            ? const Color(0xFFFFFFFF).withValues(alpha: 0.045)
+            : const Color(0xFF000000).withValues(alpha: 0.028));
+    final borderColor = selected
+        ? accent.withValues(alpha: isDark ? 0.78 : 0.65)
+        : SwiftColors.hairline(context);
+
+    return SizedBox(
+      width: width,
+      child: SwiftPressable(
+        key: ValueKey('avatar_frame_option_${frame.id}'),
+        onPressed: () => _onAvatarFrameChanged(frame),
+        pressedScale: 0.95,
+        radius: SwiftRadius.md,
+        enableHaptic: true,
+        backgroundColor: bgColor,
+        borderSide: BorderSide(
+          color: borderColor,
+          width: selected ? 1.4 : 0.5,
+        ),
+        padding: const EdgeInsets.fromLTRB(6, 13, 6, 8),
+        semanticLabel: label,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AvatarWidget(
+              userProfile: profile,
+              size: 42,
+              frameOverride: frame,
+              animateFrame: selected,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: SwiftTypography.caption(
+                context,
+                color: selected ? accent : SwiftColors.labelSecondary(context),
+                tabularFigures: false,
+              ).copyWith(
+                fontSize: 11.5,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Future<void> _updateAvatarWithImage(String path) async {
     if (_userProfile == null) return;
     await _userService.deleteAvatarImage(_userProfile?.avatarPath);
@@ -189,6 +354,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       username: _userProfile!.username,
       avatarPath: savedPath,
       avatarEmoji: null,
+      avatarFrameId: _userProfile!.avatarFrameId,
       gender: _userProfile!.gender,
       birthday: _userProfile!.birthday,
       createdAt: _userProfile!.createdAt,
@@ -207,6 +373,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       username: _userProfile!.username,
       avatarPath: null,
       avatarEmoji: null,
+      avatarFrameId: _userProfile!.avatarFrameId,
       gender: _userProfile!.gender,
       birthday: _userProfile!.birthday,
       createdAt: _userProfile!.createdAt,
@@ -318,7 +485,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       embedded: widget.embedded,
       child: ListView(
         children: [
-          const SizedBox(height: 24),
+          const SizedBox(height: 16),
           Center(
             child: Column(
               children: [
@@ -327,9 +494,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   pressedScale: 0.94,
                   radius: SwiftRadius.pill,
                   enableHaptic: true,
+                  padding: const EdgeInsets.all(14),
                   child: AvatarWidget(userProfile: _userProfile!, size: 88),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 4),
                 SwiftButton(
                   label: l10n.tapToChangeAvatar,
                   compact: true,
@@ -339,6 +507,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 ),
               ],
             ),
+          ),
+          SettingsSection(
+            title: '',
+            children: [_buildAvatarFramePicker(context, l10n)],
           ),
           SettingsSection(
             title: l10n.userInfo,

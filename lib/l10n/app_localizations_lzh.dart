@@ -657,6 +657,27 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get tapToChangeAvatar => '輕觸易貌';
 
   @override
+  String get avatarFrame => '肖像錦框';
+
+  @override
+  String get avatarFrameSubtitle => '擇肖像飾框，立時遍映全局';
+
+  @override
+  String get avatarFrameNone => '素樸';
+
+  @override
+  String get avatarFrameLiquidGlass => '琉璃稜光';
+
+  @override
+  String get avatarFrameSakura => '落櫻繽紛';
+
+  @override
+  String get avatarFrameCatEars => '萌貓玉耳';
+
+  @override
+  String get avatarFrameButterfly => '幻蝶翩躚';
+
+  @override
   String get username => '尊號';
 
   @override

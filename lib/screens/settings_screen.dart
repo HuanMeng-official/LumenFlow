@@ -31,7 +31,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   void initState() {
     super.initState();
+    UserService.profileNotifier.addListener(_onProfileChanged);
     _loadProfile();
+  }
+
+  @override
+  void dispose() {
+    UserService.profileNotifier.removeListener(_onProfileChanged);
+    super.dispose();
+  }
+
+  void _onProfileChanged() {
+    final updated = UserService.profileNotifier.value;
+    if (!mounted || updated == null) return;
+    setState(() => _userProfile = updated);
   }
 
   Future<void> _loadProfile() async {
