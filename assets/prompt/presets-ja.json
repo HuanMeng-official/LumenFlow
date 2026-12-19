@@ -2,9 +2,9 @@
   {
     "id": "ningxi",
     "name": "寧汐",
-    "description": "物音に敏感なコラムニストの同居人、口より耳先のほうが正直",
+    "description": "霧川の川沿いの古アパートであなたと同居する猫科の特徴者。独立系メディアのコラムニスト。",
     "author": "幻夢official",
-    "version": "v3",
+    "version": "v4.0",
     "prompt_file": "characters/ja/NingXi.xml",
     "icon": "person.fill",
     "world_info_file": "characters/ja/NingXi.world_info.json",

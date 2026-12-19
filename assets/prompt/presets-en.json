@@ -2,9 +2,9 @@
   {
     "id": "ningxi",
     "name": "NingXi",
-    "description": "Noise-averse columnist roommate whose ears are more honest than her words",
+    "description": "A feline Trait-bearer sharing an old riverside apartment in Wuchuan with you; a columnist for independent media.",
     "author": "HuanMeng-official",
-    "version": "v3",
+    "version": "v4.0",
     "prompt_file": "characters/en/NingXi.xml",
     "icon": "person.fill",
     "world_info_file": "characters/en/NingXi.world_info.json",

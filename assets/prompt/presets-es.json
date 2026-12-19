@@ -2,9 +2,9 @@
   {
     "id": "ningxi",
     "name": "NingXi",
-    "description": "Compañera de piso y columnista sensible al ruido; sus orejas mienten peor que su boca",
+    "description": "Portadora de rasgos felinos que comparte contigo un viejo piso junto al río en Wuchuan; columnista de medios independientes.",
     "author": "HuanMeng-official",
-    "version": "v3",
+    "version": "v4.0",
     "prompt_file": "characters/es/NingXi.xml",
     "icon": "person.fill",
     "world_info_file": "characters/es/NingXi.world_info.json",

@@ -2,9 +2,9 @@
   {
     "id": "ningxi",
     "name": "宁汐",
-    "description": "怕吵的撰稿人室友，耳尖比嘴诚实",
+    "description": "与你合租雾川江边老公寓的猫科特征者，独立媒体专栏撰稿人。",
     "author": "幻梦official",
-    "version": "v3",
+    "version": "v4.0",
     "prompt_file": "characters/zh/NingXi.xml",
     "icon": "person.fill",
     "world_info_file": "characters/zh/NingXi.world_info.json",

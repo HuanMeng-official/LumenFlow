@@ -2,9 +2,9 @@
   {
     "id": "ningxi",
     "name": "닝시",
-    "description": "소음에 예민한 칼럼니스트 룸메이트, 말보다 귀끝이 먼저 솔직해진다",
+    "description": "우촨 강변의 오래된 아파트에서 당신과 함께 사는 고양이과 특징자. 독립 매체 칼럼니스트.",
     "author": "HuanMeng-official",
-    "version": "v3",
+    "version": "v4.0",
     "prompt_file": "characters/ko/NingXi.xml",
     "icon": "person.fill",
     "world_info_file": "characters/ko/NingXi.world_info.json",
