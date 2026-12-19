@@ -11,18 +11,5 @@
     "avatar_file": "characters/img/avatar/ningxi.png",
     "illustration_file": "characters/img/illustration/ningxi.png",
     "growth_file": "characters/ja/NingXi.growth.json"
-  },
-  {
-    "id": "luyao",
-    "name": "陸瑶",
-    "description": "青石路地の古書店「浮生」を営む、沈香を焚く九尾の狐",
-    "author": "幻夢official",
-    "version": "v3",
-    "prompt_file": "characters/ja/LuYao.xml",
-    "icon": "person.fill",
-    "world_info_file": "characters/ja/LuYao.world_info.json",
-    "avatar_file": "characters/img/avatar/luyao.png",
-    "illustration_file": "characters/img/illustration/luyao.png",
-    "growth_file": "characters/ja/LuYao.growth.json"
   }
 ]

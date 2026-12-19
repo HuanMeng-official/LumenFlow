@@ -11,18 +11,5 @@
     "avatar_file": "characters/img/avatar/ningxi.png",
     "illustration_file": "characters/img/illustration/ningxi.png",
     "growth_file": "characters/zh/NingXi.growth.json"
-  },
-  {
-    "id": "luyao",
-    "name": "陆瑶",
-    "description": "青石巷旧书店老板娘，点沉香的九尾狐",
-    "author": "幻梦official",
-    "version": "v3",
-    "prompt_file": "characters/zh/LuYao.xml",
-    "icon": "person.fill",
-    "world_info_file": "characters/zh/LuYao.world_info.json",
-    "avatar_file": "characters/img/avatar/luyao.png",
-    "illustration_file": "characters/img/illustration/luyao.png",
-    "growth_file": "characters/zh/LuYao.growth.json"
   }
 ]

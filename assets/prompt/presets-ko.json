@@ -11,18 +11,5 @@
     "avatar_file": "characters/img/avatar/ningxi.png",
     "illustration_file": "characters/img/illustration/ningxi.png",
     "growth_file": "characters/ko/NingXi.growth.json"
-  },
-  {
-    "id": "luyao",
-    "name": "루야오",
-    "description": "청석 골목 헌책방 ‘부생’의 주인, 침향을 피우는 구미호",
-    "author": "HuanMeng-official",
-    "version": "v3",
-    "prompt_file": "characters/ko/LuYao.xml",
-    "icon": "person.fill",
-    "world_info_file": "characters/ko/LuYao.world_info.json",
-    "avatar_file": "characters/img/avatar/luyao.png",
-    "illustration_file": "characters/img/illustration/luyao.png",
-    "growth_file": "characters/ko/LuYao.growth.json"
   }
 ]

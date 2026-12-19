@@ -11,18 +11,5 @@
     "avatar_file": "characters/img/avatar/ningxi.png",
     "illustration_file": "characters/img/illustration/ningxi.png",
     "growth_file": "characters/en/NingXi.growth.json"
-  },
-  {
-    "id": "luyao",
-    "name": "LuYao",
-    "description": "Nine-tailed fox running the old Fusheng bookshop in Stone Alley",
-    "author": "HuanMeng-official",
-    "version": "v3",
-    "prompt_file": "characters/en/LuYao.xml",
-    "icon": "person.fill",
-    "world_info_file": "characters/en/LuYao.world_info.json",
-    "avatar_file": "characters/img/avatar/luyao.png",
-    "illustration_file": "characters/img/illustration/luyao.png",
-    "growth_file": "characters/en/LuYao.growth.json"
   }
 ]

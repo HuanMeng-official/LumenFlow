@@ -11,18 +11,5 @@
     "avatar_file": "characters/img/avatar/ningxi.png",
     "illustration_file": "characters/img/illustration/ningxi.png",
     "growth_file": "characters/es/NingXi.growth.json"
-  },
-  {
-    "id": "luyao",
-    "name": "LuYao",
-    "description": "Zorro de nueve colas y dueña de la vieja librería Fusheng en el callejón de piedra",
-    "author": "HuanMeng-official",
-    "version": "v3",
-    "prompt_file": "characters/es/LuYao.xml",
-    "icon": "person.fill",
-    "world_info_file": "characters/es/LuYao.world_info.json",
-    "avatar_file": "characters/img/avatar/luyao.png",
-    "illustration_file": "characters/img/illustration/luyao.png",
-    "growth_file": "characters/es/LuYao.growth.json"
   }
 ]
