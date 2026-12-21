@@ -47,7 +47,7 @@ class SqliteGlobalMemoryStore implements GlobalMemoryStore {
 /// 跨对话全局记忆服务（严格仅用于普通对话模式）。
 ///
 /// 支持双通道写入 + 最终模型去重整理：
-/// 1. 对话中实时工具写入（`save_global_memory` / `forget_global_memory`），带本地归一化去重；
+/// 1. 对话中实时工具写入（`builtin__save_global_memory` / `builtin__forget_global_memory`），带本地归一化去重；
 /// 2. 回复完成后后台异步提炼 + 调用最终模型通读全部条目执行语义去重与冲突消解；
 /// 3. 管理页面手动 CRUD 与一键「AI 智能去重整理」。
 class GlobalMemoryService {
@@ -235,7 +235,7 @@ class GlobalMemoryService {
     });
   }
 
-  /// 对话模型通过 `save_global_memory` 工具实时写入或更新一条全局记忆。
+  /// 对话模型通过 `builtin__save_global_memory` 工具实时写入或更新一条全局记忆。
   Future<({GlobalMemoryEntry entry, bool replaced})> saveFromTool({
     required String content,
     GlobalMemoryCategory category = GlobalMemoryCategory.other,
@@ -297,7 +297,7 @@ class GlobalMemoryService {
     });
   }
 
-  /// 对话模型通过 `forget_global_memory` 工具删除一条全局记忆。
+  /// 对话模型通过 `builtin__forget_global_memory` 工具删除一条全局记忆。
   Future<GlobalMemoryEntry?> forgetFromTool({String? id, String? query}) {
     return _serialized(() async {
       final existing = await _store.loadAll();

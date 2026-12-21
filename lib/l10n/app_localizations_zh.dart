@@ -886,16 +886,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get memoryNoteInstruction => '你可以调用 remember_note 工具，在重要约定、规则、关键事实、情绪转折或被否方案发生时立即记录。请克制使用，不要记录闲聊。';
+  String get memoryNoteInstruction => '你可以调用 builtin__remember_note 工具，在重要约定、规则、关键事实、情绪转折或被否方案发生时立即记录。请克制使用，不要记录闲聊。';
 
   @override
-  String get memoryRecallInstruction => '当用户询问当前上下文里没有的具体旧细节、原话或先前约定时，先调用 recall 工具再回答。如果没有匹配结果，就说明找不到，不要编造。';
+  String get memoryRecallInstruction => '当用户询问当前上下文里没有的具体旧细节、原话或先前约定时，先调用 builtin__recall 工具再回答。如果没有匹配结果，就说明找不到，不要编造。';
 
   @override
-  String get globalMemoryInstruction => '在普通对话中，你可以调用 save_global_memory 保存或更新跨对话长期有效的用户信息（身份背景、回复偏好、长期项目、明确规则），或在用户要求忘掉/信息过时时调用 forget_global_memory。更新 <global_memory> 中已有条目时请传入 replace_id。不要记录一次性问题或闲聊。';
+  String get globalMemoryInstruction => '在普通对话中，你可以调用 builtin__save_global_memory 保存或更新跨对话长期有效的用户信息（身份背景、回复偏好、长期项目、明确规则），或在用户要求忘掉/信息过时时调用 builtin__forget_global_memory。更新 <global_memory> 中已有条目时请传入 replace_id。不要记录一次性问题或闲聊。';
 
   @override
-  String get crossChatRecallInstruction => '当用户提到此前在其他普通对话中讨论过的内容，且当前对话与 <global_memory> 中没有记录时，先调用 recall_other_chats（传入 1-5 个关键词）检索再回答。若找不到请如实说明，不要编造。';
+  String get crossChatRecallInstruction => '当用户提到此前在其他普通对话中讨论过的内容，且当前对话与 <global_memory> 中没有记录时，先调用 builtin__recall_other_chats（传入 1-5 个关键词）检索再回答。若找不到请如实说明，不要编造。';
 
   @override
   String get globalMemorySection => '跨对话全局记忆';

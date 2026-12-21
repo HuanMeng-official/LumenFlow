@@ -12,7 +12,7 @@ typedef MemoryNoteSink = Future<void> Function(MemoryNoteDraft draft);
 class MemoryNoteTool implements AIToolExecutor {
   MemoryNoteTool({required this.sink});
 
-  static const String toolName = 'remember_note';
+  static const String toolName = 'builtin__remember_note';
 
   static const AIToolDefinition definition = AIToolDefinition(
     name: toolName,

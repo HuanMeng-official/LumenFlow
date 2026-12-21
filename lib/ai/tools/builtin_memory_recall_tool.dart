@@ -11,7 +11,7 @@ typedef MemoryRecallHandler =
 class MemoryRecallTool implements AIToolExecutor {
   MemoryRecallTool({required this.handler});
 
-  static const String toolName = 'recall';
+  static const String toolName = 'builtin__recall';
 
   static const AIToolDefinition definition = AIToolDefinition(
     name: toolName,

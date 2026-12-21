@@ -6,6 +6,8 @@ import '../contracts/ai_stream_event.dart';
 import '../contracts/ai_tool.dart';
 import '../contracts/ai_tool_executor.dart';
 import '../providers/chat_completions_tool_provider.dart';
+import '../tools/builtin_global_memory_tool.dart';
+import '../tools/builtin_memory_note_tool.dart';
 
 /// Alternates model calls and tool executions until the model produces a
 /// final answer or the iteration budget is exhausted.
@@ -21,9 +23,9 @@ class AgentRunner {
   /// 纯写入型静默记忆工具：当模型在同一轮已向用户输出回复正文，且本轮调用的
   /// 全部工具均属于此集合并执行成功时，直接结束本轮，避免再请求模型导致重复输出。
   static const Set<String> defaultSilentSideEffectTools = <String>{
-    'save_global_memory',
-    'forget_global_memory',
-    'remember_note',
+    GlobalMemoryTool.saveToolName,
+    GlobalMemoryTool.forgetToolName,
+    MemoryNoteTool.toolName,
   };
 
   final AIStreamingProvider provider;

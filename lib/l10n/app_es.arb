@@ -393,10 +393,10 @@
       }
     }
   },
-  "memoryNoteInstruction": "Puedes llamar a la herramienta remember_note para guardar acuerdos duraderos, reglas, hechos críticos, puntos de inflexión emocionales o propuestas rechazadas en cuanto ocurran. Úsala con moderación; nunca registres charlas triviales.",
-  "memoryRecallInstruction": "Cuando el usuario pregunte por un detalle concreto del pasado, una frase exacta o un acuerdo anterior que no esté en tu contexto actual, llama a la herramienta recall antes de responder. Si no devuelve coincidencias, di que no lo encuentras; no inventes.",
-  "globalMemoryInstruction": "En conversaciones normales, puedes llamar a save_global_memory para guardar o actualizar información duradera del usuario entre chats (perfil, preferencias, proyectos en curso, reglas explícitas) y a forget_global_memory cuando pida olvidar algo o quede obsoleto. Usa replace_id para actualizar una entrada existente de <global_memory>. No guardes preguntas puntuales ni charla trivial.",
-  "crossChatRecallInstruction": "Cuando el usuario mencione algo tratado en otra conversación normal anterior que no esté en este chat ni en <global_memory>, llama a recall_other_chats con 1-5 palabras clave antes de responder. Si no hay resultados, dilo con honestidad; no inventes.",
+  "memoryNoteInstruction": "Puedes llamar a la herramienta builtin__remember_note para guardar acuerdos duraderos, reglas, hechos críticos, puntos de inflexión emocionales o propuestas rechazadas en cuanto ocurran. Úsala con moderación; nunca registres charlas triviales.",
+  "memoryRecallInstruction": "Cuando el usuario pregunte por un detalle concreto del pasado, una frase exacta o un acuerdo anterior que no esté en tu contexto actual, llama a la herramienta builtin__recall antes de responder. Si no devuelve coincidencias, di que no lo encuentras; no inventes.",
+  "globalMemoryInstruction": "En conversaciones normales, puedes llamar a builtin__save_global_memory para guardar o actualizar información duradera del usuario entre chats (perfil, preferencias, proyectos en curso, reglas explícitas) y a builtin__forget_global_memory cuando pida olvidar algo o quede obsoleto. Usa replace_id para actualizar una entrada existente de <global_memory>. No guardes preguntas puntuales ni charla trivial.",
+  "crossChatRecallInstruction": "Cuando el usuario mencione algo tratado en otra conversación normal anterior que no esté en este chat ni en <global_memory>, llama a builtin__recall_other_chats con 1-5 palabras clave antes de responder. Si no hay resultados, dilo con honestidad; no inventes.",
   "globalMemorySection": "Memoria global entre chats",
   "enableGlobalMemory": "Memoria global",
   "enableGlobalMemoryDesc": "Recuerda automáticamente preferencias duraderas y busca en otros chats normales anteriores (aislada del modo rol)",

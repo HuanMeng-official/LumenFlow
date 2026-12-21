@@ -21,8 +21,8 @@ class GlobalMemoryTool implements AIToolExecutor {
     required this.onForget,
   });
 
-  static const String saveToolName = 'save_global_memory';
-  static const String forgetToolName = 'forget_global_memory';
+  static const String saveToolName = 'builtin__save_global_memory';
+  static const String forgetToolName = 'builtin__forget_global_memory';
 
   static const AIToolDefinition saveDefinition = AIToolDefinition(
     name: saveToolName,

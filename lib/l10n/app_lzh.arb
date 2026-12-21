@@ -393,10 +393,10 @@
       }
     }
   },
-  "memoryNoteInstruction": "可呼 remember_note 之器，凡要約、規則、要事、情轉、見卻之議，遇即記之；宜慎用，勿錄閒談。",
-  "memoryRecallInstruction": "客官問及今境所無之舊事、原語或前約，宜先呼 recall 之器而後對。若無所合，則言未得，毋妄造。",
-  "globalMemoryInstruction": "於常談之中，可呼 save_global_memory 錄存或更新跨席長效之客官事（身世、所好、長業、定規），若客官欲忘或舊錄已過時，則呼 forget_global_memory 刪之。改寫 <global_memory> 既有之條宜附 replace_id。切勿錄一時閒談。",
-  "crossChatRecallInstruction": "客官言及他席常談舊事，而本席與 <global_memory> 俱無載者，宜先以一至五關鍵詞呼 recall_other_chats 檢索而後對。無所獲則實言，毋妄造。",
+  "memoryNoteInstruction": "可呼 builtin__remember_note 之器，凡要約、規則、要事、情轉、見卻之議，遇即記之；宜慎用，勿錄閒談。",
+  "memoryRecallInstruction": "客官問及今境所無之舊事、原語或前約，宜先呼 builtin__recall 之器而後對。若無所合，則言未得，毋妄造。",
+  "globalMemoryInstruction": "於常談之中，可呼 builtin__save_global_memory 錄存或更新跨席長效之客官事（身世、所好、長業、定規），若客官欲忘或舊錄已過時，則呼 builtin__forget_global_memory 刪之。改寫 <global_memory> 既有之條宜附 replace_id。切勿錄一時閒談。",
+  "crossChatRecallInstruction": "客官言及他席常談舊事，而本席與 <global_memory> 俱無載者，宜先以一至五關鍵詞呼 builtin__recall_other_chats 檢索而後對。無所獲則實言，毋妄造。",
   "globalMemorySection": "跨席通憶",
   "enableGlobalMemory": "通憶長存",
   "enableGlobalMemoryDesc": "惟於常談跨席自記所好，並得檢索他席常談舊卷（演劇之境自動隔離）",

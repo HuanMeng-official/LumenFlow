@@ -1765,25 +1765,25 @@ abstract class AppLocalizations {
   /// No description provided for @memoryNoteInstruction.
   ///
   /// In en, this message translates to:
-  /// **'You can call the remember_note tool to save durable agreements, rules, critical facts, important emotional turning points, or rejected proposals as soon as they happen. Use it sparingly; never record small talk.'**
+  /// **'You can call the builtin__remember_note tool to save durable agreements, rules, critical facts, important emotional turning points, or rejected proposals as soon as they happen. Use it sparingly; never record small talk.'**
   String get memoryNoteInstruction;
 
   /// No description provided for @memoryRecallInstruction.
   ///
   /// In en, this message translates to:
-  /// **'When the user asks about a specific earlier detail, exact wording, or a prior agreement that is not in your current context, call the recall tool before answering. If it returns no matches, say you cannot find it; do not invent.'**
+  /// **'When the user asks about a specific earlier detail, exact wording, or a prior agreement that is not in your current context, call the builtin__recall tool before answering. If it returns no matches, say you cannot find it; do not invent.'**
   String get memoryRecallInstruction;
 
   /// No description provided for @globalMemoryInstruction.
   ///
   /// In en, this message translates to:
-  /// **'In normal conversations, you may call save_global_memory to store or update durable cross-conversation user information (background, preferences, ongoing projects, explicit long-term rules) and forget_global_memory when the user asks you to forget an entry or it becomes outdated. Pass replace_id when updating an existing entry in <global_memory>. Never store one-off questions or small talk.'**
+  /// **'In normal conversations, you may call builtin__save_global_memory to store or update durable cross-conversation user information (background, preferences, ongoing projects, explicit long-term rules) and builtin__forget_global_memory when the user asks you to forget an entry or it becomes outdated. Pass replace_id when updating an existing entry in <global_memory>. Never store one-off questions or small talk.'**
   String get globalMemoryInstruction;
 
   /// No description provided for @crossChatRecallInstruction.
   ///
   /// In en, this message translates to:
-  /// **'When the user refers to something discussed in another past normal conversation that is not in the current chat or <global_memory>, call recall_other_chats with 1-5 short keywords before answering. If nothing matches, say you cannot find it; do not invent.'**
+  /// **'When the user refers to something discussed in another past normal conversation that is not in the current chat or <global_memory>, call builtin__recall_other_chats with 1-5 short keywords before answering. If nothing matches, say you cannot find it; do not invent.'**
   String get crossChatRecallInstruction;
 
   /// No description provided for @globalMemorySection.

@@ -886,16 +886,16 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get memoryNoteInstruction => '중요한 약속, 규칙, 핵심 사실, 감정적 전환점, 거절된 제안이 발생할 때 remember_note 도구를 호출해 기록할 수 있습니다. 남용하지 말고 잡담은 기록하지 마세요.';
+  String get memoryNoteInstruction => '중요한 약속, 규칙, 핵심 사실, 감정적 전환점, 거절된 제안이 발생할 때 builtin__remember_note 도구를 호출해 기록할 수 있습니다. 남용하지 말고 잡담은 기록하지 마세요.';
 
   @override
-  String get memoryRecallInstruction => '현재 컨텍스트에 없는 구체적인 과거 세부 사항, 정확한 표현, 이전 약속을 사용자가 묻는다면 답하기 전에 recall 도구를 호출하세요. 일치하는 결과가 없으면 찾을 수 없다고 말하고 꾸며내지 마세요.';
+  String get memoryRecallInstruction => '현재 컨텍스트에 없는 구체적인 과거 세부 사항, 정확한 표현, 이전 약속을 사용자가 묻는다면 답하기 전에 builtin__recall 도구를 호출하세요. 일치하는 결과가 없으면 찾을 수 없다고 말하고 꾸며내지 마세요.';
 
   @override
-  String get globalMemoryInstruction => '일반 대화에서는 여러 대화에 걸쳐 장기적으로 유용한 사용자 정보(배경, 선호, 진행 중인 프로젝트, 규칙)를 save_global_memory로 저장/수정하고, 잊어달라는 요청이나 오래된 정보는 forget_global_memory로 삭제할 수 있습니다. <global_memory>의 기존 항목을 수정할 때는 replace_id를 전달하세요. 일회성 질문이나 잡담은 저장하지 마세요.';
+  String get globalMemoryInstruction => '일반 대화에서는 여러 대화에 걸쳐 장기적으로 유용한 사용자 정보(배경, 선호, 진행 중인 프로젝트, 규칙)를 builtin__save_global_memory로 저장/수정하고, 잊어달라는 요청이나 오래된 정보는 builtin__forget_global_memory로 삭제할 수 있습니다. <global_memory>의 기존 항목을 수정할 때는 replace_id를 전달하세요. 일회성 질문이나 잡담은 저장하지 마세요.';
 
   @override
-  String get crossChatRecallInstruction => '현재 대화나 <global_memory>에 없는 다른 이전 일반 대화 내용을 사용자가 언급하면, 답하기 전에 1~5개 키워드로 recall_other_chats를 호출하세요. 결과가 없으면 솔직히 찾을 수 없다고 답하고 지어내지 마세요.';
+  String get crossChatRecallInstruction => '현재 대화나 <global_memory>에 없는 다른 이전 일반 대화 내용을 사용자가 언급하면, 답하기 전에 1~5개 키워드로 builtin__recall_other_chats를 호출하세요. 결과가 없으면 솔직히 찾을 수 없다고 답하고 지어내지 마세요.';
 
   @override
   String get globalMemorySection => '대화 간 전역 메모리';

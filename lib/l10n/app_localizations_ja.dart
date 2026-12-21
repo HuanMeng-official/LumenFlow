@@ -886,16 +886,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get memoryNoteInstruction => '重要な約束、ルール、決定的な事実、感情の転機、却下された提案が起きた時点で、remember_note ツールを呼び出して記録できます。使いすぎず、雑談は記録しないでください。';
+  String get memoryNoteInstruction => '重要な約束、ルール、決定的な事実、感情の転機、却下された提案が起きた時点で、builtin__remember_note ツールを呼び出して記録できます。使いすぎず、雑談は記録しないでください。';
 
   @override
-  String get memoryRecallInstruction => '現在のコンテキストにない具体的な過去の詳細、正確な言い回し、以前の約束をユーザーが尋ねた場合は、答える前に recall ツールを呼び出してください。一致する結果がなければ、見つからないと伝え、捏造しないでください。';
+  String get memoryRecallInstruction => '現在のコンテキストにない具体的な過去の詳細、正確な言い回し、以前の約束をユーザーが尋ねた場合は、答える前に builtin__recall ツールを呼び出してください。一致する結果がなければ、見つからないと伝え、捏造しないでください。';
 
   @override
-  String get globalMemoryInstruction => '通常チャットでは、会話をまたいで長期的に有効なユーザー情報（背景、好み、進行中のプロジェクト、ルール）を save_global_memory で保存・更新でき、忘却の依頼や古い情報の削除には forget_global_memory を使用できます。<global_memory> 内の既存項目を更新する場合は replace_id を指定してください。一時的な質問や雑談は保存しないでください。';
+  String get globalMemoryInstruction => '通常チャットでは、会話をまたいで長期的に有効なユーザー情報（背景、好み、進行中のプロジェクト、ルール）を builtin__save_global_memory で保存・更新でき、忘却の依頼や古い情報の削除には builtin__forget_global_memory を使用できます。<global_memory> 内の既存項目を更新する場合は replace_id を指定してください。一時的な質問や雑談は保存しないでください。';
 
   @override
-  String get crossChatRecallInstruction => '現在のチャットや <global_memory> にない、過去の別の通常チャットでの話題をユーザーが参照した場合は、答える前に recall_other_chats を1〜5個のキーワードで呼び出してください。見つからない場合は正直に伝え、捏造しないでください。';
+  String get crossChatRecallInstruction => '現在のチャットや <global_memory> にない、過去の別の通常チャットでの話題をユーザーが参照した場合は、答える前に builtin__recall_other_chats を1〜5個のキーワードで呼び出してください。見つからない場合は正直に伝え、捏造しないでください。';
 
   @override
   String get globalMemorySection => 'クロスチャット・グローバルメモリ';

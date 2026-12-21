@@ -11,7 +11,7 @@ typedef CrossChatRecallHandler =
 class CrossChatRecallTool implements AIToolExecutor {
   CrossChatRecallTool({required this.handler});
 
-  static const String toolName = 'recall_other_chats';
+  static const String toolName = 'builtin__recall_other_chats';
 
   static const AIToolDefinition definition = AIToolDefinition(
     name: toolName,
