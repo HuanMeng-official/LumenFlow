@@ -1714,25 +1714,39 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
     return SettingsPageScaffold(
       title: title,
       embedded: false,
+      wrapTrailingInGlass: false,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SwiftButton(
-            compact: true,
-            icon: CupertinoIcons.doc_text,
-            semanticLabel: l10n.studioDraftsButton,
-            style: SwiftButtonStyle.tinted,
+          SwiftMaterialSurface(
+            tier: SwiftMaterialTier.elevated,
             radius: SwiftRadius.pill,
-            padding: const EdgeInsets.all(7),
-            onPressed: _openDraftsSheet,
+            showBorder: true,
+            showShadow: true,
+            child: SizedBox(
+              width: 38,
+              height: 38,
+              child: Center(
+                child: SwiftButton(
+                  compact: true,
+                  icon: CupertinoIcons.doc_text,
+                  iconSize: 17,
+                  semanticLabel: l10n.studioDraftsButton,
+                  tintColor: SwiftColors.accent(context),
+                  radius: SwiftRadius.pill,
+                  padding: const EdgeInsets.all(7),
+                  onPressed: _openDraftsSheet,
+                ),
+              ),
+            ),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 8),
           SwiftButton(
             compact: true,
             label: _isSaving ? null : l10n.save,
             style: SwiftButtonStyle.filled,
             radius: SwiftRadius.pill,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             onPressed: _isSaving ? null : _saveToLibrary,
             child: _isSaving
                 ? const SwiftLoadingIndicator(

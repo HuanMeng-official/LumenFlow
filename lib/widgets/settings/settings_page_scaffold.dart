@@ -10,6 +10,7 @@ class SettingsPageScaffold extends StatelessWidget {
   final String? embeddedTitle;
   final String? previousPageTitle;
   final Widget? trailing;
+  final bool? wrapTrailingInGlass;
   final bool embedded;
   final Widget child;
 
@@ -19,6 +20,7 @@ class SettingsPageScaffold extends StatelessWidget {
     this.embeddedTitle,
     this.previousPageTitle,
     this.trailing,
+    this.wrapTrailingInGlass,
     this.embedded = false,
     required this.child,
   });
@@ -34,6 +36,7 @@ class SettingsPageScaffold extends StatelessWidget {
           context,
           middle: Text(title),
           trailing: trailing,
+          wrapTrailingInGlass: wrapTrailingInGlass,
         ),
         child: DecoratedBox(
           decoration: SwiftColors.atmosphericDecoration(context),

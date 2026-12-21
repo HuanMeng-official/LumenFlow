@@ -248,64 +248,68 @@ class _PresetDetailViewState extends State<PresetDetailView> {
           ),
         ),
         const SizedBox(width: 10),
-        SwiftMaterialSurface(
-          tier: SwiftMaterialTier.elevated,
-          radius: SwiftRadius.pill,
-          showBorder: true,
-          showShadow: true,
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (widget.onEdit != null)
-                _headerIconTextButton(
-                  context,
-                  label: l10n.editPreset,
-                  onPressed: widget.onEdit!,
-                ),
-              if (widget.onDuplicate != null)
-                _headerIconTextButton(
-                  context,
-                  label: l10n.presetDuplicate,
-                  onPressed: widget.onDuplicate!,
-                ),
-              if (widget.onExport != null)
-                _headerIconTextButton(
-                  context,
-                  label: l10n.exportAction,
-                  onPressed: widget.onExport!,
-                ),
-              if (widget.onDelete != null) ...[
-                const SizedBox(width: 2),
-                SwiftButton(
-                  label: l10n.delete,
-                  compact: true,
-                  radius: SwiftRadius.pill,
-                  style: SwiftButtonStyle.destructive,
-                  fontSize: 13,
-                  onPressed: widget.onDelete,
-                ),
-              ],
-              if (widget.onStartChat != null) ...[
-                const SizedBox(width: 6),
-                SwiftButton(
-                  label: l10n.startChat,
-                  icon: CupertinoIcons.chat_bubble_text_fill,
-                  iconSize: 13,
-                  fontSize: 13,
-                  compact: true,
-                  radius: SwiftRadius.pill,
-                  style: SwiftButtonStyle.filled,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 7,
+        if (widget.onEdit != null ||
+            widget.onDuplicate != null ||
+            widget.onExport != null ||
+            widget.onDelete != null)
+          SwiftMaterialSurface(
+            tier: SwiftMaterialTier.elevated,
+            radius: SwiftRadius.pill,
+            showBorder: true,
+            showShadow: true,
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (widget.onEdit != null)
+                  _headerIconTextButton(
+                    context,
+                    label: l10n.editPreset,
+                    onPressed: widget.onEdit!,
                   ),
-                  onPressed: widget.onStartChat,
-                ),
+                if (widget.onDuplicate != null)
+                  _headerIconTextButton(
+                    context,
+                    label: l10n.presetDuplicate,
+                    onPressed: widget.onDuplicate!,
+                  ),
+                if (widget.onExport != null)
+                  _headerIconTextButton(
+                    context,
+                    label: l10n.exportAction,
+                    onPressed: widget.onExport!,
+                  ),
+                if (widget.onDelete != null) ...[
+                  const SizedBox(width: 2),
+                  SwiftButton(
+                    label: l10n.delete,
+                    compact: true,
+                    radius: SwiftRadius.pill,
+                    style: SwiftButtonStyle.destructive,
+                    fontSize: 13,
+                    onPressed: widget.onDelete,
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
-        ),
+        if (widget.onStartChat != null) ...[
+          const SizedBox(width: 8),
+          SwiftButton(
+            label: l10n.startChat,
+            icon: CupertinoIcons.chat_bubble_text_fill,
+            iconSize: 13,
+            fontSize: 13,
+            compact: true,
+            radius: SwiftRadius.pill,
+            style: SwiftButtonStyle.filled,
+            padding: const EdgeInsets.symmetric(
+              horizontal: 15,
+              vertical: 9,
+            ),
+            onPressed: widget.onStartChat,
+          ),
+        ],
       ],
       ),
     );
@@ -1182,12 +1186,18 @@ class _PresetDetailPageState extends State<PresetDetailPage> {
                       top: false,
                       child: Padding(
                         padding: const EdgeInsets.only(bottom: 12),
-                        child: SwiftMaterialSurface(
-                          tier: SwiftMaterialTier.elevated,
-                          radius: SwiftRadius.pill,
-                          showBorder: true,
-                          showShadow: true,
-                          padding: const EdgeInsets.all(5),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(SwiftRadius.pill),
+                            boxShadow: [
+                              BoxShadow(
+                                color: SwiftColors.accent(context)
+                                    .withValues(alpha: 0.28),
+                                blurRadius: 16,
+                                offset: const Offset(0, 6),
+                              ),
+                            ],
+                          ),
                           child: SizedBox(
                             width: double.infinity,
                             child: SwiftButton(
@@ -1196,7 +1206,7 @@ class _PresetDetailPageState extends State<PresetDetailPage> {
                               style: SwiftButtonStyle.filled,
                               radius: SwiftRadius.pill,
                               enableHaptic: true,
-                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              padding: const EdgeInsets.symmetric(vertical: 13),
                               onPressed: () {
                                 final current = _preset;
                                 Navigator.of(context).pop();

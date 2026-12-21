@@ -244,6 +244,7 @@ class SwiftGlassNavigationBar extends StatelessWidget
   final Widget? middle;
   final Widget? trailing;
   final bool automaticallyImplyLeading;
+  final bool? wrapTrailingInGlass;
 
   const SwiftGlassNavigationBar({
     super.key,
@@ -251,6 +252,7 @@ class SwiftGlassNavigationBar extends StatelessWidget
     this.middle,
     this.trailing,
     this.automaticallyImplyLeading = true,
+    this.wrapTrailingInGlass,
   });
 
   @override
@@ -311,18 +313,31 @@ class SwiftGlassNavigationBar extends StatelessWidget
           )
         : null;
 
+    // macOS 26 / iOS 26 液态玻璃规范：实心主操作按钮（保存/确认/导入等）本身即为独立悬浮胶囊，
+    // 外圈不再套一层玻璃边框；纯图标或次级文本操作才包裹于液态玻璃胶囊内。
+    final bool shouldWrapTrailing = wrapTrailingInGlass ??
+        !(trailing is SwiftButton &&
+            ((trailing! as SwiftButton).style == SwiftButtonStyle.filled ||
+                (trailing! as SwiftButton).style ==
+                    SwiftButtonStyle.destructive));
+
     final Widget? trailingSlot = trailing != null
-        ? SwiftMaterialSurface(
-            tier: SwiftMaterialTier.elevated,
-            radius: SwiftRadius.pill,
-            showBorder: true,
-            showShadow: true,
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 34),
-              child: Center(widthFactor: 1.0, child: trailing!),
-            ),
-          )
+        ? (shouldWrapTrailing
+            ? SwiftMaterialSurface(
+                tier: SwiftMaterialTier.elevated,
+                radius: SwiftRadius.pill,
+                showBorder: true,
+                showShadow: true,
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 34),
+                  child: Center(widthFactor: 1.0, child: trailing!),
+                ),
+              )
+            : ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 36),
+                child: Center(widthFactor: 1.0, child: trailing!),
+              ))
         : null;
 
     return Stack(
@@ -386,12 +401,14 @@ ObstructingPreferredSizeWidget buildSwiftNavigationBar(
   Widget? trailing,
   String? previousPageTitle,
   bool automaticallyImplyLeading = true,
+  bool? wrapTrailingInGlass,
 }) {
   return SwiftGlassNavigationBar(
     leading: leading,
     middle: middle,
     trailing: trailing,
     automaticallyImplyLeading: automaticallyImplyLeading,
+    wrapTrailingInGlass: wrapTrailingInGlass,
   );
 }
 
