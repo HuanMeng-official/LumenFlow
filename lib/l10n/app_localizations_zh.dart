@@ -790,6 +790,42 @@ class AppLocalizationsZh extends AppLocalizations {
   String get toolResultShowLess => '收起';
 
   @override
+  String get toolNameGetTime => '获取时间';
+
+  @override
+  String get toolNameWebSearch => '网页搜索';
+
+  @override
+  String get toolNameWebFetch => '读取网页';
+
+  @override
+  String get toolNameReadAttachment => '读取附件';
+
+  @override
+  String get toolNameTextCompare => '文本对比';
+
+  @override
+  String get toolNameTextStats => '文本统计';
+
+  @override
+  String get toolNameSaveGlobalMemory => '保存全局记忆';
+
+  @override
+  String get toolNameForgetGlobalMemory => '遗忘全局记忆';
+
+  @override
+  String get toolNameRecallOtherChats => '跨对话回忆';
+
+  @override
+  String get toolNameLoadSkill => '加载技能';
+
+  @override
+  String get toolNameReadSkillResource => '读取技能文档';
+
+  @override
+  String get scrollToBottom => '回到底部';
+
+  @override
   String get downloadDirectory => '下载目录';
 
   @override

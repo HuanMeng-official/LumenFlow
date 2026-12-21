@@ -11,3 +11,4 @@ export 'components/swift_popover_menu.dart';
 export 'components/swift_sheet.dart';
 export 'components/swift_chrome.dart';
 export 'components/swift_dialog.dart';
+export 'components/swift_toast.dart';

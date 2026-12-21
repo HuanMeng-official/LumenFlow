@@ -790,6 +790,42 @@ class AppLocalizationsKo extends AppLocalizations {
   String get toolResultShowLess => '접기';
 
   @override
+  String get toolNameGetTime => '현재 시각';
+
+  @override
+  String get toolNameWebSearch => '웹 검색';
+
+  @override
+  String get toolNameWebFetch => '웹페이지 읽기';
+
+  @override
+  String get toolNameReadAttachment => '첨부파일 읽기';
+
+  @override
+  String get toolNameTextCompare => '텍스트 비교';
+
+  @override
+  String get toolNameTextStats => '텍스트 통계';
+
+  @override
+  String get toolNameSaveGlobalMemory => '전역 기억 저장';
+
+  @override
+  String get toolNameForgetGlobalMemory => '전역 기억 삭제';
+
+  @override
+  String get toolNameRecallOtherChats => '다른 대화 회상';
+
+  @override
+  String get toolNameLoadSkill => '스킬 불러오기';
+
+  @override
+  String get toolNameReadSkillResource => '스킬 문서 읽기';
+
+  @override
+  String get scrollToBottom => '맨 아래로';
+
+  @override
   String get downloadDirectory => '다운로드 디렉터리';
 
   @override

@@ -26,6 +26,7 @@ import '../utils/markdown_math.dart';
 import '../utils/platform_utils.dart';
 import '../utils/reasoning_duration.dart';
 import '../utils/token_usage_formatter.dart';
+import '../utils/tool_call_presenter.dart';
 import 'avatar_widget.dart';
 import 'preset_avatar.dart';
 
@@ -170,35 +171,20 @@ class __CodeBlockWithCopyButtonState extends State<_CodeBlockWithCopyButton> {
 
   void _showCopySuccessToast(String message) {
     if (!mounted) return;
-    final l10n = AppLocalizations.of(context)!;
-    showSwiftAlertDialog<void>(
-      context: context,
-      title: l10n.copySuccessTitle,
+    showSwiftToast(
+      context,
       message: message,
-      actions: [
-        SwiftDialogAction(
-          label: l10n.ok,
-          isDefault: true,
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ],
+      tone: SwiftToastTone.success,
     );
   }
 
   void _showCopyErrorToast(String message) {
     if (!mounted) return;
-    final l10n = AppLocalizations.of(context)!;
-    showSwiftAlertDialog<void>(
-      context: context,
-      title: l10n.error,
+    showSwiftToast(
+      context,
       message: message,
-      actions: [
-        SwiftDialogAction(
-          label: l10n.ok,
-          isDefault: true,
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ],
+      tone: SwiftToastTone.error,
+      duration: const Duration(milliseconds: 2600),
     );
   }
 
@@ -592,35 +578,22 @@ class _MessageBubbleState extends State<MessageBubble>
 
   // 显示复制成功提示
   void _showCopySuccessToast(String message) {
-    final l10n = AppLocalizations.of(context)!;
-    showSwiftAlertDialog<void>(
-      context: context,
-      title: l10n.copySuccessTitle,
+    if (!mounted) return;
+    showSwiftToast(
+      context,
       message: message,
-      actions: [
-        SwiftDialogAction(
-          label: l10n.ok,
-          isDefault: true,
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ],
+      tone: SwiftToastTone.success,
     );
   }
 
   // 显示复制错误提示
   void _showCopyErrorToast(String message) {
-    final l10n = AppLocalizations.of(context)!;
-    showSwiftAlertDialog<void>(
-      context: context,
-      title: l10n.copyFailedTitle,
+    if (!mounted) return;
+    showSwiftToast(
+      context,
       message: message,
-      actions: [
-        SwiftDialogAction(
-          label: l10n.ok,
-          isDefault: true,
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ],
+      tone: SwiftToastTone.error,
+      duration: const Duration(milliseconds: 2600),
     );
   }
 
@@ -1799,21 +1772,40 @@ class _ToolCallViewState extends State<_ToolCallView> {
       ...widget.fallback,
     ];
 
+    final presentation = describeToolCall(call, l10n);
+
     final headerRow = Row(
       children: [
-        Icon(CupertinoIcons.wrench, size: 13.5, color: secondaryColor),
+        Icon(presentation.icon, size: 13.5, color: secondaryColor),
         const SizedBox(width: 6),
         Expanded(
-          child: Text(
-            call.name,
+          child: Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: presentation.title,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: labelColor,
+                    fontFamilyFallback: widget.fallback,
+                  ),
+                ),
+                if (presentation.summary != null &&
+                    presentation.summary!.isNotEmpty)
+                  TextSpan(
+                    text: ' · ${presentation.summary!}',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w400,
+                      color: secondaryColor,
+                      fontFamilyFallback: widget.fallback,
+                    ),
+                  ),
+              ],
+            ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-              color: labelColor,
-              fontFamilyFallback: widget.fallback,
-            ),
           ),
         ),
         if (call.running)
@@ -1882,6 +1874,18 @@ class _ToolCallViewState extends State<_ToolCallView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (presentation.showsRawNameInDetails) ...[
+                  Text(
+                    call.name,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: secondaryColor,
+                      fontFamily: 'JetBrains Mono',
+                      fontFamilyFallback: monospaceFallback,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                ],
                 if (arguments.trim().isNotEmpty) ...[
                   Text(
                     l10n.toolArguments,

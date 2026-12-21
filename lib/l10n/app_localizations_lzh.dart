@@ -790,6 +790,42 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get toolResultShowLess => '收合';
 
   @override
+  String get toolNameGetTime => '取今時刻';
+
+  @override
+  String get toolNameWebSearch => '網海檢索';
+
+  @override
+  String get toolNameWebFetch => '擷取網文';
+
+  @override
+  String get toolNameReadAttachment => '閱覽隨附';
+
+  @override
+  String get toolNameTextCompare => '校勘文辭';
+
+  @override
+  String get toolNameTextStats => '計量文辭';
+
+  @override
+  String get toolNameSaveGlobalMemory => '存錄通記';
+
+  @override
+  String get toolNameForgetGlobalMemory => '銷除通記';
+
+  @override
+  String get toolNameRecallOtherChats => '追憶他席';
+
+  @override
+  String get toolNameLoadSkill => '載入技藝';
+
+  @override
+  String get toolNameReadSkillResource => '閱覽技卷';
+
+  @override
+  String get scrollToBottom => '歸至底端';
+
+  @override
   String get downloadDirectory => '拓本之所';
 
   @override

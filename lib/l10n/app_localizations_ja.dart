@@ -790,6 +790,42 @@ class AppLocalizationsJa extends AppLocalizations {
   String get toolResultShowLess => '折りたたむ';
 
   @override
+  String get toolNameGetTime => '現在時刻';
+
+  @override
+  String get toolNameWebSearch => 'ウェブ検索';
+
+  @override
+  String get toolNameWebFetch => 'ウェブページ読取';
+
+  @override
+  String get toolNameReadAttachment => '添付ファイル読取';
+
+  @override
+  String get toolNameTextCompare => 'テキスト比較';
+
+  @override
+  String get toolNameTextStats => 'テキスト統計';
+
+  @override
+  String get toolNameSaveGlobalMemory => 'グローバル記憶を保存';
+
+  @override
+  String get toolNameForgetGlobalMemory => 'グローバル記憶を削除';
+
+  @override
+  String get toolNameRecallOtherChats => '別チャット検索';
+
+  @override
+  String get toolNameLoadSkill => 'スキル読込';
+
+  @override
+  String get toolNameReadSkillResource => 'スキル資料読取';
+
+  @override
+  String get scrollToBottom => '最下部へ移動';
+
+  @override
   String get downloadDirectory => 'ダウンロードディレクトリ';
 
   @override

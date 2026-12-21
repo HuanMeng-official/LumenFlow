@@ -735,35 +735,6 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
                 ? l10n.skillsSectionFooter
                 : l10n.mcpPlatformUnsupported,
             children: [
-              if (_skills.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 14,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.skillsEmptyTitle,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
-                          color: AppTokens.label(context),
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        l10n.skillsEmptyDesc,
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          height: 1.4,
-                          color: AppTokens.labelSecondary(context),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
               for (final skill in _skills)
                 Container(
                   padding: const EdgeInsets.symmetric(

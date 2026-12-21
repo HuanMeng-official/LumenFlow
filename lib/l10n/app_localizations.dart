@@ -1594,6 +1594,78 @@ abstract class AppLocalizations {
   /// **'Show less'**
   String get toolResultShowLess;
 
+  /// No description provided for @toolNameGetTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Time'**
+  String get toolNameGetTime;
+
+  /// No description provided for @toolNameWebSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Web Search'**
+  String get toolNameWebSearch;
+
+  /// No description provided for @toolNameWebFetch.
+  ///
+  /// In en, this message translates to:
+  /// **'Read Webpage'**
+  String get toolNameWebFetch;
+
+  /// No description provided for @toolNameReadAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Read Attachment'**
+  String get toolNameReadAttachment;
+
+  /// No description provided for @toolNameTextCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Text Compare'**
+  String get toolNameTextCompare;
+
+  /// No description provided for @toolNameTextStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Text Stats'**
+  String get toolNameTextStats;
+
+  /// No description provided for @toolNameSaveGlobalMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Global Memory'**
+  String get toolNameSaveGlobalMemory;
+
+  /// No description provided for @toolNameForgetGlobalMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget Global Memory'**
+  String get toolNameForgetGlobalMemory;
+
+  /// No description provided for @toolNameRecallOtherChats.
+  ///
+  /// In en, this message translates to:
+  /// **'Cross-Chat Recall'**
+  String get toolNameRecallOtherChats;
+
+  /// No description provided for @toolNameLoadSkill.
+  ///
+  /// In en, this message translates to:
+  /// **'Load Skill'**
+  String get toolNameLoadSkill;
+
+  /// No description provided for @toolNameReadSkillResource.
+  ///
+  /// In en, this message translates to:
+  /// **'Read Skill Doc'**
+  String get toolNameReadSkillResource;
+
+  /// No description provided for @scrollToBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll to bottom'**
+  String get scrollToBottom;
+
   /// No description provided for @downloadDirectory.
   ///
   /// In en, this message translates to:

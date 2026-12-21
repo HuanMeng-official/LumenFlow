@@ -790,6 +790,42 @@ class AppLocalizationsEs extends AppLocalizations {
   String get toolResultShowLess => 'Mostrar menos';
 
   @override
+  String get toolNameGetTime => 'Hora actual';
+
+  @override
+  String get toolNameWebSearch => 'Búsqueda web';
+
+  @override
+  String get toolNameWebFetch => 'Leer página web';
+
+  @override
+  String get toolNameReadAttachment => 'Leer adjunto';
+
+  @override
+  String get toolNameTextCompare => 'Comparar texto';
+
+  @override
+  String get toolNameTextStats => 'Estadísticas de texto';
+
+  @override
+  String get toolNameSaveGlobalMemory => 'Guardar memoria global';
+
+  @override
+  String get toolNameForgetGlobalMemory => 'Olvidar memoria global';
+
+  @override
+  String get toolNameRecallOtherChats => 'Recordar otros chats';
+
+  @override
+  String get toolNameLoadSkill => 'Cargar habilidad';
+
+  @override
+  String get toolNameReadSkillResource => 'Leer recurso de habilidad';
+
+  @override
+  String get scrollToBottom => 'Ir al final';
+
+  @override
   String get downloadDirectory => 'Directorio de descargas';
 
   @override

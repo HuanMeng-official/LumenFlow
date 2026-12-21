@@ -162,6 +162,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   bool _isProgrammaticScroll = false; // 区分代码自动滚底与用户手动滚动
   int _scrollGeneration = 0; // 避免重叠滚动动画提前重置 _isProgrammaticScroll
   VoidCallback? _scrollListener; // 滚动监听器
+  final ValueNotifier<bool> _showScrollToBottomNotifier = ValueNotifier<bool>(
+    false,
+  ); // 仅驱动回到底部悬浮胶囊显隐，避免滚动时整页 setState
 
   // AI生成控制相关变量
   ChatSendController? _sendController; // 当前流式发送的编排器
@@ -200,13 +203,24 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     // 根据用户距底部的实际距离维护贴底状态，避免鼠标滚轮瞬间结束
     // isScrollingNotifier 后仍被自动滚底强行拉回底部。
     _scrollListener = () {
-      if (!_scrollController.hasClients || _isProgrammaticScroll) return;
+      if (!_scrollController.hasClients) return;
       final position = _scrollController.position;
       final distanceFromBottom = position.maxScrollExtent - position.pixels;
-      if (distanceFromBottom > 48.0) {
-        _autoScrollToBottom = false;
-      } else if (distanceFromBottom <= 24.0) {
-        _autoScrollToBottom = true;
+      if (!_isProgrammaticScroll) {
+        if (distanceFromBottom > 48.0) {
+          _autoScrollToBottom = false;
+        } else if (distanceFromBottom <= 24.0) {
+          _autoScrollToBottom = true;
+        }
+      }
+      final shouldShow =
+          _messages.isNotEmpty &&
+          position.maxScrollExtent > 120.0 &&
+          (_showScrollToBottomNotifier.value
+              ? distanceFromBottom > 48.0
+              : distanceFromBottom > 120.0);
+      if (_showScrollToBottomNotifier.value != shouldShow) {
+        _showScrollToBottomNotifier.value = shouldShow;
       }
     };
     _scrollController.addListener(_scrollListener!);
@@ -295,6 +309,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       _scrollController.removeListener(_scrollListener!);
       _scrollListener = null;
     }
+    _showScrollToBottomNotifier.dispose();
     _scrollController.dispose();
     // 移除生命周期观察者
     WidgetsBinding.instance.removeObserver(this);
@@ -498,6 +513,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       _currentConversation = conversation;
       _messages.clear();
       _messageKeys.clear();
+      _showScrollToBottomNotifier.value = false;
       _currentTitle = conversation.title;
       _thinkingMode = conversation.thinkingMode;
       _promptPresetEnabled = conversation.promptPresetEnabled;
@@ -533,6 +549,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       _currentConversation = null;
       _messages.clear();
       _messageKeys.clear();
+      _showScrollToBottomNotifier.value = false;
       _currentTitle = l10n.newConversation;
       _thinkingMode = false;
       _promptPresetEnabled = false;
@@ -643,6 +660,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   void _scrollToBottom({bool force = false}) {
     if (force) {
       _autoScrollToBottom = true;
+      if (_showScrollToBottomNotifier.value) {
+        _showScrollToBottomNotifier.value = false;
+      }
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_scrollController.hasClients) return;
@@ -2183,6 +2203,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     setState(() {
       _messages.clear();
       _messageKeys.clear();
+      _showScrollToBottomNotifier.value = false;
       _currentMemory = null;
       _stageTransitionBanner = null;
       _isGenerating = false;
@@ -2593,6 +2614,57 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                         ),
                       ),
                     ),
+                  ValueListenableBuilder<bool>(
+                    valueListenable: _showScrollToBottomNotifier,
+                    builder: (context, visible, child) {
+                      final show = visible && _messages.isNotEmpty;
+                      final reduced = SwiftMotion.reduced(context);
+                      return IgnorePointer(
+                        ignoring: !show,
+                        child: AnimatedSlide(
+                          offset: show ? Offset.zero : const Offset(0, 0.35),
+                          duration: reduced
+                              ? Duration.zero
+                              : const Duration(milliseconds: 220),
+                          curve: Curves.easeOutCubic,
+                          child: AnimatedOpacity(
+                            opacity: show ? 1.0 : 0.0,
+                            duration: reduced
+                                ? Duration.zero
+                                : const Duration(milliseconds: 180),
+                            curve: Curves.easeOut,
+                            child: child,
+                          ),
+                        ),
+                      );
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: SwiftMaterialSurface(
+                        tier: SwiftMaterialTier.elevated,
+                        radius: SwiftRadius.pill,
+                        showBorder: true,
+                        showShadow: true,
+                        child: SizedBox(
+                          width: 36,
+                          height: 36,
+                          child: Center(
+                            child: SwiftButton(
+                              key: const ValueKey('chat_scroll_to_bottom_btn'),
+                              icon: CupertinoIcons.arrow_down,
+                              iconSize: 16,
+                              compact: true,
+                              radius: SwiftRadius.pill,
+                              enableHaptic: true,
+                              semanticLabel: l10n.scrollToBottom,
+                              tintColor: SwiftColors.label(innerContext),
+                              onPressed: () => _scrollToBottom(force: true),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                   ChatInput(
                     onSendMessage: (content, attachments) =>
                         _sendMessage(content, attachments: attachments),
@@ -2626,7 +2698,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(child: chatBody),
+            Expanded(child: SwiftToastScope(child: chatBody)),
             AnimatedSize(
               duration: SwiftMotion.reduced(context)
                   ? Duration.zero
