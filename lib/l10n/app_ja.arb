@@ -1538,11 +1538,11 @@
   "mcpApprovalWarning": "このツールは外部 MCP サーバーによって提供されています。引数を確認のうえ実行してください。",
   "mcpApprovalDestructiveWarning": "このツールは破壊的操作としてマークされており、データを削除・上書きする可能性があります。引数を慎重に確認してください。",
   "phoneLinkTitle": "スマートフォン連携",
-  "phoneLinkHostSection": "PC ホストサービス",
-  "phoneLinkLanOnlyNote": "同一 LAN（Wi-Fi）内の直接接続のみに対応し、X25519 と AES-256-GCM でエンドツーエンド暗号化されます。",
-  "phoneLinkEnableHost": "LAN 接続を有効にする",
-  "phoneLinkEnableHostDesc": "有効にすると、スマートフォンから QR コードまたはペアリングコードで接続できます",
-  "phoneLinkHostRunning": "稼働中 · {address}",
+  "phoneLinkHostSection": "デスクトップ接続サービス",
+  "phoneLinkLanOnlyNote": "同一 LAN（Wi-Fi）内での直接通信のみに対応し、X25519 鍵交換および AES-256-GCM によるエンドツーエンド暗号化で保護されます。",
+  "phoneLinkEnableHost": "LAN 接続サービスを有効化",
+  "phoneLinkEnableHostDesc": "有効にすると、モバイル端末から QR コードまたはペアリングコードで現在のデスクトップへ接続できます",
+  "phoneLinkHostRunning": "サービス稼働中 · {address}",
   "@phoneLinkHostRunning": {
     "placeholders": {
       "address": {
@@ -1550,39 +1550,39 @@
       }
     }
   },
-  "phoneLinkPairingSection": "QR コード / ペアリングコード",
-  "phoneLinkPairingCodeLabel": "6 桁のワンタイムコード（有効期限 5 分）",
-  "phoneLinkRefreshCode": "コードを更新",
+  "phoneLinkPairingSection": "デバイスペアリング",
+  "phoneLinkPairingCodeLabel": "6 桁のワンタイムペアリングコード（有効期限 5 分）",
+  "phoneLinkRefreshCode": "ペアリングコードを再生成",
   "phoneLinkPairedDevices": "ペアリング済みデバイス",
-  "phoneLinkNoPairedDevices": "ペアリング済みのスマートフォンはありません。",
+  "phoneLinkNoPairedDevices": "ペアリング済みのデバイスはありません。モバイル端末で上の QR コードをスキャンするか、6 桁のペアリングコードを入力してペアリングしてください。",
   "phoneLinkConnected": "接続済み",
   "phoneLinkConnecting": "接続中…",
   "phoneLinkDisconnected": "未接続",
-  "phoneLinkScanSection": "QR コードで接続",
-  "phoneLinkScanQr": "PC の QR コードをスキャン",
-  "phoneLinkScanHint": "PC の「スマートフォン連携」画面に表示された QR コードを枠内に合わせてください",
-  "phoneLinkInvalidQr": "有効な LumenFlow ペアリング QR コードではありません",
+  "phoneLinkScanSection": "QR コードペアリング",
+  "phoneLinkScanQr": "デスクトップのペアリング QR コードをスキャン",
+  "phoneLinkScanHint": "デスクトップの「スマートフォン連携」画面に表示されたペアリング QR コードを枠内に合わせてください",
+  "phoneLinkInvalidQr": "有効な LumenFlow ペアリング QR コードを認識できませんでした",
   "phoneLinkManualSection": "手動ペアリング",
-  "phoneLinkHostIpPlaceholder": "PC の LAN IP（例: 192.168.1.10）",
-  "phoneLinkPortPlaceholder": "ポート",
-  "phoneLinkCodePlaceholder": "6 桁コード",
+  "phoneLinkHostIpPlaceholder": "デスクトップの LAN IP アドレス（例：192.168.1.10）",
+  "phoneLinkPortPlaceholder": "ポート番号",
+  "phoneLinkCodePlaceholder": "6 桁のペアリングコード",
   "phoneLinkPairConnect": "ペアリングして接続",
-  "phoneLinkConnectedHostSection": "ペアリング済み PC",
+  "phoneLinkConnectedHostSection": "ペアリング済みデスクトップ",
   "phoneLinkConnect": "接続",
-  "phoneLinkDisconnect": "切断",
-  "phoneLinkUnpair": "ペアリング解除",
-  "phoneLinkRemoteSection": "PC でのリモート実行",
-  "phoneLinkRemoteExecution": "PC 経由で会話を実行",
-  "phoneLinkRemoteExecutionDesc": "PC の AI プロバイダー、ターミナル、MCP ツールを利用して応答し、重要な操作はスマートフォンで確認します",
-  "phoneLinkSyncSection": "LAN データ同期",
-  "phoneLinkSyncPullTitle": "PC からスマートフォンへ同期",
-  "phoneLinkSyncPullDesc": "PC の全会話・メモリ・キャラクターカード・設定を取得して反映します",
-  "phoneLinkSyncPullConfirm": "PC のデータでこの端末の会話・メモリ・キャラクターカード・設定を上書きしますか？",
-  "phoneLinkSyncPushTitle": "スマートフォンから PC へ同期",
-  "phoneLinkSyncPushDesc": "この端末の全会話・メモリ・キャラクターカード・設定を PC へ送信します",
-  "phoneLinkSyncPushConfirm": "この端末のデータで PC の会話・メモリ・キャラクターカード・設定を上書きしますか？",
-  "phoneLinkSyncSuccess": "同期完了",
-  "phoneLinkSyncPushDone": "会話 {conversations} 件、グローバルメモリ {memories} 件および添付ファイル・キャラクターカード・設定を PC に同期しました。",
+  "phoneLinkDisconnect": "接続を解除",
+  "phoneLinkUnpair": "ペアリングを解除",
+  "phoneLinkRemoteSection": "連携とリモート実行",
+  "phoneLinkRemoteExecution": "デスクトップで会話を実行",
+  "phoneLinkRemoteExecutionDesc": "有効にすると、モバイル端末からの会話をデスクトップで実行し、モデル設定・ターミナルコマンド・MCP ツールを共用します。承認が必要な操作は引き続きモバイル端末でご確認いただけます",
+  "phoneLinkSyncSection": "LAN 全量同期",
+  "phoneLinkSyncPullTitle": "デスクトップからこの端末へ同期",
+  "phoneLinkSyncPullDesc": "デスクトップのすべての会話、メモリ、キャラクターカード、設定をこの端末へ同期して上書きします",
+  "phoneLinkSyncPullConfirm": "デスクトップの完全なデータでこの端末の会話、メモリ、キャラクターカード、設定を上書きします。続行しますか？",
+  "phoneLinkSyncPushTitle": "この端末からデスクトップへ同期",
+  "phoneLinkSyncPushDesc": "この端末のすべての会話、メモリ、キャラクターカード、設定をデスクトップへ同期して上書きします",
+  "phoneLinkSyncPushConfirm": "この端末の完全なデータでデスクトップの会話、メモリ、キャラクターカード、設定を上書きします。続行しますか？",
+  "phoneLinkSyncSuccess": "同期が完了しました",
+  "phoneLinkSyncPushDone": "デスクトップへ会話 {conversations} 件、グローバルメモリ {memories} 件、およびすべての添付ファイル・キャラクターカード・設定を同期しました。",
   "@phoneLinkSyncPushDone": {
     "placeholders": {
       "conversations": {
@@ -1593,10 +1593,10 @@
       }
     }
   },
-  "phoneLinkSendHandoff": "ペアリング端末へ会話を引き継ぐ",
-  "phoneLinkHandoffSent": "現在の会話をペアリング端末へ送信しました。",
-  "phoneLinkHandoffReceivedTitle": "引き継ぎ会話を受信しました",
-  "phoneLinkHandoffReceivedMessage": "「{device}」から会話「{title}」を受信しました。今すぐ開きますか？",
+  "phoneLinkSendHandoff": "現在の会話をペアリング済みデバイスへ引き継ぐ",
+  "phoneLinkHandoffSent": "現在の会話をペアリング済みデバイスへ送信しました。",
+  "phoneLinkHandoffReceivedTitle": "デバイス間の会話引き継ぎを受信",
+  "phoneLinkHandoffReceivedMessage": "「{device}」からの会話「{title}」が同期されました。今すぐ開いて会話を続行しますか？",
   "@phoneLinkHandoffReceivedMessage": {
     "placeholders": {
       "device": {
@@ -1608,6 +1608,6 @@
     }
   },
   "phoneLinkHandoffOpenNow": "今すぐ開く",
-  "phoneLinkAutoSync": "会話のシームレス連携",
-  "phoneLinkAutoSyncDesc": "同一LAN内で同じ会話をPCとスマホ間でリアルタイム双方向同期し、再接続後に最新状態を自動補完します"
+  "phoneLinkAutoSync": "デバイス間で会話をリアルタイム同期",
+  "phoneLinkAutoSyncDesc": "同一 LAN 接続中、デスクトップとモバイル端末の間で現在の会話を双方向にリアルタイム同期し、再接続時に最新履歴を自動補完します"
 }

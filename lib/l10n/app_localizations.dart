@@ -5987,43 +5987,43 @@ abstract class AppLocalizations {
   /// No description provided for @phoneLinkLanOnlyNote.
   ///
   /// In en, this message translates to:
-  /// **'Direct local Wi-Fi connections only, encrypted end-to-end with X25519 and AES-256-GCM.'**
+  /// **'Direct local network (Wi-Fi) connections only, protected end-to-end with X25519 key exchange and AES-256-GCM encryption.'**
   String get phoneLinkLanOnlyNote;
 
   /// No description provided for @phoneLinkEnableHost.
   ///
   /// In en, this message translates to:
-  /// **'Enable LAN Connection'**
+  /// **'Enable LAN Connection Service'**
   String get phoneLinkEnableHost;
 
   /// No description provided for @phoneLinkEnableHostDesc.
   ///
   /// In en, this message translates to:
-  /// **'Allow your phone to pair via QR code or 6-digit pairing code'**
+  /// **'Allow a mobile device to pair with this desktop via QR code or pairing code'**
   String get phoneLinkEnableHostDesc;
 
   /// No description provided for @phoneLinkHostRunning.
   ///
   /// In en, this message translates to:
-  /// **'Running · {address}'**
+  /// **'Service Running · {address}'**
   String phoneLinkHostRunning(String address);
 
   /// No description provided for @phoneLinkPairingSection.
   ///
   /// In en, this message translates to:
-  /// **'Pair with QR or Code'**
+  /// **'Device Pairing'**
   String get phoneLinkPairingSection;
 
   /// No description provided for @phoneLinkPairingCodeLabel.
   ///
   /// In en, this message translates to:
-  /// **'6-Digit One-Time Code (Valid 5 min)'**
+  /// **'6-Digit One-Time Pairing Code (Valid for 5 min)'**
   String get phoneLinkPairingCodeLabel;
 
   /// No description provided for @phoneLinkRefreshCode.
   ///
   /// In en, this message translates to:
-  /// **'Refresh Code'**
+  /// **'Regenerate Code'**
   String get phoneLinkRefreshCode;
 
   /// No description provided for @phoneLinkPairedDevices.
@@ -6035,7 +6035,7 @@ abstract class AppLocalizations {
   /// No description provided for @phoneLinkNoPairedDevices.
   ///
   /// In en, this message translates to:
-  /// **'No paired phones yet. Scan the QR code or enter the pairing code on your phone.'**
+  /// **'No paired devices. Scan the QR code above or enter the 6-digit pairing code on your mobile device to pair.'**
   String get phoneLinkNoPairedDevices;
 
   /// No description provided for @phoneLinkConnected.
@@ -6059,25 +6059,25 @@ abstract class AppLocalizations {
   /// No description provided for @phoneLinkScanSection.
   ///
   /// In en, this message translates to:
-  /// **'Scan QR Code'**
+  /// **'QR Code Pairing'**
   String get phoneLinkScanSection;
 
   /// No description provided for @phoneLinkScanQr.
   ///
   /// In en, this message translates to:
-  /// **'Scan Desktop QR Code'**
+  /// **'Scan Desktop Pairing QR Code'**
   String get phoneLinkScanQr;
 
   /// No description provided for @phoneLinkScanHint.
   ///
   /// In en, this message translates to:
-  /// **'Align the QR code shown in Desktop Phone Link within the frame'**
+  /// **'Align the pairing QR code displayed on Desktop Phone Link within the frame'**
   String get phoneLinkScanHint;
 
   /// No description provided for @phoneLinkInvalidQr.
   ///
   /// In en, this message translates to:
-  /// **'Not a valid LumenFlow pairing QR code'**
+  /// **'Unable to recognize a valid LumenFlow pairing QR code'**
   String get phoneLinkInvalidQr;
 
   /// No description provided for @phoneLinkManualSection.
@@ -6089,19 +6089,19 @@ abstract class AppLocalizations {
   /// No description provided for @phoneLinkHostIpPlaceholder.
   ///
   /// In en, this message translates to:
-  /// **'Desktop LAN IP (e.g., 192.168.1.10)'**
+  /// **'Desktop LAN IP address (e.g., 192.168.1.10)'**
   String get phoneLinkHostIpPlaceholder;
 
   /// No description provided for @phoneLinkPortPlaceholder.
   ///
   /// In en, this message translates to:
-  /// **'Port'**
+  /// **'Port number'**
   String get phoneLinkPortPlaceholder;
 
   /// No description provided for @phoneLinkCodePlaceholder.
   ///
   /// In en, this message translates to:
-  /// **'6-digit code'**
+  /// **'6-digit pairing code'**
   String get phoneLinkCodePlaceholder;
 
   /// No description provided for @phoneLinkPairConnect.
@@ -6137,61 +6137,61 @@ abstract class AppLocalizations {
   /// No description provided for @phoneLinkRemoteSection.
   ///
   /// In en, this message translates to:
-  /// **'Remote Desktop Execution'**
+  /// **'Continuity & Remote Execution'**
   String get phoneLinkRemoteSection;
 
   /// No description provided for @phoneLinkRemoteExecution.
   ///
   /// In en, this message translates to:
-  /// **'Run Conversations via Desktop'**
+  /// **'Execute Conversations on Desktop'**
   String get phoneLinkRemoteExecution;
 
   /// No description provided for @phoneLinkRemoteExecutionDesc.
   ///
   /// In en, this message translates to:
-  /// **'Route chats through your desktop to use its AI providers, terminal shell, and MCP tools with approval prompts on your phone'**
+  /// **'Route mobile conversations through your desktop to reuse its model configuration, terminal shell, and MCP tools; authorization prompts remain on your mobile device'**
   String get phoneLinkRemoteExecutionDesc;
 
   /// No description provided for @phoneLinkSyncSection.
   ///
   /// In en, this message translates to:
-  /// **'LAN Data Sync'**
+  /// **'Full LAN Sync'**
   String get phoneLinkSyncSection;
 
   /// No description provided for @phoneLinkSyncPullTitle.
   ///
   /// In en, this message translates to:
-  /// **'Sync from Desktop to Phone'**
+  /// **'Pull from Desktop to This Device'**
   String get phoneLinkSyncPullTitle;
 
   /// No description provided for @phoneLinkSyncPullDesc.
   ///
   /// In en, this message translates to:
-  /// **'Pull all conversations, memories, character cards, and settings from desktop'**
+  /// **'Sync and overwrite all conversations, memories, character cards, and settings on this device from desktop'**
   String get phoneLinkSyncPullDesc;
 
   /// No description provided for @phoneLinkSyncPullConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Overwrite local conversations, memories, character cards, and settings with data from your desktop?'**
+  /// **'This will overwrite all conversations, memories, character cards, and settings on this device with data from your desktop. Continue?'**
   String get phoneLinkSyncPullConfirm;
 
   /// No description provided for @phoneLinkSyncPushTitle.
   ///
   /// In en, this message translates to:
-  /// **'Sync from Phone to Desktop'**
+  /// **'Push from This Device to Desktop'**
   String get phoneLinkSyncPushTitle;
 
   /// No description provided for @phoneLinkSyncPushDesc.
   ///
   /// In en, this message translates to:
-  /// **'Push all local conversations, memories, character cards, and settings to desktop'**
+  /// **'Sync and overwrite all conversations, memories, character cards, and settings on desktop from this device'**
   String get phoneLinkSyncPushDesc;
 
   /// No description provided for @phoneLinkSyncPushConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Overwrite desktop conversations, memories, character cards, and settings with data from this phone?'**
+  /// **'This will overwrite all conversations, memories, character cards, and settings on your desktop with data from this device. Continue?'**
   String get phoneLinkSyncPushConfirm;
 
   /// No description provided for @phoneLinkSyncSuccess.
@@ -6209,13 +6209,13 @@ abstract class AppLocalizations {
   /// No description provided for @phoneLinkSendHandoff.
   ///
   /// In en, this message translates to:
-  /// **'Handoff Conversation to Paired Device'**
+  /// **'Hand Off Conversation to Paired Device'**
   String get phoneLinkSendHandoff;
 
   /// No description provided for @phoneLinkHandoffSent.
   ///
   /// In en, this message translates to:
-  /// **'Current conversation sent to the paired device.'**
+  /// **'The current conversation has been sent to the paired device.'**
   String get phoneLinkHandoffSent;
 
   /// No description provided for @phoneLinkHandoffReceivedTitle.
@@ -6227,7 +6227,7 @@ abstract class AppLocalizations {
   /// No description provided for @phoneLinkHandoffReceivedMessage.
   ///
   /// In en, this message translates to:
-  /// **'Imported \"{title}\" from \"{device}\". Open it now?'**
+  /// **'The conversation \"{title}\" from \"{device}\" has been synced. Open it now to continue?'**
   String phoneLinkHandoffReceivedMessage(String device, String title);
 
   /// No description provided for @phoneLinkHandoffOpenNow.
@@ -6239,13 +6239,13 @@ abstract class AppLocalizations {
   /// No description provided for @phoneLinkAutoSync.
   ///
   /// In en, this message translates to:
-  /// **'Seamless Conversation Continuity'**
+  /// **'Real-Time Cross-Device Sync'**
   String get phoneLinkAutoSync;
 
   /// No description provided for @phoneLinkAutoSyncDesc.
   ///
   /// In en, this message translates to:
-  /// **'Syncs the same conversation live in both directions over LAN and automatically catches up after reconnecting'**
+  /// **'Synchronizes the active conversation bidirectionally over the same LAN and automatically catches up upon reconnecting'**
   String get phoneLinkAutoSyncDesc;
 }
 

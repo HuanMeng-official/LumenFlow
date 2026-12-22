@@ -3141,36 +3141,36 @@ class AppLocalizationsRu extends AppLocalizations {
   String get phoneLinkTitle => 'Связь с телефоном';
 
   @override
-  String get phoneLinkHostSection => 'Служба хоста на ПК';
+  String get phoneLinkHostSection => 'Служба подключения на компьютере';
 
   @override
-  String get phoneLinkLanOnlyNote => 'Только прямое подключение в локальной сети Wi-Fi со сквозным шифрованием X25519 и AES-256-GCM.';
+  String get phoneLinkLanOnlyNote => 'Поддерживается только прямое подключение в одной локальной сети (Wi-Fi) со сквозным шифрованием на базе обмена ключами X25519 и AES-256-GCM.';
 
   @override
-  String get phoneLinkEnableHost => 'Включить подключение по LAN';
+  String get phoneLinkEnableHost => 'Включить службу подключения по ЛВС';
 
   @override
-  String get phoneLinkEnableHostDesc => 'Позволяет подключить телефон по QR-коду или 6-значному коду сопряжения';
+  String get phoneLinkEnableHostDesc => 'Позволяет мобильному устройству подключиться к текущему компьютеру по QR-коду или коду сопряжения';
 
   @override
   String phoneLinkHostRunning(String address) {
-    return 'Активно · $address';
+    return 'Служба активна · $address';
   }
 
   @override
-  String get phoneLinkPairingSection => 'Сопряжение по QR или коду';
+  String get phoneLinkPairingSection => 'Сопряжение устройств';
 
   @override
-  String get phoneLinkPairingCodeLabel => 'Одноразовый 6-значный код (5 мин)';
+  String get phoneLinkPairingCodeLabel => '6-значный одноразовый код сопряжения (действителен 5 мин)';
 
   @override
-  String get phoneLinkRefreshCode => 'Обновить код';
+  String get phoneLinkRefreshCode => 'Сгенерировать код заново';
 
   @override
   String get phoneLinkPairedDevices => 'Сопряжённые устройства';
 
   @override
-  String get phoneLinkNoPairedDevices => 'Сопряжённых телефонов пока нет. Отсканируйте QR-код или введите код на телефоне.';
+  String get phoneLinkNoPairedDevices => 'Сопряжённых устройств нет. Отсканируйте QR-код выше или введите 6-значный код сопряжения на мобильном устройстве.';
 
   @override
   String get phoneLinkConnected => 'Подключено';
@@ -3182,102 +3182,102 @@ class AppLocalizationsRu extends AppLocalizations {
   String get phoneLinkDisconnected => 'Отключено';
 
   @override
-  String get phoneLinkScanSection => 'Сканировать QR-код';
+  String get phoneLinkScanSection => 'Сопряжение по QR-коду';
 
   @override
-  String get phoneLinkScanQr => 'Сканировать QR-код ПК';
+  String get phoneLinkScanQr => 'Сканировать QR-код компьютера';
 
   @override
-  String get phoneLinkScanHint => 'Наведите камеру на QR-код на экране «Связь с телефоном» на ПК';
+  String get phoneLinkScanHint => 'Наведите рамку на QR-код сопряжения в разделе «Связь с телефоном» на компьютере';
 
   @override
-  String get phoneLinkInvalidQr => 'Недействительный QR-код сопряжения LumenFlow';
+  String get phoneLinkInvalidQr => 'Не удалось распознать действительный QR-код сопряжения LumenFlow';
 
   @override
   String get phoneLinkManualSection => 'Ручное сопряжение';
 
   @override
-  String get phoneLinkHostIpPlaceholder => 'LAN IP компьютера (напр., 192.168.1.10)';
+  String get phoneLinkHostIpPlaceholder => 'Локальный IP-адрес компьютера (например, 192.168.1.10)';
 
   @override
-  String get phoneLinkPortPlaceholder => 'Порт';
+  String get phoneLinkPortPlaceholder => 'Номер порта';
 
   @override
-  String get phoneLinkCodePlaceholder => '6-значный код';
+  String get phoneLinkCodePlaceholder => '6-значный код сопряжения';
 
   @override
-  String get phoneLinkPairConnect => 'Сопрячь и подключить';
+  String get phoneLinkPairConnect => 'Сопрячь и подключиться';
 
   @override
-  String get phoneLinkConnectedHostSection => 'Сопряжённый ПК';
+  String get phoneLinkConnectedHostSection => 'Сопряжённый компьютер';
 
   @override
-  String get phoneLinkConnect => 'Подключить';
+  String get phoneLinkConnect => 'Подключиться';
 
   @override
-  String get phoneLinkDisconnect => 'Отключить';
+  String get phoneLinkDisconnect => 'Отключиться';
 
   @override
-  String get phoneLinkUnpair => 'Разорвать пару';
+  String get phoneLinkUnpair => 'Разорвать сопряжение';
 
   @override
-  String get phoneLinkRemoteSection => 'Удалённое выполнение на ПК';
+  String get phoneLinkRemoteSection => 'Совместная работа и удалённое выполнение';
 
   @override
-  String get phoneLinkRemoteExecution => 'Выполнять диалоги через ПК';
+  String get phoneLinkRemoteExecution => 'Выполнять диалоги на компьютере';
 
   @override
-  String get phoneLinkRemoteExecutionDesc => 'Использовать провайдеры ИИ, терминал и инструменты MCP компьютера с подтверждением на телефоне';
+  String get phoneLinkRemoteExecutionDesc => 'Перенаправляет диалоги с мобильного устройства на компьютер с использованием его моделей, команд терминала и инструментов MCP; операции, требующие подтверждения, по-прежнему одобряются Вами на мобильном устройстве';
 
   @override
-  String get phoneLinkSyncSection => 'Синхронизация по LAN';
+  String get phoneLinkSyncSection => 'Полная синхронизация по ЛВС';
 
   @override
-  String get phoneLinkSyncPullTitle => 'Синхронизировать с ПК на телефон';
+  String get phoneLinkSyncPullTitle => 'Загрузить с компьютера на это устройство';
 
   @override
-  String get phoneLinkSyncPullDesc => 'Загрузить все диалоги, память, карточки персонажей и настройки с ПК';
+  String get phoneLinkSyncPullDesc => 'Синхронизирует и заменяет все диалоги, память, карточки персонажей и настройки на этом устройстве данными с компьютера';
 
   @override
-  String get phoneLinkSyncPullConfirm => 'Перезаписать локальные диалоги, память, карточки и настройки данными с ПК?';
+  String get phoneLinkSyncPullConfirm => 'Это действие заменит все диалоги, память, карточки персонажей и настройки на этом устройстве полными данными с компьютера. Продолжить?';
 
   @override
-  String get phoneLinkSyncPushTitle => 'Синхронизировать с телефона на ПК';
+  String get phoneLinkSyncPushTitle => 'Передать с этого устройства на компьютер';
 
   @override
-  String get phoneLinkSyncPushDesc => 'Отправить все локальные диалоги, память, карточки персонажей и настройки на ПК';
+  String get phoneLinkSyncPushDesc => 'Синхронизирует и заменяет все диалоги, память, карточки персонажей и настройки на компьютере данными с этого устройства';
 
   @override
-  String get phoneLinkSyncPushConfirm => 'Перезаписать данные на ПК полной копией с этого телефона?';
+  String get phoneLinkSyncPushConfirm => 'Это действие заменит все диалоги, память, карточки персонажей и настройки на компьютере полными данными с этого устройства. Продолжить?';
 
   @override
   String get phoneLinkSyncSuccess => 'Синхронизация завершена';
 
   @override
   String phoneLinkSyncPushDone(int conversations, int memories) {
-    return 'На ПК передано диалогов: $conversations, записей глобальной памяти: $memories, а также все вложения, карточки и настройки.';
+    return 'На компьютер синхронизировано диалогов: $conversations, записей глобальной памяти: $memories, а также все вложения, карточки персонажей и настройки.';
   }
 
   @override
-  String get phoneLinkSendHandoff => 'Передать диалог на сопряжённое устройство';
+  String get phoneLinkSendHandoff => 'Передать текущий диалог на сопряжённое устройство';
 
   @override
   String get phoneLinkHandoffSent => 'Текущий диалог отправлен на сопряжённое устройство.';
 
   @override
-  String get phoneLinkHandoffReceivedTitle => 'Получен диалог с другого устройства';
+  String get phoneLinkHandoffReceivedTitle => 'Получена передача диалога';
 
   @override
   String phoneLinkHandoffReceivedMessage(String device, String title) {
-    return 'Диалог «$title» от «$device» импортирован. Открыть сейчас?';
+    return 'Диалог «$title» с устройства «$device» синхронизирован. Открыть его сейчас для продолжения?';
   }
 
   @override
   String get phoneLinkHandoffOpenNow => 'Открыть сейчас';
 
   @override
-  String get phoneLinkAutoSync => 'Бесшовная синхронизация диалога';
+  String get phoneLinkAutoSync => 'Синхронизация диалога в реальном времени';
 
   @override
-  String get phoneLinkAutoSyncDesc => 'Синхронизирует один и тот же диалог в реальном времени в обе стороны по локальной сети и автоматически подтягивает изменения после переподключения';
+  String get phoneLinkAutoSyncDesc => 'В одной локальной сети двусторонне синхронизирует текущий диалог в реальном времени и автоматически обновляет историю после повторного подключения';
 }

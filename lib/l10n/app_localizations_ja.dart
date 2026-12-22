@@ -3141,36 +3141,36 @@ class AppLocalizationsJa extends AppLocalizations {
   String get phoneLinkTitle => 'スマートフォン連携';
 
   @override
-  String get phoneLinkHostSection => 'PC ホストサービス';
+  String get phoneLinkHostSection => 'デスクトップ接続サービス';
 
   @override
-  String get phoneLinkLanOnlyNote => '同一 LAN（Wi-Fi）内の直接接続のみに対応し、X25519 と AES-256-GCM でエンドツーエンド暗号化されます。';
+  String get phoneLinkLanOnlyNote => '同一 LAN（Wi-Fi）内での直接通信のみに対応し、X25519 鍵交換および AES-256-GCM によるエンドツーエンド暗号化で保護されます。';
 
   @override
-  String get phoneLinkEnableHost => 'LAN 接続を有効にする';
+  String get phoneLinkEnableHost => 'LAN 接続サービスを有効化';
 
   @override
-  String get phoneLinkEnableHostDesc => '有効にすると、スマートフォンから QR コードまたはペアリングコードで接続できます';
+  String get phoneLinkEnableHostDesc => '有効にすると、モバイル端末から QR コードまたはペアリングコードで現在のデスクトップへ接続できます';
 
   @override
   String phoneLinkHostRunning(String address) {
-    return '稼働中 · $address';
+    return 'サービス稼働中 · $address';
   }
 
   @override
-  String get phoneLinkPairingSection => 'QR コード / ペアリングコード';
+  String get phoneLinkPairingSection => 'デバイスペアリング';
 
   @override
-  String get phoneLinkPairingCodeLabel => '6 桁のワンタイムコード（有効期限 5 分）';
+  String get phoneLinkPairingCodeLabel => '6 桁のワンタイムペアリングコード（有効期限 5 分）';
 
   @override
-  String get phoneLinkRefreshCode => 'コードを更新';
+  String get phoneLinkRefreshCode => 'ペアリングコードを再生成';
 
   @override
   String get phoneLinkPairedDevices => 'ペアリング済みデバイス';
 
   @override
-  String get phoneLinkNoPairedDevices => 'ペアリング済みのスマートフォンはありません。';
+  String get phoneLinkNoPairedDevices => 'ペアリング済みのデバイスはありません。モバイル端末で上の QR コードをスキャンするか、6 桁のペアリングコードを入力してペアリングしてください。';
 
   @override
   String get phoneLinkConnected => '接続済み';
@@ -3182,102 +3182,102 @@ class AppLocalizationsJa extends AppLocalizations {
   String get phoneLinkDisconnected => '未接続';
 
   @override
-  String get phoneLinkScanSection => 'QR コードで接続';
+  String get phoneLinkScanSection => 'QR コードペアリング';
 
   @override
-  String get phoneLinkScanQr => 'PC の QR コードをスキャン';
+  String get phoneLinkScanQr => 'デスクトップのペアリング QR コードをスキャン';
 
   @override
-  String get phoneLinkScanHint => 'PC の「スマートフォン連携」画面に表示された QR コードを枠内に合わせてください';
+  String get phoneLinkScanHint => 'デスクトップの「スマートフォン連携」画面に表示されたペアリング QR コードを枠内に合わせてください';
 
   @override
-  String get phoneLinkInvalidQr => '有効な LumenFlow ペアリング QR コードではありません';
+  String get phoneLinkInvalidQr => '有効な LumenFlow ペアリング QR コードを認識できませんでした';
 
   @override
   String get phoneLinkManualSection => '手動ペアリング';
 
   @override
-  String get phoneLinkHostIpPlaceholder => 'PC の LAN IP（例: 192.168.1.10）';
+  String get phoneLinkHostIpPlaceholder => 'デスクトップの LAN IP アドレス（例：192.168.1.10）';
 
   @override
-  String get phoneLinkPortPlaceholder => 'ポート';
+  String get phoneLinkPortPlaceholder => 'ポート番号';
 
   @override
-  String get phoneLinkCodePlaceholder => '6 桁コード';
+  String get phoneLinkCodePlaceholder => '6 桁のペアリングコード';
 
   @override
   String get phoneLinkPairConnect => 'ペアリングして接続';
 
   @override
-  String get phoneLinkConnectedHostSection => 'ペアリング済み PC';
+  String get phoneLinkConnectedHostSection => 'ペアリング済みデスクトップ';
 
   @override
   String get phoneLinkConnect => '接続';
 
   @override
-  String get phoneLinkDisconnect => '切断';
+  String get phoneLinkDisconnect => '接続を解除';
 
   @override
-  String get phoneLinkUnpair => 'ペアリング解除';
+  String get phoneLinkUnpair => 'ペアリングを解除';
 
   @override
-  String get phoneLinkRemoteSection => 'PC でのリモート実行';
+  String get phoneLinkRemoteSection => '連携とリモート実行';
 
   @override
-  String get phoneLinkRemoteExecution => 'PC 経由で会話を実行';
+  String get phoneLinkRemoteExecution => 'デスクトップで会話を実行';
 
   @override
-  String get phoneLinkRemoteExecutionDesc => 'PC の AI プロバイダー、ターミナル、MCP ツールを利用して応答し、重要な操作はスマートフォンで確認します';
+  String get phoneLinkRemoteExecutionDesc => '有効にすると、モバイル端末からの会話をデスクトップで実行し、モデル設定・ターミナルコマンド・MCP ツールを共用します。承認が必要な操作は引き続きモバイル端末でご確認いただけます';
 
   @override
-  String get phoneLinkSyncSection => 'LAN データ同期';
+  String get phoneLinkSyncSection => 'LAN 全量同期';
 
   @override
-  String get phoneLinkSyncPullTitle => 'PC からスマートフォンへ同期';
+  String get phoneLinkSyncPullTitle => 'デスクトップからこの端末へ同期';
 
   @override
-  String get phoneLinkSyncPullDesc => 'PC の全会話・メモリ・キャラクターカード・設定を取得して反映します';
+  String get phoneLinkSyncPullDesc => 'デスクトップのすべての会話、メモリ、キャラクターカード、設定をこの端末へ同期して上書きします';
 
   @override
-  String get phoneLinkSyncPullConfirm => 'PC のデータでこの端末の会話・メモリ・キャラクターカード・設定を上書きしますか？';
+  String get phoneLinkSyncPullConfirm => 'デスクトップの完全なデータでこの端末の会話、メモリ、キャラクターカード、設定を上書きします。続行しますか？';
 
   @override
-  String get phoneLinkSyncPushTitle => 'スマートフォンから PC へ同期';
+  String get phoneLinkSyncPushTitle => 'この端末からデスクトップへ同期';
 
   @override
-  String get phoneLinkSyncPushDesc => 'この端末の全会話・メモリ・キャラクターカード・設定を PC へ送信します';
+  String get phoneLinkSyncPushDesc => 'この端末のすべての会話、メモリ、キャラクターカード、設定をデスクトップへ同期して上書きします';
 
   @override
-  String get phoneLinkSyncPushConfirm => 'この端末のデータで PC の会話・メモリ・キャラクターカード・設定を上書きしますか？';
+  String get phoneLinkSyncPushConfirm => 'この端末の完全なデータでデスクトップの会話、メモリ、キャラクターカード、設定を上書きします。続行しますか？';
 
   @override
-  String get phoneLinkSyncSuccess => '同期完了';
+  String get phoneLinkSyncSuccess => '同期が完了しました';
 
   @override
   String phoneLinkSyncPushDone(int conversations, int memories) {
-    return '会話 $conversations 件、グローバルメモリ $memories 件および添付ファイル・キャラクターカード・設定を PC に同期しました。';
+    return 'デスクトップへ会話 $conversations 件、グローバルメモリ $memories 件、およびすべての添付ファイル・キャラクターカード・設定を同期しました。';
   }
 
   @override
-  String get phoneLinkSendHandoff => 'ペアリング端末へ会話を引き継ぐ';
+  String get phoneLinkSendHandoff => '現在の会話をペアリング済みデバイスへ引き継ぐ';
 
   @override
-  String get phoneLinkHandoffSent => '現在の会話をペアリング端末へ送信しました。';
+  String get phoneLinkHandoffSent => '現在の会話をペアリング済みデバイスへ送信しました。';
 
   @override
-  String get phoneLinkHandoffReceivedTitle => '引き継ぎ会話を受信しました';
+  String get phoneLinkHandoffReceivedTitle => 'デバイス間の会話引き継ぎを受信';
 
   @override
   String phoneLinkHandoffReceivedMessage(String device, String title) {
-    return '「$device」から会話「$title」を受信しました。今すぐ開きますか？';
+    return '「$device」からの会話「$title」が同期されました。今すぐ開いて会話を続行しますか？';
   }
 
   @override
   String get phoneLinkHandoffOpenNow => '今すぐ開く';
 
   @override
-  String get phoneLinkAutoSync => '会話のシームレス連携';
+  String get phoneLinkAutoSync => 'デバイス間で会話をリアルタイム同期';
 
   @override
-  String get phoneLinkAutoSyncDesc => '同一LAN内で同じ会話をPCとスマホ間でリアルタイム双方向同期し、再接続後に最新状態を自動補完します';
+  String get phoneLinkAutoSyncDesc => '同一 LAN 接続中、デスクトップとモバイル端末の間で現在の会話を双方向にリアルタイム同期し、再接続時に最新履歴を自動補完します';
 }

@@ -3144,33 +3144,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phoneLinkHostSection => 'Desktop Host Service';
 
   @override
-  String get phoneLinkLanOnlyNote => 'Direct local Wi-Fi connections only, encrypted end-to-end with X25519 and AES-256-GCM.';
+  String get phoneLinkLanOnlyNote => 'Direct local network (Wi-Fi) connections only, protected end-to-end with X25519 key exchange and AES-256-GCM encryption.';
 
   @override
-  String get phoneLinkEnableHost => 'Enable LAN Connection';
+  String get phoneLinkEnableHost => 'Enable LAN Connection Service';
 
   @override
-  String get phoneLinkEnableHostDesc => 'Allow your phone to pair via QR code or 6-digit pairing code';
+  String get phoneLinkEnableHostDesc => 'Allow a mobile device to pair with this desktop via QR code or pairing code';
 
   @override
   String phoneLinkHostRunning(String address) {
-    return 'Running · $address';
+    return 'Service Running · $address';
   }
 
   @override
-  String get phoneLinkPairingSection => 'Pair with QR or Code';
+  String get phoneLinkPairingSection => 'Device Pairing';
 
   @override
-  String get phoneLinkPairingCodeLabel => '6-Digit One-Time Code (Valid 5 min)';
+  String get phoneLinkPairingCodeLabel => '6-Digit One-Time Pairing Code (Valid for 5 min)';
 
   @override
-  String get phoneLinkRefreshCode => 'Refresh Code';
+  String get phoneLinkRefreshCode => 'Regenerate Code';
 
   @override
   String get phoneLinkPairedDevices => 'Paired Devices';
 
   @override
-  String get phoneLinkNoPairedDevices => 'No paired phones yet. Scan the QR code or enter the pairing code on your phone.';
+  String get phoneLinkNoPairedDevices => 'No paired devices. Scan the QR code above or enter the 6-digit pairing code on your mobile device to pair.';
 
   @override
   String get phoneLinkConnected => 'Connected';
@@ -3182,28 +3182,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phoneLinkDisconnected => 'Disconnected';
 
   @override
-  String get phoneLinkScanSection => 'Scan QR Code';
+  String get phoneLinkScanSection => 'QR Code Pairing';
 
   @override
-  String get phoneLinkScanQr => 'Scan Desktop QR Code';
+  String get phoneLinkScanQr => 'Scan Desktop Pairing QR Code';
 
   @override
-  String get phoneLinkScanHint => 'Align the QR code shown in Desktop Phone Link within the frame';
+  String get phoneLinkScanHint => 'Align the pairing QR code displayed on Desktop Phone Link within the frame';
 
   @override
-  String get phoneLinkInvalidQr => 'Not a valid LumenFlow pairing QR code';
+  String get phoneLinkInvalidQr => 'Unable to recognize a valid LumenFlow pairing QR code';
 
   @override
   String get phoneLinkManualSection => 'Manual Pairing';
 
   @override
-  String get phoneLinkHostIpPlaceholder => 'Desktop LAN IP (e.g., 192.168.1.10)';
+  String get phoneLinkHostIpPlaceholder => 'Desktop LAN IP address (e.g., 192.168.1.10)';
 
   @override
-  String get phoneLinkPortPlaceholder => 'Port';
+  String get phoneLinkPortPlaceholder => 'Port number';
 
   @override
-  String get phoneLinkCodePlaceholder => '6-digit code';
+  String get phoneLinkCodePlaceholder => '6-digit pairing code';
 
   @override
   String get phoneLinkPairConnect => 'Pair & Connect';
@@ -3221,34 +3221,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phoneLinkUnpair => 'Unpair';
 
   @override
-  String get phoneLinkRemoteSection => 'Remote Desktop Execution';
+  String get phoneLinkRemoteSection => 'Continuity & Remote Execution';
 
   @override
-  String get phoneLinkRemoteExecution => 'Run Conversations via Desktop';
+  String get phoneLinkRemoteExecution => 'Execute Conversations on Desktop';
 
   @override
-  String get phoneLinkRemoteExecutionDesc => 'Route chats through your desktop to use its AI providers, terminal shell, and MCP tools with approval prompts on your phone';
+  String get phoneLinkRemoteExecutionDesc => 'Route mobile conversations through your desktop to reuse its model configuration, terminal shell, and MCP tools; authorization prompts remain on your mobile device';
 
   @override
-  String get phoneLinkSyncSection => 'LAN Data Sync';
+  String get phoneLinkSyncSection => 'Full LAN Sync';
 
   @override
-  String get phoneLinkSyncPullTitle => 'Sync from Desktop to Phone';
+  String get phoneLinkSyncPullTitle => 'Pull from Desktop to This Device';
 
   @override
-  String get phoneLinkSyncPullDesc => 'Pull all conversations, memories, character cards, and settings from desktop';
+  String get phoneLinkSyncPullDesc => 'Sync and overwrite all conversations, memories, character cards, and settings on this device from desktop';
 
   @override
-  String get phoneLinkSyncPullConfirm => 'Overwrite local conversations, memories, character cards, and settings with data from your desktop?';
+  String get phoneLinkSyncPullConfirm => 'This will overwrite all conversations, memories, character cards, and settings on this device with data from your desktop. Continue?';
 
   @override
-  String get phoneLinkSyncPushTitle => 'Sync from Phone to Desktop';
+  String get phoneLinkSyncPushTitle => 'Push from This Device to Desktop';
 
   @override
-  String get phoneLinkSyncPushDesc => 'Push all local conversations, memories, character cards, and settings to desktop';
+  String get phoneLinkSyncPushDesc => 'Sync and overwrite all conversations, memories, character cards, and settings on desktop from this device';
 
   @override
-  String get phoneLinkSyncPushConfirm => 'Overwrite desktop conversations, memories, character cards, and settings with data from this phone?';
+  String get phoneLinkSyncPushConfirm => 'This will overwrite all conversations, memories, character cards, and settings on your desktop with data from this device. Continue?';
 
   @override
   String get phoneLinkSyncSuccess => 'Sync Complete';
@@ -3259,25 +3259,25 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get phoneLinkSendHandoff => 'Handoff Conversation to Paired Device';
+  String get phoneLinkSendHandoff => 'Hand Off Conversation to Paired Device';
 
   @override
-  String get phoneLinkHandoffSent => 'Current conversation sent to the paired device.';
+  String get phoneLinkHandoffSent => 'The current conversation has been sent to the paired device.';
 
   @override
   String get phoneLinkHandoffReceivedTitle => 'Conversation Handoff Received';
 
   @override
   String phoneLinkHandoffReceivedMessage(String device, String title) {
-    return 'Imported \"$title\" from \"$device\". Open it now?';
+    return 'The conversation \"$title\" from \"$device\" has been synced. Open it now to continue?';
   }
 
   @override
   String get phoneLinkHandoffOpenNow => 'Open Now';
 
   @override
-  String get phoneLinkAutoSync => 'Seamless Conversation Continuity';
+  String get phoneLinkAutoSync => 'Real-Time Cross-Device Sync';
 
   @override
-  String get phoneLinkAutoSyncDesc => 'Syncs the same conversation live in both directions over LAN and automatically catches up after reconnecting';
+  String get phoneLinkAutoSyncDesc => 'Synchronizes the active conversation bidirectionally over the same LAN and automatically catches up upon reconnecting';
 }

@@ -3141,36 +3141,36 @@ class AppLocalizationsAr extends AppLocalizations {
   String get phoneLinkTitle => 'ربط الهاتف';
 
   @override
-  String get phoneLinkHostSection => 'خدمة استضافة الكمبيوتر';
+  String get phoneLinkHostSection => 'خدمة الاتصال على الحاسوب المكتبي';
 
   @override
-  String get phoneLinkLanOnlyNote => 'الاتصال المباشر عبر شبكة Wi-Fi المحلية فقط، ومشفّر من طرف إلى طرف باستخدام X25519 وAES-256-GCM.';
+  String get phoneLinkLanOnlyNote => 'يدعم الاتصال المباشر ضمن نفس الشبكة المحلية (Wi-Fi) فقط، ومحمياً بتشفير طرف إلى طرف عبر تبادل مفاتيح X25519 وتشفير AES-256-GCM.';
 
   @override
-  String get phoneLinkEnableHost => 'تفعيل الاتصال عبر الشبكة المحلية';
+  String get phoneLinkEnableHost => 'تفعيل خدمة الاتصال عبر الشبكة المحلية';
 
   @override
-  String get phoneLinkEnableHostDesc => 'يتيح للهاتف الاقتران عبر رمز QR أو رمز الاقتران المكوّن من 6 أرقام';
+  String get phoneLinkEnableHostDesc => 'عند التفعيل، يمكن للجهاز المحمول الاقتران بهذا الحاسوب المكتبي عبر مسح رمز QR أو إدخال رمز الاقتران';
 
   @override
   String phoneLinkHostRunning(String address) {
-    return 'قيد التشغيل · $address';
+    return 'الخدمة قيد التشغيل · $address';
   }
 
   @override
-  String get phoneLinkPairingSection => 'الاقتران عبر QR أو الرمز';
+  String get phoneLinkPairingSection => 'اقتران الأجهزة';
 
   @override
-  String get phoneLinkPairingCodeLabel => 'رمز اقتران لمرة واحدة من 6 أرقام (صالح 5 دقائق)';
+  String get phoneLinkPairingCodeLabel => 'رمز اقتران لمرة واحدة من 6 أرقام (صالح لمدة 5 دقائق)';
 
   @override
-  String get phoneLinkRefreshCode => 'تحديث الرمز';
+  String get phoneLinkRefreshCode => 'إعادة إنشاء رمز الاقتران';
 
   @override
   String get phoneLinkPairedDevices => 'الأجهزة المقترنة';
 
   @override
-  String get phoneLinkNoPairedDevices => 'لا توجد هواتف مقترنة بعد. امسح رمز QR أو أدخل الرمز من هاتفك.';
+  String get phoneLinkNoPairedDevices => 'لا توجد أجهزة مقترنة حالياً. يُرجى مسح رمز QR أعلاه أو إدخال رمز الاقتران المكوّن من 6 أرقام على جهازك المحمول لإتمام الاقتران.';
 
   @override
   String get phoneLinkConnected => 'متصل';
@@ -3182,34 +3182,34 @@ class AppLocalizationsAr extends AppLocalizations {
   String get phoneLinkDisconnected => 'غير متصل';
 
   @override
-  String get phoneLinkScanSection => 'مسح رمز QR';
+  String get phoneLinkScanSection => 'الاقتران عبر رمز QR';
 
   @override
-  String get phoneLinkScanQr => 'مسح رمز QR للكمبيوتر';
+  String get phoneLinkScanQr => 'مسح رمز QR للاقتران على الحاسوب المكتبي';
 
   @override
-  String get phoneLinkScanHint => 'وجّه رمز QR الظاهر في صفحة «ربط الهاتف» على الكمبيوتر داخل الإطار';
+  String get phoneLinkScanHint => 'يُرجى محاذاة رمز QR الظاهر في صفحة «ربط الهاتف» على الحاسوب المكتبي داخل الإطار';
 
   @override
-  String get phoneLinkInvalidQr => 'رمز QR غير صالح لاقتران LumenFlow';
+  String get phoneLinkInvalidQr => 'تعذّر التعرّف على رمز QR صالح للاقتران بتطبيق LumenFlow';
 
   @override
   String get phoneLinkManualSection => 'الاقتران اليدوي';
 
   @override
-  String get phoneLinkHostIpPlaceholder => 'عنوان IP المحلي للكمبيوتر (مثل 192.168.1.10)';
+  String get phoneLinkHostIpPlaceholder => 'عنوان IP المحلي للحاسوب المكتبي (مثال: 192.168.1.10)';
 
   @override
-  String get phoneLinkPortPlaceholder => 'المنفذ';
+  String get phoneLinkPortPlaceholder => 'رقم المنفذ';
 
   @override
-  String get phoneLinkCodePlaceholder => 'رمز من 6 أرقام';
+  String get phoneLinkCodePlaceholder => 'رمز الاقتران من 6 أرقام';
 
   @override
   String get phoneLinkPairConnect => 'اقتران واتصال';
 
   @override
-  String get phoneLinkConnectedHostSection => 'الكمبيوتر المقترن';
+  String get phoneLinkConnectedHostSection => 'الحاسوب المكتبي المقترن';
 
   @override
   String get phoneLinkConnect => 'اتصال';
@@ -3221,63 +3221,63 @@ class AppLocalizationsAr extends AppLocalizations {
   String get phoneLinkUnpair => 'إلغاء الاقتران';
 
   @override
-  String get phoneLinkRemoteSection => 'التنفيذ عن بُعد عبر الكمبيوتر';
+  String get phoneLinkRemoteSection => 'الاستمرارية والتنفيذ عن بُعد';
 
   @override
-  String get phoneLinkRemoteExecution => 'تشغيل المحادثات عبر الكمبيوتر';
+  String get phoneLinkRemoteExecution => 'تنفيذ المحادثات عبر الحاسوب المكتبي';
 
   @override
-  String get phoneLinkRemoteExecutionDesc => 'يستخدم مزودي الذكاء الاصطناعي والطرفية وأدوات MCP على الكمبيوتر مع طلب الموافقة على هاتفك';
+  String get phoneLinkRemoteExecutionDesc => 'عند التفعيل، تُنفَّذ المحادثات الواردة من الجهاز المحمول عبر الحاسوب المكتبي مع الاستفادة من إعدادات النماذج وأوامر الطرفية وأدوات MCP، وتبقى عمليات التصريح خاضعة لتأكيدك على الجهاز المحمول';
 
   @override
-  String get phoneLinkSyncSection => 'مزامنة البيانات عبر الشبكة المحلية';
+  String get phoneLinkSyncSection => 'المزامنة الكاملة عبر الشبكة المحلية';
 
   @override
-  String get phoneLinkSyncPullTitle => 'المزامنة من الكمبيوتر إلى الهاتف';
+  String get phoneLinkSyncPullTitle => 'سحب البيانات من الحاسوب المكتبي إلى هذا الجهاز';
 
   @override
-  String get phoneLinkSyncPullDesc => 'سحب جميع المحادثات والذكريات وبطاقات الشخصيات والإعدادات من الكمبيوتر';
+  String get phoneLinkSyncPullDesc => 'مزامنة جميع المحادثات والذكريات وبطاقات الشخصيات والإعدادات من الحاسوب المكتبي واستبدالها على هذا الجهاز';
 
   @override
-  String get phoneLinkSyncPullConfirm => 'هل تريد استبدال البيانات المحلية بالنسخة الكاملة من الكمبيوتر؟';
+  String get phoneLinkSyncPullConfirm => 'سيؤدي هذا الإجراء إلى استبدال جميع المحادثات والذكريات وبطاقات الشخصيات والإعدادات على هذا الجهاز بالبيانات الكاملة من الحاسوب المكتبي. هل تؤكد المتابعة؟';
 
   @override
-  String get phoneLinkSyncPushTitle => 'المزامنة من الهاتف إلى الكمبيوتر';
+  String get phoneLinkSyncPushTitle => 'دفع البيانات من هذا الجهاز إلى الحاسوب المكتبي';
 
   @override
-  String get phoneLinkSyncPushDesc => 'إرسال جميع المحادثات والذكريات وبطاقات الشخصيات والإعدادات إلى الكمبيوتر';
+  String get phoneLinkSyncPushDesc => 'مزامنة جميع المحادثات والذكريات وبطاقات الشخصيات والإعدادات من هذا الجهاز واستبدالها على الحاسوب المكتبي';
 
   @override
-  String get phoneLinkSyncPushConfirm => 'هل تريد استبدال بيانات الكمبيوتر بالنسخة الكاملة من هذا الهاتف؟';
+  String get phoneLinkSyncPushConfirm => 'سيؤدي هذا الإجراء إلى استبدال جميع المحادثات والذكريات وبطاقات الشخصيات والإعدادات على الحاسوب المكتبي بالبيانات الكاملة من هذا الجهاز. هل تؤكد المتابعة؟';
 
   @override
   String get phoneLinkSyncSuccess => 'اكتملت المزامنة';
 
   @override
   String phoneLinkSyncPushDone(int conversations, int memories) {
-    return 'تمت مزامنة $conversations محادثة و$memories ذاكرة شاملة وجميع المرفقات والبطاقات والإعدادات إلى الكمبيوتر.';
+    return 'تمت مزامنة $conversations محادثة و$memories ذاكرة شاملة، إضافة إلى جميع المرفقات وبطاقات الشخصيات والإعدادات إلى الحاسوب المكتبي.';
   }
 
   @override
-  String get phoneLinkSendHandoff => 'متابعة المحادثة على الجهاز المقترن';
+  String get phoneLinkSendHandoff => 'تحويل المحادثة الحالية إلى الجهاز المقترن';
 
   @override
   String get phoneLinkHandoffSent => 'تم إرسال المحادثة الحالية إلى الجهاز المقترن.';
 
   @override
-  String get phoneLinkHandoffReceivedTitle => 'تم استلام محادثة محوّلة';
+  String get phoneLinkHandoffReceivedTitle => 'تم استلام تحويل محادثة';
 
   @override
   String phoneLinkHandoffReceivedMessage(String device, String title) {
-    return 'تم استيراد «$title» من «$device». هل تريد فتحها الآن؟';
+    return 'تمت مزامنة المحادثة «$title» الواردة من «$device». هل ترغب في فتحها الآن لمتابعة المحادثة؟';
   }
 
   @override
   String get phoneLinkHandoffOpenNow => 'فتح الآن';
 
   @override
-  String get phoneLinkAutoSync => 'استمرارية سلسة للمحادثة';
+  String get phoneLinkAutoSync => 'مزامنة المحادثة الفورية بين الأجهزة';
 
   @override
-  String get phoneLinkAutoSyncDesc => 'تزامن نفس المحادثة فورياً في الاتجاهين عبر الشبكة المحلية وتستكمل أحدث الرسائل تلقائياً بعد إعادة الاتصال';
+  String get phoneLinkAutoSyncDesc => 'تُزامِن المحادثة الحالية فورياً في الاتجاهين ضمن الشبكة المحلية ذاتها، وتستكمل أحدث السجلات تلقائياً بعد إعادة الاتصال';
 }

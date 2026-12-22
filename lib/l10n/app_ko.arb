@@ -1538,11 +1538,11 @@
   "mcpApprovalWarning": "이 도구는 외부 MCP 서버에서 제공됩니다. 매개변수를 확인한 후 호출을 허용하세요.",
   "mcpApprovalDestructiveWarning": "이 도구는 데이터를 삭제하거나 덮어쓸 수 있는 파괴적 작업으로 표시되어 있습니다. 매개변수를 신중히 확인하세요.",
   "phoneLinkTitle": "휴대폰 연결",
-  "phoneLinkHostSection": "PC 호스트 서비스",
-  "phoneLinkLanOnlyNote": "동일한 로컬 Wi-Fi 네트워크 내 직접 연결만 지원하며 X25519 및 AES-256-GCM으로 종단간 암호화됩니다.",
-  "phoneLinkEnableHost": "LAN 연결 활성화",
-  "phoneLinkEnableHostDesc": "활성화하면 휴대폰에서 QR 코드 또는 페어링 코드로 연결할 수 있습니다",
-  "phoneLinkHostRunning": "실행 중 · {address}",
+  "phoneLinkHostSection": "데스크톱 연결 서비스",
+  "phoneLinkLanOnlyNote": "동일한 로컬 네트워크(Wi-Fi) 내 직접 통신만 지원하며, X25519 키 교환 및 AES-256-GCM 종단 간 암호화로 보호됩니다.",
+  "phoneLinkEnableHost": "LAN 연결 서비스 활성화",
+  "phoneLinkEnableHostDesc": "활성화하면 모바일 기기에서 QR 코드 스캔 또는 페어링 코드 입력을 통해 현재 데스크톱에 연결할 수 있습니다",
+  "phoneLinkHostRunning": "서비스 실행 중 · {address}",
   "@phoneLinkHostRunning": {
     "placeholders": {
       "address": {
@@ -1550,39 +1550,39 @@
       }
     }
   },
-  "phoneLinkPairingSection": "QR 코드 또는 페어링 코드",
-  "phoneLinkPairingCodeLabel": "6자리 일회용 페어링 코드 (5분 유효)",
-  "phoneLinkRefreshCode": "코드 새로고침",
+  "phoneLinkPairingSection": "기기 페어링",
+  "phoneLinkPairingCodeLabel": "6자리 일회용 페어링 코드(유효 시간 5분)",
+  "phoneLinkRefreshCode": "페어링 코드 다시 생성",
   "phoneLinkPairedDevices": "페어링된 기기",
-  "phoneLinkNoPairedDevices": "페어링된 휴대폰이 없습니다. 휴대폰에서 QR 코드를 스캔하거나 코드를 입력하세요.",
+  "phoneLinkNoPairedDevices": "페어링된 기기가 없습니다. 모바일 기기에서 위 QR 코드를 스캔하거나 6자리 페어링 코드를 입력하여 페어링을 완료하십시오.",
   "phoneLinkConnected": "연결됨",
   "phoneLinkConnecting": "연결 중…",
-  "phoneLinkDisconnected": "연결 끊김",
-  "phoneLinkScanSection": "QR 코드 스캔",
-  "phoneLinkScanQr": "PC QR 코드 스캔",
-  "phoneLinkScanHint": "PC의 '휴대폰 연결' 화면에 표시된 QR 코드를 프레임 안에 맞추세요",
-  "phoneLinkInvalidQr": "유효한 LumenFlow 페어링 QR 코드가 아닙니다",
+  "phoneLinkDisconnected": "연결되지 않음",
+  "phoneLinkScanSection": "QR 코드 페어링",
+  "phoneLinkScanQr": "데스크톱 페어링 QR 코드 스캔",
+  "phoneLinkScanHint": "데스크톱의 「휴대폰 연결」 화면에 표시된 페어링 QR 코드를 프레임 안에 맞춰 주십시오",
+  "phoneLinkInvalidQr": "유효한 LumenFlow 페어링 QR 코드를 인식할 수 없습니다",
   "phoneLinkManualSection": "수동 페어링",
-  "phoneLinkHostIpPlaceholder": "PC LAN IP (예: 192.168.1.10)",
-  "phoneLinkPortPlaceholder": "포트",
-  "phoneLinkCodePlaceholder": "6자리 코드",
+  "phoneLinkHostIpPlaceholder": "데스크톱 LAN IP 주소(예: 192.168.1.10)",
+  "phoneLinkPortPlaceholder": "포트 번호",
+  "phoneLinkCodePlaceholder": "6자리 페어링 코드",
   "phoneLinkPairConnect": "페어링 및 연결",
-  "phoneLinkConnectedHostSection": "페어링된 PC",
+  "phoneLinkConnectedHostSection": "페어링된 데스크톱",
   "phoneLinkConnect": "연결",
   "phoneLinkDisconnect": "연결 해제",
   "phoneLinkUnpair": "페어링 해제",
-  "phoneLinkRemoteSection": "원격 PC 실행",
-  "phoneLinkRemoteExecution": "PC를 통해 대화 실행",
-  "phoneLinkRemoteExecutionDesc": "PC의 AI 공급자, 터미널 및 MCP 도구를 사용하여 응답하며 민감한 작업은 휴대폰에서 승인합니다",
-  "phoneLinkSyncSection": "LAN 데이터 동기화",
-  "phoneLinkSyncPullTitle": "PC에서 휴대폰으로 동기화",
-  "phoneLinkSyncPullDesc": "PC의 모든 대화, 메모리, 캐릭터 카드 및 설정을 가져와 적용합니다",
-  "phoneLinkSyncPullConfirm": "PC의 전체 데이터로 현재 기기의 대화, 메모리, 캐릭터 카드 및 설정을 덮어쓰시겠습니까?",
-  "phoneLinkSyncPushTitle": "휴대폰에서 PC로 동기화",
-  "phoneLinkSyncPushDesc": "현재 기기의 모든 대화, 메모리, 캐릭터 카드 및 설정을 PC로 전송합니다",
-  "phoneLinkSyncPushConfirm": "현재 기기의 전체 데이터로 PC의 대화, 메모리, 캐릭터 카드 및 설정을 덮어쓰시겠습니까?",
+  "phoneLinkRemoteSection": "연동 및 원격 실행",
+  "phoneLinkRemoteExecution": "데스크톱에서 대화 실행",
+  "phoneLinkRemoteExecutionDesc": "활성화하면 모바일 기기에서 시작한 대화를 데스크톱에서 실행하며 모델 구성, 터미널 명령 및 MCP 도구를 공유합니다. 승인이 필요한 작업은 계속 모바일 기기에서 확인합니다",
+  "phoneLinkSyncSection": "LAN 전체 동기화",
+  "phoneLinkSyncPullTitle": "데스크톱에서 현재 기기로 가져오기",
+  "phoneLinkSyncPullDesc": "데스크톱의 모든 대화, 메모리, 캐릭터 카드 및 설정을 현재 기기로 동기화하여 덮어씁니다",
+  "phoneLinkSyncPullConfirm": "데스크톱의 전체 데이터로 현재 기기의 대화, 메모리, 캐릭터 카드 및 설정을 덮어씁니다. 계속하시겠습니까?",
+  "phoneLinkSyncPushTitle": "현재 기기에서 데스크톱으로 보내기",
+  "phoneLinkSyncPushDesc": "현재 기기의 모든 대화, 메모리, 캐릭터 카드 및 설정을 데스크톱으로 동기화하여 덮어씁니다",
+  "phoneLinkSyncPushConfirm": "현재 기기의 전체 데이터로 데스크톱의 대화, 메모리, 캐릭터 카드 및 설정을 덮어씁니다. 계속하시겠습니까?",
   "phoneLinkSyncSuccess": "동기화 완료",
-  "phoneLinkSyncPushDone": "대화 {conversations}개, 전역 메모리 {memories}개 및 모든 첨부 파일·캐릭터 카드·설정을 PC로 동기화했습니다.",
+  "phoneLinkSyncPushDone": "데스크톱으로 대화 {conversations}건, 전역 메모리 {memories}건 및 모든 첨부 파일, 캐릭터 카드, 설정을 동기화했습니다.",
   "@phoneLinkSyncPushDone": {
     "placeholders": {
       "conversations": {
@@ -1593,10 +1593,10 @@
       }
     }
   },
-  "phoneLinkSendHandoff": "연결된 기기로 대화 이어하기",
+  "phoneLinkSendHandoff": "현재 대화를 연결된 기기로 이어가기",
   "phoneLinkHandoffSent": "현재 대화를 연결된 기기로 전송했습니다.",
-  "phoneLinkHandoffReceivedTitle": "이어하기 대화 수신",
-  "phoneLinkHandoffReceivedMessage": "'{device}'에서 대화 '{title}'을(를) 가져왔습니다. 지금 여시겠습니까?",
+  "phoneLinkHandoffReceivedTitle": "기기 간 대화 이어가기 수신",
+  "phoneLinkHandoffReceivedMessage": "「{device}」의 대화 「{title}」이(가) 동기화되었습니다. 지금 열어 대화를 계속하시겠습니까?",
   "@phoneLinkHandoffReceivedMessage": {
     "placeholders": {
       "device": {
@@ -1608,6 +1608,6 @@
     }
   },
   "phoneLinkHandoffOpenNow": "지금 열기",
-  "phoneLinkAutoSync": "대화 실시간 연속 동기화",
-  "phoneLinkAutoSyncDesc": "같은 LAN에서 PC와 모바일 간 동일한 대화를 실시간 양방향 동기화하며 재연결 시 최신 내용을 자동으로 맞춥니다"
+  "phoneLinkAutoSync": "기기 간 실시간 대화 동기화",
+  "phoneLinkAutoSyncDesc": "동일한 LAN에 연결된 상태에서 데스크톱과 모바일 기기 간 현재 대화를 실시간 양방향 동기화하며, 다시 연결되면 최신 기록을 자동으로 동기화합니다"
 }

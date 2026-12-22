@@ -1538,11 +1538,11 @@
   "mcpApprovalWarning": "Esta herramienta proviene de un servidor MCP externo. Revisa los parámetros antes de continuar.",
   "mcpApprovalDestructiveWarning": "Esta herramienta está marcada como destructiva y puede eliminar o sobrescribir datos. Revisa los parámetros con atención.",
   "phoneLinkTitle": "Enlace móvil",
-  "phoneLinkHostSection": "Servicio anfitrión de escritorio",
-  "phoneLinkLanOnlyNote": "Solo conexión directa por Wi-Fi local, cifrada de extremo a extremo con X25519 y AES-256-GCM.",
-  "phoneLinkEnableHost": "Activar conexión LAN",
-  "phoneLinkEnableHostDesc": "Permite emparejar el teléfono mediante código QR o código de 6 dígitos",
-  "phoneLinkHostRunning": "Activo · {address}",
+  "phoneLinkHostSection": "Servicio de conexión de escritorio",
+  "phoneLinkLanOnlyNote": "Solo conexiones directas en la misma red local (Wi-Fi), protegidas de extremo a extremo mediante intercambio de claves X25519 y cifrado AES-256-GCM.",
+  "phoneLinkEnableHost": "Activar servicio de conexión LAN",
+  "phoneLinkEnableHostDesc": "Permite que un dispositivo móvil se vincule con este escritorio mediante código QR o código de vinculación",
+  "phoneLinkHostRunning": "Servicio activo · {address}",
   "@phoneLinkHostRunning": {
     "placeholders": {
       "address": {
@@ -1550,39 +1550,39 @@
       }
     }
   },
-  "phoneLinkPairingSection": "Emparejamiento por QR o código",
-  "phoneLinkPairingCodeLabel": "Código único de 6 dígitos (válido 5 min)",
-  "phoneLinkRefreshCode": "Renovar código",
-  "phoneLinkPairedDevices": "Dispositivos emparejados",
-  "phoneLinkNoPairedDevices": "Aún no hay teléfonos emparejados. Escanea el código QR o introduce el código desde tu teléfono.",
+  "phoneLinkPairingSection": "Vinculación de dispositivos",
+  "phoneLinkPairingCodeLabel": "Código de vinculación de un solo uso de 6 dígitos (válido 5 min)",
+  "phoneLinkRefreshCode": "Regenerar código",
+  "phoneLinkPairedDevices": "Dispositivos vinculados",
+  "phoneLinkNoPairedDevices": "No hay dispositivos vinculados. Escanee el código QR superior o introduzca el código de 6 dígitos en su dispositivo móvil para completar la vinculación.",
   "phoneLinkConnected": "Conectado",
   "phoneLinkConnecting": "Conectando…",
   "phoneLinkDisconnected": "Desconectado",
-  "phoneLinkScanSection": "Escanear código QR",
-  "phoneLinkScanQr": "Escanear QR del equipo",
-  "phoneLinkScanHint": "Sitúa el código QR de «Enlace móvil» del equipo dentro del marco",
-  "phoneLinkInvalidQr": "Código QR de emparejamiento de LumenFlow no válido",
-  "phoneLinkManualSection": "Emparejamiento manual",
-  "phoneLinkHostIpPlaceholder": "IP LAN del equipo (p. ej., 192.168.1.10)",
-  "phoneLinkPortPlaceholder": "Puerto",
-  "phoneLinkCodePlaceholder": "Código de 6 dígitos",
-  "phoneLinkPairConnect": "Emparejar y conectar",
-  "phoneLinkConnectedHostSection": "Equipo emparejado",
+  "phoneLinkScanSection": "Vinculación por código QR",
+  "phoneLinkScanQr": "Escanear código QR del escritorio",
+  "phoneLinkScanHint": "Centre dentro del marco el código QR de vinculación mostrado en «Enlace móvil» del escritorio",
+  "phoneLinkInvalidQr": "No se reconoce un código QR de vinculación válido de LumenFlow",
+  "phoneLinkManualSection": "Vinculación manual",
+  "phoneLinkHostIpPlaceholder": "Dirección IP LAN del escritorio (p. ej., 192.168.1.10)",
+  "phoneLinkPortPlaceholder": "Número de puerto",
+  "phoneLinkCodePlaceholder": "Código de vinculación de 6 dígitos",
+  "phoneLinkPairConnect": "Vincular y conectar",
+  "phoneLinkConnectedHostSection": "Escritorio vinculado",
   "phoneLinkConnect": "Conectar",
   "phoneLinkDisconnect": "Desconectar",
   "phoneLinkUnpair": "Desvincular",
-  "phoneLinkRemoteSection": "Ejecución remota en el equipo",
-  "phoneLinkRemoteExecution": "Ejecutar chats mediante el equipo",
-  "phoneLinkRemoteExecutionDesc": "Usa los proveedores de IA, la terminal y las herramientas MCP del equipo con aprobación en el teléfono",
-  "phoneLinkSyncSection": "Sincronización LAN",
-  "phoneLinkSyncPullTitle": "Sincronizar del equipo al teléfono",
-  "phoneLinkSyncPullDesc": "Descarga conversaciones, memorias, tarjetas de personaje y ajustes del equipo",
-  "phoneLinkSyncPullConfirm": "¿Sobrescribir los datos locales con la copia completa del equipo?",
-  "phoneLinkSyncPushTitle": "Sincronizar del teléfono al equipo",
-  "phoneLinkSyncPushDesc": "Envía conversaciones, memorias, tarjetas de personaje y ajustes al equipo",
-  "phoneLinkSyncPushConfirm": "¿Sobrescribir los datos del equipo con la copia completa de este teléfono?",
+  "phoneLinkRemoteSection": "Continuidad y ejecución remota",
+  "phoneLinkRemoteExecution": "Ejecutar conversaciones desde el escritorio",
+  "phoneLinkRemoteExecutionDesc": "Redirige las conversaciones iniciadas en el dispositivo móvil al escritorio para reutilizar su configuración de modelos, comandos de terminal y herramientas MCP; las autorizaciones seguirán solicitándose en su dispositivo móvil",
+  "phoneLinkSyncSection": "Sincronización completa por LAN",
+  "phoneLinkSyncPullTitle": "Traer del escritorio a este dispositivo",
+  "phoneLinkSyncPullDesc": "Sincroniza y sobrescribe todas las conversaciones, memorias, tarjetas de personaje y ajustes de este dispositivo desde el escritorio",
+  "phoneLinkSyncPullConfirm": "Esta acción sobrescribirá todas las conversaciones, memorias, tarjetas de personaje y ajustes de este dispositivo con los datos completos del escritorio. ¿Desea continuar?",
+  "phoneLinkSyncPushTitle": "Enviar de este dispositivo al escritorio",
+  "phoneLinkSyncPushDesc": "Sincroniza y sobrescribe todas las conversaciones, memorias, tarjetas de personaje y ajustes del escritorio desde este dispositivo",
+  "phoneLinkSyncPushConfirm": "Esta acción sobrescribirá todas las conversaciones, memorias, tarjetas de personaje y ajustes del escritorio con los datos completos de este dispositivo. ¿Desea continuar?",
   "phoneLinkSyncSuccess": "Sincronización completada",
-  "phoneLinkSyncPushDone": "Se sincronizaron {conversations} conversaciones, {memories} memorias globales y todos los adjuntos, tarjetas y ajustes al equipo.",
+  "phoneLinkSyncPushDone": "Se sincronizaron {conversations} conversaciones, {memories} memorias globales y todos los adjuntos, tarjetas de personaje y ajustes con el escritorio.",
   "@phoneLinkSyncPushDone": {
     "placeholders": {
       "conversations": {
@@ -1593,10 +1593,10 @@
       }
     }
   },
-  "phoneLinkSendHandoff": "Continuar conversación en otro dispositivo",
-  "phoneLinkHandoffSent": "La conversación actual se envió al dispositivo emparejado.",
-  "phoneLinkHandoffReceivedTitle": "Conversación recibida",
-  "phoneLinkHandoffReceivedMessage": "Se importó «{title}» desde «{device}». ¿Abrirla ahora?",
+  "phoneLinkSendHandoff": "Transferir conversación actual al dispositivo vinculado",
+  "phoneLinkHandoffSent": "La conversación actual se ha enviado al dispositivo vinculado.",
+  "phoneLinkHandoffReceivedTitle": "Transferencia de conversación recibida",
+  "phoneLinkHandoffReceivedMessage": "Se ha sincronizado la conversación «{title}» procedente de «{device}». ¿Desea abrirla ahora para continuar?",
   "@phoneLinkHandoffReceivedMessage": {
     "placeholders": {
       "device": {
@@ -1608,6 +1608,6 @@
     }
   },
   "phoneLinkHandoffOpenNow": "Abrir ahora",
-  "phoneLinkAutoSync": "Continuidad fluida de conversaciones",
-  "phoneLinkAutoSyncDesc": "Sincroniza la misma conversación en tiempo real en ambos sentidos por LAN y actualiza automáticamente al reconectar"
+  "phoneLinkAutoSync": "Sincronización en tiempo real entre dispositivos",
+  "phoneLinkAutoSyncDesc": "Sincroniza la conversación activa de forma bidireccional y en tiempo real en la misma red LAN y actualiza el historial automáticamente al reconectar"
 }

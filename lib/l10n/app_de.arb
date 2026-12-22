@@ -1646,12 +1646,12 @@
   "mcpApprovalRiskExternal": "Extern",
   "mcpApprovalWarning": "Dieses Tool wird von einem externen MCP-Server bereitgestellt. Prüfen Sie die Parameter vor dem Ausführen.",
   "mcpApprovalDestructiveWarning": "Dieses Tool ist als destruktiv gekennzeichnet und kann Daten löschen oder überschreiben. Prüfen Sie die Parameter sorgfältig.",
-  "phoneLinkTitle": "Smartphone-Verbindung",
-  "phoneLinkHostSection": "Desktop-Hostdienst",
-  "phoneLinkLanOnlyNote": "Nur direkte Verbindung im lokalen WLAN, Ende-zu-Ende-verschlüsselt mit X25519 und AES-256-GCM.",
-  "phoneLinkEnableHost": "LAN-Verbindung aktivieren",
-  "phoneLinkEnableHostDesc": "Ermöglicht die Kopplung per QR-Code oder 6-stelligem Kopplungscode",
-  "phoneLinkHostRunning": "Aktiv · {address}",
+  "phoneLinkTitle": "Smartphone-Link",
+  "phoneLinkHostSection": "Desktop-Verbindungsdienst",
+  "phoneLinkLanOnlyNote": "Nur direkte Verbindungen im lokalen Netzwerk (WLAN), Ende-zu-Ende geschützt durch X25519-Schlüsselaustausch und AES-256-GCM-Verschlüsselung.",
+  "phoneLinkEnableHost": "LAN-Verbindungsdienst aktivieren",
+  "phoneLinkEnableHostDesc": "Ermöglicht die Kopplung eines Mobilgeräts mit diesem Desktop per QR-Code oder Kopplungscode",
+  "phoneLinkHostRunning": "Dienst aktiv · {address}",
   "@phoneLinkHostRunning": {
     "placeholders": {
       "address": {
@@ -1659,39 +1659,39 @@
       }
     }
   },
-  "phoneLinkPairingSection": "Per QR-Code oder Code koppeln",
-  "phoneLinkPairingCodeLabel": "6-stelliger Einmalcode (5 Min. gültig)",
-  "phoneLinkRefreshCode": "Code erneuern",
+  "phoneLinkPairingSection": "Gerätekopplung",
+  "phoneLinkPairingCodeLabel": "6-stelliger Einmal-Kopplungscode (5 Min. gültig)",
+  "phoneLinkRefreshCode": "Kopplungscode neu generieren",
   "phoneLinkPairedDevices": "Gekoppelte Geräte",
-  "phoneLinkNoPairedDevices": "Noch keine gekoppelten Smartphones. Scannen Sie den QR-Code oder geben Sie den Code am Smartphone ein.",
+  "phoneLinkNoPairedDevices": "Keine gekoppelten Geräte vorhanden. Scannen Sie den obigen QR-Code auf Ihrem Mobilgerät oder geben Sie den 6-stelligen Kopplungscode ein.",
   "phoneLinkConnected": "Verbunden",
-  "phoneLinkConnecting": "Verbinde…",
-  "phoneLinkDisconnected": "Getrennt",
-  "phoneLinkScanSection": "QR-Code scannen",
-  "phoneLinkScanQr": "Desktop-QR-Code scannen",
-  "phoneLinkScanHint": "Richten Sie den QR-Code aus „Smartphone-Verbindung“ am Computer im Rahmen aus",
-  "phoneLinkInvalidQr": "Kein gültiger LumenFlow-Kopplungs-QR-Code",
+  "phoneLinkConnecting": "Verbindung wird hergestellt…",
+  "phoneLinkDisconnected": "Nicht verbunden",
+  "phoneLinkScanSection": "QR-Code-Kopplung",
+  "phoneLinkScanQr": "Desktop-Kopplungs-QR-Code scannen",
+  "phoneLinkScanHint": "Richten Sie den auf dem Desktop unter „Smartphone-Link“ angezeigten Kopplungs-QR-Code im Rahmen aus",
+  "phoneLinkInvalidQr": "Kein gültiger LumenFlow-Kopplungs-QR-Code erkannt",
   "phoneLinkManualSection": "Manuelle Kopplung",
-  "phoneLinkHostIpPlaceholder": "LAN-IP des Computers (z. B. 192.168.1.10)",
-  "phoneLinkPortPlaceholder": "Port",
-  "phoneLinkCodePlaceholder": "6-stelliger Code",
+  "phoneLinkHostIpPlaceholder": "LAN-IP-Adresse des Desktops (z. B. 192.168.1.10)",
+  "phoneLinkPortPlaceholder": "Portnummer",
+  "phoneLinkCodePlaceholder": "6-stelliger Kopplungscode",
   "phoneLinkPairConnect": "Koppeln & verbinden",
-  "phoneLinkConnectedHostSection": "Gekoppelter Computer",
+  "phoneLinkConnectedHostSection": "Gekoppelter Desktop",
   "phoneLinkConnect": "Verbinden",
   "phoneLinkDisconnect": "Trennen",
-  "phoneLinkUnpair": "Entkoppeln",
-  "phoneLinkRemoteSection": "Remote-Ausführung auf dem Computer",
-  "phoneLinkRemoteExecution": "Chats über den Computer ausführen",
-  "phoneLinkRemoteExecutionDesc": "Nutzt KI-Anbieter, Terminal und MCP-Tools des Computers mit Bestätigung auf dem Smartphone",
-  "phoneLinkSyncSection": "LAN-Datensynchronisierung",
-  "phoneLinkSyncPullTitle": "Vom Computer aufs Smartphone synchronisieren",
-  "phoneLinkSyncPullDesc": "Alle Gespräche, Erinnerungen, Charakterkarten und Einstellungen vom Computer übernehmen",
-  "phoneLinkSyncPullConfirm": "Lokale Daten auf diesem Smartphone mit den vollständigen Daten vom Computer überschreiben?",
-  "phoneLinkSyncPushTitle": "Vom Smartphone auf den Computer synchronisieren",
-  "phoneLinkSyncPushDesc": "Alle lokalen Gespräche, Erinnerungen, Charakterkarten und Einstellungen an den Computer senden",
-  "phoneLinkSyncPushConfirm": "Daten auf dem Computer mit den vollständigen Daten dieses Smartphones überschreiben?",
+  "phoneLinkUnpair": "Kopplung aufheben",
+  "phoneLinkRemoteSection": "Kontinuität & Remote-Ausführung",
+  "phoneLinkRemoteExecution": "Unterhaltungen auf dem Desktop ausführen",
+  "phoneLinkRemoteExecutionDesc": "Leitet mobile Unterhaltungen an den Desktop weiter, um dessen Modellkonfiguration, Terminalbefehle und MCP-Werkzeuge mitzunutzen; Freigaben erfolgen weiterhin auf Ihrem Mobilgerät",
+  "phoneLinkSyncSection": "Vollständige LAN-Synchronisierung",
+  "phoneLinkSyncPullTitle": "Vom Desktop auf dieses Gerät übernehmen",
+  "phoneLinkSyncPullDesc": "Synchronisiert und überschreibt alle Unterhaltungen, Erinnerungen, Charakterkarten und Einstellungen auf diesem Gerät mit den Desktop-Daten",
+  "phoneLinkSyncPullConfirm": "Dieser Vorgang überschreibt alle Unterhaltungen, Erinnerungen, Charakterkarten und Einstellungen auf diesem Gerät mit den vollständigen Daten des Desktops. Möchten Sie fortfahren?",
+  "phoneLinkSyncPushTitle": "Von diesem Gerät auf den Desktop übertragen",
+  "phoneLinkSyncPushDesc": "Synchronisiert und überschreibt alle Unterhaltungen, Erinnerungen, Charakterkarten und Einstellungen auf dem Desktop mit den Daten dieses Geräts",
+  "phoneLinkSyncPushConfirm": "Dieser Vorgang überschreibt alle Unterhaltungen, Erinnerungen, Charakterkarten und Einstellungen auf dem Desktop mit den vollständigen Daten dieses Geräts. Möchten Sie fortfahren?",
   "phoneLinkSyncSuccess": "Synchronisierung abgeschlossen",
-  "phoneLinkSyncPushDone": "{conversations} Gespräche, {memories} globale Erinnerungen sowie alle Anhänge, Charakterkarten und Einstellungen wurden an den Computer gesendet.",
+  "phoneLinkSyncPushDone": "{conversations} Unterhaltungen, {memories} globale Erinnerungen sowie alle Anhänge, Charakterkarten und Einstellungen wurden mit dem Desktop synchronisiert.",
   "@phoneLinkSyncPushDone": {
     "placeholders": {
       "conversations": {
@@ -1702,10 +1702,10 @@
       }
     }
   },
-  "phoneLinkSendHandoff": "Gespräch an gekoppeltes Gerät übergeben",
-  "phoneLinkHandoffSent": "Das aktuelle Gespräch wurde an das gekoppelte Gerät gesendet.",
-  "phoneLinkHandoffReceivedTitle": "Übergabe-Gespräch empfangen",
-  "phoneLinkHandoffReceivedMessage": "„{title}“ von „{device}“ wurde importiert. Jetzt öffnen?",
+  "phoneLinkSendHandoff": "Aktuelle Unterhaltung an gekoppeltes Gerät übergeben",
+  "phoneLinkHandoffSent": "Die aktuelle Unterhaltung wurde an das gekoppelte Gerät gesendet.",
+  "phoneLinkHandoffReceivedTitle": "Geräteübergreifende Unterhaltung empfangen",
+  "phoneLinkHandoffReceivedMessage": "Die Unterhaltung „{title}“ von „{device}“ wurde synchronisiert. Möchten Sie sie jetzt öffnen und fortsetzen?",
   "@phoneLinkHandoffReceivedMessage": {
     "placeholders": {
       "device": {
@@ -1717,6 +1717,6 @@
     }
   },
   "phoneLinkHandoffOpenNow": "Jetzt öffnen",
-  "phoneLinkAutoSync": "Nahtlose Gesprächsfortsetzung",
-  "phoneLinkAutoSyncDesc": "Synchronisiert dasselbe Gespräch im lokalen Netzwerk live in beide Richtungen und gleicht Änderungen nach dem Wiederverbinden automatisch ab"
+  "phoneLinkAutoSync": "Echtzeit-Synchronisierung zwischen Geräten",
+  "phoneLinkAutoSyncDesc": "Synchronisiert die aktuelle Unterhaltung im selben LAN bidirektional in Echtzeit und gleicht den neuesten Stand nach einer Wiederverbindung automatisch ab"
 }

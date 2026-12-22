@@ -1647,11 +1647,11 @@
   "mcpApprovalWarning": "Cet outil est fourni par un serveur MCP externe. Vérifiez les paramètres avant de continuer.",
   "mcpApprovalDestructiveWarning": "Cet outil est déclaré comme destructif et peut supprimer ou écraser des données. Vérifiez attentivement les paramètres.",
   "phoneLinkTitle": "Liaison mobile",
-  "phoneLinkHostSection": "Service hôte de bureau",
-  "phoneLinkLanOnlyNote": "Connexion directe sur le réseau Wi-Fi local uniquement, chiffrée de bout en bout avec X25519 et AES-256-GCM.",
-  "phoneLinkEnableHost": "Activer la connexion LAN",
-  "phoneLinkEnableHostDesc": "Autorise votre téléphone à se jumeler par QR code ou code à 6 chiffres",
-  "phoneLinkHostRunning": "Actif · {address}",
+  "phoneLinkHostSection": "Service de connexion de bureau",
+  "phoneLinkLanOnlyNote": "Connexions directes sur le même réseau local (Wi-Fi) uniquement, protégées de bout en bout par échange de clés X25519 et chiffrement AES-256-GCM.",
+  "phoneLinkEnableHost": "Activer le service de connexion LAN",
+  "phoneLinkEnableHostDesc": "Autorise un appareil mobile à s'associer à cet ordinateur de bureau par code QR ou code d'association",
+  "phoneLinkHostRunning": "Service actif · {address}",
   "@phoneLinkHostRunning": {
     "placeholders": {
       "address": {
@@ -1659,39 +1659,39 @@
       }
     }
   },
-  "phoneLinkPairingSection": "Jumelage par QR code ou code",
-  "phoneLinkPairingCodeLabel": "Code unique à 6 chiffres (valide 5 min)",
-  "phoneLinkRefreshCode": "Actualiser le code",
-  "phoneLinkPairedDevices": "Appareils jumelés",
-  "phoneLinkNoPairedDevices": "Aucun téléphone jumelé. Scannez le QR code ou saisissez le code depuis votre téléphone.",
+  "phoneLinkPairingSection": "Association d'appareil",
+  "phoneLinkPairingCodeLabel": "Code d'association à usage unique à 6 chiffres (valide 5 min)",
+  "phoneLinkRefreshCode": "Régénérer le code",
+  "phoneLinkPairedDevices": "Appareils associés",
+  "phoneLinkNoPairedDevices": "Aucun appareil associé. Scannez le code QR ci-dessus ou saisissez le code à 6 chiffres sur votre appareil mobile pour procéder à l'association.",
   "phoneLinkConnected": "Connecté",
-  "phoneLinkConnecting": "Connexion…",
+  "phoneLinkConnecting": "Connexion en cours…",
   "phoneLinkDisconnected": "Déconnecté",
-  "phoneLinkScanSection": "Scanner le QR code",
-  "phoneLinkScanQr": "Scanner le QR code de l’ordinateur",
-  "phoneLinkScanHint": "Placez le QR code affiché dans « Liaison mobile » sur l’ordinateur dans le cadre",
-  "phoneLinkInvalidQr": "QR code de jumelage LumenFlow invalide",
-  "phoneLinkManualSection": "Jumelage manuel",
-  "phoneLinkHostIpPlaceholder": "IP LAN de l’ordinateur (ex. 192.168.1.10)",
-  "phoneLinkPortPlaceholder": "Port",
-  "phoneLinkCodePlaceholder": "Code à 6 chiffres",
-  "phoneLinkPairConnect": "Jumeler et connecter",
-  "phoneLinkConnectedHostSection": "Ordinateur jumelé",
+  "phoneLinkScanSection": "Association par code QR",
+  "phoneLinkScanQr": "Scanner le code QR du bureau",
+  "phoneLinkScanHint": "Placez dans le cadre le code QR d'association affiché dans « Liaison mobile » sur le bureau",
+  "phoneLinkInvalidQr": "Impossible de reconnaître un code QR d'association LumenFlow valide",
+  "phoneLinkManualSection": "Association manuelle",
+  "phoneLinkHostIpPlaceholder": "Adresse IP LAN du bureau (ex. 192.168.1.10)",
+  "phoneLinkPortPlaceholder": "Numéro de port",
+  "phoneLinkCodePlaceholder": "Code d'association à 6 chiffres",
+  "phoneLinkPairConnect": "Associer et connecter",
+  "phoneLinkConnectedHostSection": "Bureau associé",
   "phoneLinkConnect": "Connecter",
   "phoneLinkDisconnect": "Déconnecter",
   "phoneLinkUnpair": "Dissocier",
-  "phoneLinkRemoteSection": "Exécution distante sur ordinateur",
-  "phoneLinkRemoteExecution": "Exécuter les échanges via l’ordinateur",
-  "phoneLinkRemoteExecutionDesc": "Utilise les fournisseurs IA, le terminal et les outils MCP de l’ordinateur avec confirmation sur votre téléphone",
-  "phoneLinkSyncSection": "Synchronisation LAN",
-  "phoneLinkSyncPullTitle": "Synchroniser de l’ordinateur vers le téléphone",
-  "phoneLinkSyncPullDesc": "Récupérer toutes les conversations, mémoires, fiches et réglages depuis l’ordinateur",
-  "phoneLinkSyncPullConfirm": "Remplacer les données locales par la sauvegarde complète de l’ordinateur ?",
-  "phoneLinkSyncPushTitle": "Synchroniser du téléphone vers l’ordinateur",
-  "phoneLinkSyncPushDesc": "Envoyer toutes les conversations, mémoires, fiches et réglages vers l’ordinateur",
-  "phoneLinkSyncPushConfirm": "Remplacer les données de l’ordinateur par la sauvegarde complète de ce téléphone ?",
+  "phoneLinkRemoteSection": "Continuité et exécution distante",
+  "phoneLinkRemoteExecution": "Exécuter les conversations sur le bureau",
+  "phoneLinkRemoteExecutionDesc": "Achemine les conversations mobiles vers l'ordinateur de bureau afin de réutiliser sa configuration de modèles, son terminal et ses outils MCP ; les demandes d'autorisation restent confirmées sur votre appareil mobile",
+  "phoneLinkSyncSection": "Synchronisation complète sur le réseau local",
+  "phoneLinkSyncPullTitle": "Récupérer du bureau vers cet appareil",
+  "phoneLinkSyncPullDesc": "Synchronise et remplace toutes les conversations, mémoires, fiches de personnage et paramètres de cet appareil depuis le bureau",
+  "phoneLinkSyncPullConfirm": "Cette opération remplacera toutes les conversations, mémoires, fiches de personnage et paramètres de cet appareil par les données complètes du bureau. Confirmez-vous la poursuite ?",
+  "phoneLinkSyncPushTitle": "Transférer de cet appareil vers le bureau",
+  "phoneLinkSyncPushDesc": "Synchronise et remplace toutes les conversations, mémoires, fiches de personnage et paramètres du bureau depuis cet appareil",
+  "phoneLinkSyncPushConfirm": "Cette opération remplacera toutes les conversations, mémoires, fiches de personnage et paramètres du bureau par les données complètes de cet appareil. Confirmez-vous la poursuite ?",
   "phoneLinkSyncSuccess": "Synchronisation terminée",
-  "phoneLinkSyncPushDone": "{conversations} conversations, {memories} mémoires globales ainsi que toutes les pièces jointes, fiches et réglages ont été synchronisés vers l’ordinateur.",
+  "phoneLinkSyncPushDone": "{conversations} conversations, {memories} mémoires globales ainsi que l'ensemble des pièces jointes, fiches de personnage et paramètres ont été synchronisés vers le bureau.",
   "@phoneLinkSyncPushDone": {
     "placeholders": {
       "conversations": {
@@ -1702,10 +1702,10 @@
       }
     }
   },
-  "phoneLinkSendHandoff": "Continuer sur l’appareil jumelé",
-  "phoneLinkHandoffSent": "La conversation actuelle a été transférée vers l’appareil jumelé.",
-  "phoneLinkHandoffReceivedTitle": "Conversation reçue",
-  "phoneLinkHandoffReceivedMessage": "« {title} » importée depuis « {device} ». L’ouvrir maintenant ?",
+  "phoneLinkSendHandoff": "Transférer la conversation vers l'appareil associé",
+  "phoneLinkHandoffSent": "La conversation actuelle a été envoyée vers l'appareil associé.",
+  "phoneLinkHandoffReceivedTitle": "Relais de conversation reçu",
+  "phoneLinkHandoffReceivedMessage": "La conversation « {title} » provenant de « {device} » a été synchronisée. Souhaitez-vous l'ouvrir immédiatement pour poursuivre ?",
   "@phoneLinkHandoffReceivedMessage": {
     "placeholders": {
       "device": {
@@ -1716,7 +1716,7 @@
       }
     }
   },
-  "phoneLinkHandoffOpenNow": "Ouvrir",
-  "phoneLinkAutoSync": "Continuité fluide des conversations",
-  "phoneLinkAutoSyncDesc": "Synchronise la même conversation en temps réel dans les deux sens en réseau local et rattrape automatiquement les échanges à la reconnexion"
+  "phoneLinkHandoffOpenNow": "Ouvrir maintenant",
+  "phoneLinkAutoSync": "Synchronisation en temps réel entre appareils",
+  "phoneLinkAutoSyncDesc": "Synchronise la conversation en cours de manière bidirectionnelle et en temps réel sur le même réseau local, et rattrape automatiquement l'historique après reconnexion"
 }

@@ -497,7 +497,7 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
                       ),
                     ),
                     SwiftButton(
-                      label: l10n.delete,
+                      label: l10n.phoneLinkUnpair,
                       compact: true,
                       style: SwiftButtonStyle.destructive,
                       onPressed: () => _manager.revokeDevice(device.deviceId),
