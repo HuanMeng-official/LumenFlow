@@ -63,6 +63,7 @@ class SettingsService {
   static const String _builtinUserProfileKey = 'builtin_user_profile_enabled';
   static const String _builtinWebSearchKey = 'builtin_web_search_enabled';
   static const String _builtinWebSearchApiKeyKey = 'builtin_web_search_api_key';
+  static const String _builtinShellKey = 'builtin_shell_enabled';
   // 多平台配置相关的key
   static const String _platformsKey = 'ai_platforms';
   static const String _currentPlatformIdKey = 'current_platform_id';
@@ -95,6 +96,7 @@ class SettingsService {
   static const bool defaultBuiltinUserProfileEnabled = true;
   static const bool defaultBuiltinWebSearchEnabled = true;
   static const String defaultBuiltinWebSearchApiKey = '';
+  static const bool defaultBuiltinShellEnabled = true;
 
   static const String defaultEndpoint = 'https://api.openai.com/v1';
   static const String defaultModel = 'gpt-6.1-sol';
@@ -836,6 +838,17 @@ class SettingsService {
     await prefs.setBool(_builtinWebSearchKey, enabled);
   }
 
+  /// 是否启用桌面端本地终端命令执行工具（默认开启，仅在桌面端且每次运行前经用户确认后生效）。
+  Future<bool> getBuiltinShellEnabled() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_builtinShellKey) ?? defaultBuiltinShellEnabled;
+  }
+
+  Future<void> setBuiltinShellEnabled(bool enabled) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_builtinShellKey, enabled);
+  }
+
   /// 内置网页搜索与抓取工具专用的 DeepSeek API Key。
   Future<String> getBuiltinWebSearchApiKey() async {
     await migrateCredentialsIfNeeded();
@@ -927,6 +940,8 @@ class SettingsService {
         defaultBuiltinUserProfileEnabled;
     settings[_builtinWebSearchKey] =
         prefs.getBool(_builtinWebSearchKey) ?? defaultBuiltinWebSearchEnabled;
+    settings[_builtinShellKey] =
+        prefs.getBool(_builtinShellKey) ?? defaultBuiltinShellEnabled;
     settings[_builtinWebSearchApiKeyKey] = vault.webSearchApiKey.isNotEmpty
         ? vault.webSearchApiKey
         : defaultBuiltinWebSearchApiKey;
@@ -1078,6 +1093,7 @@ class SettingsService {
     await setBoolIfValid(_builtinDateMathKey);
     await setBoolIfValid(_builtinUserProfileKey);
     await setBoolIfValid(_builtinWebSearchKey);
+    await setBoolIfValid(_builtinShellKey);
     if (settings[_builtinWebSearchApiKeyKey] is String &&
         canWrite(_builtinWebSearchApiKeyKey)) {
       await setBuiltinWebSearchApiKey(

@@ -3074,4 +3074,36 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get accentColorGraphite => 'Графитовый';
+
+  @override
+  String get builtinShell => 'Команды терминала';
+
+  @override
+  String builtinShellDesc(String shells) {
+    return 'Выполнение локальных команд в терминале с подтверждением перед каждым запуском ($shells)';
+  }
+
+  @override
+  String get builtinShellUnavailable => 'Поддерживаемая оболочка не найдена (для Windows требуется PowerShell 7+ или Git Bash)';
+
+  @override
+  String get shellApprovalTitle => 'Выполнить команду в терминале?';
+
+  @override
+  String get shellApprovalShellLabel => 'Оболочка';
+
+  @override
+  String get shellApprovalCwdLabel => 'Рабочий каталог';
+
+  @override
+  String get shellApprovalCommandLabel => 'Команда';
+
+  @override
+  String get shellApprovalWarning => 'Эта команда будет выполнена на вашем устройстве. Внимательно проверьте её перед запуском.';
+
+  @override
+  String get shellApprovalRun => 'Выполнить';
+
+  @override
+  String get shellApprovalDeny => 'Отклонить';
 }

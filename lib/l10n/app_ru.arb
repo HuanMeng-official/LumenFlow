@@ -1618,5 +1618,22 @@
   "accentColorOrange": "Оранжевый",
   "accentColorGreen": "Зелёный",
   "accentColorTeal": "Бирюзовый",
-  "accentColorGraphite": "Графитовый"
+  "accentColorGraphite": "Графитовый",
+  "builtinShell": "Команды терминала",
+  "builtinShellDesc": "Выполнение локальных команд в терминале с подтверждением перед каждым запуском ({shells})",
+  "@builtinShellDesc": {
+    "placeholders": {
+      "shells": {
+        "type": "String"
+      }
+    }
+  },
+  "builtinShellUnavailable": "Поддерживаемая оболочка не найдена (для Windows требуется PowerShell 7+ или Git Bash)",
+  "shellApprovalTitle": "Выполнить команду в терминале?",
+  "shellApprovalShellLabel": "Оболочка",
+  "shellApprovalCwdLabel": "Рабочий каталог",
+  "shellApprovalCommandLabel": "Команда",
+  "shellApprovalWarning": "Эта команда будет выполнена на вашем устройстве. Внимательно проверьте её перед запуском.",
+  "shellApprovalRun": "Выполнить",
+  "shellApprovalDeny": "Отклонить"
 }

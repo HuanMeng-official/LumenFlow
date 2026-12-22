@@ -3,6 +3,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'dart:io';
 import 'dart:async';
 
+import '../ai/contracts/cancellation_token.dart';
 import '../ai/tools/builtin_cross_chat_recall_tool.dart';
 import '../ai/tools/builtin_global_memory_tool.dart';
 import '../ai/tools/builtin_memory_recall_tool.dart';
@@ -47,6 +48,7 @@ import '../widgets/message_bubble.dart';
 import '../widgets/chat_input.dart';
 import '../widgets/preset_sections_view.dart';
 import '../widgets/preset_unavailable_dialog.dart';
+import '../widgets/shell_approval_dialog.dart';
 import '../widgets/world_info_activation_panel.dart';
 import 'appearance_settings_screen.dart';
 import 'settings_screen.dart';
@@ -1568,6 +1570,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       );
     }
 
+    final shellCancellationToken = CancellationToken();
     ChatSendController? controllerRef;
     final controller = ChatSendController(
       conversationService: _conversationService,
@@ -1602,6 +1605,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         globalMemorySaveHandler: globalMemorySaveHandler,
         globalMemoryForgetHandler: globalMemoryForgetHandler,
         crossChatRecallHandler: crossChatRecallHandler,
+        shellApprovalHandler: (request) => showShellApprovalDialog(
+          context: context,
+          request: request,
+          cancellationToken: shellCancellationToken,
+        ),
+        cancellationToken: shellCancellationToken,
         platformId: sendPlatformId,
         model: sendModel,
         l10n: l10n,
@@ -1721,6 +1730,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         await releaseBackground(keepNotification: false);
       },
       onStopped: (message) async {
+        shellCancellationToken.cancel();
         final isCurrent = identical(_sendController, controllerRef);
         _finishStreamingUpdate(message, isCurrent: isCurrent);
         if (isCurrent && liveUpdateActive) {

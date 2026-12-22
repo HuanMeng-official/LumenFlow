@@ -1509,5 +1509,22 @@
   "accentColorOrange": "オレンジ",
   "accentColorGreen": "グリーン",
   "accentColorTeal": "ティール",
-  "accentColorGraphite": "グラファイト"
+  "accentColorGraphite": "グラファイト",
+  "builtinShell": "ターミナルコマンド",
+  "builtinShellDesc": "ローカル環境でシェルコマンドを実行します（毎回実行前に確認・{shells}）",
+  "@builtinShellDesc": {
+    "placeholders": {
+      "shells": {
+        "type": "String"
+      }
+    }
+  },
+  "builtinShellUnavailable": "利用可能なシェルが検出されませんでした（Windows では PowerShell 7+ または Git Bash が必要です）",
+  "shellApprovalTitle": "ターミナルコマンドを実行しますか？",
+  "shellApprovalShellLabel": "シェル",
+  "shellApprovalCwdLabel": "作業ディレクトリ",
+  "shellApprovalCommandLabel": "実行するコマンド",
+  "shellApprovalWarning": "このコマンドはお使いの端末上で実行されます。内容を確認のうえ実行してください。",
+  "shellApprovalRun": "実行",
+  "shellApprovalDeny": "拒否"
 }

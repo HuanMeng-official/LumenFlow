@@ -3074,4 +3074,36 @@ class AppLocalizationsLzh extends AppLocalizations {
 
   @override
   String get accentColorGraphite => '墨灰';
+
+  @override
+  String get builtinShell => '終端機令';
+
+  @override
+  String builtinShellDesc(String shells) {
+    return '於本地終端行令，每行必先請示允准（$shells）';
+  }
+
+  @override
+  String get builtinShellUnavailable => '未察得可用終端（Windows 須備 PowerShell 7+ 或 Git Bash）';
+
+  @override
+  String get shellApprovalTitle => '允行終端機令乎？';
+
+  @override
+  String get shellApprovalShellLabel => '終端';
+
+  @override
+  String get shellApprovalCwdLabel => '所在目錄';
+
+  @override
+  String get shellApprovalCommandLabel => '待行之令';
+
+  @override
+  String get shellApprovalWarning => '此令將行於本機，請詳察無誤而後允准。';
+
+  @override
+  String get shellApprovalRun => '運行';
+
+  @override
+  String get shellApprovalDeny => '拒絕';
 }

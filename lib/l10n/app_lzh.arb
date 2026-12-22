@@ -1509,5 +1509,22 @@
   "accentColorOrange": "琥珀",
   "accentColorGreen": "竹青",
   "accentColorTeal": "碧青",
-  "accentColorGraphite": "墨灰"
+  "accentColorGraphite": "墨灰",
+  "builtinShell": "終端機令",
+  "builtinShellDesc": "於本地終端行令，每行必先請示允准（{shells}）",
+  "@builtinShellDesc": {
+    "placeholders": {
+      "shells": {
+        "type": "String"
+      }
+    }
+  },
+  "builtinShellUnavailable": "未察得可用終端（Windows 須備 PowerShell 7+ 或 Git Bash）",
+  "shellApprovalTitle": "允行終端機令乎？",
+  "shellApprovalShellLabel": "終端",
+  "shellApprovalCwdLabel": "所在目錄",
+  "shellApprovalCommandLabel": "待行之令",
+  "shellApprovalWarning": "此令將行於本機，請詳察無誤而後允准。",
+  "shellApprovalRun": "運行",
+  "shellApprovalDeny": "拒絕"
 }

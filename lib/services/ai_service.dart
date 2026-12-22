@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import '../ai/contracts/ai_content_part.dart';
 import '../ai/contracts/ai_error.dart';
 import '../ai/contracts/ai_tool_executor.dart';
+import '../ai/contracts/cancellation_token.dart';
 import '../ai/mcp/mcp_client.dart';
 import '../ai/mcp/mcp_models.dart';
 import '../ai/mcp/mcp_tool_manager.dart';
@@ -21,6 +22,7 @@ import '../ai/tools/builtin_lunar_calendar_tool.dart';
 import '../ai/tools/builtin_memory_note_tool.dart';
 import '../ai/tools/builtin_memory_recall_tool.dart';
 import '../ai/tools/builtin_read_attachment_tool.dart';
+import '../ai/tools/builtin_shell_tool.dart';
 import '../ai/tools/builtin_skill_tool.dart';
 import '../ai/tools/builtin_text_tools.dart';
 import '../ai/tools/builtin_time_tool.dart';
@@ -28,6 +30,7 @@ import '../ai/tools/builtin_unit_convert_tool.dart';
 import '../ai/tools/builtin_user_profile_tool.dart';
 import '../ai/tools/builtin_web_search_tool.dart';
 import '../ai/tools/composite_tool_executor.dart';
+import '../ai/tools/shell_environment.dart';
 import '../ai/transport/attachment_encoder.dart';
 import '../l10n/app_localizations.dart';
 import '../models/active_platform_config.dart';
@@ -103,6 +106,10 @@ class AIService {
     bool userProfileEnabled = true,
     bool webSearchEnabled = false,
     LocalWebSearchClient? webSearchClient,
+    bool shellEnabled = false,
+    ShellEnvironment? shellEnvironment,
+    ShellApprovalCallback? shellApprovalHandler,
+    CancellationToken? cancellationToken,
     AttachmentToolContext? attachmentContext,
     List<AgentSkill> enabledSkills = const [],
     McpToolManager? manager,
@@ -112,6 +119,8 @@ class AIService {
     GlobalMemoryForgetHandler? globalMemoryForgetHandler,
     CrossChatRecallHandler? crossChatRecallHandler,
   }) {
+    final effectiveShellEnvironment =
+        shellEnvironment ?? ShellEnvironmentDetector.detectCached();
     return CompositeToolExecutor([
       if (timeEnabled) BuiltInTimeTool(),
       if (calculatorEnabled) BuiltInCalculatorTool(),
@@ -128,6 +137,14 @@ class AIService {
         BuiltInWebSearchTool(searchClient: webSearchClient),
         BuiltInWebFetchTool(searchClient: webSearchClient),
       ],
+      if (shellEnabled &&
+          effectiveShellEnvironment.isSupported &&
+          shellApprovalHandler != null)
+        BuiltInShellTool(
+          environment: effectiveShellEnvironment,
+          requestApproval: shellApprovalHandler,
+          cancellationToken: cancellationToken,
+        ),
       if (attachmentContext != null)
         BuiltInReadAttachmentTool(context: attachmentContext),
       if (enabledSkills.isNotEmpty)
@@ -514,6 +531,9 @@ class AIService {
     GlobalMemorySaveHandler? globalMemorySaveHandler,
     GlobalMemoryForgetHandler? globalMemoryForgetHandler,
     CrossChatRecallHandler? crossChatRecallHandler,
+    ShellApprovalCallback? shellApprovalHandler,
+    ShellEnvironment? shellEnvironment,
+    CancellationToken? cancellationToken,
     String? platformId,
     String? model,
     required AppLocalizations l10n,
@@ -555,6 +575,7 @@ class AIService {
       notice: l10n.worldInfoInjectionNotice,
     );
 
+    final effectiveCancelToken = cancellationToken ?? CancellationToken();
     LocalWebSearchClient? webSearchClient;
     try {
       final encoded = await _attachmentEncoder.encode(
@@ -597,6 +618,7 @@ class AIService {
             .getBuiltinUserProfileEnabled();
         final webSearchEnabled = await _settingsService
             .getBuiltinWebSearchEnabled();
+        final shellEnabled = await _settingsService.getBuiltinShellEnabled();
         if (webSearchEnabled) {
           webSearchClient = LocalWebSearchClient();
         }
@@ -612,6 +634,10 @@ class AIService {
           userProfileEnabled: userProfileEnabled,
           webSearchEnabled: webSearchEnabled,
           webSearchClient: webSearchClient,
+          shellEnabled: shellEnabled,
+          shellEnvironment: shellEnvironment,
+          shellApprovalHandler: shellApprovalHandler,
+          cancellationToken: effectiveCancelToken,
           attachmentContext: encoded.textToolContext,
           enabledSkills: enabledSkills,
           manager: manager,
@@ -652,6 +678,7 @@ class AIService {
         thinkingMode: thinkingMode,
         enableHistory: enableHistory,
         historyContextLength: historyContextLength,
+        cancellationToken: effectiveCancelToken,
       )) {
         yield event;
       }

@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import '../ai/mcp/mcp_client.dart';
 import '../ai/mcp/mcp_models.dart';
 import '../ai/providers/ai_provider_factory.dart';
+import '../ai/tools/shell_environment.dart';
 import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../models/agent_skill.dart';
@@ -23,11 +24,13 @@ import '../widgets/settings/settings_switch_tile.dart';
 class ToolManagementScreen extends StatefulWidget {
   final bool embedded;
   final String? previousPageTitle;
+  final ShellEnvironment? shellEnvironmentOverride;
 
   const ToolManagementScreen({
     super.key,
     this.embedded = false,
     this.previousPageTitle,
+    this.shellEnvironmentOverride,
   });
 
   @override
@@ -51,6 +54,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
       SettingsService.defaultBuiltinLunarCalendarEnabled;
   bool _builtinUserProfile = SettingsService.defaultBuiltinUserProfileEnabled;
   bool _builtinWebSearch = SettingsService.defaultBuiltinWebSearchEnabled;
+  bool _builtinShell = SettingsService.defaultBuiltinShellEnabled;
 
   List<McpServerConfig> _servers = const [];
   String _activePlatformType = '';
@@ -111,6 +115,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
         await _settingsService.getBuiltinUserProfileEnabled();
     final builtinWebSearch =
         await _settingsService.getBuiltinWebSearchEnabled();
+    final builtinShell = await _settingsService.getBuiltinShellEnabled();
     final servers = await _settingsService.getMcpServers();
     final config = await _settingsService.getActivePlatformConfig();
 
@@ -125,6 +130,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
       _builtinLunarCalendar = builtinLunarCalendar;
       _builtinUserProfile = builtinUserProfile;
       _builtinWebSearch = builtinWebSearch;
+      _builtinShell = builtinShell;
       _servers = servers;
       _activePlatformType = config.apiType;
       _isLoading = false;
@@ -441,6 +447,45 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
   bool get _platformSupportsTools =>
       AIProviderFactory.supportsTools(_activePlatformType);
 
+  Widget _disabledShellToolTile(
+    BuildContext context, {
+    required String title,
+    required String subtitle,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: SwiftTypography.body(
+                    context,
+                    color: SwiftColors.labelSecondary(context),
+                  ).copyWith(
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w500,
+                    height: 1.32,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  subtitle,
+                  style: SwiftTypography.footnote(context).copyWith(
+                    fontSize: 12.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _memoryToolTile(
     BuildContext context, {
     required String title,
@@ -622,6 +667,9 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
       );
     }
 
+    final shellEnvironment =
+        widget.shellEnvironmentOverride ?? ShellEnvironmentDetector.detectCached();
+
     return SettingsPageScaffold(
       title: l10n.toolManagement,
       previousPageTitle: widget.previousPageTitle,
@@ -655,6 +703,24 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
                   await _settingsService.setBuiltinWebSearchEnabled(v);
                 },
               ),
+              if (shellEnvironment.isDesktop)
+                shellEnvironment.isSupported
+                    ? SettingsSwitchTile(
+                        title: l10n.builtinShell,
+                        value: _builtinShell,
+                        subtitle: l10n.builtinShellDesc(
+                          shellEnvironment.displaySummary,
+                        ),
+                        onChanged: (v) async {
+                          setState(() => _builtinShell = v);
+                          await _settingsService.setBuiltinShellEnabled(v);
+                        },
+                      )
+                    : _disabledShellToolTile(
+                        context,
+                        title: l10n.builtinShell,
+                        subtitle: l10n.builtinShellUnavailable,
+                      ),
               SettingsSwitchTile(
                 title: l10n.addTimeToPrompt,
                 value: _addTimeToPrompt,

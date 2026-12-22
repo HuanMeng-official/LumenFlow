@@ -3074,4 +3074,36 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get accentColorGraphite => '石墨灰';
+
+  @override
+  String get builtinShell => '终端命令';
+
+  @override
+  String builtinShellDesc(String shells) {
+    return '在本地终端执行命令，每次运行前需经您确认（$shells）';
+  }
+
+  @override
+  String get builtinShellUnavailable => '未检测到可用终端（Windows 需安装 PowerShell 7+ 或 Git Bash）';
+
+  @override
+  String get shellApprovalTitle => '允许执行终端命令？';
+
+  @override
+  String get shellApprovalShellLabel => '终端';
+
+  @override
+  String get shellApprovalCwdLabel => '工作目录';
+
+  @override
+  String get shellApprovalCommandLabel => '待执行命令';
+
+  @override
+  String get shellApprovalWarning => '该命令将在您的本机执行，请核对内容后再确认运行。';
+
+  @override
+  String get shellApprovalRun => '运行';
+
+  @override
+  String get shellApprovalDeny => '拒绝';
 }

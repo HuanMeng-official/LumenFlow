@@ -3074,4 +3074,36 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get accentColorGraphite => '그래파이트';
+
+  @override
+  String get builtinShell => '터미널 명령';
+
+  @override
+  String builtinShellDesc(String shells) {
+    return '로컬 터미널에서 명령을 실행합니다. 매 실행 전 확인이 필요합니다 ($shells)';
+  }
+
+  @override
+  String get builtinShellUnavailable => '지원되는 셸이 감지되지 않았습니다 (Windows에서는 PowerShell 7+ 또는 Git Bash 필요)';
+
+  @override
+  String get shellApprovalTitle => '터미널 명령을 실행하시겠습니까?';
+
+  @override
+  String get shellApprovalShellLabel => '셸';
+
+  @override
+  String get shellApprovalCwdLabel => '작업 디렉터리';
+
+  @override
+  String get shellApprovalCommandLabel => '실행할 명령';
+
+  @override
+  String get shellApprovalWarning => '이 명령은 현재 기기에서 실행됩니다. 내용을 확인한 후 실행해 주세요.';
+
+  @override
+  String get shellApprovalRun => '실행';
+
+  @override
+  String get shellApprovalDeny => '거부';
 }

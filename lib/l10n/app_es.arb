@@ -1509,5 +1509,22 @@
   "accentColorOrange": "Naranja",
   "accentColorGreen": "Verde",
   "accentColorTeal": "Verde azulado",
-  "accentColorGraphite": "Grafito"
+  "accentColorGraphite": "Grafito",
+  "builtinShell": "Comando de terminal",
+  "builtinShellDesc": "Ejecuta comandos en la terminal local con confirmación previa en cada uso ({shells})",
+  "@builtinShellDesc": {
+    "placeholders": {
+      "shells": {
+        "type": "String"
+      }
+    }
+  },
+  "builtinShellUnavailable": "No se detectó ningún intérprete compatible (Windows requiere PowerShell 7+ o Git Bash)",
+  "shellApprovalTitle": "¿Ejecutar comando de terminal?",
+  "shellApprovalShellLabel": "Terminal",
+  "shellApprovalCwdLabel": "Directorio de trabajo",
+  "shellApprovalCommandLabel": "Comando",
+  "shellApprovalWarning": "Este comando se ejecutará en tu equipo local. Revísalo antes de continuar.",
+  "shellApprovalRun": "Ejecutar",
+  "shellApprovalDeny": "Rechazar"
 }

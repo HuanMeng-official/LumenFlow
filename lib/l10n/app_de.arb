@@ -1618,5 +1618,22 @@
   "accentColorOrange": "Orange",
   "accentColorGreen": "Grün",
   "accentColorTeal": "Petrol",
-  "accentColorGraphite": "Graphit"
+  "accentColorGraphite": "Graphit",
+  "builtinShell": "Terminalbefehl",
+  "builtinShellDesc": "Lokale Terminalbefehle mit Bestätigung vor jeder Ausführung ausführen ({shells})",
+  "@builtinShellDesc": {
+    "placeholders": {
+      "shells": {
+        "type": "String"
+      }
+    }
+  },
+  "builtinShellUnavailable": "Keine unterstützte Shell erkannt (Windows erfordert PowerShell 7+ oder Git Bash)",
+  "shellApprovalTitle": "Terminalbefehl ausführen?",
+  "shellApprovalShellLabel": "Shell",
+  "shellApprovalCwdLabel": "Arbeitsverzeichnis",
+  "shellApprovalCommandLabel": "Befehl",
+  "shellApprovalWarning": "Dieser Befehl wird auf Ihrem lokalen Gerät ausgeführt. Prüfen Sie ihn sorgfältig, bevor Sie fortfahren.",
+  "shellApprovalRun": "Ausführen",
+  "shellApprovalDeny": "Ablehnen"
 }

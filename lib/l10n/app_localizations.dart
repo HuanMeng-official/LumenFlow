@@ -5851,6 +5851,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Graphite'**
   String get accentColorGraphite;
+
+  /// No description provided for @builtinShell.
+  ///
+  /// In en, this message translates to:
+  /// **'Terminal Command'**
+  String get builtinShell;
+
+  /// No description provided for @builtinShellDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Run local shell commands with confirmation before each execution ({shells})'**
+  String builtinShellDesc(String shells);
+
+  /// No description provided for @builtinShellUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No supported shell detected (Windows requires PowerShell 7+ or Git Bash)'**
+  String get builtinShellUnavailable;
+
+  /// No description provided for @shellApprovalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Run Terminal Command?'**
+  String get shellApprovalTitle;
+
+  /// No description provided for @shellApprovalShellLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Shell'**
+  String get shellApprovalShellLabel;
+
+  /// No description provided for @shellApprovalCwdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Working Directory'**
+  String get shellApprovalCwdLabel;
+
+  /// No description provided for @shellApprovalCommandLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Command'**
+  String get shellApprovalCommandLabel;
+
+  /// No description provided for @shellApprovalWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This command will run on your local machine. Review it carefully before proceeding.'**
+  String get shellApprovalWarning;
+
+  /// No description provided for @shellApprovalRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Run'**
+  String get shellApprovalRun;
+
+  /// No description provided for @shellApprovalDeny.
+  ///
+  /// In en, this message translates to:
+  /// **'Deny'**
+  String get shellApprovalDeny;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -3074,4 +3074,36 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get accentColorGraphite => 'غرافيتي';
+
+  @override
+  String get builtinShell => 'أوامر الطرفية';
+
+  @override
+  String builtinShellDesc(String shells) {
+    return 'تنفيذ الأوامر في الطرفية المحلية مع طلب التأكيد قبل كل تشغيل ($shells)';
+  }
+
+  @override
+  String get builtinShellUnavailable => 'لم يتم العثور على طرفية مدعومة (يتطلب Windows تثبيت PowerShell 7+ أو Git Bash)';
+
+  @override
+  String get shellApprovalTitle => 'هل تريد تشغيل أمر الطرفية؟';
+
+  @override
+  String get shellApprovalShellLabel => 'الطرفية';
+
+  @override
+  String get shellApprovalCwdLabel => 'مجلد العمل';
+
+  @override
+  String get shellApprovalCommandLabel => 'الأمر';
+
+  @override
+  String get shellApprovalWarning => 'سيتم تنفيذ هذا الأمر على جهازك المحلي. يرجى مراجعته بعناية قبل المتابعة.';
+
+  @override
+  String get shellApprovalRun => 'تشغيل';
+
+  @override
+  String get shellApprovalDeny => 'رفض';
 }

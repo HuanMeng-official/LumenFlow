@@ -3074,4 +3074,36 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accentColorGraphite => 'Graphite';
+
+  @override
+  String get builtinShell => 'Commande de terminal';
+
+  @override
+  String builtinShellDesc(String shells) {
+    return 'Exécuter des commandes dans le terminal local avec confirmation avant chaque exécution ($shells)';
+  }
+
+  @override
+  String get builtinShellUnavailable => 'Aucun terminal pris en charge détecté (Windows requiert PowerShell 7+ ou Git Bash)';
+
+  @override
+  String get shellApprovalTitle => 'Exécuter la commande de terminal ?';
+
+  @override
+  String get shellApprovalShellLabel => 'Terminal';
+
+  @override
+  String get shellApprovalCwdLabel => 'Répertoire de travail';
+
+  @override
+  String get shellApprovalCommandLabel => 'Commande';
+
+  @override
+  String get shellApprovalWarning => 'Cette commande sera exécutée sur votre appareil local. Vérifiez-la attentivement avant de continuer.';
+
+  @override
+  String get shellApprovalRun => 'Exécuter';
+
+  @override
+  String get shellApprovalDeny => 'Refuser';
 }

@@ -1618,5 +1618,22 @@
   "accentColorOrange": "برتقالي",
   "accentColorGreen": "أخضر",
   "accentColorTeal": "أزرق مخضر",
-  "accentColorGraphite": "غرافيتي"
+  "accentColorGraphite": "غرافيتي",
+  "builtinShell": "أوامر الطرفية",
+  "builtinShellDesc": "تنفيذ الأوامر في الطرفية المحلية مع طلب التأكيد قبل كل تشغيل ({shells})",
+  "@builtinShellDesc": {
+    "placeholders": {
+      "shells": {
+        "type": "String"
+      }
+    }
+  },
+  "builtinShellUnavailable": "لم يتم العثور على طرفية مدعومة (يتطلب Windows تثبيت PowerShell 7+ أو Git Bash)",
+  "shellApprovalTitle": "هل تريد تشغيل أمر الطرفية؟",
+  "shellApprovalShellLabel": "الطرفية",
+  "shellApprovalCwdLabel": "مجلد العمل",
+  "shellApprovalCommandLabel": "الأمر",
+  "shellApprovalWarning": "سيتم تنفيذ هذا الأمر على جهازك المحلي. يرجى مراجعته بعناية قبل المتابعة.",
+  "shellApprovalRun": "تشغيل",
+  "shellApprovalDeny": "رفض"
 }

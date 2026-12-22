@@ -3074,4 +3074,36 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get accentColorGraphite => 'グラファイト';
+
+  @override
+  String get builtinShell => 'ターミナルコマンド';
+
+  @override
+  String builtinShellDesc(String shells) {
+    return 'ローカル環境でシェルコマンドを実行します（毎回実行前に確認・$shells）';
+  }
+
+  @override
+  String get builtinShellUnavailable => '利用可能なシェルが検出されませんでした（Windows では PowerShell 7+ または Git Bash が必要です）';
+
+  @override
+  String get shellApprovalTitle => 'ターミナルコマンドを実行しますか？';
+
+  @override
+  String get shellApprovalShellLabel => 'シェル';
+
+  @override
+  String get shellApprovalCwdLabel => '作業ディレクトリ';
+
+  @override
+  String get shellApprovalCommandLabel => '実行するコマンド';
+
+  @override
+  String get shellApprovalWarning => 'このコマンドはお使いの端末上で実行されます。内容を確認のうえ実行してください。';
+
+  @override
+  String get shellApprovalRun => '実行';
+
+  @override
+  String get shellApprovalDeny => '拒否';
 }

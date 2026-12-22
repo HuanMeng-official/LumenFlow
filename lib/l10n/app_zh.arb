@@ -1588,5 +1588,22 @@
   "accentColorOrange": "琥珀橙",
   "accentColorGreen": "森野绿",
   "accentColorTeal": "青碧",
-  "accentColorGraphite": "石墨灰"
+  "accentColorGraphite": "石墨灰",
+  "builtinShell": "终端命令",
+  "builtinShellDesc": "在本地终端执行命令，每次运行前需经您确认（{shells}）",
+  "@builtinShellDesc": {
+    "placeholders": {
+      "shells": {
+        "type": "String"
+      }
+    }
+  },
+  "builtinShellUnavailable": "未检测到可用终端（Windows 需安装 PowerShell 7+ 或 Git Bash）",
+  "shellApprovalTitle": "允许执行终端命令？",
+  "shellApprovalShellLabel": "终端",
+  "shellApprovalCwdLabel": "工作目录",
+  "shellApprovalCommandLabel": "待执行命令",
+  "shellApprovalWarning": "该命令将在您的本机执行，请核对内容后再确认运行。",
+  "shellApprovalRun": "运行",
+  "shellApprovalDeny": "拒绝"
 }

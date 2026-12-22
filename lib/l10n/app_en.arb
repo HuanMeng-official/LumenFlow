@@ -1618,5 +1618,22 @@
   "accentColorOrange": "Orange",
   "accentColorGreen": "Green",
   "accentColorTeal": "Teal",
-  "accentColorGraphite": "Graphite"
+  "accentColorGraphite": "Graphite",
+  "builtinShell": "Terminal Command",
+  "builtinShellDesc": "Run local shell commands with confirmation before each execution ({shells})",
+  "@builtinShellDesc": {
+    "placeholders": {
+      "shells": {
+        "type": "String"
+      }
+    }
+  },
+  "builtinShellUnavailable": "No supported shell detected (Windows requires PowerShell 7+ or Git Bash)",
+  "shellApprovalTitle": "Run Terminal Command?",
+  "shellApprovalShellLabel": "Shell",
+  "shellApprovalCwdLabel": "Working Directory",
+  "shellApprovalCommandLabel": "Command",
+  "shellApprovalWarning": "This command will run on your local machine. Review it carefully before proceeding.",
+  "shellApprovalRun": "Run",
+  "shellApprovalDeny": "Deny"
 }
