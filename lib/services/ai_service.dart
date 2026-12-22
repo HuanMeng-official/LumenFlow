@@ -8,6 +8,8 @@ import '../ai/contracts/ai_content_part.dart';
 import '../ai/contracts/ai_error.dart';
 import '../ai/contracts/ai_tool_executor.dart';
 import '../ai/contracts/cancellation_token.dart';
+import '../ai/contracts/tool_approval.dart';
+import '../ai/mcp/guarded_mcp_tool_executor.dart';
 import '../ai/mcp/mcp_client.dart';
 import '../ai/mcp/mcp_models.dart';
 import '../ai/mcp/mcp_tool_manager.dart';
@@ -109,6 +111,9 @@ class AIService {
     bool shellEnabled = false,
     ShellEnvironment? shellEnvironment,
     ShellApprovalCallback? shellApprovalHandler,
+    McpApprovalCallback? mcpApprovalHandler,
+    ConversationToolApprovalMemory? toolApprovalMemory,
+    String? conversationId,
     CancellationToken? cancellationToken,
     AttachmentToolContext? attachmentContext,
     List<AgentSkill> enabledSkills = const [],
@@ -143,6 +148,8 @@ class AIService {
         BuiltInShellTool(
           environment: effectiveShellEnvironment,
           requestApproval: shellApprovalHandler,
+          approvalMemory: toolApprovalMemory,
+          conversationId: conversationId,
           cancellationToken: cancellationToken,
         ),
       if (attachmentContext != null)
@@ -162,7 +169,16 @@ class AIService {
         ),
       if (crossChatRecallHandler != null)
         CrossChatRecallTool(handler: crossChatRecallHandler),
-      ?manager,
+      if (manager != null)
+        mcpApprovalHandler != null
+            ? GuardedMcpToolExecutor(
+                manager: manager,
+                requestApproval: mcpApprovalHandler,
+                approvalMemory: toolApprovalMemory,
+                conversationId: conversationId,
+                cancellationToken: cancellationToken,
+              )
+            : manager,
     ]);
   }
 
@@ -532,6 +548,9 @@ class AIService {
     GlobalMemoryForgetHandler? globalMemoryForgetHandler,
     CrossChatRecallHandler? crossChatRecallHandler,
     ShellApprovalCallback? shellApprovalHandler,
+    McpApprovalCallback? mcpApprovalHandler,
+    ConversationToolApprovalMemory? toolApprovalMemory,
+    String? conversationId,
     ShellEnvironment? shellEnvironment,
     CancellationToken? cancellationToken,
     String? platformId,
@@ -637,6 +656,9 @@ class AIService {
           shellEnabled: shellEnabled,
           shellEnvironment: shellEnvironment,
           shellApprovalHandler: shellApprovalHandler,
+          mcpApprovalHandler: mcpApprovalHandler,
+          toolApprovalMemory: toolApprovalMemory,
+          conversationId: conversationId,
           cancellationToken: effectiveCancelToken,
           attachmentContext: encoded.textToolContext,
           enabledSkills: enabledSkills,

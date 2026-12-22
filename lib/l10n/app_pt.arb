@@ -1635,5 +1635,15 @@
   "shellApprovalCommandLabel": "Comando",
   "shellApprovalWarning": "Este comando será executado no seu dispositivo local. Revise-o cuidadosamente antes de continuar.",
   "shellApprovalRun": "Executar",
-  "shellApprovalDeny": "Recusar"
+  "shellApprovalDeny": "Recusar",
+  "toolApprovalAllowOnce": "Permitir uma vez",
+  "toolApprovalAllowConversation": "Permitir nesta conversa",
+  "mcpApprovalTitle": "Permitir chamada a ferramenta externa?",
+  "mcpApprovalServerLabel": "Servidor",
+  "mcpApprovalToolLabel": "Ferramenta",
+  "mcpApprovalRiskDestructive": "Destrutiva",
+  "mcpApprovalRiskReadOnly": "Somente leitura",
+  "mcpApprovalRiskExternal": "Externa",
+  "mcpApprovalWarning": "Esta ferramenta é fornecida por um servidor MCP externo. Revise os parâmetros antes de continuar.",
+  "mcpApprovalDestructiveWarning": "Esta ferramenta está marcada como destrutiva e pode excluir ou sobrescrever dados. Revise os parâmetros com atenção."
 }

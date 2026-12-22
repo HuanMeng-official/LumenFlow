@@ -6,6 +6,7 @@ import '../contracts/ai_error.dart';
 import '../contracts/ai_tool.dart';
 import '../contracts/ai_tool_executor.dart';
 import '../contracts/cancellation_token.dart';
+import '../contracts/tool_approval.dart';
 import 'shell_environment.dart';
 
 /// 待用户确认的终端命令执行请求。
@@ -25,8 +26,9 @@ class ShellCommandRequest {
 
 /// 每次执行命令前由 UI 弹出的用户确认回调。
 ///
-/// 返回 `true` 表示用户明确点击「运行」，`false` 表示「拒绝」或关闭。
-typedef ShellApprovalCallback = Future<bool> Function(
+/// 返回 [ToolApprovalDecision.allowOnce] 或 [ToolApprovalDecision.allowForConversation]
+/// 表示用户明确放行，返回 [ToolApprovalDecision.deny] 表示拒绝。
+typedef ShellApprovalCallback = Future<ToolApprovalDecision> Function(
   ShellCommandRequest request,
 );
 
@@ -53,6 +55,8 @@ class BuiltInShellTool implements AIToolExecutor {
   BuiltInShellTool({
     required this.environment,
     required this.requestApproval,
+    this.approvalMemory,
+    this.conversationId,
     this.cancellationToken,
     String? defaultWorkingDirectory,
     ShellProcessStarter? processStarter,
@@ -73,6 +77,8 @@ class BuiltInShellTool implements AIToolExecutor {
 
   final ShellEnvironment environment;
   final ShellApprovalCallback requestApproval;
+  final ConversationToolApprovalMemory? approvalMemory;
+  final String? conversationId;
   final CancellationToken? cancellationToken;
   final String _defaultWorkingDirectory;
   final ShellProcessStarter _processStarter;
@@ -265,31 +271,40 @@ class BuiltInShellTool implements AIToolExecutor {
       timeout: timeout,
     );
 
-    final bool approved;
-    try {
-      approved = await requestApproval(request);
-    } catch (e) {
-      if (e is AIError && e.type == AIErrorType.cancelled) {
-        rethrow;
+    final alreadyAllowed =
+        approvalMemory?.isAllowed(conversationId, toolName) ?? false;
+
+    if (!alreadyAllowed) {
+      final ToolApprovalDecision decision;
+      try {
+        decision = await requestApproval(request);
+      } catch (e) {
+        if (e is AIError && e.type == AIErrorType.cancelled) {
+          rethrow;
+        }
+        return AIToolResult(
+          toolCallId: call.id,
+          name: call.name,
+          content: 'Shell command approval failed: $e',
+          isError: true,
+        );
       }
-      return AIToolResult(
-        toolCallId: call.id,
-        name: call.name,
-        content: 'Shell command approval failed: $e',
-        isError: true,
-      );
-    }
 
-    cancellationToken?.throwIfCancelled();
+      cancellationToken?.throwIfCancelled();
 
-    if (!approved) {
-      return AIToolResult(
-        toolCallId: call.id,
-        name: call.name,
-        content:
-            'Execution denied by the user. Do not retry this command unless the user asks.',
-        isError: true,
-      );
+      if (decision == ToolApprovalDecision.deny) {
+        return AIToolResult(
+          toolCallId: call.id,
+          name: call.name,
+          content:
+              'Execution denied by the user. Do not retry this command unless the user asks.',
+          isError: true,
+        );
+      }
+
+      if (decision == ToolApprovalDecision.allowForConversation) {
+        approvalMemory?.allow(conversationId, toolName);
+      }
     }
 
     return _runApprovedProcess(call: call, request: request);

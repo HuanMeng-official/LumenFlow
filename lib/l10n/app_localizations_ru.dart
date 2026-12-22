@@ -3106,4 +3106,34 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shellApprovalDeny => 'Отклонить';
+
+  @override
+  String get toolApprovalAllowOnce => 'Разрешить один раз';
+
+  @override
+  String get toolApprovalAllowConversation => 'Разрешить в этом чате';
+
+  @override
+  String get mcpApprovalTitle => 'Разрешить вызов внешнего инструмента?';
+
+  @override
+  String get mcpApprovalServerLabel => 'Сервер';
+
+  @override
+  String get mcpApprovalToolLabel => 'Инструмент';
+
+  @override
+  String get mcpApprovalRiskDestructive => 'Опасное действие';
+
+  @override
+  String get mcpApprovalRiskReadOnly => 'Только чтение';
+
+  @override
+  String get mcpApprovalRiskExternal => 'Внешний вызов';
+
+  @override
+  String get mcpApprovalWarning => 'Этот инструмент предоставлен внешним MCP-сервером. Проверьте параметры перед выполнением.';
+
+  @override
+  String get mcpApprovalDestructiveWarning => 'Этот инструмент отмечен как разрушительный и может удалить или перезаписать данные. Внимательно проверьте параметры.';
 }

@@ -3106,4 +3106,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shellApprovalDeny => 'Deny';
+
+  @override
+  String get toolApprovalAllowOnce => 'Allow Once';
+
+  @override
+  String get toolApprovalAllowConversation => 'Allow in This Chat';
+
+  @override
+  String get mcpApprovalTitle => 'Allow External Tool Call?';
+
+  @override
+  String get mcpApprovalServerLabel => 'Server';
+
+  @override
+  String get mcpApprovalToolLabel => 'Tool';
+
+  @override
+  String get mcpApprovalRiskDestructive => 'Destructive';
+
+  @override
+  String get mcpApprovalRiskReadOnly => 'Read-only';
+
+  @override
+  String get mcpApprovalRiskExternal => 'External';
+
+  @override
+  String get mcpApprovalWarning => 'This tool is provided by an external MCP server. Review the arguments before proceeding.';
+
+  @override
+  String get mcpApprovalDestructiveWarning => 'This tool is marked as destructive and may delete or overwrite data. Review the arguments carefully.';
 }

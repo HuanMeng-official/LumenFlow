@@ -1605,5 +1605,15 @@
   "shellApprovalCommandLabel": "待执行命令",
   "shellApprovalWarning": "该命令将在您的本机执行，请核对内容后再确认运行。",
   "shellApprovalRun": "运行",
-  "shellApprovalDeny": "拒绝"
+  "shellApprovalDeny": "拒绝",
+  "toolApprovalAllowOnce": "仅本次允许",
+  "toolApprovalAllowConversation": "本对话允许此工具",
+  "mcpApprovalTitle": "允许调用外部工具？",
+  "mcpApprovalServerLabel": "服务器",
+  "mcpApprovalToolLabel": "工具",
+  "mcpApprovalRiskDestructive": "高危操作",
+  "mcpApprovalRiskReadOnly": "只读",
+  "mcpApprovalRiskExternal": "外部调用",
+  "mcpApprovalWarning": "该工具由外部 MCP 服务器提供，请核对参数后再确认调用。",
+  "mcpApprovalDestructiveWarning": "该工具声明为破坏性操作，可能删除或覆盖数据，请仔细核对参数。"
 }

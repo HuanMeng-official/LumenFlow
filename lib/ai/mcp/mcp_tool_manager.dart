@@ -17,6 +17,19 @@ class _ServerResult {
   });
 }
 
+/// 已注册 MCP 工具的元信息（供权限确认门展示服务器名、原始工具名及风险标注）。
+class McpToolInvocationInfo {
+  const McpToolInvocationInfo({
+    required this.serverId,
+    required this.serverName,
+    required this.tool,
+  });
+
+  final String serverId;
+  final String serverName;
+  final McpTool tool;
+}
+
 /// Merges tools from multiple MCP servers and routes executions by prefix.
 class McpToolManager implements AIToolExecutor {
   McpToolManager({
@@ -30,6 +43,7 @@ class McpToolManager implements AIToolExecutor {
   final Duration timeout;
 
   final Map<String, McpConnection> _connections = {};
+  final Map<String, String> _serverNamesById = {};
   final Map<String, McpTool> _toolsByPrefixedName = {};
   final Map<String, String> _serverByPrefixedName = {};
   final Map<String, String> _errors = {};
@@ -41,6 +55,18 @@ class McpToolManager implements AIToolExecutor {
 
   @override
   List<AIToolDefinition> get tools => _definitions;
+
+  /// 按带前缀的暴露名称查询对应 MCP 工具及其所属服务器元信息。
+  McpToolInvocationInfo? describeTool(String prefixedName) {
+    final serverId = _serverByPrefixedName[prefixedName];
+    final tool = _toolsByPrefixedName[prefixedName];
+    if (serverId == null || tool == null) return null;
+    return McpToolInvocationInfo(
+      serverId: serverId,
+      serverName: _serverNamesById[serverId] ?? serverId,
+      tool: tool,
+    );
+  }
 
   Future<void> refresh() async {
     final generation = ++_refreshGeneration;
@@ -70,6 +96,7 @@ class McpToolManager implements AIToolExecutor {
       final connection = result.connection;
       if (connection == null) continue;
       _connections[result.server.id] = connection;
+      _serverNamesById[result.server.id] = result.server.name;
 
       for (final tool in result.tools) {
         var prefixed = _prefix(result.server.id, tool.name);
@@ -162,6 +189,7 @@ class McpToolManager implements AIToolExecutor {
       }
     }
     _connections.clear();
+    _serverNamesById.clear();
     _toolsByPrefixedName.clear();
     _serverByPrefixedName.clear();
     _definitions = const [];

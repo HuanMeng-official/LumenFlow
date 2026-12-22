@@ -3106,4 +3106,34 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shellApprovalDeny => 'رفض';
+
+  @override
+  String get toolApprovalAllowOnce => 'السماح مرة واحدة';
+
+  @override
+  String get toolApprovalAllowConversation => 'السماح في هذه المحادثة';
+
+  @override
+  String get mcpApprovalTitle => 'هل تريد السماح باستدعاء أداة خارجية؟';
+
+  @override
+  String get mcpApprovalServerLabel => 'الخادم';
+
+  @override
+  String get mcpApprovalToolLabel => 'الأداة';
+
+  @override
+  String get mcpApprovalRiskDestructive => 'عملية خطيرة';
+
+  @override
+  String get mcpApprovalRiskReadOnly => 'للقراءة فقط';
+
+  @override
+  String get mcpApprovalRiskExternal => 'استدعاء خارجي';
+
+  @override
+  String get mcpApprovalWarning => 'هذه الأداة مقدمة من خادم MCP خارجي. يرجى مراجعة المعاملات قبل المتابعة.';
+
+  @override
+  String get mcpApprovalDestructiveWarning => 'تم تصنيف هذه الأداة كعملية تدميرية قد تحذف البيانات أو تستبدلها. يرجى مراجعة المعاملات بعناية.';
 }

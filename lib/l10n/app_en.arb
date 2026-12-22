@@ -1635,5 +1635,15 @@
   "shellApprovalCommandLabel": "Command",
   "shellApprovalWarning": "This command will run on your local machine. Review it carefully before proceeding.",
   "shellApprovalRun": "Run",
-  "shellApprovalDeny": "Deny"
+  "shellApprovalDeny": "Deny",
+  "toolApprovalAllowOnce": "Allow Once",
+  "toolApprovalAllowConversation": "Allow in This Chat",
+  "mcpApprovalTitle": "Allow External Tool Call?",
+  "mcpApprovalServerLabel": "Server",
+  "mcpApprovalToolLabel": "Tool",
+  "mcpApprovalRiskDestructive": "Destructive",
+  "mcpApprovalRiskReadOnly": "Read-only",
+  "mcpApprovalRiskExternal": "External",
+  "mcpApprovalWarning": "This tool is provided by an external MCP server. Review the arguments before proceeding.",
+  "mcpApprovalDestructiveWarning": "This tool is marked as destructive and may delete or overwrite data. Review the arguments carefully."
 }

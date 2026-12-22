@@ -1526,5 +1526,15 @@
   "shellApprovalCommandLabel": "実行するコマンド",
   "shellApprovalWarning": "このコマンドはお使いの端末上で実行されます。内容を確認のうえ実行してください。",
   "shellApprovalRun": "実行",
-  "shellApprovalDeny": "拒否"
+  "shellApprovalDeny": "拒否",
+  "toolApprovalAllowOnce": "今回のみ許可",
+  "toolApprovalAllowConversation": "この会話で許可",
+  "mcpApprovalTitle": "外部ツールの呼び出しを許可しますか？",
+  "mcpApprovalServerLabel": "サーバー",
+  "mcpApprovalToolLabel": "ツール",
+  "mcpApprovalRiskDestructive": "破壊的操作",
+  "mcpApprovalRiskReadOnly": "読み取り専用",
+  "mcpApprovalRiskExternal": "外部呼び出し",
+  "mcpApprovalWarning": "このツールは外部 MCP サーバーによって提供されています。引数を確認のうえ実行してください。",
+  "mcpApprovalDestructiveWarning": "このツールは破壊的操作としてマークされており、データを削除・上書きする可能性があります。引数を慎重に確認してください。"
 }

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:async';
 
 import '../ai/contracts/cancellation_token.dart';
+import '../ai/contracts/tool_approval.dart';
 import '../ai/tools/builtin_cross_chat_recall_tool.dart';
 import '../ai/tools/builtin_global_memory_tool.dart';
 import '../ai/tools/builtin_memory_recall_tool.dart';
@@ -133,6 +134,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   final GlobalMemoryService _globalMemoryService = GlobalMemoryService();
   final CrossChatRecallService _crossChatRecallService =
       CrossChatRecallService();
+  final ConversationToolApprovalMemory _toolApprovalMemory =
+      ConversationToolApprovalMemory();
 
   bool _isLoading = false;
   bool _isConfigured = false;
@@ -1610,6 +1613,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           request: request,
           cancellationToken: shellCancellationToken,
         ),
+        mcpApprovalHandler: (request) => showMcpToolApprovalDialog(
+          context: context,
+          request: request,
+          cancellationToken: shellCancellationToken,
+        ),
+        toolApprovalMemory: _toolApprovalMemory,
+        conversationId: conversationId,
         cancellationToken: shellCancellationToken,
         platformId: sendPlatformId,
         model: sendModel,

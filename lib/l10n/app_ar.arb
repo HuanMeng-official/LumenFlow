@@ -1635,5 +1635,15 @@
   "shellApprovalCommandLabel": "الأمر",
   "shellApprovalWarning": "سيتم تنفيذ هذا الأمر على جهازك المحلي. يرجى مراجعته بعناية قبل المتابعة.",
   "shellApprovalRun": "تشغيل",
-  "shellApprovalDeny": "رفض"
+  "shellApprovalDeny": "رفض",
+  "toolApprovalAllowOnce": "السماح مرة واحدة",
+  "toolApprovalAllowConversation": "السماح في هذه المحادثة",
+  "mcpApprovalTitle": "هل تريد السماح باستدعاء أداة خارجية؟",
+  "mcpApprovalServerLabel": "الخادم",
+  "mcpApprovalToolLabel": "الأداة",
+  "mcpApprovalRiskDestructive": "عملية خطيرة",
+  "mcpApprovalRiskReadOnly": "للقراءة فقط",
+  "mcpApprovalRiskExternal": "استدعاء خارجي",
+  "mcpApprovalWarning": "هذه الأداة مقدمة من خادم MCP خارجي. يرجى مراجعة المعاملات قبل المتابعة.",
+  "mcpApprovalDestructiveWarning": "تم تصنيف هذه الأداة كعملية تدميرية قد تحذف البيانات أو تستبدلها. يرجى مراجعة المعاملات بعناية."
 }

@@ -3106,4 +3106,34 @@ class AppLocalizationsLzh extends AppLocalizations {
 
   @override
   String get shellApprovalDeny => '拒絕';
+
+  @override
+  String get toolApprovalAllowOnce => '僅允此次';
+
+  @override
+  String get toolApprovalAllowConversation => '本談常允此器';
+
+  @override
+  String get mcpApprovalTitle => '允召外器乎？';
+
+  @override
+  String get mcpApprovalServerLabel => '司署';
+
+  @override
+  String get mcpApprovalToolLabel => '器用';
+
+  @override
+  String get mcpApprovalRiskDestructive => '峻險';
+
+  @override
+  String get mcpApprovalRiskReadOnly => '唯讀';
+
+  @override
+  String get mcpApprovalRiskExternal => '外召';
+
+  @override
+  String get mcpApprovalWarning => '此器出於外部 MCP 司署，請詳察參數而後允行。';
+
+  @override
+  String get mcpApprovalDestructiveWarning => '此器註為峻險之作，或致刪覆舊籍，請慎察參數。';
 }

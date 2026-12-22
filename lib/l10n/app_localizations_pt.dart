@@ -3106,4 +3106,34 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get shellApprovalDeny => 'Recusar';
+
+  @override
+  String get toolApprovalAllowOnce => 'Permitir uma vez';
+
+  @override
+  String get toolApprovalAllowConversation => 'Permitir nesta conversa';
+
+  @override
+  String get mcpApprovalTitle => 'Permitir chamada a ferramenta externa?';
+
+  @override
+  String get mcpApprovalServerLabel => 'Servidor';
+
+  @override
+  String get mcpApprovalToolLabel => 'Ferramenta';
+
+  @override
+  String get mcpApprovalRiskDestructive => 'Destrutiva';
+
+  @override
+  String get mcpApprovalRiskReadOnly => 'Somente leitura';
+
+  @override
+  String get mcpApprovalRiskExternal => 'Externa';
+
+  @override
+  String get mcpApprovalWarning => 'Esta ferramenta é fornecida por um servidor MCP externo. Revise os parâmetros antes de continuar.';
+
+  @override
+  String get mcpApprovalDestructiveWarning => 'Esta ferramenta está marcada como destrutiva e pode excluir ou sobrescrever dados. Revise os parâmetros com atenção.';
 }

@@ -3106,4 +3106,34 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shellApprovalDeny => '拒绝';
+
+  @override
+  String get toolApprovalAllowOnce => '仅本次允许';
+
+  @override
+  String get toolApprovalAllowConversation => '本对话允许此工具';
+
+  @override
+  String get mcpApprovalTitle => '允许调用外部工具？';
+
+  @override
+  String get mcpApprovalServerLabel => '服务器';
+
+  @override
+  String get mcpApprovalToolLabel => '工具';
+
+  @override
+  String get mcpApprovalRiskDestructive => '高危操作';
+
+  @override
+  String get mcpApprovalRiskReadOnly => '只读';
+
+  @override
+  String get mcpApprovalRiskExternal => '外部调用';
+
+  @override
+  String get mcpApprovalWarning => '该工具由外部 MCP 服务器提供，请核对参数后再确认调用。';
+
+  @override
+  String get mcpApprovalDestructiveWarning => '该工具声明为破坏性操作，可能删除或覆盖数据，请仔细核对参数。';
 }

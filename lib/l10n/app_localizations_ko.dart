@@ -3106,4 +3106,34 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get shellApprovalDeny => '거부';
+
+  @override
+  String get toolApprovalAllowOnce => '이번만 허용';
+
+  @override
+  String get toolApprovalAllowConversation => '이 대화에서 항상 허용';
+
+  @override
+  String get mcpApprovalTitle => '외부 도구 호출을 허용하시겠습니까?';
+
+  @override
+  String get mcpApprovalServerLabel => '서버';
+
+  @override
+  String get mcpApprovalToolLabel => '도구';
+
+  @override
+  String get mcpApprovalRiskDestructive => '위험 작업';
+
+  @override
+  String get mcpApprovalRiskReadOnly => '읽기 전용';
+
+  @override
+  String get mcpApprovalRiskExternal => '외부 호출';
+
+  @override
+  String get mcpApprovalWarning => '이 도구는 외부 MCP 서버에서 제공됩니다. 매개변수를 확인한 후 호출을 허용하세요.';
+
+  @override
+  String get mcpApprovalDestructiveWarning => '이 도구는 데이터를 삭제하거나 덮어쓸 수 있는 파괴적 작업으로 표시되어 있습니다. 매개변수를 신중히 확인하세요.';
 }

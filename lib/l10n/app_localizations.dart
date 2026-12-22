@@ -5911,6 +5911,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Deny'**
   String get shellApprovalDeny;
+
+  /// No description provided for @toolApprovalAllowOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Once'**
+  String get toolApprovalAllowOnce;
+
+  /// No description provided for @toolApprovalAllowConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow in This Chat'**
+  String get toolApprovalAllowConversation;
+
+  /// No description provided for @mcpApprovalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow External Tool Call?'**
+  String get mcpApprovalTitle;
+
+  /// No description provided for @mcpApprovalServerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get mcpApprovalServerLabel;
+
+  /// No description provided for @mcpApprovalToolLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tool'**
+  String get mcpApprovalToolLabel;
+
+  /// No description provided for @mcpApprovalRiskDestructive.
+  ///
+  /// In en, this message translates to:
+  /// **'Destructive'**
+  String get mcpApprovalRiskDestructive;
+
+  /// No description provided for @mcpApprovalRiskReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only'**
+  String get mcpApprovalRiskReadOnly;
+
+  /// No description provided for @mcpApprovalRiskExternal.
+  ///
+  /// In en, this message translates to:
+  /// **'External'**
+  String get mcpApprovalRiskExternal;
+
+  /// No description provided for @mcpApprovalWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This tool is provided by an external MCP server. Review the arguments before proceeding.'**
+  String get mcpApprovalWarning;
+
+  /// No description provided for @mcpApprovalDestructiveWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This tool is marked as destructive and may delete or overwrite data. Review the arguments carefully.'**
+  String get mcpApprovalDestructiveWarning;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
