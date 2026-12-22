@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 
 import 'dart:io';
 import 'dart:async';
+import 'dart:math' as math;
 
 import '../ai/contracts/cancellation_token.dart';
 import '../ai/contracts/tool_approval.dart';
@@ -141,6 +142,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   bool _isLoading = false;
   bool _isConfigured = false;
+  static const int _initialMessagePageSize = 50;
+  static const int _olderMessagePageSize = 40;
+  bool _hasMoreOlderMessages = false;
+  bool _isLoadingOlderMessages = false;
   bool _thinkingMode = false;
   bool _liveUpdateEnabled = true;
   bool _promptPresetEnabled = false;
@@ -236,6 +241,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               : distanceFromBottom > 120.0);
       if (_showScrollToBottomNotifier.value != shouldShow) {
         _showScrollToBottomNotifier.value = shouldShow;
+      }
+      if (_hasMoreOlderMessages &&
+          !_isLoadingOlderMessages &&
+          !_isProgrammaticScroll &&
+          position.pixels <= 160.0) {
+        unawaited(_loadOlderMessages());
       }
     };
     _scrollController.addListener(_scrollListener!);
@@ -341,31 +352,151 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _reloadCurrentConversationInPlace(String conversationId) async {
-    final fullConversation = await _conversationService.getConversationById(
+    final limit = math.max(_initialMessagePageSize, _messages.length + 10);
+    final page = await _conversationService.getConversationPage(
       conversationId,
+      limit: limit,
     );
     if (!mounted ||
-        fullConversation == null ||
+        page == null ||
         _currentConversation?.id != conversationId ||
         _isGenerating ||
         _isPreparingSend) {
       return;
     }
+    final conv = page.conversation;
     setState(() {
-      _currentConversation = fullConversation;
+      _currentConversation = conv;
       _messages
         ..clear()
-        ..addAll(fullConversation.messages);
+        ..addAll(conv.messages);
+      _hasMoreOlderMessages = page.hasMoreOlder;
+      _isLoadingOlderMessages = false;
       _messageKeys.clear();
-      _currentTitle = fullConversation.title;
-      _thinkingMode = fullConversation.thinkingMode;
-      _promptPresetEnabled = fullConversation.promptPresetEnabled;
-      _currentPresetId = fullConversation.promptPresetId;
+      _currentTitle = conv.title;
+      _thinkingMode = conv.thinkingMode;
+      _promptPresetEnabled = conv.promptPresetEnabled;
+      _currentPresetId = conv.promptPresetId;
     });
-    unawaited(_refreshCurrentMemory(fullConversation.id));
+    unawaited(_refreshCurrentMemory(conv.id));
     if (_autoScrollToBottom) {
       _scrollToBottom(force: false);
     }
+  }
+
+  /// 向上滑动触顶时按页懒加载更早的历史消息，并保持当前可视锚点不跳动。
+  Future<void> _loadOlderMessages() async {
+    final conversationId = _currentConversation?.id;
+    if (conversationId == null ||
+        !_hasMoreOlderMessages ||
+        _isLoadingOlderMessages ||
+        _messages.isEmpty) {
+      return;
+    }
+    final sessionToken = _conversationSessionToken;
+    final oldest = _messages.first;
+    final previousMaxExtent = _scrollController.hasClients
+        ? _scrollController.position.maxScrollExtent
+        : 0.0;
+    final previousPixels = _scrollController.hasClients
+        ? _scrollController.position.pixels
+        : 0.0;
+
+    setState(() {
+      _isLoadingOlderMessages = true;
+    });
+
+    try {
+      final page = await _conversationService.getConversationPage(
+        conversationId,
+        limit: _olderMessagePageSize,
+        beforeTimestamp: oldest.timestamp,
+        beforeMessageId: oldest.id,
+      );
+      if (!mounted ||
+          sessionToken != _conversationSessionToken ||
+          _currentConversation?.id != conversationId) {
+        return;
+      }
+      if (page == null) {
+        setState(() {
+          _hasMoreOlderMessages = false;
+          _isLoadingOlderMessages = false;
+        });
+        return;
+      }
+
+      final existingIds = _messages.map((m) => m.id).toSet();
+      final older = page.conversation.messages
+          .where((m) => !existingIds.contains(m.id))
+          .toList(growable: false);
+
+      setState(() {
+        if (older.isNotEmpty) {
+          _messages.insertAll(0, older);
+        }
+        _hasMoreOlderMessages = page.hasMoreOlder && older.isNotEmpty;
+        _isLoadingOlderMessages = false;
+      });
+
+      if (older.isNotEmpty) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || !_scrollController.hasClients) return;
+          final delta =
+              _scrollController.position.maxScrollExtent - previousMaxExtent;
+          if (delta > 0) {
+            _isProgrammaticScroll = true;
+            try {
+              _scrollController.jumpTo(
+                (previousPixels + delta).clamp(
+                  0.0,
+                  _scrollController.position.maxScrollExtent,
+                ),
+              );
+            } finally {
+              _isProgrammaticScroll = false;
+            }
+          }
+        });
+      }
+    } catch (_) {
+      if (mounted && sessionToken == _conversationSessionToken) {
+        setState(() {
+          _isLoadingOlderMessages = false;
+        });
+      }
+    }
+  }
+
+  /// 在需要全量消息（如会话内搜索跳转）时一次性补齐尚未分页加载的更早历史消息。
+  Future<void> _ensureAllMessagesLoaded() async {
+    final conversationId = _currentConversation?.id;
+    if (conversationId == null || !_hasMoreOlderMessages) return;
+    final sessionToken = _conversationSessionToken;
+    final full = await _conversationService.getConversationById(conversationId);
+    if (!mounted ||
+        full == null ||
+        sessionToken != _conversationSessionToken ||
+        _currentConversation?.id != conversationId) {
+      return;
+    }
+    final loadedById = <String, Message>{for (final m in _messages) m.id: m};
+    final merged = <Message>[
+      for (final m in full.messages) loadedById[m.id] ?? m,
+    ];
+    final fullIds = full.messages.map((m) => m.id).toSet();
+    for (final m in _messages) {
+      if (!fullIds.contains(m.id)) {
+        merged.add(m);
+      }
+    }
+    setState(() {
+      _messages
+        ..clear()
+        ..addAll(merged);
+      _hasMoreOlderMessages = false;
+      _isLoadingOlderMessages = false;
+    });
   }
 
   Future<void> _sendCurrentConversationHandoff() async {
@@ -567,29 +698,32 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (!mounted || loadToken != _conversationSessionToken) return;
 
     final l10n = AppLocalizations.of(context)!;
-    final fullConversation = await _conversationService.getConversationById(
+    final page = await _conversationService.getConversationPage(
       conversationId,
+      limit: _initialMessagePageSize,
     );
 
-    if (!mounted ||
-        loadToken != _conversationSessionToken ||
-        fullConversation == null) {
+    if (!mounted || loadToken != _conversationSessionToken || page == null) {
       return;
     }
+    final fullConversation = page.conversation;
 
     // 清理不完整的消息：将状态为sending的AI消息标记为error
     final processedMessages = <Message>[];
+    final interruptedUpdates = <Message>[];
+    var removedEmptySending = false;
     for (final message in fullConversation.messages) {
       if (!message.isUser && message.status == MessageStatus.sending) {
         if (message.content.isEmpty) {
+          removedEmptySending = true;
           continue;
         } else {
-          processedMessages.add(
-            message.copyWith(
-              status: MessageStatus.error,
-              content: '${message.content}\n\n[${l10n.responseInterrupted}]',
-            ),
+          final fixed = message.copyWith(
+            status: MessageStatus.error,
+            content: '${message.content}\n\n[${l10n.responseInterrupted}]',
           );
+          processedMessages.add(fixed);
+          interruptedUpdates.add(fixed);
         }
       } else {
         processedMessages.add(message);
@@ -601,6 +735,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       _messages
         ..clear()
         ..addAll(processedMessages);
+      _hasMoreOlderMessages = page.hasMoreOlder;
+      _isLoadingOlderMessages = false;
       _messageKeys.clear();
       _currentTitle = fullConversation.title;
       _thinkingMode = fullConversation.thinkingMode;
@@ -619,11 +755,37 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     await _loadCurrentModel();
     if (!mounted || loadToken != _conversationSessionToken) return;
 
-    // 保存处理后的对话，确保状态更新持久化
-    if (processedMessages.length != fullConversation.messages.length) {
-      await _conversationService.updateConversation(
-        fullConversation.copyWith(messages: processedMessages),
-      );
+    // 保存处理后的对话，确保状态更新持久化（存在未加载旧消息时绝不整库覆盖）。
+    if (removedEmptySending) {
+      if (page.hasMoreOlder) {
+        final complete = await _conversationService.getConversationById(
+          conversationId,
+        );
+        if (complete != null) {
+          final cleaned = complete.messages
+              .where((m) => m.isUser || m.status != MessageStatus.sending || m.content.isNotEmpty)
+              .map(
+                (m) => (!m.isUser && m.status == MessageStatus.sending)
+                    ? m.copyWith(
+                        status: MessageStatus.error,
+                        content: '${m.content}\n\n[${l10n.responseInterrupted}]',
+                      )
+                    : m,
+              )
+              .toList(growable: false);
+          await _conversationService.updateConversation(
+            complete.copyWith(messages: cleaned),
+          );
+        }
+      } else {
+        await _conversationService.updateConversation(
+          fullConversation.copyWith(messages: processedMessages),
+        );
+      }
+    } else if (interruptedUpdates.isNotEmpty) {
+      for (final fixed in interruptedUpdates) {
+        await _conversationService.updateMessage(fullConversation.id, fixed);
+      }
     }
 
     await _conversationService.setCurrentConversationId(fullConversation.id);
@@ -655,6 +817,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     setState(() {
       _currentConversation = conversation;
       _messages.clear();
+      _hasMoreOlderMessages = false;
+      _isLoadingOlderMessages = false;
       _messageKeys.clear();
       _showScrollToBottomNotifier.value = false;
       _currentTitle = conversation.title;
@@ -691,6 +855,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     setState(() {
       _currentConversation = null;
       _messages.clear();
+      _hasMoreOlderMessages = false;
+      _isLoadingOlderMessages = false;
       _messageKeys.clear();
       _showScrollToBottomNotifier.value = false;
       _currentTitle = l10n.newConversation;
@@ -718,8 +884,27 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   /// 调用对话服务更新数据库中的对话记录
   Future<void> _saveCurrentConversation() async {
     if (_currentConversation != null) {
+      List<Message> messagesToPersist = List<Message>.from(_messages);
+      if (_hasMoreOlderMessages) {
+        final full = await _conversationService.getConversationById(
+          _currentConversation!.id,
+        );
+        if (full != null && full.messages.isNotEmpty) {
+          final oldestLoadedTime = _messages.isEmpty
+              ? null
+              : _messages.first.timestamp;
+          final loadedIds = _messages.map((m) => m.id).toSet();
+          final olderPrefix = full.messages.where((m) {
+            if (loadedIds.contains(m.id)) return false;
+            return oldestLoadedTime == null ||
+                m.timestamp.isBefore(oldestLoadedTime) ||
+                m.timestamp.isAtSameMomentAs(oldestLoadedTime);
+          });
+          messagesToPersist = <Message>[...olderPrefix, ..._messages];
+        }
+      }
       final updatedConversation = _currentConversation!.copyWith(
-        messages: List.from(_messages),
+        messages: messagesToPersist,
         updatedAt: DateTime.now(),
       );
       await _conversationService.updateConversation(updatedConversation);
@@ -758,6 +943,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         if (!mounted || pending == null) return;
         if (_streamingMessageId == pending.id) {
           _streamingMessageNotifier.value = pending;
+          if (_autoScrollToBottom) {
+            _scrollToBottom(force: false);
+          }
         }
       });
     }
@@ -820,6 +1008,20 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       if (!force && !_autoScrollToBottom) return;
       final target = _scrollController.position.maxScrollExtent;
       if ((target - _scrollController.position.pixels).abs() < 1.0) return;
+
+      // 流式输出自动贴底改用单帧轻量 jumpTo，避免每 50~125ms 反复起停 260ms 动画 Ticker 引起抖动；
+      // 用户主动点击回底、发送消息或切换会话（force: true）仍保留平滑过渡动画。
+      if ((!force && _isGenerating) || SwiftMotion.reduced(context)) {
+        _scrollGeneration++;
+        _isProgrammaticScroll = true;
+        try {
+          _scrollController.jumpTo(target);
+        } finally {
+          _isProgrammaticScroll = false;
+        }
+        return;
+      }
+
       final generation = ++_scrollGeneration;
       _isProgrammaticScroll = true;
       _scrollController
@@ -838,6 +1040,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   Future<void> _openMessageSearch() async {
     final l10n = AppLocalizations.of(context)!;
+    await _ensureAllMessagesLoaded();
+    if (!mounted) return;
     final snapshot = List<Message>.from(_messages);
     final String? messageId;
     if (useWideLayout(MediaQuery.sizeOf(context))) {
@@ -1482,7 +1686,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         _isLoading = true;
       });
 
-      if (_messages.length == 1 && _currentConversation != null) {
+      if (!_hasMoreOlderMessages &&
+          _messages.length == 1 &&
+          _currentConversation != null) {
         final newTitle = Conversation.generateTitle(content);
         final targetId = _currentConversation!.id;
         await _conversationService.updateConversationTitle(
@@ -1505,8 +1711,17 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
 
     _scrollToBottom(force: true);
-    await _saveCurrentConversation();
-    if (!mounted || sessionToken != _conversationSessionToken) return;
+    if (userMessage != null && _currentConversation != null) {
+      await _conversationService.appendMessage(
+        _currentConversation!.id,
+        userMessage,
+      );
+      if (!mounted || sessionToken != _conversationSessionToken) return;
+      widget.onConversationListChanged?.call();
+    } else {
+      await _saveCurrentConversation();
+      if (!mounted || sessionToken != _conversationSessionToken) return;
+    }
 
     // 启动移动端后台保活与 Android 16+ Live Update 通知
     final liveUpdateTitle = l10n.liveUpdateAIResponse;
@@ -1596,8 +1811,17 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final titleAtSend = _currentTitle;
     final sendPlatformId = _boundPlatformId;
     final sendModel = _boundModel;
+    List<Message> historySource = _messages;
+    if (historyOverride == null && _hasMoreOlderMessages) {
+      final full = await _conversationService.getConversationById(
+        conversationId,
+      );
+      if (full != null && full.messages.isNotEmpty) {
+        historySource = full.messages;
+      }
+    }
     final history =
-        historyOverride ?? ChatSendController.buildHistory(_messages);
+        historyOverride ?? ChatSendController.buildHistory(historySource);
 
     // 发送前补齐记忆：旧消息即将滑出原文窗口时，宁可多等一会儿，也不能
     // 让模型在“没有前情”的状态下回答。
@@ -1799,20 +2023,22 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       onUpdate: (message) {
         _scheduleStreamingBubbleUpdate(message);
         if (identical(_sendController, controllerRef) && liveUpdateActive) {
-          final hasContent = message.content.trim().isNotEmpty;
+          final content = message.content;
           final reasoning = message.reasoningContent ?? '';
-          if (hasContent) {
+          String tailExcerpt(String text) =>
+              text.length > 400 ? text.substring(text.length - 400) : text;
+          if (content.isNotEmpty) {
             unawaited(
               _liveUpdateService.updateContent(
-                message.content,
+                tailExcerpt(content),
                 isThinking: false,
                 fallbackText: l10n.liveUpdateThinking,
               ),
             );
-          } else if (reasoning.trim().isNotEmpty) {
+          } else if (reasoning.isNotEmpty) {
             unawaited(
               _liveUpdateService.updateContent(
-                reasoning,
+                tailExcerpt(reasoning),
                 isThinking: true,
                 shortCriticalText: l10n.liveUpdateThinkingShort,
                 fallbackText: l10n.liveUpdateThinking,
@@ -2501,16 +2727,31 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                         isWide ? 24 : 16,
                         bottomReserve,
                       ),
-                      itemCount: _messages.length + (_isLoading ? 1 : 0),
+                      itemCount:
+                          (_hasMoreOlderMessages ? 1 : 0) +
+                          _messages.length +
+                          (_isLoading ? 1 : 0),
                       physics: const AlwaysScrollableScrollPhysics(),
                       addAutomaticKeepAlives: true,
                       addRepaintBoundaries: true,
                       scrollCacheExtent: ScrollCacheExtent.pixels(500),
                       itemBuilder: (context, index) {
-                        if (index == _messages.length && _isLoading) {
+                        final leadingOffset = _hasMoreOlderMessages ? 1 : 0;
+                        if (_hasMoreOlderMessages && index == 0) {
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            child: Center(
+                              child: _isLoadingOlderMessages
+                                  ? const SwiftLoadingIndicator(size: 16)
+                                  : const SizedBox(height: 16),
+                            ),
+                          );
+                        }
+                        final messageIndex = index - leadingOffset;
+                        if (messageIndex == _messages.length && _isLoading) {
                           return const TypingIndicator();
                         }
-                        final message = _messages[index];
+                        final message = _messages[messageIndex];
                         final bubbleKey = _messageKeys.putIfAbsent(
                           message.id,
                           () => GlobalKey(),
@@ -2518,7 +2759,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                         final activeStageId =
                             _activeStageIdForPreset(activePreset);
                         final continueCallback =
-                            index == _messages.length - 1 &&
+                            messageIndex == _messages.length - 1 &&
                                     !message.isUser &&
                                     !_isGenerating
                                 ? _continueGeneration

@@ -134,6 +134,53 @@ class LumenflowArchiveCrypto {
     return bytes;
   }
 
+  /// 在当前 Isolate 内直接执行口令加密（供已经处于后台 Isolate 的整包流水线复用，避免嵌套 Isolate）。
+  static Future<
+    ({LumenflowEncryptionMetadata metadata, Uint8List ciphertextWithTag})
+  >
+  encryptInline({
+    required List<int> plaintext,
+    required String passphrase,
+    required String version,
+    required String archiveType,
+    int iterations = LumenflowEncryptionMetadata.defaultIterations,
+  }) async {
+    if (passphrase.isEmpty) {
+      throw const FormatException('Passphrase must not be empty');
+    }
+    if (iterations < LumenflowEncryptionMetadata.minIterations ||
+        iterations > LumenflowEncryptionMetadata.maxIterations) {
+      throw FormatException('Invalid encryption KDF iterations: $iterations');
+    }
+
+    final salt = _randomBytes(LumenflowEncryptionMetadata.saltLength);
+    final nonce = _randomBytes(LumenflowEncryptionMetadata.nonceLength);
+    final aad = buildAad(version: version, archiveType: archiveType);
+    final plainBytes = plaintext is Uint8List
+        ? plaintext
+        : Uint8List.fromList(plaintext);
+    final passphraseBytes = Uint8List.fromList(utf8.encode(passphrase));
+
+    final ciphertextWithTag = await _encryptWorker(
+      plainBytes: plainBytes,
+      passphraseBytes: passphraseBytes,
+      salt: salt,
+      nonce: nonce,
+      aad: aad,
+      iterations: iterations,
+    );
+
+    final metadata = LumenflowEncryptionMetadata(
+      algorithm: LumenflowEncryptionMetadata.defaultAlgorithm,
+      kdf: LumenflowEncryptionMetadata.defaultKdf,
+      iterations: iterations,
+      salt: salt,
+      nonce: nonce,
+    );
+
+    return (metadata: metadata, ciphertextWithTag: ciphertextWithTag);
+  }
+
   /// 使用用户口令加密内层归档字节，返回 `encryption` 元数据与 `ciphertext || tag`。
   static Future<
     ({LumenflowEncryptionMetadata metadata, Uint8List ciphertextWithTag})
@@ -181,6 +228,40 @@ class LumenflowArchiveCrypto {
     );
 
     return (metadata: metadata, ciphertextWithTag: ciphertextWithTag);
+  }
+
+  /// 在当前 Isolate 内直接执行口令解密（供已经处于后台 Isolate 的整包流水线复用，避免嵌套 Isolate）。
+  static Future<Uint8List> decryptInline({
+    required List<int> ciphertextWithTag,
+    required LumenflowEncryptionMetadata metadata,
+    required String? passphrase,
+    required String version,
+    required String archiveType,
+  }) async {
+    if (passphrase == null || passphrase.isEmpty) {
+      throw const LumenflowPassphraseRequiredException();
+    }
+    if (ciphertextWithTag.length < LumenflowEncryptionMetadata.macLength) {
+      throw const FormatException('Invalid encrypted lumenflow payload');
+    }
+
+    final payloadBytes = ciphertextWithTag is Uint8List
+        ? ciphertextWithTag
+        : Uint8List.fromList(ciphertextWithTag);
+    final passphraseBytes = Uint8List.fromList(utf8.encode(passphrase));
+    final aad = buildAad(version: version, archiveType: archiveType);
+    final salt = Uint8List.fromList(metadata.salt);
+    final nonce = Uint8List.fromList(metadata.nonce);
+    final iterations = metadata.iterations;
+
+    return _decryptWorker(
+      payloadBytes: payloadBytes,
+      passphraseBytes: passphraseBytes,
+      salt: salt,
+      nonce: nonce,
+      aad: aad,
+      iterations: iterations,
+    );
   }
 
   /// 使用用户口令解密 `ciphertext || tag` 并验证 GCM 认证标签与 AAD。

@@ -156,6 +156,42 @@ class ConversationArchivePayload {
     );
   }
 
+  static Future<List<int>> buildArchiveAsync({
+    required Map<String, dynamic> conversation,
+    required Map<String, List<int>> attachments,
+    CharacterArchiveFiles? character,
+    required String title,
+    required String language,
+    String appVersion = 'unknown',
+  }) {
+    final files = <LumenflowArchiveFile>[
+      LumenflowArchiveFile(
+        path: 'conversation/conversation.json',
+        role: 'conversation',
+        bytes: utf8.encode(jsonEncode(conversation)),
+      ),
+      for (final entry in attachments.entries)
+        LumenflowArchiveFile(
+          path: _attachmentArchivePath(entry.key),
+          role: 'attachment',
+          bytes: entry.value,
+        ),
+      if (character != null) ...character.toArchiveFiles(),
+    ];
+
+    final manifest = LumenflowManifest(
+      type: LumenflowArchiveType.conversation,
+      created: DateTime.now().toUtc(),
+      appVersion: appVersion,
+      title: title,
+      language: language,
+      includesCharacter: character != null,
+      files: const [],
+    );
+
+    return LumenflowArchive.writeAsync(manifest, files);
+  }
+
   static List<int> buildArchive({
     required Map<String, dynamic> conversation,
     required Map<String, List<int>> attachments,

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../models/message.dart';
 import '../models/token_usage.dart';
+import '../services/computer_use_preview_store.dart';
 import '../services/conversation_service.dart';
 import '../utils/reasoning_duration.dart';
 
@@ -21,7 +22,7 @@ class ChatSendController {
     this.onToolEvent,
     required this._errorContentBuilder,
     required this._emptyResponseContent,
-    this._persistInterval = const Duration(milliseconds: 500),
+    this._persistInterval = const Duration(milliseconds: 1500),
     this._reasoningTickInterval = const Duration(milliseconds: 250),
     DateTime Function()? clock,
     String initialAnswer = '',
@@ -31,7 +32,12 @@ class ChatSendController {
     this._appendInitialMessage = true,
   }) : _answer = StringBuffer(initialAnswer),
        _reasoning = StringBuffer(initialReasoning),
+       _cachedAnswer = initialAnswer,
+       _cachedReasoning = initialReasoning.isEmpty ? null : initialReasoning,
        _toolCalls = List<MessageToolCall>.from(_initialMessage.toolCalls),
+       _toolCallsSnapshot = List<MessageToolCall>.unmodifiable(
+         _initialMessage.toolCalls,
+       ),
        _tokenUsage = initialTokenUsage,
        _clock = clock ?? DateTime.now,
        _accumulatedReasoningMs =
@@ -59,7 +65,10 @@ class ChatSendController {
 
   final StringBuffer _answer;
   final StringBuffer _reasoning;
+  String? _cachedAnswer;
+  String? _cachedReasoning;
   final List<MessageToolCall> _toolCalls;
+  List<MessageToolCall> _toolCallsSnapshot;
   TokenUsage? _tokenUsage;
 
   StreamSubscription<Map<String, dynamic>>? _subscription;
@@ -171,6 +180,7 @@ class ChatSendController {
             previewMimeType: previewMimeType,
           ),
         );
+        index = _toolCalls.length - 1;
       } else {
         _toolCalls[index] = _toolCalls[index].copyWith(
           result: result,
@@ -182,6 +192,16 @@ class ChatSendController {
       }
       _pruneOldPreviewImages();
       _emitToolUpdate();
+      if (previewImageBase64 != null && previewImageBase64.isNotEmpty) {
+        unawaited(
+          _externalizeToolCallPreview(
+            callId: id,
+            fallbackIndex: index,
+            base64Data: previewImageBase64,
+            mimeType: previewMimeType,
+          ),
+        );
+      }
       onToolEvent?.call(chunk);
       return;
     }
@@ -203,6 +223,7 @@ class ChatSendController {
     if (type == 'reasoning') {
       _startReasoningTimer();
       _reasoning.write(content);
+      _cachedReasoning = null;
       final durationMs = _currentReasoningDurationMs();
       if (durationMs != null) {
         _lastEmittedReasoningSecond = roundReasoningDurationSeconds(durationMs);
@@ -210,6 +231,7 @@ class ChatSendController {
     } else {
       _pauseReasoningTimer();
       _answer.write(content);
+      _cachedAnswer = null;
     }
 
     final message = _build(MessageStatus.sending);
@@ -316,21 +338,56 @@ class ChatSendController {
         } catch (_) {}
       }
 
+      final externalizedMessage =
+          await ComputerUsePreviewStore.externalizeMessage(message);
+
       try {
-        await _conversationService.updateMessage(_conversationId, message);
+        await _conversationService.updateMessage(
+          _conversationId,
+          externalizedMessage,
+        );
       } catch (_) {
         // Final persistence is best-effort; the UI callback still runs.
       }
 
       if (!_disposed) {
-        callback(message);
+        callback(externalizedMessage);
       }
     }();
     _finalizeFuture = future;
     return future;
   }
 
-  static const int _maxRetainedPreviewFrames = 6;
+  static const int _maxRetainedPreviewFrames = 12;
+
+  Future<void> _externalizeToolCallPreview({
+    required String callId,
+    required int fallbackIndex,
+    required String base64Data,
+    String? mimeType,
+  }) async {
+    final savedPath = await ComputerUsePreviewStore.saveBase64Preview(
+      base64Data: base64Data,
+      mimeType: mimeType,
+    );
+    if (savedPath == null || _disposed || _finalized) return;
+
+    var idx = callId.isEmpty
+        ? -1
+        : _toolCalls.indexWhere((call) => call.id == callId);
+    if (idx == -1 && fallbackIndex >= 0 && fallbackIndex < _toolCalls.length) {
+      idx = fallbackIndex;
+    }
+    if (idx == -1) return;
+    final current = _toolCalls[idx];
+    if (current.previewImageBase64 != base64Data) return;
+
+    _toolCalls[idx] = current.copyWith(
+      previewImagePath: savedPath,
+      clearPreviewBase64: true,
+    );
+    _toolCallsSnapshot = List<MessageToolCall>.unmodifiable(_toolCalls);
+  }
 
   void _pruneOldPreviewImages() {
     var retained = 0;
@@ -344,17 +401,18 @@ class ChatSendController {
   }
 
   void _emitToolUpdate() {
+    _toolCallsSnapshot = List<MessageToolCall>.unmodifiable(_toolCalls);
     final message = _build(MessageStatus.sending);
     _onUpdate(message);
     _schedulePersist(message);
   }
 
   Message _build(MessageStatus status) {
-    return _buildMessage(
-      _answer.toString(),
-      _reasoning.isEmpty ? null : _reasoning.toString(),
-      status,
-    );
+    final answerStr = _cachedAnswer ??= _answer.toString();
+    final reasoningStr = _reasoning.isEmpty
+        ? null
+        : (_cachedReasoning ??= _reasoning.toString());
+    return _buildMessage(answerStr, reasoningStr, status);
   }
 
   void _startReasoningTimer() {
@@ -412,7 +470,7 @@ class ChatSendController {
   ) {
     var variants = _initialMessage.variants;
     var activeVariantIndex = _initialMessage.activeVariantIndex;
-    final toolCalls = List<MessageToolCall>.from(_toolCalls);
+    final toolCalls = _toolCallsSnapshot;
     final reasoningDurationMs =
         reasoning == null || reasoning.isEmpty ? null : _currentReasoningDurationMs();
 

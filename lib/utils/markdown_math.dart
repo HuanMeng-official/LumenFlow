@@ -240,7 +240,171 @@ Map<String, MarkdownElementBuilder> mathMarkdownBuilders() {
   };
 }
 
-/// 渲染带公式的 Markdown。
+final RegExp _referenceLinkDefPattern = RegExp(
+  r'^\s{0,3}\[[^\]]+\]:\s*\S',
+  multiLine: true,
+);
+final RegExp _fenceOpenPattern = RegExp(r'^\s{0,3}(`{3,}|~{3,})');
+final RegExp _orderedListPattern = RegExp(r'^\s{0,3}\d+[.)]\s');
+
+/// 将长 Markdown 按安全块边界拆分为前缀稳定的增量块，供流式输出复用已定稿段落。
+///
+/// 安全约束：
+/// - 短文本（< 600 字）或包含引用式链接定义 `[id]: url` 时不拆分；
+/// - 绝不在未闭合代码围栏（`` ``` `` / `~~~`）或未闭合 `$$` 公式块内部拆分；
+/// - 绝不在缩进续行或连续有序列表项（`1.` / `2.`）之间拆分，避免编号重置或破坏列表结构；
+/// - 前缀稳定性：每个已提交块仅由其自身及紧随其后的首行决定，末尾继续追加流式文本时
+///   已定稿前缀块的字符串保持完全不变，从而使缓存 Widget 100% 命中（O(1) 刷新）。
+List<String> splitMarkdownIntoIncrementalBlocks(
+  String markdown, {
+  int minChunkChars = 480,
+}) {
+  if (markdown.length < 600) {
+    return <String>[markdown];
+  }
+  if (_referenceLinkDefPattern.hasMatch(markdown)) {
+    return <String>[markdown];
+  }
+
+  final lines = markdown.split('\n');
+  if (lines.length < 4) {
+    return <String>[markdown];
+  }
+
+  // 预先定位每个索引之后的下一条非空行索引，便于 O(1) 前瞻。
+  final nextNonBlank = List<int>.filled(lines.length, -1);
+  var lastSeenNonBlank = -1;
+  for (var i = lines.length - 1; i >= 0; i--) {
+    nextNonBlank[i] = lastSeenNonBlank;
+    if (lines[i].trim().isNotEmpty) {
+      lastSeenNonBlank = i;
+    }
+  }
+
+  final chunks = <String>[];
+  final buffer = StringBuffer();
+  String? activeFenceChar;
+  var activeFenceLen = 0;
+  var inMathBlock = false;
+  var justClosedFence = false;
+  var lastNonBlankWasOrderedList = false;
+
+  for (var i = 0; i < lines.length; i++) {
+    final line = lines[i];
+    final trimmed = line.trim();
+
+    if (activeFenceChar != null) {
+      if (buffer.isNotEmpty) buffer.write('\n');
+      buffer.write(line);
+      // 检查是否为合法的代码围栏闭合行。
+      final fenceMatch = _fenceOpenPattern.firstMatch(line);
+      if (fenceMatch != null) {
+        final marker = fenceMatch.group(1)!;
+        final rest = line.substring(fenceMatch.end).trim();
+        if (marker[0] == activeFenceChar &&
+            marker.length >= activeFenceLen &&
+            rest.isEmpty) {
+          activeFenceChar = null;
+          activeFenceLen = 0;
+          justClosedFence = true;
+        }
+      }
+      continue;
+    }
+
+    // 检查是否进入代码围栏（不在 $$ 公式块内时）。
+    if (!inMathBlock) {
+      final fenceMatch = _fenceOpenPattern.firstMatch(line);
+      if (fenceMatch != null) {
+        final marker = fenceMatch.group(1)!;
+        if (buffer.isNotEmpty) buffer.write('\n');
+        buffer.write(line);
+        activeFenceChar = marker[0];
+        activeFenceLen = marker.length;
+        justClosedFence = false;
+        lastNonBlankWasOrderedList = false;
+        continue;
+      }
+    }
+
+    // 追踪独立或未闭合的 $$ 公式块。
+    if (trimmed.contains(r'$$')) {
+      final count = _countUnescapedDoubleDollar(trimmed);
+      if (count.isOdd) {
+        inMathBlock = !inMathBlock;
+      }
+    }
+
+    if (trimmed.isEmpty) {
+      if (inMathBlock) {
+        if (buffer.isNotEmpty) buffer.write('\n');
+        buffer.write(line);
+        continue;
+      }
+
+      final nextIdx = nextNonBlank[i];
+      final hasFollowingBlock = nextIdx != -1;
+      if (hasFollowingBlock &&
+          (buffer.length >= minChunkChars || justClosedFence)) {
+        final nextLine = lines[nextIdx];
+        final nextIsIndented =
+            nextLine.startsWith('  ') || nextLine.startsWith('\t');
+        final nextContinuesOrderedList =
+            lastNonBlankWasOrderedList && _orderedListPattern.hasMatch(nextLine);
+        if (!nextIsIndented && !nextContinuesOrderedList) {
+          final settled = buffer.toString().trimRight();
+          if (settled.isNotEmpty) {
+            chunks.add(settled);
+            buffer.clear();
+            justClosedFence = false;
+            lastNonBlankWasOrderedList = false;
+            // 跳过连续空行，下一个非空行将开启新块。
+            while (i + 1 < lines.length && lines[i + 1].trim().isEmpty) {
+              i++;
+            }
+            continue;
+          }
+        }
+      }
+
+      if (buffer.isNotEmpty) buffer.write('\n');
+      buffer.write(line);
+      continue;
+    }
+
+    if (buffer.isNotEmpty) buffer.write('\n');
+    buffer.write(line);
+    justClosedFence = false;
+    lastNonBlankWasOrderedList = _orderedListPattern.hasMatch(line);
+  }
+
+  final tail = buffer.toString().trimRight();
+  if (tail.isNotEmpty) {
+    chunks.add(tail);
+  }
+  return chunks.isEmpty ? <String>[markdown] : chunks;
+}
+
+int _countUnescapedDoubleDollar(String line) {
+  var count = 0;
+  var i = 0;
+  while (i + 1 < line.length) {
+    if (line.codeUnitAt(i) == 0x5C /* \ */) {
+      i += 2;
+      continue;
+    }
+    if (line.codeUnitAt(i) == 0x24 /* $ */ &&
+        line.codeUnitAt(i + 1) == 0x24 /* $ */) {
+      count++;
+      i += 2;
+      continue;
+    }
+    i++;
+  }
+  return count;
+}
+
+/// 渲染带公式的 Markdown，长正文自动启用前缀稳定的增量分块缓存以将流式刷新降至 O(1)。
 class MathMarkdownBody extends StatelessWidget {
   const MathMarkdownBody({
     super.key,
@@ -249,12 +413,16 @@ class MathMarkdownBody extends StatelessWidget {
     this.styleSheet,
     this.clearCodeBlockWrapper = true,
     this.onTapLink,
+    this.incrementalBlocks = true,
   });
 
   final String data;
   final Map<String, MarkdownElementBuilder> builders;
   final MarkdownStyleSheet? styleSheet;
   final MarkdownTapLinkCallback? onTapLink;
+
+  /// 是否启用长文本增量分块缓存（流式长回复时已定稿前缀块零重建）。
+  final bool incrementalBlocks;
 
   /// 是否清掉 MarkdownBody 给 `pre` 自动加的背景和内边距。
   ///
@@ -264,8 +432,6 @@ class MathMarkdownBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final math = prepareMarkdownMath(data);
-    final hasMath = math.inlineMath.isNotEmpty || math.blockMath.isNotEmpty;
     final baseStyleSheet = styleSheet ?? MarkdownStyleSheet();
     final effectiveStyleSheet = clearCodeBlockWrapper
         ? baseStyleSheet.copyWith(
@@ -273,18 +439,124 @@ class MathMarkdownBody extends StatelessWidget {
             codeblockPadding: EdgeInsets.zero,
           )
         : baseStyleSheet;
-    return MarkdownBody(
-      data: math.markdown,
-      extensionSet: cjkSafeMarkdownExtensionSet,
-      inlineSyntaxes: hasMath ? mathInlineSyntaxes(math) : const [],
-      blockSyntaxes: hasMath ? mathBlockSyntaxes(math) : const [],
-      builders: hasMath ? {...builders, ...mathMarkdownBuilders()} : builders,
-      styleSheet: effectiveStyleSheet,
-      onTapLink:
-          onTapLink ??
-          (text, href, title) {
-            unawaited(launchExternalMarkdownLink(href ?? text));
-          },
+
+    if (incrementalBlocks) {
+      final chunks = splitMarkdownIntoIncrementalBlocks(data);
+      if (chunks.length > 1) {
+        final blockSpacing = effectiveStyleSheet.blockSpacing ?? 8.0;
+        final children = <Widget>[];
+        for (var i = 0; i < chunks.length; i++) {
+          if (i > 0 && blockSpacing > 0) {
+            children.add(SizedBox(height: blockSpacing));
+          }
+          children.add(
+            _CachedMarkdownBlock(
+              key: ValueKey<int>(i),
+              data: chunks[i],
+              builders: builders,
+              styleSheet: effectiveStyleSheet,
+              onTapLink: onTapLink,
+            ),
+          );
+        }
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        );
+      }
+    }
+
+    return _buildSingleMarkdownBody(
+      data: data,
+      builders: builders,
+      effectiveStyleSheet: effectiveStyleSheet,
+      onTapLink: onTapLink,
+    );
+  }
+}
+
+Widget _buildSingleMarkdownBody({
+  required String data,
+  required Map<String, MarkdownElementBuilder> builders,
+  required MarkdownStyleSheet effectiveStyleSheet,
+  required MarkdownTapLinkCallback? onTapLink,
+}) {
+  final math = prepareMarkdownMath(data);
+  final hasMath = math.inlineMath.isNotEmpty || math.blockMath.isNotEmpty;
+  return MarkdownBody(
+    data: math.markdown,
+    extensionSet: cjkSafeMarkdownExtensionSet,
+    inlineSyntaxes: hasMath ? mathInlineSyntaxes(math) : const [],
+    blockSyntaxes: hasMath ? mathBlockSyntaxes(math) : const [],
+    builders: hasMath ? {...builders, ...mathMarkdownBuilders()} : builders,
+    styleSheet: effectiveStyleSheet,
+    onTapLink:
+        onTapLink ??
+        (text, href, title) {
+          unawaited(launchExternalMarkdownLink(href ?? text));
+        },
+  );
+}
+
+/// 缓存已定稿的单个 Markdown 块子树：只要文本、样式表与环境未变，跳过 AST 解析与重排。
+class _CachedMarkdownBlock extends StatefulWidget {
+  const _CachedMarkdownBlock({
+    super.key,
+    required this.data,
+    required this.builders,
+    required this.styleSheet,
+    required this.onTapLink,
+  });
+
+  final String data;
+  final Map<String, MarkdownElementBuilder> builders;
+  final MarkdownStyleSheet styleSheet;
+  final MarkdownTapLinkCallback? onTapLink;
+
+  @override
+  State<_CachedMarkdownBlock> createState() => _CachedMarkdownBlockState();
+}
+
+class _CachedMarkdownBlockState extends State<_CachedMarkdownBlock> {
+  String? _cachedData;
+  MarkdownStyleSheet? _cachedStyleSheet;
+  TextStyle? _cachedDefaultTextStyle;
+  Locale? _cachedLocale;
+  int _cachedBuilderKeysHash = 0;
+  Widget? _cachedChild;
+
+  @override
+  Widget build(BuildContext context) {
+    final defaultTextStyle = DefaultTextStyle.of(context).style;
+    final locale = Localizations.maybeLocaleOf(context);
+    final builderKeysHash = Object.hashAll(widget.builders.keys);
+
+    final canReuse =
+        _cachedChild != null &&
+        _cachedData == widget.data &&
+        _cachedStyleSheet == widget.styleSheet &&
+        _cachedDefaultTextStyle == defaultTextStyle &&
+        _cachedLocale == locale &&
+        _cachedBuilderKeysHash == builderKeysHash;
+
+    if (canReuse) {
+      return _cachedChild!;
+    }
+
+    _cachedData = widget.data;
+    _cachedStyleSheet = widget.styleSheet;
+    _cachedDefaultTextStyle = defaultTextStyle;
+    _cachedLocale = locale;
+    _cachedBuilderKeysHash = builderKeysHash;
+
+    return _cachedChild = RepaintBoundary(
+      child: _buildSingleMarkdownBody(
+        data: widget.data,
+        builders: widget.builders,
+        effectiveStyleSheet: widget.styleSheet,
+        onTapLink: widget.onTapLink,
+      ),
     );
   }
 }

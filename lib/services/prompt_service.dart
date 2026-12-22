@@ -422,7 +422,7 @@ class PromptService {
     Uint8List bytes, {
     String? fallbackName,
   }) async {
-    final archive = LumenflowArchive.read(bytes);
+    final archive = await LumenflowArchive.readAsync(bytes);
     if (archive.manifest.type != LumenflowArchiveType.characterCard) {
       throw const FormatException('Not a character card archive');
     }
@@ -1640,7 +1640,7 @@ class PromptService {
       files: const [],
     );
 
-    return LumenflowArchive.write(manifest, [
+    return LumenflowArchive.writeAsync(manifest, [
       LumenflowArchiveFile(
         path: 'character/meta.json',
         role: 'meta',

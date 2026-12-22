@@ -219,6 +219,7 @@ class MessageToolCall {
     this.isError = false,
     this.running = false,
     this.previewImageBase64,
+    this.previewImagePath,
     this.previewMimeType,
   });
 
@@ -231,12 +232,16 @@ class MessageToolCall {
   final bool isError;
   final bool running;
 
-  /// 可选的工具可视化截图帧（例如 Computer Use 回传的桌面画面）。
+  /// 可选的工具可视化截图帧：
+  /// - 优先落盘到 `computer_use_previews/` 并保存轻量本地路径 [previewImagePath]；
+  /// - [previewImageBase64] 用于流式瞬态显示、跨设备同步传输与历史数据向后兼容。
   final String? previewImageBase64;
+  final String? previewImagePath;
   final String? previewMimeType;
 
   bool get hasPreviewImage =>
-      previewImageBase64 != null && previewImageBase64!.isNotEmpty;
+      (previewImagePath != null && previewImagePath!.isNotEmpty) ||
+      (previewImageBase64 != null && previewImageBase64!.isNotEmpty);
 
   String get formattedArguments {
     final trimmed = argumentsJson.trim();
@@ -260,8 +265,11 @@ class MessageToolCall {
     bool? isError,
     bool? running,
     String? previewImageBase64,
+    String? previewImagePath,
     String? previewMimeType,
     bool clearPreviewImage = false,
+    bool clearPreviewBase64 = false,
+    bool clearPreviewPath = false,
   }) {
     return MessageToolCall(
       id: id ?? this.id,
@@ -270,9 +278,12 @@ class MessageToolCall {
       result: result ?? this.result,
       isError: isError ?? this.isError,
       running: running ?? this.running,
-      previewImageBase64: clearPreviewImage
+      previewImageBase64: (clearPreviewImage || clearPreviewBase64)
           ? null
           : (previewImageBase64 ?? this.previewImageBase64),
+      previewImagePath: (clearPreviewImage || clearPreviewPath)
+          ? null
+          : (previewImagePath ?? this.previewImagePath),
       previewMimeType: clearPreviewImage
           ? null
           : (previewMimeType ?? this.previewMimeType),
@@ -289,6 +300,8 @@ class MessageToolCall {
       'running': running,
       if (previewImageBase64 != null && previewImageBase64!.isNotEmpty)
         'previewImageBase64': previewImageBase64,
+      if (previewImagePath != null && previewImagePath!.isNotEmpty)
+        'previewImagePath': previewImagePath,
       if (previewMimeType != null && previewMimeType!.isNotEmpty)
         'previewMimeType': previewMimeType,
     };
@@ -303,6 +316,7 @@ class MessageToolCall {
       isError: json['isError'] as bool? ?? false,
       running: json['running'] as bool? ?? false,
       previewImageBase64: json['previewImageBase64'] as String?,
+      previewImagePath: json['previewImagePath'] as String?,
       previewMimeType: json['previewMimeType'] as String?,
     );
   }

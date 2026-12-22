@@ -1,11 +1,18 @@
+import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' show PointerDeviceKind;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/gestures.dart'
+    show PointerScrollEvent, PointerSignalEvent;
 import 'package:flutter/services.dart';
 
 import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../models/message.dart';
+import '../services/background_compute_worker.dart';
 import '../utils/platform_utils.dart';
 
 /// 解析自单次 Computer Use 工具调用的可视化桌面帧。
@@ -13,7 +20,8 @@ class ComputerUsePreviewFrame {
   const ComputerUsePreviewFrame({
     required this.stepIndex,
     required this.toolCall,
-    required this.imageBase64,
+    this.imageBase64 = '',
+    this.imagePath,
     required this.mimeType,
     required this.action,
     required this.activeWindow,
@@ -28,7 +36,10 @@ class ComputerUsePreviewFrame {
   final int stepIndex;
   final MessageToolCall toolCall;
   final String imageBase64;
+  final String? imagePath;
   final String mimeType;
+
+  bool get hasDiskFile => imagePath != null && imagePath!.isNotEmpty;
   final String action;
   final String activeWindow;
   final int imageWidth;
@@ -106,7 +117,8 @@ class ComputerUsePreviewFrame {
         ComputerUsePreviewFrame(
           stepIndex: i + 1,
           toolCall: call,
-          imageBase64: call.previewImageBase64!,
+          imageBase64: call.previewImageBase64 ?? '',
+          imagePath: call.previewImagePath,
           mimeType: call.previewMimeType ?? 'image/png',
           action: action,
           activeWindow: activeWindow,
@@ -188,20 +200,49 @@ class ComputerUsePreviewCard extends StatefulWidget {
   State<ComputerUsePreviewCard> createState() => _ComputerUsePreviewCardState();
 }
 
+class _PreviewCardScrollBehavior extends CupertinoScrollBehavior {
+  const _PreviewCardScrollBehavior();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => const <PointerDeviceKind>{
+    PointerDeviceKind.touch,
+    PointerDeviceKind.mouse,
+    PointerDeviceKind.trackpad,
+    PointerDeviceKind.stylus,
+    PointerDeviceKind.invertedStylus,
+  };
+}
+
 class _ComputerUsePreviewCardState extends State<ComputerUsePreviewCard> {
+  static const int _syncDecodeMaxBase64Chars = 4096;
+  static const int _sharedDecodedCacheLimit = 24;
+  static final LinkedHashMap<String, Uint8List> _sharedDecodedCache =
+      LinkedHashMap<String, Uint8List>();
+  static final Map<String, Future<Uint8List?>> _inFlightDecodes =
+      <String, Future<Uint8List?>>{};
+
   int _selectedIndex = 0;
   bool _followLatest = true;
-  final Map<String, Uint8List> _decodedCache = <String, Uint8List>{};
+  late PageController _pageController;
+  Uint8List? _lastRenderedBytes;
+  DateTime? _lastWheelStepAt;
+
+  static String _cacheKeyFor(ComputerUsePreviewFrame frame) =>
+      frame.hasDiskFile
+          ? 'file:${frame.imagePath}'
+          : '${frame.imageBase64.length}_${frame.imageBase64.hashCode}';
 
   @override
   void initState() {
     super.initState();
     _selectedIndex = widget.frames.isEmpty ? 0 : widget.frames.length - 1;
+    _pageController = PageController(initialPage: _selectedIndex);
+    _prefetchAround(_selectedIndex);
   }
 
   @override
   void dispose() {
-    _decodedCache.clear();
+    _pageController.dispose();
     super.dispose();
   }
 
@@ -212,35 +253,178 @@ class _ComputerUsePreviewCardState extends State<ComputerUsePreviewCard> {
       _selectedIndex = 0;
       return;
     }
+    var targetIndex = _selectedIndex;
     if (_followLatest || widget.frames.length != oldWidget.frames.length) {
-      _selectedIndex = widget.frames.length - 1;
+      targetIndex = widget.frames.length - 1;
     } else if (_selectedIndex >= widget.frames.length) {
-      _selectedIndex = widget.frames.length - 1;
+      targetIndex = widget.frames.length - 1;
     }
+    if (targetIndex != _selectedIndex) {
+      _selectedIndex = targetIndex;
+      if (_pageController.hasClients) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || !_pageController.hasClients) return;
+          final current = _pageController.page?.round();
+          if (current != _selectedIndex &&
+              _selectedIndex < widget.frames.length) {
+            _pageController.jumpToPage(_selectedIndex);
+          }
+        });
+      }
+    }
+    _prefetchAround(_selectedIndex);
+  }
+
+  void _storeDecoded(String key, Uint8List bytes) {
+    _sharedDecodedCache.remove(key);
+    if (_sharedDecodedCache.length >= _sharedDecodedCacheLimit) {
+      _sharedDecodedCache.remove(_sharedDecodedCache.keys.first);
+    }
+    _sharedDecodedCache[key] = bytes;
+  }
+
+  void _prefetchAround(int centerIndex) {
+    if (widget.frames.isEmpty) return;
+    for (final offset in const [0, -1, 1]) {
+      final idx = centerIndex + offset;
+      if (idx < 0 || idx >= widget.frames.length) continue;
+      _requestAsyncDecode(widget.frames[idx]);
+    }
+  }
+
+  Future<Uint8List?> _requestAsyncDecode(ComputerUsePreviewFrame frame) {
+    if (frame.hasDiskFile || frame.imageBase64.isEmpty) {
+      return Future<Uint8List?>.value(null);
+    }
+    final key = _cacheKeyFor(frame);
+    final cached = _sharedDecodedCache[key];
+    if (cached != null) return Future<Uint8List?>.value(cached);
+    if (frame.imageBase64.length <= _syncDecodeMaxBase64Chars) {
+      return Future<Uint8List?>.value(_decodeFrame(frame));
+    }
+    final existing = _inFlightDecodes[key];
+    if (existing != null) return existing;
+
+    final future = BackgroundComputeWorker.instance
+        .decodeBase64(frame.imageBase64)
+        .then<Uint8List?>((bytes) {
+          _storeDecoded(key, bytes);
+          if (mounted) {
+            setState(() {});
+          }
+          return bytes;
+        })
+        .catchError((Object _) => null)
+        .whenComplete(() {
+          _inFlightDecodes.remove(key);
+        });
+    _inFlightDecodes[key] = future;
+    return future;
   }
 
   Uint8List? _decodeFrame(ComputerUsePreviewFrame frame) {
-    final key = '${frame.imageBase64.length}_${frame.imageBase64.hashCode}';
-    final cached = _decodedCache[key];
-    if (cached != null) return cached;
-    try {
-      final bytes = base64Decode(frame.imageBase64);
-      if (_decodedCache.length > 8) {
-        _decodedCache.clear();
+    if (frame.hasDiskFile || frame.imageBase64.isEmpty) return null;
+    final key = _cacheKeyFor(frame);
+    final cached = _sharedDecodedCache.remove(key);
+    if (cached != null) {
+      _sharedDecodedCache[key] = cached;
+      return cached;
+    }
+    if (frame.imageBase64.length <= _syncDecodeMaxBase64Chars) {
+      try {
+        final bytes = base64Decode(frame.imageBase64);
+        _storeDecoded(key, bytes);
+        return bytes;
+      } catch (_) {
+        return null;
       }
-      _decodedCache[key] = bytes;
-      return bytes;
-    } catch (_) {
-      return null;
+    }
+    // 大尺寸桌面截屏交由常驻后台 Worker Isolate 解码，彻底避免主线程掉帧。
+    unawaited(_requestAsyncDecode(frame));
+    return null;
+  }
+
+  Widget? _buildPreviewImage(
+    ComputerUsePreviewFrame frame, {
+    required int cacheWidth,
+    Uint8List? fallbackBytes,
+  }) {
+    if (frame.hasDiskFile) {
+      return Image.file(
+        File(frame.imagePath!),
+        fit: BoxFit.cover,
+        cacheWidth: cacheWidth,
+        gaplessPlayback: true,
+        filterQuality: FilterQuality.medium,
+        errorBuilder: (context, error, stackTrace) {
+          if (fallbackBytes != null) {
+            return Image.memory(
+              fallbackBytes,
+              fit: BoxFit.cover,
+              cacheWidth: cacheWidth,
+              gaplessPlayback: true,
+              filterQuality: FilterQuality.medium,
+            );
+          }
+          return const Center(
+            child: Icon(CupertinoIcons.photo, size: 22),
+          );
+        },
+      );
+    }
+    final resolvedBytes = _decodeFrame(frame) ?? fallbackBytes;
+    if (resolvedBytes == null) return null;
+    return Image.memory(
+      resolvedBytes,
+      fit: BoxFit.cover,
+      cacheWidth: cacheWidth,
+      gaplessPlayback: true,
+      filterQuality: FilterQuality.medium,
+    );
+  }
+
+  void _selectIndex(int next, {bool animate = true}) {
+    if (next < 0 || next >= widget.frames.length) return;
+    if (next != _selectedIndex) {
+      setState(() {
+        _selectedIndex = next;
+        _followLatest = next == widget.frames.length - 1;
+      });
+    }
+    if (_pageController.hasClients) {
+      final current = _pageController.page?.round();
+      if (current != next) {
+        if (animate && !SwiftMotion.reduced(context)) {
+          _pageController.animateToPage(
+            next,
+            duration: const Duration(milliseconds: 240),
+            curve: Curves.easeOutCubic,
+          );
+        } else {
+          _pageController.jumpToPage(next);
+        }
+      }
     }
   }
 
-  void _selectIndex(int next) {
-    if (next < 0 || next >= widget.frames.length) return;
-    setState(() {
-      _selectedIndex = next;
-      _followLatest = next == widget.frames.length - 1;
-    });
+  void _handleHorizontalWheel(PointerSignalEvent event) {
+    if (widget.frames.length <= 1 || event is! PointerScrollEvent) return;
+    final dx = event.scrollDelta.dx;
+    final dy = event.scrollDelta.dy;
+    // 仅处理横向滚轮/触控板横滑（或按住 Shift 的滚轮），绝不拦截纵向聊天列表滚动。
+    final shiftPressed = HardwareKeyboard.instance.isShiftPressed;
+    final delta = dx.abs() > dy.abs()
+        ? dx
+        : (shiftPressed && dy.abs() > 0 ? dy : 0.0);
+    if (delta.abs() < 12) return;
+
+    final now = DateTime.now();
+    if (_lastWheelStepAt != null &&
+        now.difference(_lastWheelStepAt!) < const Duration(milliseconds: 220)) {
+      return;
+    }
+    _lastWheelStepAt = now;
+    _selectIndex(_selectedIndex + (delta > 0 ? 1 : -1));
   }
 
   Future<void> _openExpandedViewer(BuildContext context) async {
@@ -260,6 +444,7 @@ class _ComputerUsePreviewCardState extends State<ComputerUsePreviewCard> {
           isActive: widget.isActive,
           onTakeControl: widget.onTakeControl,
           decodeFrame: _decodeFrame,
+          decodeFrameAsync: _requestAsyncDecode,
           l10n: l10n,
           embeddedInModal: true,
         ),
@@ -276,6 +461,7 @@ class _ComputerUsePreviewCardState extends State<ComputerUsePreviewCard> {
           isActive: widget.isActive,
           onTakeControl: widget.onTakeControl,
           decodeFrame: _decodeFrame,
+          decodeFrameAsync: _requestAsyncDecode,
           l10n: l10n,
           embeddedInModal: false,
         ),
@@ -291,7 +477,10 @@ class _ComputerUsePreviewCardState extends State<ComputerUsePreviewCard> {
     final frame =
         widget.frames[_selectedIndex.clamp(0, widget.frames.length - 1)];
     final bytes = _decodeFrame(frame);
-    if (bytes == null) return const SizedBox.shrink();
+    if (bytes != null) {
+      _lastRenderedBytes = bytes;
+    }
+    final displayBytes = bytes ?? _lastRenderedBytes;
 
     final isDark = SwiftColors.isDark(context);
     final label = SwiftColors.label(context);
@@ -405,67 +594,125 @@ class _ComputerUsePreviewCardState extends State<ComputerUsePreviewCard> {
                 ),
                 child: SwiftSquircleClip(
                   radius: SwiftRadius.lg,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      // 桌面画面
-                      GestureDetector(
-                        onTap: () => _openExpandedViewer(context),
-                        child: Image.memory(
-                          bytes,
-                          fit: BoxFit.cover,
-                          cacheWidth: previewCacheWidth,
-                          gaplessPlayback: true,
-                          filterQuality: FilterQuality.medium,
-                        ),
-                      ),
-
-                      // 光标与点击热区叠加层
-                      if (frame.normalizedPointerX != null &&
-                          frame.normalizedPointerY != null)
-                        _PositionedCursorOverlay(
-                          normalizedX: frame.normalizedPointerX!,
-                          normalizedY: frame.normalizedPointerY!,
-                          accent: accent,
-                          isClick: frame.isClickAction,
-                        ),
-
-                      // 左上角 Liquid Glass 展开按钮
-                      Positioned(
-                        top: 10,
-                        left: 10,
-                        child: SwiftMaterialSurface(
-                          tier: SwiftMaterialTier.elevated,
-                          radius: SwiftRadius.pill,
-                          showBorder: true,
-                          showShadow: true,
-                          child: SwiftPressable(
-                            onPressed: () => _openExpandedViewer(context),
-                            radius: SwiftRadius.pill,
-                            padding: const EdgeInsets.all(7),
-                            child: Icon(
-                              CupertinoIcons.arrow_up_left_arrow_down_right,
-                              size: 13.5,
-                              color: label,
+                  child: Listener(
+                    onPointerSignal: _handleHorizontalWheel,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        // 桌面画面（多帧时支持手势与鼠标横向滑动切帧，纵向滚动完全透传给聊天列表）
+                        if (widget.frames.length > 1)
+                          ScrollConfiguration(
+                            behavior: const _PreviewCardScrollBehavior(),
+                            child: PageView.builder(
+                              controller: _pageController,
+                              itemCount: widget.frames.length,
+                              physics: const BouncingScrollPhysics(
+                                parent: PageScrollPhysics(),
+                              ),
+                              onPageChanged: (index) {
+                                if (index == _selectedIndex) return;
+                                setState(() {
+                                  _selectedIndex = index;
+                                  _followLatest =
+                                      index == widget.frames.length - 1;
+                                });
+                                _prefetchAround(index);
+                              },
+                              itemBuilder: (context, index) {
+                                final pageFrame = widget.frames[index];
+                                final pageImage = _buildPreviewImage(
+                                  pageFrame,
+                                  cacheWidth: previewCacheWidth,
+                                  fallbackBytes: displayBytes,
+                                );
+                                if (pageImage == null) {
+                                  return const Center(
+                                    child: SwiftLoadingIndicator(size: 18),
+                                  );
+                                }
+                                return Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    GestureDetector(
+                                      behavior: HitTestBehavior.translucent,
+                                      onTap: () => _openExpandedViewer(context),
+                                      child: pageImage,
+                                    ),
+                                    if (pageFrame.normalizedPointerX != null &&
+                                        pageFrame.normalizedPointerY != null)
+                                      _PositionedCursorOverlay(
+                                        normalizedX:
+                                            pageFrame.normalizedPointerX!,
+                                        normalizedY:
+                                            pageFrame.normalizedPointerY!,
+                                        accent: accent,
+                                        isClick: pageFrame.isClickAction,
+                                      ),
+                                  ],
+                                );
+                              },
                             ),
+                          )
+                        else if (frame.hasDiskFile || displayBytes != null) ...[
+                          GestureDetector(
+                            behavior: HitTestBehavior.translucent,
+                            onTap: () => _openExpandedViewer(context),
+                            child: _buildPreviewImage(
+                              frame,
+                              cacheWidth: previewCacheWidth,
+                              fallbackBytes: displayBytes,
+                            )!,
                           ),
-                        ),
-                      ),
+                          if (frame.normalizedPointerX != null &&
+                              frame.normalizedPointerY != null)
+                            _PositionedCursorOverlay(
+                              normalizedX: frame.normalizedPointerX!,
+                              normalizedY: frame.normalizedPointerY!,
+                              accent: accent,
+                              isClick: frame.isClickAction,
+                            ),
+                        ] else
+                          const Center(
+                            child: SwiftLoadingIndicator(size: 18),
+                          ),
 
-                      // 底部居中「接管控制」Liquid Glass 悬浮胶囊按钮
-                      if (widget.isActive && widget.onTakeControl != null)
+                        // 左上角 Liquid Glass 展开按钮
                         Positioned(
-                          left: 0,
-                          right: 0,
-                          bottom: 14,
-                          child: Center(
-                            child: _TakeControlGlassPill(
-                              label: l10n.computerUseTakeControl,
-                              onPressed: widget.onTakeControl!,
+                          top: 10,
+                          left: 10,
+                          child: SwiftMaterialSurface(
+                            tier: SwiftMaterialTier.elevated,
+                            radius: SwiftRadius.pill,
+                            showBorder: true,
+                            showShadow: true,
+                            child: SwiftPressable(
+                              onPressed: () => _openExpandedViewer(context),
+                              radius: SwiftRadius.pill,
+                              padding: const EdgeInsets.all(7),
+                              child: Icon(
+                                CupertinoIcons.arrow_up_left_arrow_down_right,
+                                size: 13.5,
+                                color: label,
+                              ),
                             ),
                           ),
                         ),
-                    ],
+
+                        // 底部居中「接管控制」Liquid Glass 悬浮胶囊按钮
+                        if (widget.isActive && widget.onTakeControl != null)
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 14,
+                            child: Center(
+                              child: _TakeControlGlassPill(
+                                label: l10n.computerUseTakeControl,
+                                onPressed: widget.onTakeControl!,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -702,6 +949,7 @@ class _ComputerUseExpandedViewer extends StatefulWidget {
     required this.initialIndex,
     required this.isActive,
     required this.decodeFrame,
+    required this.decodeFrameAsync,
     required this.l10n,
     required this.embeddedInModal,
     this.onTakeControl,
@@ -711,6 +959,7 @@ class _ComputerUseExpandedViewer extends StatefulWidget {
   final int initialIndex;
   final bool isActive;
   final Uint8List? Function(ComputerUsePreviewFrame) decodeFrame;
+  final Future<Uint8List?> Function(ComputerUsePreviewFrame) decodeFrameAsync;
   final AppLocalizations l10n;
   final bool embeddedInModal;
   final VoidCallback? onTakeControl;
@@ -725,25 +974,70 @@ class _ComputerUseExpandedViewerState
   late int _index;
   final TransformationController _transformController =
       TransformationController();
+  bool _isZoomed = false;
+  DateTime? _lastWheelStepAt;
 
   @override
   void initState() {
     super.initState();
     _index = widget.initialIndex.clamp(0, widget.frames.length - 1);
+    _transformController.addListener(_onTransformChanged);
+    _ensureDecoded(_index);
+  }
+
+  void _ensureDecoded(int index) {
+    if (index < 0 || index >= widget.frames.length) return;
+    final frame = widget.frames[index];
+    if (widget.decodeFrame(frame) != null) return;
+    unawaited(
+      widget.decodeFrameAsync(frame).then((_) {
+        if (mounted) setState(() {});
+      }),
+    );
   }
 
   @override
   void dispose() {
+    _transformController.removeListener(_onTransformChanged);
     _transformController.dispose();
     super.dispose();
+  }
+
+  void _onTransformChanged() {
+    final zoomed = _transformController.value.getMaxScaleOnAxis() > 1.02;
+    if (zoomed != _isZoomed && mounted) {
+      setState(() => _isZoomed = zoomed);
+    }
   }
 
   void _stepTo(int next) {
     if (next < 0 || next >= widget.frames.length) return;
     setState(() {
       _index = next;
+      _isZoomed = false;
       _transformController.value = Matrix4.identity();
     });
+    _ensureDecoded(next);
+  }
+
+  void _handleExpandedWheel(PointerSignalEvent event) {
+    if (widget.frames.length <= 1 || _isZoomed || event is! PointerScrollEvent) {
+      return;
+    }
+    final dx = event.scrollDelta.dx;
+    final dy = event.scrollDelta.dy;
+    final shiftPressed = HardwareKeyboard.instance.isShiftPressed;
+    final delta = dx.abs() > dy.abs()
+        ? dx
+        : (shiftPressed && dy.abs() > 0 ? dy : 0.0);
+    if (delta.abs() < 12) return;
+    final now = DateTime.now();
+    if (_lastWheelStepAt != null &&
+        now.difference(_lastWheelStepAt!) < const Duration(milliseconds: 220)) {
+      return;
+    }
+    _lastWheelStepAt = now;
+    _stepTo(_index + (delta > 0 ? 1 : -1));
   }
 
   @override
@@ -844,16 +1138,31 @@ class _ComputerUseExpandedViewerState
                 fit: StackFit.expand,
                 children: [
                   // 柔和画布背景，衬托圆角屏幕截屏
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 84),
-                    child: Center(
-                      child: bytes == null
-                          ? const SizedBox.shrink()
-                          : InteractiveViewer(
-                              transformationController: _transformController,
-                              minScale: 0.85,
-                              maxScale: 4.0,
-                              boundaryMargin: const EdgeInsets.all(80),
+                  Listener(
+                    onPointerSignal: _handleExpandedWheel,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.translucent,
+                      onHorizontalDragEnd:
+                          widget.frames.length > 1 && !_isZoomed
+                              ? (details) {
+                                  final v = details.primaryVelocity ?? 0;
+                                  if (v.abs() < 160) return;
+                                  _stepTo(_index + (v < 0 ? 1 : -1));
+                                }
+                              : null,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 18, 20, 84),
+                        child: Center(
+                          child: (!frame.hasDiskFile && bytes == null)
+                              ? const SizedBox.shrink()
+                              : InteractiveViewer(
+                                  transformationController:
+                                      _transformController,
+                                  panEnabled:
+                                      _isZoomed || widget.frames.length <= 1,
+                                  minScale: 0.85,
+                                  maxScale: 4.0,
+                                  boundaryMargin: const EdgeInsets.all(80),
                               child: Container(
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(
@@ -886,12 +1195,20 @@ class _ComputerUseExpandedViewerState
                                     child: Stack(
                                       fit: StackFit.expand,
                                       children: [
-                                        Image.memory(
-                                          bytes,
-                                          fit: BoxFit.contain,
-                                          gaplessPlayback: true,
-                                          filterQuality: FilterQuality.high,
-                                        ),
+                                        if (frame.hasDiskFile)
+                                          Image.file(
+                                            File(frame.imagePath!),
+                                            fit: BoxFit.contain,
+                                            gaplessPlayback: true,
+                                            filterQuality: FilterQuality.high,
+                                          )
+                                        else
+                                          Image.memory(
+                                            bytes!,
+                                            fit: BoxFit.contain,
+                                            gaplessPlayback: true,
+                                            filterQuality: FilterQuality.high,
+                                          ),
                                         if (frame.normalizedPointerX != null &&
                                             frame.normalizedPointerY != null)
                                           _PositionedCursorOverlay(
@@ -904,10 +1221,12 @@ class _ComputerUseExpandedViewerState
                                           ),
                                       ],
                                     ),
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
+                        ),
+                      ),
                     ),
                   ),
 

@@ -1,8 +1,9 @@
 import 'dart:convert';
-import 'dart:isolate';
 import 'dart:math';
 
 import 'package:cryptography/cryptography.dart';
+
+import '../background_compute_worker.dart';
 
 /// 局域网手机连接加密与密钥派生工具。
 ///
@@ -76,85 +77,32 @@ class PhoneLinkCrypto {
     return base64Url.encode(bytes).replaceAll('=', '');
   }
 
-  /// 大载荷阈值（超过 32 KB 时切入后台 Isolate 执行加解密，避免阻塞主线程与 WebSocket 心跳）。
-  static const int _isolateOffloadBytes = 32 * 1024;
-
-  /// 使用 AES-256-GCM 加密 JSON 对象，输出 `{"n": ..., "c": ..., "m": ...}`。
+  /// 使用 AES-256-GCM 加密 JSON 对象，全程在常驻后台 Worker Isolate 中执行，
+  /// 输出 `{"n": ..., "c": ..., "m": ...}`。
   static Future<Map<String, dynamic>> encryptJson(
     Map<String, dynamic> payload,
     String sharedSecretBase64,
-  ) async {
-    final jsonText = jsonEncode(payload);
-    if (jsonText.length >= _isolateOffloadBytes) {
-      return Isolate.run(
-        () => _encryptJsonString(jsonText, sharedSecretBase64),
-      );
-    }
-    return _encryptJsonString(jsonText, sharedSecretBase64);
+  ) {
+    return BackgroundComputeWorker.instance.encryptPhoneLinkJson(
+      payload,
+      sharedSecretBase64,
+    );
   }
 
-  static Future<Map<String, dynamic>> _encryptJsonString(
-    String jsonText,
-    String sharedSecretBase64,
-  ) async {
-    final plaintext = utf8.encode(jsonText);
-    final secretKey = SecretKey(base64Decode(sharedSecretBase64));
-    final rng = Random.secure();
-    final nonce = List<int>.generate(
-      12,
-      (_) => rng.nextInt(256),
-      growable: false,
-    );
-    final box = await AesGcm.with256bits().encrypt(
-      plaintext,
-      secretKey: secretKey,
-      nonce: nonce,
-    );
-    return <String, dynamic>{
-      'n': base64Encode(box.nonce),
-      'c': base64Encode(box.cipherText),
-      'm': base64Encode(box.mac.bytes),
-    };
-  }
-
-  /// 解密 AES-256-GCM 封装的 JSON 对象。
+  /// 在常驻后台 Worker Isolate 中解密 AES-256-GCM 封装的 JSON 对象。
   static Future<Map<String, dynamic>> decryptJson(
     Map<String, dynamic> envelope,
     String sharedSecretBase64,
-  ) async {
+  ) {
     final n = envelope['n']?.toString() ?? '';
     final c = envelope['c']?.toString() ?? '';
     final m = envelope['m']?.toString() ?? '';
-    if (c.length >= _isolateOffloadBytes) {
-      return Isolate.run(
-        () => _decryptEnvelopeFields(n, c, m, sharedSecretBase64),
-      );
-    }
-    return _decryptEnvelopeFields(n, c, m, sharedSecretBase64);
-  }
-
-  static Future<Map<String, dynamic>> _decryptEnvelopeFields(
-    String n,
-    String c,
-    String m,
-    String sharedSecretBase64,
-  ) async {
-    final nonce = base64Decode(n);
-    final cipherText = base64Decode(c);
-    final macBytes = base64Decode(m);
-    final secretKey = SecretKey(base64Decode(sharedSecretBase64));
-    final box = SecretBox(cipherText, nonce: nonce, mac: Mac(macBytes));
-    final clearBytes = await AesGcm.with256bits().decrypt(
-      box,
-      secretKey: secretKey,
+    return BackgroundComputeWorker.instance.decryptPhoneLinkJson(
+      n,
+      c,
+      m,
+      sharedSecretBase64,
     );
-    final decoded = jsonDecode(utf8.decode(clearBytes));
-    if (decoded is! Map) {
-      throw const FormatException(
-        'Decrypted Phone Link payload is not a JSON object',
-      );
-    }
-    return decoded.cast<String, dynamic>();
   }
 
   /// 常量时间字符串比较，避免配对码 / Token 时序侧信道。

@@ -379,9 +379,8 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final listBody = _buildListBody(context);
-
     if (widget.embedded) {
+      final listBody = _buildListBody(context);
       return ColoredBox(
         color: CupertinoColors.transparent,
         child: SafeArea(
@@ -744,13 +743,19 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
     required String? highlightId,
     Widget? header,
   }) {
+    final mediaPadding = MediaQuery.paddingOf(context);
     final surfaceColor = SwiftColors.surface(context);
     final hairlineColor = SwiftColors.hairline(context);
     final separatorColor = AppTokens.separator(context);
 
     Widget buildGroupedSliver(List<Conversation> items) {
       return SliverPadding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: EdgeInsets.fromLTRB(
+          16 + mediaPadding.left,
+          0,
+          16 + mediaPadding.right,
+          0,
+        ),
         sliver: SliverList.builder(
           itemCount: items.length,
           itemBuilder: (context, index) {
@@ -805,20 +810,49 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
 
     return CustomScrollView(
       slivers: [
-        if (header != null) SliverToBoxAdapter(child: header),
+        if (mediaPadding.top > 0)
+          SliverToBoxAdapter(child: SizedBox(height: mediaPadding.top)),
+        if (header != null)
+          SliverPadding(
+            padding: EdgeInsets.only(
+              left: mediaPadding.left,
+              right: mediaPadding.right,
+            ),
+            sliver: SliverToBoxAdapter(child: header),
+          ),
         if (pinned.isNotEmpty) ...[
-          SliverToBoxAdapter(
-            child: _buildSectionTitle(context, l10n.pinnedConversations, false),
+          SliverPadding(
+            padding: EdgeInsets.only(
+              left: mediaPadding.left,
+              right: mediaPadding.right,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: _buildSectionTitle(
+                context,
+                l10n.pinnedConversations,
+                false,
+              ),
+            ),
           ),
           buildGroupedSliver(pinned),
         ],
         if (recent.isNotEmpty) ...[
-          SliverToBoxAdapter(
-            child: _buildSectionTitle(context, l10n.recentConversations, false),
+          SliverPadding(
+            padding: EdgeInsets.only(
+              left: mediaPadding.left,
+              right: mediaPadding.right,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: _buildSectionTitle(
+                context,
+                l10n.recentConversations,
+                false,
+              ),
+            ),
           ),
           buildGroupedSliver(recent),
         ],
-        const SliverToBoxAdapter(child: SizedBox(height: 24)),
+        SliverToBoxAdapter(child: SizedBox(height: 24 + mediaPadding.bottom)),
       ],
     );
   }

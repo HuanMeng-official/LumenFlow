@@ -28,6 +28,8 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 
+import 'computer_use_preview_store.dart';
+
 import 'conversation_archive_payload.dart';
 import 'conversation_database.dart';
 import 'file_service.dart';
@@ -203,6 +205,21 @@ class ConversationService {
       return loadConversations(forceReload: true);
     }
     return _db.searchConversations(trimmed);
+  }
+
+  /// 分页加载指定对话的最新或更早一页消息（超长对话秒开与上滑懒加载）。
+  Future<ConversationPageResult?> getConversationPage(
+    String conversationId, {
+    int limit = 50,
+    DateTime? beforeTimestamp,
+    String? beforeMessageId,
+  }) {
+    return _db.getConversationPage(
+      conversationId,
+      limit: limit,
+      beforeTimestamp: beforeTimestamp,
+      beforeMessageId: beforeMessageId,
+    );
   }
 
   /// 清除缓存（用于测试或强制重新加载）
@@ -472,6 +489,17 @@ class ConversationService {
           debugPrint('Could not delete conversation attachment: $error');
         }
       }
+
+      // 同步清理不再被引用的 Computer Use 受管预览截屏文件。
+      final previewPaths = ComputerUsePreviewStore.collectPreviewPaths(
+        conversation,
+      );
+      if (previewPaths.isNotEmpty) {
+        await ComputerUsePreviewStore.deleteUnreferencedPreviews(
+          previewPaths,
+          _db.isComputerUsePreviewPathReferenced,
+        );
+      }
     }
 
     // 更新缓存
@@ -622,7 +650,9 @@ class ConversationService {
     if (conversation == null) {
       throw Exception(l10n.exportConversationNotFound);
     }
-    final json = conversation.toJson();
+    final exportable =
+        await ComputerUsePreviewStore.inlineConversationForExport(conversation);
+    final json = exportable.toJson();
     final memory = await getConversationMemory(conversationId);
     if (memory != null && !memory.isEmpty) {
       json['memory'] = memory.toJson();
@@ -696,7 +726,7 @@ class ConversationService {
         try {
           final characterArchiveBytes =
               await _promptService.exportCharacterCardArchive(preset);
-          final characterArchive = LumenflowArchive.read(
+          final characterArchive = await LumenflowArchive.readAsync(
             characterArchiveBytes,
           );
           final xml = characterArchive.files['character/character.xml'];
@@ -733,7 +763,7 @@ class ConversationService {
     }
 
     final versionInfo = await VersionService().getVersionInfo();
-    return ConversationArchivePayload.buildArchive(
+    return ConversationArchivePayload.buildArchiveAsync(
       conversation: conversationJson,
       attachments: attachments,
       character: character,
@@ -909,7 +939,7 @@ class ConversationService {
     final ConversationArchivePayload payload;
     try {
       payload = ConversationArchivePayload.parse(
-        LumenflowArchive.read(bytes),
+        await LumenflowArchive.readAsync(bytes),
       );
     } on FormatException catch (error) {
       if (error.message.contains('Legacy lumenflow v1') ||
@@ -940,7 +970,7 @@ class ConversationService {
     final ConversationArchivePayload payload;
     try {
       payload = ConversationArchivePayload.parse(
-        LumenflowArchive.read(bytes),
+        await LumenflowArchive.readAsync(bytes),
       );
     } on FormatException {
       rethrow;
@@ -1151,7 +1181,9 @@ class ConversationService {
         model: resolvedModel,
       );
 
-      await _db.updateConversation(merged);
+      final externalizedMerged =
+          await ComputerUsePreviewStore.externalizeConversation(merged);
+      await _db.updateConversation(externalizedMerged);
 
       final rawMemory = rawMap['memory'];
       if (rawMemory is Map) {
@@ -1450,7 +1482,9 @@ class ConversationService {
       model: imported.model,
     );
 
-    await _db.importConversation(conversation);
+    final externalizedConversation =
+        await ComputerUsePreviewStore.externalizeConversation(conversation);
+    await _db.importConversation(externalizedConversation);
 
     // 记忆跟着对话走：消息 ID 已重新生成，需要重映射边界和来源 ID，
     // 并按新 ID 重算指纹，否则下一次发送会误判记忆失效。

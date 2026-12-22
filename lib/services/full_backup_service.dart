@@ -7,6 +7,7 @@ import 'package:sqlite3/sqlite3.dart';
 import '../models/user_profile.dart';
 import '../utils/path_utils.dart';
 import 'conversation_database.dart';
+import 'conversation_database_worker.dart' show isAllowedLumenFlowFts5Trigger;
 import 'conversation_service.dart';
 import 'lumenflow_archive.dart';
 import 'preset_repository.dart';
@@ -65,6 +66,7 @@ class FullBackupService {
     'attachments',
     'avatars',
     'backgrounds',
+    'computer_use_previews',
     'user_prompts',
     'character_studio_drafts',
     'skills',
@@ -74,6 +76,7 @@ class FullBackupService {
     'attachments': 'attachment',
     'avatars': 'avatar',
     'backgrounds': 'background',
+    'computer_use_previews': 'computer_use_preview',
     'user_prompts': 'user_prompt',
     'character_studio_drafts': 'studio_draft',
     'skills': 'skill',
@@ -332,10 +335,12 @@ class FullBackupService {
           }
         });
 
-        // 重新打开数据库（自动触发 Schema 迁移）并重映射跨设备附件路径。
-        await _database.db;
+        // 重新打开数据库（自动触发 Schema 迁移）并重映射跨设备附件与 Computer Use 预览路径。
+        await _database.ensureReady();
         final attachmentsDirPath = p.join(appDataDir.path, 'attachments');
         await _database.remapAttachmentPaths(attachmentsDirPath);
+        final previewsDirPath = p.join(appDataDir.path, 'computer_use_previews');
+        await _database.remapComputerUsePreviewPaths(previewsDirPath);
 
         // 重映射聊天背景路径并导入设置（API Key 与 MCP 请求头自动进入系统级加密存储）。
         final backgroundsDir = p.join(appDataDir.path, 'backgrounds');
@@ -490,12 +495,19 @@ class FullBackupService {
         );
       }
       final unsafeObjects = checkDb.select(
-        "SELECT type, name FROM sqlite_master WHERE type IN ('trigger', 'view')",
+        "SELECT type, name, sql FROM sqlite_master WHERE type IN ('trigger', 'view')",
       );
-      if (unsafeObjects.isNotEmpty) {
-        throw const FormatException(
-          'SQLite database contains unsupported triggers or views',
-        );
+      for (final row in unsafeObjects) {
+        final type = row['type'] as String? ?? '';
+        final name = row['name'] as String? ?? '';
+        final sql = row['sql'] as String?;
+        final isAllowedTrigger =
+            type == 'trigger' && isAllowedLumenFlowFts5Trigger(name, sql);
+        if (!isAllowedTrigger) {
+          throw const FormatException(
+            'SQLite database contains unsupported triggers or views',
+          );
+        }
       }
       final tables = checkDb
           .select("SELECT name FROM sqlite_master WHERE type = 'table'")

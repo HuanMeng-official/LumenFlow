@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import '../../ai/contracts/cancellation_token.dart';
 import '../../ai/contracts/tool_approval.dart';
@@ -16,6 +17,7 @@ import '../../l10n/app_localizations_zh.dart';
 import '../../models/attachment.dart';
 import '../../models/message.dart';
 import '../ai_service.dart';
+import '../background_compute_worker.dart';
 import '../conversation_service.dart';
 import '../full_backup_service.dart';
 import '../preset_repository.dart';
@@ -256,6 +258,11 @@ class PhoneLinkHostServer {
       l10n,
       includeCharacter: true,
     );
+    final archiveBase64 = await BackgroundComputeWorker.instance.encodeBase64(
+      archiveBytes is Uint8List
+          ? archiveBytes
+          : Uint8List.fromList(archiveBytes),
+    );
     final payload = <String, dynamic>{
       'type': openPrompt ? 'handoff_push' : 'conv_upsert',
       'conversationId': conv.id,
@@ -263,7 +270,7 @@ class PhoneLinkHostServer {
       'title': conv.title,
       'updatedAtMs': conv.updatedAt.millisecondsSinceEpoch,
       'openPrompt': openPrompt,
-      'archiveBase64': base64Encode(archiveBytes),
+      'archiveBase64': archiveBase64,
     };
 
     var sent = 0;
@@ -584,7 +591,9 @@ class PhoneLinkHostServer {
     }
 
     final openPrompt = payload['openPrompt'] != false;
-    final bytes = base64Decode(archiveBase64);
+    final bytes = await BackgroundComputeWorker.instance.decodeBase64(
+      archiveBase64,
+    );
     final l10n = _resolveL10n();
     final upserted = await _conversationService.upsertSyncedConversationArchive(
       bytes: bytes,
@@ -736,7 +745,9 @@ class PhoneLinkHostServer {
     if (archiveBase64.isEmpty) return;
 
     try {
-      final bytes = base64Decode(archiveBase64);
+      final bytes = await BackgroundComputeWorker.instance.decodeBase64(
+        archiveBase64,
+      );
       final l10n = _resolveL10n();
       final result = await _conversationService.upsertSyncedConversationArchive(
         bytes: bytes,
@@ -901,6 +912,58 @@ class PhoneLinkHostServer {
           .catchError((Object _) {});
     }
 
+    // 合并高频流式文本/思考分片（35ms 窗口），大幅降低移动端 WebSocket 与 AES-256-GCM 解密压力。
+    String? pendingChunkType;
+    final pendingChunkBuffer = StringBuffer();
+    Timer? chunkFlushTimer;
+
+    void flushPendingChunks() {
+      chunkFlushTimer?.cancel();
+      chunkFlushTimer = null;
+      if (pendingChunkType == null || pendingChunkBuffer.isEmpty) {
+        pendingChunkType = null;
+        pendingChunkBuffer.clear();
+        return;
+      }
+      final type = pendingChunkType!;
+      final text = pendingChunkBuffer.toString();
+      pendingChunkType = null;
+      pendingChunkBuffer.clear();
+      if (cancelToken.isCancelled) return;
+      enqueueWs(<String, dynamic>{
+        'type': 'remote_chat_event',
+        'requestId': requestId,
+        'event': <String, dynamic>{'type': type, 'content': text},
+      });
+    }
+
+    void enqueueCoalescedEvent(Map<String, dynamic> event) {
+      final evType = event['type'] as String?;
+      final evContent = event['content'];
+      final isCoalescable =
+          (evType == 'content' || evType == 'reasoning') &&
+          evContent is String &&
+          event.length == 2;
+      if (!isCoalescable) {
+        flushPendingChunks();
+        enqueueWs(<String, dynamic>{
+          'type': 'remote_chat_event',
+          'requestId': requestId,
+          'event': event,
+        });
+        return;
+      }
+      if (pendingChunkType != null && pendingChunkType != evType) {
+        flushPendingChunks();
+      }
+      pendingChunkType = evType;
+      pendingChunkBuffer.write(evContent);
+      chunkFlushTimer ??= Timer(
+        const Duration(milliseconds: 35),
+        flushPendingChunks,
+      );
+    }
+
     final removeCancel = cancelToken.addListener(() {
       final sub = streamSub;
       streamSub = null;
@@ -966,13 +1029,10 @@ class PhoneLinkHostServer {
           .listen(
             (event) {
               if (cancelToken.isCancelled) return;
-              enqueueWs(<String, dynamic>{
-                'type': 'remote_chat_event',
-                'requestId': requestId,
-                'event': event,
-              });
+              enqueueCoalescedEvent(event);
             },
             onError: (Object error, StackTrace stackTrace) {
+              flushPendingChunks();
               if (!cancelToken.isCancelled) {
                 enqueueWs(<String, dynamic>{
                   'type': 'remote_chat_error',
@@ -985,6 +1045,7 @@ class PhoneLinkHostServer {
               }
             },
             onDone: () {
+              flushPendingChunks();
               if (!cancelToken.isCancelled) {
                 enqueueWs(<String, dynamic>{
                   'type': 'remote_chat_done',
@@ -999,8 +1060,10 @@ class PhoneLinkHostServer {
           );
 
       await doneCompleter.future;
+      flushPendingChunks();
       await sendQueue;
     } catch (error) {
+      flushPendingChunks();
       if (!cancelToken.isCancelled) {
         enqueueWs(<String, dynamic>{
           'type': 'remote_chat_error',
@@ -1010,6 +1073,8 @@ class PhoneLinkHostServer {
         await sendQueue;
       }
     } finally {
+      chunkFlushTimer?.cancel();
+      chunkFlushTimer = null;
       removeCancel();
       final sub = streamSub;
       streamSub = null;

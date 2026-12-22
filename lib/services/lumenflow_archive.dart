@@ -1,9 +1,11 @@
 import 'dart:convert';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:crypto/crypto.dart';
 
+import 'background_compute_worker.dart';
 import 'lumenflow_archive_crypto.dart';
 
 export 'lumenflow_archive_crypto.dart'
@@ -296,54 +298,95 @@ class LumenflowArchive {
 
   /// 异步读取 `.lumenflow` 归档，兼容 v2.0 明文归档与 v2.1 口令加密归档。
   ///
-  /// 当归档为 v2.1 加密格式时，会先校验外层 `payload.enc` 的大小与 SHA-256，
-  /// 再使用 [passphrase] 在独立 Isolate 中派生密钥并完成 AES-256-GCM 解密与
-  /// AAD/认证标签校验，最后校验内层 v2.0 归档完整性及类型一致性。
+  /// - 未提供 [passphrase] 时走常驻后台 Worker Isolate 解压并校验 v2.0 归档（遇到 v2.1 加密归档会抛出 [LumenflowPassphraseRequiredException]）；
+  /// - 提供 [passphrase] 时在独立后台 Isolate 中完成外层解包、PBKDF2+AES-256-GCM 解密与内层解包校验，不阻塞 UI 线程也不阻塞高频常驻 Worker。
   static Future<LumenflowArchive> readAsync(
     List<int> bytes, {
     String? passphrase,
   }) async {
+    if (passphrase == null) {
+      return BackgroundComputeWorker.instance.readLumenflowArchive(bytes);
+    }
+
+    final uint8 = bytes is Uint8List ? bytes : Uint8List.fromList(bytes);
+    final transferable = TransferableTypedData.fromList(<Uint8List>[uint8]);
+    final raw = await Isolate.run<List<Object?>>(
+      () => _readEncryptedInIsolate(transferable, passphrase),
+    );
+    final manifest = raw[0] as LumenflowManifest;
+    final rawFiles = raw[1] as List<Object?>;
+    final files = <String, List<int>>{};
+    for (final entry in rawFiles) {
+      final pair = entry as List<Object?>;
+      final path = pair[0] as String;
+      final data = (pair[1] as TransferableTypedData)
+          .materialize()
+          .asUint8List();
+      files[path] = data;
+    }
+    return LumenflowArchive(manifest: manifest, files: files);
+  }
+
+  static Future<List<Object?>> _readEncryptedInIsolate(
+    TransferableTypedData transferable,
+    String passphrase,
+  ) async {
+    final bytes = transferable.materialize().asUint8List();
     final container = _readRawContainer(bytes);
+    final LumenflowArchive resolved;
     if (!container.manifest.isEncrypted) {
-      return container;
+      resolved = container;
+    } else {
+      final encryption = container.manifest.encryption!;
+      final encryptedPayload =
+          container.files[LumenflowManifest.encryptedPayloadPath];
+      if (encryptedPayload == null) {
+        throw const FormatException('Missing payload.enc');
+      }
+
+      final innerBytes = await LumenflowArchiveCrypto.decryptInline(
+        ciphertextWithTag: encryptedPayload,
+        metadata: encryption,
+        passphrase: passphrase,
+        version: container.manifest.archiveVersion,
+        archiveType: _typeToJson(container.manifest.type),
+      );
+
+      final inner = read(innerBytes);
+      if (inner.manifest.type != container.manifest.type) {
+        throw const FormatException('Encrypted payload archive type mismatch');
+      }
+
+      final mergedManifest = LumenflowManifest(
+        type: container.manifest.type,
+        created: container.manifest.created,
+        appVersion: container.manifest.appVersion,
+        title: container.manifest.title,
+        language: container.manifest.language,
+        containsSecrets:
+            container.manifest.containsSecrets || inner.manifest.containsSecrets,
+        includesCharacter:
+            container.manifest.includesCharacter ||
+            inner.manifest.includesCharacter,
+        archiveVersion: container.manifest.archiveVersion,
+        encryption: encryption,
+        files: inner.manifest.files,
+      );
+      resolved = LumenflowArchive(manifest: mergedManifest, files: inner.files);
     }
 
-    final encryption = container.manifest.encryption!;
-    final encryptedPayload =
-        container.files[LumenflowManifest.encryptedPayloadPath];
-    if (encryptedPayload == null) {
-      throw const FormatException('Missing payload.enc');
-    }
-
-    final innerBytes = await LumenflowArchiveCrypto.decrypt(
-      ciphertextWithTag: encryptedPayload,
-      metadata: encryption,
-      passphrase: passphrase,
-      version: container.manifest.archiveVersion,
-      archiveType: _typeToJson(container.manifest.type),
-    );
-
-    final inner = read(innerBytes);
-    if (inner.manifest.type != container.manifest.type) {
-      throw const FormatException('Encrypted payload archive type mismatch');
-    }
-
-    final mergedManifest = LumenflowManifest(
-      type: container.manifest.type,
-      created: container.manifest.created,
-      appVersion: container.manifest.appVersion,
-      title: container.manifest.title,
-      language: container.manifest.language,
-      containsSecrets:
-          container.manifest.containsSecrets || inner.manifest.containsSecrets,
-      includesCharacter:
-          container.manifest.includesCharacter ||
-          inner.manifest.includesCharacter,
-      archiveVersion: container.manifest.archiveVersion,
-      encryption: encryption,
-      files: inner.manifest.files,
-    );
-    return LumenflowArchive(manifest: mergedManifest, files: inner.files);
+    final outFiles = <List<Object?>>[
+      for (final entry in resolved.files.entries)
+        <Object?>[
+          entry.key,
+          TransferableTypedData.fromList(<Uint8List>[
+            entry.value is Uint8List
+                ? entry.value as Uint8List
+                : Uint8List.fromList(entry.value),
+          ]),
+        ],
+    ];
+    return <Object?>[resolved.manifest, outFiles];
   }
 
   static ({LumenflowManifest manifest, Map<String, ArchiveFile> archiveFiles})
@@ -562,11 +605,21 @@ class LumenflowArchive {
     return ZipEncoder().encode(archive);
   }
 
+  /// 异步在常驻后台 Worker Isolate 中打包未加密的 v2.0 `.lumenflow` ZIP 归档。
+  static Future<Uint8List> writeAsync(
+    LumenflowManifest manifest,
+    List<LumenflowArchiveFile> files,
+  ) {
+    return BackgroundComputeWorker.instance.writeLumenflowArchive(
+      manifest,
+      files,
+    );
+  }
+
   /// 生成口令加密的 `.lumenflow` v2.1 归档。
   ///
-  /// 内层先按 v2.0 规范压缩并计算各文件 SHA-256，再用 PBKDF2-HMAC-SHA256 +
-  /// AES-256-GCM 加密封装为外层 `payload.enc`，防止备份中的 API Key、MCP 凭据、
-  /// 数据库与附件明文落盘。
+  /// 整条流水线（内层 ZIP 压缩 + SHA-256 + PBKDF2-HMAC-SHA256 + AES-256-GCM + 外层 ZIP 封装）
+  /// 全部在独立后台 Isolate 中执行，彻底避免阻塞 Flutter UI 线程。
   static Future<List<int>> writeEncrypted(
     LumenflowManifest manifest,
     List<LumenflowArchiveFile> files, {
@@ -577,8 +630,51 @@ class LumenflowArchive {
       throw const FormatException('Passphrase must not be empty');
     }
 
+    final manifestJson = manifest.toJson();
+    final encodedFiles = <List<Object?>>[
+      for (final file in files)
+        <Object?>[
+          file.path,
+          file.role,
+          TransferableTypedData.fromList(<Uint8List>[
+            file.bytes is Uint8List
+                ? file.bytes as Uint8List
+                : Uint8List.fromList(file.bytes),
+          ]),
+        ],
+    ];
+
+    final transferable = await Isolate.run<TransferableTypedData>(
+      () => _writeEncryptedInIsolate(
+        manifestJson: manifestJson,
+        encodedFiles: encodedFiles,
+        passphrase: passphrase,
+        iterations: iterations,
+      ),
+    );
+    return transferable.materialize().asUint8List();
+  }
+
+  static Future<TransferableTypedData> _writeEncryptedInIsolate({
+    required Map<String, dynamic> manifestJson,
+    required List<List<Object?>> encodedFiles,
+    required String passphrase,
+    required int iterations,
+  }) async {
+    final manifest = LumenflowManifest.fromJson(manifestJson);
+    final files = <LumenflowArchiveFile>[
+      for (final triple in encodedFiles)
+        LumenflowArchiveFile(
+          path: triple[0] as String,
+          role: triple[1] as String,
+          bytes: (triple[2] as TransferableTypedData)
+              .materialize()
+              .asUint8List(),
+        ),
+    ];
+
     final innerBytes = write(manifest, files);
-    final encrypted = await LumenflowArchiveCrypto.encrypt(
+    final encrypted = await LumenflowArchiveCrypto.encryptInline(
       plaintext: innerBytes,
       passphrase: passphrase,
       version: LumenflowManifest.encryptedVersion,
@@ -624,7 +720,9 @@ class LumenflowArchive {
         ),
       );
 
-    return ZipEncoder().encode(outerArchive);
+    final encoded = ZipEncoder().encode(outerArchive);
+    final uint8 = encoded is Uint8List ? encoded : Uint8List.fromList(encoded);
+    return TransferableTypedData.fromList(<Uint8List>[uint8]);
   }
 
   /// 在调用 `ZipDecoder.decodeBytes` 之前先检查中央目录，阻止符号链接预解压、

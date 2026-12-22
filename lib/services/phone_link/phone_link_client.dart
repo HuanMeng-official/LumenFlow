@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -15,6 +16,7 @@ import '../../l10n/app_localizations.dart';
 import '../../l10n/app_localizations_en.dart';
 import '../../l10n/app_localizations_zh.dart';
 import '../../models/message.dart';
+import '../background_compute_worker.dart';
 import '../conversation_service.dart';
 import '../full_backup_service.dart';
 import '../preset_repository.dart';
@@ -360,8 +362,13 @@ class PhoneLinkClient {
       l10n,
       includeCharacter: true,
     );
+    final archiveBase64 = await BackgroundComputeWorker.instance.encodeBase64(
+      archiveBytes is Uint8List
+          ? archiveBytes
+          : Uint8List.fromList(archiveBytes),
+    );
     final envelope = await PhoneLinkCrypto.encryptJson(
-      <String, dynamic>{'archiveBase64': base64Encode(archiveBytes)},
+      <String, dynamic>{'archiveBase64': archiveBase64},
       config.sharedSecretBase64,
     );
     final resp = await _httpClient
@@ -405,13 +412,18 @@ class PhoneLinkClient {
       await _pushConversationViaHttp(archiveBytes, openPrompt: false);
       return;
     }
+    final archiveBase64 = await BackgroundComputeWorker.instance.encodeBase64(
+      archiveBytes is Uint8List
+          ? archiveBytes
+          : Uint8List.fromList(archiveBytes),
+    );
     await _sendEncryptedWs(<String, dynamic>{
       'type': 'conv_upsert',
       'conversationId': conv.id,
       'title': conv.title,
       'updatedAtMs': conv.updatedAt.millisecondsSinceEpoch,
       'openPrompt': false,
-      'archiveBase64': base64Encode(archiveBytes),
+      'archiveBase64': archiveBase64,
     });
   }
 
@@ -420,9 +432,14 @@ class PhoneLinkClient {
     required bool openPrompt,
   }) async {
     final config = _requireConfig();
+    final archiveBase64 = await BackgroundComputeWorker.instance.encodeBase64(
+      archiveBytes is Uint8List
+          ? archiveBytes
+          : Uint8List.fromList(archiveBytes),
+    );
     final envelope = await PhoneLinkCrypto.encryptJson(
       <String, dynamic>{
-        'archiveBase64': base64Encode(archiveBytes),
+        'archiveBase64': archiveBase64,
         'openPrompt': openPrompt,
       },
       config.sharedSecretBase64,
@@ -792,7 +809,9 @@ class PhoneLinkClient {
         _hostConfig?.hostName ??
         'Desktop';
     try {
-      final bytes = base64Decode(archiveBase64);
+      final bytes = await BackgroundComputeWorker.instance.decodeBase64(
+        archiveBase64,
+      );
       final l10n = _resolveL10n();
       final result = await _conversationService.upsertSyncedConversationArchive(
         bytes: bytes,

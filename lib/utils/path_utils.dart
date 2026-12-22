@@ -163,6 +163,16 @@ class PathUtils {
     return backgroundsDir.path;
   }
 
+  /// 获取 Computer Use 桌面预览截屏受管目录路径
+  static Future<String> getComputerUsePreviewsDirPath() async {
+    final appDir = await getAppDataDirectory();
+    final previewsDir = Directory('${appDir.path}/computer_use_previews');
+    if (!await previewsDir.exists()) {
+      await previewsDir.create(recursive: true);
+    }
+    return previewsDir.path;
+  }
+
   /// 获取用户导入的 AI 技能（Skills）目录路径
   static Future<String> getSkillsDirPath() async {
     final appDir = await getAppDataDirectory();
