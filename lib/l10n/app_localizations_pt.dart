@@ -3136,4 +3136,148 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get mcpApprovalDestructiveWarning => 'Esta ferramenta está marcada como destrutiva e pode excluir ou sobrescrever dados. Revise os parâmetros com atenção.';
+
+  @override
+  String get phoneLinkTitle => 'Conexão móvel';
+
+  @override
+  String get phoneLinkHostSection => 'Serviço host do computador';
+
+  @override
+  String get phoneLinkLanOnlyNote => 'Somente conexão direta na rede Wi-Fi local, criptografada de ponta a ponta com X25519 e AES-256-GCM.';
+
+  @override
+  String get phoneLinkEnableHost => 'Ativar conexão LAN';
+
+  @override
+  String get phoneLinkEnableHostDesc => 'Permite parear o celular via código QR ou código de 6 dígitos';
+
+  @override
+  String phoneLinkHostRunning(String address) {
+    return 'Em execução · $address';
+  }
+
+  @override
+  String get phoneLinkPairingSection => 'Parear por QR ou código';
+
+  @override
+  String get phoneLinkPairingCodeLabel => 'Código único de 6 dígitos (válido por 5 min)';
+
+  @override
+  String get phoneLinkRefreshCode => 'Atualizar código';
+
+  @override
+  String get phoneLinkPairedDevices => 'Dispositivos pareados';
+
+  @override
+  String get phoneLinkNoPairedDevices => 'Nenhum celular pareado ainda. Escaneie o código QR ou insira o código no celular.';
+
+  @override
+  String get phoneLinkConnected => 'Conectado';
+
+  @override
+  String get phoneLinkConnecting => 'Conectando…';
+
+  @override
+  String get phoneLinkDisconnected => 'Desconectado';
+
+  @override
+  String get phoneLinkScanSection => 'Escanear código QR';
+
+  @override
+  String get phoneLinkScanQr => 'Escanear QR do computador';
+
+  @override
+  String get phoneLinkScanHint => 'Posicione o código QR exibido em «Conexão móvel» no computador dentro da moldura';
+
+  @override
+  String get phoneLinkInvalidQr => 'Código QR de pareamento do LumenFlow inválido';
+
+  @override
+  String get phoneLinkManualSection => 'Pareamento manual';
+
+  @override
+  String get phoneLinkHostIpPlaceholder => 'IP LAN do computador (ex.: 192.168.1.10)';
+
+  @override
+  String get phoneLinkPortPlaceholder => 'Porta';
+
+  @override
+  String get phoneLinkCodePlaceholder => 'Código de 6 dígitos';
+
+  @override
+  String get phoneLinkPairConnect => 'Parear e conectar';
+
+  @override
+  String get phoneLinkConnectedHostSection => 'Computador pareado';
+
+  @override
+  String get phoneLinkConnect => 'Conectar';
+
+  @override
+  String get phoneLinkDisconnect => 'Desconectar';
+
+  @override
+  String get phoneLinkUnpair => 'Desparear';
+
+  @override
+  String get phoneLinkRemoteSection => 'Execução remota no computador';
+
+  @override
+  String get phoneLinkRemoteExecution => 'Executar conversas pelo computador';
+
+  @override
+  String get phoneLinkRemoteExecutionDesc => 'Usa os provedores de IA, terminal e ferramentas MCP do computador com aprovação no celular';
+
+  @override
+  String get phoneLinkSyncSection => 'Sincronização na LAN';
+
+  @override
+  String get phoneLinkSyncPullTitle => 'Sincronizar do computador para o celular';
+
+  @override
+  String get phoneLinkSyncPullDesc => 'Baixar todas as conversas, memórias, fichas de personagem e ajustes do computador';
+
+  @override
+  String get phoneLinkSyncPullConfirm => 'Substituir os dados locais pelos dados completos do computador?';
+
+  @override
+  String get phoneLinkSyncPushTitle => 'Sincronizar do celular para o computador';
+
+  @override
+  String get phoneLinkSyncPushDesc => 'Enviar todas as conversas, memórias, fichas de personagem e ajustes para o computador';
+
+  @override
+  String get phoneLinkSyncPushConfirm => 'Substituir os dados do computador pelos dados completos deste celular?';
+
+  @override
+  String get phoneLinkSyncSuccess => 'Sincronização concluída';
+
+  @override
+  String phoneLinkSyncPushDone(int conversations, int memories) {
+    return '$conversations conversas, $memories memórias globais e todos os anexos, fichas e ajustes foram enviados ao computador.';
+  }
+
+  @override
+  String get phoneLinkSendHandoff => 'Continuar conversa no dispositivo pareado';
+
+  @override
+  String get phoneLinkHandoffSent => 'A conversa atual foi enviada ao dispositivo pareado.';
+
+  @override
+  String get phoneLinkHandoffReceivedTitle => 'Conversa recebida';
+
+  @override
+  String phoneLinkHandoffReceivedMessage(String device, String title) {
+    return '«$title» importada de «$device». Abrir agora?';
+  }
+
+  @override
+  String get phoneLinkHandoffOpenNow => 'Abrir agora';
+
+  @override
+  String get phoneLinkAutoSync => 'Continuidade fluida de conversas';
+
+  @override
+  String get phoneLinkAutoSyncDesc => 'Sincroniza a mesma conversa em tempo real nos dois sentidos na rede local e atualiza automaticamente ao reconectar';
 }

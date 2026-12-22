@@ -1615,5 +1615,78 @@
   "mcpApprovalRiskReadOnly": "只读",
   "mcpApprovalRiskExternal": "外部调用",
   "mcpApprovalWarning": "该工具由外部 MCP 服务器提供，请核对参数后再确认调用。",
-  "mcpApprovalDestructiveWarning": "该工具声明为破坏性操作，可能删除或覆盖数据，请仔细核对参数。"
+  "mcpApprovalDestructiveWarning": "该工具声明为破坏性操作，可能删除或覆盖数据，请仔细核对参数。",
+  "phoneLinkTitle": "手机连接",
+  "phoneLinkHostSection": "电脑端连接服务",
+  "phoneLinkLanOnlyNote": "仅支持同一局域网（Wi-Fi）内直连，全程采用 X25519 与 AES-256-GCM 端到端加密。",
+  "phoneLinkEnableHost": "启用局域网连接",
+  "phoneLinkEnableHostDesc": "开启后，手机端可通过扫描二维码或输入配对码连接本机",
+  "phoneLinkHostRunning": "运行中 · {address}",
+  "@phoneLinkHostRunning": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneLinkPairingSection": "扫码或配对码连接",
+  "phoneLinkPairingCodeLabel": "6 位一次性配对码（5 分钟有效）",
+  "phoneLinkRefreshCode": "刷新配对码",
+  "phoneLinkPairedDevices": "已配对设备",
+  "phoneLinkNoPairedDevices": "暂无已配对手机，请使用手机端扫码或输入配对码连接。",
+  "phoneLinkConnected": "已连接",
+  "phoneLinkConnecting": "连接中…",
+  "phoneLinkDisconnected": "未连接",
+  "phoneLinkScanSection": "扫描二维码连接",
+  "phoneLinkScanQr": "扫描电脑二维码",
+  "phoneLinkScanHint": "请将电脑端「手机连接」页面的二维码置于框内",
+  "phoneLinkInvalidQr": "未识别到有效的 LumenFlow 配对二维码",
+  "phoneLinkManualSection": "手动配对",
+  "phoneLinkHostIpPlaceholder": "电脑局域网 IP（如 192.168.1.10）",
+  "phoneLinkPortPlaceholder": "端口",
+  "phoneLinkCodePlaceholder": "6 位配对码",
+  "phoneLinkPairConnect": "配对并连接",
+  "phoneLinkConnectedHostSection": "已配对电脑",
+  "phoneLinkConnect": "连接",
+  "phoneLinkDisconnect": "断开连接",
+  "phoneLinkUnpair": "取消配对",
+  "phoneLinkRemoteSection": "远程调用电脑端能力",
+  "phoneLinkRemoteExecution": "通过电脑执行对话",
+  "phoneLinkRemoteExecutionDesc": "开启后，手机发送的对话将由电脑端执行，复用电脑的 AI 配置、桌面终端与 MCP 工具，敏感操作仍在手机端确认",
+  "phoneLinkSyncSection": "局域网数据同步",
+  "phoneLinkSyncPullTitle": "从电脑同步到手机",
+  "phoneLinkSyncPullDesc": "拉取电脑端全部对话、记忆、角色卡与设置并覆盖本机",
+  "phoneLinkSyncPullConfirm": "将使用电脑端的完整数据覆盖本机对话、记忆、角色卡与设置，确定继续吗？",
+  "phoneLinkSyncPushTitle": "从手机同步到电脑",
+  "phoneLinkSyncPushDesc": "将本机全部对话、记忆、角色卡与设置同步至电脑端",
+  "phoneLinkSyncPushConfirm": "将使用手机端的完整数据覆盖电脑端对话、记忆、角色卡与设置，确定继续吗？",
+  "phoneLinkSyncSuccess": "同步完成",
+  "phoneLinkSyncPushDone": "已向电脑同步 {conversations} 条对话、{memories} 条全局记忆及全部附件、角色卡与设置。",
+  "@phoneLinkSyncPushDone": {
+    "placeholders": {
+      "conversations": {
+        "type": "int"
+      },
+      "memories": {
+        "type": "int"
+      }
+    }
+  },
+  "phoneLinkSendHandoff": "跨设备接力当前对话",
+  "phoneLinkHandoffSent": "已将当前对话接力发送至对端设备。",
+  "phoneLinkHandoffReceivedTitle": "收到跨设备接力对话",
+  "phoneLinkHandoffReceivedMessage": "来自「{device}」的对话「{title}」已导入，是否立即打开继续聊？",
+  "@phoneLinkHandoffReceivedMessage": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneLinkHandoffOpenNow": "立即打开",
+  "phoneLinkAutoSync": "同一对话无缝流转",
+  "phoneLinkAutoSyncDesc": "连接同一局域网时，电脑与手机实时双向同步同一对话，断线重连后自动补齐最新进度"
 }

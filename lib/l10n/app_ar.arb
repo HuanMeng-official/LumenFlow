@@ -1645,5 +1645,78 @@
   "mcpApprovalRiskReadOnly": "للقراءة فقط",
   "mcpApprovalRiskExternal": "استدعاء خارجي",
   "mcpApprovalWarning": "هذه الأداة مقدمة من خادم MCP خارجي. يرجى مراجعة المعاملات قبل المتابعة.",
-  "mcpApprovalDestructiveWarning": "تم تصنيف هذه الأداة كعملية تدميرية قد تحذف البيانات أو تستبدلها. يرجى مراجعة المعاملات بعناية."
+  "mcpApprovalDestructiveWarning": "تم تصنيف هذه الأداة كعملية تدميرية قد تحذف البيانات أو تستبدلها. يرجى مراجعة المعاملات بعناية.",
+  "phoneLinkTitle": "ربط الهاتف",
+  "phoneLinkHostSection": "خدمة استضافة الكمبيوتر",
+  "phoneLinkLanOnlyNote": "الاتصال المباشر عبر شبكة Wi-Fi المحلية فقط، ومشفّر من طرف إلى طرف باستخدام X25519 وAES-256-GCM.",
+  "phoneLinkEnableHost": "تفعيل الاتصال عبر الشبكة المحلية",
+  "phoneLinkEnableHostDesc": "يتيح للهاتف الاقتران عبر رمز QR أو رمز الاقتران المكوّن من 6 أرقام",
+  "phoneLinkHostRunning": "قيد التشغيل · {address}",
+  "@phoneLinkHostRunning": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneLinkPairingSection": "الاقتران عبر QR أو الرمز",
+  "phoneLinkPairingCodeLabel": "رمز اقتران لمرة واحدة من 6 أرقام (صالح 5 دقائق)",
+  "phoneLinkRefreshCode": "تحديث الرمز",
+  "phoneLinkPairedDevices": "الأجهزة المقترنة",
+  "phoneLinkNoPairedDevices": "لا توجد هواتف مقترنة بعد. امسح رمز QR أو أدخل الرمز من هاتفك.",
+  "phoneLinkConnected": "متصل",
+  "phoneLinkConnecting": "جارٍ الاتصال…",
+  "phoneLinkDisconnected": "غير متصل",
+  "phoneLinkScanSection": "مسح رمز QR",
+  "phoneLinkScanQr": "مسح رمز QR للكمبيوتر",
+  "phoneLinkScanHint": "وجّه رمز QR الظاهر في صفحة «ربط الهاتف» على الكمبيوتر داخل الإطار",
+  "phoneLinkInvalidQr": "رمز QR غير صالح لاقتران LumenFlow",
+  "phoneLinkManualSection": "الاقتران اليدوي",
+  "phoneLinkHostIpPlaceholder": "عنوان IP المحلي للكمبيوتر (مثل 192.168.1.10)",
+  "phoneLinkPortPlaceholder": "المنفذ",
+  "phoneLinkCodePlaceholder": "رمز من 6 أرقام",
+  "phoneLinkPairConnect": "اقتران واتصال",
+  "phoneLinkConnectedHostSection": "الكمبيوتر المقترن",
+  "phoneLinkConnect": "اتصال",
+  "phoneLinkDisconnect": "قطع الاتصال",
+  "phoneLinkUnpair": "إلغاء الاقتران",
+  "phoneLinkRemoteSection": "التنفيذ عن بُعد عبر الكمبيوتر",
+  "phoneLinkRemoteExecution": "تشغيل المحادثات عبر الكمبيوتر",
+  "phoneLinkRemoteExecutionDesc": "يستخدم مزودي الذكاء الاصطناعي والطرفية وأدوات MCP على الكمبيوتر مع طلب الموافقة على هاتفك",
+  "phoneLinkSyncSection": "مزامنة البيانات عبر الشبكة المحلية",
+  "phoneLinkSyncPullTitle": "المزامنة من الكمبيوتر إلى الهاتف",
+  "phoneLinkSyncPullDesc": "سحب جميع المحادثات والذكريات وبطاقات الشخصيات والإعدادات من الكمبيوتر",
+  "phoneLinkSyncPullConfirm": "هل تريد استبدال البيانات المحلية بالنسخة الكاملة من الكمبيوتر؟",
+  "phoneLinkSyncPushTitle": "المزامنة من الهاتف إلى الكمبيوتر",
+  "phoneLinkSyncPushDesc": "إرسال جميع المحادثات والذكريات وبطاقات الشخصيات والإعدادات إلى الكمبيوتر",
+  "phoneLinkSyncPushConfirm": "هل تريد استبدال بيانات الكمبيوتر بالنسخة الكاملة من هذا الهاتف؟",
+  "phoneLinkSyncSuccess": "اكتملت المزامنة",
+  "phoneLinkSyncPushDone": "تمت مزامنة {conversations} محادثة و{memories} ذاكرة شاملة وجميع المرفقات والبطاقات والإعدادات إلى الكمبيوتر.",
+  "@phoneLinkSyncPushDone": {
+    "placeholders": {
+      "conversations": {
+        "type": "int"
+      },
+      "memories": {
+        "type": "int"
+      }
+    }
+  },
+  "phoneLinkSendHandoff": "متابعة المحادثة على الجهاز المقترن",
+  "phoneLinkHandoffSent": "تم إرسال المحادثة الحالية إلى الجهاز المقترن.",
+  "phoneLinkHandoffReceivedTitle": "تم استلام محادثة محوّلة",
+  "phoneLinkHandoffReceivedMessage": "تم استيراد «{title}» من «{device}». هل تريد فتحها الآن؟",
+  "@phoneLinkHandoffReceivedMessage": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneLinkHandoffOpenNow": "فتح الآن",
+  "phoneLinkAutoSync": "استمرارية سلسة للمحادثة",
+  "phoneLinkAutoSyncDesc": "تزامن نفس المحادثة فورياً في الاتجاهين عبر الشبكة المحلية وتستكمل أحدث الرسائل تلقائياً بعد إعادة الاتصال"
 }

@@ -1536,5 +1536,78 @@
   "mcpApprovalRiskReadOnly": "唯讀",
   "mcpApprovalRiskExternal": "外召",
   "mcpApprovalWarning": "此器出於外部 MCP 司署，請詳察參數而後允行。",
-  "mcpApprovalDestructiveWarning": "此器註為峻險之作，或致刪覆舊籍，請慎察參數。"
+  "mcpApprovalDestructiveWarning": "此器註為峻險之作，或致刪覆舊籍，請慎察參數。",
+  "phoneLinkTitle": "手機聯通",
+  "phoneLinkHostSection": "案頭主機司署",
+  "phoneLinkLanOnlyNote": "僅通同域局網（Wi-Fi）直連，全程以 X25519 及 AES-256-GCM 密鑰護持。",
+  "phoneLinkEnableHost": "啟用局網聯通",
+  "phoneLinkEnableHostDesc": "啟用後，掌機可掃碼或鍵入符碼以連此機",
+  "phoneLinkHostRunning": "運行中 · {address}",
+  "@phoneLinkHostRunning": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneLinkPairingSection": "掃碼或憑符碼配對",
+  "phoneLinkPairingCodeLabel": "六位一次性符碼（五分鐘內有效）",
+  "phoneLinkRefreshCode": "更易符碼",
+  "phoneLinkPairedDevices": "已配之器",
+  "phoneLinkNoPairedDevices": "尚無已配掌機，請以掌機掃碼或鍵入符碼聯通。",
+  "phoneLinkConnected": "已聯通",
+  "phoneLinkConnecting": "聯通中…",
+  "phoneLinkDisconnected": "未聯通",
+  "phoneLinkScanSection": "掃碼聯通",
+  "phoneLinkScanQr": "掃描案頭二維碼",
+  "phoneLinkScanHint": "請將案頭「手機聯通」頁之二維碼置於框中",
+  "phoneLinkInvalidQr": "非有效之 LumenFlow 配對二維碼",
+  "phoneLinkManualSection": "手錄配對",
+  "phoneLinkHostIpPlaceholder": "案頭局網位址（如 192.168.1.10）",
+  "phoneLinkPortPlaceholder": "埠口",
+  "phoneLinkCodePlaceholder": "六位符碼",
+  "phoneLinkPairConnect": "配對並聯通",
+  "phoneLinkConnectedHostSection": "已配案頭主機",
+  "phoneLinkConnect": "聯通",
+  "phoneLinkDisconnect": "斷開",
+  "phoneLinkUnpair": "解除配對",
+  "phoneLinkRemoteSection": "遙召案頭之能",
+  "phoneLinkRemoteExecution": "假案頭主機行談",
+  "phoneLinkRemoteExecutionDesc": "啟用後，掌機所發之談由案頭代為運行，共用其樞機、終端與 MCP 器用，要務仍由掌機允准",
+  "phoneLinkSyncSection": "局網卷宗同步",
+  "phoneLinkSyncPullTitle": "自案頭謄錄至掌機",
+  "phoneLinkSyncPullDesc": "取案頭全數清談、憶錄、名刺與規度覆蓋本機",
+  "phoneLinkSyncPullConfirm": "將以案頭全數卷宗覆蓋本機之清談、憶錄、名刺與規度，確欲續行乎？",
+  "phoneLinkSyncPushTitle": "自掌機謄錄至案頭",
+  "phoneLinkSyncPushDesc": "將本機全數清談、憶錄、名刺與規度送至案頭",
+  "phoneLinkSyncPushConfirm": "將以掌機全數卷宗覆蓋案頭之清談、憶錄、名刺與規度，確欲續行乎？",
+  "phoneLinkSyncSuccess": "同步已妥",
+  "phoneLinkSyncPushDone": "已向案頭同步清談 {conversations} 篇、通憶 {memories} 條及全數附檔、名刺與規度。",
+  "@phoneLinkSyncPushDone": {
+    "placeholders": {
+      "conversations": {
+        "type": "int"
+      },
+      "memories": {
+        "type": "int"
+      }
+    }
+  },
+  "phoneLinkSendHandoff": "跨器接續此談",
+  "phoneLinkHandoffSent": "已將此談送至對端之器。",
+  "phoneLinkHandoffReceivedTitle": "收到跨器接續之談",
+  "phoneLinkHandoffReceivedMessage": "自「{device}」傳來「{title}」已納入，可即刻展卷續談乎？",
+  "@phoneLinkHandoffReceivedMessage": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneLinkHandoffOpenNow": "即刻展卷",
+  "phoneLinkAutoSync": "同卷無縫流轉",
+  "phoneLinkAutoSyncDesc": "同網相通之際，機案與掌端即時互傳同卷清談，斷而復連則自動補齊新語"
 }

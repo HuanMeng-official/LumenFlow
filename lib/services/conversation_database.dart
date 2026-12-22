@@ -623,6 +623,28 @@ class ConversationDatabase {
     }).toList();
   }
 
+  /// 获取跨设备增量同步清单（每个会话的 ID、更新时间戳与消息条数）。
+  Future<List<({String id, int updatedAtMs, int messageCount})>>
+  getConversationSyncManifest() async {
+    final db = await this.db;
+    final rows = db.select('''
+      SELECT c.id AS id, c.updated_at AS updated_at, COUNT(m.id) AS message_count
+      FROM conversations c
+      LEFT JOIN messages m ON m.conversation_id = c.id
+      GROUP BY c.id
+      ORDER BY c.updated_at DESC
+    ''');
+    return rows
+        .map(
+          (row) => (
+            id: row['id'] as String,
+            updatedAtMs: row['updated_at'] as int? ?? 0,
+            messageCount: row['message_count'] as int? ?? 0,
+          ),
+        )
+        .toList(growable: false);
+  }
+
   /// 按标题、消息正文或思考内容搜索对话。
   Future<List<Conversation>> searchConversations(String query) async {
     final trimmed = query.trim();
@@ -1169,7 +1191,11 @@ class ConversationDatabase {
         for (final attachment in message.attachments) {
           _insertAttachmentRow(db, message.id, attachment);
         }
-        _touchConversation(db, conversationId, message.timestamp);
+        final now = DateTime.now();
+        final touchedAt = message.timestamp.isAfter(now)
+            ? message.timestamp
+            : now;
+        _touchConversation(db, conversationId, touchedAt);
         db.execute('COMMIT');
       } catch (_) {
         _tryRollback(db);
@@ -1225,7 +1251,11 @@ class ConversationDatabase {
           _insertAttachmentRow(db, message.id, attachment);
         }
 
-        _touchConversation(db, conversationId, message.timestamp);
+        final now = DateTime.now();
+        final touchedAt = message.timestamp.isAfter(now)
+            ? message.timestamp
+            : now;
+        _touchConversation(db, conversationId, touchedAt);
         db.execute('COMMIT');
       } catch (_) {
         _tryRollback(db);

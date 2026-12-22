@@ -3136,4 +3136,148 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get mcpApprovalDestructiveWarning => 'Dieses Tool ist als destruktiv gekennzeichnet und kann Daten löschen oder überschreiben. Prüfen Sie die Parameter sorgfältig.';
+
+  @override
+  String get phoneLinkTitle => 'Smartphone-Verbindung';
+
+  @override
+  String get phoneLinkHostSection => 'Desktop-Hostdienst';
+
+  @override
+  String get phoneLinkLanOnlyNote => 'Nur direkte Verbindung im lokalen WLAN, Ende-zu-Ende-verschlüsselt mit X25519 und AES-256-GCM.';
+
+  @override
+  String get phoneLinkEnableHost => 'LAN-Verbindung aktivieren';
+
+  @override
+  String get phoneLinkEnableHostDesc => 'Ermöglicht die Kopplung per QR-Code oder 6-stelligem Kopplungscode';
+
+  @override
+  String phoneLinkHostRunning(String address) {
+    return 'Aktiv · $address';
+  }
+
+  @override
+  String get phoneLinkPairingSection => 'Per QR-Code oder Code koppeln';
+
+  @override
+  String get phoneLinkPairingCodeLabel => '6-stelliger Einmalcode (5 Min. gültig)';
+
+  @override
+  String get phoneLinkRefreshCode => 'Code erneuern';
+
+  @override
+  String get phoneLinkPairedDevices => 'Gekoppelte Geräte';
+
+  @override
+  String get phoneLinkNoPairedDevices => 'Noch keine gekoppelten Smartphones. Scannen Sie den QR-Code oder geben Sie den Code am Smartphone ein.';
+
+  @override
+  String get phoneLinkConnected => 'Verbunden';
+
+  @override
+  String get phoneLinkConnecting => 'Verbinde…';
+
+  @override
+  String get phoneLinkDisconnected => 'Getrennt';
+
+  @override
+  String get phoneLinkScanSection => 'QR-Code scannen';
+
+  @override
+  String get phoneLinkScanQr => 'Desktop-QR-Code scannen';
+
+  @override
+  String get phoneLinkScanHint => 'Richten Sie den QR-Code aus „Smartphone-Verbindung“ am Computer im Rahmen aus';
+
+  @override
+  String get phoneLinkInvalidQr => 'Kein gültiger LumenFlow-Kopplungs-QR-Code';
+
+  @override
+  String get phoneLinkManualSection => 'Manuelle Kopplung';
+
+  @override
+  String get phoneLinkHostIpPlaceholder => 'LAN-IP des Computers (z. B. 192.168.1.10)';
+
+  @override
+  String get phoneLinkPortPlaceholder => 'Port';
+
+  @override
+  String get phoneLinkCodePlaceholder => '6-stelliger Code';
+
+  @override
+  String get phoneLinkPairConnect => 'Koppeln & verbinden';
+
+  @override
+  String get phoneLinkConnectedHostSection => 'Gekoppelter Computer';
+
+  @override
+  String get phoneLinkConnect => 'Verbinden';
+
+  @override
+  String get phoneLinkDisconnect => 'Trennen';
+
+  @override
+  String get phoneLinkUnpair => 'Entkoppeln';
+
+  @override
+  String get phoneLinkRemoteSection => 'Remote-Ausführung auf dem Computer';
+
+  @override
+  String get phoneLinkRemoteExecution => 'Chats über den Computer ausführen';
+
+  @override
+  String get phoneLinkRemoteExecutionDesc => 'Nutzt KI-Anbieter, Terminal und MCP-Tools des Computers mit Bestätigung auf dem Smartphone';
+
+  @override
+  String get phoneLinkSyncSection => 'LAN-Datensynchronisierung';
+
+  @override
+  String get phoneLinkSyncPullTitle => 'Vom Computer aufs Smartphone synchronisieren';
+
+  @override
+  String get phoneLinkSyncPullDesc => 'Alle Gespräche, Erinnerungen, Charakterkarten und Einstellungen vom Computer übernehmen';
+
+  @override
+  String get phoneLinkSyncPullConfirm => 'Lokale Daten auf diesem Smartphone mit den vollständigen Daten vom Computer überschreiben?';
+
+  @override
+  String get phoneLinkSyncPushTitle => 'Vom Smartphone auf den Computer synchronisieren';
+
+  @override
+  String get phoneLinkSyncPushDesc => 'Alle lokalen Gespräche, Erinnerungen, Charakterkarten und Einstellungen an den Computer senden';
+
+  @override
+  String get phoneLinkSyncPushConfirm => 'Daten auf dem Computer mit den vollständigen Daten dieses Smartphones überschreiben?';
+
+  @override
+  String get phoneLinkSyncSuccess => 'Synchronisierung abgeschlossen';
+
+  @override
+  String phoneLinkSyncPushDone(int conversations, int memories) {
+    return '$conversations Gespräche, $memories globale Erinnerungen sowie alle Anhänge, Charakterkarten und Einstellungen wurden an den Computer gesendet.';
+  }
+
+  @override
+  String get phoneLinkSendHandoff => 'Gespräch an gekoppeltes Gerät übergeben';
+
+  @override
+  String get phoneLinkHandoffSent => 'Das aktuelle Gespräch wurde an das gekoppelte Gerät gesendet.';
+
+  @override
+  String get phoneLinkHandoffReceivedTitle => 'Übergabe-Gespräch empfangen';
+
+  @override
+  String phoneLinkHandoffReceivedMessage(String device, String title) {
+    return '„$title“ von „$device“ wurde importiert. Jetzt öffnen?';
+  }
+
+  @override
+  String get phoneLinkHandoffOpenNow => 'Jetzt öffnen';
+
+  @override
+  String get phoneLinkAutoSync => 'Nahtlose Gesprächsfortsetzung';
+
+  @override
+  String get phoneLinkAutoSyncDesc => 'Synchronisiert dasselbe Gespräch im lokalen Netzwerk live in beide Richtungen und gleicht Änderungen nach dem Wiederverbinden automatisch ab';
 }

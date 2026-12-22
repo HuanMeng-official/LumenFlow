@@ -3136,4 +3136,148 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mcpApprovalDestructiveWarning => 'Cet outil est déclaré comme destructif et peut supprimer ou écraser des données. Vérifiez attentivement les paramètres.';
+
+  @override
+  String get phoneLinkTitle => 'Liaison mobile';
+
+  @override
+  String get phoneLinkHostSection => 'Service hôte de bureau';
+
+  @override
+  String get phoneLinkLanOnlyNote => 'Connexion directe sur le réseau Wi-Fi local uniquement, chiffrée de bout en bout avec X25519 et AES-256-GCM.';
+
+  @override
+  String get phoneLinkEnableHost => 'Activer la connexion LAN';
+
+  @override
+  String get phoneLinkEnableHostDesc => 'Autorise votre téléphone à se jumeler par QR code ou code à 6 chiffres';
+
+  @override
+  String phoneLinkHostRunning(String address) {
+    return 'Actif · $address';
+  }
+
+  @override
+  String get phoneLinkPairingSection => 'Jumelage par QR code ou code';
+
+  @override
+  String get phoneLinkPairingCodeLabel => 'Code unique à 6 chiffres (valide 5 min)';
+
+  @override
+  String get phoneLinkRefreshCode => 'Actualiser le code';
+
+  @override
+  String get phoneLinkPairedDevices => 'Appareils jumelés';
+
+  @override
+  String get phoneLinkNoPairedDevices => 'Aucun téléphone jumelé. Scannez le QR code ou saisissez le code depuis votre téléphone.';
+
+  @override
+  String get phoneLinkConnected => 'Connecté';
+
+  @override
+  String get phoneLinkConnecting => 'Connexion…';
+
+  @override
+  String get phoneLinkDisconnected => 'Déconnecté';
+
+  @override
+  String get phoneLinkScanSection => 'Scanner le QR code';
+
+  @override
+  String get phoneLinkScanQr => 'Scanner le QR code de l’ordinateur';
+
+  @override
+  String get phoneLinkScanHint => 'Placez le QR code affiché dans « Liaison mobile » sur l’ordinateur dans le cadre';
+
+  @override
+  String get phoneLinkInvalidQr => 'QR code de jumelage LumenFlow invalide';
+
+  @override
+  String get phoneLinkManualSection => 'Jumelage manuel';
+
+  @override
+  String get phoneLinkHostIpPlaceholder => 'IP LAN de l’ordinateur (ex. 192.168.1.10)';
+
+  @override
+  String get phoneLinkPortPlaceholder => 'Port';
+
+  @override
+  String get phoneLinkCodePlaceholder => 'Code à 6 chiffres';
+
+  @override
+  String get phoneLinkPairConnect => 'Jumeler et connecter';
+
+  @override
+  String get phoneLinkConnectedHostSection => 'Ordinateur jumelé';
+
+  @override
+  String get phoneLinkConnect => 'Connecter';
+
+  @override
+  String get phoneLinkDisconnect => 'Déconnecter';
+
+  @override
+  String get phoneLinkUnpair => 'Dissocier';
+
+  @override
+  String get phoneLinkRemoteSection => 'Exécution distante sur ordinateur';
+
+  @override
+  String get phoneLinkRemoteExecution => 'Exécuter les échanges via l’ordinateur';
+
+  @override
+  String get phoneLinkRemoteExecutionDesc => 'Utilise les fournisseurs IA, le terminal et les outils MCP de l’ordinateur avec confirmation sur votre téléphone';
+
+  @override
+  String get phoneLinkSyncSection => 'Synchronisation LAN';
+
+  @override
+  String get phoneLinkSyncPullTitle => 'Synchroniser de l’ordinateur vers le téléphone';
+
+  @override
+  String get phoneLinkSyncPullDesc => 'Récupérer toutes les conversations, mémoires, fiches et réglages depuis l’ordinateur';
+
+  @override
+  String get phoneLinkSyncPullConfirm => 'Remplacer les données locales par la sauvegarde complète de l’ordinateur ?';
+
+  @override
+  String get phoneLinkSyncPushTitle => 'Synchroniser du téléphone vers l’ordinateur';
+
+  @override
+  String get phoneLinkSyncPushDesc => 'Envoyer toutes les conversations, mémoires, fiches et réglages vers l’ordinateur';
+
+  @override
+  String get phoneLinkSyncPushConfirm => 'Remplacer les données de l’ordinateur par la sauvegarde complète de ce téléphone ?';
+
+  @override
+  String get phoneLinkSyncSuccess => 'Synchronisation terminée';
+
+  @override
+  String phoneLinkSyncPushDone(int conversations, int memories) {
+    return '$conversations conversations, $memories mémoires globales ainsi que toutes les pièces jointes, fiches et réglages ont été synchronisés vers l’ordinateur.';
+  }
+
+  @override
+  String get phoneLinkSendHandoff => 'Continuer sur l’appareil jumelé';
+
+  @override
+  String get phoneLinkHandoffSent => 'La conversation actuelle a été transférée vers l’appareil jumelé.';
+
+  @override
+  String get phoneLinkHandoffReceivedTitle => 'Conversation reçue';
+
+  @override
+  String phoneLinkHandoffReceivedMessage(String device, String title) {
+    return '« $title » importée depuis « $device ». L’ouvrir maintenant ?';
+  }
+
+  @override
+  String get phoneLinkHandoffOpenNow => 'Ouvrir';
+
+  @override
+  String get phoneLinkAutoSync => 'Continuité fluide des conversations';
+
+  @override
+  String get phoneLinkAutoSyncDesc => 'Synchronise la même conversation en temps réel dans les deux sens en réseau local et rattrape automatiquement les échanges à la reconnexion';
 }

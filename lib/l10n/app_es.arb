@@ -1536,5 +1536,78 @@
   "mcpApprovalRiskReadOnly": "Solo lectura",
   "mcpApprovalRiskExternal": "Externa",
   "mcpApprovalWarning": "Esta herramienta proviene de un servidor MCP externo. Revisa los parámetros antes de continuar.",
-  "mcpApprovalDestructiveWarning": "Esta herramienta está marcada como destructiva y puede eliminar o sobrescribir datos. Revisa los parámetros con atención."
+  "mcpApprovalDestructiveWarning": "Esta herramienta está marcada como destructiva y puede eliminar o sobrescribir datos. Revisa los parámetros con atención.",
+  "phoneLinkTitle": "Enlace móvil",
+  "phoneLinkHostSection": "Servicio anfitrión de escritorio",
+  "phoneLinkLanOnlyNote": "Solo conexión directa por Wi-Fi local, cifrada de extremo a extremo con X25519 y AES-256-GCM.",
+  "phoneLinkEnableHost": "Activar conexión LAN",
+  "phoneLinkEnableHostDesc": "Permite emparejar el teléfono mediante código QR o código de 6 dígitos",
+  "phoneLinkHostRunning": "Activo · {address}",
+  "@phoneLinkHostRunning": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneLinkPairingSection": "Emparejamiento por QR o código",
+  "phoneLinkPairingCodeLabel": "Código único de 6 dígitos (válido 5 min)",
+  "phoneLinkRefreshCode": "Renovar código",
+  "phoneLinkPairedDevices": "Dispositivos emparejados",
+  "phoneLinkNoPairedDevices": "Aún no hay teléfonos emparejados. Escanea el código QR o introduce el código desde tu teléfono.",
+  "phoneLinkConnected": "Conectado",
+  "phoneLinkConnecting": "Conectando…",
+  "phoneLinkDisconnected": "Desconectado",
+  "phoneLinkScanSection": "Escanear código QR",
+  "phoneLinkScanQr": "Escanear QR del equipo",
+  "phoneLinkScanHint": "Sitúa el código QR de «Enlace móvil» del equipo dentro del marco",
+  "phoneLinkInvalidQr": "Código QR de emparejamiento de LumenFlow no válido",
+  "phoneLinkManualSection": "Emparejamiento manual",
+  "phoneLinkHostIpPlaceholder": "IP LAN del equipo (p. ej., 192.168.1.10)",
+  "phoneLinkPortPlaceholder": "Puerto",
+  "phoneLinkCodePlaceholder": "Código de 6 dígitos",
+  "phoneLinkPairConnect": "Emparejar y conectar",
+  "phoneLinkConnectedHostSection": "Equipo emparejado",
+  "phoneLinkConnect": "Conectar",
+  "phoneLinkDisconnect": "Desconectar",
+  "phoneLinkUnpair": "Desvincular",
+  "phoneLinkRemoteSection": "Ejecución remota en el equipo",
+  "phoneLinkRemoteExecution": "Ejecutar chats mediante el equipo",
+  "phoneLinkRemoteExecutionDesc": "Usa los proveedores de IA, la terminal y las herramientas MCP del equipo con aprobación en el teléfono",
+  "phoneLinkSyncSection": "Sincronización LAN",
+  "phoneLinkSyncPullTitle": "Sincronizar del equipo al teléfono",
+  "phoneLinkSyncPullDesc": "Descarga conversaciones, memorias, tarjetas de personaje y ajustes del equipo",
+  "phoneLinkSyncPullConfirm": "¿Sobrescribir los datos locales con la copia completa del equipo?",
+  "phoneLinkSyncPushTitle": "Sincronizar del teléfono al equipo",
+  "phoneLinkSyncPushDesc": "Envía conversaciones, memorias, tarjetas de personaje y ajustes al equipo",
+  "phoneLinkSyncPushConfirm": "¿Sobrescribir los datos del equipo con la copia completa de este teléfono?",
+  "phoneLinkSyncSuccess": "Sincronización completada",
+  "phoneLinkSyncPushDone": "Se sincronizaron {conversations} conversaciones, {memories} memorias globales y todos los adjuntos, tarjetas y ajustes al equipo.",
+  "@phoneLinkSyncPushDone": {
+    "placeholders": {
+      "conversations": {
+        "type": "int"
+      },
+      "memories": {
+        "type": "int"
+      }
+    }
+  },
+  "phoneLinkSendHandoff": "Continuar conversación en otro dispositivo",
+  "phoneLinkHandoffSent": "La conversación actual se envió al dispositivo emparejado.",
+  "phoneLinkHandoffReceivedTitle": "Conversación recibida",
+  "phoneLinkHandoffReceivedMessage": "Se importó «{title}» desde «{device}». ¿Abrirla ahora?",
+  "@phoneLinkHandoffReceivedMessage": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneLinkHandoffOpenNow": "Abrir ahora",
+  "phoneLinkAutoSync": "Continuidad fluida de conversaciones",
+  "phoneLinkAutoSyncDesc": "Sincroniza la misma conversación en tiempo real en ambos sentidos por LAN y actualiza automáticamente al reconectar"
 }

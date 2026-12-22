@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../../controllers/chat_screen_controller.dart';
@@ -6,6 +8,9 @@ import '../../l10n/app_localizations.dart';
 import '../../models/prompt_preset.dart';
 import '../../models/user_profile.dart';
 import '../../services/conversation_service.dart';
+import '../../services/full_backup_service.dart';
+import '../../services/phone_link/phone_link_manager.dart';
+import '../../services/phone_link/phone_link_models.dart';
 import '../../services/preset_repository.dart';
 import '../../services/preset_ui_actions.dart';
 import '../../services/user_service.dart';
@@ -44,6 +49,9 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
   String? _selectedPresetId;
   int _sidebarRefreshToken = 0;
   UserProfile? _userProfile;
+  StreamSubscription<PhoneLinkHandoffEvent>? _handoffSub;
+  StreamSubscription<PhoneLinkLiveUpdateEvent>? _liveSyncSub;
+  StreamSubscription<FullBackupRestoreResult>? _syncSub;
 
   @override
   void initState() {
@@ -56,10 +64,84 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
     _presetRepository.ensureLoaded();
     UserService.profileNotifier.addListener(_onUserProfileChanged);
     _loadUserProfile();
+    unawaited(_initPhoneLink());
+  }
+
+  Future<void> _initPhoneLink() async {
+    final manager = PhoneLinkManager.instance;
+    await manager.initialize();
+    if (!mounted) return;
+    _handoffSub?.cancel();
+    _handoffSub = manager.incomingHandoffStream.listen(_onIncomingHandoff);
+    _liveSyncSub?.cancel();
+    _liveSyncSub = manager.liveConversationUpdateStream.listen((_) {
+      if (!mounted) return;
+      _conversationService.clearCache();
+      setState(() => _sidebarRefreshToken++);
+    });
+    _syncSub?.cancel();
+    _syncSub = manager.incomingSyncStream.listen(_onIncomingFullSync);
+  }
+
+  Future<void> _onIncomingHandoff(PhoneLinkHandoffEvent event) async {
+    if (!mounted) return;
+    _conversationService.clearCache();
+    setState(() => _sidebarRefreshToken++);
+
+    final rootNavigator = Navigator.of(context, rootNavigator: true);
+    final dialogContext = rootNavigator.context;
+    final l10n = AppLocalizations.of(context)!;
+    final openNow = await showSwiftAlertDialog<bool>(
+      context: dialogContext,
+      title: l10n.phoneLinkHandoffReceivedTitle,
+      message: l10n.phoneLinkHandoffReceivedMessage(
+        event.fromDeviceName,
+        event.title,
+      ),
+      actions: [
+        SwiftDialogAction(
+          label: l10n.cancel,
+          onPressed: () => rootNavigator.pop(false),
+        ),
+        SwiftDialogAction(
+          label: l10n.phoneLinkHandoffOpenNow,
+          isDefault: true,
+          onPressed: () => rootNavigator.pop(true),
+        ),
+      ],
+    );
+    if (openNow == true && mounted) {
+      rootNavigator.popUntil((route) => route.isFirst);
+      setState(() {
+        _sidebarTab = 0;
+        _currentConversationId = event.conversationId;
+        _sidebarRefreshToken++;
+      });
+      await _chatController.openConversation(
+        event.conversationId,
+        forceReload: true,
+      );
+    }
+  }
+
+  Future<void> _onIncomingFullSync(FullBackupRestoreResult result) async {
+    if (!mounted) return;
+    _conversationService.clearCache();
+    _chatController.refreshConfiguration();
+    final profile = await _userService.getUserProfile();
+    if (!mounted) return;
+    setState(() {
+      _userProfile = profile;
+      _sidebarRefreshToken++;
+    });
+    await _handleConversationSelected(null);
   }
 
   @override
   void dispose() {
+    _handoffSub?.cancel();
+    _liveSyncSub?.cancel();
+    _syncSub?.cancel();
     _sidebarController.dispose();
     _presetRepository.removeListener(_onPresetsChanged);
     UserService.profileNotifier.removeListener(_onUserProfileChanged);

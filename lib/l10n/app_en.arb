@@ -1645,5 +1645,78 @@
   "mcpApprovalRiskReadOnly": "Read-only",
   "mcpApprovalRiskExternal": "External",
   "mcpApprovalWarning": "This tool is provided by an external MCP server. Review the arguments before proceeding.",
-  "mcpApprovalDestructiveWarning": "This tool is marked as destructive and may delete or overwrite data. Review the arguments carefully."
+  "mcpApprovalDestructiveWarning": "This tool is marked as destructive and may delete or overwrite data. Review the arguments carefully.",
+  "phoneLinkTitle": "Phone Link",
+  "phoneLinkHostSection": "Desktop Host Service",
+  "phoneLinkLanOnlyNote": "Direct local Wi-Fi connections only, encrypted end-to-end with X25519 and AES-256-GCM.",
+  "phoneLinkEnableHost": "Enable LAN Connection",
+  "phoneLinkEnableHostDesc": "Allow your phone to pair via QR code or 6-digit pairing code",
+  "phoneLinkHostRunning": "Running · {address}",
+  "@phoneLinkHostRunning": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneLinkPairingSection": "Pair with QR or Code",
+  "phoneLinkPairingCodeLabel": "6-Digit One-Time Code (Valid 5 min)",
+  "phoneLinkRefreshCode": "Refresh Code",
+  "phoneLinkPairedDevices": "Paired Devices",
+  "phoneLinkNoPairedDevices": "No paired phones yet. Scan the QR code or enter the pairing code on your phone.",
+  "phoneLinkConnected": "Connected",
+  "phoneLinkConnecting": "Connecting…",
+  "phoneLinkDisconnected": "Disconnected",
+  "phoneLinkScanSection": "Scan QR Code",
+  "phoneLinkScanQr": "Scan Desktop QR Code",
+  "phoneLinkScanHint": "Align the QR code shown in Desktop Phone Link within the frame",
+  "phoneLinkInvalidQr": "Not a valid LumenFlow pairing QR code",
+  "phoneLinkManualSection": "Manual Pairing",
+  "phoneLinkHostIpPlaceholder": "Desktop LAN IP (e.g., 192.168.1.10)",
+  "phoneLinkPortPlaceholder": "Port",
+  "phoneLinkCodePlaceholder": "6-digit code",
+  "phoneLinkPairConnect": "Pair & Connect",
+  "phoneLinkConnectedHostSection": "Paired Desktop",
+  "phoneLinkConnect": "Connect",
+  "phoneLinkDisconnect": "Disconnect",
+  "phoneLinkUnpair": "Unpair",
+  "phoneLinkRemoteSection": "Remote Desktop Execution",
+  "phoneLinkRemoteExecution": "Run Conversations via Desktop",
+  "phoneLinkRemoteExecutionDesc": "Route chats through your desktop to use its AI providers, terminal shell, and MCP tools with approval prompts on your phone",
+  "phoneLinkSyncSection": "LAN Data Sync",
+  "phoneLinkSyncPullTitle": "Sync from Desktop to Phone",
+  "phoneLinkSyncPullDesc": "Pull all conversations, memories, character cards, and settings from desktop",
+  "phoneLinkSyncPullConfirm": "Overwrite local conversations, memories, character cards, and settings with data from your desktop?",
+  "phoneLinkSyncPushTitle": "Sync from Phone to Desktop",
+  "phoneLinkSyncPushDesc": "Push all local conversations, memories, character cards, and settings to desktop",
+  "phoneLinkSyncPushConfirm": "Overwrite desktop conversations, memories, character cards, and settings with data from this phone?",
+  "phoneLinkSyncSuccess": "Sync Complete",
+  "phoneLinkSyncPushDone": "Synced {conversations} conversations, {memories} global memories, and all attachments, character cards, and settings to desktop.",
+  "@phoneLinkSyncPushDone": {
+    "placeholders": {
+      "conversations": {
+        "type": "int"
+      },
+      "memories": {
+        "type": "int"
+      }
+    }
+  },
+  "phoneLinkSendHandoff": "Handoff Conversation to Paired Device",
+  "phoneLinkHandoffSent": "Current conversation sent to the paired device.",
+  "phoneLinkHandoffReceivedTitle": "Conversation Handoff Received",
+  "phoneLinkHandoffReceivedMessage": "Imported \"{title}\" from \"{device}\". Open it now?",
+  "@phoneLinkHandoffReceivedMessage": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneLinkHandoffOpenNow": "Open Now",
+  "phoneLinkAutoSync": "Seamless Conversation Continuity",
+  "phoneLinkAutoSyncDesc": "Syncs the same conversation live in both directions over LAN and automatically catches up after reconnecting"
 }

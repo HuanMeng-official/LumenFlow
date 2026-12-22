@@ -3136,4 +3136,148 @@ class AppLocalizationsLzh extends AppLocalizations {
 
   @override
   String get mcpApprovalDestructiveWarning => '此器註為峻險之作，或致刪覆舊籍，請慎察參數。';
+
+  @override
+  String get phoneLinkTitle => '手機聯通';
+
+  @override
+  String get phoneLinkHostSection => '案頭主機司署';
+
+  @override
+  String get phoneLinkLanOnlyNote => '僅通同域局網（Wi-Fi）直連，全程以 X25519 及 AES-256-GCM 密鑰護持。';
+
+  @override
+  String get phoneLinkEnableHost => '啟用局網聯通';
+
+  @override
+  String get phoneLinkEnableHostDesc => '啟用後，掌機可掃碼或鍵入符碼以連此機';
+
+  @override
+  String phoneLinkHostRunning(String address) {
+    return '運行中 · $address';
+  }
+
+  @override
+  String get phoneLinkPairingSection => '掃碼或憑符碼配對';
+
+  @override
+  String get phoneLinkPairingCodeLabel => '六位一次性符碼（五分鐘內有效）';
+
+  @override
+  String get phoneLinkRefreshCode => '更易符碼';
+
+  @override
+  String get phoneLinkPairedDevices => '已配之器';
+
+  @override
+  String get phoneLinkNoPairedDevices => '尚無已配掌機，請以掌機掃碼或鍵入符碼聯通。';
+
+  @override
+  String get phoneLinkConnected => '已聯通';
+
+  @override
+  String get phoneLinkConnecting => '聯通中…';
+
+  @override
+  String get phoneLinkDisconnected => '未聯通';
+
+  @override
+  String get phoneLinkScanSection => '掃碼聯通';
+
+  @override
+  String get phoneLinkScanQr => '掃描案頭二維碼';
+
+  @override
+  String get phoneLinkScanHint => '請將案頭「手機聯通」頁之二維碼置於框中';
+
+  @override
+  String get phoneLinkInvalidQr => '非有效之 LumenFlow 配對二維碼';
+
+  @override
+  String get phoneLinkManualSection => '手錄配對';
+
+  @override
+  String get phoneLinkHostIpPlaceholder => '案頭局網位址（如 192.168.1.10）';
+
+  @override
+  String get phoneLinkPortPlaceholder => '埠口';
+
+  @override
+  String get phoneLinkCodePlaceholder => '六位符碼';
+
+  @override
+  String get phoneLinkPairConnect => '配對並聯通';
+
+  @override
+  String get phoneLinkConnectedHostSection => '已配案頭主機';
+
+  @override
+  String get phoneLinkConnect => '聯通';
+
+  @override
+  String get phoneLinkDisconnect => '斷開';
+
+  @override
+  String get phoneLinkUnpair => '解除配對';
+
+  @override
+  String get phoneLinkRemoteSection => '遙召案頭之能';
+
+  @override
+  String get phoneLinkRemoteExecution => '假案頭主機行談';
+
+  @override
+  String get phoneLinkRemoteExecutionDesc => '啟用後，掌機所發之談由案頭代為運行，共用其樞機、終端與 MCP 器用，要務仍由掌機允准';
+
+  @override
+  String get phoneLinkSyncSection => '局網卷宗同步';
+
+  @override
+  String get phoneLinkSyncPullTitle => '自案頭謄錄至掌機';
+
+  @override
+  String get phoneLinkSyncPullDesc => '取案頭全數清談、憶錄、名刺與規度覆蓋本機';
+
+  @override
+  String get phoneLinkSyncPullConfirm => '將以案頭全數卷宗覆蓋本機之清談、憶錄、名刺與規度，確欲續行乎？';
+
+  @override
+  String get phoneLinkSyncPushTitle => '自掌機謄錄至案頭';
+
+  @override
+  String get phoneLinkSyncPushDesc => '將本機全數清談、憶錄、名刺與規度送至案頭';
+
+  @override
+  String get phoneLinkSyncPushConfirm => '將以掌機全數卷宗覆蓋案頭之清談、憶錄、名刺與規度，確欲續行乎？';
+
+  @override
+  String get phoneLinkSyncSuccess => '同步已妥';
+
+  @override
+  String phoneLinkSyncPushDone(int conversations, int memories) {
+    return '已向案頭同步清談 $conversations 篇、通憶 $memories 條及全數附檔、名刺與規度。';
+  }
+
+  @override
+  String get phoneLinkSendHandoff => '跨器接續此談';
+
+  @override
+  String get phoneLinkHandoffSent => '已將此談送至對端之器。';
+
+  @override
+  String get phoneLinkHandoffReceivedTitle => '收到跨器接續之談';
+
+  @override
+  String phoneLinkHandoffReceivedMessage(String device, String title) {
+    return '自「$device」傳來「$title」已納入，可即刻展卷續談乎？';
+  }
+
+  @override
+  String get phoneLinkHandoffOpenNow => '即刻展卷';
+
+  @override
+  String get phoneLinkAutoSync => '同卷無縫流轉';
+
+  @override
+  String get phoneLinkAutoSyncDesc => '同網相通之際，機案與掌端即時互傳同卷清談，斷而復連則自動補齊新語';
 }

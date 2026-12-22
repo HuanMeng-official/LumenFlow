@@ -34,6 +34,21 @@ import 'file_service.dart';
 import 'lumenflow_archive.dart';
 import 'memory_transfer.dart';
 import 'prompt_service.dart';
+import 'settings_service.dart';
+
+/// 本地对话发生可跨设备同步的变更类型。
+enum ConversationSyncChangeType { upsert, delete }
+
+/// 本地对话变更事件（供局域网无缝流转监听）。
+class ConversationSyncChange {
+  const ConversationSyncChange({
+    required this.type,
+    required this.conversationId,
+  });
+
+  final ConversationSyncChangeType type;
+  final String conversationId;
+}
 
 /// 对话服务，管理对话的持久化存储和CRUD操作
 ///
@@ -100,6 +115,42 @@ class ConversationService {
 
   /// 内存缓存已加载消息的对话ID（按最近访问顺序排列，队首最旧）
   final LinkedHashSet<String> _loadedConversationIds = LinkedHashSet<String>();
+
+  final StreamController<ConversationSyncChange> _syncChangeController =
+      StreamController<ConversationSyncChange>.broadcast();
+  int _suppressSyncBroadcastDepth = 0;
+
+  /// 本地对话变更事件流（用于局域网设备间自动实时同步）。
+  Stream<ConversationSyncChange> get syncChanges =>
+      _syncChangeController.stream;
+
+  void _emitSyncChange(
+    ConversationSyncChangeType type,
+    String conversationId,
+  ) {
+    if (_suppressSyncBroadcastDepth > 0 ||
+        conversationId.isEmpty ||
+        _syncChangeController.isClosed) {
+      return;
+    }
+    _syncChangeController.add(
+      ConversationSyncChange(type: type, conversationId: conversationId),
+    );
+  }
+
+  /// 在屏蔽同步广播的上下文中执行本地写入（用于应用远端同步，防止回声循环）。
+  Future<T> runWithoutSyncBroadcast<T>(Future<T> Function() action) async {
+    _suppressSyncBroadcastDepth++;
+    try {
+      return await action();
+    } finally {
+      _suppressSyncBroadcastDepth--;
+    }
+  }
+
+  /// 读取跨设备增量同步清单（每个会话的 ID、更新时间与消息数量）。
+  Future<List<({String id, int updatedAtMs, int messageCount})>>
+  getConversationSyncManifest() => _db.getConversationSyncManifest();
 
   void _markConversationLoaded(String id) {
     _loadedConversationIds.remove(id);
@@ -261,6 +312,9 @@ class ConversationService {
     if (_cachedConversations != null) {
       _markConversationLoaded(conversation.id);
     }
+    if (conversation.messages.isNotEmpty) {
+      _emitSyncChange(ConversationSyncChangeType.upsert, conversation.id);
+    }
   }
 
   /// 更新会话级思考模式与角色预设，不改变消息排序。
@@ -288,6 +342,7 @@ class ConversationService {
       promptPresetEnabled: promptPresetEnabled,
       promptPresetId: promptPresetId,
     );
+    _emitSyncChange(ConversationSyncChangeType.upsert, conversationId);
   }
 
   /// 更新会话级绑定的平台与模型，不改变消息排序。
@@ -329,18 +384,25 @@ class ConversationService {
     if (index == -1) return;
     conversations[index] = conversations[index].copyWith(isPinned: isPinned);
     _sortConversations(conversations);
+    _emitSyncChange(ConversationSyncChangeType.upsert, conversationId);
   }
 
   /// 追加一条消息并同步已加载的缓存。
   Future<void> appendMessage(String conversationId, Message message) async {
     await _db.appendMessage(conversationId, message);
     _applyMessageToCache(conversationId, message);
+    if (message.status != MessageStatus.sending) {
+      _emitSyncChange(ConversationSyncChangeType.upsert, conversationId);
+    }
   }
 
   /// 更新一条消息并同步已加载的缓存。
   Future<void> updateMessage(String conversationId, Message message) async {
     await _db.updateMessage(message);
     _applyMessageToCache(conversationId, message);
+    if (message.status != MessageStatus.sending) {
+      _emitSyncChange(ConversationSyncChangeType.upsert, conversationId);
+    }
   }
 
   /// 只更新已经完全加载到内存的对话，避免把消息半成品写回列表缓存。
@@ -353,10 +415,13 @@ class ConversationService {
     );
     if (conversationIndex == -1) return;
 
+    final now = DateTime.now();
+    final touchedAt = message.timestamp.isAfter(now) ? message.timestamp : now;
+
     final conversation = conversations[conversationIndex];
     if (!_loadedConversationIds.contains(conversationId)) {
       conversations[conversationIndex] = conversation.copyWith(
-        updatedAt: message.timestamp,
+        updatedAt: touchedAt,
       );
       _sortConversations(conversations);
       return;
@@ -372,7 +437,7 @@ class ConversationService {
 
     conversations[conversationIndex] = conversation.copyWith(
       messages: messages,
-      updatedAt: message.timestamp,
+      updatedAt: touchedAt,
     );
     _sortConversations(conversations);
   }
@@ -417,6 +482,7 @@ class ConversationService {
     if (currentId == conversationId) {
       await _db.clearCurrentConversationId();
     }
+    _emitSyncChange(ConversationSyncChangeType.delete, conversationId);
   }
 
   /// 读取会话记忆；不存在时返回 null。
@@ -501,6 +567,7 @@ class ConversationService {
         _sortConversations(_cachedConversations!);
       }
     }
+    _emitSyncChange(ConversationSyncChangeType.upsert, conversationId);
   }
 
   String _presetContentHash(PromptPreset preset) {
@@ -858,6 +925,318 @@ class ConversationService {
       l10n: l10n,
       confirmPresetImport: confirmPresetImport,
     );
+  }
+
+  /// 跨设备无缝流转：按原会话 ID 与原消息 ID 原地合并/更新 `.lumenflow` 对话归档，
+  /// 不产生重复的 `imported_*` 副本，并保留本机已配置的模型绑定。
+  Future<({Conversation conversation, bool applied})>
+  upsertSyncedConversationArchive({
+    required List<int> bytes,
+    required AppLocalizations l10n,
+    SettingsService? settingsService,
+    bool preserveExistingModelBinding = true,
+    bool forceOverwrite = false,
+  }) async {
+    final ConversationArchivePayload payload;
+    try {
+      payload = ConversationArchivePayload.parse(
+        LumenflowArchive.read(bytes),
+      );
+    } on FormatException {
+      rethrow;
+    } catch (_) {
+      throw FormatException(l10n.conversationImportInvalid);
+    }
+
+    return runWithoutSyncBroadcast(() async {
+      final rawMap = payload.conversation;
+      final Conversation incoming;
+      try {
+        incoming = Conversation.fromJson(rawMap);
+      } catch (_) {
+        throw FormatException(l10n.conversationImportInvalid);
+      }
+
+      final existing = await _db.getConversationById(incoming.id);
+      if (existing != null && !forceOverwrite) {
+        if (incoming.updatedAt.isBefore(existing.updatedAt)) {
+          return (conversation: existing, applied: false);
+        }
+        if (incoming.updatedAt.isAtSameMomentAs(existing.updatedAt) &&
+            incoming.messages.length <= existing.messages.length &&
+            _hasIdenticalConversationSnapshot(existing, incoming)) {
+          return (conversation: existing, applied: false);
+        }
+      }
+
+      var syncedPresetId = incoming.promptPresetId;
+      final rawSnapshot = rawMap['prompt_preset_snapshot'];
+      if (rawSnapshot is Map) {
+        final snapshot = rawSnapshot.cast<String, dynamic>();
+        final snapshotId = (snapshot['id'] as String?) ?? syncedPresetId;
+        final targetId = syncedPresetId.isNotEmpty
+            ? syncedPresetId
+            : snapshotId;
+        final snapshotContent =
+            (snapshot['system_prompt'] as String?)?.trim() ?? '';
+        final snapshotHash = snapshot['content_hash'] as String?;
+        final local = targetId.isEmpty
+            ? null
+            : await _promptService.findPresetById(targetId);
+
+        if (local == null && snapshotContent.isNotEmpty) {
+          final name = (snapshot['name'] as String?) ?? targetId;
+          final created = await _promptService.importPresetFromSnapshot(
+            name: name,
+            content: snapshotContent,
+            author: snapshot['author'] as String?,
+            version: snapshot['version'] as String?,
+            contentHash: snapshotHash,
+          );
+          syncedPresetId = created.id;
+        } else if (local != null &&
+            snapshotHash != null &&
+            snapshotContent.isNotEmpty) {
+          final localHash = _presetContentHash(local);
+          if (localHash != snapshotHash) {
+            final created = await _promptService.importPresetFromSnapshot(
+              name: (snapshot['name'] as String?) ?? local.name,
+              content: snapshotContent,
+              author: snapshot['author'] as String?,
+              version: snapshot['version'] as String?,
+              contentHash: snapshotHash,
+            );
+            syncedPresetId = created.id;
+          }
+        }
+      }
+
+      if (payload.character != null) {
+        final characterName = _characterName(
+          payload.character!,
+          incoming.title,
+        );
+        final local = syncedPresetId.isEmpty
+            ? null
+            : await _promptService.findPresetById(syncedPresetId);
+        if (local == null) {
+          final characterBytes = _buildCharacterArchive(
+            payload.character!,
+            characterName,
+            l10n.localeName,
+          );
+          try {
+            final created = await _promptService.importCharacterCardArchive(
+              characterBytes,
+            );
+            syncedPresetId = created.id;
+          } on PresetDuplicateException catch (duplicate) {
+            syncedPresetId = duplicate.existing.id;
+          } catch (error) {
+            debugPrint('Skipping embedded character card during sync: $error');
+          }
+        } else {
+          syncedPresetId = local.id;
+        }
+      }
+
+      // 复用已有本地附件路径，避免重复落盘；仅新出现的附件才写入磁盘。
+      final existingAttachmentsById = <String, Attachment>{};
+      if (existing != null) {
+        for (final msg in existing.messages) {
+          for (final att in msg.attachments) {
+            existingAttachmentsById[att.id] = att;
+          }
+        }
+      }
+
+      final fileService = FileService();
+      final attachmentEntries = payload.attachments;
+      final usedAttachmentEntries = <String>{};
+      final messages = <Message>[];
+
+      for (final message in incoming.messages) {
+        final attachments = <Attachment>[];
+        for (final attachment in message.attachments) {
+          final entryName = _findAttachmentEntry(
+            attachmentEntries,
+            usedAttachmentEntries,
+            attachment.fileName,
+          );
+          String? savedPath;
+          int? importedSize;
+
+          final localAtt = existingAttachmentsById[attachment.id];
+          if (localAtt != null &&
+              localAtt.filePath != null &&
+              localAtt.filePath!.isNotEmpty &&
+              await File(localAtt.filePath!).exists()) {
+            savedPath = localAtt.filePath;
+            importedSize = localAtt.fileSize;
+            if (entryName != null) {
+              usedAttachmentEntries.add(entryName);
+            }
+          } else if (entryName != null) {
+            usedAttachmentEntries.add(entryName);
+            final data = attachmentEntries[entryName]!;
+            savedPath = await fileService.saveAttachmentBytes(
+              data,
+              attachment.fileName,
+            );
+            importedSize = data.length;
+          }
+
+          attachments.add(
+            Attachment(
+              id: attachment.id,
+              fileName: attachment.fileName,
+              filePath: savedPath,
+              url: attachment.url,
+              type: attachment.type,
+              fileSize: importedSize ?? attachment.fileSize,
+              mimeType: attachment.mimeType,
+              createdAt: attachment.createdAt,
+            ),
+          );
+        }
+
+        messages.add(
+          Message(
+            id: message.id,
+            content: message.content,
+            reasoningContent: message.reasoningContent,
+            reasoningDurationMs: message.reasoningDurationMs,
+            tokenUsage: message.tokenUsage,
+            isUser: message.isUser,
+            timestamp: message.timestamp,
+            status: message.status == MessageStatus.sending
+                ? MessageStatus.sent
+                : message.status,
+            attachments: attachments,
+            variants: message.variants,
+            activeVariantIndex: message.activeVariantIndex,
+            toolCalls: message.toolCalls,
+          ),
+        );
+      }
+
+      String resolvedPlatformId;
+      String resolvedModel;
+      if (existing != null && preserveExistingModelBinding) {
+        resolvedPlatformId = existing.platformId;
+        resolvedModel = existing.model;
+      } else {
+        final sanitized = await (settingsService ?? SettingsService())
+            .sanitizeConversationModelBinding(
+              platformId: incoming.platformId,
+              model: incoming.model,
+            );
+        resolvedPlatformId = sanitized.platformId;
+        resolvedModel = sanitized.model;
+      }
+
+      final merged = Conversation(
+        id: incoming.id,
+        title: incoming.title.trim().isEmpty
+            ? l10n.newConversation
+            : incoming.title,
+        createdAt: existing?.createdAt ?? incoming.createdAt,
+        updatedAt: incoming.updatedAt,
+        messages: messages,
+        thinkingMode: incoming.thinkingMode,
+        promptPresetEnabled: incoming.promptPresetEnabled,
+        promptPresetId: syncedPresetId,
+        isPinned: incoming.isPinned,
+        platformId: resolvedPlatformId,
+        model: resolvedModel,
+      );
+
+      await _db.updateConversation(merged);
+
+      final rawMemory = rawMap['memory'];
+      if (rawMemory is Map) {
+        try {
+          final memory = ConversationMemory.fromJson(
+            rawMemory.cast<String, dynamic>(),
+          );
+          if (!memory.isEmpty || memory.coveredUntilMessageId != null) {
+            await _db.saveConversationMemory(merged.id, memory);
+          }
+        } catch (_) {}
+      }
+
+      final rawNotes = rawMap['memory_notes'];
+      if (rawNotes is List) {
+        final existingNotes = await _db.getMemoryNotes(merged.id);
+        final existingNoteIds = existingNotes.map((n) => n.id).toSet();
+        for (final rawNote in rawNotes) {
+          if (rawNote is! Map) continue;
+          try {
+            final note = MemoryNote.fromJson(rawNote.cast<String, dynamic>());
+            if (note.text.trim().isEmpty || existingNoteIds.contains(note.id)) {
+              continue;
+            }
+            await _db.appendMemoryNote(
+              MemoryNote(
+                id: note.id,
+                conversationId: merged.id,
+                kind: note.kind,
+                text: note.text,
+                quote: note.quote,
+                reason: note.reason,
+                sourceMessageId: note.sourceMessageId,
+                createdAt: note.createdAt,
+                status: MemoryNoteStatus.pending,
+              ),
+            );
+          } catch (_) {}
+        }
+      }
+
+      final cached = _cachedConversations;
+      if (cached != null) {
+        final index = cached.indexWhere((c) => c.id == merged.id);
+        if (index != -1) {
+          cached[index] = merged;
+        } else {
+          cached.add(merged);
+        }
+        _markConversationLoaded(merged.id);
+        _sortConversations(cached);
+        _isCacheDirty = false;
+      } else {
+        _isCacheDirty = true;
+      }
+
+      return (conversation: merged, applied: true);
+    });
+  }
+
+  static bool _hasIdenticalConversationSnapshot(
+    Conversation local,
+    Conversation incoming,
+  ) {
+    if (local.title != incoming.title ||
+        local.isPinned != incoming.isPinned ||
+        local.thinkingMode != incoming.thinkingMode ||
+        local.promptPresetEnabled != incoming.promptPresetEnabled ||
+        local.promptPresetId != incoming.promptPresetId ||
+        local.messages.length != incoming.messages.length) {
+      return false;
+    }
+    for (var i = 0; i < local.messages.length; i++) {
+      final a = local.messages[i];
+      final b = incoming.messages[i];
+      if (a.id != b.id ||
+          a.content != b.content ||
+          a.reasoningContent != b.reasoningContent ||
+          a.status != b.status ||
+          a.variants.length != b.variants.length ||
+          a.toolCalls.length != b.toolCalls.length) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /// 导入裸 JSON 对话文件（不带附件）。

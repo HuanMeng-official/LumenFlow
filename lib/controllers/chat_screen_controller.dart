@@ -3,14 +3,16 @@ import 'package:flutter/foundation.dart';
 /// 桌面壳控制嵌入聊天区的窄接口。
 class ChatScreenController {
   Object? _owner;
-  Future<void> Function(String conversationId)? _openConversation;
+  Future<void> Function(String conversationId, {bool forceReload})?
+  _openConversation;
   Future<void> Function()? _createNewConversation;
   Future<void> Function({String? onlyIfId})? _clearCurrentConversation;
   VoidCallback? _refreshConfiguration;
 
   void attach({
     required Object owner,
-    required Future<void> Function(String conversationId) openConversation,
+    required Future<void> Function(String conversationId, {bool forceReload})
+    openConversation,
     required Future<void> Function() createNewConversation,
     required Future<void> Function({String? onlyIfId}) clearCurrentConversation,
     required VoidCallback refreshConfiguration,
@@ -31,8 +33,11 @@ class ChatScreenController {
     _refreshConfiguration = null;
   }
 
-  Future<void> openConversation(String conversationId) async {
-    await _openConversation?.call(conversationId);
+  Future<void> openConversation(
+    String conversationId, {
+    bool forceReload = false,
+  }) async {
+    await _openConversation?.call(conversationId, forceReload: forceReload);
   }
 
   Future<void> createNewConversation() async {

@@ -27,7 +27,9 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>用于拍摄头像照片。</string>
+	<string>用于拍摄头像照片及扫描电脑端连接二维码。</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>用于在局域网内连接电脑端 LumenFlow，实现数据同步、远程代理与对话接力。</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>用于选择头像或聊天背景图片。</string>
 	<key>UIApplicationSceneManifest</key>

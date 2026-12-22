@@ -1645,5 +1645,78 @@
   "mcpApprovalRiskReadOnly": "Только чтение",
   "mcpApprovalRiskExternal": "Внешний вызов",
   "mcpApprovalWarning": "Этот инструмент предоставлен внешним MCP-сервером. Проверьте параметры перед выполнением.",
-  "mcpApprovalDestructiveWarning": "Этот инструмент отмечен как разрушительный и может удалить или перезаписать данные. Внимательно проверьте параметры."
+  "mcpApprovalDestructiveWarning": "Этот инструмент отмечен как разрушительный и может удалить или перезаписать данные. Внимательно проверьте параметры.",
+  "phoneLinkTitle": "Связь с телефоном",
+  "phoneLinkHostSection": "Служба хоста на ПК",
+  "phoneLinkLanOnlyNote": "Только прямое подключение в локальной сети Wi-Fi со сквозным шифрованием X25519 и AES-256-GCM.",
+  "phoneLinkEnableHost": "Включить подключение по LAN",
+  "phoneLinkEnableHostDesc": "Позволяет подключить телефон по QR-коду или 6-значному коду сопряжения",
+  "phoneLinkHostRunning": "Активно · {address}",
+  "@phoneLinkHostRunning": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneLinkPairingSection": "Сопряжение по QR или коду",
+  "phoneLinkPairingCodeLabel": "Одноразовый 6-значный код (5 мин)",
+  "phoneLinkRefreshCode": "Обновить код",
+  "phoneLinkPairedDevices": "Сопряжённые устройства",
+  "phoneLinkNoPairedDevices": "Сопряжённых телефонов пока нет. Отсканируйте QR-код или введите код на телефоне.",
+  "phoneLinkConnected": "Подключено",
+  "phoneLinkConnecting": "Подключение…",
+  "phoneLinkDisconnected": "Отключено",
+  "phoneLinkScanSection": "Сканировать QR-код",
+  "phoneLinkScanQr": "Сканировать QR-код ПК",
+  "phoneLinkScanHint": "Наведите камеру на QR-код на экране «Связь с телефоном» на ПК",
+  "phoneLinkInvalidQr": "Недействительный QR-код сопряжения LumenFlow",
+  "phoneLinkManualSection": "Ручное сопряжение",
+  "phoneLinkHostIpPlaceholder": "LAN IP компьютера (напр., 192.168.1.10)",
+  "phoneLinkPortPlaceholder": "Порт",
+  "phoneLinkCodePlaceholder": "6-значный код",
+  "phoneLinkPairConnect": "Сопрячь и подключить",
+  "phoneLinkConnectedHostSection": "Сопряжённый ПК",
+  "phoneLinkConnect": "Подключить",
+  "phoneLinkDisconnect": "Отключить",
+  "phoneLinkUnpair": "Разорвать пару",
+  "phoneLinkRemoteSection": "Удалённое выполнение на ПК",
+  "phoneLinkRemoteExecution": "Выполнять диалоги через ПК",
+  "phoneLinkRemoteExecutionDesc": "Использовать провайдеры ИИ, терминал и инструменты MCP компьютера с подтверждением на телефоне",
+  "phoneLinkSyncSection": "Синхронизация по LAN",
+  "phoneLinkSyncPullTitle": "Синхронизировать с ПК на телефон",
+  "phoneLinkSyncPullDesc": "Загрузить все диалоги, память, карточки персонажей и настройки с ПК",
+  "phoneLinkSyncPullConfirm": "Перезаписать локальные диалоги, память, карточки и настройки данными с ПК?",
+  "phoneLinkSyncPushTitle": "Синхронизировать с телефона на ПК",
+  "phoneLinkSyncPushDesc": "Отправить все локальные диалоги, память, карточки персонажей и настройки на ПК",
+  "phoneLinkSyncPushConfirm": "Перезаписать данные на ПК полной копией с этого телефона?",
+  "phoneLinkSyncSuccess": "Синхронизация завершена",
+  "phoneLinkSyncPushDone": "На ПК передано диалогов: {conversations}, записей глобальной памяти: {memories}, а также все вложения, карточки и настройки.",
+  "@phoneLinkSyncPushDone": {
+    "placeholders": {
+      "conversations": {
+        "type": "int"
+      },
+      "memories": {
+        "type": "int"
+      }
+    }
+  },
+  "phoneLinkSendHandoff": "Передать диалог на сопряжённое устройство",
+  "phoneLinkHandoffSent": "Текущий диалог отправлен на сопряжённое устройство.",
+  "phoneLinkHandoffReceivedTitle": "Получен диалог с другого устройства",
+  "phoneLinkHandoffReceivedMessage": "Диалог «{title}» от «{device}» импортирован. Открыть сейчас?",
+  "@phoneLinkHandoffReceivedMessage": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneLinkHandoffOpenNow": "Открыть сейчас",
+  "phoneLinkAutoSync": "Бесшовная синхронизация диалога",
+  "phoneLinkAutoSyncDesc": "Синхронизирует один и тот же диалог в реальном времени в обе стороны по локальной сети и автоматически подтягивает изменения после переподключения"
 }

@@ -3136,4 +3136,148 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get mcpApprovalDestructiveWarning => '이 도구는 데이터를 삭제하거나 덮어쓸 수 있는 파괴적 작업으로 표시되어 있습니다. 매개변수를 신중히 확인하세요.';
+
+  @override
+  String get phoneLinkTitle => '휴대폰 연결';
+
+  @override
+  String get phoneLinkHostSection => 'PC 호스트 서비스';
+
+  @override
+  String get phoneLinkLanOnlyNote => '동일한 로컬 Wi-Fi 네트워크 내 직접 연결만 지원하며 X25519 및 AES-256-GCM으로 종단간 암호화됩니다.';
+
+  @override
+  String get phoneLinkEnableHost => 'LAN 연결 활성화';
+
+  @override
+  String get phoneLinkEnableHostDesc => '활성화하면 휴대폰에서 QR 코드 또는 페어링 코드로 연결할 수 있습니다';
+
+  @override
+  String phoneLinkHostRunning(String address) {
+    return '실행 중 · $address';
+  }
+
+  @override
+  String get phoneLinkPairingSection => 'QR 코드 또는 페어링 코드';
+
+  @override
+  String get phoneLinkPairingCodeLabel => '6자리 일회용 페어링 코드 (5분 유효)';
+
+  @override
+  String get phoneLinkRefreshCode => '코드 새로고침';
+
+  @override
+  String get phoneLinkPairedDevices => '페어링된 기기';
+
+  @override
+  String get phoneLinkNoPairedDevices => '페어링된 휴대폰이 없습니다. 휴대폰에서 QR 코드를 스캔하거나 코드를 입력하세요.';
+
+  @override
+  String get phoneLinkConnected => '연결됨';
+
+  @override
+  String get phoneLinkConnecting => '연결 중…';
+
+  @override
+  String get phoneLinkDisconnected => '연결 끊김';
+
+  @override
+  String get phoneLinkScanSection => 'QR 코드 스캔';
+
+  @override
+  String get phoneLinkScanQr => 'PC QR 코드 스캔';
+
+  @override
+  String get phoneLinkScanHint => 'PC의 \'휴대폰 연결\' 화면에 표시된 QR 코드를 프레임 안에 맞추세요';
+
+  @override
+  String get phoneLinkInvalidQr => '유효한 LumenFlow 페어링 QR 코드가 아닙니다';
+
+  @override
+  String get phoneLinkManualSection => '수동 페어링';
+
+  @override
+  String get phoneLinkHostIpPlaceholder => 'PC LAN IP (예: 192.168.1.10)';
+
+  @override
+  String get phoneLinkPortPlaceholder => '포트';
+
+  @override
+  String get phoneLinkCodePlaceholder => '6자리 코드';
+
+  @override
+  String get phoneLinkPairConnect => '페어링 및 연결';
+
+  @override
+  String get phoneLinkConnectedHostSection => '페어링된 PC';
+
+  @override
+  String get phoneLinkConnect => '연결';
+
+  @override
+  String get phoneLinkDisconnect => '연결 해제';
+
+  @override
+  String get phoneLinkUnpair => '페어링 해제';
+
+  @override
+  String get phoneLinkRemoteSection => '원격 PC 실행';
+
+  @override
+  String get phoneLinkRemoteExecution => 'PC를 통해 대화 실행';
+
+  @override
+  String get phoneLinkRemoteExecutionDesc => 'PC의 AI 공급자, 터미널 및 MCP 도구를 사용하여 응답하며 민감한 작업은 휴대폰에서 승인합니다';
+
+  @override
+  String get phoneLinkSyncSection => 'LAN 데이터 동기화';
+
+  @override
+  String get phoneLinkSyncPullTitle => 'PC에서 휴대폰으로 동기화';
+
+  @override
+  String get phoneLinkSyncPullDesc => 'PC의 모든 대화, 메모리, 캐릭터 카드 및 설정을 가져와 적용합니다';
+
+  @override
+  String get phoneLinkSyncPullConfirm => 'PC의 전체 데이터로 현재 기기의 대화, 메모리, 캐릭터 카드 및 설정을 덮어쓰시겠습니까?';
+
+  @override
+  String get phoneLinkSyncPushTitle => '휴대폰에서 PC로 동기화';
+
+  @override
+  String get phoneLinkSyncPushDesc => '현재 기기의 모든 대화, 메모리, 캐릭터 카드 및 설정을 PC로 전송합니다';
+
+  @override
+  String get phoneLinkSyncPushConfirm => '현재 기기의 전체 데이터로 PC의 대화, 메모리, 캐릭터 카드 및 설정을 덮어쓰시겠습니까?';
+
+  @override
+  String get phoneLinkSyncSuccess => '동기화 완료';
+
+  @override
+  String phoneLinkSyncPushDone(int conversations, int memories) {
+    return '대화 $conversations개, 전역 메모리 $memories개 및 모든 첨부 파일·캐릭터 카드·설정을 PC로 동기화했습니다.';
+  }
+
+  @override
+  String get phoneLinkSendHandoff => '연결된 기기로 대화 이어하기';
+
+  @override
+  String get phoneLinkHandoffSent => '현재 대화를 연결된 기기로 전송했습니다.';
+
+  @override
+  String get phoneLinkHandoffReceivedTitle => '이어하기 대화 수신';
+
+  @override
+  String phoneLinkHandoffReceivedMessage(String device, String title) {
+    return '\'$device\'에서 대화 \'$title\'을(를) 가져왔습니다. 지금 여시겠습니까?';
+  }
+
+  @override
+  String get phoneLinkHandoffOpenNow => '지금 열기';
+
+  @override
+  String get phoneLinkAutoSync => '대화 실시간 연속 동기화';
+
+  @override
+  String get phoneLinkAutoSyncDesc => '같은 LAN에서 PC와 모바일 간 동일한 대화를 실시간 양방향 동기화하며 재연결 시 최신 내용을 자동으로 맞춥니다';
 }

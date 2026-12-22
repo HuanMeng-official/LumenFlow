@@ -3136,4 +3136,148 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mcpApprovalDestructiveWarning => 'This tool is marked as destructive and may delete or overwrite data. Review the arguments carefully.';
+
+  @override
+  String get phoneLinkTitle => 'Phone Link';
+
+  @override
+  String get phoneLinkHostSection => 'Desktop Host Service';
+
+  @override
+  String get phoneLinkLanOnlyNote => 'Direct local Wi-Fi connections only, encrypted end-to-end with X25519 and AES-256-GCM.';
+
+  @override
+  String get phoneLinkEnableHost => 'Enable LAN Connection';
+
+  @override
+  String get phoneLinkEnableHostDesc => 'Allow your phone to pair via QR code or 6-digit pairing code';
+
+  @override
+  String phoneLinkHostRunning(String address) {
+    return 'Running · $address';
+  }
+
+  @override
+  String get phoneLinkPairingSection => 'Pair with QR or Code';
+
+  @override
+  String get phoneLinkPairingCodeLabel => '6-Digit One-Time Code (Valid 5 min)';
+
+  @override
+  String get phoneLinkRefreshCode => 'Refresh Code';
+
+  @override
+  String get phoneLinkPairedDevices => 'Paired Devices';
+
+  @override
+  String get phoneLinkNoPairedDevices => 'No paired phones yet. Scan the QR code or enter the pairing code on your phone.';
+
+  @override
+  String get phoneLinkConnected => 'Connected';
+
+  @override
+  String get phoneLinkConnecting => 'Connecting…';
+
+  @override
+  String get phoneLinkDisconnected => 'Disconnected';
+
+  @override
+  String get phoneLinkScanSection => 'Scan QR Code';
+
+  @override
+  String get phoneLinkScanQr => 'Scan Desktop QR Code';
+
+  @override
+  String get phoneLinkScanHint => 'Align the QR code shown in Desktop Phone Link within the frame';
+
+  @override
+  String get phoneLinkInvalidQr => 'Not a valid LumenFlow pairing QR code';
+
+  @override
+  String get phoneLinkManualSection => 'Manual Pairing';
+
+  @override
+  String get phoneLinkHostIpPlaceholder => 'Desktop LAN IP (e.g., 192.168.1.10)';
+
+  @override
+  String get phoneLinkPortPlaceholder => 'Port';
+
+  @override
+  String get phoneLinkCodePlaceholder => '6-digit code';
+
+  @override
+  String get phoneLinkPairConnect => 'Pair & Connect';
+
+  @override
+  String get phoneLinkConnectedHostSection => 'Paired Desktop';
+
+  @override
+  String get phoneLinkConnect => 'Connect';
+
+  @override
+  String get phoneLinkDisconnect => 'Disconnect';
+
+  @override
+  String get phoneLinkUnpair => 'Unpair';
+
+  @override
+  String get phoneLinkRemoteSection => 'Remote Desktop Execution';
+
+  @override
+  String get phoneLinkRemoteExecution => 'Run Conversations via Desktop';
+
+  @override
+  String get phoneLinkRemoteExecutionDesc => 'Route chats through your desktop to use its AI providers, terminal shell, and MCP tools with approval prompts on your phone';
+
+  @override
+  String get phoneLinkSyncSection => 'LAN Data Sync';
+
+  @override
+  String get phoneLinkSyncPullTitle => 'Sync from Desktop to Phone';
+
+  @override
+  String get phoneLinkSyncPullDesc => 'Pull all conversations, memories, character cards, and settings from desktop';
+
+  @override
+  String get phoneLinkSyncPullConfirm => 'Overwrite local conversations, memories, character cards, and settings with data from your desktop?';
+
+  @override
+  String get phoneLinkSyncPushTitle => 'Sync from Phone to Desktop';
+
+  @override
+  String get phoneLinkSyncPushDesc => 'Push all local conversations, memories, character cards, and settings to desktop';
+
+  @override
+  String get phoneLinkSyncPushConfirm => 'Overwrite desktop conversations, memories, character cards, and settings with data from this phone?';
+
+  @override
+  String get phoneLinkSyncSuccess => 'Sync Complete';
+
+  @override
+  String phoneLinkSyncPushDone(int conversations, int memories) {
+    return 'Synced $conversations conversations, $memories global memories, and all attachments, character cards, and settings to desktop.';
+  }
+
+  @override
+  String get phoneLinkSendHandoff => 'Handoff Conversation to Paired Device';
+
+  @override
+  String get phoneLinkHandoffSent => 'Current conversation sent to the paired device.';
+
+  @override
+  String get phoneLinkHandoffReceivedTitle => 'Conversation Handoff Received';
+
+  @override
+  String phoneLinkHandoffReceivedMessage(String device, String title) {
+    return 'Imported \"$title\" from \"$device\". Open it now?';
+  }
+
+  @override
+  String get phoneLinkHandoffOpenNow => 'Open Now';
+
+  @override
+  String get phoneLinkAutoSync => 'Seamless Conversation Continuity';
+
+  @override
+  String get phoneLinkAutoSyncDesc => 'Syncs the same conversation live in both directions over LAN and automatically catches up after reconnecting';
 }

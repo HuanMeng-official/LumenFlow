@@ -33,6 +33,8 @@ import '../services/cross_chat_recall_service.dart';
 import '../services/global_memory_service.dart';
 import '../services/memory_recall.dart';
 import '../services/memory_service.dart';
+import '../services/phone_link/phone_link_manager.dart';
+import '../services/phone_link/phone_link_models.dart';
 import '../services/settings_service.dart';
 import '../services/notification_service.dart';
 import '../services/live_update_service.dart';
@@ -180,6 +182,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   // 对话加载控制
   int _conversationSessionToken = 0; // 会话切换/新建/清空/销毁代际令牌，防止异步串台
+  StreamSubscription<PhoneLinkLiveUpdateEvent>? _liveSyncSub;
   Locale? _lastAppliedLocale; // 避免桌面窗口缩放触发 didChangeDependencies 重复读配置
   bool _inspectorOpen = false; // 桌面右侧检查器抽屉开关
   int _inspectorTab = 0; // 0: 记忆档案, 1: 世界书
@@ -196,6 +199,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _presetRepository.addListener(_onPresetsChanged);
     UserService.profileNotifier.addListener(_onUserProfileChanged);
+    PhoneLinkManager.instance.addListener(_onPhoneLinkChanged);
+    unawaited(_initPhoneLink());
 
     widget.controller?.attach(
       owner: this,
@@ -284,9 +289,117 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   List<PromptPreset> get _presets => _presetRepository.presets;
 
+  void _onPhoneLinkChanged() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  Future<void> _initPhoneLink() async {
+    final manager = PhoneLinkManager.instance;
+    await manager.initialize();
+    if (!mounted) return;
+    _liveSyncSub?.cancel();
+    _liveSyncSub = manager.liveConversationUpdateStream.listen(
+      _onLiveConversationUpdate,
+    );
+  }
+
+  Future<void> _onLiveConversationUpdate(
+    PhoneLinkLiveUpdateEvent event,
+  ) async {
+    if (!mounted) return;
+    final currentId = _currentConversation?.id;
+    if (currentId == null || currentId != event.conversationId) return;
+
+    if (event.type == PhoneLinkLiveUpdateType.delete) {
+      if (widget.embedded) {
+        await _clearToEmptyConversation(onlyIfId: event.conversationId);
+      } else if (Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+      }
+      return;
+    }
+
+    // 若本机正在流式生成，不强行打断；否则原地热刷新当前对话内容，实现同一对话无缝续聊。
+    if (_isGenerating || _isPreparingSend) return;
+    await _reloadCurrentConversationInPlace(event.conversationId);
+  }
+
+  Future<void> _reloadCurrentConversationInPlace(String conversationId) async {
+    final fullConversation = await _conversationService.getConversationById(
+      conversationId,
+    );
+    if (!mounted ||
+        fullConversation == null ||
+        _currentConversation?.id != conversationId ||
+        _isGenerating ||
+        _isPreparingSend) {
+      return;
+    }
+    setState(() {
+      _currentConversation = fullConversation;
+      _messages
+        ..clear()
+        ..addAll(fullConversation.messages);
+      _messageKeys.clear();
+      _currentTitle = fullConversation.title;
+      _thinkingMode = fullConversation.thinkingMode;
+      _promptPresetEnabled = fullConversation.promptPresetEnabled;
+      _currentPresetId = fullConversation.promptPresetId;
+    });
+    unawaited(_refreshCurrentMemory(fullConversation.id));
+    if (_autoScrollToBottom) {
+      _scrollToBottom(force: false);
+    }
+  }
+
+  Future<void> _sendCurrentConversationHandoff() async {
+    final conv = _currentConversation;
+    if (conv == null) return;
+    final l10n = AppLocalizations.of(context)!;
+    final manager = PhoneLinkManager.instance;
+    try {
+      if (manager.isDesktop) {
+        await manager.pushConversationToMobile(conv.id, l10n);
+      } else {
+        await manager.pushConversationToHost(conv.id, l10n);
+      }
+      if (!mounted) return;
+      await showSwiftAlertDialog<void>(
+        context: context,
+        title: l10n.phoneLinkSendHandoff,
+        message: l10n.phoneLinkHandoffSent,
+        actions: [
+          SwiftDialogAction(
+            label: l10n.ok,
+            isDefault: true,
+            onPressed: () => Navigator.pop(context),
+          ),
+        ],
+      );
+    } catch (e) {
+      if (!mounted) return;
+      await showSwiftAlertDialog<void>(
+        context: context,
+        title: l10n.error,
+        message: e.toString(),
+        actions: [
+          SwiftDialogAction(
+            label: l10n.ok,
+            isDefault: true,
+            onPressed: () => Navigator.pop(context),
+          ),
+        ],
+      );
+    }
+  }
+
   @override
   void dispose() {
     _conversationSessionToken++;
+    _liveSyncSub?.cancel();
+    PhoneLinkManager.instance.removeListener(_onPhoneLinkChanged);
     _presetRepository.removeListener(_onPresetsChanged);
     UserService.profileNotifier.removeListener(_onUserProfileChanged);
     widget.controller?.detach(this);
@@ -329,6 +442,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       case AppLifecycleState.resumed:
         // 应用回到前台
         _notificationService.setAppForegroundState(true);
+        PhoneLinkManager.instance.onAppResumed();
         break;
       case AppLifecycleState.paused:
       case AppLifecycleState.inactive:
@@ -411,9 +525,14 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   ///
   /// 根据对话ID从数据库加载完整对话（包含消息），更新界面状态
   /// 这是所有对话切换操作的唯一入口点
-  Future<void> _setCurrentConversation(String conversationId) async {
-    // 如果已经是当前对话，且对话不为空，则跳过加载
-    if (_currentConversation?.id == conversationId && _messages.isNotEmpty) {
+  Future<void> _setCurrentConversation(
+    String conversationId, {
+    bool forceReload = false,
+  }) async {
+    // 如果已经是当前对话，且对话不为空，则跳过加载（强制刷新除外）
+    if (!forceReload &&
+        _currentConversation?.id == conversationId &&
+        _messages.isNotEmpty) {
       return;
     }
 
@@ -1269,7 +1388,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final l10n = AppLocalizations.of(context)!;
     if (content.trim().isEmpty && attachments.isEmpty) return;
 
-    if (!_isConfigured) {
+    if (!_isConfigured && !PhoneLinkManager.instance.isRemoteExecutionActive) {
       _showConfigurationDialog();
       return;
     }
@@ -1322,11 +1441,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
     Message? userMessage;
     if (!skipUserMessage) {
+      final userNow = DateTime.now();
       userMessage = Message(
-        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        id: '${userNow.microsecondsSinceEpoch}_u',
         content: content,
         isUser: true,
-        timestamp: DateTime.now(),
+        timestamp: userNow,
         attachments: attachments,
       );
 
@@ -1420,14 +1540,15 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       await backgroundLease.release(keepNotification: keepNotification);
     }
 
+    final aiNow = DateTime.now();
     final aiMessage =
         targetAiMessage ??
         Message(
-          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          id: '${aiNow.microsecondsSinceEpoch}_a',
           content: '',
           reasoningContent: null,
           isUser: false,
-          timestamp: DateTime.now(),
+          timestamp: aiNow,
           status: MessageStatus.sending,
         );
 
@@ -1585,46 +1706,63 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       initialReasoningDurationMs: initialReasoningDurationMs,
       initialTokenUsage: initialTokenUsage,
       appendInitialMessage: targetAiMessage == null,
-      openStream: () => _aiService.sendMessageStreaming(
-        content,
-        history,
-        attachments: attachments,
-        thinkingMode: _thinkingMode,
-        presetSystemPrompt: effectivePresetPrompt,
-        worldInfoBlock: worldInfo.systemBlock,
-        beforePresetWorldInfoBlock: worldInfo.beforePresetBlock,
-        afterPresetWorldInfoBlock: worldInfo.afterPresetBlock,
-        atDepthWorldInfo: worldInfo.atDepth,
-        globalMemoryBlock: globalMemoryBlock,
-        memoryBlock: memoryBlock,
-        memoryNoteSink: (memoryEnabled && historyEnabled)
-            ? (draft) => _recordMemoryNote(
-                conversationId: conversationId,
-                sourceMessageId: noteSourceMessageId,
-                draft: draft,
-              )
-            : null,
-        memoryRecallHandler: recallHandler,
-        globalMemorySaveHandler: globalMemorySaveHandler,
-        globalMemoryForgetHandler: globalMemoryForgetHandler,
-        crossChatRecallHandler: crossChatRecallHandler,
-        shellApprovalHandler: (request) => showShellApprovalDialog(
-          context: context,
-          request: request,
+      openStream: () {
+        if (PhoneLinkManager.instance.isRemoteExecutionActive) {
+          return PhoneLinkManager.instance.client.streamRemoteChat(
+            message: content,
+            history: history,
+            conversationId: conversationId,
+            thinkingMode: _thinkingMode,
+            presetSystemPrompt: effectivePresetPrompt,
+            worldInfoBlock: worldInfo.systemBlock,
+            beforePresetWorldInfoBlock: worldInfo.beforePresetBlock,
+            afterPresetWorldInfoBlock: worldInfo.afterPresetBlock,
+            globalMemoryBlock: globalMemoryBlock,
+            memoryBlock: memoryBlock,
+            cancellationToken: shellCancellationToken,
+          );
+        }
+        return _aiService.sendMessageStreaming(
+          content,
+          history,
+          attachments: attachments,
+          thinkingMode: _thinkingMode,
+          presetSystemPrompt: effectivePresetPrompt,
+          worldInfoBlock: worldInfo.systemBlock,
+          beforePresetWorldInfoBlock: worldInfo.beforePresetBlock,
+          afterPresetWorldInfoBlock: worldInfo.afterPresetBlock,
+          atDepthWorldInfo: worldInfo.atDepth,
+          globalMemoryBlock: globalMemoryBlock,
+          memoryBlock: memoryBlock,
+          memoryNoteSink: (memoryEnabled && historyEnabled)
+              ? (draft) => _recordMemoryNote(
+                  conversationId: conversationId,
+                  sourceMessageId: noteSourceMessageId,
+                  draft: draft,
+                )
+              : null,
+          memoryRecallHandler: recallHandler,
+          globalMemorySaveHandler: globalMemorySaveHandler,
+          globalMemoryForgetHandler: globalMemoryForgetHandler,
+          crossChatRecallHandler: crossChatRecallHandler,
+          shellApprovalHandler: (request) => showShellApprovalDialog(
+            context: context,
+            request: request,
+            cancellationToken: shellCancellationToken,
+          ),
+          mcpApprovalHandler: (request) => showMcpToolApprovalDialog(
+            context: context,
+            request: request,
+            cancellationToken: shellCancellationToken,
+          ),
+          toolApprovalMemory: _toolApprovalMemory,
+          conversationId: conversationId,
           cancellationToken: shellCancellationToken,
-        ),
-        mcpApprovalHandler: (request) => showMcpToolApprovalDialog(
-          context: context,
-          request: request,
-          cancellationToken: shellCancellationToken,
-        ),
-        toolApprovalMemory: _toolApprovalMemory,
-        conversationId: conversationId,
-        cancellationToken: shellCancellationToken,
-        platformId: sendPlatformId,
-        model: sendModel,
-        l10n: l10n,
-      ),
+          platformId: sendPlatformId,
+          model: sendModel,
+          l10n: l10n,
+        );
+      },
       onUpdate: (message) {
         _scheduleStreamingBubbleUpdate(message);
         if (identical(_sendController, controllerRef) && liveUpdateActive) {
@@ -2690,7 +2828,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                         _sendMessage(content, attachments: attachments),
                     onStopGenerating: _stopGenerating,
                     onAttachmentsSelected: _handleAttachmentsSelected,
-                    enabled: _isConfigured,
+                    enabled:
+                        _isConfigured ||
+                        PhoneLinkManager.instance.isRemoteExecutionActive,
                     thinkingMode: _thinkingMode,
                     onThinkingModeChanged: _handleThinkingModeChanged,
                     promptPresetEnabled: _promptPresetEnabled,
@@ -3422,11 +3562,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       model: _boundModel,
     );
     final configured =
-        config.isConfigured ||
-        config.apiType == 'lmstudio' ||
-        (config.apiType == 'other' &&
-            config.endpoint.trim().isNotEmpty &&
-            !config.endpoint.contains('YOUR_LLM_ADDRESS'));
+        config.isConfigured || SettingsService.isPlatformUsable(config.platform);
     if (!mounted) return;
     setState(() {
       _currentModel = config.model;
@@ -3451,14 +3587,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (platform.availableModels.isEmpty && platform.defaultModel.isEmpty) {
       return false;
     }
-    if (platform.isConfigured) return true;
-    if (platform.type == 'lmstudio') return true;
-    if (platform.type == 'other' &&
-        platform.endpoint.trim().isNotEmpty &&
-        !platform.endpoint.contains('YOUR_LLM_ADDRESS')) {
-      return true;
-    }
-    return false;
+    return SettingsService.isPlatformUsable(platform);
   }
 
   /// 显示会话级模型选择器（支持跨已配置平台切换，只绑定当前会话，不修改全局默认）
@@ -3599,6 +3728,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             icon: CupertinoIcons.arrow_down_doc,
             onTap: _showExportFormatDialog,
           ),
+          if (_currentConversation != null &&
+              PhoneLinkManager.instance.canSendHandoff)
+            DesktopPopoverItem(
+              label: l10n.phoneLinkSendHandoff,
+              icon: CupertinoIcons.device_phone_portrait,
+              onTap: _sendCurrentConversationHandoff,
+            ),
           DesktopPopoverItem(
             label: l10n.settings,
             icon: CupertinoIcons.settings,
@@ -3686,6 +3822,26 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             _showExportFormatDialog();
           },
         ),
+        if (_currentConversation != null &&
+            PhoneLinkManager.instance.canSendHandoff)
+          SwiftActionSheetAction(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  CupertinoIcons.device_phone_portrait,
+                  size: 19,
+                  color: primaryColor,
+                ),
+                const SizedBox(width: 8),
+                Text(l10n.phoneLinkSendHandoff),
+              ],
+            ),
+            onPressed: () {
+              Navigator.pop(context);
+              _sendCurrentConversationHandoff();
+            },
+          ),
         SwiftActionSheetAction(
           isDestructive: true,
           child: Row(

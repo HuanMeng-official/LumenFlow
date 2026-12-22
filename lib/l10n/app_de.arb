@@ -1645,5 +1645,78 @@
   "mcpApprovalRiskReadOnly": "Schreibgeschützt",
   "mcpApprovalRiskExternal": "Extern",
   "mcpApprovalWarning": "Dieses Tool wird von einem externen MCP-Server bereitgestellt. Prüfen Sie die Parameter vor dem Ausführen.",
-  "mcpApprovalDestructiveWarning": "Dieses Tool ist als destruktiv gekennzeichnet und kann Daten löschen oder überschreiben. Prüfen Sie die Parameter sorgfältig."
+  "mcpApprovalDestructiveWarning": "Dieses Tool ist als destruktiv gekennzeichnet und kann Daten löschen oder überschreiben. Prüfen Sie die Parameter sorgfältig.",
+  "phoneLinkTitle": "Smartphone-Verbindung",
+  "phoneLinkHostSection": "Desktop-Hostdienst",
+  "phoneLinkLanOnlyNote": "Nur direkte Verbindung im lokalen WLAN, Ende-zu-Ende-verschlüsselt mit X25519 und AES-256-GCM.",
+  "phoneLinkEnableHost": "LAN-Verbindung aktivieren",
+  "phoneLinkEnableHostDesc": "Ermöglicht die Kopplung per QR-Code oder 6-stelligem Kopplungscode",
+  "phoneLinkHostRunning": "Aktiv · {address}",
+  "@phoneLinkHostRunning": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneLinkPairingSection": "Per QR-Code oder Code koppeln",
+  "phoneLinkPairingCodeLabel": "6-stelliger Einmalcode (5 Min. gültig)",
+  "phoneLinkRefreshCode": "Code erneuern",
+  "phoneLinkPairedDevices": "Gekoppelte Geräte",
+  "phoneLinkNoPairedDevices": "Noch keine gekoppelten Smartphones. Scannen Sie den QR-Code oder geben Sie den Code am Smartphone ein.",
+  "phoneLinkConnected": "Verbunden",
+  "phoneLinkConnecting": "Verbinde…",
+  "phoneLinkDisconnected": "Getrennt",
+  "phoneLinkScanSection": "QR-Code scannen",
+  "phoneLinkScanQr": "Desktop-QR-Code scannen",
+  "phoneLinkScanHint": "Richten Sie den QR-Code aus „Smartphone-Verbindung“ am Computer im Rahmen aus",
+  "phoneLinkInvalidQr": "Kein gültiger LumenFlow-Kopplungs-QR-Code",
+  "phoneLinkManualSection": "Manuelle Kopplung",
+  "phoneLinkHostIpPlaceholder": "LAN-IP des Computers (z. B. 192.168.1.10)",
+  "phoneLinkPortPlaceholder": "Port",
+  "phoneLinkCodePlaceholder": "6-stelliger Code",
+  "phoneLinkPairConnect": "Koppeln & verbinden",
+  "phoneLinkConnectedHostSection": "Gekoppelter Computer",
+  "phoneLinkConnect": "Verbinden",
+  "phoneLinkDisconnect": "Trennen",
+  "phoneLinkUnpair": "Entkoppeln",
+  "phoneLinkRemoteSection": "Remote-Ausführung auf dem Computer",
+  "phoneLinkRemoteExecution": "Chats über den Computer ausführen",
+  "phoneLinkRemoteExecutionDesc": "Nutzt KI-Anbieter, Terminal und MCP-Tools des Computers mit Bestätigung auf dem Smartphone",
+  "phoneLinkSyncSection": "LAN-Datensynchronisierung",
+  "phoneLinkSyncPullTitle": "Vom Computer aufs Smartphone synchronisieren",
+  "phoneLinkSyncPullDesc": "Alle Gespräche, Erinnerungen, Charakterkarten und Einstellungen vom Computer übernehmen",
+  "phoneLinkSyncPullConfirm": "Lokale Daten auf diesem Smartphone mit den vollständigen Daten vom Computer überschreiben?",
+  "phoneLinkSyncPushTitle": "Vom Smartphone auf den Computer synchronisieren",
+  "phoneLinkSyncPushDesc": "Alle lokalen Gespräche, Erinnerungen, Charakterkarten und Einstellungen an den Computer senden",
+  "phoneLinkSyncPushConfirm": "Daten auf dem Computer mit den vollständigen Daten dieses Smartphones überschreiben?",
+  "phoneLinkSyncSuccess": "Synchronisierung abgeschlossen",
+  "phoneLinkSyncPushDone": "{conversations} Gespräche, {memories} globale Erinnerungen sowie alle Anhänge, Charakterkarten und Einstellungen wurden an den Computer gesendet.",
+  "@phoneLinkSyncPushDone": {
+    "placeholders": {
+      "conversations": {
+        "type": "int"
+      },
+      "memories": {
+        "type": "int"
+      }
+    }
+  },
+  "phoneLinkSendHandoff": "Gespräch an gekoppeltes Gerät übergeben",
+  "phoneLinkHandoffSent": "Das aktuelle Gespräch wurde an das gekoppelte Gerät gesendet.",
+  "phoneLinkHandoffReceivedTitle": "Übergabe-Gespräch empfangen",
+  "phoneLinkHandoffReceivedMessage": "„{title}“ von „{device}“ wurde importiert. Jetzt öffnen?",
+  "@phoneLinkHandoffReceivedMessage": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneLinkHandoffOpenNow": "Jetzt öffnen",
+  "phoneLinkAutoSync": "Nahtlose Gesprächsfortsetzung",
+  "phoneLinkAutoSyncDesc": "Synchronisiert dasselbe Gespräch im lokalen Netzwerk live in beide Richtungen und gleicht Änderungen nach dem Wiederverbinden automatisch ab"
 }

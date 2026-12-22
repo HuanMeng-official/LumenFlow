@@ -1645,5 +1645,78 @@
   "mcpApprovalRiskReadOnly": "Somente leitura",
   "mcpApprovalRiskExternal": "Externa",
   "mcpApprovalWarning": "Esta ferramenta é fornecida por um servidor MCP externo. Revise os parâmetros antes de continuar.",
-  "mcpApprovalDestructiveWarning": "Esta ferramenta está marcada como destrutiva e pode excluir ou sobrescrever dados. Revise os parâmetros com atenção."
+  "mcpApprovalDestructiveWarning": "Esta ferramenta está marcada como destrutiva e pode excluir ou sobrescrever dados. Revise os parâmetros com atenção.",
+  "phoneLinkTitle": "Conexão móvel",
+  "phoneLinkHostSection": "Serviço host do computador",
+  "phoneLinkLanOnlyNote": "Somente conexão direta na rede Wi-Fi local, criptografada de ponta a ponta com X25519 e AES-256-GCM.",
+  "phoneLinkEnableHost": "Ativar conexão LAN",
+  "phoneLinkEnableHostDesc": "Permite parear o celular via código QR ou código de 6 dígitos",
+  "phoneLinkHostRunning": "Em execução · {address}",
+  "@phoneLinkHostRunning": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneLinkPairingSection": "Parear por QR ou código",
+  "phoneLinkPairingCodeLabel": "Código único de 6 dígitos (válido por 5 min)",
+  "phoneLinkRefreshCode": "Atualizar código",
+  "phoneLinkPairedDevices": "Dispositivos pareados",
+  "phoneLinkNoPairedDevices": "Nenhum celular pareado ainda. Escaneie o código QR ou insira o código no celular.",
+  "phoneLinkConnected": "Conectado",
+  "phoneLinkConnecting": "Conectando…",
+  "phoneLinkDisconnected": "Desconectado",
+  "phoneLinkScanSection": "Escanear código QR",
+  "phoneLinkScanQr": "Escanear QR do computador",
+  "phoneLinkScanHint": "Posicione o código QR exibido em «Conexão móvel» no computador dentro da moldura",
+  "phoneLinkInvalidQr": "Código QR de pareamento do LumenFlow inválido",
+  "phoneLinkManualSection": "Pareamento manual",
+  "phoneLinkHostIpPlaceholder": "IP LAN do computador (ex.: 192.168.1.10)",
+  "phoneLinkPortPlaceholder": "Porta",
+  "phoneLinkCodePlaceholder": "Código de 6 dígitos",
+  "phoneLinkPairConnect": "Parear e conectar",
+  "phoneLinkConnectedHostSection": "Computador pareado",
+  "phoneLinkConnect": "Conectar",
+  "phoneLinkDisconnect": "Desconectar",
+  "phoneLinkUnpair": "Desparear",
+  "phoneLinkRemoteSection": "Execução remota no computador",
+  "phoneLinkRemoteExecution": "Executar conversas pelo computador",
+  "phoneLinkRemoteExecutionDesc": "Usa os provedores de IA, terminal e ferramentas MCP do computador com aprovação no celular",
+  "phoneLinkSyncSection": "Sincronização na LAN",
+  "phoneLinkSyncPullTitle": "Sincronizar do computador para o celular",
+  "phoneLinkSyncPullDesc": "Baixar todas as conversas, memórias, fichas de personagem e ajustes do computador",
+  "phoneLinkSyncPullConfirm": "Substituir os dados locais pelos dados completos do computador?",
+  "phoneLinkSyncPushTitle": "Sincronizar do celular para o computador",
+  "phoneLinkSyncPushDesc": "Enviar todas as conversas, memórias, fichas de personagem e ajustes para o computador",
+  "phoneLinkSyncPushConfirm": "Substituir os dados do computador pelos dados completos deste celular?",
+  "phoneLinkSyncSuccess": "Sincronização concluída",
+  "phoneLinkSyncPushDone": "{conversations} conversas, {memories} memórias globais e todos os anexos, fichas e ajustes foram enviados ao computador.",
+  "@phoneLinkSyncPushDone": {
+    "placeholders": {
+      "conversations": {
+        "type": "int"
+      },
+      "memories": {
+        "type": "int"
+      }
+    }
+  },
+  "phoneLinkSendHandoff": "Continuar conversa no dispositivo pareado",
+  "phoneLinkHandoffSent": "A conversa atual foi enviada ao dispositivo pareado.",
+  "phoneLinkHandoffReceivedTitle": "Conversa recebida",
+  "phoneLinkHandoffReceivedMessage": "«{title}» importada de «{device}». Abrir agora?",
+  "@phoneLinkHandoffReceivedMessage": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneLinkHandoffOpenNow": "Abrir agora",
+  "phoneLinkAutoSync": "Continuidade fluida de conversas",
+  "phoneLinkAutoSyncDesc": "Sincroniza a mesma conversa em tempo real nos dois sentidos na rede local e atualiza automaticamente ao reconectar"
 }

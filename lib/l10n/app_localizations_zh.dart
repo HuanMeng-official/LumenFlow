@@ -3136,4 +3136,148 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mcpApprovalDestructiveWarning => '该工具声明为破坏性操作，可能删除或覆盖数据，请仔细核对参数。';
+
+  @override
+  String get phoneLinkTitle => '手机连接';
+
+  @override
+  String get phoneLinkHostSection => '电脑端连接服务';
+
+  @override
+  String get phoneLinkLanOnlyNote => '仅支持同一局域网（Wi-Fi）内直连，全程采用 X25519 与 AES-256-GCM 端到端加密。';
+
+  @override
+  String get phoneLinkEnableHost => '启用局域网连接';
+
+  @override
+  String get phoneLinkEnableHostDesc => '开启后，手机端可通过扫描二维码或输入配对码连接本机';
+
+  @override
+  String phoneLinkHostRunning(String address) {
+    return '运行中 · $address';
+  }
+
+  @override
+  String get phoneLinkPairingSection => '扫码或配对码连接';
+
+  @override
+  String get phoneLinkPairingCodeLabel => '6 位一次性配对码（5 分钟有效）';
+
+  @override
+  String get phoneLinkRefreshCode => '刷新配对码';
+
+  @override
+  String get phoneLinkPairedDevices => '已配对设备';
+
+  @override
+  String get phoneLinkNoPairedDevices => '暂无已配对手机，请使用手机端扫码或输入配对码连接。';
+
+  @override
+  String get phoneLinkConnected => '已连接';
+
+  @override
+  String get phoneLinkConnecting => '连接中…';
+
+  @override
+  String get phoneLinkDisconnected => '未连接';
+
+  @override
+  String get phoneLinkScanSection => '扫描二维码连接';
+
+  @override
+  String get phoneLinkScanQr => '扫描电脑二维码';
+
+  @override
+  String get phoneLinkScanHint => '请将电脑端「手机连接」页面的二维码置于框内';
+
+  @override
+  String get phoneLinkInvalidQr => '未识别到有效的 LumenFlow 配对二维码';
+
+  @override
+  String get phoneLinkManualSection => '手动配对';
+
+  @override
+  String get phoneLinkHostIpPlaceholder => '电脑局域网 IP（如 192.168.1.10）';
+
+  @override
+  String get phoneLinkPortPlaceholder => '端口';
+
+  @override
+  String get phoneLinkCodePlaceholder => '6 位配对码';
+
+  @override
+  String get phoneLinkPairConnect => '配对并连接';
+
+  @override
+  String get phoneLinkConnectedHostSection => '已配对电脑';
+
+  @override
+  String get phoneLinkConnect => '连接';
+
+  @override
+  String get phoneLinkDisconnect => '断开连接';
+
+  @override
+  String get phoneLinkUnpair => '取消配对';
+
+  @override
+  String get phoneLinkRemoteSection => '远程调用电脑端能力';
+
+  @override
+  String get phoneLinkRemoteExecution => '通过电脑执行对话';
+
+  @override
+  String get phoneLinkRemoteExecutionDesc => '开启后，手机发送的对话将由电脑端执行，复用电脑的 AI 配置、桌面终端与 MCP 工具，敏感操作仍在手机端确认';
+
+  @override
+  String get phoneLinkSyncSection => '局域网数据同步';
+
+  @override
+  String get phoneLinkSyncPullTitle => '从电脑同步到手机';
+
+  @override
+  String get phoneLinkSyncPullDesc => '拉取电脑端全部对话、记忆、角色卡与设置并覆盖本机';
+
+  @override
+  String get phoneLinkSyncPullConfirm => '将使用电脑端的完整数据覆盖本机对话、记忆、角色卡与设置，确定继续吗？';
+
+  @override
+  String get phoneLinkSyncPushTitle => '从手机同步到电脑';
+
+  @override
+  String get phoneLinkSyncPushDesc => '将本机全部对话、记忆、角色卡与设置同步至电脑端';
+
+  @override
+  String get phoneLinkSyncPushConfirm => '将使用手机端的完整数据覆盖电脑端对话、记忆、角色卡与设置，确定继续吗？';
+
+  @override
+  String get phoneLinkSyncSuccess => '同步完成';
+
+  @override
+  String phoneLinkSyncPushDone(int conversations, int memories) {
+    return '已向电脑同步 $conversations 条对话、$memories 条全局记忆及全部附件、角色卡与设置。';
+  }
+
+  @override
+  String get phoneLinkSendHandoff => '跨设备接力当前对话';
+
+  @override
+  String get phoneLinkHandoffSent => '已将当前对话接力发送至对端设备。';
+
+  @override
+  String get phoneLinkHandoffReceivedTitle => '收到跨设备接力对话';
+
+  @override
+  String phoneLinkHandoffReceivedMessage(String device, String title) {
+    return '来自「$device」的对话「$title」已导入，是否立即打开继续聊？';
+  }
+
+  @override
+  String get phoneLinkHandoffOpenNow => '立即打开';
+
+  @override
+  String get phoneLinkAutoSync => '同一对话无缝流转';
+
+  @override
+  String get phoneLinkAutoSyncDesc => '连接同一局域网时，电脑与手机实时双向同步同一对话，断线重连后自动补齐最新进度';
 }

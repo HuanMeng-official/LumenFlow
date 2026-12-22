@@ -1,0 +1,819 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:http/http.dart' as http;
+
+import '../../ai/contracts/cancellation_token.dart';
+import '../../ai/contracts/tool_approval.dart';
+import '../../ai/mcp/guarded_mcp_tool_executor.dart';
+import '../../ai/tools/builtin_shell_tool.dart';
+import '../../ai/tools/shell_environment.dart';
+import '../../l10n/app_localizations.dart';
+import '../../l10n/app_localizations_en.dart';
+import '../../l10n/app_localizations_zh.dart';
+import '../../models/message.dart';
+import '../conversation_service.dart';
+import '../full_backup_service.dart';
+import '../preset_repository.dart';
+import '../settings_service.dart';
+import 'phone_link_crypto.dart';
+import 'phone_link_models.dart';
+
+class PhoneLinkException implements Exception {
+  const PhoneLinkException(this.message, {this.statusCode});
+
+  final String message;
+  final int? statusCode;
+
+  @override
+  String toString() => message;
+}
+
+/// 手机端局域网连接客户端。
+///
+/// 职责：
+/// 1. 仅允许连接私有局域网 / 回环地址（强制校验 [isAllowedLanAddress]）。
+/// 2. 执行 X25519 + 6 位配对码加密握手并持久化凭据。
+/// 3. 维护加密 WebSocket 通道，处理远程流式对话、电脑端 Shell/MCP 权限弹窗审批、
+///    以及接收电脑端推送的对话接力。
+/// 4. 提供一键拉取/推送加密整库同步与向电脑端发送对话接力接口。
+class PhoneLinkClient {
+  PhoneLinkClient({
+    http.Client? httpClient,
+    FullBackupService? fullBackupService,
+    ConversationService? conversationService,
+    SettingsService? settingsService,
+    this.onConnectionStateChanged,
+    this.onIncomingHandoff,
+    this.onLiveConversationUpdate,
+    this.l10nProvider,
+    this.autoSyncEnabledProvider,
+  }) : _httpClient = httpClient ?? http.Client(),
+       _ownsHttpClient = httpClient == null,
+       _fullBackupService = fullBackupService ?? FullBackupService(),
+       _conversationService = conversationService ?? ConversationService(),
+       _settingsService = settingsService ?? SettingsService();
+
+  final http.Client _httpClient;
+  final bool _ownsHttpClient;
+  final FullBackupService _fullBackupService;
+  final ConversationService _conversationService;
+  final SettingsService _settingsService;
+
+  final void Function(PhoneLinkConnectionState state)? onConnectionStateChanged;
+  final void Function(PhoneLinkHandoffEvent event)? onIncomingHandoff;
+  final void Function(PhoneLinkLiveUpdateEvent event)? onLiveConversationUpdate;
+  final AppLocalizations Function()? l10nProvider;
+  final bool Function()? autoSyncEnabledProvider;
+
+  bool get _isAutoSyncEnabled => autoSyncEnabledProvider?.call() ?? true;
+
+  PairedHostConfig? _hostConfig;
+  WebSocket? _socket;
+  Timer? _heartbeatTimer;
+  PhoneLinkConnectionState _state = PhoneLinkConnectionState.disconnected;
+
+  final Map<String, StreamController<Map<String, dynamic>>> _activeStreams = {};
+  ShellApprovalCallback? _remoteShellApprovalHandler;
+  McpApprovalCallback? _remoteMcpApprovalHandler;
+
+  PhoneLinkConnectionState get state => _state;
+  PairedHostConfig? get hostConfig => _hostConfig;
+  bool get isConnected =>
+      _state == PhoneLinkConnectionState.connected &&
+      _socket != null &&
+      _socket!.readyState == WebSocket.open;
+
+  void setHostConfig(PairedHostConfig? config) {
+    _hostConfig = config;
+  }
+
+  void setApprovalHandlers({
+    ShellApprovalCallback? onShellApproval,
+    McpApprovalCallback? onMcpApproval,
+  }) {
+    _remoteShellApprovalHandler = onShellApproval;
+    _remoteMcpApprovalHandler = onMcpApproval;
+  }
+
+  /// 使用局域网 IP、端口与 6 位一次性配对码与电脑端完成加密配对。
+  Future<PairedHostConfig> pair({
+    required String host,
+    required int port,
+    required String code,
+    required String deviceId,
+    required String deviceName,
+  }) async {
+    final trimmedHost = host.trim();
+    final cleanCode = code.replaceAll(RegExp(r'\s+'), '');
+    if (!isAllowedLanAddress(trimmedHost)) {
+      throw const PhoneLinkException(
+        'Only private LAN IP addresses are allowed.',
+      );
+    }
+    if (port <= 0 || port > 65535) {
+      throw const PhoneLinkException('Invalid port number.');
+    }
+    if (!RegExp(r'^\d{6}$').hasMatch(cleanCode)) {
+      throw const PhoneLinkException('Pairing code must be 6 digits.');
+    }
+
+    final clientKeyPair = await PhoneLinkCrypto.generateEphemeralKeyPair();
+    final clientPublicKey = await PhoneLinkCrypto.extractPublicKeyBase64(
+      clientKeyPair,
+    );
+
+    final uri = Uri(
+      scheme: 'http',
+      host: trimmedHost,
+      port: port,
+      path: '/api/v1/pair',
+    );
+
+    final http.Response resp;
+    try {
+      resp = await _httpClient
+          .post(
+            uri,
+            headers: const {'content-type': 'application/json'},
+            body: jsonEncode(<String, dynamic>{
+              'code': cleanCode,
+              'deviceId': deviceId,
+              'deviceName': deviceName,
+              'clientPublicKey': clientPublicKey,
+            }),
+          )
+          .timeout(const Duration(seconds: 10));
+    } catch (e) {
+      throw PhoneLinkException('Unable to reach desktop host: $e');
+    }
+
+    if (resp.statusCode != HttpStatus.ok) {
+      String detail = 'Pairing failed (${resp.statusCode})';
+      try {
+        final map = jsonDecode(resp.body);
+        if (map is Map && map['error'] != null) {
+          detail = map['error'].toString();
+        }
+      } catch (_) {}
+      throw PhoneLinkException(detail, statusCode: resp.statusCode);
+    }
+
+    final decoded = jsonDecode(resp.body) as Map<String, dynamic>;
+    final serverPublicKey = decoded['serverPublicKey']?.toString() ?? '';
+    final encryptedBundle = decoded['encryptedBundle'];
+    if (serverPublicKey.isEmpty || encryptedBundle is! Map) {
+      throw const PhoneLinkException('Invalid pairing response from host.');
+    }
+
+    final sharedSecret = await PhoneLinkCrypto.deriveSharedSecretBase64(
+      localKeyPair: clientKeyPair,
+      remotePublicKeyBase64: serverPublicKey,
+      pairingCode: cleanCode,
+    );
+    final bundle = await PhoneLinkCrypto.decryptJson(
+      encryptedBundle.cast<String, dynamic>(),
+      sharedSecret,
+    );
+
+    final config = PairedHostConfig(
+      hostId: bundle['hostId']?.toString() ?? '',
+      hostName: bundle['hostName']?.toString() ?? trimmedHost,
+      host: trimmedHost,
+      port: port,
+      deviceId: deviceId,
+      authToken: bundle['authToken']?.toString() ?? '',
+      sharedSecretBase64: sharedSecret,
+      pairedAt: DateTime.now(),
+    );
+    _hostConfig = config;
+    return config;
+  }
+
+  /// 建立到已配对电脑端的加密 WebSocket 长连接。
+  Future<void> connect([PairedHostConfig? config]) async {
+    final target = config ?? _hostConfig;
+    if (target == null) {
+      throw const PhoneLinkException('No paired desktop host configured.');
+    }
+    if (!isAllowedLanAddress(target.host)) {
+      throw const PhoneLinkException(
+        'Only private LAN IP addresses are allowed.',
+      );
+    }
+    _hostConfig = target;
+
+    await disconnect();
+    _setState(PhoneLinkConnectionState.connecting);
+
+    try {
+      final ws = await WebSocket.connect(
+        target.wsUri('/api/v1/ws').toString(),
+        headers: _authHeaders(target),
+      ).timeout(const Duration(seconds: 8));
+
+      _socket = ws;
+      _setState(PhoneLinkConnectionState.connected);
+
+      _heartbeatTimer = Timer.periodic(const Duration(seconds: 25), (_) {
+        unawaited(_sendEncryptedWs({'type': 'ping'}));
+      });
+
+      // 连上电脑后立即交换同步清单，自动补齐离线期间的对话进展。
+      unawaited(sendSyncManifest());
+
+      var receiveQueue = Future<void>.value();
+      ws.listen(
+        (dynamic raw) {
+          if (raw is! String) return;
+          receiveQueue = receiveQueue
+              .then((_) => _handleWsFrame(raw))
+              .catchError((Object _) {});
+        },
+        onDone: () => _handleDisconnected(ws),
+        onError: (_) => _handleDisconnected(ws),
+        cancelOnError: true,
+      );
+    } catch (e) {
+      _setState(PhoneLinkConnectionState.disconnected);
+      throw PhoneLinkException('Failed to connect to desktop host: $e');
+    }
+  }
+
+  Future<void> disconnect() async {
+    _heartbeatTimer?.cancel();
+    _heartbeatTimer = null;
+
+    final ws = _socket;
+    _socket = null;
+    if (ws != null) {
+      try {
+        await ws.close();
+      } catch (_) {}
+    }
+
+    _failAllActiveStreams('Disconnected from desktop host.');
+    _setState(PhoneLinkConnectionState.disconnected);
+  }
+
+  Future<PhoneLinkHostCapabilities> fetchHostCapabilities() async {
+    final config = _requireConfig();
+    final resp = await _httpClient
+        .get(config.httpUri('/api/v1/status'), headers: _authHeaders(config))
+        .timeout(const Duration(seconds: 8));
+    if (resp.statusCode != HttpStatus.ok) {
+      throw PhoneLinkException(
+        'Host status request failed (${resp.statusCode})',
+        statusCode: resp.statusCode,
+      );
+    }
+    final map = jsonDecode(resp.body) as Map<String, dynamic>;
+    return PhoneLinkHostCapabilities.fromJson(map);
+  }
+
+  /// 从电脑端拉取加密整库备份并还原到手机本地。
+  Future<FullBackupRestoreResult> pullFullSyncFromHost() async {
+    final config = _requireConfig();
+    final resp = await _httpClient
+        .get(
+          config.httpUri('/api/v1/sync/backup'),
+          headers: _authHeaders(config),
+        )
+        .timeout(const Duration(minutes: 2));
+    if (resp.statusCode != HttpStatus.ok) {
+      throw PhoneLinkException(
+        'Failed to pull backup from desktop (${resp.statusCode})',
+        statusCode: resp.statusCode,
+      );
+    }
+    final passphrase = await PhoneLinkCrypto.deriveBackupPassphrase(
+      config.sharedSecretBase64,
+    );
+    return _fullBackupService.importFullBackup(
+      resp.bodyBytes,
+      passphrase: passphrase,
+    );
+  }
+
+  /// 将手机本地整库加密打包推送到电脑端并还原。
+  Future<FullBackupExportResult> pushFullSyncToHost() async {
+    final config = _requireConfig();
+    final passphrase = await PhoneLinkCrypto.deriveBackupPassphrase(
+      config.sharedSecretBase64,
+    );
+    final exported = await _fullBackupService.exportFullBackup(
+      passphrase: passphrase,
+    );
+    final resp = await _httpClient
+        .post(
+          config.httpUri('/api/v1/sync/backup'),
+          headers: <String, String>{
+            ..._authHeaders(config),
+            'content-type': 'application/octet-stream',
+          },
+          body: exported.bytes,
+        )
+        .timeout(const Duration(minutes: 2));
+    if (resp.statusCode != HttpStatus.ok) {
+      throw PhoneLinkException(
+        'Failed to push backup to desktop (${resp.statusCode})',
+        statusCode: resp.statusCode,
+      );
+    }
+    return exported;
+  }
+
+  /// 将手机端当前对话一键接力推送到电脑端。
+  Future<void> pushConversationHandoff(
+    String conversationId,
+    AppLocalizations l10n,
+  ) async {
+    final config = _requireConfig();
+    final archiveBytes = await _conversationService.exportConversationArchive(
+      conversationId,
+      l10n,
+      includeCharacter: true,
+    );
+    final envelope = await PhoneLinkCrypto.encryptJson(
+      <String, dynamic>{'archiveBase64': base64Encode(archiveBytes)},
+      config.sharedSecretBase64,
+    );
+    final resp = await _httpClient
+        .post(
+          config.httpUri('/api/v1/handoff'),
+          headers: <String, String>{
+            ..._authHeaders(config),
+            'content-type': 'application/json',
+          },
+          body: jsonEncode(envelope),
+        )
+        .timeout(const Duration(seconds: 30));
+    if (resp.statusCode != HttpStatus.ok) {
+      throw PhoneLinkException(
+        'Conversation handoff failed (${resp.statusCode})',
+        statusCode: resp.statusCode,
+      );
+    }
+  }
+
+  /// 静默将手机端发生变更的会话实时同步到已连接的电脑端（同一会话原地更新）。
+  Future<void> pushConversationSyncUpsert(
+    String conversationId, {
+    AppLocalizations? l10n,
+  }) async {
+    if (!isConnected || !_isAutoSyncEnabled) return;
+    final conv = await _conversationService.getConversationById(conversationId);
+    if (conv == null ||
+        conv.messages.isEmpty ||
+        conv.messages.any((m) => m.status == MessageStatus.sending)) {
+      return;
+    }
+    final archiveBytes = await _conversationService.exportConversationArchive(
+      conversationId,
+      l10n ?? _resolveL10n(),
+      includeCharacter: true,
+    );
+    await _sendEncryptedWs(<String, dynamic>{
+      'type': 'conv_upsert',
+      'conversationId': conv.id,
+      'title': conv.title,
+      'updatedAtMs': conv.updatedAt.millisecondsSinceEpoch,
+      'openPrompt': false,
+      'archiveBase64': base64Encode(archiveBytes),
+    });
+  }
+
+  /// 将手机端删除会话的操作同步到已连接的电脑端。
+  Future<void> pushConversationSyncDelete(String conversationId) async {
+    if (!isConnected || !_isAutoSyncEnabled || conversationId.isEmpty) return;
+    await _sendEncryptedWs(<String, dynamic>{
+      'type': 'conv_delete',
+      'conversationId': conversationId,
+    });
+  }
+
+  /// 主动向电脑端发送本地会话同步清单，触发双向增量对齐。
+  Future<void> sendSyncManifest() async {
+    if (!isConnected || !_isAutoSyncEnabled) return;
+    try {
+      final manifest = await _conversationService.getConversationSyncManifest();
+      final items = manifest
+          .where((entry) => entry.messageCount > 0)
+          .map(
+            (entry) => <String, dynamic>{
+              'id': entry.id,
+              'updatedAtMs': entry.updatedAtMs,
+              'messageCount': entry.messageCount,
+            },
+          )
+          .toList(growable: false);
+      await _sendEncryptedWs(<String, dynamic>{
+        'type': 'sync_manifest',
+        'conversations': items,
+      });
+    } catch (_) {}
+  }
+
+  /// 远程代理对话：将消息发送给电脑端执行（复用电脑模型、桌面 Shell 与 MCP 工具），
+  /// 并以与 `AIService.sendMessageStreaming` 完全一致的事件流格式返回。
+  Stream<Map<String, dynamic>> streamRemoteChat({
+    required String message,
+    required List<Message> history,
+    required String conversationId,
+    bool thinkingMode = false,
+    String presetSystemPrompt = '',
+    String worldInfoBlock = '',
+    String beforePresetWorldInfoBlock = '',
+    String afterPresetWorldInfoBlock = '',
+    String globalMemoryBlock = '',
+    String memoryBlock = '',
+    CancellationToken? cancellationToken,
+  }) {
+    final controller = StreamController<Map<String, dynamic>>();
+    final requestId = PhoneLinkCrypto.generateRandomToken(byteLength: 12);
+    void Function()? removeCancelListener;
+
+    Future<void> sendCancel() async {
+      await _sendEncryptedWs(<String, dynamic>{
+        'type': 'remote_chat_cancel',
+        'requestId': requestId,
+      });
+    }
+
+    controller.onListen = () async {
+      if (!isConnected) {
+        try {
+          await connect();
+        } catch (e) {
+          if (!controller.isClosed) {
+            controller.addError(e);
+            await controller.close();
+          }
+          return;
+        }
+      }
+
+      _activeStreams[requestId] = controller;
+
+      if (cancellationToken != null) {
+        removeCancelListener = cancellationToken.addListener(() {
+          unawaited(sendCancel());
+          _activeStreams.remove(requestId);
+          if (!controller.isClosed) {
+            unawaited(controller.close());
+          }
+        });
+        unawaited(
+          controller.done.whenComplete(() {
+            removeCancelListener?.call();
+            removeCancelListener = null;
+          }),
+        );
+      }
+
+      try {
+        await _sendEncryptedWs(<String, dynamic>{
+          'type': 'remote_chat_start',
+          'requestId': requestId,
+          'conversationId': conversationId,
+          'message': message,
+          'history': history.map((m) => m.toJson()).toList(growable: false),
+          'thinkingMode': thinkingMode,
+          'presetSystemPrompt': presetSystemPrompt,
+          'worldInfoBlock': worldInfoBlock,
+          'beforePresetWorldInfoBlock': beforePresetWorldInfoBlock,
+          'afterPresetWorldInfoBlock': afterPresetWorldInfoBlock,
+          'globalMemoryBlock': globalMemoryBlock,
+          'memoryBlock': memoryBlock,
+        });
+      } catch (e) {
+        _activeStreams.remove(requestId);
+        removeCancelListener?.call();
+        if (!controller.isClosed) {
+          controller.addError(e);
+          await controller.close();
+        }
+      }
+    };
+
+    controller.onCancel = () async {
+      removeCancelListener?.call();
+      if (_activeStreams.remove(requestId) != null) {
+        await sendCancel();
+      }
+    };
+
+    return controller.stream;
+  }
+
+  Future<void> _handleWsFrame(String raw) async {
+    final config = _hostConfig;
+    if (config == null) return;
+
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return;
+      final message = await PhoneLinkCrypto.decryptJson(
+        decoded.cast<String, dynamic>(),
+        config.sharedSecretBase64,
+      );
+      final type = message['type']?.toString() ?? '';
+
+      switch (type) {
+        case 'pong':
+          return;
+        case 'remote_chat_event':
+          final requestId = message['requestId']?.toString() ?? '';
+          final event = message['event'];
+          final controller = _activeStreams[requestId];
+          if (controller != null && !controller.isClosed && event is Map) {
+            controller.add(event.cast<String, dynamic>());
+          }
+          return;
+        case 'remote_chat_done':
+          final requestId = message['requestId']?.toString() ?? '';
+          final controller = _activeStreams.remove(requestId);
+          if (controller != null && !controller.isClosed) {
+            // 不阻塞 receiveQueue 等待下游 cancel/finalize，立即关闭流让 ChatSendController 触发 onDone。
+            unawaited(controller.close());
+          }
+          return;
+        case 'remote_chat_error':
+          final requestId = message['requestId']?.toString() ?? '';
+          final err = message['error']?.toString() ?? 'Remote execution failed';
+          final controller = _activeStreams.remove(requestId);
+          if (controller != null && !controller.isClosed) {
+            controller.addError(PhoneLinkException(err));
+            unawaited(controller.close());
+          }
+          return;
+        case 'approval_request':
+          unawaited(_handleApprovalRequest(message));
+          return;
+        case 'handoff_push':
+          await _handleIncomingConvUpsert(message, forceOpenPrompt: true);
+          return;
+        case 'conv_upsert':
+          await _handleIncomingConvUpsert(
+            message,
+            forceOpenPrompt: message['openPrompt'] == true,
+          );
+          return;
+        case 'conv_delete':
+          await _handleIncomingConvDelete(message);
+          return;
+        case 'sync_manifest':
+          unawaited(_handleSyncManifest(message));
+          return;
+      }
+    } catch (_) {
+      // Ignore malformed / tampered frames.
+    }
+  }
+
+  Future<void> _handleApprovalRequest(Map<String, dynamic> message) async {
+    final approvalId = message['approvalId']?.toString() ?? '';
+    final kind = message['kind']?.toString() ?? '';
+    if (approvalId.isEmpty) return;
+
+    var decision = ToolApprovalDecision.deny;
+    try {
+      if (kind == 'shell' && _remoteShellApprovalHandler != null) {
+        final shellId = message['shellId']?.toString() ?? 'pwsh';
+        final shellKind = ShellKind.values.firstWhere(
+          (k) => k.id == shellId,
+          orElse: () => ShellKind.pwsh,
+        );
+        final req = ShellCommandRequest(
+          shell: DetectedShell(kind: shellKind, executablePath: shellId),
+          command: message['command']?.toString() ?? '',
+          workingDirectory: message['workingDirectory']?.toString() ?? '',
+          timeout: Duration(
+            seconds: (message['timeoutSeconds'] is num)
+                ? (message['timeoutSeconds'] as num).toInt()
+                : BuiltInShellTool.defaultTimeoutSeconds,
+          ),
+        );
+        decision = await _remoteShellApprovalHandler!(req);
+      } else if (kind == 'mcp' && _remoteMcpApprovalHandler != null) {
+        final rawArgs = message['arguments'];
+        final rawAnnotations = message['annotations'];
+        final req = McpToolApprovalRequest(
+          prefixedName: message['prefixedName']?.toString() ?? '',
+          serverId: message['serverId']?.toString() ?? '',
+          serverName: message['serverName']?.toString() ?? 'MCP',
+          toolName: message['toolName']?.toString() ?? '',
+          toolTitle: message['toolTitle']?.toString(),
+          description: message['description']?.toString() ?? '',
+          arguments: rawArgs is Map
+              ? rawArgs.cast<String, dynamic>()
+              : const <String, dynamic>{},
+          argumentsJson: message['argumentsJson']?.toString() ?? '{}',
+          annotations: rawAnnotations is Map
+              ? rawAnnotations.cast<String, dynamic>()
+              : null,
+        );
+        decision = await _remoteMcpApprovalHandler!(req);
+      }
+    } catch (_) {
+      decision = ToolApprovalDecision.deny;
+    }
+
+    await _sendEncryptedWs(<String, dynamic>{
+      'type': 'approval_response',
+      'approvalId': approvalId,
+      'decision': decision.name,
+    });
+  }
+
+  Future<void> _handleSyncManifest(Map<String, dynamic> message) async {
+    if (!_isAutoSyncEnabled || !isConnected) return;
+    final rawList = message['conversations'];
+    final peerById = <String, ({int updatedAtMs, int messageCount})>{};
+    if (rawList is List) {
+      for (final item in rawList) {
+        if (item is! Map) continue;
+        final id = item['id']?.toString() ?? '';
+        if (id.isEmpty) continue;
+        final updatedAtMs = (item['updatedAtMs'] is num)
+            ? (item['updatedAtMs'] as num).toInt()
+            : 0;
+        final messageCount = (item['messageCount'] is num)
+            ? (item['messageCount'] as num).toInt()
+            : 0;
+        peerById[id] = (updatedAtMs: updatedAtMs, messageCount: messageCount);
+      }
+    }
+
+    final localManifest = await _conversationService
+        .getConversationSyncManifest();
+    final l10n = _resolveL10n();
+    for (final local in localManifest) {
+      if (local.messageCount <= 0) continue;
+      final peer = peerById[local.id];
+      final localIsNewer =
+          peer == null ||
+          local.updatedAtMs > peer.updatedAtMs ||
+          (local.updatedAtMs == peer.updatedAtMs &&
+              local.messageCount > peer.messageCount);
+      if (!localIsNewer) continue;
+      try {
+        await pushConversationSyncUpsert(local.id, l10n: l10n);
+      } catch (_) {}
+    }
+  }
+
+  Future<void> _handleIncomingConvUpsert(
+    Map<String, dynamic> message, {
+    required bool forceOpenPrompt,
+  }) async {
+    if (!forceOpenPrompt && !_isAutoSyncEnabled) return;
+    final archiveBase64 = message['archiveBase64']?.toString() ?? '';
+    if (archiveBase64.isEmpty) return;
+    final fromDeviceName =
+        message['fromDeviceName']?.toString() ??
+        _hostConfig?.hostName ??
+        'Desktop';
+    try {
+      final bytes = base64Decode(archiveBase64);
+      final l10n = _resolveL10n();
+      final result = await _conversationService.upsertSyncedConversationArchive(
+        bytes: bytes,
+        l10n: l10n,
+        settingsService: _settingsService,
+        forceOverwrite: forceOpenPrompt,
+      );
+      final merged = result.conversation;
+      final now = DateTime.now();
+      if (result.applied) {
+        if (merged.promptPresetEnabled) {
+          try {
+            await PresetRepository.instance.ensureLoaded(force: true);
+          } catch (_) {}
+        }
+        _conversationService.clearCache();
+        onLiveConversationUpdate?.call(
+          PhoneLinkLiveUpdateEvent(
+            type: PhoneLinkLiveUpdateType.upsert,
+            conversationId: merged.id,
+            title: merged.title,
+            fromDeviceName: fromDeviceName,
+            receivedAt: now,
+          ),
+        );
+      }
+      if (forceOpenPrompt) {
+        onIncomingHandoff?.call(
+          PhoneLinkHandoffEvent(
+            conversationId: merged.id,
+            title: merged.title,
+            fromDeviceName: fromDeviceName,
+            receivedAt: now,
+          ),
+        );
+      }
+    } catch (_) {
+      // Ignore invalid handoff / sync archive.
+    }
+  }
+
+  Future<void> _handleIncomingConvDelete(Map<String, dynamic> message) async {
+    if (!_isAutoSyncEnabled) return;
+    final conversationId = message['conversationId']?.toString() ?? '';
+    if (conversationId.isEmpty) return;
+    final fromDeviceName =
+        message['fromDeviceName']?.toString() ??
+        _hostConfig?.hostName ??
+        'Desktop';
+    try {
+      await _conversationService.runWithoutSyncBroadcast(
+        () => _conversationService.deleteConversation(conversationId),
+      );
+      _conversationService.clearCache();
+      onLiveConversationUpdate?.call(
+        PhoneLinkLiveUpdateEvent(
+          type: PhoneLinkLiveUpdateType.delete,
+          conversationId: conversationId,
+          fromDeviceName: fromDeviceName,
+          receivedAt: DateTime.now(),
+        ),
+      );
+    } catch (_) {}
+  }
+
+  Future<void> _sendEncryptedWs(Map<String, dynamic> payload) async {
+    final ws = _socket;
+    final config = _hostConfig;
+    if (ws == null || ws.readyState != WebSocket.open || config == null) {
+      return;
+    }
+    final envelope = await PhoneLinkCrypto.encryptJson(
+      payload,
+      config.sharedSecretBase64,
+    );
+    if (ws.readyState != WebSocket.open) return;
+    ws.add(jsonEncode(envelope));
+  }
+
+  void _handleDisconnected(WebSocket ws) {
+    if (!identical(_socket, ws)) return;
+    _heartbeatTimer?.cancel();
+    _heartbeatTimer = null;
+    _socket = null;
+    _failAllActiveStreams('Connection to desktop host closed.');
+    _setState(PhoneLinkConnectionState.disconnected);
+  }
+
+  void _failAllActiveStreams(String message) {
+    final active = Map<String, StreamController<Map<String, dynamic>>>.of(
+      _activeStreams,
+    );
+    _activeStreams.clear();
+    for (final controller in active.values) {
+      if (!controller.isClosed) {
+        controller.addError(PhoneLinkException(message));
+        unawaited(controller.close());
+      }
+    }
+  }
+
+  PairedHostConfig _requireConfig() {
+    final config = _hostConfig;
+    if (config == null) {
+      throw const PhoneLinkException('No paired desktop host configured.');
+    }
+    if (!isAllowedLanAddress(config.host)) {
+      throw const PhoneLinkException(
+        'Only private LAN IP addresses are allowed.',
+      );
+    }
+    return config;
+  }
+
+  Map<String, String> _authHeaders(PairedHostConfig config) => <String, String>{
+    HttpHeaders.authorizationHeader: 'Bearer ${config.authToken}',
+    'x-lumenflow-device-id': config.deviceId,
+  };
+
+  void _setState(PhoneLinkConnectionState next) {
+    if (_state == next) return;
+    _state = next;
+    onConnectionStateChanged?.call(next);
+  }
+
+  AppLocalizations _resolveL10n() {
+    final provided = l10nProvider?.call();
+    if (provided != null) return provided;
+    return Platform.localeName.toLowerCase().startsWith('zh')
+        ? AppLocalizationsZh()
+        : AppLocalizationsEn();
+  }
+
+  Future<void> dispose() async {
+    await disconnect();
+    if (_ownsHttpClient) {
+      _httpClient.close();
+    }
+  }
+}

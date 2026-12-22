@@ -492,7 +492,19 @@ class SettingsService {
     return future;
   }
 
-  /// 解析指定会话绑定的平台与模型配置；未绑定或绑定平台已被删除时安全回退到全局默认配置。
+  /// 判断平台在当前设备上是否可用（已配置 API Key，或为无需密钥的本地/自定义端点）。
+  static bool isPlatformUsable(AIPlatform platform) {
+    if (platform.isConfigured) return true;
+    if (platform.type == 'lmstudio') return true;
+    if (platform.type == 'other' &&
+        platform.endpoint.trim().isNotEmpty &&
+        !platform.endpoint.contains('YOUR_LLM_ADDRESS')) {
+      return true;
+    }
+    return false;
+  }
+
+  /// 解析指定会话绑定的平台与模型配置；未绑定、绑定平台已被删除或当前设备未配置时安全回退到全局默认配置。
   Future<ActivePlatformConfig> resolvePlatformConfig({
     String? platformId,
     String? model,
@@ -505,8 +517,9 @@ class SettingsService {
 
     if (normalizedPlatformId.isNotEmpty) {
       final target = await getPlatformById(normalizedPlatformId);
-      if (target == null) {
-        // 绑定的平台已被删除，回退到全局默认平台及其默认模型，避免跨平台模型名不兼容。
+      if (target == null || !isPlatformUsable(target)) {
+        // 绑定的平台已被删除，或跨设备导入/接力后当前设备未配置该平台：
+        // 安全回退到当前设备的全局默认平台及其默认模型，避免输入框被禁用或发送失败。
         return getActivePlatformConfig();
       }
       final resolvedModel = normalizedModel.isNotEmpty
@@ -532,6 +545,48 @@ class SettingsService {
       apiKey: fallback.apiKey,
       model: normalizedModel,
       apiType: fallback.apiType,
+    );
+  }
+
+  /// 校验跨设备接力或导入会话所携带的平台/模型绑定在当前设备是否可用；
+  /// 若目标平台在本机未配置或模型不兼容，自动回退为跟随本机全局默认或平台默认模型。
+  Future<({String platformId, String model})> sanitizeConversationModelBinding({
+    required String platformId,
+    required String model,
+  }) async {
+    final normalizedPlatformId = platformId.trim();
+    final normalizedModel = model.trim();
+    if (normalizedPlatformId.isEmpty && normalizedModel.isEmpty) {
+      return (platformId: '', model: '');
+    }
+
+    if (normalizedPlatformId.isNotEmpty) {
+      final target = await getPlatformById(normalizedPlatformId);
+      if (target == null || !isPlatformUsable(target)) {
+        return (platformId: '', model: '');
+      }
+      if (normalizedModel.isEmpty) {
+        return (platformId: target.id, model: '');
+      }
+      final modelCompatible =
+          target.defaultModel == normalizedModel ||
+          target.availableModels.contains(normalizedModel) ||
+          (target.availableModels.isEmpty && target.defaultModel.isEmpty);
+      return (
+        platformId: target.id,
+        model: modelCompatible ? normalizedModel : '',
+      );
+    }
+
+    final active = await getActivePlatformConfig();
+    final activePlatform = active.platform;
+    final modelCompatible =
+        active.model == normalizedModel ||
+        activePlatform.defaultModel == normalizedModel ||
+        activePlatform.availableModels.contains(normalizedModel);
+    return (
+      platformId: '',
+      model: modelCompatible ? normalizedModel : '',
     );
   }
 

@@ -1,9 +1,15 @@
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../models/prompt_preset.dart';
 import '../services/conversation_service.dart';
+import '../services/full_backup_service.dart';
+import '../services/phone_link/phone_link_manager.dart';
+import '../services/phone_link/phone_link_models.dart';
+import '../widgets/shell_approval_dialog.dart';
 import 'chat_screen.dart';
 import 'conversation_list_screen.dart';
 import 'preset_management_screen.dart';
@@ -22,16 +28,106 @@ class MobileHomeShell extends StatefulWidget {
   State<MobileHomeShell> createState() => _MobileHomeShellState();
 }
 
-class _MobileHomeShellState extends State<MobileHomeShell> {
+class _MobileHomeShellState extends State<MobileHomeShell>
+    with WidgetsBindingObserver {
   late final ConversationService _conversationService =
       widget.conversationService ?? ConversationService();
   final ValueNotifier<int> _conversationRefreshNotifier = ValueNotifier<int>(0);
   final Set<int> _mountedTabs = <int>{0};
   int _currentIndex = 0;
   bool _isPushingChat = false;
+  int _chatPushGeneration = 0;
+  StreamSubscription<PhoneLinkHandoffEvent>? _handoffSub;
+  StreamSubscription<PhoneLinkLiveUpdateEvent>? _liveSyncSub;
+  StreamSubscription<FullBackupRestoreResult>? _syncSub;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    unawaited(_initPhoneLink());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      PhoneLinkManager.instance.onAppResumed();
+    }
+  }
+
+  Future<void> _initPhoneLink() async {
+    final manager = PhoneLinkManager.instance;
+    await manager.initialize();
+    if (!mounted) return;
+    _handoffSub?.cancel();
+    _handoffSub = manager.incomingHandoffStream.listen(_onIncomingHandoff);
+    _liveSyncSub?.cancel();
+    _liveSyncSub = manager.liveConversationUpdateStream.listen((_) {
+      _conversationService.clearCache();
+      _refreshConversations();
+    });
+    _syncSub?.cancel();
+    _syncSub = manager.incomingSyncStream.listen((_) {
+      _conversationService.clearCache();
+      _refreshConversations();
+    });
+    if (!manager.isDesktop) {
+      manager.registerMobileApprovalHandlers(
+        onShellApproval: (request) => showShellApprovalDialog(
+          context: Navigator.of(context, rootNavigator: true).context,
+          request: request,
+        ),
+        onMcpApproval: (request) => showMcpToolApprovalDialog(
+          context: Navigator.of(context, rootNavigator: true).context,
+          request: request,
+        ),
+      );
+    }
+  }
+
+  Future<void> _onIncomingHandoff(PhoneLinkHandoffEvent event) async {
+    if (!mounted) return;
+    _conversationService.clearCache();
+    _refreshConversations();
+    final rootNavigator = Navigator.of(context, rootNavigator: true);
+    final dialogContext = rootNavigator.context;
+    final l10n = AppLocalizations.of(context)!;
+    final openNow = await showSwiftAlertDialog<bool>(
+      context: dialogContext,
+      title: l10n.phoneLinkHandoffReceivedTitle,
+      message: l10n.phoneLinkHandoffReceivedMessage(
+        event.fromDeviceName,
+        event.title,
+      ),
+      actions: [
+        SwiftDialogAction(
+          label: l10n.cancel,
+          onPressed: () => rootNavigator.pop(false),
+        ),
+        SwiftDialogAction(
+          label: l10n.phoneLinkHandoffOpenNow,
+          isDefault: true,
+          onPressed: () => rootNavigator.pop(true),
+        ),
+      ],
+    );
+    if (openNow == true && mounted) {
+      rootNavigator.popUntil((route) => route.isFirst);
+      _isPushingChat = false;
+      setState(() {
+        _mountedTabs.add(0);
+        _currentIndex = 0;
+      });
+      await _openConversation(event.conversationId);
+    }
+  }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _handoffSub?.cancel();
+    _liveSyncSub?.cancel();
+    _syncSub?.cancel();
     _conversationRefreshNotifier.dispose();
     super.dispose();
   }
@@ -46,6 +142,7 @@ class _MobileHomeShellState extends State<MobileHomeShell> {
       if (conversationId == null) _refreshConversations();
       return;
     }
+    final generation = ++_chatPushGeneration;
     _isPushingChat = true;
     try {
       final l10n = AppLocalizations.of(context)!;
@@ -61,7 +158,9 @@ class _MobileHomeShellState extends State<MobileHomeShell> {
       );
       _refreshConversations();
     } finally {
-      _isPushingChat = false;
+      if (_chatPushGeneration == generation) {
+        _isPushingChat = false;
+      }
     }
   }
 

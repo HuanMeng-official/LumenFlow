@@ -10,6 +10,7 @@ import '../widgets/settings/settings_section.dart';
 import 'advanced_settings_screen.dart';
 import 'appearance_settings_screen.dart';
 import 'conversation_settings_screen.dart';
+import 'phone_link_screen.dart';
 import 'providers_models_screen.dart';
 import 'tool_management_screen.dart';
 import 'user_profile_screen.dart';
@@ -183,6 +184,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   badgeColor: const Color(0xFFFF9500),
                   onTap: () => _pushScreen(
                     ToolManagementScreen(previousPageTitle: l10n.settings),
+                  ),
+                ),
+                SettingsNavigationTile(
+                  title: l10n.phoneLinkTitle,
+                  icon: CupertinoIcons.device_phone_portrait,
+                  badgeColor: const Color(0xFF30B0C7),
+                  onTap: () => _pushScreen(
+                    PhoneLinkScreen(previousPageTitle: l10n.settings),
                   ),
                 ),
                 SettingsNavigationTile(

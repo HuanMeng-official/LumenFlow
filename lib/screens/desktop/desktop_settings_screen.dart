@@ -5,6 +5,7 @@ import '../../l10n/app_localizations.dart';
 import '../advanced_settings_screen.dart';
 import '../appearance_settings_screen.dart';
 import '../conversation_settings_screen.dart';
+import '../phone_link_screen.dart';
 import '../providers_models_screen.dart';
 import '../tool_management_screen.dart';
 import '../user_profile_screen.dart';
@@ -16,6 +17,7 @@ enum DesktopSettingsCategory {
   appearance,
   profile,
   tools,
+  phoneLink,
   advanced,
 }
 
@@ -91,6 +93,12 @@ class _DesktopSettingsScreenState extends State<DesktopSettingsScreen> {
       label: l10n.toolManagement,
     ),
     _SettingsNavItem(
+      category: DesktopSettingsCategory.phoneLink,
+      icon: CupertinoIcons.device_phone_portrait,
+      badgeColor: const Color(0xFF30B0C7),
+      label: l10n.phoneLinkTitle,
+    ),
+    _SettingsNavItem(
       category: DesktopSettingsCategory.advanced,
       icon: CupertinoIcons.info_circle,
       badgeColor: const Color(0xFF8E8E93),
@@ -123,6 +131,11 @@ class _DesktopSettingsScreenState extends State<DesktopSettingsScreen> {
       case DesktopSettingsCategory.tools:
         return const ToolManagementScreen(
           key: ValueKey('tools'),
+          embedded: true,
+        );
+      case DesktopSettingsCategory.phoneLink:
+        return const PhoneLinkScreen(
+          key: ValueKey('phone_link'),
           embedded: true,
         );
       case DesktopSettingsCategory.advanced:

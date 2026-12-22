@@ -39,6 +39,8 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   cryptography: ^2.9.0
   html: ^0.15.8
+  qr_flutter: ^4.1.0
+  mobile_scanner: ^7.5.1
 
 dev_dependencies:
   flutter_test:

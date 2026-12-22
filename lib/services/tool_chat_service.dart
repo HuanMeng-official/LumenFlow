@@ -48,6 +48,7 @@ class ToolChatService {
     final token = cancellationToken ?? CancellationToken();
     final controller = StreamController<Map<String, dynamic>>();
     StreamSubscription<AIStreamEvent>? innerSubscription;
+    var streamFinished = false;
 
     controller.onListen = () {
       try {
@@ -112,12 +113,15 @@ class ToolChatService {
             }
           },
           onDone: () {
+            streamFinished = true;
+            innerSubscription = null;
             if (!controller.isClosed) {
               controller.close();
             }
           },
         );
       } catch (error, stackTrace) {
+        streamFinished = true;
         if (!controller.isClosed) {
           controller.addError(error, stackTrace);
           controller.close();
@@ -134,7 +138,10 @@ class ToolChatService {
     };
 
     controller.onCancel = () {
-      token.cancel();
+      // 仅在调用方主动中断流时触发取消令牌；上游自然结束触发的 onCancel 不应误标记为已取消。
+      if (!streamFinished) {
+        token.cancel();
+      }
       final sub = innerSubscription;
       innerSubscription = null;
       return sub?.cancel();

@@ -1645,5 +1645,78 @@
   "mcpApprovalRiskReadOnly": "Lecture seule",
   "mcpApprovalRiskExternal": "Externe",
   "mcpApprovalWarning": "Cet outil est fourni par un serveur MCP externe. Vérifiez les paramètres avant de continuer.",
-  "mcpApprovalDestructiveWarning": "Cet outil est déclaré comme destructif et peut supprimer ou écraser des données. Vérifiez attentivement les paramètres."
+  "mcpApprovalDestructiveWarning": "Cet outil est déclaré comme destructif et peut supprimer ou écraser des données. Vérifiez attentivement les paramètres.",
+  "phoneLinkTitle": "Liaison mobile",
+  "phoneLinkHostSection": "Service hôte de bureau",
+  "phoneLinkLanOnlyNote": "Connexion directe sur le réseau Wi-Fi local uniquement, chiffrée de bout en bout avec X25519 et AES-256-GCM.",
+  "phoneLinkEnableHost": "Activer la connexion LAN",
+  "phoneLinkEnableHostDesc": "Autorise votre téléphone à se jumeler par QR code ou code à 6 chiffres",
+  "phoneLinkHostRunning": "Actif · {address}",
+  "@phoneLinkHostRunning": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneLinkPairingSection": "Jumelage par QR code ou code",
+  "phoneLinkPairingCodeLabel": "Code unique à 6 chiffres (valide 5 min)",
+  "phoneLinkRefreshCode": "Actualiser le code",
+  "phoneLinkPairedDevices": "Appareils jumelés",
+  "phoneLinkNoPairedDevices": "Aucun téléphone jumelé. Scannez le QR code ou saisissez le code depuis votre téléphone.",
+  "phoneLinkConnected": "Connecté",
+  "phoneLinkConnecting": "Connexion…",
+  "phoneLinkDisconnected": "Déconnecté",
+  "phoneLinkScanSection": "Scanner le QR code",
+  "phoneLinkScanQr": "Scanner le QR code de l’ordinateur",
+  "phoneLinkScanHint": "Placez le QR code affiché dans « Liaison mobile » sur l’ordinateur dans le cadre",
+  "phoneLinkInvalidQr": "QR code de jumelage LumenFlow invalide",
+  "phoneLinkManualSection": "Jumelage manuel",
+  "phoneLinkHostIpPlaceholder": "IP LAN de l’ordinateur (ex. 192.168.1.10)",
+  "phoneLinkPortPlaceholder": "Port",
+  "phoneLinkCodePlaceholder": "Code à 6 chiffres",
+  "phoneLinkPairConnect": "Jumeler et connecter",
+  "phoneLinkConnectedHostSection": "Ordinateur jumelé",
+  "phoneLinkConnect": "Connecter",
+  "phoneLinkDisconnect": "Déconnecter",
+  "phoneLinkUnpair": "Dissocier",
+  "phoneLinkRemoteSection": "Exécution distante sur ordinateur",
+  "phoneLinkRemoteExecution": "Exécuter les échanges via l’ordinateur",
+  "phoneLinkRemoteExecutionDesc": "Utilise les fournisseurs IA, le terminal et les outils MCP de l’ordinateur avec confirmation sur votre téléphone",
+  "phoneLinkSyncSection": "Synchronisation LAN",
+  "phoneLinkSyncPullTitle": "Synchroniser de l’ordinateur vers le téléphone",
+  "phoneLinkSyncPullDesc": "Récupérer toutes les conversations, mémoires, fiches et réglages depuis l’ordinateur",
+  "phoneLinkSyncPullConfirm": "Remplacer les données locales par la sauvegarde complète de l’ordinateur ?",
+  "phoneLinkSyncPushTitle": "Synchroniser du téléphone vers l’ordinateur",
+  "phoneLinkSyncPushDesc": "Envoyer toutes les conversations, mémoires, fiches et réglages vers l’ordinateur",
+  "phoneLinkSyncPushConfirm": "Remplacer les données de l’ordinateur par la sauvegarde complète de ce téléphone ?",
+  "phoneLinkSyncSuccess": "Synchronisation terminée",
+  "phoneLinkSyncPushDone": "{conversations} conversations, {memories} mémoires globales ainsi que toutes les pièces jointes, fiches et réglages ont été synchronisés vers l’ordinateur.",
+  "@phoneLinkSyncPushDone": {
+    "placeholders": {
+      "conversations": {
+        "type": "int"
+      },
+      "memories": {
+        "type": "int"
+      }
+    }
+  },
+  "phoneLinkSendHandoff": "Continuer sur l’appareil jumelé",
+  "phoneLinkHandoffSent": "La conversation actuelle a été transférée vers l’appareil jumelé.",
+  "phoneLinkHandoffReceivedTitle": "Conversation reçue",
+  "phoneLinkHandoffReceivedMessage": "« {title} » importée depuis « {device} ». L’ouvrir maintenant ?",
+  "@phoneLinkHandoffReceivedMessage": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneLinkHandoffOpenNow": "Ouvrir",
+  "phoneLinkAutoSync": "Continuité fluide des conversations",
+  "phoneLinkAutoSyncDesc": "Synchronise la même conversation en temps réel dans les deux sens en réseau local et rattrape automatiquement les échanges à la reconnexion"
 }
