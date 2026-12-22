@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../ai/mcp/guarded_mcp_tool_executor.dart';
+import '../../ai/tools/builtin_computer_use_tool.dart';
 import '../../ai/tools/builtin_shell_tool.dart';
 import '../../ai/tools/shell_environment.dart';
 import '../../l10n/app_localizations.dart';
@@ -459,14 +460,16 @@ class PhoneLinkManager extends ChangeNotifier {
     }
   }
 
-  /// 手机端注册远程 Shell / MCP 权限审批弹窗回调（由 `ChatScreen` 挂载）。
+  /// 手机端注册远程终端 / MCP / Computer Use 权限审批弹窗回调。
   void registerMobileApprovalHandlers({
     ShellApprovalCallback? onShellApproval,
     McpApprovalCallback? onMcpApproval,
+    ComputerUseApprovalCallback? onComputerUseApproval,
   }) {
     client.setApprovalHandlers(
       onShellApproval: onShellApproval,
       onMcpApproval: onMcpApproval,
+      onComputerUseApproval: onComputerUseApproval,
     );
   }
 

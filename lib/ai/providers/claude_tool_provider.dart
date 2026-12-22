@@ -806,10 +806,21 @@ class ClaudeToolProvider
           while (index < request.messages.length &&
               request.messages[index].role == AIMessageRole.tool) {
             final toolMessage = request.messages[index];
+            final Object resultContent;
+            if (toolMessage.hasMedia) {
+              final hasTextPart = toolMessage.parts.any((p) => p is AITextPart);
+              resultContent = [
+                if (!hasTextPart && toolMessage.content.isNotEmpty)
+                  {'type': 'text', 'text': toolMessage.content},
+                ..._encodeClaudeUserParts(toolMessage),
+              ];
+            } else {
+              resultContent = toolMessage.content;
+            }
             content.add({
               'type': 'tool_result',
               'tool_use_id': toolMessage.toolCallId ?? '',
-              'content': toolMessage.content,
+              'content': resultContent,
               if (toolMessage.isError) 'is_error': true,
             });
             index++;

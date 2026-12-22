@@ -3227,7 +3227,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get phoneLinkRemoteExecution => 'Exécuter les conversations sur le bureau';
 
   @override
-  String get phoneLinkRemoteExecutionDesc => 'Achemine les conversations mobiles vers l\'ordinateur de bureau afin de réutiliser sa configuration de modèles, son terminal et ses outils MCP ; les demandes d\'autorisation restent confirmées sur votre appareil mobile';
+  String get phoneLinkRemoteExecutionDesc => 'Achemine les conversations mobiles vers l\'ordinateur de bureau afin de réutiliser sa configuration de modèles, son terminal, Computer Use et ses outils MCP ; les demandes d\'autorisation restent confirmées sur votre appareil mobile';
 
   @override
   String get phoneLinkSyncSection => 'Synchronisation complète sur le réseau local';
@@ -3280,4 +3280,63 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get phoneLinkAutoSyncDesc => 'Synchronise la conversation en cours de manière bidirectionnelle et en temps réel sur le même réseau local, et rattrape automatiquement l\'historique après reconnexion';
+
+  @override
+  String get builtinComputerUse => 'Contrôle du bureau (Computer Use)';
+
+  @override
+  String builtinComputerUseDesc(String backend) {
+    return 'Autorise le modèle à capturer l\'écran et à piloter la souris et le clavier après votre validation ($backend)';
+  }
+
+  @override
+  String get builtinComputerUseUnavailable => 'Aucun moteur de contrôle du bureau pris en charge n\'a été détecté (Linux requiert xdotool ainsi que scrot ou grim)';
+
+  @override
+  String get computerUseApprovalTitle => 'Autoriser l\'action de contrôle du bureau ?';
+
+  @override
+  String get computerUseApprovalTargetLabel => 'Environnement';
+
+  @override
+  String get computerUseApprovalActionLabel => 'Action';
+
+  @override
+  String get computerUseApprovalControlBadge => 'Contrôle du bureau';
+
+  @override
+  String get computerUseApprovalWarning => 'Cette action capturera l\'écran de votre bureau ou simulera des entrées clavier et souris. Vérifiez les paramètres avant de confirmer ; vous pouvez interrompre l\'exécution à tout moment.';
+
+  @override
+  String get computerUsePreviewTitle => 'Vue du bureau';
+
+  @override
+  String get computerUseTakeControl => 'Prendre le contrôle';
+
+  @override
+  String get computerUseActionScreenshot => 'Capture de l\'écran du bureau';
+
+  @override
+  String get computerUseActionClick => 'Clic à la position';
+
+  @override
+  String get computerUseActionDrag => 'Glisser-déposer à l\'écran';
+
+  @override
+  String get computerUseActionMove => 'Curseur déplacé vers';
+
+  @override
+  String get computerUseActionScroll => 'Défilement de la vue';
+
+  @override
+  String get computerUseActionType => 'Texte saisi';
+
+  @override
+  String get computerUseActionKey => 'Touche appuyée';
+
+  @override
+  String get computerUseActionHotkey => 'Raccourci exécuté';
+
+  @override
+  String get computerUseActionWait => 'En attente de mise à jour';
 }

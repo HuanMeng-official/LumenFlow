@@ -3227,7 +3227,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phoneLinkRemoteExecution => 'Execute Conversations on Desktop';
 
   @override
-  String get phoneLinkRemoteExecutionDesc => 'Route mobile conversations through your desktop to reuse its model configuration, terminal shell, and MCP tools; authorization prompts remain on your mobile device';
+  String get phoneLinkRemoteExecutionDesc => 'Route mobile conversations through your desktop to reuse its model configuration, terminal shell, Computer Use, and MCP tools; authorization prompts remain on your mobile device';
 
   @override
   String get phoneLinkSyncSection => 'Full LAN Sync';
@@ -3280,4 +3280,63 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phoneLinkAutoSyncDesc => 'Synchronizes the active conversation bidirectionally over the same LAN and automatically catches up upon reconnecting';
+
+  @override
+  String get builtinComputerUse => 'Computer Use';
+
+  @override
+  String builtinComputerUseDesc(String backend) {
+    return 'Allow the model to capture the screen and control mouse and keyboard after your approval ($backend)';
+  }
+
+  @override
+  String get builtinComputerUseUnavailable => 'No supported desktop control backend detected (Linux requires xdotool and scrot or grim)';
+
+  @override
+  String get computerUseApprovalTitle => 'Allow Desktop Control Action?';
+
+  @override
+  String get computerUseApprovalTargetLabel => 'Environment';
+
+  @override
+  String get computerUseApprovalActionLabel => 'Action';
+
+  @override
+  String get computerUseApprovalControlBadge => 'Desktop Control';
+
+  @override
+  String get computerUseApprovalWarning => 'This action will capture your desktop screen or simulate mouse and keyboard input. Review the parameters before approving; you may click Stop at any time to abort.';
+
+  @override
+  String get computerUsePreviewTitle => 'Desktop View';
+
+  @override
+  String get computerUseTakeControl => 'Take control';
+
+  @override
+  String get computerUseActionScreenshot => 'Captured desktop screen';
+
+  @override
+  String get computerUseActionClick => 'Clicked at';
+
+  @override
+  String get computerUseActionDrag => 'Dragged on screen';
+
+  @override
+  String get computerUseActionMove => 'Moved cursor to';
+
+  @override
+  String get computerUseActionScroll => 'Scrolled active view';
+
+  @override
+  String get computerUseActionType => 'Typed text';
+
+  @override
+  String get computerUseActionKey => 'Pressed key';
+
+  @override
+  String get computerUseActionHotkey => 'Pressed shortcut';
+
+  @override
+  String get computerUseActionWait => 'Waited for screen update';
 }

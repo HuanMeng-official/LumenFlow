@@ -7,7 +7,9 @@ import 'package:http/http.dart' as http;
 import '../../ai/contracts/cancellation_token.dart';
 import '../../ai/contracts/tool_approval.dart';
 import '../../ai/mcp/guarded_mcp_tool_executor.dart';
+import '../../ai/tools/builtin_computer_use_tool.dart';
 import '../../ai/tools/builtin_shell_tool.dart';
+import '../../ai/tools/computer_use_driver.dart';
 import '../../ai/tools/shell_environment.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/app_localizations_en.dart';
@@ -74,9 +76,18 @@ class PhoneLinkClient {
   Timer? _heartbeatTimer;
   PhoneLinkConnectionState _state = PhoneLinkConnectionState.disconnected;
 
-  final Map<String, StreamController<Map<String, dynamic>>> _activeStreams = {};
+  final Map<String, _RemoteChatRun> _activeStreams = {};
+  Future<void> _wsSendQueue = Future<void>.value();
+  Future<void>? _inFlightReconnect;
   ShellApprovalCallback? _remoteShellApprovalHandler;
   McpApprovalCallback? _remoteMcpApprovalHandler;
+  ComputerUseApprovalCallback? _remoteComputerUseApprovalHandler;
+
+  /// 超过 256 KB 的会话增量同步自动改走加密 HTTP 接口，避免大归档阻塞 WebSocket 实时对话通道。
+  static const int _wsSyncInlineThresholdBytes = 256 * 1024;
+
+  /// 远程代理对话最多携带最近 80 条（40 轮）轻量文本历史，剥离截图/工具详情/变体以防止帧过大断连。
+  static const int _maxRemoteHistoryMessages = 80;
 
   PhoneLinkConnectionState get state => _state;
   PairedHostConfig? get hostConfig => _hostConfig;
@@ -92,9 +103,11 @@ class PhoneLinkClient {
   void setApprovalHandlers({
     ShellApprovalCallback? onShellApproval,
     McpApprovalCallback? onMcpApproval,
+    ComputerUseApprovalCallback? onComputerUseApproval,
   }) {
     _remoteShellApprovalHandler = onShellApproval;
     _remoteMcpApprovalHandler = onMcpApproval;
+    _remoteComputerUseApprovalHandler = onComputerUseApproval;
   }
 
   /// 使用局域网 IP、端口与 6 位一次性配对码与电脑端完成加密配对。
@@ -192,7 +205,10 @@ class PhoneLinkClient {
   }
 
   /// 建立到已配对电脑端的加密 WebSocket 长连接。
-  Future<void> connect([PairedHostConfig? config]) async {
+  Future<void> connect([
+    PairedHostConfig? config,
+    bool preserveActiveStreams = false,
+  ]) async {
     final target = config ?? _hostConfig;
     if (target == null) {
       throw const PhoneLinkException('No paired desktop host configured.');
@@ -204,7 +220,7 @@ class PhoneLinkClient {
     }
     _hostConfig = target;
 
-    await disconnect();
+    await _closeSocketOnly(failActiveStreams: !preserveActiveStreams);
     _setState(PhoneLinkConnectionState.connecting);
 
     try {
@@ -212,16 +228,19 @@ class PhoneLinkClient {
         target.wsUri('/api/v1/ws').toString(),
         headers: _authHeaders(target),
       ).timeout(const Duration(seconds: 8));
+      ws.pingInterval = const Duration(seconds: 15);
 
       _socket = ws;
       _setState(PhoneLinkConnectionState.connected);
 
-      _heartbeatTimer = Timer.periodic(const Duration(seconds: 25), (_) {
+      _heartbeatTimer = Timer.periodic(const Duration(seconds: 15), (_) {
         unawaited(_sendEncryptedWs({'type': 'ping'}));
       });
 
       // 连上电脑后立即交换同步清单，自动补齐离线期间的对话进展。
-      unawaited(sendSyncManifest());
+      if (!preserveActiveStreams) {
+        unawaited(sendSyncManifest());
+      }
 
       var receiveQueue = Future<void>.value();
       ws.listen(
@@ -242,6 +261,11 @@ class PhoneLinkClient {
   }
 
   Future<void> disconnect() async {
+    await _closeSocketOnly(failActiveStreams: true);
+    _setState(PhoneLinkConnectionState.disconnected);
+  }
+
+  Future<void> _closeSocketOnly({required bool failActiveStreams}) async {
     _heartbeatTimer?.cancel();
     _heartbeatTimer = null;
 
@@ -253,8 +277,9 @@ class PhoneLinkClient {
       } catch (_) {}
     }
 
-    _failAllActiveStreams('Disconnected from desktop host.');
-    _setState(PhoneLinkConnectionState.disconnected);
+    if (failActiveStreams) {
+      _failAllActiveStreams('Disconnected from desktop host.');
+    }
   }
 
   Future<PhoneLinkHostCapabilities> fetchHostCapabilities() async {
@@ -363,6 +388,8 @@ class PhoneLinkClient {
     AppLocalizations? l10n,
   }) async {
     if (!isConnected || !_isAutoSyncEnabled) return;
+    // 若当前存在进行中的远程对话流，推迟同步，避免大归档与流式输出争抢同一 WebSocket。
+    if (_activeStreams.isNotEmpty) return;
     final conv = await _conversationService.getConversationById(conversationId);
     if (conv == null ||
         conv.messages.isEmpty ||
@@ -374,6 +401,10 @@ class PhoneLinkClient {
       l10n ?? _resolveL10n(),
       includeCharacter: true,
     );
+    if (archiveBytes.length > _wsSyncInlineThresholdBytes) {
+      await _pushConversationViaHttp(archiveBytes, openPrompt: false);
+      return;
+    }
     await _sendEncryptedWs(<String, dynamic>{
       'type': 'conv_upsert',
       'conversationId': conv.id,
@@ -382,6 +413,36 @@ class PhoneLinkClient {
       'openPrompt': false,
       'archiveBase64': base64Encode(archiveBytes),
     });
+  }
+
+  Future<void> _pushConversationViaHttp(
+    List<int> archiveBytes, {
+    required bool openPrompt,
+  }) async {
+    final config = _requireConfig();
+    final envelope = await PhoneLinkCrypto.encryptJson(
+      <String, dynamic>{
+        'archiveBase64': base64Encode(archiveBytes),
+        'openPrompt': openPrompt,
+      },
+      config.sharedSecretBase64,
+    );
+    final resp = await _httpClient
+        .post(
+          config.httpUri('/api/v1/handoff'),
+          headers: <String, String>{
+            ..._authHeaders(config),
+            'content-type': 'application/json',
+          },
+          body: jsonEncode(envelope),
+        )
+        .timeout(const Duration(seconds: 45));
+    if (resp.statusCode != HttpStatus.ok) {
+      throw PhoneLinkException(
+        'Conversation sync failed (${resp.statusCode})',
+        statusCode: resp.statusCode,
+      );
+    }
   }
 
   /// 将手机端删除会话的操作同步到已连接的电脑端。
@@ -441,10 +502,31 @@ class PhoneLinkClient {
       });
     }
 
+    final startPayload = <String, dynamic>{
+      'type': 'remote_chat_start',
+      'requestId': requestId,
+      'conversationId': conversationId,
+      'message': message,
+      'history': _serializeRemoteHistory(history),
+      'thinkingMode': thinkingMode,
+      'presetSystemPrompt': presetSystemPrompt,
+      'worldInfoBlock': worldInfoBlock,
+      'beforePresetWorldInfoBlock': beforePresetWorldInfoBlock,
+      'afterPresetWorldInfoBlock': afterPresetWorldInfoBlock,
+      'globalMemoryBlock': globalMemoryBlock,
+      'memoryBlock': memoryBlock,
+    };
+
+    final run = _RemoteChatRun(
+      requestId: requestId,
+      controller: controller,
+      startPayload: startPayload,
+    );
+
     controller.onListen = () async {
       if (!isConnected) {
         try {
-          await connect();
+          await connect(_hostConfig, true);
         } catch (e) {
           if (!controller.isClosed) {
             controller.addError(e);
@@ -454,10 +536,11 @@ class PhoneLinkClient {
         }
       }
 
-      _activeStreams[requestId] = controller;
+      _activeStreams[requestId] = run;
 
       if (cancellationToken != null) {
         removeCancelListener = cancellationToken.addListener(() {
+          run.cancelled = true;
           unawaited(sendCancel());
           _activeStreams.remove(requestId);
           if (!controller.isClosed) {
@@ -473,20 +556,7 @@ class PhoneLinkClient {
       }
 
       try {
-        await _sendEncryptedWs(<String, dynamic>{
-          'type': 'remote_chat_start',
-          'requestId': requestId,
-          'conversationId': conversationId,
-          'message': message,
-          'history': history.map((m) => m.toJson()).toList(growable: false),
-          'thinkingMode': thinkingMode,
-          'presetSystemPrompt': presetSystemPrompt,
-          'worldInfoBlock': worldInfoBlock,
-          'beforePresetWorldInfoBlock': beforePresetWorldInfoBlock,
-          'afterPresetWorldInfoBlock': afterPresetWorldInfoBlock,
-          'globalMemoryBlock': globalMemoryBlock,
-          'memoryBlock': memoryBlock,
-        });
+        await _sendEncryptedWs(startPayload);
       } catch (e) {
         _activeStreams.remove(requestId);
         removeCancelListener?.call();
@@ -498,6 +568,7 @@ class PhoneLinkClient {
     };
 
     controller.onCancel = () async {
+      run.cancelled = true;
       removeCancelListener?.call();
       if (_activeStreams.remove(requestId) != null) {
         await sendCancel();
@@ -505,6 +576,36 @@ class PhoneLinkClient {
     };
 
     return controller.stream;
+  }
+
+  /// 精简远程对话历史：仅保留桌面端模型真正需要的文本与角色字段，
+  /// 剔除截图预览、工具调用细节、历史变体与附件，并将窗口限制在最近 80 条消息内，
+  /// 彻底避免长对话时单个 WebSocket 帧膨胀到数 MB 导致断连。
+  static List<Map<String, dynamic>> _serializeRemoteHistory(
+    List<Message> history,
+  ) {
+    final eligible = history
+        .where(
+          (m) =>
+              m.status != MessageStatus.error && m.content.trim().isNotEmpty,
+        )
+        .toList(growable: false);
+    final recent = eligible.length > _maxRemoteHistoryMessages
+        ? eligible.sublist(eligible.length - _maxRemoteHistoryMessages)
+        : eligible;
+    return recent
+        .map(
+          (m) => <String, dynamic>{
+            'id': m.id,
+            'content': m.content,
+            if (m.reasoningContent != null && m.reasoningContent!.isNotEmpty)
+              'reasoningContent': m.reasoningContent,
+            'isUser': m.isUser,
+            'timestamp': m.timestamp.toIso8601String(),
+            'status': m.status.index,
+          },
+        )
+        .toList(growable: false);
   }
 
   Future<void> _handleWsFrame(String raw) async {
@@ -526,26 +627,27 @@ class PhoneLinkClient {
         case 'remote_chat_event':
           final requestId = message['requestId']?.toString() ?? '';
           final event = message['event'];
-          final controller = _activeStreams[requestId];
-          if (controller != null && !controller.isClosed && event is Map) {
-            controller.add(event.cast<String, dynamic>());
+          final run = _activeStreams[requestId];
+          if (run != null && !run.controller.isClosed && event is Map) {
+            run.receivedAnyEvent = true;
+            run.controller.add(event.cast<String, dynamic>());
           }
           return;
         case 'remote_chat_done':
           final requestId = message['requestId']?.toString() ?? '';
-          final controller = _activeStreams.remove(requestId);
-          if (controller != null && !controller.isClosed) {
+          final run = _activeStreams.remove(requestId);
+          if (run != null && !run.controller.isClosed) {
             // 不阻塞 receiveQueue 等待下游 cancel/finalize，立即关闭流让 ChatSendController 触发 onDone。
-            unawaited(controller.close());
+            unawaited(run.controller.close());
           }
           return;
         case 'remote_chat_error':
           final requestId = message['requestId']?.toString() ?? '';
           final err = message['error']?.toString() ?? 'Remote execution failed';
-          final controller = _activeStreams.remove(requestId);
-          if (controller != null && !controller.isClosed) {
-            controller.addError(PhoneLinkException(err));
-            unawaited(controller.close());
+          final run = _activeStreams.remove(requestId);
+          if (run != null && !run.controller.isClosed) {
+            run.controller.addError(PhoneLinkException(err));
+            unawaited(run.controller.close());
           }
           return;
         case 'approval_request':
@@ -615,6 +717,20 @@ class PhoneLinkClient {
               : null,
         );
         decision = await _remoteMcpApprovalHandler!(req);
+      } else if (kind == 'computer_use' &&
+          _remoteComputerUseApprovalHandler != null) {
+        final actionId = message['action']?.toString() ?? 'screenshot';
+        final actionType =
+            ComputerUseActionType.tryParse(actionId) ??
+            ComputerUseActionType.screenshot;
+        final req = ComputerUseApprovalRequest(
+          action: actionType,
+          summary: message['summary']?.toString() ?? actionId,
+          detailsJson: message['detailsJson']?.toString() ?? '{}',
+          platformDisplayName:
+              message['platformDisplayName']?.toString() ?? 'Desktop',
+        );
+        decision = await _remoteComputerUseApprovalHandler!(req);
       }
     } catch (_) {
       decision = ToolApprovalDecision.deny;
@@ -742,18 +858,26 @@ class PhoneLinkClient {
     } catch (_) {}
   }
 
-  Future<void> _sendEncryptedWs(Map<String, dynamic> payload) async {
-    final ws = _socket;
-    final config = _hostConfig;
-    if (ws == null || ws.readyState != WebSocket.open || config == null) {
-      return;
-    }
-    final envelope = await PhoneLinkCrypto.encryptJson(
-      payload,
-      config.sharedSecretBase64,
-    );
-    if (ws.readyState != WebSocket.open) return;
-    ws.add(jsonEncode(envelope));
+  Future<void> _sendEncryptedWs(Map<String, dynamic> payload) {
+    final next = _wsSendQueue.then((_) async {
+      final ws = _socket;
+      final config = _hostConfig;
+      if (ws == null || ws.readyState != WebSocket.open || config == null) {
+        return;
+      }
+      final envelope = await PhoneLinkCrypto.encryptJson(
+        payload,
+        config.sharedSecretBase64,
+      );
+      if (!identical(_socket, ws) || ws.readyState != WebSocket.open) return;
+      try {
+        ws.add(jsonEncode(envelope));
+      } catch (_) {
+        // Socket closed while sending; disconnect handler will recover/notify.
+      }
+    });
+    _wsSendQueue = next.catchError((Object _) {});
+    return next;
   }
 
   void _handleDisconnected(WebSocket ws) {
@@ -761,19 +885,68 @@ class PhoneLinkClient {
     _heartbeatTimer?.cancel();
     _heartbeatTimer = null;
     _socket = null;
-    _failAllActiveStreams('Connection to desktop host closed.');
     _setState(PhoneLinkConnectionState.disconnected);
+
+    // 若存在尚未收到首条输出且尚未重试过的远程对话请求（典型场景：长对话静置后半开连接断开），
+    // 自动重连一次并透明重发，避免直接报 “Connection to desktop host closed.”。
+    final retryable = <_RemoteChatRun>[];
+    final toFail = <_RemoteChatRun>[];
+    for (final run in _activeStreams.values.toList()) {
+      if (!run.receivedAnyEvent && !run.hasRetried && !run.cancelled) {
+        run.hasRetried = true;
+        retryable.add(run);
+      } else {
+        toFail.add(run);
+      }
+    }
+
+    for (final run in toFail) {
+      _activeStreams.remove(run.requestId);
+      if (!run.controller.isClosed) {
+        run.controller.addError(
+          const PhoneLinkException('Connection to desktop host closed.'),
+        );
+        unawaited(run.controller.close());
+      }
+    }
+
+    if (retryable.isNotEmpty && _hostConfig != null) {
+      unawaited(_reconnectAndRetryRuns(retryable));
+    }
+  }
+
+  Future<void> _reconnectAndRetryRuns(List<_RemoteChatRun> runs) async {
+    try {
+      final reconnect = _inFlightReconnect ??= connect(_hostConfig, true)
+          .whenComplete(() {
+            _inFlightReconnect = null;
+          });
+      await reconnect;
+      for (final run in runs) {
+        if (run.cancelled || run.controller.isClosed) continue;
+        if (!_activeStreams.containsKey(run.requestId)) continue;
+        await _sendEncryptedWs(run.startPayload);
+      }
+    } catch (_) {
+      for (final run in runs) {
+        _activeStreams.remove(run.requestId);
+        if (!run.controller.isClosed) {
+          run.controller.addError(
+            const PhoneLinkException('Connection to desktop host closed.'),
+          );
+          unawaited(run.controller.close());
+        }
+      }
+    }
   }
 
   void _failAllActiveStreams(String message) {
-    final active = Map<String, StreamController<Map<String, dynamic>>>.of(
-      _activeStreams,
-    );
+    final active = Map<String, _RemoteChatRun>.of(_activeStreams);
     _activeStreams.clear();
-    for (final controller in active.values) {
-      if (!controller.isClosed) {
-        controller.addError(PhoneLinkException(message));
-        unawaited(controller.close());
+    for (final run in active.values) {
+      if (!run.controller.isClosed) {
+        run.controller.addError(PhoneLinkException(message));
+        unawaited(run.controller.close());
       }
     }
   }
@@ -816,4 +989,19 @@ class PhoneLinkClient {
       _httpClient.close();
     }
   }
+}
+
+class _RemoteChatRun {
+  _RemoteChatRun({
+    required this.requestId,
+    required this.controller,
+    required this.startPayload,
+  });
+
+  final String requestId;
+  final StreamController<Map<String, dynamic>> controller;
+  final Map<String, dynamic> startPayload;
+  bool receivedAnyEvent = false;
+  bool hasRetried = false;
+  bool cancelled = false;
 }

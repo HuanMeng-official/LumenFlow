@@ -1107,10 +1107,22 @@ class ResponsesToolProvider
             });
           }
         case AIMessageRole.tool:
+          final Object output;
+          if (message.hasMedia) {
+            final toolParts = <AIContentPart>[
+              if (message.content.isNotEmpty &&
+                  !message.parts.any((p) => p is AITextPart))
+                AITextPart(message.content),
+              ...message.parts,
+            ];
+            output = _encodeResponsesUserParts(toolParts);
+          } else {
+            output = message.content;
+          }
           items.add({
             'type': 'function_call_output',
             'call_id': message.toolCallId ?? '',
-            'output': message.content,
+            'output': output,
           });
       }
     }

@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'ai_content_part.dart';
+
 /// Tool exposed to the model.
 class AIToolDefinition {
   final String name;
@@ -58,12 +60,16 @@ class AIToolResult {
   final String toolCallId;
   final String name;
   final String content;
+  final List<AIContentPart> parts;
   final bool isError;
 
   const AIToolResult({
     required this.toolCallId,
     required this.name,
     required this.content,
+    this.parts = const [],
     this.isError = false,
   });
+
+  bool get hasMedia => parts.any((part) => part is AIMediaPart);
 }

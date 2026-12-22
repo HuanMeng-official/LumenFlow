@@ -1682,7 +1682,7 @@
   "phoneLinkUnpair": "Kopplung aufheben",
   "phoneLinkRemoteSection": "Kontinuität & Remote-Ausführung",
   "phoneLinkRemoteExecution": "Unterhaltungen auf dem Desktop ausführen",
-  "phoneLinkRemoteExecutionDesc": "Leitet mobile Unterhaltungen an den Desktop weiter, um dessen Modellkonfiguration, Terminalbefehle und MCP-Werkzeuge mitzunutzen; Freigaben erfolgen weiterhin auf Ihrem Mobilgerät",
+  "phoneLinkRemoteExecutionDesc": "Leitet mobile Unterhaltungen an den Desktop weiter, um dessen Modellkonfiguration, Terminalbefehle, Computer Use und MCP-Werkzeuge mitzunutzen; Freigaben erfolgen weiterhin auf Ihrem Mobilgerät",
   "phoneLinkSyncSection": "Vollständige LAN-Synchronisierung",
   "phoneLinkSyncPullTitle": "Vom Desktop auf dieses Gerät übernehmen",
   "phoneLinkSyncPullDesc": "Synchronisiert und überschreibt alle Unterhaltungen, Erinnerungen, Charakterkarten und Einstellungen auf diesem Gerät mit den Desktop-Daten",
@@ -1718,5 +1718,31 @@
   },
   "phoneLinkHandoffOpenNow": "Jetzt öffnen",
   "phoneLinkAutoSync": "Echtzeit-Synchronisierung zwischen Geräten",
-  "phoneLinkAutoSyncDesc": "Synchronisiert die aktuelle Unterhaltung im selben LAN bidirektional in Echtzeit und gleicht den neuesten Stand nach einer Wiederverbindung automatisch ab"
+  "phoneLinkAutoSyncDesc": "Synchronisiert die aktuelle Unterhaltung im selben LAN bidirektional in Echtzeit und gleicht den neuesten Stand nach einer Wiederverbindung automatisch ab",
+  "builtinComputerUse": "Desktop-Steuerung (Computer Use)",
+  "builtinComputerUseDesc": "Ermöglicht dem Modell nach Ihrer Freigabe Bildschirmaufnahmen sowie Maus- und Tastatureingaben ({backend})",
+  "@builtinComputerUseDesc": {
+    "placeholders": {
+      "backend": {
+        "type": "String"
+      }
+    }
+  },
+  "builtinComputerUseUnavailable": "Kein unterstütztes Desktop-Steuerungs-Backend erkannt (Linux erfordert xdotool sowie scrot oder grim)",
+  "computerUseApprovalTitle": "Desktop-Steuerungsaktion zulassen?",
+  "computerUseApprovalTargetLabel": "Zielumgebung",
+  "computerUseApprovalActionLabel": "Aktion",
+  "computerUseApprovalControlBadge": "Desktop-Steuerung",
+  "computerUseApprovalWarning": "Diese Aktion nimmt Ihren Desktop-Bildschirm auf oder simuliert Maus- und Tastatureingaben. Prüfen Sie die Parameter vor der Freigabe; Sie können den Vorgang jederzeit über „Stopp“ abbrechen.",
+  "computerUsePreviewTitle": "Desktop-Ansicht",
+  "computerUseTakeControl": "Steuerung übernehmen",
+  "computerUseActionScreenshot": "Desktop-Ansicht aufgenommen",
+  "computerUseActionClick": "Klick auf Position",
+  "computerUseActionDrag": "Element auf Bildschirm gezogen",
+  "computerUseActionMove": "Mauszeiger bewegt zu",
+  "computerUseActionScroll": "Ansicht gescrollt",
+  "computerUseActionType": "Text eingegeben",
+  "computerUseActionKey": "Taste gedrückt",
+  "computerUseActionHotkey": "Tastenkombination ausgeführt",
+  "computerUseActionWait": "Auf Aktualisierung gewartet"
 }

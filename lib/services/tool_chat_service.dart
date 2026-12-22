@@ -93,12 +93,25 @@ class ToolChatService {
                 });
               }
             } else if (event is AIToolResultEvent) {
+              AIMediaPart? previewImage;
+              for (final part in event.result.parts) {
+                if (part is AIMediaPart &&
+                    part.mediaType == AIMediaType.image &&
+                    part.base64Data.isNotEmpty) {
+                  previewImage = part;
+                  break;
+                }
+              }
               controller.add({
                 'type': 'tool_result',
                 'id': event.call.id,
                 'name': event.result.name,
                 'content': event.result.content,
                 'isError': event.result.isError,
+                if (previewImage != null)
+                  'previewImageBase64': previewImage.base64Data,
+                if (previewImage != null)
+                  'previewMimeType': previewImage.mimeType,
               });
             } else if (event is AIUsageEvent) {
               controller.add({

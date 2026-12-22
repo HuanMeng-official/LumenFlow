@@ -11,6 +11,7 @@ import '../ai/tools/builtin_global_memory_tool.dart';
 import '../ai/tools/builtin_lunar_calendar_tool.dart';
 import '../ai/tools/builtin_memory_note_tool.dart';
 import '../ai/tools/builtin_memory_recall_tool.dart';
+import '../ai/tools/builtin_computer_use_tool.dart';
 import '../ai/tools/builtin_shell_tool.dart';
 import '../ai/tools/builtin_skill_tool.dart';
 import '../ai/tools/builtin_text_tools.dart';
@@ -65,6 +66,13 @@ ToolCallPresentation describeToolCall(
         title: l10n.builtinShell,
         summary: _truncate(_stringArg(args, 'command')),
         icon: CupertinoIcons.chevron_right_square,
+        showsRawNameInDetails: true,
+      );
+    case BuiltInComputerUseTool.toolName:
+      return ToolCallPresentation(
+        title: l10n.builtinComputerUse,
+        summary: _truncate(_stringArg(args, 'action')),
+        icon: CupertinoIcons.desktopcomputer,
         showsRawNameInDetails: true,
       );
     case BuiltInTimeTool.toolName:

@@ -3227,7 +3227,7 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get phoneLinkRemoteExecution => '委由案頭行談';
 
   @override
-  String get phoneLinkRemoteExecutionDesc => '啟用後，掌端所發之談委由案頭代為執行，並共用其模型規度、終端令與 MCP 器用；須經允准之務仍由閣下於掌端核定';
+  String get phoneLinkRemoteExecutionDesc => '啟用後，掌端所發之談委由案頭代為執行，並共用其模型規度、終端令、案頭御機與 MCP 器用；須經允准之務仍由閣下於掌端核定';
 
   @override
   String get phoneLinkSyncSection => '局網全卷同步';
@@ -3280,4 +3280,63 @@ class AppLocalizationsLzh extends AppLocalizations {
 
   @override
   String get phoneLinkAutoSyncDesc => '同處一局網時，案頭與掌端即時雙向同步當前清談，重連後自動補齊最新卷錄';
+
+  @override
+  String get builtinComputerUse => '案頭御機（Computer Use）';
+
+  @override
+  String builtinComputerUseDesc(String backend) {
+    return '許模型擷取螢幕並御鍵鼠行事，須經閣下允准而後施行（$backend）';
+  }
+
+  @override
+  String get builtinComputerUseUnavailable => '未察得可用之案頭御機底層（Linux 須備 xdotool 暨 scrot 或 grim）';
+
+  @override
+  String get computerUseApprovalTitle => '允行案頭御機之舉乎？';
+
+  @override
+  String get computerUseApprovalTargetLabel => '所御之境';
+
+  @override
+  String get computerUseApprovalActionLabel => '待行之舉';
+
+  @override
+  String get computerUseApprovalControlBadge => '案頭御機';
+
+  @override
+  String get computerUseApprovalWarning => '此舉將於閣下案頭擷取畫面或擬行鍵鼠輸入，請審核參數而後允准；施行之際隨時可按「停止」以中斷。';
+
+  @override
+  String get computerUsePreviewTitle => '案頭實景';
+
+  @override
+  String get computerUseTakeControl => '收回御權';
+
+  @override
+  String get computerUseActionScreenshot => '擷取當前案頭畫面';
+
+  @override
+  String get computerUseActionClick => '點擊畫面座標';
+
+  @override
+  String get computerUseActionDrag => '拖拽畫面所指';
+
+  @override
+  String get computerUseActionMove => '移標至';
+
+  @override
+  String get computerUseActionScroll => '捲動當前介面';
+
+  @override
+  String get computerUseActionType => '鍵入文辭';
+
+  @override
+  String get computerUseActionKey => '按下按鍵';
+
+  @override
+  String get computerUseActionHotkey => '施以捷鍵';
+
+  @override
+  String get computerUseActionWait => '靜候介面回應';
 }

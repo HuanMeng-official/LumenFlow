@@ -3227,7 +3227,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get phoneLinkRemoteExecution => '由桌面端执行对话';
 
   @override
-  String get phoneLinkRemoteExecutionDesc => '启用后，移动端发起的对话将交由桌面端执行，并复用其模型配置、终端命令与 MCP 工具；需授权的操作仍由您在移动端确认';
+  String get phoneLinkRemoteExecutionDesc => '启用后，移动端发起的对话将交由桌面端执行，并复用其模型配置、终端命令、桌面控制与 MCP 工具；需授权的操作仍由您在移动端确认';
 
   @override
   String get phoneLinkSyncSection => '局域网全量同步';
@@ -3280,4 +3280,63 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get phoneLinkAutoSyncDesc => '处于同一局域网时，桌面端与移动端实时双向同步当前对话，重新连接后自动同步最新记录';
+
+  @override
+  String get builtinComputerUse => '桌面控制（Computer Use）';
+
+  @override
+  String builtinComputerUseDesc(String backend) {
+    return '授权模型截取屏幕并执行键鼠操作，需经您确认后运行（$backend）';
+  }
+
+  @override
+  String get builtinComputerUseUnavailable => '未检测到可用的桌面控制后端（Linux 需安装 xdotool 与 scrot 或 grim）';
+
+  @override
+  String get computerUseApprovalTitle => '允许执行桌面控制操作？';
+
+  @override
+  String get computerUseApprovalTargetLabel => '目标环境';
+
+  @override
+  String get computerUseApprovalActionLabel => '待执行操作';
+
+  @override
+  String get computerUseApprovalControlBadge => '桌面操控';
+
+  @override
+  String get computerUseApprovalWarning => '该操作将在您的桌面端截取屏幕或模拟键鼠输入，请核对参数后再确认执行；执行期间可随时点击「停止」中止。';
+
+  @override
+  String get computerUsePreviewTitle => '桌面画面';
+
+  @override
+  String get computerUseTakeControl => '接管控制';
+
+  @override
+  String get computerUseActionScreenshot => '截取当前桌面画面';
+
+  @override
+  String get computerUseActionClick => '点击画面位置';
+
+  @override
+  String get computerUseActionDrag => '拖拽画面元素';
+
+  @override
+  String get computerUseActionMove => '移动光标至';
+
+  @override
+  String get computerUseActionScroll => '滚动当前界面';
+
+  @override
+  String get computerUseActionType => '输入文本';
+
+  @override
+  String get computerUseActionKey => '按下按键';
+
+  @override
+  String get computerUseActionHotkey => '触发快捷键';
+
+  @override
+  String get computerUseActionWait => '等待界面响应';
 }

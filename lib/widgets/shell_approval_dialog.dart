@@ -3,6 +3,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import '../ai/contracts/cancellation_token.dart';
 import '../ai/contracts/tool_approval.dart';
 import '../ai/mcp/guarded_mcp_tool_executor.dart';
+import '../ai/tools/builtin_computer_use_tool.dart';
 import '../ai/tools/builtin_shell_tool.dart';
 import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
@@ -56,6 +57,33 @@ Future<ToolApprovalDecision> showMcpToolApprovalDialog({
         : null,
     denyLabel: l10n.shellApprovalDeny,
     isDestructive: request.isDestructive,
+    cancellationToken: cancellationToken,
+  );
+}
+
+/// 桌面端 Computer Use（屏幕观察与键鼠控制）执行前的用户确认弹窗。
+///
+/// 明确展示目标平台、操作类型与参数详情，支持：
+/// - 「仅本次允许」：允许本次操作；
+/// - 「本对话允许此工具」：允许当前对话内连续执行桌面控制，可随时点「停止」中止；
+/// - 「拒绝」：拦截本次操作。
+Future<ToolApprovalDecision> showComputerUseApprovalDialog({
+  required BuildContext context,
+  required ComputerUseApprovalRequest request,
+  CancellationToken? cancellationToken,
+  bool allowRememberForConversation = true,
+}) {
+  final l10n = AppLocalizations.of(context)!;
+  return _showToolApprovalDialog(
+    context: context,
+    title: l10n.computerUseApprovalTitle,
+    content: _ComputerUseApprovalContent(request: request, l10n: l10n),
+    allowOnceLabel: l10n.toolApprovalAllowOnce,
+    allowForConversationLabel: allowRememberForConversation
+        ? l10n.toolApprovalAllowConversation
+        : null,
+    denyLabel: l10n.shellApprovalDeny,
+    isDestructive: false,
     cancellationToken: cancellationToken,
   );
 }
@@ -279,6 +307,99 @@ class _McpApprovalContent extends StatelessWidget {
           style: SwiftTypography.caption(
             context,
             color: request.isDestructive ? danger : muted,
+            tabularFigures: false,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ComputerUseApprovalContent extends StatelessWidget {
+  const _ComputerUseApprovalContent({
+    required this.request,
+    required this.l10n,
+  });
+
+  final ComputerUseApprovalRequest request;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = SwiftColors.labelSecondary(context);
+    final label = SwiftColors.label(context);
+    final accent = SwiftColors.accent(context);
+    final badgeColor = request.isReadOnly ? SwiftColors.green(context) : accent;
+    final badgeLabel = request.isReadOnly
+        ? l10n.mcpApprovalRiskReadOnly
+        : l10n.computerUseApprovalControlBadge;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _ApprovalMetaRow(
+          icon: CupertinoIcons.desktopcomputer,
+          iconColor: accent,
+          label: l10n.computerUseApprovalTargetLabel,
+          value: request.platformDisplayName,
+          valueColor: label,
+          boldValue: true,
+        ),
+        const SizedBox(height: 6),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Icon(
+              CupertinoIcons.hand_point_left,
+              size: 14,
+              color: muted,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              l10n.computerUseApprovalActionLabel,
+              style: SwiftTypography.footnote(context, color: muted),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                request.summary,
+                style: SwiftTypography.footnote(
+                  context,
+                  color: label,
+                ).copyWith(fontWeight: FontWeight.w600),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+              decoration: BoxDecoration(
+                color: badgeColor.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                badgeLabel,
+                style: SwiftTypography.caption(
+                  context,
+                  color: badgeColor,
+                  tabularFigures: false,
+                ).copyWith(fontSize: 11, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        _ApprovalCodeBox(
+          header: l10n.toolArguments,
+          code: request.detailsJson,
+        ),
+        const SizedBox(height: 10),
+        Text(
+          l10n.computerUseApprovalWarning,
+          style: SwiftTypography.caption(
+            context,
+            color: muted,
             tabularFigures: false,
           ),
         ),

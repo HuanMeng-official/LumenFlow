@@ -1682,7 +1682,7 @@
   "phoneLinkUnpair": "Desparear",
   "phoneLinkRemoteSection": "Continuidade e execução remota",
   "phoneLinkRemoteExecution": "Executar conversas no desktop",
-  "phoneLinkRemoteExecutionDesc": "Encaminha as conversas iniciadas no dispositivo móvel para o desktop, reutilizando sua configuração de modelos, comandos de terminal e ferramentas MCP; as autorizações continuam sendo confirmadas no seu dispositivo móvel",
+  "phoneLinkRemoteExecutionDesc": "Encaminha as conversas iniciadas no dispositivo móvel para o desktop, reutilizando sua configuração de modelos, comandos de terminal, Computer Use e ferramentas MCP; as autorizações continuam sendo confirmadas no seu dispositivo móvel",
   "phoneLinkSyncSection": "Sincronização completa via LAN",
   "phoneLinkSyncPullTitle": "Obter do desktop para este dispositivo",
   "phoneLinkSyncPullDesc": "Sincroniza e substitui todas as conversas, memórias, cartões de personagem e configurações deste dispositivo com os dados do desktop",
@@ -1718,5 +1718,31 @@
   },
   "phoneLinkHandoffOpenNow": "Abrir agora",
   "phoneLinkAutoSync": "Sincronização em tempo real entre dispositivos",
-  "phoneLinkAutoSyncDesc": "Sincroniza a conversa atual bidirecionalmente em tempo real na mesma rede LAN e atualiza automaticamente o histórico ao reconectar"
+  "phoneLinkAutoSyncDesc": "Sincroniza a conversa atual bidirecionalmente em tempo real na mesma rede LAN e atualiza automaticamente o histórico ao reconectar",
+  "builtinComputerUse": "Controle da área de trabalho (Computer Use)",
+  "builtinComputerUseDesc": "Permite que o modelo capture a tela e controle mouse e teclado mediante sua autorização ({backend})",
+  "@builtinComputerUseDesc": {
+    "placeholders": {
+      "backend": {
+        "type": "String"
+      }
+    }
+  },
+  "builtinComputerUseUnavailable": "Nenhum backend compatível de controle da área de trabalho foi detectado (Linux requer xdotool e scrot ou grim)",
+  "computerUseApprovalTitle": "Permitir ação de controle da área de trabalho?",
+  "computerUseApprovalTargetLabel": "Ambiente",
+  "computerUseApprovalActionLabel": "Ação",
+  "computerUseApprovalControlBadge": "Controle de desktop",
+  "computerUseApprovalWarning": "Esta ação capturará a tela do seu desktop ou simulará entradas de mouse e teclado. Revise os parâmetros antes de confirmar; você pode clicar em Parar a qualquer momento para interromper.",
+  "computerUsePreviewTitle": "Tela do desktop",
+  "computerUseTakeControl": "Assumir controle",
+  "computerUseActionScreenshot": "Tela do desktop capturada",
+  "computerUseActionClick": "Clique em",
+  "computerUseActionDrag": "Arraste na tela",
+  "computerUseActionMove": "Cursor movido para",
+  "computerUseActionScroll": "Rolagem na tela",
+  "computerUseActionType": "Texto digitado",
+  "computerUseActionKey": "Tecla pressionada",
+  "computerUseActionHotkey": "Atalho executado",
+  "computerUseActionWait": "Aguardando atualização da tela"
 }

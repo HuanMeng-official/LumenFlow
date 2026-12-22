@@ -48,11 +48,13 @@ class AIMessage {
   const AIMessage.tool({
     required String toolCallId,
     required String content,
+    List<AIContentPart> parts = const [],
     String? name,
     bool isError = false,
   }) : this._(
           role: AIMessageRole.tool,
           content: content,
+          parts: parts,
           toolCallId: toolCallId,
           name: name,
           isError: isError,
@@ -76,7 +78,11 @@ class AIMessage {
     bool supportsInputAudio = false,
   }) {
     final Object serializedContent;
-    if (parts.isNotEmpty && hasMedia) {
+    if (role == AIMessageRole.tool) {
+      // OpenAI Chat Completions 兼容端点普遍要求 role=tool 的 content 为纯字符串，
+      // 附带的截图由上层在紧随其后的 user 消息中以 image_url 形式补充发送。
+      serializedContent = content;
+    } else if (parts.isNotEmpty && hasMedia) {
       serializedContent = _encodeOpenAIParts(
         parts,
         supportsVideoUrl: supportsVideoUrl,

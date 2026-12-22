@@ -1755,6 +1755,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             request: request,
             cancellationToken: shellCancellationToken,
           ),
+          computerUseApprovalHandler: (request) =>
+              showComputerUseApprovalDialog(
+                context: context,
+                request: request,
+                cancellationToken: shellCancellationToken,
+              ),
           toolApprovalMemory: _toolApprovalMemory,
           conversationId: conversationId,
           cancellationToken: shellCancellationToken,
@@ -2498,6 +2504,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                               onDelete: _deleteMessage,
                               onContinue: continueCallback,
                               onFork: _forkConversation,
+                              onTakeControl:
+                                  (currentMessage.id == _streamingMessageId &&
+                                          _isGenerating)
+                                      ? _stopGenerating
+                                      : null,
                             );
 
                         if (message.id == _streamingMessageId) {

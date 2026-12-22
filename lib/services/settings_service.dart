@@ -64,6 +64,8 @@ class SettingsService {
   static const String _builtinWebSearchKey = 'builtin_web_search_enabled';
   static const String _builtinWebSearchApiKeyKey = 'builtin_web_search_api_key';
   static const String _builtinShellKey = 'builtin_shell_enabled';
+  static const String _builtinComputerUseKey =
+      'builtin_computer_use_enabled';
   // 多平台配置相关的key
   static const String _platformsKey = 'ai_platforms';
   static const String _currentPlatformIdKey = 'current_platform_id';
@@ -97,6 +99,7 @@ class SettingsService {
   static const bool defaultBuiltinWebSearchEnabled = true;
   static const String defaultBuiltinWebSearchApiKey = '';
   static const bool defaultBuiltinShellEnabled = true;
+  static const bool defaultBuiltinComputerUseEnabled = true;
 
   static const String defaultEndpoint = 'https://api.openai.com/v1';
   static const String defaultModel = 'gpt-6.1-sol';
@@ -904,6 +907,18 @@ class SettingsService {
     await prefs.setBool(_builtinShellKey, enabled);
   }
 
+  /// 是否启用桌面端 Computer Use（屏幕观察与键鼠控制，默认开启，仅在桌面端且经用户确认后生效）。
+  Future<bool> getBuiltinComputerUseEnabled() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_builtinComputerUseKey) ??
+        defaultBuiltinComputerUseEnabled;
+  }
+
+  Future<void> setBuiltinComputerUseEnabled(bool enabled) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_builtinComputerUseKey, enabled);
+  }
+
   /// 内置网页搜索与抓取工具专用的 DeepSeek API Key。
   Future<String> getBuiltinWebSearchApiKey() async {
     await migrateCredentialsIfNeeded();
@@ -997,6 +1012,9 @@ class SettingsService {
         prefs.getBool(_builtinWebSearchKey) ?? defaultBuiltinWebSearchEnabled;
     settings[_builtinShellKey] =
         prefs.getBool(_builtinShellKey) ?? defaultBuiltinShellEnabled;
+    settings[_builtinComputerUseKey] =
+        prefs.getBool(_builtinComputerUseKey) ??
+        defaultBuiltinComputerUseEnabled;
     settings[_builtinWebSearchApiKeyKey] = vault.webSearchApiKey.isNotEmpty
         ? vault.webSearchApiKey
         : defaultBuiltinWebSearchApiKey;
@@ -1149,6 +1167,7 @@ class SettingsService {
     await setBoolIfValid(_builtinUserProfileKey);
     await setBoolIfValid(_builtinWebSearchKey);
     await setBoolIfValid(_builtinShellKey);
+    await setBoolIfValid(_builtinComputerUseKey);
     if (settings[_builtinWebSearchApiKeyKey] is String &&
         canWrite(_builtinWebSearchApiKeyKey)) {
       await setBuiltinWebSearchApiKey(

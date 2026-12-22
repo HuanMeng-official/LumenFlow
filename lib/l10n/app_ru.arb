@@ -1682,7 +1682,7 @@
   "phoneLinkUnpair": "Разорвать сопряжение",
   "phoneLinkRemoteSection": "Совместная работа и удалённое выполнение",
   "phoneLinkRemoteExecution": "Выполнять диалоги на компьютере",
-  "phoneLinkRemoteExecutionDesc": "Перенаправляет диалоги с мобильного устройства на компьютер с использованием его моделей, команд терминала и инструментов MCP; операции, требующие подтверждения, по-прежнему одобряются Вами на мобильном устройстве",
+  "phoneLinkRemoteExecutionDesc": "Перенаправляет диалоги с мобильного устройства на компьютер с использованием его моделей, команд терминала, Computer Use и инструментов MCP; операции, требующие подтверждения, по-прежнему одобряются Вами на мобильном устройстве",
   "phoneLinkSyncSection": "Полная синхронизация по ЛВС",
   "phoneLinkSyncPullTitle": "Загрузить с компьютера на это устройство",
   "phoneLinkSyncPullDesc": "Синхронизирует и заменяет все диалоги, память, карточки персонажей и настройки на этом устройстве данными с компьютера",
@@ -1718,5 +1718,31 @@
   },
   "phoneLinkHandoffOpenNow": "Открыть сейчас",
   "phoneLinkAutoSync": "Синхронизация диалога в реальном времени",
-  "phoneLinkAutoSyncDesc": "В одной локальной сети двусторонне синхронизирует текущий диалог в реальном времени и автоматически обновляет историю после повторного подключения"
+  "phoneLinkAutoSyncDesc": "В одной локальной сети двусторонне синхронизирует текущий диалог в реальном времени и автоматически обновляет историю после повторного подключения",
+  "builtinComputerUse": "Управление рабочим столом (Computer Use)",
+  "builtinComputerUseDesc": "Позволяет модели делать снимки экрана и управлять мышью и клавиатурой после Вашего подтверждения ({backend})",
+  "@builtinComputerUseDesc": {
+    "placeholders": {
+      "backend": {
+        "type": "String"
+      }
+    }
+  },
+  "builtinComputerUseUnavailable": "Не обнаружен поддерживаемый движок управления рабочим столом (в Linux требуются xdotool и scrot или grim)",
+  "computerUseApprovalTitle": "Разрешить действие управления рабочим столом?",
+  "computerUseApprovalTargetLabel": "Среда",
+  "computerUseApprovalActionLabel": "Действие",
+  "computerUseApprovalControlBadge": "Управление ПК",
+  "computerUseApprovalWarning": "Это действие выполнит снимок экрана или имитацию ввода с мыши и клавиатуры на Вашем компьютере. Проверьте параметры перед подтверждением; выполнение можно в любой момент прервать кнопкой «Стоп».",
+  "computerUsePreviewTitle": "Экран рабочего стола",
+  "computerUseTakeControl": "Перехватить управление",
+  "computerUseActionScreenshot": "Снимок экрана рабочего стола",
+  "computerUseActionClick": "Клик по координатам",
+  "computerUseActionDrag": "Перетаскивание на экране",
+  "computerUseActionMove": "Курсор перемещён в",
+  "computerUseActionScroll": "Прокрутка экрана",
+  "computerUseActionType": "Ввод текста",
+  "computerUseActionKey": "Нажатие клавиши",
+  "computerUseActionHotkey": "Сочетание клавиш",
+  "computerUseActionWait": "Ожидание отклика экрана"
 }

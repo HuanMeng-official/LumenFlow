@@ -1652,7 +1652,7 @@
   "phoneLinkUnpair": "解除配对",
   "phoneLinkRemoteSection": "协同与远程执行",
   "phoneLinkRemoteExecution": "由桌面端执行对话",
-  "phoneLinkRemoteExecutionDesc": "启用后，移动端发起的对话将交由桌面端执行，并复用其模型配置、终端命令与 MCP 工具；需授权的操作仍由您在移动端确认",
+  "phoneLinkRemoteExecutionDesc": "启用后，移动端发起的对话将交由桌面端执行，并复用其模型配置、终端命令、桌面控制与 MCP 工具；需授权的操作仍由您在移动端确认",
   "phoneLinkSyncSection": "局域网全量同步",
   "phoneLinkSyncPullTitle": "从桌面端拉取至当前设备",
   "phoneLinkSyncPullDesc": "将桌面端的全部对话、记忆、角色卡与设置同步并覆盖至当前设备",
@@ -1688,5 +1688,31 @@
   },
   "phoneLinkHandoffOpenNow": "立即打开",
   "phoneLinkAutoSync": "跨设备实时同步对话",
-  "phoneLinkAutoSyncDesc": "处于同一局域网时，桌面端与移动端实时双向同步当前对话，重新连接后自动同步最新记录"
+  "phoneLinkAutoSyncDesc": "处于同一局域网时，桌面端与移动端实时双向同步当前对话，重新连接后自动同步最新记录",
+  "builtinComputerUse": "桌面控制（Computer Use）",
+  "builtinComputerUseDesc": "授权模型截取屏幕并执行键鼠操作，需经您确认后运行（{backend}）",
+  "@builtinComputerUseDesc": {
+    "placeholders": {
+      "backend": {
+        "type": "String"
+      }
+    }
+  },
+  "builtinComputerUseUnavailable": "未检测到可用的桌面控制后端（Linux 需安装 xdotool 与 scrot 或 grim）",
+  "computerUseApprovalTitle": "允许执行桌面控制操作？",
+  "computerUseApprovalTargetLabel": "目标环境",
+  "computerUseApprovalActionLabel": "待执行操作",
+  "computerUseApprovalControlBadge": "桌面操控",
+  "computerUseApprovalWarning": "该操作将在您的桌面端截取屏幕或模拟键鼠输入，请核对参数后再确认执行；执行期间可随时点击「停止」中止。",
+  "computerUsePreviewTitle": "桌面画面",
+  "computerUseTakeControl": "接管控制",
+  "computerUseActionScreenshot": "截取当前桌面画面",
+  "computerUseActionClick": "点击画面位置",
+  "computerUseActionDrag": "拖拽画面元素",
+  "computerUseActionMove": "移动光标至",
+  "computerUseActionScroll": "滚动当前界面",
+  "computerUseActionType": "输入文本",
+  "computerUseActionKey": "按下按键",
+  "computerUseActionHotkey": "触发快捷键",
+  "computerUseActionWait": "等待界面响应"
 }

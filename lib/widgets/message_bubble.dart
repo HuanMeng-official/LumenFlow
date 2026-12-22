@@ -28,6 +28,7 @@ import '../utils/reasoning_duration.dart';
 import '../utils/token_usage_formatter.dart';
 import '../utils/tool_call_presenter.dart';
 import 'avatar_widget.dart';
+import 'computer_use_preview_card.dart';
 import 'preset_avatar.dart';
 
 /// 自定义代码块构建器，用于在代码块右上角添加复制按钮
@@ -370,6 +371,7 @@ class MessageBubble extends StatefulWidget {
   final Function(Message message)? onDelete;
   final Function(Message message)? onContinue;
   final Function(Message message)? onFork;
+  final VoidCallback? onTakeControl;
 
   const MessageBubble({
     super.key,
@@ -385,6 +387,7 @@ class MessageBubble extends StatefulWidget {
     this.onDelete,
     this.onContinue,
     this.onFork,
+    this.onTakeControl,
   });
 
   @override
@@ -887,6 +890,9 @@ class _MessageBubbleState extends State<MessageBubble>
         !hasRunningToolCalls;
     final toolCalls = widget.message.toolCalls;
     final hasToolCalls = toolCalls.isNotEmpty;
+    final computerUseFrames = !widget.message.isUser && hasToolCalls
+        ? ComputerUsePreviewFrame.extractFromToolCalls(toolCalls)
+        : const <ComputerUsePreviewFrame>[];
 
     TextStyle codeFallback(TextStyle style) {
       return style.copyWith(
@@ -1220,6 +1226,15 @@ class _MessageBubbleState extends State<MessageBubble>
                                         ),
                                       ),
                                     ),
+                              if (!widget.message.isUser &&
+                                  computerUseFrames.isNotEmpty)
+                                ComputerUsePreviewCard(
+                                  frames: computerUseFrames,
+                                  isActive:
+                                      widget.message.status ==
+                                      MessageStatus.sending,
+                                  onTakeControl: widget.onTakeControl,
+                                ),
                               SelectableRegion(
                                 selectionControls:
                                     cupertinoTextSelectionControls,

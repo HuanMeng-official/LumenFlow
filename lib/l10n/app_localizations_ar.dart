@@ -3227,7 +3227,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get phoneLinkRemoteExecution => 'تنفيذ المحادثات عبر الحاسوب المكتبي';
 
   @override
-  String get phoneLinkRemoteExecutionDesc => 'عند التفعيل، تُنفَّذ المحادثات الواردة من الجهاز المحمول عبر الحاسوب المكتبي مع الاستفادة من إعدادات النماذج وأوامر الطرفية وأدوات MCP، وتبقى عمليات التصريح خاضعة لتأكيدك على الجهاز المحمول';
+  String get phoneLinkRemoteExecutionDesc => 'عند التفعيل، تُنفَّذ المحادثات الواردة من الجهاز المحمول عبر الحاسوب المكتبي مع الاستفادة من إعدادات النماذج وأوامر الطرفية وComputer Use وأدوات MCP، وتبقى عمليات التصريح خاضعة لتأكيدك على الجهاز المحمول';
 
   @override
   String get phoneLinkSyncSection => 'المزامنة الكاملة عبر الشبكة المحلية';
@@ -3280,4 +3280,63 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get phoneLinkAutoSyncDesc => 'تُزامِن المحادثة الحالية فورياً في الاتجاهين ضمن الشبكة المحلية ذاتها، وتستكمل أحدث السجلات تلقائياً بعد إعادة الاتصال';
+
+  @override
+  String get builtinComputerUse => 'التحكم بسطح المكتب (Computer Use)';
+
+  @override
+  String builtinComputerUseDesc(String backend) {
+    return 'يسمح للنموذج بالتقاط الشاشة والتحكم بالفأرة ولوحة المفاتيح بعد موافقتك ($backend)';
+  }
+
+  @override
+  String get builtinComputerUseUnavailable => 'لم يُكتشف محرّك مدعوم للتحكم بسطح المكتب (يتطلب نظام Linux تثبيت xdotool مع scrot أو grim)';
+
+  @override
+  String get computerUseApprovalTitle => 'هل تسمح بتنفيذ إجراء التحكم بسطح المكتب؟';
+
+  @override
+  String get computerUseApprovalTargetLabel => 'البيئة المستهدفة';
+
+  @override
+  String get computerUseApprovalActionLabel => 'الإجراء';
+
+  @override
+  String get computerUseApprovalControlBadge => 'تحكم بسطح المكتب';
+
+  @override
+  String get computerUseApprovalWarning => 'سيقوم هذا الإجراء بالتقاط شاشة الحاسوب المكتبي أو محاكاة إدخال الفأرة ولوحة المفاتيح. يُرجى مراجعة المعاملات قبل الموافقة؛ ويمكنك إيقاف التنفيذ في أي وقت.';
+
+  @override
+  String get computerUsePreviewTitle => 'عرض سطح المكتب';
+
+  @override
+  String get computerUseTakeControl => 'تولّي التحكم';
+
+  @override
+  String get computerUseActionScreenshot => 'التقاط شاشة سطح المكتب';
+
+  @override
+  String get computerUseActionClick => 'النقر عند الموضع';
+
+  @override
+  String get computerUseActionDrag => 'السحب على الشاشة';
+
+  @override
+  String get computerUseActionMove => 'تحريك المؤشر إلى';
+
+  @override
+  String get computerUseActionScroll => 'تمرير الشاشة';
+
+  @override
+  String get computerUseActionType => 'إدخال نص';
+
+  @override
+  String get computerUseActionKey => 'الضغط على مفتاح';
+
+  @override
+  String get computerUseActionHotkey => 'تنفيذ اختصار';
+
+  @override
+  String get computerUseActionWait => 'انتظار استجابة الشاشة';
 }

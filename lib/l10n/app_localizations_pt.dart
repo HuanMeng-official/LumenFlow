@@ -3227,7 +3227,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get phoneLinkRemoteExecution => 'Executar conversas no desktop';
 
   @override
-  String get phoneLinkRemoteExecutionDesc => 'Encaminha as conversas iniciadas no dispositivo móvel para o desktop, reutilizando sua configuração de modelos, comandos de terminal e ferramentas MCP; as autorizações continuam sendo confirmadas no seu dispositivo móvel';
+  String get phoneLinkRemoteExecutionDesc => 'Encaminha as conversas iniciadas no dispositivo móvel para o desktop, reutilizando sua configuração de modelos, comandos de terminal, Computer Use e ferramentas MCP; as autorizações continuam sendo confirmadas no seu dispositivo móvel';
 
   @override
   String get phoneLinkSyncSection => 'Sincronização completa via LAN';
@@ -3280,4 +3280,63 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get phoneLinkAutoSyncDesc => 'Sincroniza a conversa atual bidirecionalmente em tempo real na mesma rede LAN e atualiza automaticamente o histórico ao reconectar';
+
+  @override
+  String get builtinComputerUse => 'Controle da área de trabalho (Computer Use)';
+
+  @override
+  String builtinComputerUseDesc(String backend) {
+    return 'Permite que o modelo capture a tela e controle mouse e teclado mediante sua autorização ($backend)';
+  }
+
+  @override
+  String get builtinComputerUseUnavailable => 'Nenhum backend compatível de controle da área de trabalho foi detectado (Linux requer xdotool e scrot ou grim)';
+
+  @override
+  String get computerUseApprovalTitle => 'Permitir ação de controle da área de trabalho?';
+
+  @override
+  String get computerUseApprovalTargetLabel => 'Ambiente';
+
+  @override
+  String get computerUseApprovalActionLabel => 'Ação';
+
+  @override
+  String get computerUseApprovalControlBadge => 'Controle de desktop';
+
+  @override
+  String get computerUseApprovalWarning => 'Esta ação capturará a tela do seu desktop ou simulará entradas de mouse e teclado. Revise os parâmetros antes de confirmar; você pode clicar em Parar a qualquer momento para interromper.';
+
+  @override
+  String get computerUsePreviewTitle => 'Tela do desktop';
+
+  @override
+  String get computerUseTakeControl => 'Assumir controle';
+
+  @override
+  String get computerUseActionScreenshot => 'Tela do desktop capturada';
+
+  @override
+  String get computerUseActionClick => 'Clique em';
+
+  @override
+  String get computerUseActionDrag => 'Arraste na tela';
+
+  @override
+  String get computerUseActionMove => 'Cursor movido para';
+
+  @override
+  String get computerUseActionScroll => 'Rolagem na tela';
+
+  @override
+  String get computerUseActionType => 'Texto digitado';
+
+  @override
+  String get computerUseActionKey => 'Tecla pressionada';
+
+  @override
+  String get computerUseActionHotkey => 'Atalho executado';
+
+  @override
+  String get computerUseActionWait => 'Aguardando atualização da tela';
 }

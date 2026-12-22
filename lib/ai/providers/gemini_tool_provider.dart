@@ -885,13 +885,24 @@ class GeminiToolProvider
 
   Map<String, dynamic> _functionResultStep(AIMessage message) {
     final name = message.name ?? '';
+    final List<Map<String, dynamic>> resultBlocks;
+    if (message.hasMedia) {
+      final hasTextPart = message.parts.any((p) => p is AITextPart);
+      resultBlocks = [
+        if (!hasTextPart && message.content.isNotEmpty)
+          {'type': 'text', 'text': message.content},
+        ..._encodeGeminiUserParts(message),
+      ];
+    } else {
+      resultBlocks = [
+        {'type': 'text', 'text': message.content},
+      ];
+    }
     return {
       'type': 'function_result',
       'name': name,
       'call_id': message.toolCallId ?? '',
-      'result': [
-        {'type': 'text', 'text': message.content},
-      ],
+      'result': resultBlocks,
       if (message.isError) 'is_error': true,
     };
   }

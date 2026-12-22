@@ -5,7 +5,10 @@ import 'dart:io';
 import '../../ai/contracts/cancellation_token.dart';
 import '../../ai/contracts/tool_approval.dart';
 import '../../ai/mcp/guarded_mcp_tool_executor.dart';
+import '../../ai/tools/builtin_computer_use_tool.dart';
 import '../../ai/tools/builtin_shell_tool.dart';
+import '../../ai/tools/computer_use_driver.dart';
+import '../../ai/tools/computer_use_environment.dart';
 import '../../ai/tools/shell_environment.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/app_localizations_en.dart';
@@ -41,6 +44,8 @@ class PhoneLinkHostServer {
     FullBackupService? fullBackupService,
     ConversationService? conversationService,
     this.shellEnvironmentOverride,
+    this.computerUseEnvironmentOverride,
+    this.computerUseDriverOverride,
     this.onPairedDevicesChanged,
     this.onConnectedDevicesChanged,
     this.onIncomingHandoff,
@@ -60,6 +65,8 @@ class PhoneLinkHostServer {
   final FullBackupService _fullBackupService;
   final ConversationService _conversationService;
   final ShellEnvironment? shellEnvironmentOverride;
+  final ComputerUseEnvironment? computerUseEnvironmentOverride;
+  final ComputerUseDriver? computerUseDriverOverride;
 
   final HostPairedDevicesChanged? onPairedDevicesChanged;
   final void Function(Set<String> connectedDeviceIds)? onConnectedDevicesChanged;
@@ -576,39 +583,44 @@ class PhoneLinkHostServer {
       return;
     }
 
+    final openPrompt = payload['openPrompt'] != false;
     final bytes = base64Decode(archiveBase64);
     final l10n = _resolveL10n();
     final upserted = await _conversationService.upsertSyncedConversationArchive(
       bytes: bytes,
       l10n: l10n,
       settingsService: _settingsService,
-      forceOverwrite: true,
+      forceOverwrite: openPrompt,
     );
     final imported = upserted.conversation;
-    if (imported.promptPresetEnabled) {
-      try {
-        await PresetRepository.instance.ensureLoaded(force: true);
-      } catch (_) {}
+    if (upserted.applied) {
+      if (imported.promptPresetEnabled) {
+        try {
+          await PresetRepository.instance.ensureLoaded(force: true);
+        } catch (_) {}
+      }
+      _conversationService.clearCache();
+      final now = DateTime.now();
+      onLiveConversationUpdate?.call(
+        PhoneLinkLiveUpdateEvent(
+          type: PhoneLinkLiveUpdateType.upsert,
+          conversationId: imported.id,
+          title: imported.title,
+          fromDeviceName: device.deviceName,
+          receivedAt: now,
+        ),
+      );
     }
-    _conversationService.clearCache();
-    final now = DateTime.now();
-    onLiveConversationUpdate?.call(
-      PhoneLinkLiveUpdateEvent(
-        type: PhoneLinkLiveUpdateType.upsert,
-        conversationId: imported.id,
-        title: imported.title,
-        fromDeviceName: device.deviceName,
-        receivedAt: now,
-      ),
-    );
-    onIncomingHandoff?.call(
-      PhoneLinkHandoffEvent(
-        conversationId: imported.id,
-        title: imported.title,
-        fromDeviceName: device.deviceName,
-        receivedAt: now,
-      ),
-    );
+    if (openPrompt) {
+      onIncomingHandoff?.call(
+        PhoneLinkHandoffEvent(
+          conversationId: imported.id,
+          title: imported.title,
+          fromDeviceName: device.deviceName,
+          receivedAt: DateTime.now(),
+        ),
+      );
+    }
     await _writeJson(request.response, HttpStatus.ok, <String, dynamic>{
       'conversationId': imported.id,
       'title': imported.title,
@@ -620,6 +632,8 @@ class PhoneLinkHostServer {
     PairedClientDevice device,
   ) async {
     final socket = await WebSocketTransformer.upgrade(request);
+    // 开启 WebSocket 协议层心跳保活，防止长对话期间局域网/移动端 Wi-Fi 静默回收空闲连接。
+    socket.pingInterval = const Duration(seconds: 15);
     final previous = _socketsByDeviceId[device.deviceId];
     if (previous != null && previous != socket) {
       try {
@@ -912,6 +926,8 @@ class PhoneLinkHostServer {
             globalMemoryBlock: globalMemoryBlock,
             memoryBlock: memoryBlock,
             shellEnvironment: shellEnvironmentOverride,
+            computerUseEnvironment: computerUseEnvironmentOverride,
+            computerUseDriver: computerUseDriverOverride,
             shellApprovalHandler: (ShellCommandRequest req) =>
                 requestRemoteApproval(<String, dynamic>{
                   'kind': 'shell',
@@ -920,6 +936,14 @@ class PhoneLinkHostServer {
                   'command': req.command,
                   'workingDirectory': req.workingDirectory,
                   'timeoutSeconds': req.timeout.inSeconds,
+                }),
+            computerUseApprovalHandler: (ComputerUseApprovalRequest req) =>
+                requestRemoteApproval(<String, dynamic>{
+                  'kind': 'computer_use',
+                  'action': req.action.id,
+                  'summary': req.summary,
+                  'detailsJson': req.detailsJson,
+                  'platformDisplayName': req.platformDisplayName,
                 }),
             mcpApprovalHandler: (McpToolApprovalRequest req) =>
                 requestRemoteApproval(<String, dynamic>{
@@ -1007,7 +1031,11 @@ class PhoneLinkHostServer {
       device.sharedSecretBase64,
     );
     if (socket.readyState != WebSocket.open) return;
-    socket.add(jsonEncode(envelope));
+    try {
+      socket.add(jsonEncode(envelope));
+    } catch (_) {
+      // Socket may have closed while encrypting a large frame.
+    }
   }
 
   AppLocalizations _resolveL10n() {

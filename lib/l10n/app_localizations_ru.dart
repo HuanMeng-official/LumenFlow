@@ -3227,7 +3227,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get phoneLinkRemoteExecution => 'Выполнять диалоги на компьютере';
 
   @override
-  String get phoneLinkRemoteExecutionDesc => 'Перенаправляет диалоги с мобильного устройства на компьютер с использованием его моделей, команд терминала и инструментов MCP; операции, требующие подтверждения, по-прежнему одобряются Вами на мобильном устройстве';
+  String get phoneLinkRemoteExecutionDesc => 'Перенаправляет диалоги с мобильного устройства на компьютер с использованием его моделей, команд терминала, Computer Use и инструментов MCP; операции, требующие подтверждения, по-прежнему одобряются Вами на мобильном устройстве';
 
   @override
   String get phoneLinkSyncSection => 'Полная синхронизация по ЛВС';
@@ -3280,4 +3280,63 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get phoneLinkAutoSyncDesc => 'В одной локальной сети двусторонне синхронизирует текущий диалог в реальном времени и автоматически обновляет историю после повторного подключения';
+
+  @override
+  String get builtinComputerUse => 'Управление рабочим столом (Computer Use)';
+
+  @override
+  String builtinComputerUseDesc(String backend) {
+    return 'Позволяет модели делать снимки экрана и управлять мышью и клавиатурой после Вашего подтверждения ($backend)';
+  }
+
+  @override
+  String get builtinComputerUseUnavailable => 'Не обнаружен поддерживаемый движок управления рабочим столом (в Linux требуются xdotool и scrot или grim)';
+
+  @override
+  String get computerUseApprovalTitle => 'Разрешить действие управления рабочим столом?';
+
+  @override
+  String get computerUseApprovalTargetLabel => 'Среда';
+
+  @override
+  String get computerUseApprovalActionLabel => 'Действие';
+
+  @override
+  String get computerUseApprovalControlBadge => 'Управление ПК';
+
+  @override
+  String get computerUseApprovalWarning => 'Это действие выполнит снимок экрана или имитацию ввода с мыши и клавиатуры на Вашем компьютере. Проверьте параметры перед подтверждением; выполнение можно в любой момент прервать кнопкой «Стоп».';
+
+  @override
+  String get computerUsePreviewTitle => 'Экран рабочего стола';
+
+  @override
+  String get computerUseTakeControl => 'Перехватить управление';
+
+  @override
+  String get computerUseActionScreenshot => 'Снимок экрана рабочего стола';
+
+  @override
+  String get computerUseActionClick => 'Клик по координатам';
+
+  @override
+  String get computerUseActionDrag => 'Перетаскивание на экране';
+
+  @override
+  String get computerUseActionMove => 'Курсор перемещён в';
+
+  @override
+  String get computerUseActionScroll => 'Прокрутка экрана';
+
+  @override
+  String get computerUseActionType => 'Ввод текста';
+
+  @override
+  String get computerUseActionKey => 'Нажатие клавиши';
+
+  @override
+  String get computerUseActionHotkey => 'Сочетание клавиш';
+
+  @override
+  String get computerUseActionWait => 'Ожидание отклика экрана';
 }

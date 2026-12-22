@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import '../ai/mcp/mcp_client.dart';
 import '../ai/mcp/mcp_models.dart';
 import '../ai/providers/ai_provider_factory.dart';
+import '../ai/tools/computer_use_environment.dart';
 import '../ai/tools/shell_environment.dart';
 import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
@@ -25,12 +26,14 @@ class ToolManagementScreen extends StatefulWidget {
   final bool embedded;
   final String? previousPageTitle;
   final ShellEnvironment? shellEnvironmentOverride;
+  final ComputerUseEnvironment? computerUseEnvironmentOverride;
 
   const ToolManagementScreen({
     super.key,
     this.embedded = false,
     this.previousPageTitle,
     this.shellEnvironmentOverride,
+    this.computerUseEnvironmentOverride,
   });
 
   @override
@@ -55,6 +58,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
   bool _builtinUserProfile = SettingsService.defaultBuiltinUserProfileEnabled;
   bool _builtinWebSearch = SettingsService.defaultBuiltinWebSearchEnabled;
   bool _builtinShell = SettingsService.defaultBuiltinShellEnabled;
+  bool _builtinComputerUse = SettingsService.defaultBuiltinComputerUseEnabled;
 
   List<McpServerConfig> _servers = const [];
   String _activePlatformType = '';
@@ -116,6 +120,8 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
     final builtinWebSearch =
         await _settingsService.getBuiltinWebSearchEnabled();
     final builtinShell = await _settingsService.getBuiltinShellEnabled();
+    final builtinComputerUse = await _settingsService
+        .getBuiltinComputerUseEnabled();
     final servers = await _settingsService.getMcpServers();
     final config = await _settingsService.getActivePlatformConfig();
 
@@ -131,6 +137,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
       _builtinUserProfile = builtinUserProfile;
       _builtinWebSearch = builtinWebSearch;
       _builtinShell = builtinShell;
+      _builtinComputerUse = builtinComputerUse;
       _servers = servers;
       _activePlatformType = config.apiType;
       _isLoading = false;
@@ -669,6 +676,9 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
 
     final shellEnvironment =
         widget.shellEnvironmentOverride ?? ShellEnvironmentDetector.detectCached();
+    final computerUseEnvironment =
+        widget.computerUseEnvironmentOverride ??
+        ComputerUseEnvironmentDetector.detectCached();
 
     return SettingsPageScaffold(
       title: l10n.toolManagement,
@@ -720,6 +730,26 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
                         context,
                         title: l10n.builtinShell,
                         subtitle: l10n.builtinShellUnavailable,
+                      ),
+              if (computerUseEnvironment.isDesktop)
+                computerUseEnvironment.isSupported
+                    ? SettingsSwitchTile(
+                        title: l10n.builtinComputerUse,
+                        value: _builtinComputerUse,
+                        subtitle: l10n.builtinComputerUseDesc(
+                          computerUseEnvironment.backendDisplayName,
+                        ),
+                        onChanged: (v) async {
+                          setState(() => _builtinComputerUse = v);
+                          await _settingsService.setBuiltinComputerUseEnabled(
+                            v,
+                          );
+                        },
+                      )
+                    : _disabledShellToolTile(
+                        context,
+                        title: l10n.builtinComputerUse,
+                        subtitle: l10n.builtinComputerUseUnavailable,
                       ),
               SettingsSwitchTile(
                 title: l10n.addTimeToPrompt,

@@ -3227,7 +3227,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get phoneLinkRemoteExecution => 'Unterhaltungen auf dem Desktop ausführen';
 
   @override
-  String get phoneLinkRemoteExecutionDesc => 'Leitet mobile Unterhaltungen an den Desktop weiter, um dessen Modellkonfiguration, Terminalbefehle und MCP-Werkzeuge mitzunutzen; Freigaben erfolgen weiterhin auf Ihrem Mobilgerät';
+  String get phoneLinkRemoteExecutionDesc => 'Leitet mobile Unterhaltungen an den Desktop weiter, um dessen Modellkonfiguration, Terminalbefehle, Computer Use und MCP-Werkzeuge mitzunutzen; Freigaben erfolgen weiterhin auf Ihrem Mobilgerät';
 
   @override
   String get phoneLinkSyncSection => 'Vollständige LAN-Synchronisierung';
@@ -3280,4 +3280,63 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get phoneLinkAutoSyncDesc => 'Synchronisiert die aktuelle Unterhaltung im selben LAN bidirektional in Echtzeit und gleicht den neuesten Stand nach einer Wiederverbindung automatisch ab';
+
+  @override
+  String get builtinComputerUse => 'Desktop-Steuerung (Computer Use)';
+
+  @override
+  String builtinComputerUseDesc(String backend) {
+    return 'Ermöglicht dem Modell nach Ihrer Freigabe Bildschirmaufnahmen sowie Maus- und Tastatureingaben ($backend)';
+  }
+
+  @override
+  String get builtinComputerUseUnavailable => 'Kein unterstütztes Desktop-Steuerungs-Backend erkannt (Linux erfordert xdotool sowie scrot oder grim)';
+
+  @override
+  String get computerUseApprovalTitle => 'Desktop-Steuerungsaktion zulassen?';
+
+  @override
+  String get computerUseApprovalTargetLabel => 'Zielumgebung';
+
+  @override
+  String get computerUseApprovalActionLabel => 'Aktion';
+
+  @override
+  String get computerUseApprovalControlBadge => 'Desktop-Steuerung';
+
+  @override
+  String get computerUseApprovalWarning => 'Diese Aktion nimmt Ihren Desktop-Bildschirm auf oder simuliert Maus- und Tastatureingaben. Prüfen Sie die Parameter vor der Freigabe; Sie können den Vorgang jederzeit über „Stopp“ abbrechen.';
+
+  @override
+  String get computerUsePreviewTitle => 'Desktop-Ansicht';
+
+  @override
+  String get computerUseTakeControl => 'Steuerung übernehmen';
+
+  @override
+  String get computerUseActionScreenshot => 'Desktop-Ansicht aufgenommen';
+
+  @override
+  String get computerUseActionClick => 'Klick auf Position';
+
+  @override
+  String get computerUseActionDrag => 'Element auf Bildschirm gezogen';
+
+  @override
+  String get computerUseActionMove => 'Mauszeiger bewegt zu';
+
+  @override
+  String get computerUseActionScroll => 'Ansicht gescrollt';
+
+  @override
+  String get computerUseActionType => 'Text eingegeben';
+
+  @override
+  String get computerUseActionKey => 'Taste gedrückt';
+
+  @override
+  String get computerUseActionHotkey => 'Tastenkombination ausgeführt';
+
+  @override
+  String get computerUseActionWait => 'Auf Aktualisierung gewartet';
 }

@@ -5,7 +5,9 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 
 import '../../models/token_usage.dart';
+import '../contracts/ai_content_part.dart';
 import '../contracts/ai_error.dart';
+import '../contracts/ai_message.dart';
 import '../contracts/ai_request.dart';
 import '../contracts/ai_stream_event.dart';
 import '../contracts/ai_tool.dart';
@@ -654,19 +656,52 @@ class ChatCompletionsToolProvider implements AIStreamingProvider {
     httpRequest.headers.addAll(request.headers);
 
     final temperature = profile.temperature(request);
+    final serializedMessages = <Map<String, dynamic>>[];
+    final pendingToolMedia = <AIMediaPart>[];
+
+    void flushToolMedia() {
+      if (pendingToolMedia.isEmpty) return;
+      final mediaMessage = AIMessage.user(
+        '',
+        parts: <AIContentPart>[
+          const AITextPart(
+            'Attached visual output from the preceding tool call(s):',
+          ),
+          ...pendingToolMedia,
+        ],
+      );
+      serializedMessages.add(
+        mediaMessage.toOpenAIJson(
+          supportsVideoUrl: profile.supportsVideoUrl,
+          supportsFileUrl: profile.supportsFileUrl,
+          supportsInputAudio: profile.supportsInputAudio,
+        ),
+      );
+      pendingToolMedia.clear();
+    }
+
+    for (final message in request.messages) {
+      if (message.role != AIMessageRole.tool) {
+        flushToolMedia();
+      }
+      serializedMessages.add(
+        message.toOpenAIJson(
+          includeReasoningContent: profile.replaysReasoningContent,
+          omitEmptyReasoning: profile.omitEmptyReasoningReplay,
+          supportsVideoUrl: profile.supportsVideoUrl,
+          supportsFileUrl: profile.supportsFileUrl,
+          supportsInputAudio: profile.supportsInputAudio,
+        ),
+      );
+      if (message.role == AIMessageRole.tool && message.hasMedia) {
+        pendingToolMedia.addAll(message.parts.whereType<AIMediaPart>());
+      }
+    }
+    flushToolMedia();
+
     final body = <String, dynamic>{
       'model': request.model,
-      'messages': request.messages
-          .map(
-            (message) => message.toOpenAIJson(
-              includeReasoningContent: profile.replaysReasoningContent,
-              omitEmptyReasoning: profile.omitEmptyReasoningReplay,
-              supportsVideoUrl: profile.supportsVideoUrl,
-              supportsFileUrl: profile.supportsFileUrl,
-              supportsInputAudio: profile.supportsInputAudio,
-            ),
-          )
-          .toList(),
+      'messages': serializedMessages,
       'stream': true,
       if (includeStreamUsage) 'stream_options': const {'include_usage': true},
       profile.tokenField: request.maxTokens,

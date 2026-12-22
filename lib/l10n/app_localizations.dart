@@ -6149,7 +6149,7 @@ abstract class AppLocalizations {
   /// No description provided for @phoneLinkRemoteExecutionDesc.
   ///
   /// In en, this message translates to:
-  /// **'Route mobile conversations through your desktop to reuse its model configuration, terminal shell, and MCP tools; authorization prompts remain on your mobile device'**
+  /// **'Route mobile conversations through your desktop to reuse its model configuration, terminal shell, Computer Use, and MCP tools; authorization prompts remain on your mobile device'**
   String get phoneLinkRemoteExecutionDesc;
 
   /// No description provided for @phoneLinkSyncSection.
@@ -6247,6 +6247,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Synchronizes the active conversation bidirectionally over the same LAN and automatically catches up upon reconnecting'**
   String get phoneLinkAutoSyncDesc;
+
+  /// No description provided for @builtinComputerUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Computer Use'**
+  String get builtinComputerUse;
+
+  /// No description provided for @builtinComputerUseDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow the model to capture the screen and control mouse and keyboard after your approval ({backend})'**
+  String builtinComputerUseDesc(String backend);
+
+  /// No description provided for @builtinComputerUseUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No supported desktop control backend detected (Linux requires xdotool and scrot or grim)'**
+  String get builtinComputerUseUnavailable;
+
+  /// No description provided for @computerUseApprovalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Desktop Control Action?'**
+  String get computerUseApprovalTitle;
+
+  /// No description provided for @computerUseApprovalTargetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Environment'**
+  String get computerUseApprovalTargetLabel;
+
+  /// No description provided for @computerUseApprovalActionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Action'**
+  String get computerUseApprovalActionLabel;
+
+  /// No description provided for @computerUseApprovalControlBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Desktop Control'**
+  String get computerUseApprovalControlBadge;
+
+  /// No description provided for @computerUseApprovalWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This action will capture your desktop screen or simulate mouse and keyboard input. Review the parameters before approving; you may click Stop at any time to abort.'**
+  String get computerUseApprovalWarning;
+
+  /// No description provided for @computerUsePreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Desktop View'**
+  String get computerUsePreviewTitle;
+
+  /// No description provided for @computerUseTakeControl.
+  ///
+  /// In en, this message translates to:
+  /// **'Take control'**
+  String get computerUseTakeControl;
+
+  /// No description provided for @computerUseActionScreenshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Captured desktop screen'**
+  String get computerUseActionScreenshot;
+
+  /// No description provided for @computerUseActionClick.
+  ///
+  /// In en, this message translates to:
+  /// **'Clicked at'**
+  String get computerUseActionClick;
+
+  /// No description provided for @computerUseActionDrag.
+  ///
+  /// In en, this message translates to:
+  /// **'Dragged on screen'**
+  String get computerUseActionDrag;
+
+  /// No description provided for @computerUseActionMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved cursor to'**
+  String get computerUseActionMove;
+
+  /// No description provided for @computerUseActionScroll.
+  ///
+  /// In en, this message translates to:
+  /// **'Scrolled active view'**
+  String get computerUseActionScroll;
+
+  /// No description provided for @computerUseActionType.
+  ///
+  /// In en, this message translates to:
+  /// **'Typed text'**
+  String get computerUseActionType;
+
+  /// No description provided for @computerUseActionKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Pressed key'**
+  String get computerUseActionKey;
+
+  /// No description provided for @computerUseActionHotkey.
+  ///
+  /// In en, this message translates to:
+  /// **'Pressed shortcut'**
+  String get computerUseActionHotkey;
+
+  /// No description provided for @computerUseActionWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Waited for screen update'**
+  String get computerUseActionWait;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -158,17 +158,29 @@ class ChatSendController {
       }
       final result = chunk['content'] as String? ?? '';
       final isError = chunk['isError'] as bool? ?? false;
+      final previewImageBase64 = chunk['previewImageBase64'] as String?;
+      final previewMimeType = chunk['previewMimeType'] as String?;
       if (index == -1) {
         _toolCalls.add(
-          MessageToolCall(id: id, name: name, result: result, isError: isError),
+          MessageToolCall(
+            id: id,
+            name: name,
+            result: result,
+            isError: isError,
+            previewImageBase64: previewImageBase64,
+            previewMimeType: previewMimeType,
+          ),
         );
       } else {
         _toolCalls[index] = _toolCalls[index].copyWith(
           result: result,
           isError: isError,
           running: false,
+          previewImageBase64: previewImageBase64,
+          previewMimeType: previewMimeType,
         );
       }
+      _pruneOldPreviewImages();
       _emitToolUpdate();
       onToolEvent?.call(chunk);
       return;
@@ -316,6 +328,19 @@ class ChatSendController {
     }();
     _finalizeFuture = future;
     return future;
+  }
+
+  static const int _maxRetainedPreviewFrames = 6;
+
+  void _pruneOldPreviewImages() {
+    var retained = 0;
+    for (var i = _toolCalls.length - 1; i >= 0; i--) {
+      if (!_toolCalls[i].hasPreviewImage) continue;
+      retained++;
+      if (retained > _maxRetainedPreviewFrames) {
+        _toolCalls[i] = _toolCalls[i].copyWith(clearPreviewImage: true);
+      }
+    }
   }
 
   void _emitToolUpdate() {

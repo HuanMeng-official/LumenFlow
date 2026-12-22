@@ -3227,7 +3227,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get phoneLinkRemoteExecution => 'Ejecutar conversaciones desde el escritorio';
 
   @override
-  String get phoneLinkRemoteExecutionDesc => 'Redirige las conversaciones iniciadas en el dispositivo móvil al escritorio para reutilizar su configuración de modelos, comandos de terminal y herramientas MCP; las autorizaciones seguirán solicitándose en su dispositivo móvil';
+  String get phoneLinkRemoteExecutionDesc => 'Redirige las conversaciones iniciadas en el dispositivo móvil al escritorio para reutilizar su configuración de modelos, comandos de terminal, Computer Use y herramientas MCP; las autorizaciones seguirán solicitándose en su dispositivo móvil';
 
   @override
   String get phoneLinkSyncSection => 'Sincronización completa por LAN';
@@ -3280,4 +3280,63 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get phoneLinkAutoSyncDesc => 'Sincroniza la conversación activa de forma bidireccional y en tiempo real en la misma red LAN y actualiza el historial automáticamente al reconectar';
+
+  @override
+  String get builtinComputerUse => 'Control de escritorio (Computer Use)';
+
+  @override
+  String builtinComputerUseDesc(String backend) {
+    return 'Permite que el modelo capture la pantalla y controle el ratón y el teclado previa confirmación suya ($backend)';
+  }
+
+  @override
+  String get builtinComputerUseUnavailable => 'No se detectó un motor de control de escritorio compatible (Linux requiere xdotool y scrot o grim)';
+
+  @override
+  String get computerUseApprovalTitle => '¿Permitir la acción de control de escritorio?';
+
+  @override
+  String get computerUseApprovalTargetLabel => 'Entorno';
+
+  @override
+  String get computerUseApprovalActionLabel => 'Acción';
+
+  @override
+  String get computerUseApprovalControlBadge => 'Control de escritorio';
+
+  @override
+  String get computerUseApprovalWarning => 'Esta acción capturará la pantalla de su escritorio o simulará entradas de ratón y teclado. Revise los parámetros antes de autorizar; puede detener el proceso en cualquier momento.';
+
+  @override
+  String get computerUsePreviewTitle => 'Vista del escritorio';
+
+  @override
+  String get computerUseTakeControl => 'Tomar el control';
+
+  @override
+  String get computerUseActionScreenshot => 'Captura del escritorio';
+
+  @override
+  String get computerUseActionClick => 'Clic en';
+
+  @override
+  String get computerUseActionDrag => 'Arrastre en pantalla';
+
+  @override
+  String get computerUseActionMove => 'Cursor movido a';
+
+  @override
+  String get computerUseActionScroll => 'Desplazamiento en pantalla';
+
+  @override
+  String get computerUseActionType => 'Texto introducido';
+
+  @override
+  String get computerUseActionKey => 'Tecla pulsada';
+
+  @override
+  String get computerUseActionHotkey => 'Atajo ejecutado';
+
+  @override
+  String get computerUseActionWait => 'Esperando respuesta de pantalla';
 }

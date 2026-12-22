@@ -1682,7 +1682,7 @@
   "phoneLinkUnpair": "Unpair",
   "phoneLinkRemoteSection": "Continuity & Remote Execution",
   "phoneLinkRemoteExecution": "Execute Conversations on Desktop",
-  "phoneLinkRemoteExecutionDesc": "Route mobile conversations through your desktop to reuse its model configuration, terminal shell, and MCP tools; authorization prompts remain on your mobile device",
+  "phoneLinkRemoteExecutionDesc": "Route mobile conversations through your desktop to reuse its model configuration, terminal shell, Computer Use, and MCP tools; authorization prompts remain on your mobile device",
   "phoneLinkSyncSection": "Full LAN Sync",
   "phoneLinkSyncPullTitle": "Pull from Desktop to This Device",
   "phoneLinkSyncPullDesc": "Sync and overwrite all conversations, memories, character cards, and settings on this device from desktop",
@@ -1718,5 +1718,31 @@
   },
   "phoneLinkHandoffOpenNow": "Open Now",
   "phoneLinkAutoSync": "Real-Time Cross-Device Sync",
-  "phoneLinkAutoSyncDesc": "Synchronizes the active conversation bidirectionally over the same LAN and automatically catches up upon reconnecting"
+  "phoneLinkAutoSyncDesc": "Synchronizes the active conversation bidirectionally over the same LAN and automatically catches up upon reconnecting",
+  "builtinComputerUse": "Computer Use",
+  "builtinComputerUseDesc": "Allow the model to capture the screen and control mouse and keyboard after your approval ({backend})",
+  "@builtinComputerUseDesc": {
+    "placeholders": {
+      "backend": {
+        "type": "String"
+      }
+    }
+  },
+  "builtinComputerUseUnavailable": "No supported desktop control backend detected (Linux requires xdotool and scrot or grim)",
+  "computerUseApprovalTitle": "Allow Desktop Control Action?",
+  "computerUseApprovalTargetLabel": "Environment",
+  "computerUseApprovalActionLabel": "Action",
+  "computerUseApprovalControlBadge": "Desktop Control",
+  "computerUseApprovalWarning": "This action will capture your desktop screen or simulate mouse and keyboard input. Review the parameters before approving; you may click Stop at any time to abort.",
+  "computerUsePreviewTitle": "Desktop View",
+  "computerUseTakeControl": "Take control",
+  "computerUseActionScreenshot": "Captured desktop screen",
+  "computerUseActionClick": "Clicked at",
+  "computerUseActionDrag": "Dragged on screen",
+  "computerUseActionMove": "Moved cursor to",
+  "computerUseActionScroll": "Scrolled active view",
+  "computerUseActionType": "Typed text",
+  "computerUseActionKey": "Pressed key",
+  "computerUseActionHotkey": "Pressed shortcut",
+  "computerUseActionWait": "Waited for screen update"
 }

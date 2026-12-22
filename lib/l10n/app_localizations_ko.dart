@@ -3227,7 +3227,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get phoneLinkRemoteExecution => '데스크톱에서 대화 실행';
 
   @override
-  String get phoneLinkRemoteExecutionDesc => '활성화하면 모바일 기기에서 시작한 대화를 데스크톱에서 실행하며 모델 구성, 터미널 명령 및 MCP 도구를 공유합니다. 승인이 필요한 작업은 계속 모바일 기기에서 확인합니다';
+  String get phoneLinkRemoteExecutionDesc => '활성화하면 모바일 기기에서 시작한 대화를 데스크톱에서 실행하며 모델 구성, 터미널 명령, Computer Use 및 MCP 도구를 공유합니다. 승인이 필요한 작업은 계속 모바일 기기에서 확인합니다';
 
   @override
   String get phoneLinkSyncSection => 'LAN 전체 동기화';
@@ -3280,4 +3280,63 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get phoneLinkAutoSyncDesc => '동일한 LAN에 연결된 상태에서 데스크톱과 모바일 기기 간 현재 대화를 실시간 양방향 동기화하며, 다시 연결되면 최신 기록을 자동으로 동기화합니다';
+
+  @override
+  String get builtinComputerUse => '데스크톱 제어(Computer Use)';
+
+  @override
+  String builtinComputerUseDesc(String backend) {
+    return '승인 후 모델이 화면을 캡처하고 마우스 및 키보드를 제어합니다($backend)';
+  }
+
+  @override
+  String get builtinComputerUseUnavailable => '사용 가능한 데스크톱 제어 백엔드를 찾을 수 없습니다(Linux에서는 xdotool 및 scrot 또는 grim 필요)';
+
+  @override
+  String get computerUseApprovalTitle => '데스크톱 제어 작업을 허용하시겠습니까?';
+
+  @override
+  String get computerUseApprovalTargetLabel => '대상 환경';
+
+  @override
+  String get computerUseApprovalActionLabel => '실행 작업';
+
+  @override
+  String get computerUseApprovalControlBadge => '데스크톱 제어';
+
+  @override
+  String get computerUseApprovalWarning => '이 작업은 사용자의 데스크톱 화면을 캡처하거나 마우스·키보드 입력을 수행합니다. 매개변수를 확인한 뒤 승인하십시오. 실행 중 언제든지 「중지」를 눌러 중단할 수 있습니다.';
+
+  @override
+  String get computerUsePreviewTitle => '데스크톱 화면';
+
+  @override
+  String get computerUseTakeControl => '제어권 가져오기';
+
+  @override
+  String get computerUseActionScreenshot => '현재 데스크톱 화면 캡처';
+
+  @override
+  String get computerUseActionClick => '화면 클릭';
+
+  @override
+  String get computerUseActionDrag => '화면 드래그';
+
+  @override
+  String get computerUseActionMove => '커서 이동';
+
+  @override
+  String get computerUseActionScroll => '화면 스크롤';
+
+  @override
+  String get computerUseActionType => '텍스트 입력';
+
+  @override
+  String get computerUseActionKey => '키 입력';
+
+  @override
+  String get computerUseActionHotkey => '단축키 실행';
+
+  @override
+  String get computerUseActionWait => '화면 응답 대기';
 }

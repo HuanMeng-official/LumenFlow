@@ -24,6 +24,7 @@ import '../ai/tools/builtin_lunar_calendar_tool.dart';
 import '../ai/tools/builtin_memory_note_tool.dart';
 import '../ai/tools/builtin_memory_recall_tool.dart';
 import '../ai/tools/builtin_read_attachment_tool.dart';
+import '../ai/tools/builtin_computer_use_tool.dart';
 import '../ai/tools/builtin_shell_tool.dart';
 import '../ai/tools/builtin_skill_tool.dart';
 import '../ai/tools/builtin_text_tools.dart';
@@ -32,6 +33,8 @@ import '../ai/tools/builtin_unit_convert_tool.dart';
 import '../ai/tools/builtin_user_profile_tool.dart';
 import '../ai/tools/builtin_web_search_tool.dart';
 import '../ai/tools/composite_tool_executor.dart';
+import '../ai/tools/computer_use_driver.dart';
+import '../ai/tools/computer_use_environment.dart';
 import '../ai/tools/shell_environment.dart';
 import '../ai/transport/attachment_encoder.dart';
 import '../l10n/app_localizations.dart';
@@ -111,6 +114,10 @@ class AIService {
     bool shellEnabled = false,
     ShellEnvironment? shellEnvironment,
     ShellApprovalCallback? shellApprovalHandler,
+    bool computerUseEnabled = false,
+    ComputerUseEnvironment? computerUseEnvironment,
+    ComputerUseApprovalCallback? computerUseApprovalHandler,
+    ComputerUseDriver? computerUseDriver,
     McpApprovalCallback? mcpApprovalHandler,
     ConversationToolApprovalMemory? toolApprovalMemory,
     String? conversationId,
@@ -126,6 +133,8 @@ class AIService {
   }) {
     final effectiveShellEnvironment =
         shellEnvironment ?? ShellEnvironmentDetector.detectCached();
+    final effectiveComputerUseEnvironment =
+        computerUseEnvironment ?? ComputerUseEnvironmentDetector.detectCached();
     return CompositeToolExecutor([
       if (timeEnabled) BuiltInTimeTool(),
       if (calculatorEnabled) BuiltInCalculatorTool(),
@@ -148,6 +157,17 @@ class AIService {
         BuiltInShellTool(
           environment: effectiveShellEnvironment,
           requestApproval: shellApprovalHandler,
+          approvalMemory: toolApprovalMemory,
+          conversationId: conversationId,
+          cancellationToken: cancellationToken,
+        ),
+      if (computerUseEnabled &&
+          effectiveComputerUseEnvironment.isSupported &&
+          computerUseApprovalHandler != null)
+        BuiltInComputerUseTool(
+          environment: effectiveComputerUseEnvironment,
+          requestApproval: computerUseApprovalHandler,
+          driver: computerUseDriver,
           approvalMemory: toolApprovalMemory,
           conversationId: conversationId,
           cancellationToken: cancellationToken,
@@ -417,8 +437,14 @@ class AIService {
   }
 
   ToolChatService _createToolChatService(AIToolExecutor executor) {
+    final hasComputerUse = executor.tools.any(
+      (tool) => tool.name == BuiltInComputerUseTool.toolName,
+    );
     return _toolChatServiceFactory?.call(executor) ??
-        ToolChatService(executor: executor);
+        ToolChatService(
+          executor: executor,
+          maxIterations: hasComputerUse ? 16 : 5,
+        );
   }
 
   /// 发送消息到AI模型（同步聚合方式，走统一协议层）
@@ -548,10 +574,13 @@ class AIService {
     GlobalMemoryForgetHandler? globalMemoryForgetHandler,
     CrossChatRecallHandler? crossChatRecallHandler,
     ShellApprovalCallback? shellApprovalHandler,
+    ComputerUseApprovalCallback? computerUseApprovalHandler,
     McpApprovalCallback? mcpApprovalHandler,
     ConversationToolApprovalMemory? toolApprovalMemory,
     String? conversationId,
     ShellEnvironment? shellEnvironment,
+    ComputerUseEnvironment? computerUseEnvironment,
+    ComputerUseDriver? computerUseDriver,
     CancellationToken? cancellationToken,
     String? platformId,
     String? model,
@@ -638,6 +667,8 @@ class AIService {
         final webSearchEnabled = await _settingsService
             .getBuiltinWebSearchEnabled();
         final shellEnabled = await _settingsService.getBuiltinShellEnabled();
+        final computerUseEnabled = await _settingsService
+            .getBuiltinComputerUseEnabled();
         if (webSearchEnabled) {
           webSearchClient = LocalWebSearchClient();
         }
@@ -656,6 +687,10 @@ class AIService {
           shellEnabled: shellEnabled,
           shellEnvironment: shellEnvironment,
           shellApprovalHandler: shellApprovalHandler,
+          computerUseEnabled: computerUseEnabled,
+          computerUseEnvironment: computerUseEnvironment,
+          computerUseApprovalHandler: computerUseApprovalHandler,
+          computerUseDriver: computerUseDriver,
           mcpApprovalHandler: mcpApprovalHandler,
           toolApprovalMemory: toolApprovalMemory,
           conversationId: conversationId,

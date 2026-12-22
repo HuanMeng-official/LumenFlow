@@ -3227,7 +3227,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get phoneLinkRemoteExecution => 'デスクトップで会話を実行';
 
   @override
-  String get phoneLinkRemoteExecutionDesc => '有効にすると、モバイル端末からの会話をデスクトップで実行し、モデル設定・ターミナルコマンド・MCP ツールを共用します。承認が必要な操作は引き続きモバイル端末でご確認いただけます';
+  String get phoneLinkRemoteExecutionDesc => '有効にすると、モバイル端末からの会話をデスクトップで実行し、モデル設定・ターミナルコマンド・Computer Use・MCP ツールを共用します。承認が必要な操作は引き続きモバイル端末でご確認いただけます';
 
   @override
   String get phoneLinkSyncSection => 'LAN 全量同期';
@@ -3280,4 +3280,63 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get phoneLinkAutoSyncDesc => '同一 LAN 接続中、デスクトップとモバイル端末の間で現在の会話を双方向にリアルタイム同期し、再接続時に最新履歴を自動補完します';
+
+  @override
+  String get builtinComputerUse => 'デスクトップ操作（Computer Use）';
+
+  @override
+  String builtinComputerUseDesc(String backend) {
+    return '承認後にモデルが画面キャプチャおよびマウス・キーボード操作を実行します（$backend）';
+  }
+
+  @override
+  String get builtinComputerUseUnavailable => '利用可能なデスクトップ操作バックエンドが検出されませんでした（Linux では xdotool および scrot または grim が必要です）';
+
+  @override
+  String get computerUseApprovalTitle => 'デスクトップ操作を許可しますか？';
+
+  @override
+  String get computerUseApprovalTargetLabel => '対象環境';
+
+  @override
+  String get computerUseApprovalActionLabel => '実行内容';
+
+  @override
+  String get computerUseApprovalControlBadge => 'デスクトップ操作';
+
+  @override
+  String get computerUseApprovalWarning => 'この操作はお使いのデスクトップで画面取得またはマウス・キーボード入力を実行します。内容をご確認のうえ許可してください。実行中はいつでも「停止」で中断できます。';
+
+  @override
+  String get computerUsePreviewTitle => 'デスクトップ画面';
+
+  @override
+  String get computerUseTakeControl => '操作を引き継ぐ';
+
+  @override
+  String get computerUseActionScreenshot => '現在のデスクトップ画面を取得';
+
+  @override
+  String get computerUseActionClick => '画面をクリック';
+
+  @override
+  String get computerUseActionDrag => '画面をドラッグ';
+
+  @override
+  String get computerUseActionMove => 'カーソルを移動';
+
+  @override
+  String get computerUseActionScroll => '画面をスクロール';
+
+  @override
+  String get computerUseActionType => 'テキストを入力';
+
+  @override
+  String get computerUseActionKey => 'キーを入力';
+
+  @override
+  String get computerUseActionHotkey => 'ショートカットを実行';
+
+  @override
+  String get computerUseActionWait => '画面の応答を待機';
 }

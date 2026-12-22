@@ -81,6 +81,10 @@ class _MobileHomeShellState extends State<MobileHomeShell>
           context: Navigator.of(context, rootNavigator: true).context,
           request: request,
         ),
+        onComputerUseApproval: (request) => showComputerUseApprovalDialog(
+          context: Navigator.of(context, rootNavigator: true).context,
+          request: request,
+        ),
       );
     }
   }

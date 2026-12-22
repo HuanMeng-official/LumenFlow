@@ -1573,7 +1573,7 @@
   "phoneLinkUnpair": "ペアリングを解除",
   "phoneLinkRemoteSection": "連携とリモート実行",
   "phoneLinkRemoteExecution": "デスクトップで会話を実行",
-  "phoneLinkRemoteExecutionDesc": "有効にすると、モバイル端末からの会話をデスクトップで実行し、モデル設定・ターミナルコマンド・MCP ツールを共用します。承認が必要な操作は引き続きモバイル端末でご確認いただけます",
+  "phoneLinkRemoteExecutionDesc": "有効にすると、モバイル端末からの会話をデスクトップで実行し、モデル設定・ターミナルコマンド・Computer Use・MCP ツールを共用します。承認が必要な操作は引き続きモバイル端末でご確認いただけます",
   "phoneLinkSyncSection": "LAN 全量同期",
   "phoneLinkSyncPullTitle": "デスクトップからこの端末へ同期",
   "phoneLinkSyncPullDesc": "デスクトップのすべての会話、メモリ、キャラクターカード、設定をこの端末へ同期して上書きします",
@@ -1609,5 +1609,31 @@
   },
   "phoneLinkHandoffOpenNow": "今すぐ開く",
   "phoneLinkAutoSync": "デバイス間で会話をリアルタイム同期",
-  "phoneLinkAutoSyncDesc": "同一 LAN 接続中、デスクトップとモバイル端末の間で現在の会話を双方向にリアルタイム同期し、再接続時に最新履歴を自動補完します"
+  "phoneLinkAutoSyncDesc": "同一 LAN 接続中、デスクトップとモバイル端末の間で現在の会話を双方向にリアルタイム同期し、再接続時に最新履歴を自動補完します",
+  "builtinComputerUse": "デスクトップ操作（Computer Use）",
+  "builtinComputerUseDesc": "承認後にモデルが画面キャプチャおよびマウス・キーボード操作を実行します（{backend}）",
+  "@builtinComputerUseDesc": {
+    "placeholders": {
+      "backend": {
+        "type": "String"
+      }
+    }
+  },
+  "builtinComputerUseUnavailable": "利用可能なデスクトップ操作バックエンドが検出されませんでした（Linux では xdotool および scrot または grim が必要です）",
+  "computerUseApprovalTitle": "デスクトップ操作を許可しますか？",
+  "computerUseApprovalTargetLabel": "対象環境",
+  "computerUseApprovalActionLabel": "実行内容",
+  "computerUseApprovalControlBadge": "デスクトップ操作",
+  "computerUseApprovalWarning": "この操作はお使いのデスクトップで画面取得またはマウス・キーボード入力を実行します。内容をご確認のうえ許可してください。実行中はいつでも「停止」で中断できます。",
+  "computerUsePreviewTitle": "デスクトップ画面",
+  "computerUseTakeControl": "操作を引き継ぐ",
+  "computerUseActionScreenshot": "現在のデスクトップ画面を取得",
+  "computerUseActionClick": "画面をクリック",
+  "computerUseActionDrag": "画面をドラッグ",
+  "computerUseActionMove": "カーソルを移動",
+  "computerUseActionScroll": "画面をスクロール",
+  "computerUseActionType": "テキストを入力",
+  "computerUseActionKey": "キーを入力",
+  "computerUseActionHotkey": "ショートカットを実行",
+  "computerUseActionWait": "画面の応答を待機"
 }

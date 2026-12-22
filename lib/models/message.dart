@@ -218,6 +218,8 @@ class MessageToolCall {
     this.result,
     this.isError = false,
     this.running = false,
+    this.previewImageBase64,
+    this.previewMimeType,
   });
 
   final String id;
@@ -228,6 +230,13 @@ class MessageToolCall {
   final String? result;
   final bool isError;
   final bool running;
+
+  /// 可选的工具可视化截图帧（例如 Computer Use 回传的桌面画面）。
+  final String? previewImageBase64;
+  final String? previewMimeType;
+
+  bool get hasPreviewImage =>
+      previewImageBase64 != null && previewImageBase64!.isNotEmpty;
 
   String get formattedArguments {
     final trimmed = argumentsJson.trim();
@@ -250,6 +259,9 @@ class MessageToolCall {
     String? result,
     bool? isError,
     bool? running,
+    String? previewImageBase64,
+    String? previewMimeType,
+    bool clearPreviewImage = false,
   }) {
     return MessageToolCall(
       id: id ?? this.id,
@@ -258,6 +270,12 @@ class MessageToolCall {
       result: result ?? this.result,
       isError: isError ?? this.isError,
       running: running ?? this.running,
+      previewImageBase64: clearPreviewImage
+          ? null
+          : (previewImageBase64 ?? this.previewImageBase64),
+      previewMimeType: clearPreviewImage
+          ? null
+          : (previewMimeType ?? this.previewMimeType),
     );
   }
 
@@ -269,6 +287,10 @@ class MessageToolCall {
       'result': result,
       'isError': isError,
       'running': running,
+      if (previewImageBase64 != null && previewImageBase64!.isNotEmpty)
+        'previewImageBase64': previewImageBase64,
+      if (previewMimeType != null && previewMimeType!.isNotEmpty)
+        'previewMimeType': previewMimeType,
     };
   }
 
@@ -280,6 +302,8 @@ class MessageToolCall {
       result: json['result'] as String?,
       isError: json['isError'] as bool? ?? false,
       running: json['running'] as bool? ?? false,
+      previewImageBase64: json['previewImageBase64'] as String?,
+      previewMimeType: json['previewMimeType'] as String?,
     );
   }
 }

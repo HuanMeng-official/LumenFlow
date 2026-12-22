@@ -1573,7 +1573,7 @@
   "phoneLinkUnpair": "Desvincular",
   "phoneLinkRemoteSection": "Continuidad y ejecución remota",
   "phoneLinkRemoteExecution": "Ejecutar conversaciones desde el escritorio",
-  "phoneLinkRemoteExecutionDesc": "Redirige las conversaciones iniciadas en el dispositivo móvil al escritorio para reutilizar su configuración de modelos, comandos de terminal y herramientas MCP; las autorizaciones seguirán solicitándose en su dispositivo móvil",
+  "phoneLinkRemoteExecutionDesc": "Redirige las conversaciones iniciadas en el dispositivo móvil al escritorio para reutilizar su configuración de modelos, comandos de terminal, Computer Use y herramientas MCP; las autorizaciones seguirán solicitándose en su dispositivo móvil",
   "phoneLinkSyncSection": "Sincronización completa por LAN",
   "phoneLinkSyncPullTitle": "Traer del escritorio a este dispositivo",
   "phoneLinkSyncPullDesc": "Sincroniza y sobrescribe todas las conversaciones, memorias, tarjetas de personaje y ajustes de este dispositivo desde el escritorio",
@@ -1609,5 +1609,31 @@
   },
   "phoneLinkHandoffOpenNow": "Abrir ahora",
   "phoneLinkAutoSync": "Sincronización en tiempo real entre dispositivos",
-  "phoneLinkAutoSyncDesc": "Sincroniza la conversación activa de forma bidireccional y en tiempo real en la misma red LAN y actualiza el historial automáticamente al reconectar"
+  "phoneLinkAutoSyncDesc": "Sincroniza la conversación activa de forma bidireccional y en tiempo real en la misma red LAN y actualiza el historial automáticamente al reconectar",
+  "builtinComputerUse": "Control de escritorio (Computer Use)",
+  "builtinComputerUseDesc": "Permite que el modelo capture la pantalla y controle el ratón y el teclado previa confirmación suya ({backend})",
+  "@builtinComputerUseDesc": {
+    "placeholders": {
+      "backend": {
+        "type": "String"
+      }
+    }
+  },
+  "builtinComputerUseUnavailable": "No se detectó un motor de control de escritorio compatible (Linux requiere xdotool y scrot o grim)",
+  "computerUseApprovalTitle": "¿Permitir la acción de control de escritorio?",
+  "computerUseApprovalTargetLabel": "Entorno",
+  "computerUseApprovalActionLabel": "Acción",
+  "computerUseApprovalControlBadge": "Control de escritorio",
+  "computerUseApprovalWarning": "Esta acción capturará la pantalla de su escritorio o simulará entradas de ratón y teclado. Revise los parámetros antes de autorizar; puede detener el proceso en cualquier momento.",
+  "computerUsePreviewTitle": "Vista del escritorio",
+  "computerUseTakeControl": "Tomar el control",
+  "computerUseActionScreenshot": "Captura del escritorio",
+  "computerUseActionClick": "Clic en",
+  "computerUseActionDrag": "Arrastre en pantalla",
+  "computerUseActionMove": "Cursor movido a",
+  "computerUseActionScroll": "Desplazamiento en pantalla",
+  "computerUseActionType": "Texto introducido",
+  "computerUseActionKey": "Tecla pulsada",
+  "computerUseActionHotkey": "Atajo ejecutado",
+  "computerUseActionWait": "Esperando respuesta de pantalla"
 }

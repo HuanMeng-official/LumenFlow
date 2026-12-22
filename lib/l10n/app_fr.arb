@@ -1682,7 +1682,7 @@
   "phoneLinkUnpair": "Dissocier",
   "phoneLinkRemoteSection": "Continuité et exécution distante",
   "phoneLinkRemoteExecution": "Exécuter les conversations sur le bureau",
-  "phoneLinkRemoteExecutionDesc": "Achemine les conversations mobiles vers l'ordinateur de bureau afin de réutiliser sa configuration de modèles, son terminal et ses outils MCP ; les demandes d'autorisation restent confirmées sur votre appareil mobile",
+  "phoneLinkRemoteExecutionDesc": "Achemine les conversations mobiles vers l'ordinateur de bureau afin de réutiliser sa configuration de modèles, son terminal, Computer Use et ses outils MCP ; les demandes d'autorisation restent confirmées sur votre appareil mobile",
   "phoneLinkSyncSection": "Synchronisation complète sur le réseau local",
   "phoneLinkSyncPullTitle": "Récupérer du bureau vers cet appareil",
   "phoneLinkSyncPullDesc": "Synchronise et remplace toutes les conversations, mémoires, fiches de personnage et paramètres de cet appareil depuis le bureau",
@@ -1718,5 +1718,31 @@
   },
   "phoneLinkHandoffOpenNow": "Ouvrir maintenant",
   "phoneLinkAutoSync": "Synchronisation en temps réel entre appareils",
-  "phoneLinkAutoSyncDesc": "Synchronise la conversation en cours de manière bidirectionnelle et en temps réel sur le même réseau local, et rattrape automatiquement l'historique après reconnexion"
+  "phoneLinkAutoSyncDesc": "Synchronise la conversation en cours de manière bidirectionnelle et en temps réel sur le même réseau local, et rattrape automatiquement l'historique après reconnexion",
+  "builtinComputerUse": "Contrôle du bureau (Computer Use)",
+  "builtinComputerUseDesc": "Autorise le modèle à capturer l'écran et à piloter la souris et le clavier après votre validation ({backend})",
+  "@builtinComputerUseDesc": {
+    "placeholders": {
+      "backend": {
+        "type": "String"
+      }
+    }
+  },
+  "builtinComputerUseUnavailable": "Aucun moteur de contrôle du bureau pris en charge n'a été détecté (Linux requiert xdotool ainsi que scrot ou grim)",
+  "computerUseApprovalTitle": "Autoriser l'action de contrôle du bureau ?",
+  "computerUseApprovalTargetLabel": "Environnement",
+  "computerUseApprovalActionLabel": "Action",
+  "computerUseApprovalControlBadge": "Contrôle du bureau",
+  "computerUseApprovalWarning": "Cette action capturera l'écran de votre bureau ou simulera des entrées clavier et souris. Vérifiez les paramètres avant de confirmer ; vous pouvez interrompre l'exécution à tout moment.",
+  "computerUsePreviewTitle": "Vue du bureau",
+  "computerUseTakeControl": "Prendre le contrôle",
+  "computerUseActionScreenshot": "Capture de l'écran du bureau",
+  "computerUseActionClick": "Clic à la position",
+  "computerUseActionDrag": "Glisser-déposer à l'écran",
+  "computerUseActionMove": "Curseur déplacé vers",
+  "computerUseActionScroll": "Défilement de la vue",
+  "computerUseActionType": "Texte saisi",
+  "computerUseActionKey": "Touche appuyée",
+  "computerUseActionHotkey": "Raccourci exécuté",
+  "computerUseActionWait": "En attente de mise à jour"
 }

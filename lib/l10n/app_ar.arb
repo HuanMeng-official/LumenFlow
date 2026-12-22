@@ -1682,7 +1682,7 @@
   "phoneLinkUnpair": "إلغاء الاقتران",
   "phoneLinkRemoteSection": "الاستمرارية والتنفيذ عن بُعد",
   "phoneLinkRemoteExecution": "تنفيذ المحادثات عبر الحاسوب المكتبي",
-  "phoneLinkRemoteExecutionDesc": "عند التفعيل، تُنفَّذ المحادثات الواردة من الجهاز المحمول عبر الحاسوب المكتبي مع الاستفادة من إعدادات النماذج وأوامر الطرفية وأدوات MCP، وتبقى عمليات التصريح خاضعة لتأكيدك على الجهاز المحمول",
+  "phoneLinkRemoteExecutionDesc": "عند التفعيل، تُنفَّذ المحادثات الواردة من الجهاز المحمول عبر الحاسوب المكتبي مع الاستفادة من إعدادات النماذج وأوامر الطرفية وComputer Use وأدوات MCP، وتبقى عمليات التصريح خاضعة لتأكيدك على الجهاز المحمول",
   "phoneLinkSyncSection": "المزامنة الكاملة عبر الشبكة المحلية",
   "phoneLinkSyncPullTitle": "سحب البيانات من الحاسوب المكتبي إلى هذا الجهاز",
   "phoneLinkSyncPullDesc": "مزامنة جميع المحادثات والذكريات وبطاقات الشخصيات والإعدادات من الحاسوب المكتبي واستبدالها على هذا الجهاز",
@@ -1718,5 +1718,31 @@
   },
   "phoneLinkHandoffOpenNow": "فتح الآن",
   "phoneLinkAutoSync": "مزامنة المحادثة الفورية بين الأجهزة",
-  "phoneLinkAutoSyncDesc": "تُزامِن المحادثة الحالية فورياً في الاتجاهين ضمن الشبكة المحلية ذاتها، وتستكمل أحدث السجلات تلقائياً بعد إعادة الاتصال"
+  "phoneLinkAutoSyncDesc": "تُزامِن المحادثة الحالية فورياً في الاتجاهين ضمن الشبكة المحلية ذاتها، وتستكمل أحدث السجلات تلقائياً بعد إعادة الاتصال",
+  "builtinComputerUse": "التحكم بسطح المكتب (Computer Use)",
+  "builtinComputerUseDesc": "يسمح للنموذج بالتقاط الشاشة والتحكم بالفأرة ولوحة المفاتيح بعد موافقتك ({backend})",
+  "@builtinComputerUseDesc": {
+    "placeholders": {
+      "backend": {
+        "type": "String"
+      }
+    }
+  },
+  "builtinComputerUseUnavailable": "لم يُكتشف محرّك مدعوم للتحكم بسطح المكتب (يتطلب نظام Linux تثبيت xdotool مع scrot أو grim)",
+  "computerUseApprovalTitle": "هل تسمح بتنفيذ إجراء التحكم بسطح المكتب؟",
+  "computerUseApprovalTargetLabel": "البيئة المستهدفة",
+  "computerUseApprovalActionLabel": "الإجراء",
+  "computerUseApprovalControlBadge": "تحكم بسطح المكتب",
+  "computerUseApprovalWarning": "سيقوم هذا الإجراء بالتقاط شاشة الحاسوب المكتبي أو محاكاة إدخال الفأرة ولوحة المفاتيح. يُرجى مراجعة المعاملات قبل الموافقة؛ ويمكنك إيقاف التنفيذ في أي وقت.",
+  "computerUsePreviewTitle": "عرض سطح المكتب",
+  "computerUseTakeControl": "تولّي التحكم",
+  "computerUseActionScreenshot": "التقاط شاشة سطح المكتب",
+  "computerUseActionClick": "النقر عند الموضع",
+  "computerUseActionDrag": "السحب على الشاشة",
+  "computerUseActionMove": "تحريك المؤشر إلى",
+  "computerUseActionScroll": "تمرير الشاشة",
+  "computerUseActionType": "إدخال نص",
+  "computerUseActionKey": "الضغط على مفتاح",
+  "computerUseActionHotkey": "تنفيذ اختصار",
+  "computerUseActionWait": "انتظار استجابة الشاشة"
 }

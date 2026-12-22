@@ -136,6 +136,7 @@ class AgentRunner {
             toolCallId: call.id,
             name: call.name,
             content: result.content,
+            parts: result.parts,
             isError: result.isError,
           ),
         );
