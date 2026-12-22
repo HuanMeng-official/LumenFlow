@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:intl/intl.dart';
 
@@ -24,21 +26,58 @@ class MessageSearchScreen extends StatefulWidget {
 class _MessageSearchScreenState extends State<MessageSearchScreen> {
   final TextEditingController _controller = TextEditingController();
   String _query = '';
+  List<Message> _filteredResults = const [];
+  Timer? _debounceTimer;
 
   @override
   void dispose() {
+    _debounceTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }
 
-  List<Message> get _results {
-    final query = _query.trim().toLowerCase();
+  @override
+  void didUpdateWidget(covariant MessageSearchScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.messages, widget.messages) &&
+        _query.trim().isNotEmpty) {
+      _filteredResults = _computeResults(_query);
+    }
+  }
+
+  List<Message> _computeResults(String rawQuery) {
+    final query = rawQuery.trim().toLowerCase();
     if (query.isEmpty) return const [];
     return widget.messages.where((message) {
       final content = message.content.toLowerCase();
-      final reasoning = (message.reasoningContent ?? '').toLowerCase();
-      return content.contains(query) || reasoning.contains(query);
+      if (content.contains(query)) return true;
+      final reasoning = message.reasoningContent;
+      if (reasoning != null && reasoning.isNotEmpty) {
+        return reasoning.toLowerCase().contains(query);
+      }
+      return false;
     }).toList();
+  }
+
+  void _onQueryChanged(String value) {
+    _debounceTimer?.cancel();
+    if (value.trim().isEmpty) {
+      if (_query.isNotEmpty || _filteredResults.isNotEmpty) {
+        setState(() {
+          _query = '';
+          _filteredResults = const [];
+        });
+      }
+      return;
+    }
+    _debounceTimer = Timer(const Duration(milliseconds: 120), () {
+      if (!mounted) return;
+      final nextResults = _computeResults(value);
+      setState(() {
+        _query = value;
+        _filteredResults = nextResults;
+      });
+    });
   }
 
   Widget _buildSearchField(
@@ -54,7 +93,7 @@ class _MessageSearchScreenState extends State<MessageSearchScreen> {
       fontSize: 15,
       fontFamilyFallback: fontFallback,
       elevated: !widget.embedded,
-      onChanged: (value) => setState(() => _query = value),
+      onChanged: _onQueryChanged,
     );
   }
 
@@ -136,7 +175,7 @@ class _MessageSearchScreenState extends State<MessageSearchScreen> {
       );
     }
 
-    final results = _results;
+    final results = _filteredResults;
     if (results.isEmpty) {
       return Center(
         child: Text(

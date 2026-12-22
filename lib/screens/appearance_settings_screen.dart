@@ -190,7 +190,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
   void _updateAppBrightness() {
     Brightness brightness;
     if (_followSystemTheme) {
-      brightness = MediaQuery.of(context).platformBrightness;
+      brightness = MediaQuery.platformBrightnessOf(context);
     } else {
       brightness = _appTheme == 'dark' ? Brightness.dark : Brightness.light;
     }
@@ -368,7 +368,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
     }
 
     final currentMode = _followSystemTheme
-        ? (MediaQuery.of(context).platformBrightness == Brightness.dark
+        ? (MediaQuery.platformBrightnessOf(context) == Brightness.dark
             ? 'dark'
             : 'light')
         : _appTheme;

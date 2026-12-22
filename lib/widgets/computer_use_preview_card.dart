@@ -301,9 +301,16 @@ class _ComputerUsePreviewCardState extends State<ComputerUsePreviewCard> {
         ? frame.activeWindow
         : l10n.computerUsePreviewTitle;
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
+    final previewCacheWidth =
+        (MediaQuery.sizeOf(context).width *
+                MediaQuery.devicePixelRatioOf(context))
+            .round()
+            .clamp(480, 1440);
+
+    return RepaintBoundary(
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // 顶部窗口信息栏
@@ -407,6 +414,7 @@ class _ComputerUsePreviewCardState extends State<ComputerUsePreviewCard> {
                         child: Image.memory(
                           bytes,
                           fit: BoxFit.cover,
+                          cacheWidth: previewCacheWidth,
                           gaplessPlayback: true,
                           filterQuality: FilterQuality.medium,
                         ),
@@ -475,7 +483,8 @@ class _ComputerUsePreviewCardState extends State<ComputerUsePreviewCard> {
               color: muted,
             ).copyWith(fontSize: 12.5),
           ),
-        ],
+          ],
+        ),
       ),
     );
   }

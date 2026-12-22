@@ -339,14 +339,18 @@ class _PresetDetailViewState extends State<PresetDetailView> {
       _preset,
       stageId: _effectivePreviewStageId,
     );
+    final previewProvider = provider != null
+        ? ResizeImage.resizeIfNeeded(1440, null, provider)
+        : null;
     final innerStack = Stack(
       fit: StackFit.expand,
       children: [
-        if (provider != null)
+        if (previewProvider != null)
           Image(
-            image: provider,
+            image: previewProvider,
             fit: wide ? BoxFit.contain : BoxFit.cover,
             alignment: wide ? Alignment.center : Alignment.topCenter,
+            gaplessPlayback: true,
             errorBuilder: (context, error, stackTrace) =>
                 _illustrationPlaceholder(context, l10n),
           )

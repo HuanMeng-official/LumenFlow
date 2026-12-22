@@ -624,21 +624,31 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
     required List<Conversation> recent,
     required String? highlightId,
   }) {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(8, 2, 8, 12),
-      children: [
-        if (pinned.isNotEmpty) ...[
-          _buildSectionTitle(context, l10n.pinnedConversations, true),
-          for (final c in pinned)
-            _buildCompactRow(context, c, c.id == highlightId),
-        ],
-        if (recent.isNotEmpty) ...[
-          if (pinned.isNotEmpty)
-            _buildSectionTitle(context, l10n.recentConversations, true),
-          for (final c in recent)
-            _buildCompactRow(context, c, c.id == highlightId),
-        ],
+    final items = <Object>[
+      if (pinned.isNotEmpty) ...[
+        l10n.pinnedConversations,
+        ...pinned,
       ],
+      if (recent.isNotEmpty) ...[
+        if (pinned.isNotEmpty) l10n.recentConversations,
+        ...recent,
+      ],
+    ];
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(8, 2, 8, 12),
+      itemCount: items.length,
+      itemBuilder: (context, index) {
+        final item = items[index];
+        if (item is String) {
+          return _buildSectionTitle(context, item, true);
+        }
+        final conversation = item as Conversation;
+        return _buildCompactRow(
+          context,
+          conversation,
+          conversation.id == highlightId,
+        );
+      },
     );
   }
 
@@ -734,50 +744,81 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
     required String? highlightId,
     Widget? header,
   }) {
-    Widget groupCard(List<Conversation> items) {
-      return Padding(
+    final surfaceColor = SwiftColors.surface(context);
+    final hairlineColor = SwiftColors.hairline(context);
+    final separatorColor = AppTokens.separator(context);
+
+    Widget buildGroupedSliver(List<Conversation> items) {
+      return SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: DecoratedBox(
-          decoration: SwiftShape.decoration(
-            radius: SwiftRadius.sm,
-            color: SwiftColors.surface(context),
-            side: BorderSide(
-              color: SwiftColors.hairline(context),
-              width: 0.5,
-            ),
-          ),
-          child: SwiftSquircleClip(
-            radius: SwiftRadius.sm,
-            child: Column(
+        sliver: SliverList.builder(
+          itemCount: items.length,
+          itemBuilder: (context, index) {
+            final isFirst = index == 0;
+            final isLast = index == items.length - 1;
+            final radius = BorderRadius.vertical(
+              top: isFirst ? const Radius.circular(SwiftRadius.sm) : Radius.zero,
+              bottom: isLast
+                  ? const Radius.circular(SwiftRadius.sm)
+                  : Radius.zero,
+            );
+            final row = Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                for (var i = 0; i < items.length; i++) ...[
-                  _buildMobileRow(context, items[i], items[i].id == highlightId),
-                  if (i < items.length - 1)
-                    Container(
-                      height: 0.5,
-                      margin: const EdgeInsets.only(left: 70),
-                      color: AppTokens.separator(context),
-                    ),
-                ],
+                _buildMobileRow(
+                  context,
+                  items[index],
+                  items[index].id == highlightId,
+                ),
+                if (!isLast)
+                  Container(
+                    height: 0.5,
+                    margin: const EdgeInsets.only(left: 70),
+                    color: separatorColor,
+                  ),
               ],
-            ),
-          ),
+            );
+            return DecoratedBox(
+              decoration: BoxDecoration(
+                color: surfaceColor,
+                borderRadius: radius,
+                border: Border(
+                  left: BorderSide(color: hairlineColor, width: 0.5),
+                  right: BorderSide(color: hairlineColor, width: 0.5),
+                  top: isFirst
+                      ? BorderSide(color: hairlineColor, width: 0.5)
+                      : BorderSide.none,
+                  bottom: isLast
+                      ? BorderSide(color: hairlineColor, width: 0.5)
+                      : BorderSide.none,
+                ),
+              ),
+              child: ClipRRect(
+                borderRadius: radius,
+                child: row,
+              ),
+            );
+          },
         ),
       );
     }
 
-    return ListView(
-      children: [
-        ?header,
+    return CustomScrollView(
+      slivers: [
+        if (header != null) SliverToBoxAdapter(child: header),
         if (pinned.isNotEmpty) ...[
-          _buildSectionTitle(context, l10n.pinnedConversations, false),
-          groupCard(pinned),
+          SliverToBoxAdapter(
+            child: _buildSectionTitle(context, l10n.pinnedConversations, false),
+          ),
+          buildGroupedSliver(pinned),
         ],
         if (recent.isNotEmpty) ...[
-          _buildSectionTitle(context, l10n.recentConversations, false),
-          groupCard(recent),
+          SliverToBoxAdapter(
+            child: _buildSectionTitle(context, l10n.recentConversations, false),
+          ),
+          buildGroupedSliver(recent),
         ],
-        const SizedBox(height: 24),
+        const SliverToBoxAdapter(child: SizedBox(height: 24)),
       ],
     );
   }

@@ -495,36 +495,52 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
         if (_issues.isNotEmpty) _buildIssuesBanner(l10n, compact: true),
         if (hasAnyPresets) _buildFilterBar(l10n, compact: true),
         Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(8, 6, 8, 12),
-            children: [
-              if (builtIn.isNotEmpty) ...[
-                _sidebarSectionHeader(context, l10n.builtInPresets),
-                for (final preset in builtIn)
-                  _buildSidebarRow(context, preset),
-              ],
-              if (userPresets.isNotEmpty) ...[
-                _sidebarSectionHeader(context, l10n.userPresets),
-                for (final preset in userPresets)
-                  _buildSidebarRow(context, preset),
-              ],
-              if (hasAnyPresets &&
-                  builtIn.isEmpty &&
-                  userPresets.isEmpty &&
-                  hasActiveFilter)
-                Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Text(
-                    l10n.presetFilterNoResults,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: AppTokens.labelSecondary(context),
+          child: () {
+            final showEmptyFilter =
+                hasAnyPresets &&
+                builtIn.isEmpty &&
+                userPresets.isEmpty &&
+                hasActiveFilter;
+            if (showEmptyFilter) {
+              return ListView(
+                padding: const EdgeInsets.fromLTRB(8, 6, 8, 12),
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Text(
+                      l10n.presetFilterNoResults,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: AppTokens.labelSecondary(context),
+                      ),
                     ),
                   ),
-                ),
-            ],
-          ),
+                ],
+              );
+            }
+            final sidebarItems = <Object>[
+              if (builtIn.isNotEmpty) ...[
+                l10n.builtInPresets,
+                ...builtIn,
+              ],
+              if (userPresets.isNotEmpty) ...[
+                l10n.userPresets,
+                ...userPresets,
+              ],
+            ];
+            return ListView.builder(
+              padding: const EdgeInsets.fromLTRB(8, 6, 8, 12),
+              itemCount: sidebarItems.length,
+              itemBuilder: (context, index) {
+                final item = sidebarItems[index];
+                if (item is String) {
+                  return _sidebarSectionHeader(context, item);
+                }
+                return _buildSidebarRow(context, item as PromptPreset);
+              },
+            );
+          }(),
         ),
       ],
     );
@@ -774,7 +790,10 @@ class _PortraitPresetCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final illustration = presetIllustrationProvider(preset);
+    final rawIllustration = presetIllustrationProvider(preset);
+    final illustration = rawIllustration != null
+        ? ResizeImage.resizeIfNeeded(560, null, rawIllustration)
+        : null;
     final fontFallback =
         cjkFontFallbackForLocale(Localizations.maybeLocaleOf(context));
 

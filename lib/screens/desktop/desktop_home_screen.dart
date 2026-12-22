@@ -561,10 +561,11 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
                 ),
               );
             },
-            child: sidebarContent,
+            child: RepaintBoundary(child: sidebarContent),
           ),
           Expanded(
-            child: Stack(
+            child: RepaintBoundary(
+              child: Stack(
               children: [
                 // 保持 ChatScreen 始终参与布局（不使用会触发 Offstage 的 IndexedStack），
                 // 避免后台流式输出或列表更新时 SelectableRegion 触发 RenderParagraph 未布局断言。
@@ -608,6 +609,7 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
                     child: _buildPresetMainStage(context, l10n),
                   ),
               ],
+            ),
             ),
           ),
         ],
