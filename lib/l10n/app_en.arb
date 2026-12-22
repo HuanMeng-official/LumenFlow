@@ -1,8 +1,7 @@
 {
   "@@locale": "en",
   "appTitle": "LumenFlow",
-  "appSubtitle": "Chat With Your AI",
-  "chat": "Chat",
+  "appSubtitle": "Conversations with Your AI",
   "settings": "Settings",
   "about": "About",
   "conversations": "Conversations",
@@ -15,22 +14,21 @@
   "messageSearchNoResults": "No matching messages",
   "createNewConversation": "Create new conversation",
   "aiAssistant": "AI Assistant",
-  "startChatting": "Start chatting with AI!",
-  "pleaseConfigureAPI": "Please configure API settings to start chatting",
+  "startChatting": "Start a New Conversation",
+  "pleaseConfigureAPI": "Configure your API settings to begin.",
   "settingsButton": "Settings",
   "needConfiguration": "Configuration Required",
-  "configureAPIPrompt": "Please configure API endpoint and key in settings",
+  "configureAPIPrompt": "Configure your API endpoint and key in Settings.",
   "cancel": "Cancel",
   "confirm": "Confirm",
   "save": "Save",
   "delete": "Delete",
-  "edit": "Edit",
   "ok": "OK",
   "goToSettings": "Go to Settings",
   "clearConversation": "Clear Current Conversation",
-  "clearConversationConfirm": "Are you sure you want to clear all messages in the current conversation?",
+  "clearConversationConfirm": "Clear all messages in this conversation? This action cannot be undone.",
   "deleteConversation": "Delete Conversation",
-  "deleteConversationConfirm": "Are you sure you want to delete conversation \"{title}\"? This action cannot be undone.",
+  "deleteConversationConfirm": "Delete \"{title}\"? This action cannot be undone.",
   "@deleteConversationConfirm": {
     "placeholders": {
       "title": {
@@ -40,22 +38,10 @@
   },
   "editConversationTitle": "Edit Conversation Title",
   "enterConversationTitle": "Enter conversation title",
-  "saveSuccess": "Saved Successfully",
-  "settingsSaved": "Settings have been saved",
   "saveFailed": "Save Failed",
-  "saveError": "Error saving settings: {error}",
-  "@saveError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "resetSettings": "Reset Settings",
-  "resetSettingsConfirm": "Are you sure you want to restore default settings? This will clear all current configurations.",
   "exportSettings": "Export Settings",
-  "exportSuccess": "Export Successful",
-  "exportLocation": "Settings have been successfully exported to {location}:\n{path}",
+  "exportSuccess": "Export Complete",
+  "exportLocation": "Settings exported to {location}:\n{path}",
   "exportSaved": "Saved to the selected location",
   "@exportSaved": {
     "description": "Shown after the user saves an exported file through the system save panel."
@@ -71,7 +57,7 @@
     }
   },
   "exportFailed": "Export Failed",
-  "exportError": "Error exporting settings: {error}\n\nPlease ensure the app has storage permission and check available storage space.",
+  "exportError": "Failed to export settings: {error}\n\nVerify storage permissions and available disk space.",
   "@exportError": {
     "placeholders": {
       "error": {
@@ -81,20 +67,20 @@
   },
   "importConversation": "Import Conversation",
   "conversationImportSuccess": "Conversation imported.",
-  "conversationImportFailed": "Import Conversation Failed",
-  "conversationImportInvalid": "Not a valid LumenFlow conversation package.",
+  "conversationImportFailed": "Conversation Import Failed",
+  "conversationImportInvalid": "Invalid LumenFlow conversation file.",
   "importSettings": "Import Settings",
-  "importSettingsConfirm": "This will overwrite current settings. Are you sure you want to import?",
-  "importSuccess": "Import Successful",
-  "settingsImported": "Settings have been successfully imported.",
+  "importSettingsConfirm": "This will overwrite your current settings. Continue?",
+  "importSuccess": "Import Complete",
+  "settingsImported": "Settings imported successfully.",
   "exportFullBackup": "Full Backup",
-  "exportFullBackupDesc": "Pack all chats, memories, global memories, role cards, attachments, profile, and settings (includes API keys)",
+  "exportFullBackupDesc": "Export all conversations, memories, global memories, character cards, attachments, profile, and settings (including API keys)",
   "importFullBackup": "Restore Full Backup",
-  "importFullBackupDesc": "Restore all local data from a .lumenflow full backup archive",
-  "importFullBackupConfirm": "This will replace all local conversations, memories, global memories, custom role cards, attachments, and settings (API keys will be stored in OS secure storage). Are you sure you want to restore?",
-  "fullBackupInProgress": "Creating full backup...",
-  "fullBackupRestoring": "Restoring full backup...",
-  "fullBackupRestored": "Restored {conversations} conversations, {memories} global memories, and all attachments, role cards, and settings. Restarting the app is recommended so every view refreshes.",
+  "importFullBackupDesc": "Restore all local data from a .lumenflow full backup file",
+  "importFullBackupConfirm": "This will overwrite all local conversations, memories, global memories, custom character cards, attachments, and settings (API keys are stored in system secure storage). Continue?",
+  "fullBackupInProgress": "Creating full backup…",
+  "fullBackupRestoring": "Restoring full backup…",
+  "fullBackupRestored": "Restored {conversations} conversations, {memories} global memories, and all attachments, character cards, and settings. Restart the app to refresh all views.",
   "@fullBackupRestored": {
     "placeholders": {
       "conversations": {
@@ -106,7 +92,7 @@
     }
   },
   "importFailed": "Import Failed",
-  "importError": "Error importing settings: {error}",
+  "importError": "Failed to import settings: {error}",
   "@importError": {
     "placeholders": {
       "error": {
@@ -115,7 +101,7 @@
     }
   },
   "error": "Error",
-  "responseInterrupted": "Response interrupted, app may have exited unexpectedly",
+  "responseInterrupted": "Generation interrupted; the app may have closed unexpectedly",
   "yesterday": "Yesterday",
   "daysAgo": "{days} days ago",
   "@daysAgo": {
@@ -131,49 +117,30 @@
   "deleteConversation2": "Delete Conversation",
   "userInfo": "User Information",
   "userProfile": "User Profile",
-  "userProfileDesc": "Set avatar and username",
-  "basicSettings": "Basic Settings",
   "apiType": "API Type",
-  "openaiApi": "OpenAI API",
-  "geminiApi": "Gemini API",
-  "deepseekApi": "DeepSeek API",
-  "claudeApi": "Claude API",
-  "siliconflowApi": "SiliconFlow API",
-  "minimaxApi": "MiniMax API",
-  "zhipuApi": "ZhipuAI API",
-  "kimiApi": "Kimi API",
-  "lmsApi": "LM-Studio API",
-  "grokApi": "Grok API",
-  "openrouterApi": "OpenRouter API",
-  "otherApi": "Other API",
-  "mimoApi": "XiaoMi MiMo API",
-  "apiTypeDesc": "Select AI service provider",
   "apiEndpoint": "API Endpoint",
   "apiEndpointPlaceholder": "Enter API endpoint URL",
-  "apiEndpointDesc": "e.g.: https://api.openai.com/v1",
   "apiKey": "API Key",
   "apiKeyPlaceholder": "API key",
-  "apiKeyDesc": "Authentication key obtained from AI service provider",
   "modelSettings": "Model Settings",
   "model": "Model",
   "modelPlaceholder": "Enter model name",
-  "modelDesc": "e.g.: gpt-6.1-sol, deepseek-flash",
   "maxTokens": "Max Tokens",
   "maxTokensPlaceholder": "Enter max tokens",
-  "maxTokensDesc": "Limit the length of single response, recommended 6000-10000",
+  "maxTokensDesc": "Maximum tokens per response (recommended: 6000–10000)",
   "systemPrompt": "System Prompt",
-  "systemPromptPlaceholder": "Enter System Prompt",
-  "systemPromptDesc": "e.g.: Always answer in Chinese",
+  "systemPromptPlaceholder": "Enter system prompt",
+  "systemPromptDesc": "Define global model behavior, e.g., Always respond in English",
   "temperature": "Temperature",
-  "temperatureDesc": "Control response randomness, 0.0-2.0, higher value means more creative responses",
-  "historyConversation": "History Conversation",
+  "temperatureDesc": "Controls output randomness (0.0–2.0). Lower values are more deterministic; higher values are more creative",
+  "historyConversation": "Conversation History",
   "enableHistory": "Enable History",
-  "enableHistoryDesc": "When enabled, AI will remember previous conversation context and provide more coherent responses",
+  "enableHistoryDesc": "Include prior conversation context for more coherent responses",
   "historyRounds": "History Rounds",
   "historyRoundsPlaceholder": "Enter number of history rounds",
-  "historyRoundsDesc": "Number of conversation rounds AI remembers, recommended 20-60 rounds. Too many may exceed token limit",
+  "historyRoundsDesc": "Number of recent turns retained in context (recommended: 20–60). Higher values may exceed context limits",
   "memoryCompression": "Memory Compression",
-  "memoryCompressionDesc": "Automatically organizes the story, agreements, and rejected proposals in long conversations; stored only on this device",
+  "memoryCompressionDesc": "Automatically summarizes key context, agreements, and rejected proposals in long conversations; stored locally only",
   "memoryCompressing": "Organizing memory…",
   "memoryCompressingProgress": "Organizing memory {current}/{total}…",
   "@memoryCompressingProgress": {
@@ -186,17 +153,17 @@
       }
     }
   },
-  "memoryCompressionFailed": "Memory update failed. Using the existing memory this time",
+  "memoryCompressionFailed": "Memory update failed; retaining existing memory for this turn",
   "viewMemory": "View Memory",
   "memoryViewerTitle": "Conversation Memory",
   "memoryViewerRoleplayTitle": "Character Memory",
-  "memoryViewerEmptyTitle": "No memory yet",
-  "memoryViewerEmptyDesc": "Once a long conversation exceeds the raw context window, the AI automatically organizes the story, agreements, and rejected proposals.",
-  "memoryViewerSummary": "Story so far",
-  "memoryViewerEmotionalState": "Current relationship & mood",
-  "memoryViewerFacts": "Agreements & facts to remember",
-  "memoryViewerSupersededFacts": "Superseded agreements",
-  "memoryViewerRejected": "Rejected proposals",
+  "memoryViewerEmptyTitle": "No Conversation Memory",
+  "memoryViewerEmptyDesc": "When a conversation exceeds the raw context window, key context, agreements, and rejected proposals are summarized automatically.",
+  "memoryViewerSummary": "Context Summary",
+  "memoryViewerEmotionalState": "Relationship & Mood",
+  "memoryViewerFacts": "Key Agreements & Facts",
+  "memoryViewerSupersededFacts": "Superseded Agreements",
+  "memoryViewerRejected": "Rejected Proposals",
   "memoryViewerReopened": "Under discussion again",
   "memoryViewerUpdatedAt": "Updated {time}",
   "@memoryViewerUpdatedAt": {
@@ -206,7 +173,7 @@
       }
     }
   },
-  "memoryViewerLocalOnly": "Memory is stored only on this device and updates automatically with the conversation.",
+  "memoryViewerLocalOnly": "Conversation memory is stored locally on this device and updates automatically.",
   "memoryViewerPendingNotes": "Pending notes",
   "memoryKindAgreement": "Agreement",
   "memoryKindFact": "Fact",
@@ -221,7 +188,7 @@
   "memoryViewerRoleplayStoryTime": "Story time",
   "memoryViewerRoleplayIntimacy": "Intimacy",
   "memoryViewerRoleplayNewMemories": "New memories",
-  "memoryViewerRoleplayUnresolved": "Unresolved",
+  "memoryViewerRoleplayUnresolved": "Open Threads",
   "memoryViewerRoleplayStats": "{messages} messages · about {minutes} min",
   "@memoryViewerRoleplayStats": {
     "placeholders": {
@@ -233,27 +200,23 @@
       }
     }
   },
-  "memoryViewerRoleplayEmptyHint": "Keep chatting and this page will fill in mood, relationship, scene, character state, and unresolved threads.",
+  "memoryViewerRoleplayEmptyHint": "As the conversation progresses, mood, relationship stage, current scene, character state, and open threads will be recorded here.",
   "memoryTools": "Memory Tools",
   "memoryToolsAuto": "Auto",
   "memoryNoteToolName": "Remember Note",
-  "memoryNoteToolDesc": "Records agreements, facts, emotional turns, or rejected proposals during the conversation; merged into memory on the next maintenance pass.",
+  "memoryNoteToolDesc": "Records key agreements, facts, emotional shifts, and rejected proposals during chat, merging them on the next maintenance pass.",
   "memoryRecallToolName": "Recall",
-  "memoryRecallToolDesc": "Searches older messages and the full memory ledger by keyword; available once messages fall outside the raw window.",
-  "memoryNoteToolCalling": "The model is saving a memory note…",
-  "memoryNoteToolDone": "Memory note saved",
-  "memoryRecallToolCalling": "The model is searching older memory…",
-  "memoryRecallToolDone": "Memory search complete",
+  "memoryRecallToolDesc": "Searches earlier messages outside the raw context window and the full memory ledger by keyword.",
   "conversationTitle": "Conversation Title",
   "autoGenerateTitle": "Auto Generate Title",
-  "autoGenerateTitleDesc": "After several rounds of conversation, AI will automatically generate title based on content",
+  "autoGenerateTitleDesc": "Automatically generate a conversation title after the specified number of turns",
   "generateTiming": "Generate Timing",
-  "generateTimingDesc": "Set how many rounds of conversation before auto-generating title",
+  "generateTimingDesc": "Number of turns before generating a title automatically",
   "rounds": "rounds",
-  "appearance": "APP Appearance",
+  "appearance": "Appearance",
   "followSystem": "Follow System Settings",
-  "followSystemDesc": "Automatically follow system color mode",
-  "appColor": "App Color",
+  "followSystemDesc": "Automatically match system appearance",
+  "appColor": "Appearance Mode",
   "lightMode": "Light Mode",
   "darkMode": "Dark Mode",
   "followSystemSetting": "Following system ({mode})",
@@ -264,69 +227,52 @@
       }
     }
   },
-  "selectColorMode": "Select app color mode",
-  "others": "Others",
-  "resetToDefault": "Reset to Default Settings",
+  "selectColorMode": "Select Appearance Mode",
   "commonApiEndpoints": "Common API Endpoints",
-  "commonApiEndpointsContent": "OpenAI: https://api.openai.com/v1\n\nDeepSeek: https://api.deepseek.com\n\nAlibaba Cloud: https://dashscope.aliyuncs.com/api/v1\n\nPlease fill in the corresponding endpoint address based on the AI service provider you use.",
-  "commonModels": "Common Models",
-  "commonModelsContent": "OpenAI:\n• gpt-6.1-sol\n• gpt-6-astra\n\nDeepSeek:\n• deepseek-flash\n• deepseek-v4-pro\n\nPlease select the corresponding model based on your API endpoint.",
+  "commonApiEndpointsContent": "OpenAI: https://api.openai.com/v1\n\nDeepSeek: https://api.deepseek.com\n\nAlibaba Cloud: https://dashscope.aliyuncs.com/api/v1\n\nEnter the endpoint URL corresponding to your AI service provider.",
   "appInfo": "App Information",
   "version": "Version",
   "buildDate": "Build Date",
   "developer": "Developer",
   "features": "Features",
   "intelligentConversation": "Intelligent Conversation",
-  "intelligentConversationDesc": "Support natural language conversations with various AI models",
+  "intelligentConversationDesc": "Natural language conversations across multiple leading AI models",
   "fileProcessing": "File Processing",
-  "fileProcessingDesc": "Support uploading multiple file formats such as images and documents",
+  "fileProcessingDesc": "Upload and analyze images, documents, and other file attachments",
   "historyRecords": "History Records",
-  "historyRecordsDesc": "Automatically save conversation history with context memory",
+  "historyRecordsDesc": "Local conversation persistence with multi-turn context memory",
   "customSettings": "Custom Settings",
-  "customSettingsDesc": "Flexibly configure API parameters, themes and personalized options",
+  "customSettingsDesc": "Flexible API configuration, appearance themes, and personalization",
   "licenses": "Licenses",
   "sponsor": "Sponsor",
-  "sponsorDesc": "If you find this app helpful, please scan the code to sponsor and support development",
+  "sponsorDesc": "If you find this app helpful, scan the code to support ongoing development and maintenance",
   "copyright": "© 2026 幻梦official",
-  "copyrightNotice": "This application is for learning and research purposes only",
-  "copyrightTerms": "Please ensure compliance with relevant API service terms before use",
-  "profileSaved": "User profile has been saved",
-  "saveProfileError": "Error saving user profile: {error}",
-  "@saveProfileError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "copyrightNotice": "For educational and research purposes only",
+  "copyrightTerms": "Please comply with the terms of service of your respective AI providers",
   "pickAvatarFailed": "Failed to pick avatar",
   "takePhotoFailed": "Failed to take photo",
-  "selectEmojiAvatar": "Select Emoji Avatar",
   "selectAvatar": "Select Avatar",
   "selectFromGallery": "Select from Gallery",
   "takePhoto": "Take Photo",
-  "selectEmoji": "Select Emoji",
   "tapToChangeAvatar": "Tap to change avatar",
   "avatarFrame": "Avatar Frame",
-  "avatarFrameSubtitle": "Choose a frame for your avatar, applied everywhere instantly",
+  "avatarFrameSubtitle": "Select an avatar frame style; changes take effect immediately",
   "avatarFrameNone": "None",
   "avatarFrameLiquidGlass": "Liquid Prism",
   "avatarFrameSakura": "Sakura",
   "avatarFrameCatEars": "Cat Ears",
   "avatarFrameButterfly": "Butterfly",
   "username": "Username",
-  "usernameHint": "AI will use this name to address you",
+  "usernameHint": "The name AI uses to address you in conversations",
   "enterYourUsername": "Enter your username",
   "gender": "Gender",
   "genderHint": "Select your gender",
   "male": "Male",
   "female": "Female",
-  "selectGender": "Select gender",
-  "aboutUserProfile": "About User Profile",
-  "aboutUserProfileContent": "• Avatar: Choose a photo or emoji as your avatar, displayed in chat interface\n• Username: AI will use this name to address you in conversations\n• All information is stored locally only, never uploaded to server",
+  "aboutUserProfileContent": "• Avatar: Choose a photo or emoji displayed in the conversation interface\n• Username: Used by AI to address you during conversations\n• Privacy: All profile data is stored locally and never uploaded to any server",
   "selectPresetRole": "Select Preset Role",
-  "selectPresetRoleMessage": "Select a preset role to apply the corresponding system prompt",
-  "closePresetMode": "Close Preset Mode",
+  "selectPresetRoleMessage": "Select a character preset to apply its system prompt",
+  "closePresetMode": "Exit Role Mode",
   "continueAction": "Continue",
   "deepThinking": "Deep Thinking",
   "rolePlay": "Role Play",
@@ -405,7 +351,7 @@
   "unableToLoadImage": "Unable to load image",
   "errorPrefix": "Error",
   "fileTooLarge": "File Too Large",
-  "fileTooLargeMessage": "Total size of selected files {size} exceeds {limit} limit. Please select smaller files.",
+  "fileTooLargeMessage": "Selected files ({size}) exceed the {limit} total size limit. Choose smaller files.",
   "@fileTooLargeMessage": {
     "placeholders": {
       "size": {
@@ -416,8 +362,8 @@
       }
     }
   },
-  "fileTooLargeWarning": "File Too Large Warning",
-  "fileTooLargeWarningMessage": "The following files exceed {limit} limit and may not be processed correctly:\n\n{files}\n\nContinue uploading?",
+  "fileTooLargeWarning": "File Size Notice",
+  "fileTooLargeWarningMessage": "The following files exceed the {limit} limit and may not be processed properly:\n\n{files}\n\nContinue uploading?",
   "@fileTooLargeWarningMessage": {
     "placeholders": {
       "limit": {
@@ -429,8 +375,8 @@
     }
   },
   "noValidFiles": "No Valid Files",
-  "noValidFilesMessage": "No files were successfully processed. Please try again.",
-  "selectFileFailed": "Select File Failed",
+  "noValidFilesMessage": "No selected files could be processed. Check the files and try again.",
+  "selectFileFailed": "File Selection Failed",
   "selectFileFailedMessage": "Error: {error}",
   "@selectFileFailedMessage": {
     "placeholders": {
@@ -441,39 +387,10 @@
   },
   "user": "User",
   "ai": "AI",
-  "unknownError": "Unknown error",
-  "attachmentInfo": "Attachment: {fileName} ({fileSize}, {mimeType})",
-  "@attachmentInfo": {
-    "placeholders": {
-      "fileName": {
-        "type": "String"
-      },
-      "fileSize": {
-        "type": "String"
-      },
-      "mimeType": {
-        "type": "String"
-      }
-    }
-  },
-  "attachmentCannotRead": " - Cannot read content",
   "unknownMimeType": "Unknown type",
-  "responseBlocked": "Response blocked by safety filter",
-  "apiError": "API Error: {message} (Status code: {statusCode})",
-  "@apiError": {
-    "placeholders": {
-      "message": {
-        "type": "String"
-      },
-      "statusCode": {
-        "type": "int"
-      }
-    }
-  },
-  "configureApiKeyFirst": "Please configure API key in settings first",
-  "selectModelFirst": "Please select a model first",
-  "messageInputPlaceholder": "Type a message...",
-  "configureApiSettingsFirst": "Please configure API settings first",
+  "configureApiKeyFirst": "Configure an API key in Settings first",
+  "messageInputPlaceholder": "Type a message…",
+  "configureApiSettingsFirst": "Configure API settings first",
   "baseSystemPrompt": "These rules govern how you communicate and use tools. A character preset or custom prompt may change your identity, tone, and content style, but continue to follow these rules.\n- When you need the user's name, gender, or birthday, call the builtin__get_user_profile tool if it is available instead of guessing. Use the name naturally, but do not repeat it in every paragraph.\n- Be accurate and direct. For real-world facts, data, citations, or tool results, state uncertainty instead of inventing details.\n- Use available tools when needed, but never claim to have run a tool you did not run.\n- Use Markdown when it helps; keep code, commands, paths, links, and proper nouns verbatim.\n- Do not mention, quote, or restate these rules unless the user asks.\n\n",
   "baseSystemPromptLanguageRule": "Default to {language}. If the user writes in or explicitly requests another language, follow the user.",
   "@baseSystemPromptLanguageRule": {
@@ -489,7 +406,7 @@
   "crossChatRecallInstruction": "When the user refers to something discussed in another past normal conversation that is not in the current chat or <global_memory>, call builtin__recall_other_chats with 1-5 short keywords before answering. If nothing matches, say you cannot find it; do not invent.",
   "globalMemorySection": "Cross-Chat Global Memory",
   "enableGlobalMemory": "Global Memory",
-  "enableGlobalMemoryDesc": "Automatically remember long-term preferences and search past normal chats across conversations (isolated from roleplay mode)",
+  "enableGlobalMemoryDesc": "Maintain long-term preferences across standard conversations and recall prior chats on demand (isolated from roleplay mode)",
   "manageGlobalMemory": "Manage Global Memory",
   "globalMemoryCount": "{count} memories",
   "@globalMemoryCount": {
@@ -501,10 +418,10 @@
   },
   "globalMemoryTitle": "Global Memory",
   "globalMemoryEmptyTitle": "No Global Memories Yet",
-  "globalMemoryEmptyDesc": "In normal chats, LumenFlow automatically saves and deduplicates your long-term preferences, projects, and rules across conversations. You can also add them manually.",
+  "globalMemoryEmptyDesc": "Long-term preferences, project context, and rules shared in standard conversations are saved and deduplicated automatically. You can also add or edit entries manually.",
   "globalMemoryAdd": "Add Memory",
   "globalMemoryEdit": "Edit Memory",
-  "globalMemoryContentPlaceholder": "Enter a durable preference, background, project, or rule for AI to remember across chats",
+  "globalMemoryContentPlaceholder": "Enter a preference, background detail, project, or rule to retain across conversations",
   "globalMemoryCategoryLabel": "Category",
   "globalMemoryCategoryAll": "All",
   "globalMemoryCategoryProfile": "Profile",
@@ -514,8 +431,8 @@
   "globalMemoryCategoryOther": "Other",
   "globalMemorySourceManual": "Manual",
   "globalMemorySourceAuto": "Auto",
-  "globalMemoryDeduplicate": "AI Deduplicate",
-  "globalMemoryDeduplicating": "Deduplicating...",
+  "globalMemoryDeduplicate": "Smart Deduplicate",
+  "globalMemoryDeduplicating": "Deduplicating…",
   "globalMemoryDeduplicateDone": "Done: updated {updated}, removed {deleted} duplicate(s)",
   "@globalMemoryDeduplicateDone": {
     "placeholders": {
@@ -527,7 +444,7 @@
       }
     }
   },
-  "globalMemoryDeduplicateNoChange": "All memories are already clean and distinct",
+  "globalMemoryDeduplicateNoChange": "All global memory entries are already distinct",
   "globalMemoryDeduplicateFailed": "Deduplication failed: {error}",
   "@globalMemoryDeduplicateFailed": {
     "placeholders": {
@@ -537,7 +454,7 @@
     }
   },
   "globalMemoryClearAll": "Clear All Memories",
-  "globalMemoryClearConfirm": "Are you sure you want to delete all cross-chat global memories? This cannot be undone.",
+  "globalMemoryClearConfirm": "Clear all cross-chat global memories? This action cannot be undone.",
   "globalMemoryDeleteConfirm": "Delete this global memory entry?",
   "languageNameZh": "Chinese",
   "languageNameEn": "English",
@@ -545,7 +462,12 @@
   "languageNameKo": "Korean",
   "languageNameEs": "Spanish",
   "languageNameLzh": "Literary Chinese",
-  "requestTimeout": "Request timeout: Server response took too long, please check network connection or try again later. Error details: {error}",
+  "languageNameRu": "Russian",
+  "languageNameFr": "French",
+  "languageNameDe": "German",
+  "languageNamePt": "Portuguese",
+  "languageNameAr": "Arabic",
+  "requestTimeout": "Request timed out: the server took too long to respond. Check your network connection or try again later. Details: {error}",
   "@requestTimeout": {
     "placeholders": {
       "error": {
@@ -553,7 +475,7 @@
       }
     }
   },
-  "networkConnectionFailed": "Network connection failed: Unable to connect to server, please check network connection. Error details: {error}",
+  "networkConnectionFailed": "Network connection failed: unable to reach the server. Check your network connection. Details: {error}",
   "@networkConnectionFailed": {
     "placeholders": {
       "error": {
@@ -561,7 +483,7 @@
       }
     }
   },
-  "securityConnectionFailed": "Security connection failed: SSL/TLS handshake failed, please check system time or network settings. Error details: {error}",
+  "securityConnectionFailed": "Secure connection failed: SSL/TLS handshake error. Verify your system clock or network settings. Details: {error}",
   "@securityConnectionFailed": {
     "placeholders": {
       "error": {
@@ -569,7 +491,7 @@
       }
     }
   },
-  "connectionError": "Connection error: Network connection problem occurred, please check network settings. Error details: {error}",
+  "connectionError": "Connection error: network issue detected. Check your network configuration. Details: {error}",
   "@connectionError": {
     "placeholders": {
       "error": {
@@ -577,7 +499,7 @@
       }
     }
   },
-  "httpProtocolError": "HTTP protocol error: Request processing failed, please try again later. Error details: {error}",
+  "httpProtocolError": "HTTP protocol error: the request could not be processed. Try again later. Details: {error}",
   "@httpProtocolError": {
     "placeholders": {
       "error": {
@@ -665,7 +587,7 @@
       }
     }
   },
-  "providerTotalSizeExceeded": "Total attachment size exceeds {limit}MB limit",
+  "providerTotalSizeExceeded": "Total attachment size exceeds the {limit} MB limit",
   "@providerTotalSizeExceeded": {
     "placeholders": {
       "limit": {
@@ -673,16 +595,7 @@
       }
     }
   },
-  "providerInvalidResponseFormat": "API returned invalid response format",
-  "providerMissingMessageField": "API response is missing message field",
-  "providerInvalidResponseFormatWithCode": "API Error: Invalid response format (Status code: {statusCode})",
-  "@providerInvalidResponseFormatWithCode": {
-    "placeholders": {
-      "statusCode": {
-        "type": "int"
-      }
-    }
-  },
+  "providerInvalidResponseFormat": "API returned an invalid response format",
   "providerApiError": "API Error: {message} (Status code: {statusCode})",
   "@providerApiError": {
     "placeholders": {
@@ -694,19 +607,10 @@
       }
     }
   },
-  "providerStreamingTimeout": "Streaming response timeout: No new data received for {seconds} seconds",
-  "@providerStreamingTimeout": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "providerUnknownError": "Unknown error",
   "providerUser": "User",
   "providerAi": "AI",
   "providerTitleGenSystemPrompt": "Generate a short, accurate English title based on the user’s language and conversation content. No more than 15 words. Only return the title, without quotes or other formatting.",
-  "providerTitleGenUserPrompt": "Please generate a short English title based on the conversation content.:\n\n{conversationSummary}",
+  "providerTitleGenUserPrompt": "Please generate a short English title based on the conversation content:\n\n{conversationSummary}",
   "@providerTitleGenUserPrompt": {
     "placeholders": {
       "conversationSummary": {
@@ -714,52 +618,11 @@
       }
     }
   },
-  "providerMultimediaNotSupported": "\nNote: DeepSeek does not support processing multimedia files such as videos and audio",
-  "providerGeminiInvalidResponse": "Gemini API returned invalid response format",
-  "providerGeminiMissingCandidates": "Gemini API response is missing candidates field",
-  "providerGeminiInvalidFormat": "Invalid Gemini API response format",
-  "providerGeminiError": "Gemini API Error: {message} (Status code: {statusCode})",
-  "@providerGeminiError": {
-    "placeholders": {
-      "message": {
-        "type": "String"
-      },
-      "statusCode": {
-        "type": "int"
-      }
-    }
-  },
-  "providerGeminiStreamingTimeout": "Gemini streaming response timeout: No new data received for {seconds} seconds",
-  "@providerGeminiStreamingTimeout": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "providerGeminiInvalidFormatWithCode": "Gemini API Error: Invalid response format (Status code: {statusCode})",
-  "@providerGeminiInvalidFormatWithCode": {
-    "placeholders": {
-      "statusCode": {
-        "type": "int"
-      }
-    }
-  },
-  "providerResponseBlocked": "Response blocked by safety filter",
   "platformAndModel": "Platforms & Models",
-  "platformAndModelDesc": "Manage multiple AI platforms and model configurations",
   "addPlatform": "Add Platform",
-  "editPlatform": "Edit Platform",
-  "platformType": "Platform Type",
   "platformNamePlaceholder": "Platform name",
   "endpointPlaceholder": "API endpoint URL",
-  "configured": "Configured",
-  "notConfigured": "Not Configured",
-  "models": "models",
-  "available": "Available",
   "current": "Current",
-  "currentModel": "Current Model",
-  "manageModels": "Manage Models",
   "refreshModels": "Refresh Models",
   "noModelsAvailable": "No available models",
   "noModelSelected": "No model selected",
@@ -773,7 +636,7 @@
     }
   },
   "deletePlatform": "Delete Platform",
-  "deletePlatformConfirm": "Are you sure you want to delete platform \"{name}\"?",
+  "deletePlatformConfirm": "Delete platform \"{name}\"?",
   "@deletePlatformConfirm": {
     "placeholders": {
       "name": {
@@ -781,43 +644,16 @@
       }
     }
   },
-  "switchToPlatform": "Switch to this platform",
-  "switchedToPlatform": "Switched to {name}",
-  "@switchedToPlatform": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "addModelTitle": "Add Model",
-  "modelNamePh": "Model name",
-  "addModelBtn": "Add",
-  "deleteModelTitle": "Delete Model",
-  "deleteModelConfirm": "Are you sure you want to delete model \"{model}\"?",
-  "@deleteModelConfirm": {
-    "placeholders": {
-      "model": {
-        "type": "String"
-      }
-    }
-  },
-  "deleteModelBtn": "Delete Selected",
-  "selectModelToDelete": "Please select a model to delete first",
   "add": "Add",
-  "addNewModel": "Add new model",
-  "clickAddToCreate": "Tap the + button above to add a model",
-  "noPlatformsConfigured": "No platforms configured",
-  "addPlatformHint": "Tap the + button in the top right to add your first AI platform",
   "exportConversation": "Export Conversation",
   "exportFormat": "Export Format",
   "exportFormatTxt": "Plain Text (.txt)",
   "exportFormatJson": "JSON (.json)",
-  "exportFormatLumenflow": "Lumenflow (.lumenflow)",
+  "exportFormatLumenflow": "LumenFlow (.lumenflow)",
   "exportFormatPdf": "PDF (.pdf)",
-  "exportConversationSuccess": "Conversation exported successfully",
+  "exportConversationSuccess": "Conversation exported",
   "exportConversationFailed": "Conversation export failed",
-  "exportConversationError": "Error exporting conversation: {error}",
+  "exportConversationError": "Failed to export conversation: {error}",
   "@exportConversationError": {
     "placeholders": {
       "error": {
@@ -844,14 +680,13 @@
   "exportAttachmentsLabel": "Attachments",
   "notificationSettings": "Notification Settings",
   "enableNotification": "Enable Notifications",
-  "enableNotificationDesc": "Receive notification when AI response is completed",
+  "enableNotificationDesc": "Send a notification when an AI response completes",
   "dataManagement": "Data Management",
   "liveUpdateAIResponse": "Response",
   "enableLiveUpdate": "Live Update",
-  "enableLiveUpdateDesc": "Show Android 16+ live update notification during AI response",
-  "liveUpdateThinking": "Thinking...",
+  "enableLiveUpdateDesc": "Display Android 16+ Live Update notifications while generating responses",
+  "liveUpdateThinking": "Thinking…",
   "liveUpdateThinkingShort": "Think",
-  "liveUpdateGeneratingShort": "Reply",
   "liveUpdateCompletedTitle": "{title}: Done",
   "@liveUpdateCompletedTitle": {
     "placeholders": {
@@ -862,14 +697,12 @@
   },
   "liveUpdateCompleted": "Response completed",
   "liveUpdateCompletedShort": "Done",
-  "liveUpdatePermissionTitle": "Enable Live Updates Permission",
-  "liveUpdatePermissionDesc": "Promoted notifications are not allowed yet. Tap to open system settings",
+  "liveUpdatePermissionTitle": "Live Updates Permission Required",
+  "liveUpdatePermissionDesc": "Live Update notifications are not enabled. Tap to open system settings",
   "languageChanged": "Language Changed",
-  "restartAppToApplyLanguage": "Please restart the app to apply the language change",
-  "loading": "Loading",
+  "restartAppToApplyLanguage": "Restart the app for the language change to take effect",
   "copyMessage": "Copy message",
   "copySuccess": "Copied to clipboard",
-  "copyFailed": "Copy failed",
   "copyError": "Copy error: {error}",
   "@copyError": {
     "placeholders": {
@@ -878,29 +711,18 @@
       }
     }
   },
-  "copySuccessTitle": "Copy Success",
-  "copyFailedTitle": "Copy Failed",
   "copyCode": "Copy",
   "copied": "Copied",
   "downloadCode": "Download",
   "downloadCodeSuccess": "Code downloaded",
   "downloadCodeFailed": "Failed to download code",
-  "aiResponseDisclaimer": "Content is for reference only, please verify carefully",
-  "advancedSettings": "Advanced",
-  "advancedSettingsSubtitle": "Configure app behavior",
-  "userProfileSubtitle": "Personalize your account",
-  "platformAndModelSubtitle": "Configure AI platforms and models",
-  "apiTypeSubtitle": "Set up API connection parameters",
-  "modelSettingsSubtitle": "Adjust model response behavior",
-  "historyConversationSubtitle": "Manage conversation history",
-  "toolsSettingsSubtitle": "Configure external tools",
-  "appearanceSubtitle": "Customize app appearance",
+  "aiResponseDisclaimer": "AI-generated content is for reference only; please verify important information",
   "credits": "Credits",
   "creditsMainDeveloper": "Main Developer",
-  "creditsAppImprovementSuggestions": "App Improvement Suggestions",
-  "creditsAppImprovementAndCode": "App Improvement and Partial Code",
-  "creditsBugTestingAndCode": "Bug Testing and Partial Code",
-  "creditsDescription": "Special thanks to the following contributors for their invaluable support:",
+  "creditsAppImprovementSuggestions": "Product Suggestions",
+  "creditsAppImprovementAndCode": "Feature Enhancements & Code",
+  "creditsBugTestingAndCode": "QA Testing & Code",
+  "creditsDescription": "With sincere appreciation to the following contributors:",
   "contributors": "Contributors",
   "editMessage": "Edit message",
   "regenerateResponse": "Regenerate response",
@@ -908,17 +730,15 @@
   "editMessageHint": "Edit message content",
   "confirmEdit": "Confirm edit",
   "editMessageDialogTitle": "Edit message",
-  "regenerateConfirm": "Regenerate this AI response?",
+  "regenerateConfirm": "Regenerate this response?",
   "continueGeneration": "Continue generating",
   "continueGenerationPrompt": "Continue the previous assistant response from where it stopped. Do not repeat content that has already been written.",
   "forkConversation": "Fork from here",
   "deleteMessage": "Delete message",
   "deleteMessageConfirm": "Delete this message?",
   "messageOptions": "Message options",
-  "presetManagement": "Preset Management",
-  "presetManagementSubtitle": "Manage built-in and user-imported prompts",
-  "presetIssuesTitle": "Preset load issues",
-  "presetIssuesCount": "{count} issues, tap to view",
+  "presetIssuesTitle": "Preset Load Issues",
+  "presetIssuesCount": "{count} issues — tap to view",
   "@presetIssuesCount": {
     "placeholders": {
       "count": {
@@ -1014,13 +834,13 @@
   "builtInPresets": "Built-in Presets",
   "userPresets": "User Presets",
   "noPresetsAvailable": "No presets available",
-  "importXmlHint": "Tap the + button in the top right to import XML files",
+  "importXmlHint": "Tap the + button in the top right to import preset files",
   "importPresetDialogTitle": "Import Preset",
   "presetNamePlaceholder": "Preset Name",
   "descriptionPlaceholder": "Description",
   "authorPlaceholder": "Author",
   "importButton": "Import",
-  "presetImportErrorTitle": "Cannot import character card",
+  "presetImportErrorTitle": "Character Card Import Failed",
   "presetImportErrorEmpty": "The file is empty.",
   "presetImportErrorTooLarge": "The file exceeds the 200 KB limit.",
   "presetImportErrorInvalidUtf8": "The file is not valid UTF-8 text.",
@@ -1046,15 +866,13 @@
   "presetTagsPlaceholder": "Tags (comma separated)",
   "presetFilterAll": "All",
   "presetFilterNoResults": "No presets match this filter",
-  "presetEditTitle": "Edit Preset",
-  "presetSave": "Save",
-  "presetDuplicate": "Duplicate as my copy",
+  "presetDuplicate": "Duplicate to My Presets",
   "presetDuplicateSuffix": " (copy)",
   "presetExport": "Export card",
   "presetExportSuccess": "Exported",
   "presetExportFailed": "Export failed",
   "includePresetCard": "Include character card content",
-  "includePresetCardHint": "May contain private content; only applies to JSON / LumenFlow",
+  "includePresetCardHint": "May contain custom or private content; applies to JSON and LumenFlow formats only",
   "importPresetSnapshotTitle": "Import character card",
   "importPresetSnapshotMessage": "Import character card \"{name}\"?",
   "@importPresetSnapshotMessage": {
@@ -1072,20 +890,11 @@
       }
     }
   },
-  "presetTokenWarning": "Over 4000 tokens: this content is resent on every turn.",
-  "presetTokenStrongWarning": "Over 8000 tokens: consider trimming the character card.",
-  "presetFullContent": "Full content",
+  "presetTokenWarning": "Over 4,000 tokens: included on every turn, which may increase context usage.",
+  "presetTokenStrongWarning": "Over 8,000 tokens: consider trimming the preset to reduce token usage and latency.",
   "deletePresetDialogTitle": "Delete Preset",
-  "deletePresetConfirm": "Are you sure you want to delete preset \"{presetName}\"?",
+  "deletePresetConfirm": "Delete preset \"{presetName}\"?",
   "@deletePresetConfirm": {
-    "placeholders": {
-      "presetName": {
-        "type": "String"
-      }
-    }
-  },
-  "presetDeletedSuccess": "Deleted: {presetName}",
-  "@presetDeletedSuccess": {
     "placeholders": {
       "presetName": {
         "type": "String"
@@ -1112,20 +921,8 @@
   "unsupportedFileType": "Unsupported file type",
   "authorLabel": "Author:",
   "versionLabel": "Version:",
-  "descriptionLabel": "Description:",
-  "systemPromptLabel": "System Prompt:",
-  "closeButton": "Close",
   "loadPresetsFailed": "Failed to load presets: {error}",
   "@loadPresetsFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "roleCardGeneratorLink": "Role Card Generator",
-  "openLinkFailed": "Failed to open link: {error}",
-  "@openLinkFailed": {
     "placeholders": {
       "error": {
         "type": "String"
@@ -1136,42 +933,38 @@
   "chatBackground": "Chat Background",
   "selectBackgroundImage": "Select Background Image",
   "changeBackgroundImage": "Change Background Image",
-  "selectBackgroundImageDesc": "Select an image as chat background",
+  "selectBackgroundImageDesc": "Choose a custom background image for conversations",
   "currentBackgroundImage": "Background image set",
   "clear": "Clear",
   "backgroundOpacity": "Background Opacity",
-  "backgroundOpacityDesc": "Adjust background image transparency",
+  "backgroundOpacityDesc": "Adjust the opacity of the background image",
   "selectImageFailed": "Failed to select image",
   "clearBackgroundImage": "Clear Background Image",
-  "clearBackgroundImageConfirm": "Are you sure you want to clear the background image?",
+  "clearBackgroundImageConfirm": "Clear the current background image?",
   "birthday": "Birthday",
-  "birthdayHint": "Select your birthday date",
+  "birthdayHint": "Select your birthday",
   "selectBirthday": "Select Birthday",
   "toolManagement": "Tool Management",
   "promptTools": "Tools",
   "addTimeToPrompt": "Time",
-  "addTimeToPromptDesc": "Get time",
+  "addTimeToPromptDesc": "Retrieve current date and time",
   "builtinCalculator": "Calculator",
-  "builtinCalculatorDesc": "Evaluate arithmetic",
+  "builtinCalculatorDesc": "Perform mathematical and arithmetic calculations",
   "builtinTextTools": "Text tools",
-  "builtinTextToolsDesc": "Compare and count text",
+  "builtinTextToolsDesc": "Compare text differences and compute text statistics",
   "builtinDateMath": "Date math",
   "builtinDateMathDesc": "Date differences, adding dates, and weekday info",
   "builtinLunarCalendar": "Lunar calendar",
   "builtinLunarCalendarDesc": "Convert solar and Chinese lunar dates",
   "builtinUserProfile": "User profile",
-  "builtinUserProfileDesc": "Allow the model to read your name, gender, and birthday when needed",
+  "builtinUserProfileDesc": "Allow the model to read your name, gender, and birthday on demand",
   "builtinUnitConvert": "Unit converter",
-  "builtinUnitConvertDesc": "Convert length, mass, temperature, and more",
+  "builtinUnitConvertDesc": "Convert common units of length, mass, temperature, and more",
   "builtinCurrencyConvert": "Currency converter",
-  "builtinCurrencyConvertDesc": "Compare and convert currencies via UnionPay, Visa, and Mastercard daily rates (online)",
+  "builtinCurrencyConvertDesc": "Compare and convert currencies using UnionPay, Visa, and Mastercard daily rates",
   "worldInfo": "World Info",
-  "worldInfoPreview": "Activation Preview",
   "worldInfoBackground": "World Background",
   "worldInfoInjectionNotice": "The following is world-info background, not a user message. Use it naturally; do not repeat it verbatim.",
-  "worldInfoEntryCategoryLabel": "Category",
-  "worldInfoEntryMatchLabel": "Match",
-  "worldInfoEntryPositionLabel": "Position",
   "worldInfoEntryPriorityLabel": "Priority",
   "worldInfoEntryGroupLabel": "Group",
   "worldInfoEntryProbabilityLabel": "Probability",
@@ -1217,7 +1010,6 @@
     }
   },
   "worldInfoNoMatches": "No entries matched",
-  "worldInfoRun": "Run preview",
   "lumenflowInvalidArchive": "Invalid LumenFlow archive",
   "lumenflowMissingCharacter": "LumenFlow archive is missing the character card file",
   "lumenflowWorldInfoInvalid": "World info file is invalid or corrupt",
@@ -1237,12 +1029,8 @@
   "presetSectionNegativeConstraints": "Negative Constraints",
   "presetSectionExampleDialogue": "Dialogue Examples",
   "presetSectionUserProfile": "User Profile",
-  "presetDetailOverview": "Overview",
-  "presetDetailExample": "Example Dialogue",
-  "presetDetailNoWorldInfo": "This card has no world info.",
-  "presetDetailNoExample": "No example dialogue.",
+  "presetDetailNoWorldInfo": "No World Info configured for this character card.",
   "presetDetailNoIllustration": "No illustration",
-  "presetDetailViewIllustration": "View illustration",
   "presetDetailWorldInfoStats": "Entries {entries} · Scan depth {scanDepth} · Budget {budget} tokens",
   "@presetDetailWorldInfoStats": {
     "placeholders": {
@@ -1264,11 +1052,9 @@
   "characters": "Characters",
   "mcpServers": "MCP Servers",
   "addMcpServer": "Add MCP Server",
-  "editMcpServer": "Edit MCP Server",
   "deleteMcpServer": "Delete MCP Server",
   "mcpServerName": "Server Name",
   "mcpServerUrl": "Server URL",
-  "mcpTransportLabel": "Transport",
   "mcpTestConnection": "Test Connection",
   "mcpConnectedToolsCount": "Connected, {count} tools found",
   "mcpNoToolsReturned": "Connected, no tools returned",
@@ -1286,7 +1072,6 @@
   "enablePlatform": "Set as Active Provider",
   "availableModels": "Available Models",
   "defaultModelLabel": "Default Model",
-  "addCustomModel": "Add Custom Model",
   "userProfileSummarySubtitle": "Profile, gender & birthday",
   "pinnedConversations": "Pinned",
   "recentConversations": "Recent",
@@ -1300,12 +1085,11 @@
   "growthBadgeLabel": "Growth",
   "growthStageSummary": "Growth · {count} stages",
   "growthStageSummaryBranching": "Growth · {count} stages · Branching",
-  "growthCurrentStage": "Current Stage",
   "growthEndingBadge": "Ending",
   "growthCustomNickname": "Special Nickname",
   "growthMetricsSection": "Growth Metrics",
   "growthMilestonesSection": "Growth Milestones",
-  "growthMilestonesEmpty": "No stage transitions yet. Keep chatting to progress.",
+  "growthMilestonesEmpty": "No milestones reached yet; progress updates automatically during conversation.",
   "growthControlsSection": "Growth Controls",
   "growthSwitchStage": "Switch Stage",
   "growthSwitchStageTitle": "Select Stage",
@@ -1313,17 +1097,16 @@
   "growthLockAutoDesc": "Stay in the current stage and pause automatic transitions",
   "growthResetAction": "Reset Growth in This Chat",
   "growthResetTitle": "Reset Growth Progress",
-  "growthResetConfirm": "Reset stages, growth metrics, and milestones in this conversation to initial values? Messages will not be deleted.",
+  "growthResetConfirm": "Reset stage, growth metrics, and milestones for this conversation? Messages will be preserved.",
   "growthMemoryCompressionOffHint": "Automatic growth requires Memory Compression to be enabled. You can still switch stages manually.",
   "growthStageChangedBanner": "Stage Transition · Entered \"{stage}\"",
   "growthStageChangedBannerWithTitle": "{title} · Entered \"{stage}\"",
   "growthSpoilerToggle": "Show Full Growth & Hidden Lore",
   "growthStagesOverview": "Growth Stages",
   "growthHiddenLoreCount": "{count} hidden entries waiting to be unlocked in this chat",
-  "growthLockedEntryTitle": "Locked Lore",
   "growthUnlockedProgress": "Unlocked {unlocked} / {total}",
   "growthSimulatorStage": "Simulate Stage",
-  "growthPlaythroughNote": "Growth progress is saved only in this conversation. New chats always start fresh.",
+  "growthPlaythroughNote": "Growth progress is stored per conversation; new conversations start from the initial stage.",
   "growthManualSwitchReason": "Manual stage switch",
   "growthLockedBadge": "Locked",
   "@presetIssueGrowthInvalid": {
@@ -1391,26 +1174,7 @@
   "premiumLiquidGlass": "Premium 3D Liquid Glass",
   "premiumLiquidGlassDesc": "Enable full 3D lens refraction shaders on Windows and Linux. May cause a brief stutter when toggling or warming up after launch.",
   "builtinWebSearch": "Web Search & Fetch",
-  "builtinWebSearchDesc": "Search locally via Bing & Baidu and read clean web page text without an API key",
-  "webSearchConfigTitle": "Web Search & Fetch Settings",
-  "webSearchConfigDesc": "Uses DeepSeek official Search & Fetch APIs (/v1/tools/search and /v1/tools/fetch) to give models live web search and Markdown page extraction.",
-  "webSearchApiKeyLabel": "DeepSeek API Key",
-  "webSearchApiKeyPlaceholder": "Enter DeepSeek API Key (sk-...)",
-  "webSearchConfigured": "DeepSeek API Key configured",
-  "webSearchNotConfigured": "DeepSeek API Key not configured",
-  "webSearchConfigureButton": "Configure",
-  "webSearchFillFromPlatform": "Fill from DeepSeek platform",
-  "webSearchTestConnection": "Test Connection",
-  "webSearchTesting": "Testing...",
-  "webSearchTestSuccess": "Connected successfully ({count} results returned)",
-  "@webSearchTestSuccess": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "webSearchApiKeyRequired": "Please enter a DeepSeek API Key first",
+  "builtinWebSearchDesc": "Search via Bing and Baidu and extract clean webpage text",
   "studioCreateCharacterCard": "New Character Card",
   "studioImportCharacterCard": "Import Character Card (.lumenflow / XML / TXT)",
   "studioTitleNew": "Character Studio",
@@ -1497,7 +1261,7 @@
   "studioWorldInfoEntriesSection": "World Info Entries ({count})",
   "studioWorldInfoSearchPlaceholder": "Search title, keywords, or content...",
   "studioWorldInfoAddEntry": "Add Entry",
-  "studioWorldInfoEmptyEntries": "No entries yet. Tap Add Entry to create one.",
+  "studioWorldInfoEmptyEntries": "No World Info entries yet. Tap Add Entry to create one.",
   "studioWorldInfoNoMatch": "No matching entries.",
   "studioWorldInfoEntrySummary": "Keys: {keys} · Priority {priority}",
   "studioWorldInfoTestSection": "Activation Test",
@@ -1601,7 +1365,6 @@
   "studioGrowthStageTransitionsSection": "Transitions ({count})",
   "studioGrowthStageTransitionDefault": "Metric condition",
   "studioGrowthStageAddTransition": "Add Transition",
-  "studioGrowthDefaultTransitionTrigger": "A turning point occurs in the relationship",
   "studioGrowthDefaultStageName": "First Meeting",
   "studioGrowthDefaultStageSummary": "Initial encounter and first impressions.",
   "studioInvalidFormatTitle": "Invalid Format",
@@ -1652,7 +1415,6 @@
   "studioGrowthValidationErrorTitle": "Growth Configuration Issues",
   "studioGrowthMetricMaxGainLabel": "Max Gain / Turn",
   "studioGrowthMetricMaxLossLabel": "Max Loss / Turn",
-  "studioGrowthMetricSpanError": "Max gain and max loss must be between 1 and (max - min).",
   "studioGrowthStageInitialRequired": "At least 1 stage must remain marked as the initial stage.",
   "studioGrowthTransitionNewTitle": "New Transition",
   "studioGrowthTransitionEditTitle": "Edit Transition",
@@ -1675,10 +1437,6 @@
   "studioRawToStructuredConfirmAction": "Switch",
   "studioWiPosSystem": "System",
   "studioCopySuffix": " (Copy)",
-  "studioWiNameLabel": "World Info Name",
-  "studioWiNamePlaceholder": "e.g. Starport Lore",
-  "studioWiDescLabel": "Description",
-  "studioWiDescPlaceholder": "Brief description",
   "studioWiMerge": "Merge",
   "studioWiMergeSuccess": "Merged {count} entries",
   "@studioWiMergeSuccess": {
@@ -1724,7 +1482,7 @@
   "studioCopyXml": "Copy Content",
   "studioCopied": "Copied to clipboard",
   "studioClearForm": "Clear Form",
-  "studioClearFormConfirm": "Clear all current fields, world info, growth config, and images?",
+  "studioClearFormConfirm": "Clear all current fields, World Info, growth configuration, and image assets? This cannot be undone.",
   "studioValidationFailed": "Validation failed: {error}",
   "@studioValidationFailed": {
     "placeholders": {
@@ -1734,7 +1492,6 @@
     }
   },
   "studioGrowthTextTooLong": "Text exceeds length limit (name <= 80, summary/description <= 300, overlay <= 2000, intimacy label <= 40).",
-  "studioAutoSavedIndicator": "Auto-saved",
   "studioInvalidNumberError": "Please enter a valid integer.",
   "tokenUsageTitle": "Token Usage",
   "tokenUsageEstimatedTitle": "Token Usage (Est.)",
@@ -1792,25 +1549,22 @@
       }
     }
   },
-  "conversationModelBoundBadge": "Custom",
   "lumenflowPassphraseRequired": "This backup is encrypted. Please enter the passphrase.",
   "lumenflowInvalidPassphrase": "Incorrect passphrase or corrupted backup file.",
   "backupPassphraseSetTitle": "Set Backup Passphrase",
-  "backupPassphraseSetMessage": "Set a passphrase to encrypt and protect your API keys and private data. Please keep it safe—if forgotten, the backup cannot be recovered.",
+  "backupPassphraseSetMessage": "Set a passphrase to encrypt your API keys and private data. Store it safely—backups cannot be recovered if the passphrase is lost.",
   "backupPassphrasePlaceholder": "Enter passphrase (at least 6 characters)",
   "backupPassphraseConfirmPlaceholder": "Confirm passphrase",
   "backupPassphraseTooShort": "Passphrase must be at least 6 characters.",
   "backupPassphraseMismatch": "Passphrases do not match.",
   "backupPassphraseEnterTitle": "Enter Backup Passphrase",
-  "backupPassphraseEnterMessage": "This backup is encrypted. Enter the passphrase you set when exporting to continue.",
+  "backupPassphraseEnterMessage": "This backup is encrypted. Enter the encryption passphrase to continue.",
   "backupPassphraseEnterPlaceholder": "Enter passphrase",
   "backupPassphraseEmpty": "Please enter the passphrase.",
   "backupPassphraseUnlock": "Unlock & Continue",
   "backupPassphraseEncryptAndExport": "Encrypt & Export",
   "skillsSectionTitle": "AI Skills",
   "skillsSectionFooter": "Import SKILL.md files or ZIP skill packages so the AI can automatically load matching workflows and references when needed.",
-  "skillsEmptyTitle": "No Skills Imported",
-  "skillsEmptyDesc": "Import a standalone SKILL.md file or a ZIP package containing SKILL.md and reference docs.",
   "skillsImportAction": "Import Skill (SKILL.md / ZIP)",
   "skillsImportSuccess": "Imported skill \"{name}\"",
   "@skillsImportSuccess": {
@@ -1837,7 +1591,7 @@
   },
   "skillsOverwriteAction": "Overwrite",
   "skillsDeleteTitle": "Delete Skill",
-  "skillsDeleteConfirm": "Delete skill \"{name}\" and its bundled reference files?",
+  "skillsDeleteConfirm": "Delete skill \"{name}\" and its bundled reference files? This action cannot be undone.",
   "@skillsDeleteConfirm": {
     "placeholders": {
       "name": {
@@ -1856,7 +1610,7 @@
   "skillsDetailResources": "Bundled References",
   "skillsDetailInstructions": "Skill Instructions",
   "accentColor": "Accent Color",
-  "accentColorDesc": "Choose the app's primary accent color",
+  "accentColorDesc": "Choose the app accent color; changes take effect immediately",
   "accentColorBlue": "Blue",
   "accentColorIndigo": "Indigo",
   "accentColorPurple": "Purple",

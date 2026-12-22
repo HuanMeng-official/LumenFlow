@@ -1185,7 +1185,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
           extension = 'pdf';
           break;
         default:
-          throw Exception('不支持的导出格式: $format');
+          throw Exception('不支持的导出格式：$format');
       }
 
       // 生成文件名

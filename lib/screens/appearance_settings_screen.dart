@@ -729,11 +729,16 @@ class _LanguageDropdownTileState extends State<_LanguageDropdownTile> {
 
   static const Map<String, String> _options = {
     'zh': '简体中文',
-    'lzh': '文言',
     'en': 'English',
-    'es': 'Español',
     'ja': '日本語',
     'ko': '한국어',
+    'de': 'Deutsch',
+    'es': 'Español',
+    'fr': 'Français',
+    'pt': 'Português',
+    'ru': 'Русский',
+    'ar': 'العربية',
+    'lzh': '文言',
   };
 
   Future<void> _pickLanguage() async {
@@ -750,6 +755,7 @@ class _LanguageDropdownTileState extends State<_LanguageDropdownTile> {
             DesktopPopoverItem(
               label: entry.value,
               selected: widget.value == entry.key,
+              isDividerBefore: entry.key == 'lzh',
               onTap: () => widget.onChanged?.call(entry.key),
             ),
         ],

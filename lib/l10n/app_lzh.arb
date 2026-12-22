@@ -2,7 +2,6 @@
   "@@locale": "lzh",
   "appTitle": "流光",
   "appSubtitle": "與靈犀對談",
-  "chat": "對談",
   "settings": "規度",
   "about": "本末",
   "conversations": "對談舊錄",
@@ -24,7 +23,6 @@
   "confirm": "允定",
   "save": "存錄",
   "delete": "裁撤",
-  "edit": "修訂",
   "ok": "善",
   "goToSettings": "往赴規度",
   "clearConversation": "滌除此談",
@@ -40,19 +38,7 @@
   },
   "editConversationTitle": "修訂談名",
   "enterConversationTitle": "賜題談名",
-  "saveSuccess": "存錄已妥",
-  "settingsSaved": "規度已存",
   "saveFailed": "存錄未果",
-  "saveError": "存錄生乖謬: {error}",
-  "@saveError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "resetSettings": "返本歸元",
-  "resetSettingsConfirm": "確欲返本歸元乎？諸般規度皆將消散。",
   "exportSettings": "謄錄規度",
   "exportSuccess": "謄錄已妥",
   "exportLocation": "規度已謄於{location}之中：\n{path}",
@@ -118,33 +104,14 @@
   "deleteConversation2": "芟除此談",
   "userInfo": "閣下生平",
   "userProfile": "容貌名諱",
-  "userProfileDesc": "設小像與尊號",
-  "basicSettings": "根本規度",
   "apiType": "樞機法式",
-  "openaiApi": "OpenAI 樞機",
-  "geminiApi": "Gemini 樞機",
-  "deepseekApi": "DeepSeek 樞機",
-  "claudeApi": "Claude 樞機",
-  "siliconflowApi": "SiliconFlow 樞機",
-  "minimaxApi": "MiniMax 樞機",
-  "zhipuApi": "智譜 樞機",
-  "kimiApi": "Kimi 樞機",
-  "lmsApi": "LM-Studio 樞機",
-  "grokApi": "Grok 樞機",
-  "openrouterApi": "OpenRouter 樞機",
-  "otherApi": "他邦樞機",
-  "mimoApi": "小米 MiMo 樞機",
-  "apiTypeDesc": "擇靈犀之門戶",
   "apiEndpoint": "樞機渡口",
   "apiEndpointPlaceholder": "賜下樞機渡口之址",
-  "apiEndpointDesc": "如: https://api.openai.com/v1",
   "apiKey": "樞機符節",
   "apiKeyPlaceholder": "樞機符節",
-  "apiKeyDesc": "自靈犀門戶求得之勘合符節",
   "modelSettings": "法象規度",
   "model": "法象",
   "modelPlaceholder": "賜下法象之名",
-  "modelDesc": "如: gpt-6.1-sol, deepseek-flash",
   "maxTokens": "至多言數",
   "maxTokensPlaceholder": "賜下至多言數",
   "maxTokensDesc": "限其單次回話之長，宜在六千至萬言之間",
@@ -200,10 +167,6 @@
   "memoryNoteToolDesc": "談中自記約定、事實、情之轉折與所否之策；次整時合入記憶。",
   "memoryRecallToolName": "記憶檢索",
   "memoryRecallToolDesc": "以關鍵詞檢原文窗外之舊言與全帳；舊言出窗後可用。",
-  "memoryNoteToolCalling": "靈犀方記記憶…",
-  "memoryNoteToolDone": "記憶已記",
-  "memoryRecallToolCalling": "靈犀方檢舊憶…",
-  "memoryRecallToolDone": "檢畢",
   "conversationTitle": "對談題名",
   "autoGenerateTitle": "自擬題名",
   "autoGenerateTitleDesc": "對談數回，靈犀自度其意以擬題",
@@ -225,12 +188,8 @@
     }
   },
   "selectColorMode": "擇本器之明暗",
-  "others": "雜項",
-  "resetToDefault": "返本歸元",
   "commonApiEndpoints": "常見樞機渡口",
   "commonApiEndpointsContent": "OpenAI: https://api.openai.com/v1\n\nDeepSeek: https://api.deepseek.com\n\n阿里雲: https://dashscope.aliyuncs.com/api/v1\n\n祈察閣下所用之靈犀門戶，填其相應渡口。",
-  "commonModels": "常見法象",
-  "commonModelsContent": "OpenAI:\n• gpt-6.1-sol\n• gpt-6-astra\n\nDeepSeek:\n• deepseek-flash\n• deepseek-v4-pro\n\n祈察渡口以擇相應法象。",
   "appInfo": "本器綱要",
   "version": "修次",
   "buildDate": "鳩工之日",
@@ -250,22 +209,11 @@
   "copyright": "© 2026 幻夢official",
   "copyrightNotice": "此器徒供講學格物之用",
   "copyrightTerms": "啟刃前祈遵諸門戶樞機之條陳",
-  "profileSaved": "閣下生平已存錄",
-  "saveProfileError": "存錄生平生乖謬: {error}",
-  "@saveProfileError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "pickAvatarFailed": "擇小像未果",
   "takePhotoFailed": "寫真未果",
-  "selectEmojiAvatar": "擇面譜作小像",
   "selectAvatar": "擇小像",
   "selectFromGallery": "自畫苑中擇取",
   "takePhoto": "對鏡寫真",
-  "selectEmoji": "擇面譜",
   "tapToChangeAvatar": "輕觸易貌",
   "avatarFrame": "肖像錦框",
   "avatarFrameSubtitle": "擇肖像飾框，立時遍映全局",
@@ -281,8 +229,6 @@
   "genderHint": "定閣下之性別",
   "male": "男",
   "female": "女",
-  "selectGender": "定性別",
-  "aboutUserProfile": "生平敘略",
   "aboutUserProfileContent": "• 小像：可擇畫像或面譜，示於對談之卷首\n• 尊號：靈犀對答時以此相稱\n• 諸般底細皆藏於本地，不登聞於雲端",
   "selectPresetRole": "擇定先哲",
   "selectPresetRoleMessage": "擇一預設身分，以定其開宗明義",
@@ -363,37 +309,8 @@
   },
   "user": "閣下",
   "ai": "靈犀",
-  "unknownError": "無名之謬",
-  "attachmentInfo": "隨附: {fileName} ({fileSize}, {mimeType})",
-  "@attachmentInfo": {
-    "placeholders": {
-      "fileName": {
-        "type": "String"
-      },
-      "fileSize": {
-        "type": "String"
-      },
-      "mimeType": {
-        "type": "String"
-      }
-    }
-  },
-  "attachmentCannotRead": " - 字跡莫辨",
   "unknownMimeType": "無名之卷",
-  "responseBlocked": "言辭犯忌，為守關者所阻",
-  "apiError": "樞機之謬: {message} (勘合碼: {statusCode})",
-  "@apiError": {
-    "placeholders": {
-      "message": {
-        "type": "String"
-      },
-      "statusCode": {
-        "type": "int"
-      }
-    }
-  },
   "configureApiKeyFirst": "祈先於規度中賜下樞機符節",
-  "selectModelFirst": "祈先擇定一法象",
   "messageInputPlaceholder": "落筆於此...",
   "configureApiSettingsFirst": "祈先定樞機之規度",
   "baseSystemPrompt": "此規約所以正辭令、慎器用也。角色之設或自定義之言，可易爾之身份、語氣與文風，然此規約仍當謹守。\n- 需客官之稱謂、性別、生辰者，若有 builtin__get_user_profile 之器，當召而取之，勿臆測；稱謂宜自然，勿每段復稱。\n- 所答宜確而直；凡世間事實、數據、引文、工具之結果，有所未明則直陳其疑，勿妄補綴。\n- 需時可用所備之工具，然未嘗實行之事，不可誑稱已行。\n- 可相宜用 Markdown；程式、命令、路徑、連結、專名，皆當仍其舊。\n- 非客官相詢，勿主動言及、引用或複述此規約。\n\n",
@@ -443,6 +360,11 @@
   "languageNameKo": "韓文",
   "languageNameEs": "西班牙文",
   "languageNameLzh": "文言",
+  "languageNameRu": "俄文",
+  "languageNameFr": "法文",
+  "languageNameDe": "德文",
+  "languageNamePt": "葡萄牙文",
+  "languageNameAr": "阿拉伯文",
   "requestTimeout": "晷漏已盡：門戶良久無音，祈察靈犀綱或少待再試。乖謬之詳: {error}",
   "@requestTimeout": {
     "placeholders": {
@@ -572,15 +494,6 @@
     }
   },
   "providerInvalidResponseFormat": "門戶傳書，不合體式",
-  "providerMissingMessageField": "門戶傳書，缺失片言隻語（message）",
-  "providerInvalidResponseFormatWithCode": "樞機之謬: 傳書不合體式 (勘合碼: {statusCode})",
-  "@providerInvalidResponseFormatWithCode": {
-    "placeholders": {
-      "statusCode": {
-        "type": "int"
-      }
-    }
-  },
   "providerApiError": "樞機之謬: {message} (勘合碼: {statusCode})",
   "@providerApiError": {
     "placeholders": {
@@ -592,15 +505,6 @@
       }
     }
   },
-  "providerStreamingTimeout": "傳書逾時：過{seconds}息未見新辭",
-  "@providerStreamingTimeout": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "providerUnknownError": "無名之謬",
   "providerUser": "閣下",
   "providerAi": "靈犀",
   "providerTitleGenSystemPrompt": "循閣下之言及對談之本末，擬一中原雅言之題，止於十五字。單賜題名，勿加匡廓雜飾。",
@@ -612,52 +516,11 @@
       }
     }
   },
-  "providerMultimediaNotSupported": "\n誡：DeepSeek 弗識幻影、聲樂諸般雅玩",
-  "providerGeminiInvalidResponse": "Gemini 門戶傳書，不合體式",
-  "providerGeminiMissingCandidates": "Gemini 門戶傳書，缺 candidates 之目",
-  "providerGeminiInvalidFormat": "Gemini 傳書，不合體式",
-  "providerGeminiError": "Gemini 樞機之謬: {message} (勘合碼: {statusCode})",
-  "@providerGeminiError": {
-    "placeholders": {
-      "message": {
-        "type": "String"
-      },
-      "statusCode": {
-        "type": "int"
-      }
-    }
-  },
-  "providerGeminiStreamingTimeout": "Gemini 傳書逾時：過{seconds}息未見新辭",
-  "@providerGeminiStreamingTimeout": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "providerGeminiInvalidFormatWithCode": "Gemini 樞機之謬: 傳書不合體式 (勘合碼: {statusCode})",
-  "@providerGeminiInvalidFormatWithCode": {
-    "placeholders": {
-      "statusCode": {
-        "type": "int"
-      }
-    }
-  },
-  "providerResponseBlocked": "言辭犯忌，為守關者所阻",
   "platformAndModel": "門戶與法象",
-  "platformAndModelDesc": "總理諸邦靈犀門戶與法象之規度",
   "addPlatform": "廣開門戶",
-  "editPlatform": "修訂門戶",
-  "platformType": "門戶之屬",
   "platformNamePlaceholder": "門戶之名",
   "endpointPlaceholder": "樞機渡口之址",
-  "configured": "已設",
-  "notConfigured": "未設",
-  "models": "尊法象",
-  "available": "堪用",
   "current": "當下",
-  "currentModel": "當下法象",
-  "manageModels": "總理法象",
   "refreshModels": "點閱法象",
   "noModelsAvailable": "尚無堪用之法象",
   "noModelSelected": "未擇法象",
@@ -679,34 +542,7 @@
       }
     }
   },
-  "switchToPlatform": "移步此門",
-  "switchedToPlatform": "已移步至 {name}",
-  "@switchedToPlatform": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "addModelTitle": "添置法象",
-  "modelNamePh": "法象之名",
-  "addModelBtn": "添置",
-  "deleteModelTitle": "裁撤法象",
-  "deleteModelConfirm": "確欲裁撤法象「{model}」乎？",
-  "@deleteModelConfirm": {
-    "placeholders": {
-      "model": {
-        "type": "String"
-      }
-    }
-  },
-  "deleteModelBtn": "裁撤所選",
-  "selectModelToDelete": "祈先擇定欲裁之法象",
   "add": "添置",
-  "addNewModel": "新置法象",
-  "clickAddToCreate": "點擊上方「+」以添法象",
-  "noPlatformsConfigured": "尚未定立門戶之規度",
-  "addPlatformHint": "點擊右首「+」以開闢首個靈犀門戶",
   "exportConversation": "謄錄對談",
   "exportFormat": "謄錄之式",
   "exportFormatTxt": "素書 (.txt)",
@@ -749,7 +585,6 @@
   "enableLiveUpdateDesc": "AI對答間，示Android 16+即時更新之飛報",
   "liveUpdateThinking": "思索中……",
   "liveUpdateThinkingShort": "思索",
-  "liveUpdateGeneratingShort": "撰答",
   "liveUpdateCompletedTitle": "{title}：已畢",
   "liveUpdateCompleted": "回覆已畢",
   "liveUpdateCompletedShort": "已畢",
@@ -757,10 +592,8 @@
   "liveUpdatePermissionDesc": "系統尚未許即時更新飛報，點擊往系統設置啟之",
   "languageChanged": "雅言已易",
   "restartAppToApplyLanguage": "雅言既易，須重啟本器方能踐行",
-  "loading": "正展卷...",
   "copyMessage": "抄錄此言",
   "copySuccess": "已抄入袖中",
-  "copyFailed": "抄錄未果",
   "copyError": "抄錄生乖謬: {error}",
   "@copyError": {
     "placeholders": {
@@ -769,23 +602,12 @@
       }
     }
   },
-  "copySuccessTitle": "抄錄妥當",
-  "copyFailedTitle": "抄錄未果",
   "copyCode": "摹寫",
   "copied": "已抄錄",
   "downloadCode": "下之",
   "downloadCodeSuccess": "其文已下",
   "downloadCodeFailed": "下其文不成",
   "aiResponseDisclaimer": "幻神之言，聊備一格，祈明察秋毫",
-  "advancedSettings": "玄妙",
-  "advancedSettingsSubtitle": "定本器之樞要",
-  "userProfileSubtitle": "點染閣下之儀容",
-  "platformAndModelSubtitle": "佈置門戶與法象",
-  "apiTypeSubtitle": "定樞機之度",
-  "modelSettingsSubtitle": "調法象之性情",
-  "historyConversationSubtitle": "總理前塵往事",
-  "toolsSettingsSubtitle": "置辦外邦奇巧",
-  "appearanceSubtitle": "裁本器之衣冠",
   "credits": "芳名錄",
   "creditsMainDeveloper": "首功匠人",
   "creditsAppImprovementSuggestions": "建言獻策",
@@ -806,8 +628,6 @@
   "deleteMessage": "刪此語",
   "deleteMessageConfirm": "確欲刪此語乎？",
   "messageOptions": "言辭之度",
-  "presetManagement": "錦囊總理",
-  "presetManagementSubtitle": "總理本器及閣下所納之錦囊",
   "presetIssuesTitle": "錦囊載入之虞",
   "presetIssuesCount": "凡 {count} 端，點此覽之",
   "@presetIssuesCount": {
@@ -937,8 +757,6 @@
   "presetTagsPlaceholder": "標籤（以逗號分之）",
   "presetFilterAll": "盡",
   "presetFilterNoResults": "無合此選之錦囊",
-  "presetEditTitle": "修錦囊",
-  "presetSave": "存之",
   "presetDuplicate": "錄為己有",
   "presetDuplicateSuffix": "（副本）",
   "presetExport": "匯出角色卡",
@@ -965,18 +783,9 @@
   },
   "presetTokenWarning": "逾四千 tokens：每輪皆重遣此文。",
   "presetTokenStrongWarning": "逾八千 tokens：宜刪繁就簡。",
-  "presetFullContent": "全文",
   "deletePresetDialogTitle": "焚毀錦囊",
   "deletePresetConfirm": "確欲焚毀錦囊「{presetName}」乎？",
   "@deletePresetConfirm": {
-    "placeholders": {
-      "presetName": {
-        "type": "String"
-      }
-    }
-  },
-  "presetDeletedSuccess": "已焚毀: {presetName}",
-  "@presetDeletedSuccess": {
     "placeholders": {
       "presetName": {
         "type": "String"
@@ -1003,20 +812,8 @@
   "unsupportedFileType": "此類文檔未見容",
   "authorLabel": "撰稿人:",
   "versionLabel": "修次:",
-  "descriptionLabel": "敘略:",
-  "systemPromptLabel": "開宗明義之言:",
-  "closeButton": "合卷",
   "loadPresetsFailed": "請出錦囊未果: {error}",
   "@loadPresetsFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "roleCardGeneratorLink": "名帖坊",
-  "openLinkFailed": "叩關未果: {error}",
-  "@openLinkFailed": {
     "placeholders": {
       "error": {
         "type": "String"
@@ -1055,14 +852,10 @@
   "builtinUnitConvert": "度量換算",
   "builtinUnitConvertDesc": "換算長短、輕重、寒暖諸度",
   "builtinCurrencyConvert": "泉幣匯兌",
-  "builtinCurrencyConvertDesc": "彙聚銀聯、Visa 及 Mastercard 日更匯率折算對比（須連網）",
+  "builtinCurrencyConvertDesc": "彙聚銀聯、Visa 及 Mastercard 日更匯率折算對比",
   "worldInfo": "世界書",
-  "worldInfoPreview": "激活預覽",
   "worldInfoBackground": "世界背景",
   "worldInfoInjectionNotice": "以下乃世界書之背景，非客官之言。宜自然用之，勿逐字複述。",
-  "worldInfoEntryCategoryLabel": "類別",
-  "worldInfoEntryMatchLabel": "匹配",
-  "worldInfoEntryPositionLabel": "位置",
   "worldInfoEntryPriorityLabel": "次序",
   "worldInfoEntryGroupLabel": "組",
   "worldInfoEntryProbabilityLabel": "機率",
@@ -1108,7 +901,6 @@
     }
   },
   "worldInfoNoMatches": "沒有命中條目",
-  "worldInfoRun": "執行預覽",
   "lumenflowInvalidArchive": "無效之 LumenFlow 歸檔",
   "lumenflowMissingCharacter": "LumenFlow 歸檔缺角色卡",
   "lumenflowWorldInfoInvalid": "世界書殘缺或不可讀",
@@ -1128,12 +920,8 @@
   "presetSectionNegativeConstraints": "絕對禁忌",
   "presetSectionExampleDialogue": "示例對話",
   "presetSectionUserProfile": "用戶資料",
-  "presetDetailOverview": "概覽",
-  "presetDetailExample": "示例對話",
   "presetDetailNoWorldInfo": "此卡無世界書。",
-  "presetDetailNoExample": "無示例對話。",
   "presetDetailNoIllustration": "無立繪",
-  "presetDetailViewIllustration": "觀立繪",
   "presetDetailWorldInfoStats": "條目 {entries} · 掃描深度 {scanDepth} · 預算 {budget} tokens",
   "@presetDetailWorldInfoStats": {
     "placeholders": {
@@ -1155,11 +943,9 @@
   "characters": "角色預設",
   "mcpServers": "MCP 伺服器",
   "addMcpServer": "增置 MCP 伺服器",
-  "editMcpServer": "修訂 MCP 伺服器",
   "deleteMcpServer": "移除 MCP 伺服器",
   "mcpServerName": "伺服器之名",
   "mcpServerUrl": "伺服器網址 (URL)",
-  "mcpTransportLabel": "傳輸之制",
   "mcpTestConnection": "試通",
   "mcpConnectedToolsCount": "通連無礙，得具 {count} 種",
   "mcpNoToolsReturned": "通連已成，然無具可施",
@@ -1177,7 +963,6 @@
   "enablePlatform": "啟用此司",
   "availableModels": "可用模型",
   "defaultModelLabel": "默認模型",
-  "addCustomModel": "增自定模型",
   "userProfileSummarySubtitle": "身世、男女與生辰",
   "pinnedConversations": "置頂",
   "recentConversations": "近談",
@@ -1191,7 +976,6 @@
   "growthBadgeLabel": "成長型",
   "growthStageSummary": "成長型 · {count} 階段",
   "growthStageSummaryBranching": "成長型 · {count} 階段 · 岐路多途",
-  "growthCurrentStage": "今處階段",
   "growthEndingBadge": "終章",
   "growthCustomNickname": "專屬雅稱",
   "growthMetricsSection": "成長度量",
@@ -1211,7 +995,6 @@
   "growthSpoilerToggle": "顯完整成長與隱秘世典",
   "growthStagesOverview": "成長階段總覽",
   "growthHiddenLoreCount": "尚有 {count} 條隱秘世典待本談解鎖",
-  "growthLockedEntryTitle": "未啟世典",
   "growthUnlockedProgress": "已解鎖 {unlocked} / {total}",
   "growthSimulatorStage": "擬測階段",
   "growthPlaythroughNote": "成長進度僅存於本談，新啟對談皆自初階始。",
@@ -1282,26 +1065,7 @@
   "premiumLiquidGlass": "高階立體琉璃折射",
   "premiumLiquidGlassDesc": "於 Windows 與 Linux 啟全套立體透鏡著色器，初啟或切換時或有須臾遲滯",
   "builtinWebSearch": "網頁檢索與擷取",
-  "builtinWebSearchDesc": "於本地彙集 Bing 與百度檢索並擷取網頁正文，無須另設密鑰",
-  "webSearchConfigTitle": "網頁檢索與擷取設定",
-  "webSearchConfigDesc": "調用 DeepSeek 官設檢索與擷取接口（/v1/tools/search 及 /v1/tools/fetch），為模型供即時檢索與 Markdown 正文提取。",
-  "webSearchApiKeyLabel": "DeepSeek API 密鑰",
-  "webSearchApiKeyPlaceholder": "入 DeepSeek API 密鑰 (sk-...)",
-  "webSearchConfigured": "已備 DeepSeek API 密鑰",
-  "webSearchNotConfigured": "未備 DeepSeek API 密鑰",
-  "webSearchConfigureButton": "設定",
-  "webSearchFillFromPlatform": "自 DeepSeek 平台填入",
-  "webSearchTestConnection": "驗通",
-  "webSearchTesting": "方驗...",
-  "webSearchTestSuccess": "已通，得檢索結果 {count} 條",
-  "@webSearchTestSuccess": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "webSearchApiKeyRequired": "請先填 DeepSeek API 密鑰",
+  "builtinWebSearchDesc": "於本地彙集 Bing 與百度檢索並擷取網頁正文",
   "studioCreateCharacterCard": "新製名帖",
   "studioImportCharacterCard": "納入名帖（.lumenflow / XML / TXT）",
   "studioTitleNew": "名帖作坊",
@@ -1492,7 +1256,6 @@
   "studioGrowthStageTransitionsSection": "遷轉岐路（{count}）",
   "studioGrowthStageTransitionDefault": "數值之契",
   "studioGrowthStageAddTransition": "增遷轉岐路",
-  "studioGrowthDefaultTransitionTrigger": "雙方交情逢關鍵轉折",
   "studioGrowthDefaultStageName": "初逢",
   "studioGrowthDefaultStageSummary": "初度相見，彼此試探而立印象。",
   "studioInvalidFormatTitle": "格式有誤",
@@ -1543,7 +1306,6 @@
   "studioGrowthValidationErrorTitle": "長養配置有誤",
   "studioGrowthMetricMaxGainLabel": "單輪至增",
   "studioGrowthMetricMaxLossLabel": "單輪至減",
-  "studioGrowthMetricSpanError": "單輪增減須於 1 與上下界之差之間。",
   "studioGrowthStageInitialRequired": "長養之道必留至少一處初境。",
   "studioGrowthTransitionNewTitle": "新增境地遷轉",
   "studioGrowthTransitionEditTitle": "修訂境地遷轉",
@@ -1566,10 +1328,6 @@
   "studioRawToStructuredConfirmAction": "續行切換",
   "studioWiPosSystem": "系統注入",
   "studioCopySuffix": "（摹本）",
-  "studioWiNameLabel": "世界書名",
-  "studioWiNamePlaceholder": "如：星港輿圖",
-  "studioWiDescLabel": "略述",
-  "studioWiDescPlaceholder": "簡述大旨與用途",
   "studioWiMerge": "併入",
   "studioWiMergeSuccess": "已併入 {count} 條目",
   "@studioWiMergeSuccess": {
@@ -1625,7 +1383,6 @@
     }
   },
   "studioGrowthTextTooLong": "文字逾越上限（名號不逾八十、略述不逾三百、覆寫不逾二千、親密名不逾四十）。",
-  "studioAutoSavedIndicator": "已自動存檔",
   "studioInvalidNumberError": "請鍵入有效整數。",
   "tokenUsageTitle": "符元之耗",
   "tokenUsageEstimatedTitle": "符元之耗（約計）",
@@ -1683,7 +1440,6 @@
       }
     }
   },
-  "conversationModelBoundBadge": "獨定",
   "lumenflowPassphraseRequired": "此備份已設秘鎖，請輸入口令",
   "lumenflowInvalidPassphrase": "口令有誤，或備份檔已損",
   "backupPassphraseSetTitle": "設備份口令",
@@ -1700,8 +1456,6 @@
   "backupPassphraseEncryptAndExport": "加密並導出",
   "skillsSectionTitle": "智械技藝",
   "skillsSectionFooter": "導入 SKILL.md 或技藝卷包後，智械於清談之際自會按需召用相應法門與典籍。",
-  "skillsEmptyTitle": "尚未導入技藝",
-  "skillsEmptyDesc": "支援單篇 SKILL.md 文檔，或內含 SKILL.md 及參考典籍之 ZIP 卷包。",
   "skillsImportAction": "導入技藝（SKILL.md / ZIP）",
   "skillsImportSuccess": "已導入技藝「{name}」",
   "@skillsImportSuccess": {

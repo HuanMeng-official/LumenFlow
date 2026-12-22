@@ -1,0 +1,1622 @@
+{
+  "@@locale": "ru",
+  "appTitle": "LumenFlow",
+  "appSubtitle": "Диалоги с вашим ИИ",
+  "settings": "Настройки",
+  "about": "О приложении",
+  "conversations": "Диалоги",
+  "newConversation": "Новый диалог",
+  "noConversations": "Диалогов пока нет",
+  "searchConversations": "Поиск диалогов",
+  "searchNoResults": "Подходящие диалоги не найдены",
+  "searchMessages": "Поиск сообщений",
+  "messageSearchHint": "Введите текст для поиска в этом диалоге",
+  "messageSearchNoResults": "Подходящие сообщения не найдены",
+  "createNewConversation": "Создать новый диалог",
+  "aiAssistant": "ИИ-ассистент",
+  "startChatting": "Начать новый диалог",
+  "pleaseConfigureAPI": "Настройте параметры API, чтобы начать.",
+  "settingsButton": "Настройки",
+  "needConfiguration": "Требуется настройка",
+  "configureAPIPrompt": "Укажите эндпоинт API и API-ключ в разделе «Настройки».",
+  "cancel": "Отмена",
+  "confirm": "Подтвердить",
+  "save": "Сохранить",
+  "delete": "Удалить",
+  "ok": "ОК",
+  "goToSettings": "Перейти в настройки",
+  "clearConversation": "Очистить текущий диалог",
+  "clearConversationConfirm": "Удалить все сообщения в этом диалоге? Это действие нельзя отменить.",
+  "deleteConversation": "Удалить диалог",
+  "deleteConversationConfirm": "Удалить диалог «{title}»? Это действие нельзя отменить.",
+  "@deleteConversationConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "editConversationTitle": "Изменить название диалога",
+  "enterConversationTitle": "Введите название диалога",
+  "saveFailed": "Ошибка сохранения",
+  "exportSettings": "Экспорт настроек",
+  "exportSuccess": "Экспорт завершён",
+  "exportLocation": "Настройки экспортированы в {location}:\n{path}",
+  "exportSaved": "Сохранено в выбранное расположение",
+  "@exportSaved": {
+    "description": "Shown after the user saves an exported file through the system save panel."
+  },
+  "@exportLocation": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      },
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "exportFailed": "Ошибка экспорта",
+  "exportError": "Не удалось экспортировать настройки: {error}\n\nПроверьте разрешения на доступ к хранилищу и наличие свободного места.",
+  "@exportError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "importConversation": "Импорт диалога",
+  "conversationImportSuccess": "Диалог импортирован.",
+  "conversationImportFailed": "Ошибка импорта диалога",
+  "conversationImportInvalid": "Недопустимый файл диалога LumenFlow.",
+  "importSettings": "Импорт настроек",
+  "importSettingsConfirm": "Текущие настройки будут перезаписаны. Продолжить?",
+  "importSuccess": "Импорт завершён",
+  "settingsImported": "Настройки успешно импортированы.",
+  "exportFullBackup": "Полная резервная копия",
+  "exportFullBackupDesc": "Экспорт всех диалогов, памяти, глобальной памяти, карточек персонажей, вложений, профиля и настроек (включая API-ключи)",
+  "importFullBackup": "Восстановить из полной копии",
+  "importFullBackupDesc": "Восстановление всех локальных данных из файла полной резервной копии .lumenflow",
+  "importFullBackupConfirm": "Все локальные диалоги, память, глобальная память, пользовательские карточки персонажей, вложения и настройки будут перезаписаны (API-ключи сохраняются в системном защищённом хранилище). Продолжить?",
+  "fullBackupInProgress": "Создание полной резервной копии…",
+  "fullBackupRestoring": "Восстановление полной резервной копии…",
+  "fullBackupRestored": "Восстановлено диалогов: {conversations}, записей глобальной памяти: {memories}, а также все вложения, карточки персонажей и настройки. Перезапустите приложение для обновления интерфейса.",
+  "@fullBackupRestored": {
+    "placeholders": {
+      "conversations": {
+        "type": "int"
+      },
+      "memories": {
+        "type": "int"
+      }
+    }
+  },
+  "importFailed": "Ошибка импорта",
+  "importError": "Не удалось импортировать настройки: {error}",
+  "@importError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "error": "Ошибка",
+  "responseInterrupted": "Генерация прервана; возможно, работа приложения была неожиданно завершена",
+  "yesterday": "Вчера",
+  "daysAgo": "{days} дн. назад",
+  "@daysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "editTitle": "Изменить название",
+  "pinConversation": "Закрепить",
+  "unpinConversation": "Открепить",
+  "deleteConversation2": "Удалить диалог",
+  "userInfo": "Сведения о пользователе",
+  "userProfile": "Профиль пользователя",
+  "apiType": "Тип API",
+  "apiEndpoint": "Эндпоинт API",
+  "apiEndpointPlaceholder": "Введите URL эндпоинта API",
+  "apiKey": "API-ключ",
+  "apiKeyPlaceholder": "API-ключ",
+  "modelSettings": "Параметры модели",
+  "model": "Модель",
+  "modelPlaceholder": "Введите название модели",
+  "maxTokens": "Макс. токенов",
+  "maxTokensPlaceholder": "Введите максимальное число токенов",
+  "maxTokensDesc": "Максимальное число токенов в одном ответе (рекомендуется: 6000–10000)",
+  "systemPrompt": "Системный промпт",
+  "systemPromptPlaceholder": "Введите системный промпт",
+  "systemPromptDesc": "Определяет глобальное поведение модели, например: «Всегда отвечать на русском языке»",
+  "temperature": "Температура",
+  "temperatureDesc": "Управляет случайностью ответов (0.0–2.0). Меньшие значения дают более точный результат, большие — более творческий",
+  "historyConversation": "История диалогов",
+  "enableHistory": "Включить историю",
+  "enableHistoryDesc": "Передавать контекст предыдущих сообщений для более связных ответов",
+  "historyRounds": "Раунды истории",
+  "historyRoundsPlaceholder": "Введите число раундов истории",
+  "historyRoundsDesc": "Число последних раундов, сохраняемых в контексте (рекомендуется: 20–60). Слишком большое значение может превысить лимит контекста",
+  "memoryCompression": "Сжатие памяти",
+  "memoryCompressionDesc": "Автоматически обобщает ключевой контекст, договорённости и отклонённые предложения в длинных диалогах; хранится только локально",
+  "memoryCompressing": "Упорядочивание памяти…",
+  "memoryCompressingProgress": "Упорядочивание памяти ({current}/{total})…",
+  "@memoryCompressingProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryCompressionFailed": "Не удалось обновить память; в этом раунде используется существующая память",
+  "viewMemory": "Просмотр памяти",
+  "memoryViewerTitle": "Память диалога",
+  "memoryViewerRoleplayTitle": "Память персонажа",
+  "memoryViewerEmptyTitle": "Память диалога пуста",
+  "memoryViewerEmptyDesc": "Когда диалог выходит за пределы окна исходного контекста, ключевые сведения, договорённости и отклонённые предложения обобщаются автоматически.",
+  "memoryViewerSummary": "Сводка контекста",
+  "memoryViewerEmotionalState": "Отношения и настроение",
+  "memoryViewerFacts": "Ключевые договорённости и факты",
+  "memoryViewerSupersededFacts": "Устаревшие договорённости",
+  "memoryViewerRejected": "Отклонённые предложения",
+  "memoryViewerReopened": "Снова на обсуждении",
+  "memoryViewerUpdatedAt": "Обновлено: {time}",
+  "@memoryViewerUpdatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "memoryViewerLocalOnly": "Память диалога хранится локально на этом устройстве и обновляется автоматически.",
+  "memoryViewerPendingNotes": "Ожидающие заметки",
+  "memoryKindAgreement": "Договорённость",
+  "memoryKindFact": "Факт",
+  "memoryKindDecision": "Решение",
+  "memoryKindEmotion": "Эмоция",
+  "memoryKindRejected": "Отклонено",
+  "memoryKindRule": "Правило",
+  "memoryViewerRoleplayMood": "Настроение",
+  "memoryViewerRoleplayRelationship": "Отношения",
+  "memoryViewerRoleplayScene": "Сцена",
+  "memoryViewerRoleplayCharacterState": "Состояние персонажа",
+  "memoryViewerRoleplayStoryTime": "Игровое время",
+  "memoryViewerRoleplayIntimacy": "Близость",
+  "memoryViewerRoleplayNewMemories": "Новые воспоминания",
+  "memoryViewerRoleplayUnresolved": "Открытые линии",
+  "memoryViewerRoleplayStats": "Сообщений: {messages} · около {minutes} мин",
+  "@memoryViewerRoleplayStats": {
+    "placeholders": {
+      "messages": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryViewerRoleplayEmptyHint": "По ходу диалога здесь будут фиксироваться настроение, этап отношений, текущая сцена, состояние персонажа и открытые сюжетные линии.",
+  "memoryTools": "Инструменты памяти",
+  "memoryToolsAuto": "Авто",
+  "memoryNoteToolName": "Заметка памяти",
+  "memoryNoteToolDesc": "Фиксирует важные договорённости, факты, эмоциональные сдвиги и отклонённые предложения в ходе диалога и объединяет их при следующем обновлении памяти.",
+  "memoryRecallToolName": "Поиск в памяти",
+  "memoryRecallToolDesc": "Ищет по ключевым словам в более ранних сообщениях за пределами контекстного окна и во всём журнале памяти.",
+  "conversationTitle": "Название диалога",
+  "autoGenerateTitle": "Автогенерация названия",
+  "autoGenerateTitleDesc": "Автоматически создавать название диалога после заданного числа раундов",
+  "generateTiming": "Момент генерации",
+  "generateTimingDesc": "Число раундов до автоматического создания названия",
+  "rounds": "раундов",
+  "appearance": "Оформление",
+  "followSystem": "Как в системе",
+  "followSystemDesc": "Автоматически подстраиваться под системную тему",
+  "appColor": "Режим оформления",
+  "lightMode": "Светлая тема",
+  "darkMode": "Тёмная тема",
+  "followSystemSetting": "Как в системе ({mode})",
+  "@followSystemSetting": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "selectColorMode": "Выберите режим оформления",
+  "commonApiEndpoints": "Популярные эндпоинты API",
+  "commonApiEndpointsContent": "OpenAI: https://api.openai.com/v1\n\nDeepSeek: https://api.deepseek.com\n\nAlibaba Cloud: https://dashscope.aliyuncs.com/api/v1\n\nУкажите URL эндпоинта, соответствующий вашему провайдеру ИИ.",
+  "appInfo": "О приложении",
+  "version": "Версия",
+  "buildDate": "Дата сборки",
+  "developer": "Разработчик",
+  "features": "Возможности",
+  "intelligentConversation": "Интеллектуальные диалоги",
+  "intelligentConversationDesc": "Общение на естественном языке с ведущими ИИ-моделями",
+  "fileProcessing": "Обработка файлов",
+  "fileProcessingDesc": "Загрузка и анализ изображений, документов и других вложений",
+  "historyRecords": "История диалогов",
+  "historyRecordsDesc": "Локальное хранение диалогов с поддержкой многоходового контекста",
+  "customSettings": "Гибкая настройка",
+  "customSettingsDesc": "Настройка параметров API, тем оформления и персонализации",
+  "licenses": "Лицензии",
+  "sponsor": "Поддержать проект",
+  "sponsorDesc": "Если приложение оказалось полезным, отсканируйте код, чтобы поддержать дальнейшую разработку и сопровождение",
+  "copyright": "© 2026 幻梦official",
+  "copyrightNotice": "Только для образовательных и исследовательских целей",
+  "copyrightTerms": "Пожалуйста, соблюдайте условия использования соответствующих провайдеров ИИ",
+  "pickAvatarFailed": "Не удалось выбрать аватар",
+  "takePhotoFailed": "Не удалось сделать фото",
+  "selectAvatar": "Выбор аватара",
+  "selectFromGallery": "Выбрать из галереи",
+  "takePhoto": "Сделать фото",
+  "tapToChangeAvatar": "Нажмите, чтобы изменить аватар",
+  "avatarFrame": "Рамка аватара",
+  "avatarFrameSubtitle": "Выберите стиль рамки аватара; изменения применяются мгновенно",
+  "avatarFrameNone": "Нет",
+  "avatarFrameLiquidGlass": "Жидкая призма",
+  "avatarFrameSakura": "Сакура",
+  "avatarFrameCatEars": "Кошачьи ушки",
+  "avatarFrameButterfly": "Бабочка",
+  "username": "Имя пользователя",
+  "usernameHint": "Имя, которым ИИ будет обращаться к вам в диалогах",
+  "enterYourUsername": "Введите имя пользователя",
+  "gender": "Пол",
+  "genderHint": "Выберите пол",
+  "male": "Мужской",
+  "female": "Женский",
+  "aboutUserProfileContent": "• Аватар: выберите фотографию или эмодзи для отображения в интерфейсе диалога\n• Имя пользователя: используется ИИ для обращения к вам в беседе\n• Конфиденциальность: все данные профиля хранятся локально и не передаются на серверы",
+  "selectPresetRole": "Выбор пресета персонажа",
+  "selectPresetRoleMessage": "Выберите пресет персонажа, чтобы применить его системный промпт",
+  "closePresetMode": "Выйти из ролевого режима",
+  "continueAction": "Продолжить",
+  "deepThinking": "Глубокое мышление",
+  "rolePlay": "Ролевая игра",
+  "language": "Язык",
+  "interfaceLanguage": "Язык интерфейса",
+  "selectInterfaceLanguage": "Выберите язык интерфейса приложения",
+  "reasoningDone": "Обдумано",
+  "reasoningThinking": "Размышление",
+  "reasoningThinkingWithDuration": "Размышление {duration}",
+  "@reasoningThinkingWithDuration": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "reasoningDoneWithDuration": "Обдумано за {duration}",
+  "@reasoningDoneWithDuration": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "durationLessThanOneSecond": "<1 с",
+  "durationSeconds": "{seconds} с",
+  "@durationSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "durationMinutes": "{minutes} мин",
+  "@durationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "durationMinutesSeconds": "{minutes} мин {seconds} с",
+  "@durationMinutesSeconds": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "toolCallsLabel": "Вызовы инструментов",
+  "toolArguments": "Аргументы",
+  "toolResult": "Результат",
+  "toolCallRunning": "Выполнение…",
+  "toolResultEmpty": "(пустой результат)",
+  "toolResultShowMore": "Показать всё",
+  "toolResultShowLess": "Свернуть",
+  "toolNameGetTime": "Текущее время",
+  "toolNameWebSearch": "Поиск в интернете",
+  "toolNameWebFetch": "Чтение веб-страницы",
+  "toolNameReadAttachment": "Чтение вложения",
+  "toolNameTextCompare": "Сравнение текстов",
+  "toolNameTextStats": "Статистика текста",
+  "toolNameSaveGlobalMemory": "Сохранить в глобальную память",
+  "toolNameForgetGlobalMemory": "Удалить из глобальной памяти",
+  "toolNameRecallOtherChats": "Поиск по другим диалогам",
+  "toolNameLoadSkill": "Загрузить навык",
+  "toolNameReadSkillResource": "Чтение документа навыка",
+  "scrollToBottom": "Вниз",
+  "downloadDirectory": "Папка загрузок",
+  "externalStorageDirectory": "Внешнее хранилище",
+  "appDocumentsDirectory": "Папка документов приложения",
+  "imagePreview": "Просмотр изображения",
+  "unableToLoadImage": "Не удалось загрузить изображение",
+  "errorPrefix": "Ошибка",
+  "fileTooLarge": "Файл слишком большой",
+  "fileTooLargeMessage": "Общий размер выбранных файлов ({size}) превышает лимит {limit}. Выберите файлы меньшего размера.",
+  "@fileTooLargeMessage": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "fileTooLargeWarning": "Предупреждение о размере файлов",
+  "fileTooLargeWarningMessage": "Следующие файлы превышают лимит {limit} и могут быть обработаны некорректно:\n\n{files}\n\nПродолжить загрузку?",
+  "@fileTooLargeWarningMessage": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      },
+      "files": {
+        "type": "String"
+      }
+    }
+  },
+  "noValidFiles": "Нет подходящих файлов",
+  "noValidFilesMessage": "Ни один из выбранных файлов не удалось обработать. Проверьте файлы и повторите попытку.",
+  "selectFileFailed": "Ошибка выбора файлов",
+  "selectFileFailedMessage": "Ошибка: {error}",
+  "@selectFileFailedMessage": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "user": "Пользователь",
+  "ai": "ИИ",
+  "unknownMimeType": "Неизвестный тип",
+  "configureApiKeyFirst": "Сначала укажите API-ключ в разделе «Настройки»",
+  "messageInputPlaceholder": "Введите сообщение…",
+  "configureApiSettingsFirst": "Сначала настройте параметры API",
+  "baseSystemPrompt": "Эти правила определяют ваш стиль общения и использование инструментов. Пресет персонажа или пользовательский промпт может менять вашу личность, тон и стиль изложения, но продолжайте соблюдать эти правила.\n- Когда вам нужны имя, пол или день рождения пользователя, вызывайте инструмент builtin__get_user_profile (если он доступен), а не угадывайте. Используйте имя естественно и не повторяйте его в каждом абзаце.\n- Отвечайте точно и по существу. В отношении фактов реального мира, данных, ссылок или результатов инструментов сообщайте о неуверенности вместо того, чтобы выдумывать детали.\n- Используйте доступные инструменты при необходимости, но никогда не утверждайте, что вызывали инструмент, если фактически его не запускали.\n- Используйте Markdown, когда это уместно; сохраняйте код, команды, пути, ссылки и имена собственные без изменений.\n- Не упоминайте, не цитируйте и не пересказывайте эти правила, если пользователь не попросит об этом.\n\n",
+  "baseSystemPromptLanguageRule": "Язык ответа по умолчанию — {language}. Если пользователь пишет на другом языке или явно просит использовать другой язык, следуйте его выбору.",
+  "@baseSystemPromptLanguageRule": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "memoryNoteInstruction": "Вы можете вызывать инструмент builtin__remember_note, чтобы сразу сохранять долгосрочные договорённости, правила, важные факты, значимые эмоциональные переломы или отклонённые предложения. Используйте его умеренно и никогда не записывайте светскую беседу.",
+  "memoryRecallInstruction": "Когда пользователь спрашивает о конкретной прошлой детали, точной формулировке или прежней договорённости, отсутствующей в текущем контексте, сначала вызовите инструмент builtin__recall, а затем отвечайте. Если совпадений нет, сообщите, что не удалось найти информацию; не выдумывайте.",
+  "globalMemoryInstruction": "В обычных диалогах вы можете вызывать builtin__save_global_memory для сохранения или обновления долгосрочной информации о пользователе между диалогами (профиль, предпочтения, текущие проекты, явные долгосрочные правила), а также builtin__forget_global_memory, когда пользователь просит забыть запись или она устарела. При обновлении существующей записи в <global_memory> передавайте параметр replace_id. Никогда не сохраняйте разовые вопросы или светскую беседу.",
+  "crossChatRecallInstruction": "Когда пользователь упоминает тему, обсуждавшуюся в другом прошлом обычном диалоге, которой нет в текущем диалоге и в <global_memory>, сначала вызовите builtin__recall_other_chats с 1–5 короткими ключевыми словами, а затем отвечайте. Если ничего не найдено, сообщите об этом прямо; не выдумывайте.",
+  "globalMemorySection": "Глобальная память между диалогами",
+  "enableGlobalMemory": "Глобальная память",
+  "enableGlobalMemoryDesc": "Сохраняет долгосрочные предпочтения между обычными диалогами и позволяет искать по прошлым беседам по запросу (изолировано от ролевого режима)",
+  "manageGlobalMemory": "Управление глобальной памятью",
+  "globalMemoryCount": "Записей: {count}",
+  "@globalMemoryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "globalMemoryTitle": "Глобальная память",
+  "globalMemoryEmptyTitle": "Записей глобальной памяти пока нет",
+  "globalMemoryEmptyDesc": "Долгосрочные предпочтения, контекст проектов и правила из обычных диалогов сохраняются и объединяются автоматически. Записи также можно добавлять и редактировать вручную.",
+  "globalMemoryAdd": "Добавить запись",
+  "globalMemoryEdit": "Изменить запись",
+  "globalMemoryContentPlaceholder": "Введите предпочтение, сведение о профиле, проект или правило для сохранения между диалогами",
+  "globalMemoryCategoryLabel": "Категория",
+  "globalMemoryCategoryAll": "Все",
+  "globalMemoryCategoryProfile": "Профиль",
+  "globalMemoryCategoryPreference": "Предпочтения",
+  "globalMemoryCategoryProject": "Проекты",
+  "globalMemoryCategoryConstraint": "Правила",
+  "globalMemoryCategoryOther": "Другое",
+  "globalMemorySourceManual": "Вручную",
+  "globalMemorySourceAuto": "Авто",
+  "globalMemoryDeduplicate": "Умная очистка дубликатов",
+  "globalMemoryDeduplicating": "Удаление дубликатов…",
+  "globalMemoryDeduplicateDone": "Готово: обновлено {updated}, удалено дубликатов: {deleted}",
+  "@globalMemoryDeduplicateDone": {
+    "placeholders": {
+      "updated": {
+        "type": "int"
+      },
+      "deleted": {
+        "type": "int"
+      }
+    }
+  },
+  "globalMemoryDeduplicateNoChange": "Все записи глобальной памяти уже уникальны",
+  "globalMemoryDeduplicateFailed": "Не удалось выполнить очистку дубликатов: {error}",
+  "@globalMemoryDeduplicateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "globalMemoryClearAll": "Очистить всю память",
+  "globalMemoryClearConfirm": "Удалить все записи глобальной памяти между диалогами? Это действие нельзя отменить.",
+  "globalMemoryDeleteConfirm": "Удалить эту запись глобальной памяти?",
+  "languageNameZh": "китайский",
+  "languageNameEn": "английский",
+  "languageNameJa": "японский",
+  "languageNameKo": "корейский",
+  "languageNameEs": "испанский",
+  "languageNameLzh": "классический китайский",
+  "languageNameRu": "русский",
+  "languageNameFr": "французский",
+  "languageNameDe": "немецкий",
+  "languageNamePt": "португальский",
+  "languageNameAr": "арабский",
+  "requestTimeout": "Превышено время ожидания запроса: сервер не ответил вовремя. Проверьте сетевое подключение или повторите попытку позже. Подробности: {error}",
+  "@requestTimeout": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "networkConnectionFailed": "Ошибка сетевого подключения: не удалось связаться с сервером. Проверьте подключение к сети. Подробности: {error}",
+  "@networkConnectionFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "securityConnectionFailed": "Ошибка защищённого соединения: сбой SSL/TLS-подтверждения. Проверьте системное время и параметры сети. Подробности: {error}",
+  "@securityConnectionFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "connectionError": "Ошибка соединения: обнаружена проблема с сетью. Проверьте сетевые настройки. Подробности: {error}",
+  "@connectionError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "httpProtocolError": "Ошибка протокола HTTP: запрос не удалось обработать. Повторите попытку позже. Подробности: {error}",
+  "@httpProtocolError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "networkCommunicationFailed": "Ошибка сетевого обмена: {error}",
+  "@networkCommunicationFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "providerFileNotFound": "Файл «{fileName}» не существует или был удалён",
+  "@providerFileNotFound": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "providerFileTooLarge": "Файл «{fileName}» ({fileSize}) слишком велик для обработки",
+  "@providerFileTooLarge": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      },
+      "fileSize": {
+        "type": "String"
+      }
+    }
+  },
+  "providerFileProcessError": "Ошибка обработки файла «{fileName}»: {error}",
+  "@providerFileProcessError": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "providerFileContent": "Файл: {fileName} ({fileSize})\nСодержимое:\n{content}",
+  "@providerFileContent": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      },
+      "fileSize": {
+        "type": "String"
+      },
+      "content": {
+        "type": "String"
+      }
+    }
+  },
+  "providerAttachmentCannotRead": "Вложение: {fileName} ({fileSize}, {mimeType}) — не удалось прочитать содержимое",
+  "@providerAttachmentCannotRead": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      },
+      "fileSize": {
+        "type": "String"
+      },
+      "mimeType": {
+        "type": "String"
+      }
+    }
+  },
+  "providerAttachmentInfo": "Вложение: {fileName} ({fileSize}, {mimeType})",
+  "@providerAttachmentInfo": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      },
+      "fileSize": {
+        "type": "String"
+      },
+      "mimeType": {
+        "type": "String"
+      }
+    }
+  },
+  "providerTotalSizeExceeded": "Общий размер вложений превышает лимит {limit} МБ",
+  "@providerTotalSizeExceeded": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "providerInvalidResponseFormat": "API вернул недопустимый формат ответа",
+  "providerApiError": "Ошибка API: {message} (код состояния: {statusCode})",
+  "@providerApiError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      },
+      "statusCode": {
+        "type": "int"
+      }
+    }
+  },
+  "providerUser": "Пользователь",
+  "providerAi": "ИИ",
+  "providerTitleGenSystemPrompt": "Создайте короткий и точный заголовок на русском языке на основе языка пользователя и содержания диалога. Не более 15 слов. Верните только заголовок без кавычек и другого форматирования.",
+  "providerTitleGenUserPrompt": "Создайте короткий заголовок на русском языке на основе содержания диалога:\n\n{conversationSummary}",
+  "@providerTitleGenUserPrompt": {
+    "placeholders": {
+      "conversationSummary": {
+        "type": "String"
+      }
+    }
+  },
+  "platformAndModel": "Платформы и модели",
+  "addPlatform": "Добавить платформу",
+  "platformNamePlaceholder": "Название платформы",
+  "endpointPlaceholder": "URL эндпоинта API",
+  "current": "Текущая",
+  "refreshModels": "Обновить модели",
+  "noModelsAvailable": "Нет доступных моделей",
+  "noModelSelected": "Модель не выбрана",
+  "modelsRefreshed": "Список моделей обновлён",
+  "refreshModelsError": "Не удалось обновить список моделей: {error}",
+  "@refreshModelsError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "deletePlatform": "Удалить платформу",
+  "deletePlatformConfirm": "Удалить платформу «{name}»?",
+  "@deletePlatformConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "add": "Добавить",
+  "exportConversation": "Экспорт диалога",
+  "exportFormat": "Формат экспорта",
+  "exportFormatTxt": "Обычный текст (.txt)",
+  "exportFormatJson": "JSON (.json)",
+  "exportFormatLumenflow": "LumenFlow (.lumenflow)",
+  "exportFormatPdf": "PDF (.pdf)",
+  "exportConversationSuccess": "Диалог экспортирован",
+  "exportConversationFailed": "Ошибка экспорта диалога",
+  "exportConversationError": "Не удалось экспортировать диалог: {error}",
+  "@exportConversationError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "exportConversationTitle": "Название диалога: ",
+  "exportCreatedTime": "Время создания: ",
+  "exportUpdatedTime": "Время обновления: ",
+  "exportMessageCount": "Количество сообщений: ",
+  "exportReasoningProcess": "[Процесс рассуждения]",
+  "exportAttachments": "[Вложений: {count}]",
+  "@exportAttachments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportBytes": "байт",
+  "exportConversationNotFound": "Диалог не найден",
+  "exportThinkingProcess": "Процесс рассуждения",
+  "exportAttachmentsLabel": "Вложения",
+  "notificationSettings": "Уведомления",
+  "enableNotification": "Включить уведомления",
+  "enableNotificationDesc": "Отправлять уведомление по завершении генерации ответа ИИ",
+  "dataManagement": "Управление данными",
+  "liveUpdateAIResponse": "Ответ",
+  "enableLiveUpdate": "Живые обновления",
+  "enableLiveUpdateDesc": "Отображать уведомления Android 16+ с живым обновлением во время генерации ответа",
+  "liveUpdateThinking": "Размышление…",
+  "liveUpdateThinkingShort": "Мышление",
+  "liveUpdateCompletedTitle": "{title}: готово",
+  "@liveUpdateCompletedTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "liveUpdateCompleted": "Ответ готов",
+  "liveUpdateCompletedShort": "Готово",
+  "liveUpdatePermissionTitle": "Требуется разрешение на живые обновления",
+  "liveUpdatePermissionDesc": "Уведомления с живым обновлением отключены. Нажмите, чтобы открыть системные настройки",
+  "languageChanged": "Язык изменён",
+  "restartAppToApplyLanguage": "Перезапустите приложение, чтобы применить новый язык интерфейса",
+  "copyMessage": "Скопировать сообщение",
+  "copySuccess": "Скопировано в буфер обмена",
+  "copyError": "Ошибка копирования: {error}",
+  "@copyError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "copyCode": "Копировать",
+  "copied": "Скопировано",
+  "downloadCode": "Скачать",
+  "downloadCodeSuccess": "Код сохранён",
+  "downloadCodeFailed": "Не удалось сохранить код",
+  "aiResponseDisclaimer": "Контент создан ИИ и носит справочный характер; проверяйте важную информацию",
+  "credits": "Благодарности",
+  "creditsMainDeveloper": "Ведущий разработчик",
+  "creditsAppImprovementSuggestions": "Предложения по продукту",
+  "creditsAppImprovementAndCode": "Улучшение функций и код",
+  "creditsBugTestingAndCode": "Тестирование и код",
+  "creditsDescription": "Искренняя благодарность следующим участникам проекта:",
+  "contributors": "Участники",
+  "editMessage": "Редактировать сообщение",
+  "regenerateResponse": "Сгенерировать заново",
+  "resubmit": "Отправить повторно",
+  "editMessageHint": "Измените текст сообщения",
+  "confirmEdit": "Сохранить изменения",
+  "editMessageDialogTitle": "Редактировать сообщение",
+  "regenerateConfirm": "Сгенерировать этот ответ заново?",
+  "continueGeneration": "Продолжить генерацию",
+  "continueGenerationPrompt": "Продолжите предыдущий ответ ассистента с того места, на котором он остановился. Не повторяйте уже написанный текст.",
+  "forkConversation": "Создать ветку отсюда",
+  "deleteMessage": "Удалить сообщение",
+  "deleteMessageConfirm": "Удалить это сообщение?",
+  "messageOptions": "Действия с сообщением",
+  "presetIssuesTitle": "Проблемы загрузки пресетов",
+  "presetIssuesCount": "Проблем: {count} — нажмите для просмотра",
+  "@presetIssuesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presetIssueBuiltInMetaMissing": "Встроенный файл пресетов не найден (проверены локали: {locales})",
+  "@presetIssueBuiltInMetaMissing": {
+    "placeholders": {
+      "locales": {
+        "type": "String"
+      }
+    }
+  },
+  "presetIssueUserJsonCorrupt": "Файл пользовательских пресетов JSON повреждён; резервная копия сохранена в {backup}",
+  "@presetIssueUserJsonCorrupt": {
+    "placeholders": {
+      "backup": {
+        "type": "String"
+      }
+    }
+  },
+  "presetIssueCardFileMissing": "Отсутствует файл карточки персонажа: {name}",
+  "@presetIssueCardFileMissing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "presetIssueCardFileUnreadable": "Не удалось прочитать файл карточки персонажа: {name}",
+  "@presetIssueCardFileUnreadable": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "presetIssueWorldInfoInvalid": "Файл Справочника мира отсутствует или повреждён: {name}",
+  "@presetIssueWorldInfoInvalid": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "presetIssueUserEntryInvalid": "Не удалось прочитать запись пользовательского пресета: {detail}",
+  "@presetIssueUserEntryInvalid": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "presetIssueUserJsonWriteFailed": "Не удалось сохранить пользовательские пресеты: {detail}",
+  "@presetIssueUserJsonWriteFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "presetIssueUserMigrationBackupFailed": "Не удалось создать резервную копию пресетов старой версии; перенос пропущен: {detail}",
+  "@presetIssueUserMigrationBackupFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "presetIssueUserJsonCorruptNoBackup": "Файл пользовательских пресетов JSON повреждён, а резервное копирование не удалось: {detail}",
+  "@presetIssueUserJsonCorruptNoBackup": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "presetBrokenLabel": "Файл отсутствует",
+  "presetBrokenReason": "Причина: {reason}",
+  "@presetBrokenReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "presetUnavailableTitle": "Персонаж недоступен",
+  "presetUnavailableMessage": "Пресет персонажа, используемый в этом диалоге, отсутствует или был удалён.",
+  "presetDisableAndSend": "Отключить ролевой режим и отправить",
+  "presetUnavailableBadge": "Персонаж недоступен",
+  "builtInPresets": "Встроенные пресеты",
+  "userPresets": "Пользовательские пресеты",
+  "noPresetsAvailable": "Нет доступных пресетов",
+  "importXmlHint": "Нажмите кнопку «+» в правом верхнем углу, чтобы импортировать файлы пресетов",
+  "importPresetDialogTitle": "Импорт пресета",
+  "presetNamePlaceholder": "Название пресета",
+  "descriptionPlaceholder": "Описание",
+  "authorPlaceholder": "Автор",
+  "importButton": "Импортировать",
+  "presetImportErrorTitle": "Ошибка импорта карточки персонажа",
+  "presetImportErrorEmpty": "Файл пуст.",
+  "presetImportErrorTooLarge": "Размер файла превышает лимит 200 КБ.",
+  "presetImportErrorInvalidUtf8": "Файл не содержит корректный текст в кодировке UTF-8.",
+  "presetImportErrorInvalidXml": "Некорректная структура XML.",
+  "presetImportErrorInvalidRoot": "Корневым элементом должен быть <system_instruction>.",
+  "presetImportWarningNameMissing": "Тег <role_name> не найден; будет использовано имя файла.",
+  "presetImportDuplicateTitle": "Карточка персонажа уже существует",
+  "presetImportDuplicateMessage": "Карточка «{name}» уже существует. Импортировать всё равно?",
+  "@presetImportDuplicateMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "presetImportAnyway": "Импортировать всё равно",
+  "presetIconLabel": "Значок",
+  "presetVersionPlaceholder": "Версия",
+  "presetLanguageLabel": "Язык",
+  "presetLanguageAny": "Любой",
+  "presetTagsLabel": "Теги",
+  "presetLengthLabel": "Объём",
+  "presetTagsPlaceholder": "Теги (через запятую)",
+  "presetFilterAll": "Все",
+  "presetFilterNoResults": "Нет пресетов, соответствующих фильтру",
+  "presetDuplicate": "Копировать в «Мои пресеты»",
+  "presetDuplicateSuffix": " (копия)",
+  "presetExport": "Экспортировать карточку",
+  "presetExportSuccess": "Экспортировано",
+  "presetExportFailed": "Ошибка экспорта",
+  "includePresetCard": "Включить содержимое карточки персонажа",
+  "includePresetCardHint": "Может содержать пользовательские или конфиденциальные данные; действует только для форматов JSON и LumenFlow",
+  "importPresetSnapshotTitle": "Импорт карточки персонажа",
+  "importPresetSnapshotMessage": "Импортировать карточку персонажа «{name}»?",
+  "@importPresetSnapshotMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "presetTokenEstimate": "Около {count} токенов",
+  "@presetTokenEstimate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presetTokenWarning": "Более 4000 токенов: передаётся в каждом раунде и может увеличить расход контекста.",
+  "presetTokenStrongWarning": "Более 8000 токенов: рекомендуется сократить пресет для снижения расхода токенов и задержки.",
+  "deletePresetDialogTitle": "Удалить пресет",
+  "deletePresetConfirm": "Удалить пресет «{presetName}»?",
+  "@deletePresetConfirm": {
+    "placeholders": {
+      "presetName": {
+        "type": "String"
+      }
+    }
+  },
+  "importFailedError": "Ошибка импорта: {error}",
+  "@importFailedError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteFailedError": "Ошибка удаления: {error}",
+  "@deleteFailedError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "filePathError": "Не удалось получить путь к файлу",
+  "unsupportedFileType": "Неподдерживаемый тип файла",
+  "authorLabel": "Автор:",
+  "versionLabel": "Версия:",
+  "loadPresetsFailed": "Не удалось загрузить пресеты: {error}",
+  "@loadPresetsFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "currentTime": "Ниже указано текущее время; не сообщайте его по собственной инициативе, если пользователь не спрашивает:",
+  "chatBackground": "Фон диалога",
+  "selectBackgroundImage": "Выбрать фоновое изображение",
+  "changeBackgroundImage": "Изменить фоновое изображение",
+  "selectBackgroundImageDesc": "Установите собственное фоновое изображение для диалогов",
+  "currentBackgroundImage": "Фоновое изображение установлено",
+  "clear": "Очистить",
+  "backgroundOpacity": "Непрозрачность фона",
+  "backgroundOpacityDesc": "Настройка непрозрачности фонового изображения",
+  "selectImageFailed": "Не удалось выбрать изображение",
+  "clearBackgroundImage": "Удалить фоновое изображение",
+  "clearBackgroundImageConfirm": "Удалить текущее фоновое изображение?",
+  "birthday": "День рождения",
+  "birthdayHint": "Выберите дату рождения",
+  "selectBirthday": "Выбор даты рождения",
+  "toolManagement": "Управление инструментами",
+  "promptTools": "Инструменты",
+  "addTimeToPrompt": "Время",
+  "addTimeToPromptDesc": "Получение текущей даты и времени",
+  "builtinCalculator": "Калькулятор",
+  "builtinCalculatorDesc": "Выполнение математических и арифметических вычислений",
+  "builtinTextTools": "Инструменты текста",
+  "builtinTextToolsDesc": "Сравнение различий в текстах и подсчёт статистики",
+  "builtinDateMath": "Расчёты с датами",
+  "builtinDateMathDesc": "Разница между датами, прибавление интервалов и определение дня недели",
+  "builtinLunarCalendar": "Лунный календарь",
+  "builtinLunarCalendarDesc": "Преобразование дат между григорианским и китайским лунным календарём",
+  "builtinUserProfile": "Профиль пользователя",
+  "builtinUserProfileDesc": "Разрешить модели считывать ваши имя, пол и дату рождения по запросу",
+  "builtinUnitConvert": "Конвертер единиц",
+  "builtinUnitConvertDesc": "Преобразование основных единиц длины, массы, температуры и других величин",
+  "builtinCurrencyConvert": "Конвертер валют",
+  "builtinCurrencyConvertDesc": "Сравнение и пересчёт валют по ежедневным курсам UnionPay, Visa и Mastercard",
+  "worldInfo": "Справочник мира",
+  "worldInfoBackground": "Фон мира",
+  "worldInfoInjectionNotice": "Ниже приведены фоновые сведения из Справочника мира, а не сообщение пользователя. Используйте их естественно и не повторяйте дословно.",
+  "worldInfoEntryPriorityLabel": "Приоритет",
+  "worldInfoEntryGroupLabel": "Группа",
+  "worldInfoEntryProbabilityLabel": "Вероятность",
+  "worldInfoEntryStickyLabel": "Закрепление",
+  "worldInfoEntryCooldownLabel": "Перезарядка",
+  "worldInfoEntryRecursionLabel": "Рекурсия",
+  "worldInfoCategoryCharacter": "Персонаж",
+  "worldInfoCategoryLocation": "Локация",
+  "worldInfoCategoryItem": "Предмет",
+  "worldInfoCategoryRule": "Правило",
+  "worldInfoCategoryEvent": "Событие",
+  "worldInfoCategoryLore": "Предания",
+  "worldInfoCategoryOther": "Другое",
+  "worldInfoMatchSubstring": "Подстрока",
+  "worldInfoMatchWord": "Слово",
+  "worldInfoMatchRegex": "Регулярное выражение",
+  "worldInfoPositionSystem": "Системный промпт",
+  "worldInfoPositionBeforePreset": "До карточки персонажа",
+  "worldInfoPositionAfterPreset": "После карточки персонажа",
+  "worldInfoPositionAtDepth": "На глубине диалога",
+  "worldInfoSkipDisabled": "Отключено",
+  "worldInfoSkipNoPrimaryKey": "Основной ключ не совпал",
+  "worldInfoSkipMissingSecondaryKey": "Дополнительный ключ не совпал",
+  "worldInfoSkipCooldown": "Перезарядка",
+  "worldInfoSkipProbability": "Не прошла проверка вероятности",
+  "worldInfoSkipGroup": "В группе уже активна другая запись",
+  "worldInfoSkipBudget": "Превышен бюджет токенов записей",
+  "worldInfoTestText": "Тестовый текст",
+  "worldInfoMatched": "Сработавшие записи",
+  "worldInfoUnmatched": "Неактивные записи",
+  "worldInfoTokens": "Фон: {background} · Записи: {entry} · Всего: {total} токенов",
+  "@worldInfoTokens": {
+    "placeholders": {
+      "background": {
+        "type": "int"
+      },
+      "entry": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "worldInfoNoMatches": "Совпадений не найдено",
+  "lumenflowInvalidArchive": "Недопустимый архив LumenFlow",
+  "lumenflowMissingCharacter": "В архиве LumenFlow отсутствует файл карточки персонажа",
+  "lumenflowWorldInfoInvalid": "Файл Справочника мира недопустим или повреждён",
+  "lumenflowAvatarInvalid": "Изображение аватара недопустимо или повреждено",
+  "lumenflowIllustrationInvalid": "Изображение иллюстрации недопустимо или повреждено",
+  "lumenflowLegacyUnsupported": "Устаревший формат LumenFlow не поддерживается",
+  "presetSectionWorldviewBackground": "Мировоззрение и предыстория",
+  "presetSectionAppearance": "Внешность и черты",
+  "presetSectionPersonality": "Характер и психология",
+  "presetSectionAddressing": "Правила обращения",
+  "presetSectionLinguistic": "Стиль речи",
+  "presetSectionBehavior": "Поведение и повествование",
+  "presetSectionInteraction": "Стратегия взаимодействия",
+  "presetSectionInternalMonologue": "Внутренний монолог",
+  "presetSectionEmotionalDepth": "Эмоциональная глубина",
+  "presetSectionKnowledgeFilter": "Границы знаний",
+  "presetSectionNegativeConstraints": "Запреты и ограничения",
+  "presetSectionExampleDialogue": "Примеры диалогов",
+  "presetSectionUserProfile": "Профиль пользователя",
+  "presetDetailNoWorldInfo": "Для этой карточки персонажа Справочник мира не настроен.",
+  "presetDetailNoIllustration": "Нет иллюстрации",
+  "presetDetailWorldInfoStats": "Записей: {entries} · Глубина сканирования: {scanDepth} · Бюджет: {budget} токенов",
+  "@presetDetailWorldInfoStats": {
+    "placeholders": {
+      "entries": {
+        "type": "int"
+      },
+      "scanDepth": {
+        "type": "int"
+      },
+      "budget": {
+        "type": "int"
+      }
+    }
+  },
+  "providersAndModels": "Провайдеры и модели",
+  "conversationAndMemory": "Диалоги и память",
+  "appearanceAndLanguage": "Оформление и язык",
+  "notificationsDataAbout": "Уведомления, данные и о приложении",
+  "characters": "Персонажи",
+  "mcpServers": "Серверы MCP",
+  "addMcpServer": "Добавить сервер MCP",
+  "deleteMcpServer": "Удалить сервер MCP",
+  "mcpServerName": "Название сервера",
+  "mcpServerUrl": "URL сервера",
+  "mcpTestConnection": "Проверить подключение",
+  "mcpConnectedToolsCount": "Подключено, найдено инструментов: {count}",
+  "mcpNoToolsReturned": "Подключено, инструменты не возвращены",
+  "mcpInvalidConfig": "Укажите название и корректный URL",
+  "mcpHeadersTitle": "Заголовки запроса",
+  "addHeader": "Добавить заголовок",
+  "headerKeyPlaceholder": "Ключ (например, Authorization)",
+  "headerValuePlaceholder": "Значение",
+  "mcpPlatformSupported": "Активная платформа поддерживает вызов инструментов через серверы MCP по протоколу HTTP / SSE.",
+  "mcpPlatformUnsupported": "Активная платформа не поддерживает вызов инструментов.",
+  "inspectorMemoryAndLore": "Память и Справочник мира",
+  "worldInfoTriggerTest": "Тест срабатывания",
+  "startChat": "Начать диалог",
+  "editPreset": "Изменить пресет",
+  "enablePlatform": "Сделать активным провайдером",
+  "availableModels": "Доступные модели",
+  "defaultModelLabel": "Модель по умолчанию",
+  "userProfileSummarySubtitle": "Профиль, пол и день рождения",
+  "pinnedConversations": "Закреплённые",
+  "recentConversations": "Недавние",
+  "exportAction": "Экспорт",
+  "presetOverview": "Персонаж",
+  "worldInfoSkipStageLocked": "Этап не открыт",
+  "worldInfoSkipMetricLocked": "Условие показателя не выполнено",
+  "presetIssueGrowthInvalid": "Конфигурация развития для «{name}» недопустима или повреждена; карточка загружена как обычная",
+  "lumenflowGrowthInvalid": "Файл конфигурации развития недопустим или повреждён и будет пропущен",
+  "lumenflowStageImagesInvalid": "Некоторые изображения этапов недопустимы или повреждены и будут пропущены",
+  "growthBadgeLabel": "Развитие",
+  "growthStageSummary": "Развитие · Этапов: {count}",
+  "growthStageSummaryBranching": "Развитие · Этапов: {count} · Ветвление",
+  "growthEndingBadge": "Финал",
+  "growthCustomNickname": "Особое обращение",
+  "growthMetricsSection": "Показатели развития",
+  "growthMilestonesSection": "Вехи развития",
+  "growthMilestonesEmpty": "Вехи ещё не достигнуты; прогресс обновляется автоматически в ходе диалога.",
+  "growthControlsSection": "Управление развитием",
+  "growthSwitchStage": "Сменить этап",
+  "growthSwitchStageTitle": "Выбор этапа",
+  "growthLockAuto": "Заблокировать авторазвитие",
+  "growthLockAutoDesc": "Оставаться на текущем этапе и приостановить автоматические переходы",
+  "growthResetAction": "Сбросить развитие в этом диалоге",
+  "growthResetTitle": "Сброс прогресса развития",
+  "growthResetConfirm": "Сбросить этап, показатели развития и вехи для этого диалога? Сообщения сохранятся.",
+  "growthMemoryCompressionOffHint": "Для автоматического развития необходимо включить «Сжатие памяти». Этапы по-прежнему можно переключать вручную.",
+  "growthStageChangedBanner": "Смена этапа · Открыт этап «{stage}»",
+  "growthStageChangedBannerWithTitle": "{title} · Открыт этап «{stage}»",
+  "growthSpoilerToggle": "Показать полное развитие и скрытые сведения",
+  "growthStagesOverview": "Этапы развития",
+  "growthHiddenLoreCount": "Скрытых записей для открытия в этом диалоге: {count}",
+  "growthUnlockedProgress": "Открыто {unlocked} из {total}",
+  "growthSimulatorStage": "Имитация этапа",
+  "growthPlaythroughNote": "Прогресс развития сохраняется отдельно для каждого диалога; новые диалоги начинаются с начального этапа.",
+  "growthManualSwitchReason": "Ручное переключение этапа",
+  "growthLockedBadge": "Закрыто",
+  "@presetIssueGrowthInvalid": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@growthStageSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@growthStageSummaryBranching": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@growthStageChangedBanner": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "@growthStageChangedBannerWithTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "@growthHiddenLoreCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@growthUnlockedProgress": {
+    "placeholders": {
+      "unlocked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@mcpConnectedToolsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "premiumLiquidGlass": "Премиальное 3D-стекло Liquid Glass",
+  "premiumLiquidGlassDesc": "Включает полноценные шейдеры 3D-преломления на Windows и Linux. Возможна кратковременная задержка при переключении или прогреве после запуска.",
+  "builtinWebSearch": "Веб-поиск и чтение страниц",
+  "builtinWebSearchDesc": "Поиск через Bing и Baidu с извлечением очищенного текста веб-страниц",
+  "studioCreateCharacterCard": "Новая карточка персонажа",
+  "studioImportCharacterCard": "Импорт карточки персонажа (.lumenflow / XML / TXT)",
+  "studioTitleNew": "Студия персонажей",
+  "studioTitleEdit": "Редактирование карточки персонажа",
+  "studioDraftsButton": "Черновики",
+  "studioTabCharacter": "Карточка",
+  "studioTabWorldInfo": "Мир",
+  "studioTabGrowth": "Развитие",
+  "studioTabMeta": "Ресурсы",
+  "studioTabPreview": "Экспорт",
+  "studioEmptyContentTitle": "Пустое содержимое",
+  "studioEmptyContentMessage": "Сначала заполните поля персонажа или исходный текст промпта.",
+  "studioExportInvalidTitle": "Невозможно экспортировать .lumenflow",
+  "studioExportInvalidMessage": "Сначала создайте корректную XML-карточку персонажа с тегом <system_instruction>.",
+  "studioExportFailedTitle": "Ошибка экспорта",
+  "studioUnnamedCharacter": "Безымянный персонаж",
+  "studioDraftsTitle": "Локальные черновики ({count})",
+  "studioNewBlankCard": "Новая пустая карточка",
+  "studioNoDrafts": "Сохранённых черновиков пока нет. Черновики сохраняются автоматически во время редактирования.",
+  "studioCurrentDraftSuffix": " (текущий)",
+  "studioDraftUpdatedAt": "Обновлено {day}.{month} в {time}",
+  "studioEditModeSection": "Режим редактирования",
+  "studioEditModeFooter": "Структурированная форма автоматически формирует стандартный XML <system_instruction>; переключитесь в исходный режим для вставки или точной правки XML / TXT.",
+  "studioModeStructured": "Структурированная форма",
+  "studioModeRaw": "Исходный XML / TXT",
+  "studioRawSourceSection": "Исходный текст промпта",
+  "studioRawSourceLabel": "Тело XML / TXT",
+  "studioMetaCoreSection": "Основная информация (Meta)",
+  "studioRoleNameLabel": "Имя персонажа",
+  "studioRoleNamePlaceholder": "Например, Лу Яо",
+  "studioRoleNameEnLabel": "Английское имя / псевдоним (необязательно)",
+  "studioRoleNameEnPlaceholder": "Например, Aria",
+  "studioIdentityLabel": "Идентичность",
+  "studioIdentityPlaceholder": "Краткое описание роли, профессии или отношения к пользователю",
+  "studioPhilosophyLabel": "Ключевое кредо",
+  "studioPhilosophyPlaceholder": "Основные убеждения, принципы или внутренняя мотивация",
+  "studioAppearancePersonalitySection": "Внешность и характер",
+  "studioAppearanceLabel": "Внешность (<appearance_traits>)",
+  "studioAppearancePlaceholder": "Волосы, глаза, одежда, манера держаться и визуальные детали",
+  "studioPersonalityLabel": "Логика характера (<personality_logic>)",
+  "studioPersonalityPlaceholder": "Основные черты, контрасты, эмоциональные триггеры, мотивы",
+  "studioSpeechInteractionSection": "Речь и взаимодействие",
+  "studioAddressingLabel": "Обращение (<addressing_protocol>)",
+  "studioAddressingPlaceholder": "Самообозначение и способы обращения к пользователю",
+  "studioLinguisticLabel": "Стиль речи (<linguistic_style>)",
+  "studioLinguisticPlaceholder": "Характерные фразы, ритм, лексика, особенности пунктуации",
+  "studioBehaviorLabel": "Поведение и повествование (<behavior_narrative_rules>)",
+  "studioBehaviorPlaceholder": "Стиль описания действий, перспектива повествования, темп",
+  "studioInteractionLabel": "Стратегия взаимодействия (<interaction_strategy>)",
+  "studioInteractionPlaceholder": "Как персонаж отвечает на вопросы, поддерживает или развивает диалог",
+  "studioAdvancedSection": "Расширенная психология и ограничения (необязательно)",
+  "studioAdvancedCollapse": "Скрыть расширенные теги",
+  "studioAdvancedExpand": "Показать внутренний монолог / эмоциональную глубину / знания / ограничения",
+  "studioInternalMonologueLabel": "Внутренний монолог (<internal_monologue>)",
+  "studioInternalMonologuePlaceholder": "Необязательно: формат отображения внутренних мыслей",
+  "studioEmotionalDepthLabel": "Эмоциональная глубина (<emotional_depth>)",
+  "studioEmotionalDepthPlaceholder": "Необязательно: многослойность эмоций и уязвимость",
+  "studioKnowledgeFilterLabel": "Границы знаний (<knowledge_filter>)",
+  "studioKnowledgeFilterPlaceholder": "Необязательно: что персонаж знает и чего не знает",
+  "studioNegativeConstraintsLabel": "Ограничения (<negative_constraints>)",
+  "studioNegativeConstraintsPlaceholder": "Необязательно: запрет выхода из образа (OOC), запрет говорить за пользователя и т. д.",
+  "studioExampleSection": "Примеры диалогов",
+  "studioExampleLabel": "Примеры диалогов (<example_dialogue>)",
+  "studioExamplePlaceholder": "Укажите 1–3 показательных обмена репликами для закрепления тона и стиля",
+  "studioMetaProfileSection": "Метаданные карточки",
+  "studioVisualAssetsSection": "Аватар и иллюстрация",
+  "studioVisualAssetsFooter": "Поддерживаются PNG, JPG и WebP. Изображения автоматически оптимизируются (1:1 для аватара, вертикальный PNG с прозрачностью для иллюстрации).",
+  "studioAvatarTitle": "Аватар",
+  "studioIllustrationTitle": "Иллюстрация",
+  "studioAssetSet": "Задано",
+  "studioAssetUnset": "Не задано",
+  "studioPickImage": "Выбрать изображение",
+  "studioReplaceImage": "Заменить",
+  "studioWorldInfoSwitchSection": "Справочник мира",
+  "studioWorldInfoSwitchFooter": "Включает файл world_info.json в карточку для динамического добавления сведений о мире по ключевым словам.",
+  "studioWorldInfoEnable": "Включить Справочник мира",
+  "studioWorldInfoGlobalSection": "Общий фон и бюджет",
+  "studioWorldInfoBgLabel": "Фон мира (передаётся всегда)",
+  "studioWorldInfoBgPlaceholder": "Атмосфера сеттинга, эпоха, базовые законы мира и т. д.",
+  "studioWorldInfoScanDepth": "Глубина сканирования",
+  "studioWorldInfoBudget": "Бюджет токенов",
+  "studioWorldInfoMinAct": "Мин. активных",
+  "studioWorldInfoRecDepth": "Рекурсия",
+  "studioWorldInfoEntriesSection": "Записи Справочника мира ({count})",
+  "studioWorldInfoSearchPlaceholder": "Поиск по заголовку, ключам или тексту…",
+  "studioWorldInfoAddEntry": "Добавить запись",
+  "studioWorldInfoEmptyEntries": "Записей Справочника мира пока нет. Нажмите «Добавить запись», чтобы создать первую.",
+  "studioWorldInfoNoMatch": "Подходящие записи не найдены.",
+  "studioWorldInfoEntrySummary": "Ключи: {keys} · Приоритет {priority}",
+  "studioWorldInfoTestSection": "Проверка срабатывания",
+  "studioWorldInfoTestPlaceholder": "Введите пример текста диалога для проверки сработавших записей…",
+  "studioWorldInfoTestRun": "Проверить",
+  "studioWorldInfoTestResult": "Совпадений: {count} · ~{tokens} токенов",
+  "studioWiEntryNewTitle": "Новая запись Справочника мира",
+  "studioWiEntryEditTitle": "Редактирование записи Справочника мира",
+  "studioWiEntryInvalidTitle": "Невозможно сохранить запись",
+  "studioWiEntryInvalidMessage": "Укажите хотя бы 1 ключевое слово и содержимое записи.",
+  "studioWiEntryTriggerSection": "Триггеры и содержимое",
+  "studioWiEntryEnable": "Включено",
+  "studioWiEntryTitleLabel": "Заголовок",
+  "studioWiEntryTitlePlaceholder": "Например, Законы Звёздного порта",
+  "studioWiEntryKeysLabel": "Основные ключи (через запятую или с новой строки)",
+  "studioWiEntryKeysPlaceholder": "звёздный порт, гавань, пропуск",
+  "studioWiEntrySecKeysLabel": "Дополнительные ключи (необязательно, должны совпасть вместе с основным)",
+  "studioWiEntrySecKeysPlaceholder": "Оставьте пустым, чтобы требовались только основные ключи",
+  "studioWiEntryContentLabel": "Содержимое",
+  "studioWiEntryContentPlaceholder": "Сведения о мире, добавляемые при совпадении ключевых слов",
+  "studioWiEntryMatchSection": "Совпадение и позиция",
+  "studioWiEntryCategory": "Категория",
+  "studioWiEntryMatchMode": "Режим совпадения",
+  "studioWiMatchSubstring": "Подстрока",
+  "studioWiMatchWord": "Целое слово",
+  "studioWiMatchRegex": "Регулярное выражение",
+  "studioWiEntryPosition": "Позиция",
+  "studioWiPosBeforePreset": "До карточки",
+  "studioWiPosAfterPreset": "После карточки",
+  "studioWiPosAtDepth": "На глубине",
+  "studioWiEntryCaseSensitive": "Учитывать регистр",
+  "studioWiEntryRecursive": "Разрешить рекурсивные срабатывания",
+  "studioWiEntryAdvancedSection": "Расширенные параметры планирования",
+  "studioWiEntryPriority": "Приоритет (выше — раньше)",
+  "studioWiEntryDepth": "Глубина (от последнего сообщения)",
+  "studioWiEntryGroup": "Группа взаимоисключения (макс. 1 активная запись в группе)",
+  "studioWiEntryGroupPlaceholder": "Необязательно",
+  "studioWiEntryProbability": "Вероятность (0–100)",
+  "studioWiEntrySticky": "Раунды закрепления",
+  "studioWiEntryCooldown": "Раунды перезарядки",
+  "studioWiCatCharacter": "Персонаж",
+  "studioWiCatLocation": "Локация",
+  "studioWiCatItem": "Предмет",
+  "studioWiCatRule": "Правило",
+  "studioWiCatEvent": "Событие",
+  "studioWiCatLore": "Предания",
+  "studioWiCatOther": "Другое",
+  "studioGrowthSwitchSection": "Развитие персонажа",
+  "studioGrowthSwitchFooter": "Включает файл growth.json для отслеживания близости, пользовательских показателей и этапов отношений в каждом диалоге.",
+  "studioGrowthEnable": "Включить систему развития",
+  "studioGrowthIntimacySection": "Встроенная шкала близости",
+  "studioGrowthIntimacyLabel": "Отображаемое название (по умолчанию «Близость»)",
+  "studioGrowthIntimacyLabelPh": "Например, Доверие / Связь",
+  "studioGrowthIntimacyDesc": "Семантическое описание (для модели)",
+  "studioGrowthIntimacyDescPh": "Например, степень знакомства и доверия, не обязательно романтического",
+  "studioGrowthInitVal": "Начальное (0–100)",
+  "studioGrowthMaxGain": "Макс. +/раунд",
+  "studioGrowthMaxLoss": "Макс. −/раунд",
+  "studioGrowthMetricsSection": "Пользовательские показатели ({count}/{max})",
+  "studioGrowthAddMetric": "Добавить показатель",
+  "studioGrowthStagesSection": "Этапы развития ({count}/{max})",
+  "studioGrowthAddStage": "Добавить этап",
+  "studioGrowthMetricSummary": "Диапазон {min}–{max} · Нач. {initial}{hidden}",
+  "studioGrowthMetricHiddenTag": " · Скрытый",
+  "studioGrowthStageInitialTag": "Начальный",
+  "studioGrowthStageEndingTag": "Финал",
+  "studioGrowthStageSummary": "ID: {id} · Переходов: {transitions}{avatar}{illustration}",
+  "studioGrowthStageAvatarTag": " · Аватар",
+  "studioGrowthStageIllustrationTag": " · Иллюстрация",
+  "studioGrowthMetricNewTitle": "Новый показатель",
+  "studioGrowthMetricEditTitle": "Редактирование показателя",
+  "studioGrowthMetricInvalid": "ID должен начинаться со строчной латинской буквы (только a-z, 0-9, _, кроме intimacy), а также требуется отображаемое название.",
+  "studioGrowthMetricDefSection": "Описание показателя",
+  "studioGrowthMetricIdLabel": "ID (строчными буквами)",
+  "studioGrowthMetricNameLabel": "Отображаемое название",
+  "studioGrowthMetricNamePh": "Доверие",
+  "studioGrowthMetricDescLabel": "Описание (необязательно)",
+  "studioGrowthMetricDescPh": "Уровень доверия к пользователю",
+  "studioGrowthMetricMinLabel": "Мин.",
+  "studioGrowthMetricMaxLabel": "Макс.",
+  "studioGrowthMetricInitLabel": "Начальное",
+  "studioGrowthMetricHideSwitch": "Скрывать значение от пользователя",
+  "studioGrowthStageNewTitle": "Новый этап",
+  "studioGrowthStageEditTitle": "Редактирование этапа",
+  "studioGrowthStageInvalid": "ID этапа должен начинаться со строчной латинской буквы (только a-z, 0-9, _), а также требуется название этапа.",
+  "studioGrowthStageBasicSection": "Сведения об этапе",
+  "studioGrowthStageIdLabel": "ID этапа (строчными буквами)",
+  "studioGrowthStageNameLabel": "Название этапа",
+  "studioGrowthStageNamePh": "Первая встреча",
+  "studioGrowthStageSummaryLabel": "Краткое описание",
+  "studioGrowthStageSummaryPh": "Опишите состояние отношений на этом этапе",
+  "studioGrowthStageOverlayLabel": "Наложение промпта",
+  "studioGrowthStageOverlayPh": "Указания по поведению, добавляемые на этом этапе",
+  "studioGrowthStageSetInitial": "Сделать начальным этапом",
+  "studioGrowthStageSetEnding": "Сделать финальным этапом",
+  "studioGrowthStageAssetsSection": "Оформление этапа (необязательно)",
+  "studioGrowthStagePickAvatar": "Аватар этапа",
+  "studioGrowthStageChangeAvatar": "Изменить аватар",
+  "studioGrowthStagePickIllustration": "Иллюстрация этапа",
+  "studioGrowthStageChangeIllustration": "Изменить иллюстрацию",
+  "studioGrowthStageTransitionsSection": "Переходы ({count})",
+  "studioGrowthStageTransitionDefault": "Условие показателя",
+  "studioGrowthStageAddTransition": "Добавить переход",
+  "studioGrowthDefaultStageName": "Первая встреча",
+  "studioGrowthDefaultStageSummary": "Первое знакомство и первые впечатления.",
+  "studioInvalidFormatTitle": "Недопустимый формат",
+  "studioPreviewOverviewSection": "Обзор карточки",
+  "studioAnonymousAuthor": "Аноним",
+  "studioPreviewStatsSection": "Размер и модули",
+  "studioPreviewStatsNotEnabled": "Отключено",
+  "studioPreviewStatsWorldInfo": "Записей: {count} (~{tokens} токенов)",
+  "studioPreviewStatsGrowth": "Этапов: {stages} · Показателей: {metrics} (~{tokens} токенов)",
+  "studioPreviewVisualAssets": "Визуальные ресурсы",
+  "studioPreviewHasAvatar": "Аватар",
+  "studioPreviewNoAvatar": "Нет аватара",
+  "studioPreviewHasIllustration": "Иллюстрация",
+  "studioPreviewNoIllustration": "Нет иллюстрации",
+  "studioPreviewSaveSection": "Сохранение и экспорт",
+  "studioPreviewSaveUpdate": "Сохранить изменения в библиотеку",
+  "studioPreviewSaveCreate": "Сохранить в библиотеку",
+  "studioPreviewExportArchive": "Экспортировать архив .lumenflow",
+  "studioPreviewSourceSection": "Предпросмотр исходного кода",
+  "studioPreviewSourceCollapse": "Скрыть исходный код",
+  "studioPreviewSourceExpand": "Показать сгенерированный код карточки",
+  "studioWorldInfoNameLabel": "Название Справочника мира",
+  "studioWorldInfoNamePlaceholder": "Например, Хроники Звёздного порта",
+  "studioWorldInfoDescLabel": "Описание (необязательно)",
+  "studioWorldInfoDescPlaceholder": "Краткое описание этого справочника",
+  "studioWorldInfoImportJson": "Импорт JSON",
+  "studioWorldInfoExportJson": "Экспорт JSON",
+  "studioWorldInfoEnableAll": "Включить все",
+  "studioWorldInfoDisableAll": "Отключить все",
+  "studioWorldInfoFilterAll": "Все",
+  "studioWorldInfoDuplicate": "Дублировать",
+  "studioWorldInfoTestTokensDetail": "Фон {bg} + Записи {entry} = Всего {total} токенов",
+  "studioWorldInfoTestSkipped": "Пропущено: {count} ({reasons})",
+  "studioWiEntryTagsLabel": "Теги (через запятую, необязательно)",
+  "studioWiEntryTagsPlaceholder": "основное, фракция, город",
+  "studioWiEntryRegexInvalid": "Некорректное регулярное выражение в ключевых словах.",
+  "studioWiUnlockSection": "Условие открытия по развитию (необязательно)",
+  "studioWiUnlockStagesLabel": "Разрешённые ID этапов (через запятую)",
+  "studioWiUnlockStagesPh": "Например, stage_2, stage_3",
+  "studioWiUnlockMinIntimacy": "Мин. близость",
+  "studioWiUnlockMaxIntimacy": "Макс. близость",
+  "studioWiUnlockMetricsLabel": "Условия показателей (по одному на строку: trust >= 40)",
+  "studioWiUnlockMetricsPh": "trust >= 40",
+  "studioWiUnlockHidden": "Скрывать от пользователя до открытия",
+  "studioWiUnlockConditionSyntaxError": "Ошибка синтаксиса условий: {lines}",
+  "studioGrowthImportJson": "Импорт JSON",
+  "studioGrowthExportJson": "Экспорт JSON",
+  "studioGrowthValidationErrorTitle": "Проблемы конфигурации развития",
+  "studioGrowthMetricMaxGainLabel": "Макс. прирост / раунд",
+  "studioGrowthMetricMaxLossLabel": "Макс. снижение / раунд",
+  "studioGrowthStageInitialRequired": "Хотя бы 1 этап должен оставаться начальным.",
+  "studioGrowthTransitionNewTitle": "Новый переход",
+  "studioGrowthTransitionEditTitle": "Редактирование перехода",
+  "studioGrowthTransitionIdLabel": "ID перехода (строчными буквами)",
+  "studioGrowthTransitionTargetLabel": "Целевой этап",
+  "studioGrowthTransitionTitleLabel": "Название вехи (необязательно)",
+  "studioGrowthTransitionTitlePh": "Например, Откровенный разговор",
+  "studioGrowthTransitionPriorityLabel": "Приоритет (выше — раньше)",
+  "studioGrowthTransitionReversible": "Обратимый",
+  "studioGrowthTransitionConditionsLabel": "Условия показателей (по одному на строку: intimacy >= 40)",
+  "studioGrowthTransitionConditionsPh": "intimacy >= 40",
+  "studioGrowthTransitionNarrativeLabel": "Сюжетный триггер (необязательно)",
+  "studioGrowthTransitionNarrativePh": "Например, решение довериться друг другу в критический момент",
+  "studioGrowthTransitionBeatLabel": "Сценарный акцент перехода (необязательно)",
+  "studioGrowthTransitionBeatPh": "Режиссёрская подсказка, добавляемая при переходе",
+  "studioGrowthTransitionInvalid": "Укажите корректный ID строчными буквами, целевой этап и хотя бы одно условие показателя или сюжетный триггер.",
+  "studioGrowthTransitionNoTarget": "Создайте как минимум 2 этапа перед добавлением перехода.",
+  "studioRawToStructuredConfirmTitle": "Переключиться на структурированную форму?",
+  "studioRawToStructuredConfirmMessage": "Текущий текст не соответствует стандартному XML <system_instruction> (или содержит синтаксические ошибки). При возврате будут сохранены прежние поля формы. Продолжить?",
+  "studioRawToStructuredConfirmAction": "Переключить",
+  "studioWiPosSystem": "Системный",
+  "studioCopySuffix": " (копия)",
+  "studioWiMerge": "Объединить",
+  "studioWiMergeSuccess": "Объединено записей: {count}",
+  "@studioWiMergeSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studioWiSelectVisible": "Выбрать все",
+  "studioWiClearSelection": "Снять выделение",
+  "studioWiEnableSelected": "Включить выбранные",
+  "studioWiDisableSelected": "Отключить выбранные",
+  "studioWiDeleteSelected": "Удалить выбранные",
+  "studioWiSelectedCount": "Выбрано: {count}",
+  "@studioWiSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studioWiLimitError": "Превышен лимит Справочника мира (макс. 500 записей, текст ≤ 4000 символов, ≤ 20 ключей, регулярное выражение ≤ 200 символов, группа ≤ 64 символов).",
+  "studioWiKeysRegexLabel": "Основные ключи (регулярные выражения, по одному на строку)",
+  "studioWiSecondaryRegexLabel": "Дополнительные ключи (регулярные выражения, по одному на строку, необязательно)",
+  "studioWiTestHint": "По одному тестовому сообщению на строку; последняя строка — текущая.",
+  "studioWiTestStageLabel": "Имитируемый этап",
+  "studioWiTestIntimacyLabel": "Имитируемая близость",
+  "studioWiSkipDisabled": "Отключено",
+  "studioWiSkipStageLocked": "Этап закрыт",
+  "studioWiSkipMetricLocked": "Показатель не достигнут",
+  "studioWiSkipNoPrimaryKey": "Основной ключ не совпал",
+  "studioWiSkipMissingSecondaryKey": "Нет дополнительного ключа",
+  "studioWiSkipCooldown": "Перезарядка",
+  "studioWiSkipProbability": "Вероятность не сработала",
+  "studioWiSkipGroup": "Конфликт группы",
+  "studioWiSkipBudget": "Превышен бюджет",
+  "studioDraftDuplicate": "Дублировать",
+  "studioDraftRename": "Переименовать",
+  "studioDraftRenameHint": "Введите название черновика",
+  "studioImportFileAction": "Загрузить .xml / .lumenflow в студию",
+  "studioDownloadXml": "Скачать XML",
+  "studioCopyXml": "Скопировать текст",
+  "studioCopied": "Скопировано в буфер обмена",
+  "studioClearForm": "Очистить форму",
+  "studioClearFormConfirm": "Очистить все текущие поля, Справочник мира, конфигурацию развития и изображения? Это действие нельзя отменить.",
+  "studioValidationFailed": "Ошибка проверки: {error}",
+  "@studioValidationFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "studioGrowthTextTooLong": "Превышена допустимая длина текста (название ≤ 80, описание ≤ 300, наложение ≤ 2000, название близости ≤ 40).",
+  "studioInvalidNumberError": "Введите корректное целое число.",
+  "tokenUsageTitle": "Использование токенов",
+  "tokenUsageEstimatedTitle": "Использование токенов (оценка)",
+  "tokenUsageInputLabel": "Вход",
+  "tokenUsageOutputLabel": "Выход",
+  "tokenUsageTotalLabel": "Всего",
+  "tokenUsageCachedPart": "Кэш {count}",
+  "@tokenUsageCachedPart": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tokenUsageReasoningPart": "Рассуждение {count}",
+  "@tokenUsageReasoningPart": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tokenUsageCompact": "Вход {input} · Выход {output} · Всего {total}",
+  "@tokenUsageCompact": {
+    "placeholders": {
+      "input": {
+        "type": "String"
+      },
+      "output": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "tokenUsageEstimatedCompact": "~{total} токенов",
+  "@tokenUsageEstimatedCompact": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "conversationModelSelectorTitle": "Модель диалога",
+  "conversationModelBindingHint": "Применяется только к этому диалогу; глобальная настройка по умолчанию не изменяется",
+  "conversationModelFollowGlobal": "Глобальная по умолчанию ({platform} · {model})",
+  "@conversationModelFollowGlobal": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      },
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "lumenflowPassphraseRequired": "Эта резервная копия зашифрована. Введите кодовую фразу.",
+  "lumenflowInvalidPassphrase": "Неверная кодовая фраза или повреждённый файл резервной копии.",
+  "backupPassphraseSetTitle": "Задать кодовую фразу",
+  "backupPassphraseSetMessage": "Задайте кодовую фразу для шифрования API-ключей и личных данных. Храните её в надёжном месте — при утере восстановить резервную копию будет невозможно.",
+  "backupPassphrasePlaceholder": "Введите кодовую фразу (минимум 6 символов)",
+  "backupPassphraseConfirmPlaceholder": "Подтвердите кодовую фразу",
+  "backupPassphraseTooShort": "Кодовая фраза должна содержать не менее 6 символов.",
+  "backupPassphraseMismatch": "Кодовые фразы не совпадают.",
+  "backupPassphraseEnterTitle": "Введите кодовую фразу",
+  "backupPassphraseEnterMessage": "Эта резервная копия зашифрована. Введите кодовую фразу шифрования, чтобы продолжить.",
+  "backupPassphraseEnterPlaceholder": "Введите кодовую фразу",
+  "backupPassphraseEmpty": "Введите кодовую фразу.",
+  "backupPassphraseUnlock": "Разблокировать и продолжить",
+  "backupPassphraseEncryptAndExport": "Зашифровать и экспортировать",
+  "skillsSectionTitle": "Навыки ИИ",
+  "skillsSectionFooter": "Импортируйте файлы SKILL.md или ZIP-пакеты навыков, чтобы ИИ мог автоматически подключать нужные сценарии и справочные материалы.",
+  "skillsImportAction": "Импорт навыка (SKILL.md / ZIP)",
+  "skillsImportSuccess": "Навык «{name}» импортирован",
+  "@skillsImportSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "skillsImportFailed": "Не удалось импортировать навык",
+  "skillsImportInvalidFormat": "Недопустимый файл навыка. Импортируйте файл SKILL.md или ZIP-архив, содержащий SKILL.md.",
+  "skillsImportMissingSkillFile": "В ZIP-архиве не найден файл SKILL.md.",
+  "skillsImportAmbiguousSkillFile": "В ZIP-архиве найдено несколько файлов SKILL.md. Упаковывайте по одному навыку в архив.",
+  "skillsImportTooLarge": "Размер файла навыка превышает лимит 10 МБ.",
+  "skillsImportUnsafePath": "Пакет навыка содержит небезопасный путь к файлу и был отклонён.",
+  "skillsOverwriteTitle": "Навык уже существует",
+  "skillsOverwriteConfirm": "Навык с названием «{name}» уже существует. Перезаписать его импортированной версией?",
+  "@skillsOverwriteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "skillsOverwriteAction": "Перезаписать",
+  "skillsDeleteTitle": "Удалить навык",
+  "skillsDeleteConfirm": "Удалить навык «{name}» и все вложенные справочные файлы? Это действие нельзя отменить.",
+  "@skillsDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "skillsResourceCount": "Справочных файлов: {count}",
+  "@skillsResourceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "skillsDetailResources": "Вложенные материалы",
+  "skillsDetailInstructions": "Инструкции навыка",
+  "accentColor": "Акцентный цвет",
+  "accentColorDesc": "Выберите акцентный цвет приложения; изменения применяются мгновенно",
+  "accentColorBlue": "Синий",
+  "accentColorIndigo": "Индиго",
+  "accentColorPurple": "Фиолетовый",
+  "accentColorPink": "Розовый",
+  "accentColorOrange": "Оранжевый",
+  "accentColorGreen": "Зелёный",
+  "accentColorTeal": "Бирюзовый",
+  "accentColorGraphite": "Графитовый"
+}

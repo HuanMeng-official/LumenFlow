@@ -79,11 +79,12 @@ final ValueNotifier<AppAccentColor> appAccentColor = ValueNotifier(
 /// 随包携带的默认字体，保证各平台中文都使用一致的字形。
 const String appFontFamily = 'NotoSansSC';
 
-/// 日文/韩文仍优先使用系统本地字体，避免用中文汉字字形渲染日文汉字。
+/// 日文、韩文与阿拉伯文优先使用系统本地字体，避免中文字形或字距影响显示效果。
 String? appFontFamilyForLocale(Locale? locale) {
   switch (locale?.languageCode) {
     case 'ja':
     case 'ko':
+    case 'ar':
       return null;
     default:
       return appFontFamily;
@@ -121,6 +122,13 @@ List<String> cjkFontFallbackForLocale(Locale? locale) {
         'PingFang SC',
         'Noto Sans CJK SC',
         'Noto Sans SC',
+      ];
+    case 'ar':
+      return const [
+        'Segoe UI',
+        'Geeza Pro',
+        'Noto Sans Arabic',
+        'Tahoma',
       ];
     default:
       return const [];

@@ -12,10 +12,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get appTitle => 'LumenFlow';
 
   @override
-  String get appSubtitle => 'Chatea con tu IA';
-
-  @override
-  String get chat => 'Chat';
+  String get appSubtitle => 'Conversaciones con tu IA';
 
   @override
   String get settings => 'Ajustes';
@@ -30,22 +27,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get newConversation => 'Nueva conversación';
 
   @override
-  String get noConversations => 'Sin conversaciones aún';
+  String get noConversations => 'Aún no hay conversaciones';
 
   @override
   String get searchConversations => 'Buscar conversaciones';
 
   @override
-  String get searchNoResults => 'No hay conversaciones coincidentes';
+  String get searchNoResults => 'No se encontraron conversaciones coincidentes';
 
   @override
   String get searchMessages => 'Buscar mensajes';
 
   @override
-  String get messageSearchHint => 'Escribe para buscar en esta conversación';
+  String get messageSearchHint => 'Buscar en esta conversación';
 
   @override
-  String get messageSearchNoResults => 'No hay mensajes coincidentes';
+  String get messageSearchNoResults => 'No se encontraron mensajes coincidentes';
 
   @override
   String get createNewConversation => 'Crear nueva conversación';
@@ -54,10 +51,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get aiAssistant => 'Asistente IA';
 
   @override
-  String get startChatting => '¡Empieza a chatear con la IA!';
+  String get startChatting => 'Inicia una nueva conversación';
 
   @override
-  String get pleaseConfigureAPI => 'Configura los ajustes de la API para empezar a chatear';
+  String get pleaseConfigureAPI => 'Configura los ajustes de la API para comenzar.';
 
   @override
   String get settingsButton => 'Ajustes';
@@ -66,7 +63,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get needConfiguration => 'Configuración requerida';
 
   @override
-  String get configureAPIPrompt => 'Configura el punto de acceso y la clave API en los ajustes';
+  String get configureAPIPrompt => 'Configura el punto de acceso y la clave API en Ajustes.';
 
   @override
   String get cancel => 'Cancelar';
@@ -81,26 +78,23 @@ class AppLocalizationsEs extends AppLocalizations {
   String get delete => 'Eliminar';
 
   @override
-  String get edit => 'Editar';
-
-  @override
   String get ok => 'Aceptar';
 
   @override
   String get goToSettings => 'Ir a Ajustes';
 
   @override
-  String get clearConversation => 'Limpiar conversación actual';
+  String get clearConversation => 'Vaciar conversación actual';
 
   @override
-  String get clearConversationConfirm => '¿Estás seguro de que quieres borrar todos los mensajes de la conversación actual?';
+  String get clearConversationConfirm => '¿Vaciar todos los mensajes de esta conversación? Esta acción no se puede deshacer.';
 
   @override
   String get deleteConversation => 'Eliminar conversación';
 
   @override
   String deleteConversationConfirm(String title) {
-    return '¿Estás seguro de que quieres eliminar la conversación \"$title\"? Esta acción no se puede deshacer.';
+    return '¿Eliminar la conversación «$title»? Esta acción no se puede deshacer.';
   }
 
   @override
@@ -110,34 +104,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get enterConversationTitle => 'Introduce el título de la conversación';
 
   @override
-  String get saveSuccess => 'Guardado con éxito';
-
-  @override
-  String get settingsSaved => 'Los ajustes han sido guardados';
-
-  @override
   String get saveFailed => 'Error al guardar';
-
-  @override
-  String saveError(String error) {
-    return 'Error al guardar los ajustes: $error';
-  }
-
-  @override
-  String get resetSettings => 'Restablecer ajustes';
-
-  @override
-  String get resetSettingsConfirm => '¿Estás seguro de que quieres restaurar los ajustes por defecto? Esto borrará todas las configuraciones actuales.';
 
   @override
   String get exportSettings => 'Exportar ajustes';
 
   @override
-  String get exportSuccess => 'Exportación exitosa';
+  String get exportSuccess => 'Exportación completada';
 
   @override
   String exportLocation(String location, String path) {
-    return 'Los ajustes se han exportado con éxito a $location:\n$path';
+    return 'Ajustes exportados a $location:\n$path';
   }
 
   @override
@@ -148,7 +125,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String exportError(String error) {
-    return 'Error al exportar los ajustes: $error\n\nAsegúrate de que la aplicación tenga permisos de almacenamiento y comprueba el espacio disponible.';
+    return 'Error al exportar los ajustes: $error\n\nVerifica los permisos de almacenamiento y el espacio disponible.';
   }
 
   @override
@@ -161,44 +138,44 @@ class AppLocalizationsEs extends AppLocalizations {
   String get conversationImportFailed => 'Error al importar la conversación';
 
   @override
-  String get conversationImportInvalid => 'No es un paquete de conversación LumenFlow válido.';
+  String get conversationImportInvalid => 'Archivo de conversación de LumenFlow no válido.';
 
   @override
   String get importSettings => 'Importar ajustes';
 
   @override
-  String get importSettingsConfirm => 'Esto sobrescribirá los ajustes actuales. ¿Estás seguro de que quieres importar?';
+  String get importSettingsConfirm => 'Esto sobrescribirá tus ajustes actuales. ¿Continuar?';
 
   @override
-  String get importSuccess => 'Importación exitosa';
+  String get importSuccess => 'Importación completada';
 
   @override
-  String get settingsImported => 'Los ajustes se han importado con éxito.';
+  String get settingsImported => 'Ajustes importados correctamente.';
 
   @override
   String get exportFullBackup => 'Copia de seguridad completa';
 
   @override
-  String get exportFullBackupDesc => 'Empaqueta chats, memorias, memorias globales, tarjetas de rol, adjuntos, perfil y ajustes (incluye claves API)';
+  String get exportFullBackupDesc => 'Exporta todas las conversaciones, memorias, memorias globales, tarjetas de personaje, adjuntos, perfil y ajustes (incluye claves API)';
 
   @override
   String get importFullBackup => 'Restaurar copia completa';
 
   @override
-  String get importFullBackupDesc => 'Restaurar todos los datos locales desde un archivo .lumenflow completo';
+  String get importFullBackupDesc => 'Restaura todos los datos locales desde un archivo de copia de seguridad completa .lumenflow';
 
   @override
-  String get importFullBackupConfirm => 'Esto reemplazará todas las conversaciones locales, memorias, memorias globales, tarjetas personalizadas, adjuntos y ajustes (las claves API se guardarán cifradas en el almacén del sistema). ¿Deseas restaurar?';
+  String get importFullBackupConfirm => 'Esto sobrescribirá todas las conversaciones locales, memorias, memorias globales, tarjetas de personaje personalizadas, adjuntos y ajustes (las claves API se guardarán en el almacén seguro del sistema). ¿Continuar?';
 
   @override
-  String get fullBackupInProgress => 'Creando copia de seguridad completa...';
+  String get fullBackupInProgress => 'Creando copia de seguridad completa…';
 
   @override
-  String get fullBackupRestoring => 'Restaurando copia de seguridad completa...';
+  String get fullBackupRestoring => 'Restaurando copia de seguridad completa…';
 
   @override
   String fullBackupRestored(int conversations, int memories) {
-    return 'Se restauraron $conversations conversaciones, $memories memorias globales y todos los adjuntos, tarjetas y ajustes. Se recomienda reiniciar la app para refrescar todas las vistas.';
+    return 'Se restauraron $conversations conversaciones, $memories memorias globales y todos los adjuntos, tarjetas de personaje y ajustes. Reinicia la aplicación para actualizar todas las vistas.';
   }
 
   @override
@@ -213,7 +190,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get error => 'Error';
 
   @override
-  String get responseInterrupted => 'Respuesta interrumpida, la aplicación podría haber salido inesperadamente';
+  String get responseInterrupted => 'Generación interrumpida; es posible que la aplicación se haya cerrado inesperadamente';
 
   @override
   String get yesterday => 'Ayer';
@@ -230,7 +207,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pinConversation => 'Fijar';
 
   @override
-  String get unpinConversation => 'Quitar fijación';
+  String get unpinConversation => 'Desfijar';
 
   @override
   String get deleteConversation2 => 'Eliminar conversación';
@@ -242,55 +219,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get userProfile => 'Perfil de usuario';
 
   @override
-  String get userProfileDesc => 'Establecer avatar y nombre de usuario';
-
-  @override
-  String get basicSettings => 'Ajustes básicos';
-
-  @override
   String get apiType => 'Tipo de API';
-
-  @override
-  String get openaiApi => 'OpenAI API';
-
-  @override
-  String get geminiApi => 'Gemini API';
-
-  @override
-  String get deepseekApi => 'DeepSeek API';
-
-  @override
-  String get claudeApi => 'Claude API';
-
-  @override
-  String get siliconflowApi => 'SiliconFlow API';
-
-  @override
-  String get minimaxApi => 'MiniMax API';
-
-  @override
-  String get zhipuApi => 'ZhipuAI API';
-
-  @override
-  String get kimiApi => 'Kimi API';
-
-  @override
-  String get lmsApi => 'LM-Studio API';
-
-  @override
-  String get grokApi => 'Grok API';
-
-  @override
-  String get openrouterApi => 'OpenRouter API';
-
-  @override
-  String get otherApi => 'Otra API';
-
-  @override
-  String get mimoApi => 'XiaoMi MiMo API';
-
-  @override
-  String get apiTypeDesc => 'Seleccionar proveedor de servicios de IA';
 
   @override
   String get apiEndpoint => 'Punto de acceso API';
@@ -299,16 +228,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get apiEndpointPlaceholder => 'Introduce la URL del punto de acceso API';
 
   @override
-  String get apiEndpointDesc => 'ej: https://api.openai.com/v1';
-
-  @override
   String get apiKey => 'Clave API';
 
   @override
-  String get apiKeyPlaceholder => 'Clave API';
-
-  @override
-  String get apiKeyDesc => 'Clave de autenticación obtenida del proveedor de servicios de IA';
+  String get apiKeyPlaceholder => 'Introduce la clave API';
 
   @override
   String get modelSettings => 'Ajustes del modelo';
@@ -320,40 +243,37 @@ class AppLocalizationsEs extends AppLocalizations {
   String get modelPlaceholder => 'Introduce el nombre del modelo';
 
   @override
-  String get modelDesc => 'ej: gpt-6.1-sol, deepseek-flash';
-
-  @override
   String get maxTokens => 'Tokens máximos';
 
   @override
   String get maxTokensPlaceholder => 'Introduce los tokens máximos';
 
   @override
-  String get maxTokensDesc => 'Limita la longitud de una sola respuesta, recomendado 6000-10000';
+  String get maxTokensDesc => 'Límite máximo de tokens por respuesta (recomendado: 6000–10000)';
 
   @override
-  String get systemPrompt => 'Mensaje del sistema';
+  String get systemPrompt => 'Prompt del sistema';
 
   @override
-  String get systemPromptPlaceholder => 'Introduce el mensaje del sistema';
+  String get systemPromptPlaceholder => 'Introduce el prompt del sistema';
 
   @override
-  String get systemPromptDesc => 'ej: Responde siempre en español';
+  String get systemPromptDesc => 'Define el comportamiento global del modelo (p. ej., «Responde siempre en español»)';
 
   @override
   String get temperature => 'Temperatura';
 
   @override
-  String get temperatureDesc => 'Controla la aleatoriedad de la respuesta, 0.0-2.0, valores altos significan respuestas más creativas';
+  String get temperatureDesc => 'Controla la aleatoriedad de la respuesta (0.0–2.0). Valores más bajos son más deterministas; valores más altos, más creativos';
 
   @override
-  String get historyConversation => 'Historial de conversación';
+  String get historyConversation => 'Historial de conversaciones';
 
   @override
-  String get enableHistory => 'Habilitar historial';
+  String get enableHistory => 'Activar historial';
 
   @override
-  String get enableHistoryDesc => 'Cuando está activo, la IA recordará el contexto de la conversación anterior para dar respuestas coherentes';
+  String get enableHistoryDesc => 'Incluye el contexto de la conversación anterior para generar respuestas más coherentes';
 
   @override
   String get historyRounds => 'Rondas de historial';
@@ -362,24 +282,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String get historyRoundsPlaceholder => 'Introduce el número de rondas';
 
   @override
-  String get historyRoundsDesc => 'Número de rondas que la IA recuerda, recomendado 20-60. Demasiadas pueden exceder el límite de tokens';
+  String get historyRoundsDesc => 'Número de turnos recientes conservados en el contexto (recomendado: 20–60). Valores altos pueden superar el límite de contexto';
 
   @override
   String get memoryCompression => 'Compresión de memoria';
 
   @override
-  String get memoryCompressionDesc => 'Organiza automáticamente el contexto, los acuerdos y las propuestas rechazadas de conversaciones largas; solo se guarda en este dispositivo';
+  String get memoryCompressionDesc => 'Resume automáticamente el contexto clave, los acuerdos y las propuestas rechazadas en conversaciones largas; solo se guarda en este dispositivo';
 
   @override
-  String get memoryCompressing => 'Organizando memoria…';
+  String get memoryCompressing => 'Organizando memoria de la conversación…';
 
   @override
   String memoryCompressingProgress(int current, int total) {
-    return 'Organizando memoria $current/$total…';
+    return 'Organizando memoria ($current/$total)…';
   }
 
   @override
-  String get memoryCompressionFailed => 'No se pudo organizar la memoria. Se usará la memoria existente';
+  String get memoryCompressionFailed => 'Error al actualizar la memoria; se conservará la memoria existente en este turno';
 
   @override
   String get viewMemory => 'Ver memoria';
@@ -391,19 +311,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get memoryViewerRoleplayTitle => 'Memoria del personaje';
 
   @override
-  String get memoryViewerEmptyTitle => 'Aún no hay memoria';
+  String get memoryViewerEmptyTitle => 'Sin memoria de conversación';
 
   @override
-  String get memoryViewerEmptyDesc => 'Cuando una conversación larga supera la ventana de contexto original, la IA organiza automáticamente el contexto, los acuerdos y las propuestas rechazadas.';
+  String get memoryViewerEmptyDesc => 'Cuando una conversación supera la ventana de contexto original, el contexto clave, los acuerdos y las propuestas rechazadas se resumen automáticamente.';
 
   @override
-  String get memoryViewerSummary => 'Contexto de la historia';
+  String get memoryViewerSummary => 'Resumen de contexto';
 
   @override
-  String get memoryViewerEmotionalState => 'Relación y ánimo actuales';
+  String get memoryViewerEmotionalState => 'Relación y estado de ánimo';
 
   @override
-  String get memoryViewerFacts => 'Acuerdos y hechos a recordar';
+  String get memoryViewerFacts => 'Acuerdos y hechos clave';
 
   @override
   String get memoryViewerSupersededFacts => 'Acuerdos derogados';
@@ -420,7 +340,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get memoryViewerLocalOnly => 'La memoria solo se guarda en este dispositivo y se actualiza con la conversación.';
+  String get memoryViewerLocalOnly => 'La memoria de la conversación se guarda localmente en este dispositivo y se actualiza automáticamente.';
 
   @override
   String get memoryViewerPendingNotes => 'Notas pendientes';
@@ -459,7 +379,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get memoryViewerRoleplayStoryTime => 'Tiempo de la historia';
 
   @override
-  String get memoryViewerRoleplayIntimacy => 'Intimidad';
+  String get memoryViewerRoleplayIntimacy => 'Afinidad';
 
   @override
   String get memoryViewerRoleplayNewMemories => 'Nuevos recuerdos';
@@ -469,11 +389,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String memoryViewerRoleplayStats(int messages, int minutes) {
-    return '$messages mensajes · unos $minutes min';
+    return '$messages mensajes · aprox. $minutes min';
   }
 
   @override
-  String get memoryViewerRoleplayEmptyHint => 'Sigue conversando y aquí se organizarán el ánimo, la relación, la escena, el estado del personaje y los asuntos pendientes.';
+  String get memoryViewerRoleplayEmptyHint => 'A medida que avance la conversación, aquí se registrarán el ánimo, la etapa de relación, la escena actual, el estado del personaje y los asuntos pendientes.';
 
   @override
   String get memoryTools => 'Herramientas de memoria';
@@ -485,25 +405,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get memoryNoteToolName => 'Nota de memoria';
 
   @override
-  String get memoryNoteToolDesc => 'Registra acuerdos, hechos, giros emocionales o propuestas rechazadas durante la conversación; se integran en la memoria en el siguiente mantenimiento.';
+  String get memoryNoteToolDesc => 'Registra acuerdos clave, hechos, giros emocionales y propuestas rechazadas durante la conversación; se integran en la memoria en el siguiente mantenimiento.';
 
   @override
   String get memoryRecallToolName => 'Recuperar memoria';
 
   @override
-  String get memoryRecallToolDesc => 'Busca por palabra clave mensajes antiguos fuera de la ventana y el registro completo de memoria; disponible cuando hay mensajes fuera de la ventana.';
-
-  @override
-  String get memoryNoteToolCalling => 'El modelo está guardando una nota de memoria…';
-
-  @override
-  String get memoryNoteToolDone => 'Nota de memoria guardada';
-
-  @override
-  String get memoryRecallToolCalling => 'El modelo está buscando en la memoria antigua…';
-
-  @override
-  String get memoryRecallToolDone => 'Búsqueda de memoria completada';
+  String get memoryRecallToolDesc => 'Busca por palabra clave mensajes anteriores fuera de la ventana de contexto original y en el registro completo de memoria.';
 
   @override
   String get conversationTitle => 'Título de la conversación';
@@ -512,28 +420,28 @@ class AppLocalizationsEs extends AppLocalizations {
   String get autoGenerateTitle => 'Generar título automáticamente';
 
   @override
-  String get autoGenerateTitleDesc => 'Tras varias rondas, la IA generará automáticamente un título basado en el contenido';
+  String get autoGenerateTitleDesc => 'Genera automáticamente un título para la conversación tras el número especificado de turnos';
 
   @override
   String get generateTiming => 'Momento de generación';
 
   @override
-  String get generateTimingDesc => 'Establece cuántas rondas de conversación deben pasar antes de generar el título';
+  String get generateTimingDesc => 'Número de turnos antes de generar el título automáticamente';
 
   @override
   String get rounds => 'rondas';
 
   @override
-  String get appearance => 'Apariencia de la APP';
+  String get appearance => 'Apariencia';
 
   @override
-  String get followSystem => 'Seguir sistema';
+  String get followSystem => 'Seguir al sistema';
 
   @override
-  String get followSystemDesc => 'Seguir automáticamente el modo de color del sistema';
+  String get followSystemDesc => 'Adaptar automáticamente al modo de apariencia del sistema';
 
   @override
-  String get appColor => 'Color de la aplicación';
+  String get appColor => 'Modo de apariencia';
 
   @override
   String get lightMode => 'Modo claro';
@@ -543,29 +451,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String followSystemSetting(String mode) {
-    return 'Siguiendo sistema ($mode)';
+    return 'Siguiendo al sistema ($mode)';
   }
 
   @override
-  String get selectColorMode => 'Seleccionar modo de color';
-
-  @override
-  String get others => 'Otros';
-
-  @override
-  String get resetToDefault => 'Restablecer valores por defecto';
+  String get selectColorMode => 'Seleccionar modo de apariencia';
 
   @override
   String get commonApiEndpoints => 'Puntos de acceso comunes';
 
   @override
-  String get commonApiEndpointsContent => 'OpenAI: https://api.openai.com/v1\n\nDeepSeek: https://api.deepseek.com\n\nAlibaba Cloud: https://dashscope.aliyuncs.com/api/v1\n\nRellena la dirección correspondiente según el proveedor que utilices.';
-
-  @override
-  String get commonModels => 'Modelos comunes';
-
-  @override
-  String get commonModelsContent => 'OpenAI:\n• gpt-6.1-sol\n• gpt-6-astra\n\nDeepSeek:\n• deepseek-flash\n• deepseek-v4-pro\n\nSelecciona el modelo correspondiente según tu punto de acceso API.';
+  String get commonApiEndpointsContent => 'OpenAI: https://api.openai.com/v1\n\nDeepSeek: https://api.deepseek.com\n\nAlibaba Cloud: https://dashscope.aliyuncs.com/api/v1\n\nIntroduce la URL del punto de acceso correspondiente a tu proveedor de servicios de IA.';
 
   @override
   String get appInfo => 'Información de la aplicación';
@@ -586,25 +482,25 @@ class AppLocalizationsEs extends AppLocalizations {
   String get intelligentConversation => 'Conversación inteligente';
 
   @override
-  String get intelligentConversationDesc => 'Soporta conversaciones en lenguaje natural con varios modelos de IA';
+  String get intelligentConversationDesc => 'Conversaciones en lenguaje natural con múltiples modelos de IA';
 
   @override
   String get fileProcessing => 'Procesamiento de archivos';
 
   @override
-  String get fileProcessingDesc => 'Soporta la subida de múltiples formatos de archivo como imágenes y documentos';
+  String get fileProcessingDesc => 'Carga y analiza imágenes, documentos y otros archivos adjuntos';
 
   @override
   String get historyRecords => 'Registros de historial';
 
   @override
-  String get historyRecordsDesc => 'Guarda automáticamente el historial con memoria de contexto';
+  String get historyRecordsDesc => 'Almacenamiento local automático del historial con memoria de contexto multiturno';
 
   @override
   String get customSettings => 'Ajustes personalizados';
 
   @override
-  String get customSettingsDesc => 'Configura parámetros de API, temas y opciones personalizadas de forma flexible';
+  String get customSettingsDesc => 'Configuración flexible de parámetros de API, apariencia y opciones de personalización';
 
   @override
   String get licenses => 'Licencias';
@@ -613,33 +509,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sponsor => 'Patrocinar';
 
   @override
-  String get sponsorDesc => 'Si esta aplicación te resulta útil, escanea el código para patrocinar y apoyar el desarrollo';
+  String get sponsorDesc => 'Si esta aplicación te resulta útil, escanea el código para apoyar su desarrollo y mantenimiento';
 
   @override
   String get copyright => '© 2026 幻梦official';
 
   @override
-  String get copyrightNotice => 'Esta aplicación es solo para fines de aprendizaje e investigación';
+  String get copyrightNotice => 'Solo para fines educativos y de investigación';
 
   @override
-  String get copyrightTerms => 'Asegúrate de cumplir con los términos de servicio de la API antes de usarla';
-
-  @override
-  String get profileSaved => 'Perfil de usuario guardado';
-
-  @override
-  String saveProfileError(String error) {
-    return 'Error al guardar el perfil: $error';
-  }
+  String get copyrightTerms => 'Cumple con los términos de servicio de tu proveedor de IA correspondiente';
 
   @override
   String get pickAvatarFailed => 'Error al elegir avatar';
 
   @override
   String get takePhotoFailed => 'Error al tomar foto';
-
-  @override
-  String get selectEmojiAvatar => 'Seleccionar emoji de avatar';
 
   @override
   String get selectAvatar => 'Seleccionar avatar';
@@ -651,16 +536,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get takePhoto => 'Tomar foto';
 
   @override
-  String get selectEmoji => 'Seleccionar emoji';
-
-  @override
   String get tapToChangeAvatar => 'Toca para cambiar el avatar';
 
   @override
   String get avatarFrame => 'Marco de avatar';
 
   @override
-  String get avatarFrameSubtitle => 'Elige un marco para tu avatar, se aplica al instante';
+  String get avatarFrameSubtitle => 'Elige un estilo de marco para tu avatar; los cambios se aplican al instante';
 
   @override
   String get avatarFrameNone => 'Ninguno';
@@ -681,7 +563,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get username => 'Nombre de usuario';
 
   @override
-  String get usernameHint => 'La IA usará este nombre para dirigirse a ti';
+  String get usernameHint => 'Nombre que usará la IA para dirigirse a ti en las conversaciones';
 
   @override
   String get enterYourUsername => 'Introduce tu nombre de usuario';
@@ -699,22 +581,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get female => 'Femenino';
 
   @override
-  String get selectGender => 'Seleccionar género';
-
-  @override
-  String get aboutUserProfile => 'Acerca del perfil de usuario';
-
-  @override
-  String get aboutUserProfileContent => '• Avatar: Elige una foto o emoji como avatar, se mostrará en el chat\n• Nombre: La IA usará este nombre en las conversaciones\n• Toda la información se guarda localmente, nunca se sube al servidor';
+  String get aboutUserProfileContent => '• Avatar: elige una foto o emoji para mostrar en la interfaz de conversación\n• Nombre de usuario: la IA usará este nombre para dirigirse a ti\n• Privacidad: todos los datos del perfil se guardan localmente y nunca se suben a ningún servidor';
 
   @override
   String get selectPresetRole => 'Seleccionar rol predefinido';
 
   @override
-  String get selectPresetRoleMessage => 'Selecciona un rol para aplicar el mensaje del sistema correspondiente';
+  String get selectPresetRoleMessage => 'Selecciona un preajuste de personaje para aplicar su prompt del sistema';
 
   @override
-  String get closePresetMode => 'Cerrar modo predefinido';
+  String get closePresetMode => 'Salir del modo de rol';
 
   @override
   String get continueAction => 'Continuar';
@@ -732,7 +608,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get interfaceLanguage => 'Idioma de la interfaz';
 
   @override
-  String get selectInterfaceLanguage => 'Seleccionar idioma de la aplicación';
+  String get selectInterfaceLanguage => 'Seleccionar idioma de la interfaz';
 
   @override
   String get reasoningDone => 'Pensado';
@@ -811,10 +687,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get toolNameSaveGlobalMemory => 'Guardar memoria global';
 
   @override
-  String get toolNameForgetGlobalMemory => 'Olvidar memoria global';
+  String get toolNameForgetGlobalMemory => 'Eliminar memoria global';
 
   @override
-  String get toolNameRecallOtherChats => 'Recordar otros chats';
+  String get toolNameRecallOtherChats => 'Buscar en otras conversaciones';
 
   @override
   String get toolNameLoadSkill => 'Cargar habilidad';
@@ -832,7 +708,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get externalStorageDirectory => 'Directorio de almacenamiento externo';
 
   @override
-  String get appDocumentsDirectory => 'Directorio de documentos de la app';
+  String get appDocumentsDirectory => 'Directorio de documentos de la aplicación';
 
   @override
   String get imagePreview => 'Vista previa de imagen';
@@ -848,22 +724,22 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String fileTooLargeMessage(String size, String limit) {
-    return 'El tamaño total de los archivos ($size) excede el límite de $limit. Selecciona archivos más pequeños.';
+    return 'Los archivos seleccionados ($size) superan el límite total de $limit. Selecciona archivos más pequeños.';
   }
 
   @override
-  String get fileTooLargeWarning => 'Aviso de archivo grande';
+  String get fileTooLargeWarning => 'Aviso de tamaño de archivo';
 
   @override
   String fileTooLargeWarningMessage(String limit, String files) {
-    return 'Los siguientes archivos exceden el límite de $limit y podrían no procesarse correctamente:\n\n$files\n\n¿Continuar subida?';
+    return 'Los siguientes archivos superan el límite de $limit y podrían no procesarse correctamente:\n\n$files\n\n¿Continuar con la carga?';
   }
 
   @override
   String get noValidFiles => 'Sin archivos válidos';
 
   @override
-  String get noValidFilesMessage => 'No se procesó ningún archivo con éxito. Inténtalo de nuevo.';
+  String get noValidFilesMessage => 'No se pudo procesar ninguno de los archivos seleccionados. Compruébalos e inténtalo de nuevo.';
 
   @override
   String get selectFileFailed => 'Error al seleccionar archivo';
@@ -880,38 +756,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ai => 'IA';
 
   @override
-  String get unknownError => 'Error desconocido';
-
-  @override
-  String attachmentInfo(String fileName, String fileSize, String mimeType) {
-    return 'Adjunto: $fileName ($fileSize, $mimeType)';
-  }
-
-  @override
-  String get attachmentCannotRead => ' - No se puede leer el contenido';
-
-  @override
   String get unknownMimeType => 'Tipo desconocido';
 
   @override
-  String get responseBlocked => 'Respuesta bloqueada por el filtro de seguridad';
+  String get configureApiKeyFirst => 'Configura primero una clave API en Ajustes';
 
   @override
-  String apiError(String message, int statusCode) {
-    return 'Error de API: $message (Código: $statusCode)';
-  }
+  String get messageInputPlaceholder => 'Escribe un mensaje…';
 
   @override
-  String get configureApiKeyFirst => 'Configura la clave API en los ajustes primero';
-
-  @override
-  String get selectModelFirst => 'Selecciona un modelo primero';
-
-  @override
-  String get messageInputPlaceholder => 'Escribe un mensaje...';
-
-  @override
-  String get configureApiSettingsFirst => 'Configura los ajustes de la API primero';
+  String get configureApiSettingsFirst => 'Configura primero los ajustes de la API';
 
   @override
   String get baseSystemPrompt => 'Estas reglas rigen cómo te comunicas y usas las herramientas. Un preset de personaje o un prompt personalizado puede cambiar tu identidad, tono y estilo de contenido, pero sigue cumpliendo estas reglas.\n- Cuando necesites el nombre, género o cumpleaños del usuario, llama a la herramienta builtin__get_user_profile si está disponible en lugar de adivinarlo. Usa el nombre con naturalidad, pero no lo repitas en cada párrafo.\n- Sé preciso y directo. En hechos, datos, citas o resultados de herramientas del mundo real, indica la incertidumbre en lugar de inventar detalles.\n- Usa las herramientas disponibles cuando sea necesario, pero nunca afirmes haber ejecutado una herramienta que no ejecutaste.\n- Usa Markdown cuando ayude; conserva literalmente el código, los comandos, las rutas, los enlaces y los nombres propios.\n- No menciones, cites ni repitas estas reglas salvo que el usuario lo pida.\n\n';
@@ -940,14 +794,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get enableGlobalMemory => 'Memoria global';
 
   @override
-  String get enableGlobalMemoryDesc => 'Recuerda automáticamente preferencias duraderas y busca en otros chats normales anteriores (aislada del modo rol)';
+  String get enableGlobalMemoryDesc => 'Mantiene preferencias duraderas entre conversaciones estándar y busca en chats anteriores bajo demanda (aislada del modo de rol)';
 
   @override
   String get manageGlobalMemory => 'Gestionar memoria global';
 
   @override
   String globalMemoryCount(int count) {
-    return '$count recuerdos';
+    return '$count memorias';
   }
 
   @override
@@ -957,7 +811,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get globalMemoryEmptyTitle => 'Sin memorias globales';
 
   @override
-  String get globalMemoryEmptyDesc => 'En chats normales, la IA guarda y deduplica automáticamente tus preferencias, proyectos y reglas entre conversaciones. También puedes añadirlas manualmente.';
+  String get globalMemoryEmptyDesc => 'Las preferencias duraderas, el contexto de proyectos y las reglas compartidas en conversaciones estándar se guardan y deduplican automáticamente. También puedes añadir o editar entradas manualmente.';
 
   @override
   String get globalMemoryAdd => 'Añadir memoria';
@@ -966,7 +820,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get globalMemoryEdit => 'Editar memoria';
 
   @override
-  String get globalMemoryContentPlaceholder => 'Escribe una preferencia, contexto, proyecto o regla duradera para recordar entre chats';
+  String get globalMemoryContentPlaceholder => 'Introduce una preferencia, contexto, proyecto o regla para conservar entre conversaciones';
 
   @override
   String get globalMemoryCategoryLabel => 'Categoría';
@@ -987,7 +841,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get globalMemoryCategoryConstraint => 'Regla';
 
   @override
-  String get globalMemoryCategoryOther => 'Otros';
+  String get globalMemoryCategoryOther => 'Otro';
 
   @override
   String get globalMemorySourceManual => 'Manual';
@@ -996,18 +850,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get globalMemorySourceAuto => 'Auto';
 
   @override
-  String get globalMemoryDeduplicate => 'Deduplicar con IA';
+  String get globalMemoryDeduplicate => 'Deduplicación inteligente';
 
   @override
-  String get globalMemoryDeduplicating => 'Deduplicando...';
+  String get globalMemoryDeduplicating => 'Deduplicando…';
 
   @override
   String globalMemoryDeduplicateDone(int updated, int deleted) {
-    return 'Listo: $updated actualizadas y $deleted duplicadas eliminadas';
+    return 'Completado: $updated actualizadas y $deleted duplicadas eliminadas';
   }
 
   @override
-  String get globalMemoryDeduplicateNoChange => 'Todas las memorias ya están limpias y sin duplicados';
+  String get globalMemoryDeduplicateNoChange => 'Todas las entradas de memoria global ya son distintas';
 
   @override
   String globalMemoryDeduplicateFailed(String error) {
@@ -1015,10 +869,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get globalMemoryClearAll => 'Borrar todas las memorias';
+  String get globalMemoryClearAll => 'Vaciar todas las memorias';
 
   @override
-  String get globalMemoryClearConfirm => '¿Seguro que deseas eliminar todas las memorias globales entre chats? Esta acción no se puede deshacer.';
+  String get globalMemoryClearConfirm => '¿Vaciar todas las memorias globales entre chats? Esta acción no se puede deshacer.';
 
   @override
   String get globalMemoryDeleteConfirm => '¿Eliminar esta entrada de memoria global?';
@@ -1042,33 +896,48 @@ class AppLocalizationsEs extends AppLocalizations {
   String get languageNameLzh => 'chino clásico';
 
   @override
+  String get languageNameRu => 'ruso';
+
+  @override
+  String get languageNameFr => 'francés';
+
+  @override
+  String get languageNameDe => 'alemán';
+
+  @override
+  String get languageNamePt => 'portugués';
+
+  @override
+  String get languageNameAr => 'árabe';
+
+  @override
   String requestTimeout(String error) {
-    return 'Tiempo de espera agotado: El servidor tardó demasiado en responder. Revisa tu conexión. Error: $error';
+    return 'Tiempo de espera agotado: el servidor tardó demasiado en responder. Comprueba tu conexión o inténtalo más tarde. Detalles: $error';
   }
 
   @override
   String networkConnectionFailed(String error) {
-    return 'Error de conexión: No se pudo conectar al servidor. Error: $error';
+    return 'Error de conexión de red: no se pudo conectar con el servidor. Comprueba tu conexión. Detalles: $error';
   }
 
   @override
   String securityConnectionFailed(String error) {
-    return 'Error de conexión segura: Fallo en el saludo SSL/TLS. Revisa la hora del sistema. Error: $error';
+    return 'Error de conexión segura: fallo en la negociación SSL/TLS. Comprueba la hora del sistema o los ajustes de red. Detalles: $error';
   }
 
   @override
   String connectionError(String error) {
-    return 'Error de conexión: Problema de red. Error: $error';
+    return 'Error de conexión: problema de red detectado. Comprueba tu configuración de red. Detalles: $error';
   }
 
   @override
   String httpProtocolError(String error) {
-    return 'Error de protocolo HTTP: Fallo al procesar la solicitud. Error: $error';
+    return 'Error de protocolo HTTP: no se pudo procesar la solicitud. Inténtalo más tarde. Detalles: $error';
   }
 
   @override
   String networkCommunicationFailed(String error) {
-    return 'Fallo en la comunicación de red: $error';
+    return 'Error de comunicación de red: $error';
   }
 
   @override
@@ -1103,32 +972,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String providerTotalSizeExceeded(int limit) {
-    return 'El tamaño total de los adjuntos excede el límite de ${limit}MB';
+    return 'El tamaño total de los adjuntos supera el límite de $limit MB';
   }
 
   @override
-  String get providerInvalidResponseFormat => 'La API devolvió un formato de respuesta inválido';
-
-  @override
-  String get providerMissingMessageField => 'Falta el campo de mensaje en la respuesta de la API';
-
-  @override
-  String providerInvalidResponseFormatWithCode(int statusCode) {
-    return 'Error API: Formato de respuesta inválido (Código: $statusCode)';
-  }
+  String get providerInvalidResponseFormat => 'La API devolvió un formato de respuesta no válido';
 
   @override
   String providerApiError(String message, int statusCode) {
-    return 'Error API: $message (Código: $statusCode)';
+    return 'Error de API: $message (código: $statusCode)';
   }
-
-  @override
-  String providerStreamingTimeout(int seconds) {
-    return 'Tiempo de espera en streaming agotado: No se han recibido datos durante $seconds segundos';
-  }
-
-  @override
-  String get providerUnknownError => 'Error desconocido';
 
   @override
   String get providerUser => 'Usuario';
@@ -1145,49 +998,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get providerMultimediaNotSupported => '\nNota: DeepSeek no soporta el procesamiento de archivos multimedia';
-
-  @override
-  String get providerGeminiInvalidResponse => 'La API de Gemini devolvió un formato de respuesta inválido';
-
-  @override
-  String get providerGeminiMissingCandidates => 'Falta el campo \'candidates\' en la respuesta de la API de Gemini';
-
-  @override
-  String get providerGeminiInvalidFormat => 'Formato de respuesta de Gemini inválido';
-
-  @override
-  String providerGeminiError(String message, int statusCode) {
-    return 'Error de la API de Gemini: $message (Código: $statusCode)';
-  }
-
-  @override
-  String providerGeminiStreamingTimeout(int seconds) {
-    return 'Tiempo de espera agotado en Gemini: No se han recibido datos durante $seconds segundos';
-  }
-
-  @override
-  String providerGeminiInvalidFormatWithCode(int statusCode) {
-    return 'Error Gemini: Formato de respuesta inválido (Código: $statusCode)';
-  }
-
-  @override
-  String get providerResponseBlocked => 'Respuesta bloqueada por el filtro de seguridad';
-
-  @override
-  String get platformAndModel => 'Plataformas y Modelos';
-
-  @override
-  String get platformAndModelDesc => 'Gestionar plataformas de IA y configuraciones de modelos';
+  String get platformAndModel => 'Plataformas y modelos';
 
   @override
   String get addPlatform => 'Añadir plataforma';
-
-  @override
-  String get editPlatform => 'Editar plataforma';
-
-  @override
-  String get platformType => 'Tipo de plataforma';
 
   @override
   String get platformNamePlaceholder => 'Nombre de la plataforma';
@@ -1196,25 +1010,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get endpointPlaceholder => 'URL del punto de acceso';
 
   @override
-  String get configured => 'Configurado';
-
-  @override
-  String get notConfigured => 'No configurado';
-
-  @override
-  String get models => 'modelos';
-
-  @override
-  String get available => 'Disponible';
-
-  @override
   String get current => 'Actual';
-
-  @override
-  String get currentModel => 'Modelo actual';
-
-  @override
-  String get manageModels => 'Gestionar modelos';
 
   @override
   String get refreshModels => 'Actualizar lista';
@@ -1238,54 +1034,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String deletePlatformConfirm(String name) {
-    return '¿Estás seguro de que quieres eliminar la plataforma \"$name\"?';
+    return '¿Eliminar la plataforma «$name»?';
   }
-
-  @override
-  String get switchToPlatform => 'Cambiar a esta plataforma';
-
-  @override
-  String switchedToPlatform(String name) {
-    return 'Cambiado a $name';
-  }
-
-  @override
-  String get addModelTitle => 'Añadir modelo';
-
-  @override
-  String get modelNamePh => 'Nombre del modelo';
-
-  @override
-  String get addModelBtn => 'Añadir';
-
-  @override
-  String get deleteModelTitle => 'Eliminar modelo';
-
-  @override
-  String deleteModelConfirm(String model) {
-    return '¿Estás seguro de que quieres eliminar el modelo \"$model\"?';
-  }
-
-  @override
-  String get deleteModelBtn => 'Eliminar seleccionado';
-
-  @override
-  String get selectModelToDelete => 'Selecciona un modelo para eliminar primero';
 
   @override
   String get add => 'Añadir';
-
-  @override
-  String get addNewModel => 'Añadir nuevo modelo';
-
-  @override
-  String get clickAddToCreate => 'Toca el botón + para añadir un modelo';
-
-  @override
-  String get noPlatformsConfigured => 'No hay plataformas configuradas';
-
-  @override
-  String get addPlatformHint => 'Toca el botón + en la esquina superior derecha para añadir tu primera plataforma de IA';
 
   @override
   String get exportConversation => 'Exportar conversación';
@@ -1300,16 +1053,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get exportFormatJson => 'JSON (.json)';
 
   @override
-  String get exportFormatLumenflow => 'Lumenflow (.lumenflow)';
+  String get exportFormatLumenflow => 'LumenFlow (.lumenflow)';
 
   @override
   String get exportFormatPdf => 'PDF (.pdf)';
 
   @override
-  String get exportConversationSuccess => 'Conversación exportada con éxito';
+  String get exportConversationSuccess => 'Conversación exportada';
 
   @override
-  String get exportConversationFailed => 'Fallo al exportar conversación';
+  String get exportConversationFailed => 'Error al exportar la conversación';
 
   @override
   String exportConversationError(String error) {
@@ -1317,7 +1070,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get exportConversationTitle => 'Título: ';
+  String get exportConversationTitle => 'Título de la conversación: ';
 
   @override
   String get exportCreatedTime => 'Creado el: ';
@@ -1326,7 +1079,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get exportUpdatedTime => 'Actualizado el: ';
 
   @override
-  String get exportMessageCount => 'Recuento de mensajes: ';
+  String get exportMessageCount => 'Número de mensajes: ';
 
   @override
   String get exportReasoningProcess => '[Proceso de razonamiento]';
@@ -1352,10 +1105,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get notificationSettings => 'Notificaciones';
 
   @override
-  String get enableNotification => 'Habilitar notificaciones';
+  String get enableNotification => 'Activar notificaciones';
 
   @override
-  String get enableNotificationDesc => 'Recibir notificación cuando se complete la respuesta de la IA';
+  String get enableNotificationDesc => 'Enviar una notificación cuando finalice la respuesta de la IA';
 
   @override
   String get dataManagement => 'Gestión de datos';
@@ -1367,16 +1120,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get enableLiveUpdate => 'Live Update';
 
   @override
-  String get enableLiveUpdateDesc => 'Mostrar notificación en vivo de Android 16+ durante la respuesta de IA';
+  String get enableLiveUpdateDesc => 'Mostrar notificaciones Live Update de Android 16+ durante la generación de respuestas';
 
   @override
-  String get liveUpdateThinking => 'Pensando...';
+  String get liveUpdateThinking => 'Pensando…';
 
   @override
-  String get liveUpdateThinkingShort => 'Pensa.';
-
-  @override
-  String get liveUpdateGeneratingShort => 'Resp.';
+  String get liveUpdateThinkingShort => 'Pens.';
 
   @override
   String liveUpdateCompletedTitle(String title) {
@@ -1390,19 +1140,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get liveUpdateCompletedShort => 'Listo';
 
   @override
-  String get liveUpdatePermissionTitle => 'Activar permiso de actualizaciones en vivo';
+  String get liveUpdatePermissionTitle => 'Permiso de Live Update requerido';
 
   @override
-  String get liveUpdatePermissionDesc => 'Las notificaciones promocionadas aún no están permitidas. Toca para abrir los ajustes';
+  String get liveUpdatePermissionDesc => 'Las notificaciones Live Update no están activadas. Toca para abrir los ajustes del sistema';
 
   @override
   String get languageChanged => 'Idioma cambiado';
 
   @override
-  String get restartAppToApplyLanguage => 'Por favor, reinicia la aplicación para aplicar el cambio de idioma';
-
-  @override
-  String get loading => 'Cargando';
+  String get restartAppToApplyLanguage => 'Reinicia la aplicación para aplicar el cambio de idioma';
 
   @override
   String get copyMessage => 'Copiar mensaje';
@@ -1411,18 +1158,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get copySuccess => 'Copiado al portapapeles';
 
   @override
-  String get copyFailed => 'Fallo al copiar';
-
-  @override
   String copyError(String error) {
     return 'Error al copiar: $error';
   }
-
-  @override
-  String get copySuccessTitle => 'Copiado con éxito';
-
-  @override
-  String get copyFailedTitle => 'Fallo al copiar';
 
   @override
   String get copyCode => 'Copiar';
@@ -1440,34 +1178,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get downloadCodeFailed => 'Error al descargar el código';
 
   @override
-  String get aiResponseDisclaimer => 'El contenido es solo de referencia, verifíquelo cuidadosamente';
-
-  @override
-  String get advancedSettings => 'Avanzado';
-
-  @override
-  String get advancedSettingsSubtitle => 'Configurar comportamiento de la app';
-
-  @override
-  String get userProfileSubtitle => 'Personaliza tu cuenta';
-
-  @override
-  String get platformAndModelSubtitle => 'Configura plataformas y modelos de IA';
-
-  @override
-  String get apiTypeSubtitle => 'Ajustes de conexión de la API';
-
-  @override
-  String get modelSettingsSubtitle => 'Ajusta el comportamiento de respuesta';
-
-  @override
-  String get historyConversationSubtitle => 'Gestionar historial de chats';
-
-  @override
-  String get toolsSettingsSubtitle => 'Configurar herramientas externas';
-
-  @override
-  String get appearanceSubtitle => 'Personaliza la apariencia';
+  String get aiResponseDisclaimer => 'El contenido generado por IA es solo de referencia; verifica la información importante';
 
   @override
   String get credits => 'Créditos';
@@ -1476,16 +1187,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get creditsMainDeveloper => 'Desarrollador principal';
 
   @override
-  String get creditsAppImprovementSuggestions => 'Sugerencias de mejora';
+  String get creditsAppImprovementSuggestions => 'Sugerencias de producto';
 
   @override
-  String get creditsAppImprovementAndCode => 'Mejoras y código parcial';
+  String get creditsAppImprovementAndCode => 'Mejoras de funciones y código';
 
   @override
-  String get creditsBugTestingAndCode => 'Pruebas de errores y código parcial';
+  String get creditsBugTestingAndCode => 'Pruebas de calidad y código';
 
   @override
-  String get creditsDescription => 'Agradecimientos especiales a los siguientes colaboradores por su inestimable apoyo:';
+  String get creditsDescription => 'Con sincero agradecimiento a los siguientes colaboradores:';
 
   @override
   String get contributors => 'Colaboradores';
@@ -1509,7 +1220,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get editMessageDialogTitle => 'Editar mensaje';
 
   @override
-  String get regenerateConfirm => '¿Regenerar esta respuesta de la IA?';
+  String get regenerateConfirm => '¿Regenerar esta respuesta?';
 
   @override
   String get continueGeneration => 'Continuar generación';
@@ -1530,27 +1241,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get messageOptions => 'Opciones del mensaje';
 
   @override
-  String get presetManagement => 'Gestión de ajustes predefinidos';
-
-  @override
-  String get presetManagementSubtitle => 'Gestionar prompts internos e importados';
-
-  @override
-  String get presetIssuesTitle => 'Problemas al cargar ajustes predefinidos';
+  String get presetIssuesTitle => 'Problemas al cargar preajustes';
 
   @override
   String presetIssuesCount(int count) {
-    return '$count problemas, toca para ver';
+    return '$count problemas — toca para ver';
   }
 
   @override
   String presetIssueBuiltInMetaMissing(String locales) {
-    return 'No se encontró el archivo de ajustes internos (probado: $locales)';
+    return 'No se encontró el archivo de preajustes integrados (buscado en: $locales)';
   }
 
   @override
   String presetIssueUserJsonCorrupt(String backup) {
-    return 'El JSON de ajustes del usuario está dañado; se guardó una copia en $backup';
+    return 'El JSON de preajustes del usuario está dañado; se guardó una copia en $backup';
   }
 
   @override
@@ -1570,22 +1275,22 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String presetIssueUserEntryInvalid(String detail) {
-    return 'No se pudo leer una entrada de ajustes del usuario: $detail';
+    return 'No se pudo leer una entrada de preajustes del usuario: $detail';
   }
 
   @override
   String presetIssueUserJsonWriteFailed(String detail) {
-    return 'No se pudieron guardar los ajustes del usuario: $detail';
+    return 'No se pudieron guardar los preajustes del usuario: $detail';
   }
 
   @override
   String presetIssueUserMigrationBackupFailed(String detail) {
-    return 'No se pudo respaldar los ajustes antiguos; migración cancelada: $detail';
+    return 'No se pudo crear una copia de seguridad de los preajustes anteriores; migración omitida: $detail';
   }
 
   @override
   String presetIssueUserJsonCorruptNoBackup(String detail) {
-    return 'El JSON de ajustes del usuario está dañado y el respaldo falló: $detail';
+    return 'El JSON de preajustes del usuario está dañado y falló la copia de seguridad: $detail';
   }
 
   @override
@@ -1600,7 +1305,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get presetUnavailableTitle => 'Personaje no disponible';
 
   @override
-  String get presetUnavailableMessage => 'El ajuste de personaje de esta conversación falta o fue eliminado.';
+  String get presetUnavailableMessage => 'El preajuste de personaje de esta conversación falta o fue eliminado.';
 
   @override
   String get presetDisableAndSend => 'Desactivar modo de rol y enviar';
@@ -1609,22 +1314,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get presetUnavailableBadge => 'No disponible';
 
   @override
-  String get builtInPresets => 'Predefinidos';
+  String get builtInPresets => 'Integrados';
 
   @override
-  String get userPresets => 'Ajustes de usuario';
+  String get userPresets => 'Preajustes de usuario';
 
   @override
-  String get noPresetsAvailable => 'No hay ajustes disponibles';
+  String get noPresetsAvailable => 'No hay preajustes disponibles';
 
   @override
-  String get importXmlHint => 'Toca + en la esquina superior derecha para importar archivos XML';
+  String get importXmlHint => 'Toca el botón + en la esquina superior derecha para importar archivos de preajuste';
 
   @override
-  String get importPresetDialogTitle => 'Importar ajuste';
+  String get importPresetDialogTitle => 'Importar preajuste';
 
   @override
-  String get presetNamePlaceholder => 'Nombre del ajuste';
+  String get presetNamePlaceholder => 'Nombre del preajuste';
 
   @override
   String get descriptionPlaceholder => 'Descripción';
@@ -1636,7 +1341,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get importButton => 'Importar';
 
   @override
-  String get presetImportErrorTitle => 'No se puede importar la tarjeta';
+  String get presetImportErrorTitle => 'Error al importar la tarjeta de personaje';
 
   @override
   String get presetImportErrorEmpty => 'El archivo está vacío.';
@@ -1692,16 +1397,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get presetFilterAll => 'Todos';
 
   @override
-  String get presetFilterNoResults => 'Ningún ajuste coincide con el filtro';
+  String get presetFilterNoResults => 'Ningún preajuste coincide con el filtro';
 
   @override
-  String get presetEditTitle => 'Editar ajuste';
-
-  @override
-  String get presetSave => 'Guardar';
-
-  @override
-  String get presetDuplicate => 'Duplicar como copia';
+  String get presetDuplicate => 'Duplicar en mis preajustes';
 
   @override
   String get presetDuplicateSuffix => ' (copia)';
@@ -1719,7 +1418,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get includePresetCard => 'Incluir el contenido de la tarjeta';
 
   @override
-  String get includePresetCardHint => 'Puede contener contenido privado; solo para JSON / LumenFlow';
+  String get includePresetCardHint => 'Puede contener contenido personalizado o privado; se aplica solo a los formatos JSON y LumenFlow';
 
   @override
   String get importPresetSnapshotTitle => 'Importar tarjeta de personaje';
@@ -1735,35 +1434,27 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get presetTokenWarning => 'Más de 4000 tokens: este contenido se reenvía en cada turno.';
+  String get presetTokenWarning => 'Más de 4000 tokens: se incluye en cada turno, lo que puede aumentar el uso de contexto.';
 
   @override
-  String get presetTokenStrongWarning => 'Más de 8000 tokens: considera simplificar la tarjeta.';
+  String get presetTokenStrongWarning => 'Más de 8000 tokens: considera simplificar el preajuste para reducir el consumo de tokens y la latencia.';
 
   @override
-  String get presetFullContent => 'Contenido completo';
-
-  @override
-  String get deletePresetDialogTitle => 'Eliminar ajuste';
+  String get deletePresetDialogTitle => 'Eliminar preajuste';
 
   @override
   String deletePresetConfirm(String presetName) {
-    return '¿Estás seguro de que quieres eliminar el ajuste \"$presetName\"?';
-  }
-
-  @override
-  String presetDeletedSuccess(String presetName) {
-    return 'Eliminado: $presetName';
+    return '¿Eliminar el preajuste «$presetName»?';
   }
 
   @override
   String importFailedError(String error) {
-    return 'Fallo al importar: $error';
+    return 'Error al importar: $error';
   }
 
   @override
   String deleteFailedError(String error) {
-    return 'Fallo al eliminar: $error';
+    return 'Error al eliminar: $error';
   }
 
   @override
@@ -1779,25 +1470,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get versionLabel => 'Versión:';
 
   @override
-  String get descriptionLabel => 'Descripción:';
-
-  @override
-  String get systemPromptLabel => 'Mensaje del sistema:';
-
-  @override
-  String get closeButton => 'Cerrar';
-
-  @override
   String loadPresetsFailed(String error) {
-    return 'Fallo al cargar ajustes: $error';
-  }
-
-  @override
-  String get roleCardGeneratorLink => 'Generador de cartas de rol';
-
-  @override
-  String openLinkFailed(String error) {
-    return 'Error al abrir el enlace: $error';
+    return 'Error al cargar preajustes: $error';
   }
 
   @override
@@ -1813,37 +1487,37 @@ class AppLocalizationsEs extends AppLocalizations {
   String get changeBackgroundImage => 'Cambiar fondo';
 
   @override
-  String get selectBackgroundImageDesc => 'Elige una imagen para el fondo del chat';
+  String get selectBackgroundImageDesc => 'Elige una imagen de fondo personalizada para las conversaciones';
 
   @override
   String get currentBackgroundImage => 'Imagen de fondo establecida';
 
   @override
-  String get clear => 'Limpiar';
+  String get clear => 'Vaciar';
 
   @override
   String get backgroundOpacity => 'Opacidad del fondo';
 
   @override
-  String get backgroundOpacityDesc => 'Ajusta la transparencia de la imagen de fondo';
+  String get backgroundOpacityDesc => 'Ajusta la opacidad de la imagen de fondo';
 
   @override
-  String get selectImageFailed => 'Fallo al seleccionar imagen';
+  String get selectImageFailed => 'Error al seleccionar la imagen';
 
   @override
   String get clearBackgroundImage => 'Quitar fondo';
 
   @override
-  String get clearBackgroundImageConfirm => '¿Estás seguro de que quieres quitar la imagen de fondo?';
+  String get clearBackgroundImageConfirm => '¿Quitar la imagen de fondo actual?';
 
   @override
   String get birthday => 'Cumpleaños';
 
   @override
-  String get birthdayHint => 'Selecciona tu fecha de nacimiento';
+  String get birthdayHint => 'Selecciona tu cumpleaños';
 
   @override
-  String get selectBirthday => 'Seleccionar fecha';
+  String get selectBirthday => 'Seleccionar cumpleaños';
 
   @override
   String get toolManagement => 'Gestión de herramientas';
@@ -1855,19 +1529,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get addTimeToPrompt => 'Hora';
 
   @override
-  String get addTimeToPromptDesc => 'Obtener hora actual';
+  String get addTimeToPromptDesc => 'Obtener la fecha y hora actuales';
 
   @override
   String get builtinCalculator => 'Calculadora';
 
   @override
-  String get builtinCalculatorDesc => 'Evaluar operaciones aritméticas';
+  String get builtinCalculatorDesc => 'Realizar cálculos matemáticos y aritméticos';
 
   @override
   String get builtinTextTools => 'Herramientas de texto';
 
   @override
-  String get builtinTextToolsDesc => 'Comparar y contar texto';
+  String get builtinTextToolsDesc => 'Comparar diferencias y calcular estadísticas de texto';
 
   @override
   String get builtinDateMath => 'Cálculo de fechas';
@@ -1885,40 +1559,28 @@ class AppLocalizationsEs extends AppLocalizations {
   String get builtinUserProfile => 'Perfil de usuario';
 
   @override
-  String get builtinUserProfileDesc => 'Permite que el modelo lea tu nombre, género y cumpleaños cuando sea necesario';
+  String get builtinUserProfileDesc => 'Permite que el modelo lea tu nombre, género y cumpleaños bajo demanda';
 
   @override
   String get builtinUnitConvert => 'Conversor de unidades';
 
   @override
-  String get builtinUnitConvertDesc => 'Convierte longitud, masa, temperatura y más';
+  String get builtinUnitConvertDesc => 'Convierte unidades comunes de longitud, masa, temperatura y más';
 
   @override
   String get builtinCurrencyConvert => 'Conversor de divisas';
 
   @override
-  String get builtinCurrencyConvertDesc => 'Compara y convierte divisas con las tasas diarias de UnionPay, Visa y Mastercard (en línea)';
+  String get builtinCurrencyConvertDesc => 'Compara y convierte divisas con las tasas diarias de UnionPay, Visa y Mastercard';
 
   @override
   String get worldInfo => 'Información del mundo';
-
-  @override
-  String get worldInfoPreview => 'Vista previa de activación';
 
   @override
   String get worldInfoBackground => 'Trasfondo del mundo';
 
   @override
   String get worldInfoInjectionNotice => 'Lo siguiente es información de trasfondo del mundo, no un mensaje del usuario. Úsala con naturalidad; no la repitas literalmente.';
-
-  @override
-  String get worldInfoEntryCategoryLabel => 'Categoría';
-
-  @override
-  String get worldInfoEntryMatchLabel => 'Coincidencia';
-
-  @override
-  String get worldInfoEntryPositionLabel => 'Posición';
 
   @override
   String get worldInfoEntryPriorityLabel => 'Prioridad';
@@ -1933,7 +1595,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get worldInfoEntryStickyLabel => 'Permanencia';
 
   @override
-  String get worldInfoEntryCooldownLabel => 'Recarga';
+  String get worldInfoEntryCooldownLabel => 'Enfriamiento';
 
   @override
   String get worldInfoEntryRecursionLabel => 'Recursión';
@@ -1954,7 +1616,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get worldInfoCategoryEvent => 'Evento';
 
   @override
-  String get worldInfoCategoryLore => 'Lore';
+  String get worldInfoCategoryLore => 'Trasfondo';
 
   @override
   String get worldInfoCategoryOther => 'Otro';
@@ -1990,7 +1652,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get worldInfoSkipMissingSecondaryKey => 'Clave secundaria no encontrada';
 
   @override
-  String get worldInfoSkipCooldown => 'En recarga';
+  String get worldInfoSkipCooldown => 'En enfriamiento';
 
   @override
   String get worldInfoSkipProbability => 'No superó la probabilidad';
@@ -2017,9 +1679,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get worldInfoNoMatches => 'Ninguna entrada coincide';
-
-  @override
-  String get worldInfoRun => 'Ejecutar vista previa';
 
   @override
   String get lumenflowInvalidArchive => 'Archivo LumenFlow no válido';
@@ -2079,22 +1738,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get presetSectionUserProfile => 'Perfil del usuario';
 
   @override
-  String get presetDetailOverview => 'Resumen';
-
-  @override
-  String get presetDetailExample => 'Diálogo de ejemplo';
-
-  @override
-  String get presetDetailNoWorldInfo => 'Esta tarjeta no tiene información del mundo.';
-
-  @override
-  String get presetDetailNoExample => 'No hay diálogo de ejemplo.';
+  String get presetDetailNoWorldInfo => 'Esta tarjeta de personaje no tiene información del mundo configurada.';
 
   @override
   String get presetDetailNoIllustration => 'Sin ilustración';
-
-  @override
-  String get presetDetailViewIllustration => 'Ver ilustración';
 
   @override
   String presetDetailWorldInfoStats(int entries, int scanDepth, int budget) {
@@ -2123,9 +1770,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get addMcpServer => 'Añadir servidor MCP';
 
   @override
-  String get editMcpServer => 'Editar servidor MCP';
-
-  @override
   String get deleteMcpServer => 'Eliminar servidor MCP';
 
   @override
@@ -2133,9 +1777,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get mcpServerUrl => 'URL del servidor';
-
-  @override
-  String get mcpTransportLabel => 'Transporte';
 
   @override
   String get mcpTestConnection => 'Probar conexión';
@@ -2149,7 +1790,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mcpNoToolsReturned => 'Conectado, sin herramientas';
 
   @override
-  String get mcpInvalidConfig => 'Ingresa un nombre y una URL válida';
+  String get mcpInvalidConfig => 'Introduce un nombre y una URL válida';
 
   @override
   String get mcpHeadersTitle => 'Cabeceras';
@@ -2158,7 +1799,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get addHeader => 'Añadir cabecera';
 
   @override
-  String get headerKeyPlaceholder => 'Clave (ej. Authorization)';
+  String get headerKeyPlaceholder => 'Clave (p. ej., Authorization)';
 
   @override
   String get headerValuePlaceholder => 'Valor';
@@ -2179,7 +1820,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get startChat => 'Iniciar chat';
 
   @override
-  String get editPreset => 'Editar ajuste';
+  String get editPreset => 'Editar preajuste';
 
   @override
   String get enablePlatform => 'Usar este proveedor';
@@ -2191,13 +1832,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get defaultModelLabel => 'Modelo predeterminado';
 
   @override
-  String get addCustomModel => 'Añadir modelo';
-
-  @override
   String get userProfileSummarySubtitle => 'Perfil, género y cumpleaños';
 
   @override
-  String get pinnedConversations => 'Fijados';
+  String get pinnedConversations => 'Fijadas';
 
   @override
   String get recentConversations => 'Recientes';
@@ -2216,7 +1854,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String presetIssueGrowthInvalid(String name) {
-    return 'La configuración de crecimiento de \"$name\" no es válida o está dañada; se cargó como tarjeta estándar';
+    return 'La configuración de crecimiento de «$name» no es válida o está dañada; se cargó como tarjeta estándar';
   }
 
   @override
@@ -2239,9 +1877,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get growthCurrentStage => 'Etapa actual';
-
-  @override
   String get growthEndingBadge => 'Final';
 
   @override
@@ -2254,7 +1889,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get growthMilestonesSection => 'Hitos de crecimiento';
 
   @override
-  String get growthMilestonesEmpty => 'Aún no hay transiciones de etapa. Sigue conversando para avanzar.';
+  String get growthMilestonesEmpty => 'Aún no se han alcanzado hitos; el progreso se actualiza automáticamente durante la conversación.';
 
   @override
   String get growthControlsSection => 'Controles de crecimiento';
@@ -2278,7 +1913,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get growthResetTitle => 'Restablecer progreso de crecimiento';
 
   @override
-  String get growthResetConfirm => '¿Restablecer las etapas, métricas e hitos de esta conversación a sus valores iniciales? Los mensajes no se eliminarán.';
+  String get growthResetConfirm => '¿Restablecer la etapa, las métricas de crecimiento y los hitos de esta conversación? Los mensajes se conservarán.';
 
   @override
   String get growthMemoryCompressionOffHint => 'El crecimiento automático requiere activar «Compresión de memoria». Aún puedes cambiar de etapa manualmente.';
@@ -2294,7 +1929,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get growthSpoilerToggle => 'Mostrar crecimiento completo y lore oculto';
+  String get growthSpoilerToggle => 'Mostrar crecimiento completo y trasfondo oculto';
 
   @override
   String get growthStagesOverview => 'Resumen de etapas';
@@ -2305,9 +1940,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get growthLockedEntryTitle => 'Lore bloqueado';
-
-  @override
   String growthUnlockedProgress(int unlocked, int total) {
     return 'Desbloqueado $unlocked / $total';
   }
@@ -2316,7 +1948,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get growthSimulatorStage => 'Simular etapa';
 
   @override
-  String get growthPlaythroughNote => 'El progreso de crecimiento solo se guarda en esta conversación. Los chats nuevos siempre empiezan desde cero.';
+  String get growthPlaythroughNote => 'El progreso de crecimiento se guarda por conversación; las conversaciones nuevas empiezan desde la etapa inicial.';
 
   @override
   String get growthManualSwitchReason => 'Cambio manual de etapa';
@@ -2334,45 +1966,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get builtinWebSearch => 'Búsqueda y obtención web';
 
   @override
-  String get builtinWebSearchDesc => 'Busca localmente en Bing y Baidu y lee el contenido web sin clave API';
-
-  @override
-  String get webSearchConfigTitle => 'Configuración de búsqueda y obtención web';
-
-  @override
-  String get webSearchConfigDesc => 'Utiliza las API oficiales de DeepSeek (/v1/tools/search y /v1/tools/fetch) para ofrecer búsqueda en vivo y extracción de contenido en Markdown.';
-
-  @override
-  String get webSearchApiKeyLabel => 'Clave API de DeepSeek';
-
-  @override
-  String get webSearchApiKeyPlaceholder => 'Introduce la clave API de DeepSeek (sk-...)';
-
-  @override
-  String get webSearchConfigured => 'Clave API de DeepSeek configurada';
-
-  @override
-  String get webSearchNotConfigured => 'Clave API de DeepSeek sin configurar';
-
-  @override
-  String get webSearchConfigureButton => 'Configurar';
-
-  @override
-  String get webSearchFillFromPlatform => 'Rellenar desde la plataforma DeepSeek';
-
-  @override
-  String get webSearchTestConnection => 'Probar conexión';
-
-  @override
-  String get webSearchTesting => 'Probando...';
-
-  @override
-  String webSearchTestSuccess(int count) {
-    return 'Conexión exitosa ($count resultados devueltos)';
-  }
-
-  @override
-  String get webSearchApiKeyRequired => 'Introduce primero una clave API de DeepSeek';
+  String get builtinWebSearchDesc => 'Busca en Bing y Baidu y extrae el contenido limpio de páginas web';
 
   @override
   String get studioCreateCharacterCard => 'Nueva tarjeta de personaje';
@@ -2431,10 +2025,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get studioNewBlankCard => 'Nueva tarjeta en blanco';
 
   @override
-  String get studioNoDrafts => 'Aún no hay borradores. Se guardan automáticamente al editar.';
+  String get studioNoDrafts => 'Aún no hay borradores guardados. Se guardan automáticamente al editar.';
 
   @override
-  String get studioCurrentDraftSuffix => ' (Actual)';
+  String get studioCurrentDraftSuffix => ' (actual)';
 
   @override
   String studioDraftUpdatedAt(Object day, Object month, Object time) {
@@ -2445,7 +2039,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get studioEditModeSection => 'Modo de edición';
 
   @override
-  String get studioEditModeFooter => 'El formulario estructurado genera XML <system_instruction> estándar; cambia a modo Sin formato para editar XML o TXT.';
+  String get studioEditModeFooter => 'El formulario estructurado genera XML <system_instruction> estándar automáticamente; cambia al modo Sin formato para editar o pegar XML / TXT.';
 
   @override
   String get studioModeStructured => 'Formulario';
@@ -2466,13 +2060,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get studioRoleNameLabel => 'Nombre del personaje';
 
   @override
-  String get studioRoleNamePlaceholder => 'ej. Lu Yao';
+  String get studioRoleNamePlaceholder => 'p. ej., Lu Yao';
 
   @override
   String get studioRoleNameEnLabel => 'Nombre en inglés / Alias (opcional)';
 
   @override
-  String get studioRoleNameEnPlaceholder => 'ej. Aria';
+  String get studioRoleNameEnPlaceholder => 'p. ej., Aria';
 
   @override
   String get studioIdentityLabel => 'Identidad';
@@ -2577,7 +2171,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get studioVisualAssetsSection => 'Avatar e ilustración';
 
   @override
-  String get studioVisualAssetsFooter => 'Compatible con PNG / JPG / WebP. Se normaliza automáticamente (avatar 1:1, ilustración vertical transparente).';
+  String get studioVisualAssetsFooter => 'Admite PNG, JPG y WebP. Las imágenes se normalizan automáticamente (avatar 1:1, ilustración vertical en PNG con fondo transparente).';
 
   @override
   String get studioAvatarTitle => 'Avatar';
@@ -2604,7 +2198,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get studioWorldInfoSwitchFooter => 'Incluye world_info.json para inyectar trasfondo dinámicamente por palabras clave.';
 
   @override
-  String get studioWorldInfoEnable => 'Activar World Info';
+  String get studioWorldInfoEnable => 'Activar información del mundo';
 
   @override
   String get studioWorldInfoGlobalSection => 'Trasfondo global y presupuesto';
@@ -2629,7 +2223,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String studioWorldInfoEntriesSection(Object count) {
-    return 'Entradas de World Info ($count)';
+    return 'Entradas de información del mundo ($count)';
   }
 
   @override
@@ -2639,10 +2233,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get studioWorldInfoAddEntry => 'Nueva entrada';
 
   @override
-  String get studioWorldInfoEmptyEntries => 'Sin entradas. Pulsa \"Nueva entrada\" para crear una.';
+  String get studioWorldInfoEmptyEntries => 'Aún no hay entradas de información del mundo. Toca «Nueva entrada» para crear una.';
 
   @override
-  String get studioWorldInfoNoMatch => 'No hay entradas coincidentes.';
+  String get studioWorldInfoNoMatch => 'No se encontraron entradas coincidentes.';
 
   @override
   String studioWorldInfoEntrySummary(Object keys, Object priority) {
@@ -2685,7 +2279,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get studioWiEntryTitleLabel => 'Título';
 
   @override
-  String get studioWiEntryTitlePlaceholder => 'ej. Leyes del puerto';
+  String get studioWiEntryTitlePlaceholder => 'p. ej., Leyes del puerto';
 
   @override
   String get studioWiEntryKeysLabel => 'Claves principales (coma o salto de línea)';
@@ -2727,10 +2321,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get studioWiEntryPosition => 'Posición';
 
   @override
-  String get studioWiPosBeforePreset => 'Antes de tarjeta';
+  String get studioWiPosBeforePreset => 'Antes de la tarjeta';
 
   @override
-  String get studioWiPosAfterPreset => 'Después de tarjeta';
+  String get studioWiPosAfterPreset => 'Después de la tarjeta';
 
   @override
   String get studioWiPosAtDepth => 'A profundidad';
@@ -2757,13 +2351,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get studioWiEntryGroupPlaceholder => 'Opcional';
 
   @override
-  String get studioWiEntryProbability => 'Probabilidad (0-100)';
+  String get studioWiEntryProbability => 'Probabilidad (0–100)';
 
   @override
-  String get studioWiEntrySticky => 'Turnos fijos (Sticky)';
+  String get studioWiEntrySticky => 'Turnos de permanencia';
 
   @override
-  String get studioWiEntryCooldown => 'Enfriamiento (Cooldown)';
+  String get studioWiEntryCooldown => 'Turnos de enfriamiento';
 
   @override
   String get studioWiCatCharacter => 'Personaje';
@@ -2799,25 +2393,25 @@ class AppLocalizationsEs extends AppLocalizations {
   String get studioGrowthIntimacySection => 'Eje de afinidad integrado';
 
   @override
-  String get studioGrowthIntimacyLabel => 'Etiqueta visible (por defecto Afinidad)';
+  String get studioGrowthIntimacyLabel => 'Etiqueta visible (por defecto: Afinidad)';
 
   @override
-  String get studioGrowthIntimacyLabelPh => 'ej. Confianza / Vínculo';
+  String get studioGrowthIntimacyLabelPh => 'p. ej., Confianza / Vínculo';
 
   @override
   String get studioGrowthIntimacyDesc => 'Guía semántica (para el modelo)';
 
   @override
-  String get studioGrowthIntimacyDescPh => 'ej. Cercanía y confianza, no necesariamente romance';
+  String get studioGrowthIntimacyDescPh => 'p. ej., Cercanía y confianza, no necesariamente romance';
 
   @override
-  String get studioGrowthInitVal => 'Inicial (0-100)';
+  String get studioGrowthInitVal => 'Inicial (0–100)';
 
   @override
-  String get studioGrowthMaxGain => 'Máx +/turno';
+  String get studioGrowthMaxGain => 'Máx. +/turno';
 
   @override
-  String get studioGrowthMaxLoss => 'Máx -/turno';
+  String get studioGrowthMaxLoss => 'Máx. -/turno';
 
   @override
   String studioGrowthMetricsSection(Object count, Object max) {
@@ -2837,7 +2431,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String studioGrowthMetricSummary(Object hidden, Object initial, Object max, Object min) {
-    return 'Rango $min~$max · Inicial $initial$hidden';
+    return 'Rango $min–$max · Inicial $initial$hidden';
   }
 
   @override
@@ -2965,16 +2559,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get studioGrowthStageAddTransition => 'Añadir transición';
 
   @override
-  String get studioGrowthDefaultTransitionTrigger => 'Ocurre un punto de inflexión en la relación';
-
-  @override
   String get studioGrowthDefaultStageName => 'Primer encuentro';
 
   @override
   String get studioGrowthDefaultStageSummary => 'Encuentro inicial y primeras impresiones.';
 
   @override
-  String get studioInvalidFormatTitle => 'Formato inválido';
+  String get studioInvalidFormatTitle => 'Formato no válido';
 
   @override
   String get studioPreviewOverviewSection => 'Resumen de la tarjeta';
@@ -3035,10 +2626,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get studioPreviewSourceExpand => 'Mostrar código generado';
 
   @override
-  String get studioWorldInfoNameLabel => 'Nombre de World Info';
+  String get studioWorldInfoNameLabel => 'Nombre de la información del mundo';
 
   @override
-  String get studioWorldInfoNamePlaceholder => 'ej. Crónicas del Puerto';
+  String get studioWorldInfoNamePlaceholder => 'p. ej., Crónicas del Puerto';
 
   @override
   String get studioWorldInfoDescLabel => 'Descripción (opcional)';
@@ -3081,7 +2672,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get studioWiEntryTagsPlaceholder => 'clave, facción, ciudad';
 
   @override
-  String get studioWiEntryRegexInvalid => 'Expresión regular inválida en las palabras clave.';
+  String get studioWiEntryRegexInvalid => 'Expresión regular no válida en las palabras clave.';
 
   @override
   String get studioWiUnlockSection => 'Desbloqueo por crecimiento (opcional)';
@@ -3090,7 +2681,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get studioWiUnlockStagesLabel => 'IDs de etapa permitidos (por comas)';
 
   @override
-  String get studioWiUnlockStagesPh => 'ej. stage_2, stage_3';
+  String get studioWiUnlockStagesPh => 'p. ej., stage_2, stage_3';
 
   @override
   String get studioWiUnlockMinIntimacy => 'Afinidad mínima';
@@ -3109,7 +2700,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String studioWiUnlockConditionSyntaxError(Object lines) {
-    return 'Sintaxis inválida: $lines';
+    return 'Sintaxis de condición no válida: $lines';
   }
 
   @override
@@ -3122,13 +2713,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get studioGrowthValidationErrorTitle => 'Problemas en el crecimiento';
 
   @override
-  String get studioGrowthMetricMaxGainLabel => 'Máx. subida / turno';
+  String get studioGrowthMetricMaxGainLabel => 'Incremento máx. / turno';
 
   @override
-  String get studioGrowthMetricMaxLossLabel => 'Máx. bajada / turno';
-
-  @override
-  String get studioGrowthMetricSpanError => 'La subida y bajada máxima deben estar entre 1 y (máx - mín).';
+  String get studioGrowthMetricMaxLossLabel => 'Descenso máx. / turno';
 
   @override
   String get studioGrowthStageInitialRequired => 'Debe mantenerse al menos 1 etapa inicial.';
@@ -3149,7 +2737,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get studioGrowthTransitionTitleLabel => 'Título del hito (opcional)';
 
   @override
-  String get studioGrowthTransitionTitlePh => 'ej. Abriendo el corazón';
+  String get studioGrowthTransitionTitlePh => 'p. ej., Abriendo el corazón';
 
   @override
   String get studioGrowthTransitionPriorityLabel => 'Prioridad (mayor va primero)';
@@ -3167,7 +2755,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get studioGrowthTransitionNarrativeLabel => 'Disparador narrativo (opcional)';
 
   @override
-  String get studioGrowthTransitionNarrativePh => 'ej. Decidir confiar el uno en el otro en crisis';
+  String get studioGrowthTransitionNarrativePh => 'p. ej., Decidir confiar el uno en el otro en crisis';
 
   @override
   String get studioGrowthTransitionBeatLabel => 'Pauta narrativa (opcional)';
@@ -3185,7 +2773,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get studioRawToStructuredConfirmTitle => '¿Cambiar al formulario?';
 
   @override
-  String get studioRawToStructuredConfirmMessage => 'El texto actual no es un XML <system_instruction> estándar. Al volver al formulario se conservarán los campos anteriores. ¿Continuar?';
+  String get studioRawToStructuredConfirmMessage => 'El texto actual no es un XML <system_instruction> estándar o tiene errores de sintaxis. Al volver al formulario se conservarán los campos anteriores. ¿Continuar?';
 
   @override
   String get studioRawToStructuredConfirmAction => 'Cambiar';
@@ -3194,19 +2782,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get studioWiPosSystem => 'Sistema';
 
   @override
-  String get studioCopySuffix => ' (Copia)';
-
-  @override
-  String get studioWiNameLabel => 'Nombre del mundo';
-
-  @override
-  String get studioWiNamePlaceholder => 'p. ej., Lore de Starport';
-
-  @override
-  String get studioWiDescLabel => 'Descripción';
-
-  @override
-  String get studioWiDescPlaceholder => 'Descripción breve';
+  String get studioCopySuffix => ' (copia)';
 
   @override
   String get studioWiMerge => 'Combinar';
@@ -3220,7 +2796,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get studioWiSelectVisible => 'Seleccionar todo';
 
   @override
-  String get studioWiClearSelection => 'Limpiar selección';
+  String get studioWiClearSelection => 'Anular selección';
 
   @override
   String get studioWiEnableSelected => 'Activar selección';
@@ -3233,17 +2809,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String studioWiSelectedCount(int count) {
-    return '$count seleccionados';
+    return '$count seleccionadas';
   }
 
   @override
   String get studioWiLimitError => 'Se superó el límite de información del mundo (máx. 500 entradas, contenido <= 4000, <= 20 claves, regex <= 200, grupo <= 64).';
 
   @override
-  String get studioWiKeysRegexLabel => 'Claves Regex primarias (una por línea)';
+  String get studioWiKeysRegexLabel => 'Claves regex principales (una por línea)';
 
   @override
-  String get studioWiSecondaryRegexLabel => 'Claves Regex secundarias (una por línea, opcional)';
+  String get studioWiSecondaryRegexLabel => 'Claves regex secundarias (una por línea, opcional)';
 
   @override
   String get studioWiTestHint => 'Un mensaje por línea; la última línea es el mensaje actual.';
@@ -3252,7 +2828,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get studioWiTestStageLabel => 'Etapa simulada';
 
   @override
-  String get studioWiTestIntimacyLabel => 'Intimidad simulada';
+  String get studioWiTestIntimacyLabel => 'Afinidad simulada';
 
   @override
   String get studioWiSkipDisabled => 'Desactivada';
@@ -3264,7 +2840,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get studioWiSkipMetricLocked => 'Métrica bloqueada';
 
   @override
-  String get studioWiSkipNoPrimaryKey => 'Sin clave primaria';
+  String get studioWiSkipNoPrimaryKey => 'Sin clave principal';
 
   @override
   String get studioWiSkipMissingSecondaryKey => 'Falta clave secundaria';
@@ -3303,10 +2879,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get studioCopied => 'Copiado al portapapeles';
 
   @override
-  String get studioClearForm => 'Limpiar formulario';
+  String get studioClearForm => 'Vaciar formulario';
 
   @override
-  String get studioClearFormConfirm => '¿Limpiar todos los campos, mundo, crecimiento e imágenes?';
+  String get studioClearFormConfirm => '¿Vaciar todos los campos, la información del mundo, la configuración de crecimiento y las imágenes? Esta acción no se puede deshacer.';
 
   @override
   String studioValidationFailed(String error) {
@@ -3314,10 +2890,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get studioGrowthTextTooLong => 'El texto supera el límite (nombre <= 80, descripción <= 300, overlay <= 2000, etiqueta de intimidad <= 40).';
-
-  @override
-  String get studioAutoSavedIndicator => 'Guardado auto.';
+  String get studioGrowthTextTooLong => 'El texto supera el límite (nombre <= 80, descripción <= 300, superposición <= 2000, etiqueta de afinidad <= 40).';
 
   @override
   String get studioInvalidNumberError => 'Introduce un número entero válido.';
@@ -3349,7 +2922,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String tokenUsageCompact(String input, String output, String total) {
-    return 'Ent $input · Sal $output · Total $total';
+    return 'Ent. $input · Sal. $output · Total $total';
   }
 
   @override
@@ -3361,7 +2934,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get conversationModelSelectorTitle => 'Modelo de esta conversación';
 
   @override
-  String get conversationModelBindingHint => 'Solo aplica a esta conversación; el valor global no cambia';
+  String get conversationModelBindingHint => 'Se aplica solo a esta conversación; el valor global no cambia';
 
   @override
   String conversationModelFollowGlobal(String platform, String model) {
@@ -3369,19 +2942,16 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get conversationModelBoundBadge => 'Propio';
-
-  @override
   String get lumenflowPassphraseRequired => 'Esta copia de seguridad está cifrada. Introduce la contraseña.';
 
   @override
-  String get lumenflowInvalidPassphrase => 'Contraseña incorrecta o archivo de copia dañado.';
+  String get lumenflowInvalidPassphrase => 'Contraseña incorrecta o archivo de copia de seguridad dañado.';
 
   @override
-  String get backupPassphraseSetTitle => 'Establecer contraseña de copia';
+  String get backupPassphraseSetTitle => 'Establecer contraseña de la copia';
 
   @override
-  String get backupPassphraseSetMessage => 'Establece una contraseña para cifrar y proteger tus claves API y datos privados. Guárdala bien: si la olvidas, no podrás recuperar la copia.';
+  String get backupPassphraseSetMessage => 'Establece una contraseña para cifrar y proteger tus claves API y datos privados. Guárdala en un lugar seguro: no podrás recuperar la copia si la pierdes.';
 
   @override
   String get backupPassphrasePlaceholder => 'Introduce la contraseña (mín. 6 caracteres)';
@@ -3396,16 +2966,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get backupPassphraseMismatch => 'Las contraseñas no coinciden.';
 
   @override
-  String get backupPassphraseEnterTitle => 'Introducir contraseña de copia';
+  String get backupPassphraseEnterTitle => 'Introducir contraseña de la copia';
 
   @override
-  String get backupPassphraseEnterMessage => 'Esta copia de seguridad está cifrada. Introduce la contraseña que elegiste al exportarla para continuar.';
+  String get backupPassphraseEnterMessage => 'Esta copia de seguridad está cifrada. Introduce la contraseña de cifrado para continuar.';
 
   @override
   String get backupPassphraseEnterPlaceholder => 'Introduce la contraseña';
 
   @override
-  String get backupPassphraseEmpty => 'Por favor, introduce la contraseña.';
+  String get backupPassphraseEmpty => 'Introduce la contraseña.';
 
   @override
   String get backupPassphraseUnlock => 'Desbloquear y continuar';
@@ -3420,17 +2990,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get skillsSectionFooter => 'Importa archivos SKILL.md o paquetes ZIP para que la IA cargue automáticamente los flujos y referencias adecuados cuando los necesite.';
 
   @override
-  String get skillsEmptyTitle => 'Sin habilidades importadas';
-
-  @override
-  String get skillsEmptyDesc => 'Admite un archivo SKILL.md individual o un paquete ZIP con SKILL.md y documentos de referencia.';
-
-  @override
   String get skillsImportAction => 'Importar habilidad (SKILL.md / ZIP)';
 
   @override
   String skillsImportSuccess(String name) {
-    return 'Habilidad \"$name\" importada';
+    return 'Habilidad «$name» importada';
   }
 
   @override
@@ -3456,7 +3020,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String skillsOverwriteConfirm(String name) {
-    return 'Ya existe una habilidad llamada \"$name\". ¿Deseas sobrescribirla con el nuevo archivo?';
+    return 'Ya existe una habilidad llamada «$name». ¿Sobrescribirla con la versión importada?';
   }
 
   @override
@@ -3467,7 +3031,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String skillsDeleteConfirm(String name) {
-    return '¿Eliminar la habilidad \"$name\" y sus documentos adjuntos?';
+    return '¿Eliminar la habilidad «$name» y sus archivos de referencia incluidos? Esta acción no se puede deshacer.';
   }
 
   @override
@@ -3485,7 +3049,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get accentColor => 'Color de acento';
 
   @override
-  String get accentColorDesc => 'Elige el color principal de la aplicación';
+  String get accentColorDesc => 'Elige el color de acento de la aplicación; los cambios se aplican al instante';
 
   @override
   String get accentColorBlue => 'Azul';

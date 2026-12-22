@@ -1,36 +1,34 @@
 {
   "@@locale": "ja",
   "appTitle": "LumenFlow",
-  "appSubtitle": "AIとチャット",
-  "chat": "チャット",
+  "appSubtitle": "専属 AI との対話",
   "settings": "設定",
   "about": "アプリについて",
   "conversations": "会話履歴",
   "newConversation": "新しい会話",
-  "noConversations": "まだ会話がありません",
+  "noConversations": "会話履歴がありません",
   "searchConversations": "会話を検索",
   "searchNoResults": "一致する会話がありません",
   "searchMessages": "メッセージを検索",
-  "messageSearchHint": "キーワードを入力して会話内を検索",
+  "messageSearchHint": "この会話内を検索",
   "messageSearchNoResults": "一致するメッセージがありません",
   "createNewConversation": "新しい会話を開始",
-  "aiAssistant": "AIアシスタント",
-  "startChatting": "AIとのチャットを開始しましょう！",
-  "pleaseConfigureAPI": "チャットを始めるには、まずAPI設定を行ってください",
+  "aiAssistant": "AI アシスタント",
+  "startChatting": "新しい会話を開始",
+  "pleaseConfigureAPI": "会話を始めるには、先に API 設定を完了してください。",
   "settingsButton": "設定",
   "needConfiguration": "設定が必要です",
-  "configureAPIPrompt": "設定画面でAPIエンドポイントとキーを構成してください",
+  "configureAPIPrompt": "「設定」で API エンドポイントと API キーを設定してください。",
   "cancel": "キャンセル",
   "confirm": "確認",
   "save": "保存",
   "delete": "削除",
-  "edit": "編集",
   "ok": "OK",
   "goToSettings": "設定へ移動",
   "clearConversation": "現在の会話をクリア",
-  "clearConversationConfirm": "現在の会話のすべてのメッセージをクリアしてもよろしいですか？",
+  "clearConversationConfirm": "現在の会話のすべてのメッセージをクリアしますか？この操作は元に戻せません。",
   "deleteConversation": "会話を削除",
-  "deleteConversationConfirm": "「{title}」の会話を削除してもよろしいですか？この操作は元に戻せません。",
+  "deleteConversationConfirm": "会話「{title}」を削除しますか？この操作は元に戻せません。",
   "@deleteConversationConfirm": {
     "placeholders": {
       "title": {
@@ -40,23 +38,11 @@
   },
   "editConversationTitle": "会話タイトルを編集",
   "enterConversationTitle": "会話タイトルを入力",
-  "saveSuccess": "保存に成功しました",
-  "settingsSaved": "設定が保存されました",
   "saveFailed": "保存に失敗しました",
-  "saveError": "設定の保存中にエラーが発生しました: {error}",
-  "@saveError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "resetSettings": "設定をリセット",
-  "resetSettingsConfirm": "デフォルト設定を復元してもよろしいですか？現在のすべての構成がクリアされます。",
   "exportSettings": "設定をエクスポート",
-  "exportSuccess": "エクスポートに成功しました",
-  "exportLocation": "設定は {location} に正常にエクスポートされました:\n{path}",
-  "exportSaved": "選択した場所に保存しました",
+  "exportSuccess": "エクスポート完了",
+  "exportLocation": "設定を {location} にエクスポートしました:\n{path}",
+  "exportSaved": "指定した場所に保存しました",
   "@exportLocation": {
     "placeholders": {
       "location": {
@@ -68,7 +54,7 @@
     }
   },
   "exportFailed": "エクスポートに失敗しました",
-  "exportError": "設定のエクスポート中にエラーが発生しました: {error}\n\nアプリがストレージへのアクセス許可を持っていること、および利用可能なストレージ容量を確認してください。",
+  "exportError": "設定のエクスポートに失敗しました: {error}\n\nストレージ権限と空き容量をご確認ください。",
   "@exportError": {
     "placeholders": {
       "error": {
@@ -79,21 +65,21 @@
   "importConversation": "会話をインポート",
   "conversationImportSuccess": "会話をインポートしました。",
   "conversationImportFailed": "会話のインポートに失敗しました",
-  "conversationImportInvalid": "有効な LumenFlow 会話パッケージではありません。",
+  "conversationImportInvalid": "無効な LumenFlow 会話ファイルです。",
   "importSettings": "設定をインポート",
-  "importSettingsConfirm": "これにより現在の設定が上書きされます。本当にインポートしますか？",
-  "importSuccess": "インポートに成功しました",
-  "settingsImported": "設定が正常にインポートされました。",
+  "importSettingsConfirm": "現在の設定が上書きされます。続行しますか？",
+  "importSuccess": "インポート完了",
+  "settingsImported": "設定をインポートしました。",
   "exportFullBackup": "フルバックアップ",
-  "exportFullBackupDesc": "全会話・記憶・グローバル記憶・キャラカード・添付ファイル・プロフィール・設定（APIキー含む）を一括保存",
+  "exportFullBackupDesc": "全会話・メモリ・グローバルメモリ・キャラクターカード・添付ファイル・プロフィール・設定（API キーを含む）を一括エクスポート",
   "importFullBackup": "フルバックアップから復元",
-  "importFullBackupDesc": ".lumenflow フルバックアップからすべてのローカルデータを復元",
-  "importFullBackupConfirm": "ローカルの全会話・記憶・グローバル記憶・カスタムキャラカード・添付ファイル・設定が上書きされます（APIキーはOSの安全なストレージに暗号化保存されます）。復元しますか？",
-  "fullBackupInProgress": "フルバックアップを作成中...",
-  "fullBackupRestoring": "フルバックアップを復元中...",
-  "fullBackupRestored": "{conversations} 件の会話、{memories} 件のグローバル記憶、および全添付ファイル・キャラカード・設定を復元しました。全画面を最新化するためアプリの再起動をおすすめします。",
+  "importFullBackupDesc": ".lumenflow フルバックアップファイルからすべてのローカルデータを復元",
+  "importFullBackupConfirm": "ローカルの全会話・メモリ・グローバルメモリ・カスタムキャラクターカード・添付ファイル・設定が上書きされます（API キーは OS の暗号化ストレージに保存されます）。復元を続行しますか？",
+  "fullBackupInProgress": "フルバックアップを作成中…",
+  "fullBackupRestoring": "フルバックアップを復元中…",
+  "fullBackupRestored": "{conversations} 件の会話、{memories} 件のグローバルメモリ、およびすべての添付ファイル・キャラクターカード・設定を復元しました。すべての画面に反映するため、アプリを再起動してください。",
   "importFailed": "インポートに失敗しました",
-  "importError": "設定のインポート中にエラーが発生しました: {error}",
+  "importError": "設定のインポートに失敗しました: {error}",
   "@importError": {
     "placeholders": {
       "error": {
@@ -102,7 +88,7 @@
     }
   },
   "error": "エラー",
-  "responseInterrupted": "応答が中断されました。アプリが予期せず終了した可能性があります",
+  "responseInterrupted": "生成が中断されました。アプリが予期せず終了した可能性があります。",
   "yesterday": "昨日",
   "daysAgo": "{days}日前",
   "@daysAgo": {
@@ -117,68 +103,49 @@
   "unpinConversation": "ピン留めを解除",
   "deleteConversation2": "会話を削除",
   "userInfo": "ユーザー情報",
-  "userProfile": "ユーザープロファイル",
-  "userProfileDesc": "アバターとユーザー名を設定",
-  "basicSettings": "基本設定",
-  "apiType": "APIタイプ",
-  "openaiApi": "OpenAI API",
-  "geminiApi": "Gemini API",
-  "deepseekApi": "DeepSeek API",
-  "claudeApi": "Claude API",
-  "siliconflowApi": "SiliconFlow API",
-  "minimaxApi": "MiniMax API",
-  "zhipuApi": "ZhipuAI API",
-  "kimiApi": "Kimi API",
-  "lmsApi": "LM-Studio API",
-  "grokApi": "Grok API",
-  "openrouterApi": "OpenRouter API",
-  "otherApi": "Other API",
-  "mimoApi": "XiaoMi MiMo API",
-  "apiTypeDesc": "AIサービスプロバイダーを選択",
-  "apiEndpoint": "APIエンドポイント",
-  "apiEndpointPlaceholder": "APIエンドポイントURLを入力",
-  "apiEndpointDesc": "例: https://api.openai.com/v1",
-  "apiKey": "APIキー",
-  "apiKeyPlaceholder": "APIキー",
-  "apiKeyDesc": "AIサービスプロバイダーから取得した認証キー",
+  "userProfile": "ユーザープロフィール",
+  "apiType": "API タイプ",
+  "apiEndpoint": "API エンドポイント",
+  "apiEndpointPlaceholder": "API エンドポイント URL を入力",
+  "apiKey": "API キー",
+  "apiKeyPlaceholder": "API キーを入力",
   "modelSettings": "モデル設定",
   "model": "モデル",
   "modelPlaceholder": "モデル名を入力",
-  "modelDesc": "例: gpt-6.1-sol, deepseek-flash",
   "maxTokens": "最大トークン数",
   "maxTokensPlaceholder": "最大トークン数を入力",
-  "maxTokensDesc": "単一応答の長さを制限します。推奨値: 6000-10000",
+  "maxTokensDesc": "1回の応答の最大トークン数を制限します（推奨値: 6000–10000）",
   "systemPrompt": "システムプロンプト",
   "systemPromptPlaceholder": "システムプロンプトを入力",
-  "systemPromptDesc": "例: 必ず日本語で回答してください",
+  "systemPromptDesc": "モデルの全般的な動作を定義します（例: 必ず日本語で回答してください）",
   "temperature": "温度",
-  "temperatureDesc": "応答のランダム性を制御します（0.0-2.0）。値が高いほど創造的な応答になります",
-  "historyConversation": "履歴会話",
+  "temperatureDesc": "生成のランダム性を制御します（0.0–2.0）。値が低いほど一貫性が高く、高いほど創造的になります",
+  "historyConversation": "会話履歴",
   "enableHistory": "履歴を有効化",
-  "enableHistoryDesc": "有効にすると、AIは以前の会話コンテキストを記憶し、より連続性のある応答を提供します",
+  "enableHistoryDesc": "有効にすると、これまでの会話コンテキストを参照して一貫性のある応答を生成します",
   "historyRounds": "履歴ラウンド数",
   "historyRoundsPlaceholder": "履歴ラウンド数を入力",
-  "historyRoundsDesc": "AIが記憶する会話ラウンド数。推奨値: 20-60ラウンド。多すぎるとトークン制限を超える可能性があります",
+  "historyRoundsDesc": "コンテキストに保持する履歴ラウンド数（推奨値: 20–60）。大きすぎるとコンテキスト上限を超える場合があります",
   "memoryCompression": "メモリ圧縮",
-  "memoryCompressionDesc": "長い会話の前情、約定、却下された案を自動で整理します。端末内にのみ保存されます",
-  "memoryCompressing": "メモリを整理中…",
-  "memoryCompressingProgress": "メモリを整理中 {current}/{total}…",
-  "memoryCompressionFailed": "メモリの整理に失敗しました。今回は既存のメモリを使用します",
+  "memoryCompressionDesc": "長い会話の要点、合意事項、却下された案を自動で整理します（端末内にのみ保存）",
+  "memoryCompressing": "会話メモリを整理中…",
+  "memoryCompressingProgress": "会話メモリを整理中（{current}/{total}）…",
+  "memoryCompressionFailed": "メモリの整理に失敗したため、今回は既存のメモリを使用します",
   "viewMemory": "メモリを表示",
   "memoryViewerTitle": "会話メモリ",
   "memoryViewerRoleplayTitle": "キャラクターメモリ",
-  "memoryViewerEmptyTitle": "まだメモリはありません",
-  "memoryViewerEmptyDesc": "長い会話が原文のコンテキスト枠を超えると、AI が前情、約定、却下された案を自動で整理します。",
-  "memoryViewerSummary": "前情",
+  "memoryViewerEmptyTitle": "会話メモリはありません",
+  "memoryViewerEmptyDesc": "会話が原文のコンテキスト枠を超えると、要点、合意事項、却下された案が自動で整理されます。",
+  "memoryViewerSummary": "コンテキスト概要",
   "memoryViewerEmotionalState": "現在の関係と感情",
-  "memoryViewerFacts": "覚えておくべき約定と事実",
-  "memoryViewerSupersededFacts": "廃止された約定",
+  "memoryViewerFacts": "重要な合意と事実",
+  "memoryViewerSupersededFacts": "廃止された合意",
   "memoryViewerRejected": "却下された案",
   "memoryViewerReopened": "再検討中",
   "memoryViewerUpdatedAt": "更新: {time}",
-  "memoryViewerLocalOnly": "メモリは端末内にのみ保存され、会話に合わせて自動更新されます。",
+  "memoryViewerLocalOnly": "会話メモリは端末内にのみ保存され、会話の進行に合わせて自動更新されます。",
   "memoryViewerPendingNotes": "統合待ちのメモ",
-  "memoryKindAgreement": "約定",
+  "memoryKindAgreement": "合意",
   "memoryKindFact": "事実",
   "memoryKindDecision": "決定",
   "memoryKindEmotion": "感情",
@@ -190,33 +157,29 @@
   "memoryViewerRoleplayCharacterState": "キャラクターの状態",
   "memoryViewerRoleplayStoryTime": "物語の時間",
   "memoryViewerRoleplayIntimacy": "親密度",
-  "memoryViewerRoleplayNewMemories": "今回の新しい記憶",
-  "memoryViewerRoleplayUnresolved": "未解決のこと",
+  "memoryViewerRoleplayNewMemories": "今回追加されたメモリ",
+  "memoryViewerRoleplayUnresolved": "未解決の事項",
   "memoryViewerRoleplayStats": "{messages} 件のメッセージ · 約 {minutes} 分",
-  "memoryViewerRoleplayEmptyHint": "会話を続けると、ここに気分、関係、場面、キャラクターの状態、未解決のことが整理されます。",
+  "memoryViewerRoleplayEmptyHint": "会話が進むにつれ、気分、関係段階、現在の場面、キャラクターの状態、未解決の事項が自動で記録されます。",
   "memoryTools": "メモリツール",
   "memoryToolsAuto": "自動",
-  "memoryNoteToolName": "記憶メモ",
-  "memoryNoteToolDesc": "会話中に約定、事実、感情の転換、却下された案を記録します。次回の整理時にメモリへ統合されます。",
-  "memoryRecallToolName": "過去の記憶を検索",
-  "memoryRecallToolDesc": "キーワードで原文ウィンドウ外の過去メッセージと完全なメモリ台帳を検索します。過去メッセージがウィンドウ外に出ると利用できます。",
-  "memoryNoteToolCalling": "モデルが記憶を記録しています…",
-  "memoryNoteToolDone": "記憶を記録しました",
-  "memoryRecallToolCalling": "モデルが過去の記憶を検索しています…",
-  "memoryRecallToolDone": "検索が完了しました",
+  "memoryNoteToolName": "メモリ記録",
+  "memoryNoteToolDesc": "会話中の重要な合意、事実、感情の変化、却下された案を記録し、次回の整理時にメモリへ統合します。",
+  "memoryRecallToolName": "メモリ検索",
+  "memoryRecallToolDesc": "キーワードで原文ウィンドウ外の過去メッセージとメモリ履歴を検索します。",
   "conversationTitle": "会話タイトル",
   "autoGenerateTitle": "タイトル自動生成",
-  "autoGenerateTitleDesc": "数回の会話後に、AIが内容に基づいてタイトルを自動生成します",
+  "autoGenerateTitleDesc": "指定したラウンド数に達すると、会話内容に基づいてタイトルを自動生成します",
   "generateTiming": "生成タイミング",
-  "generateTimingDesc": "タイトルを自動生成するまでの会話ラウンド数を設定",
+  "generateTimingDesc": "タイトル自動生成を実行するまでの会話ラウンド数",
   "rounds": "ラウンド",
-  "appearance": "アプリの外観",
+  "appearance": "外観",
   "followSystem": "システム設定に従う",
-  "followSystemDesc": "システムのカラーモードに自動的に従います",
-  "appColor": "アプリカラー",
+  "followSystemDesc": "システムの外観モードに自動で合わせます",
+  "appColor": "外観モード",
   "lightMode": "ライトモード",
   "darkMode": "ダークモード",
-  "followSystemSetting": "システムに従っています ({mode})",
+  "followSystemSetting": "システムに従う（現在: {mode}）",
   "@followSystemSetting": {
     "placeholders": {
       "mode": {
@@ -224,79 +187,62 @@
       }
     }
   },
-  "selectColorMode": "アプリのカラーモードを選択",
-  "others": "その他",
-  "resetToDefault": "デフォルト設定に戻す",
-  "commonApiEndpoints": "よく使われるAPIエンドポイント",
-  "commonApiEndpointsContent": "OpenAI: https://api.openai.com/v1\n\nDeepSeek: https://api.deepseek.com\n\nAlibaba Cloud: https://dashscope.aliyuncs.com/api/v1\n\n使用するAIサービスプロバイダーに応じて、対応するエンドポイントアドレスを入力してください。",
-  "commonModels": "よく使われるモデル",
-  "commonModelsContent": "OpenAI:\n• gpt-6.1-sol\n• gpt-6-astra\n\nDeepSeek:\n• deepseek-flash\n• deepseek-v4-pro\n\nAPIエンドポイントに応じて対応するモデルを選択してください。",
+  "selectColorMode": "外観モードを選択",
+  "commonApiEndpoints": "主な API エンドポイント",
+  "commonApiEndpointsContent": "OpenAI: https://api.openai.com/v1\n\nDeepSeek: https://api.deepseek.com\n\nAlibaba Cloud: https://dashscope.aliyuncs.com/api/v1\n\nご利用の AI サービスプロバイダーに対応するエンドポイント URL を入力してください。",
   "appInfo": "アプリ情報",
   "version": "バージョン",
   "buildDate": "ビルド日",
   "developer": "開発者",
   "features": "機能",
   "intelligentConversation": "インテリジェント会話",
-  "intelligentConversationDesc": "さまざまなAIモデルとの自然言語による会話をサポート",
+  "intelligentConversationDesc": "複数の主要 AI モデルに対応し、自然な対話体験を提供",
   "fileProcessing": "ファイル処理",
-  "fileProcessingDesc": "画像やドキュメントなど、複数のファイル形式のアップロードをサポート",
+  "fileProcessingDesc": "画像やドキュメントなど、多様な添付ファイルのアップロードと解析に対応",
   "historyRecords": "履歴記録",
-  "historyRecordsDesc": "会話履歴を自動保存し、コンテキストメモリを備える",
+  "historyRecordsDesc": "会話履歴をローカルに自動保存し、複数ターンのコンテキストメモリに対応",
   "customSettings": "カスタム設定",
-  "customSettingsDesc": "APIパラメータ、テーマ、個人設定などを柔軟に構成可能",
+  "customSettingsDesc": "API パラメータ、外観テーマ、各種個人設定を柔軟にカスタマイズ可能",
   "licenses": "ライセンス",
   "sponsor": "スポンサー",
-  "sponsorDesc": "このアプリが役立った場合は、コードをスキャンしてスポンサーし、開発を支援してください",
-  "copyright": "© 2026 幻夢official",
-  "copyrightNotice": "このアプリケーションは学習と研究目的のみを想定しています",
-  "copyrightTerms": "使用前に関連するAPIサービス規約を遵守していることを確認してください",
-  "profileSaved": "ユーザープロファイルが保存されました",
-  "saveProfileError": "ユーザープロファイルの保存中にエラーが発生しました: {error}",
-  "@saveProfileError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "sponsorDesc": "本アプリがお役に立ちましたら、コードをスキャンして継続的な開発・保守をご支援いただけますと幸いです",
+  "copyright": "© 2026 幻梦official",
+  "copyrightNotice": "本アプリは学習および研究目的でのみ提供されています",
+  "copyrightTerms": "ご利用前に、各 AI サービスプロバイダーの利用規約を遵守していることをご確認ください",
   "pickAvatarFailed": "アバターの選択に失敗しました",
   "takePhotoFailed": "写真撮影に失敗しました",
-  "selectEmojiAvatar": "絵文字アバターを選択",
   "selectAvatar": "アバターを選択",
   "selectFromGallery": "ギャラリーから選択",
   "takePhoto": "写真を撮る",
-  "selectEmoji": "絵文字を選択",
   "tapToChangeAvatar": "タップしてアバターを変更",
   "avatarFrame": "アバターフレーム",
-  "avatarFrameSubtitle": "アバターの装飾を選択（すぐに全体へ反映）",
+  "avatarFrameSubtitle": "アバターフレームを選択（変更は即座に反映されます）",
   "avatarFrameNone": "なし",
   "avatarFrameLiquidGlass": "プリズム",
   "avatarFrameSakura": "桜の舞",
   "avatarFrameCatEars": "ねこみみ",
   "avatarFrameButterfly": "幻蝶",
   "username": "ユーザー名",
-  "usernameHint": "AIはこの名前でユーザーを呼びかけます",
+  "usernameHint": "会話中に AI があなたを呼ぶ際の名前",
   "enterYourUsername": "ユーザー名を入力",
   "gender": "性別",
-  "genderHint": "ご自身の性別を選択してください",
+  "genderHint": "性別を選択",
   "male": "男性",
   "female": "女性",
-  "selectGender": "性別を選択",
-  "aboutUserProfile": "ユーザープロファイルについて",
-  "aboutUserProfileContent": "• アバター: 画像または絵文字をアバターとして選択し、チャットインターフェースに表示されます\n• ユーザー名: AIは会話中、この名前でユーザーを呼びかけます\n• すべての情報はローカルにのみ保存され、サーバーにはアップロードされません",
-  "selectPresetRole": "プリセットロールを選択",
-  "selectPresetRoleMessage": "プリセットロールを選択して、対応するシステムプロンプトを適用します",
-  "closePresetMode": "プリセットモードを閉じる",
+  "aboutUserProfileContent": "• アバター: 写真または絵文字を選択でき、チャット画面に表示されます\n• ユーザー名: 会話中に AI がこの名前であなたを呼びかけます\n• プライバシー: すべてのプロフィール情報は端末内にのみ保存され、サーバーには送信されません",
+  "selectPresetRole": "キャラクタープリセットを選択",
+  "selectPresetRoleMessage": "キャラクタープリセットを選択し、対応するシステムプロンプトを適用します",
+  "closePresetMode": "ロールモードを終了",
   "continueAction": "続ける",
-  "deepThinking": "深く考え中",
+  "deepThinking": "深い思考",
   "rolePlay": "ロールプレイ",
   "language": "言語",
   "interfaceLanguage": "インターフェース言語",
-  "selectInterfaceLanguage": "アプリのインターフェース言語を選択",
-  "reasoningDone": "思考しました",
+  "selectInterfaceLanguage": "表示言語を選択",
+  "reasoningDone": "思考完了",
   "reasoningThinking": "思考中",
   "reasoningThinkingWithDuration": "思考中 {duration}",
-  "reasoningDoneWithDuration": "{duration}思考しました",
+  "reasoningDoneWithDuration": "思考完了 {duration}",
   "durationLessThanOneSecond": "1秒未満",
   "durationSeconds": "{seconds}秒",
   "durationMinutes": "{minutes}分",
@@ -309,16 +255,16 @@
   "toolResultShowMore": "すべて表示",
   "toolResultShowLess": "折りたたむ",
   "toolNameGetTime": "現在時刻",
-  "toolNameWebSearch": "ウェブ検索",
-  "toolNameWebFetch": "ウェブページ読取",
-  "toolNameReadAttachment": "添付ファイル読取",
+  "toolNameWebSearch": "Web 検索",
+  "toolNameWebFetch": "Web ページ取得",
+  "toolNameReadAttachment": "添付ファイル読込",
   "toolNameTextCompare": "テキスト比較",
   "toolNameTextStats": "テキスト統計",
-  "toolNameSaveGlobalMemory": "グローバル記憶を保存",
-  "toolNameForgetGlobalMemory": "グローバル記憶を削除",
-  "toolNameRecallOtherChats": "別チャット検索",
+  "toolNameSaveGlobalMemory": "グローバルメモリを保存",
+  "toolNameForgetGlobalMemory": "グローバルメモリを削除",
+  "toolNameRecallOtherChats": "他の会話を検索",
   "toolNameLoadSkill": "スキル読込",
-  "toolNameReadSkillResource": "スキル資料読取",
+  "toolNameReadSkillResource": "スキル資料読込",
   "scrollToBottom": "最下部へ移動",
   "downloadDirectory": "ダウンロードディレクトリ",
   "externalStorageDirectory": "外部ストレージディレクトリ",
@@ -327,7 +273,7 @@
   "unableToLoadImage": "画像を読み込めません",
   "errorPrefix": "エラー",
   "fileTooLarge": "ファイルが大きすぎます",
-  "fileTooLargeMessage": "選択されたファイルの合計サイズ {size} が {limit} の制限を超えています。小さなファイルを選択してください。",
+  "fileTooLargeMessage": "選択したファイルの合計サイズ（{size}）が上限（{limit}）を超えています。より小さいファイルを選択してください。",
   "@fileTooLargeMessage": {
     "placeholders": {
       "size": {
@@ -338,8 +284,8 @@
       }
     }
   },
-  "fileTooLargeWarning": "ファイルサイズ超過警告",
-  "fileTooLargeWarningMessage": "以下のファイルは {limit} の制限を超えているため、正しく処理できない可能性があります:\n\n{files}\n\nアップロードを続けますか？",
+  "fileTooLargeWarning": "ファイルサイズの確認",
+  "fileTooLargeWarningMessage": "以下のファイルは上限（{limit}）を超えているため、正常に処理できない可能性があります:\n\n{files}\n\nアップロードを続行しますか？",
   "@fileTooLargeWarningMessage": {
     "placeholders": {
       "limit": {
@@ -351,7 +297,7 @@
     }
   },
   "noValidFiles": "有効なファイルがありません",
-  "noValidFilesMessage": "ファイルが正常に処理されませんでした。もう一度お試しください。",
+  "noValidFilesMessage": "選択したファイルを処理できませんでした。ファイルを確認のうえ、再度お試しください。",
   "selectFileFailed": "ファイル選択に失敗しました",
   "selectFileFailedMessage": "エラー: {error}",
   "@selectFileFailedMessage": {
@@ -363,39 +309,10 @@
   },
   "user": "ユーザー",
   "ai": "AI",
-  "unknownError": "不明なエラー",
-  "attachmentInfo": "添付ファイル: {fileName} ({fileSize}, {mimeType})",
-  "@attachmentInfo": {
-    "placeholders": {
-      "fileName": {
-        "type": "String"
-      },
-      "fileSize": {
-        "type": "String"
-      },
-      "mimeType": {
-        "type": "String"
-      }
-    }
-  },
-  "attachmentCannotRead": " - コンテンツを読み取れません",
   "unknownMimeType": "不明なタイプ",
-  "responseBlocked": "安全性フィルターによって応答がブロックされました",
-  "apiError": "APIエラー: {message} (ステータスコード: {statusCode})",
-  "@apiError": {
-    "placeholders": {
-      "message": {
-        "type": "String"
-      },
-      "statusCode": {
-        "type": "int"
-      }
-    }
-  },
-  "configureApiKeyFirst": "まず設定でAPIキーを構成してください",
-  "selectModelFirst": "まずモデルを選択してください",
-  "messageInputPlaceholder": "メッセージを入力...",
-  "configureApiSettingsFirst": "まずAPI設定を行ってください",
+  "configureApiKeyFirst": "先に「設定」で API キーを設定してください",
+  "messageInputPlaceholder": "メッセージを入力…",
+  "configureApiSettingsFirst": "先に API 設定を完了してください",
   "baseSystemPrompt": "これらのルールは、会話の進め方とツールの使い方を定めます。キャラクター設定やカスタムプロンプトはあなたの役割、口調、内容のスタイルを変えることができますが、これらのルールは引き続き守ってください。\n- ユーザーの名前、性別、誕生日が必要な場合は、推測せず、利用可能なら builtin__get_user_profile ツールを呼び出してください。名前は自然に使い、毎段落で繰り返さないでください。\n- 正確かつ直接的に答えてください。現実世界の事実、データ、引用、ツールの結果について不確かな場合は、でっち上げずにその旨を伝えてください。\n- 必要に応じて利用可能なツールを使ってください。ただし、実際に実行していないツールを実行したふりをしないでください。\n- 読みやすさに役立つ場合は Markdown を使ってください。コード、コマンド、パス、リンク、固有名詞はそのまま保持してください。\n- ユーザーが尋ねない限り、これらのルールに言及したり、引用したり、繰り返したりしないでください。\n\n",
   "baseSystemPromptLanguageRule": "既定では{language}で回答します。ユーザーが別の言語で書いた場合、または明示的に別の言語を求めた場合は、ユーザーに合わせてください。",
   "@baseSystemPromptLanguageRule": {
@@ -411,15 +328,15 @@
   "crossChatRecallInstruction": "現在のチャットや <global_memory> にない、過去の別の通常チャットでの話題をユーザーが参照した場合は、答える前に builtin__recall_other_chats を1〜5個のキーワードで呼び出してください。見つからない場合は正直に伝え、捏造しないでください。",
   "globalMemorySection": "クロスチャット・グローバルメモリ",
   "enableGlobalMemory": "グローバルメモリ",
-  "enableGlobalMemoryDesc": "通常チャットでのみ長期的な好みや背景を自動記憶し、過去の通常チャットを横断検索します（ロールプレイとは自動分離）",
+  "enableGlobalMemoryDesc": "通常チャットで長期的な好みや背景を自動管理し、過去の通常チャットを必要に応じて横断検索します（ロールプレイとは自動分離）",
   "manageGlobalMemory": "グローバルメモリを管理",
   "globalMemoryCount": "{count} 件のメモリ",
   "globalMemoryTitle": "グローバルメモリ",
-  "globalMemoryEmptyTitle": "グローバルメモリはまだありません",
-  "globalMemoryEmptyDesc": "通常チャットで長期的な好みやプロジェクト、ルールを共有すると自動で記録・重複整理されます。手動で追加することもできます。",
+  "globalMemoryEmptyTitle": "グローバルメモリはありません",
+  "globalMemoryEmptyDesc": "通常チャットで共有した長期的な好み、プロジェクト背景、ルールが自動で記録・重複整理されます。手動での追加や編集も可能です。",
   "globalMemoryAdd": "メモリを追加",
   "globalMemoryEdit": "メモリを編集",
-  "globalMemoryContentPlaceholder": "会話をまたいで記憶させたい好み、背景、プロジェクト、ルールを入力",
+  "globalMemoryContentPlaceholder": "会話をまたいで保持したい好み、背景、プロジェクト、ルールを入力",
   "globalMemoryCategoryLabel": "カテゴリ",
   "globalMemoryCategoryAll": "すべて",
   "globalMemoryCategoryProfile": "プロフィール",
@@ -429,11 +346,11 @@
   "globalMemoryCategoryOther": "その他",
   "globalMemorySourceManual": "手動",
   "globalMemorySourceAuto": "自動",
-  "globalMemoryDeduplicate": "AI 重複整理",
-  "globalMemoryDeduplicating": "整理中...",
-  "globalMemoryDeduplicateDone": "整理完了：更新 {updated} 件、重複削除 {deleted} 件",
-  "globalMemoryDeduplicateNoChange": "重複しているメモリはありません",
-  "globalMemoryDeduplicateFailed": "整理に失敗しました：{error}",
+  "globalMemoryDeduplicate": "スマート重複整理",
+  "globalMemoryDeduplicating": "重複を整理中…",
+  "globalMemoryDeduplicateDone": "整理完了: 更新 {updated} 件、重複削除 {deleted} 件",
+  "globalMemoryDeduplicateNoChange": "重複するグローバルメモリはありません",
+  "globalMemoryDeduplicateFailed": "重複整理に失敗しました: {error}",
   "globalMemoryClearAll": "すべて削除",
   "globalMemoryClearConfirm": "すべてのグローバルメモリを削除しますか？この操作は元に戻せません。",
   "globalMemoryDeleteConfirm": "このグローバルメモリを削除しますか？",
@@ -443,7 +360,12 @@
   "languageNameKo": "韓国語",
   "languageNameEs": "スペイン語",
   "languageNameLzh": "文言",
-  "requestTimeout": "リクエストタイムアウト: サーバー応答が遅すぎます。ネットワーク接続を確認するか、後でもう一度お試しください。エラー詳細: {error}",
+  "languageNameRu": "ロシア語",
+  "languageNameFr": "フランス語",
+  "languageNameDe": "ドイツ語",
+  "languageNamePt": "ポルトガル語",
+  "languageNameAr": "アラビア語",
+  "requestTimeout": "リクエストがタイムアウトしました: サーバーの応答に時間がかかっています。ネットワーク接続を確認するか、しばらくしてから再度お試しください。詳細: {error}",
   "@requestTimeout": {
     "placeholders": {
       "error": {
@@ -451,7 +373,7 @@
       }
     }
   },
-  "networkConnectionFailed": "ネットワーク接続に失敗しました: サーバーに接続できません。ネットワーク接続を確認してください。エラー詳細: {error}",
+  "networkConnectionFailed": "ネットワーク接続に失敗しました: サーバーに接続できません。ネットワーク接続をご確認ください。詳細: {error}",
   "@networkConnectionFailed": {
     "placeholders": {
       "error": {
@@ -459,7 +381,7 @@
       }
     }
   },
-  "securityConnectionFailed": "セキュリティ接続に失敗しました: SSL/TLSハンドシェイクに失敗しました。システム時刻またはネットワーク設定を確認してください。エラー詳細: {error}",
+  "securityConnectionFailed": "安全な接続に失敗しました: SSL/TLS ハンドシェイクエラーが発生しました。システム時刻またはネットワーク設定をご確認ください。詳細: {error}",
   "@securityConnectionFailed": {
     "placeholders": {
       "error": {
@@ -467,7 +389,7 @@
       }
     }
   },
-  "connectionError": "接続エラー: ネットワーク接続の問題が発生しました。ネットワーク設定を確認してください。エラー詳細: {error}",
+  "connectionError": "接続エラー: ネットワークに問題が発生しました。ネットワーク設定をご確認ください。詳細: {error}",
   "@connectionError": {
     "placeholders": {
       "error": {
@@ -475,7 +397,7 @@
       }
     }
   },
-  "httpProtocolError": "HTTPプロトコルエラー: リクエスト処理に失敗しました。後でもう一度お試しください。エラー詳細: {error}",
+  "httpProtocolError": "HTTP プロトコルエラー: リクエストを正常に処理できませんでした。しばらくしてから再度お試しください。詳細: {error}",
   "@httpProtocolError": {
     "placeholders": {
       "error": {
@@ -491,7 +413,7 @@
       }
     }
   },
-  "providerFileNotFound": "ファイル {fileName} が存在しないか削除されています",
+  "providerFileNotFound": "ファイル「{fileName}」が存在しないか、削除されています",
   "@providerFileNotFound": {
     "placeholders": {
       "fileName": {
@@ -499,7 +421,7 @@
       }
     }
   },
-  "providerFileTooLarge": "ファイル {fileName} ({fileSize}) が大きすぎて処理できません",
+  "providerFileTooLarge": "ファイル「{fileName}」（{fileSize}）はサイズ上限を超えているため処理できません",
   "@providerFileTooLarge": {
     "placeholders": {
       "fileName": {
@@ -510,7 +432,7 @@
       }
     }
   },
-  "providerFileProcessError": "ファイル {fileName} の処理中にエラーが発生しました: {error}",
+  "providerFileProcessError": "ファイル「{fileName}」の処理に失敗しました: {error}",
   "@providerFileProcessError": {
     "placeholders": {
       "fileName": {
@@ -563,7 +485,7 @@
       }
     }
   },
-  "providerTotalSizeExceeded": "添付ファイルの合計サイズが {limit}MB の制限を超えています",
+  "providerTotalSizeExceeded": "添付ファイルの合計サイズが {limit} MB の上限を超えています",
   "@providerTotalSizeExceeded": {
     "placeholders": {
       "limit": {
@@ -571,17 +493,8 @@
       }
     }
   },
-  "providerInvalidResponseFormat": "APIが無効な応答形式を返しました",
-  "providerMissingMessageField": "API応答にメッセージフィールドがありません",
-  "providerInvalidResponseFormatWithCode": "APIエラー: 無効な応答形式 (ステータスコード: {statusCode})",
-  "@providerInvalidResponseFormatWithCode": {
-    "placeholders": {
-      "statusCode": {
-        "type": "int"
-      }
-    }
-  },
-  "providerApiError": "APIエラー: {message} (ステータスコード: {statusCode})",
+  "providerInvalidResponseFormat": "API から無効な応答形式が返されました",
+  "providerApiError": "API エラー: {message}（ステータスコード: {statusCode}）",
   "@providerApiError": {
     "placeholders": {
       "message": {
@@ -592,15 +505,6 @@
       }
     }
   },
-  "providerStreamingTimeout": "ストリーミング応答タイムアウト: {seconds} 秒間新しいデータが受信されませんでした",
-  "@providerStreamingTimeout": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "providerUnknownError": "不明なエラー",
   "providerUser": "ユーザー",
   "providerAi": "AI",
   "providerTitleGenSystemPrompt": "ユーザーの言語と会話内容に基づいて、短くて正確な日本語のタイトルを生成してください。15語以内。タイトルのみを返し、引用符やその他の書式は不要です。",
@@ -612,57 +516,16 @@
       }
     }
   },
-  "providerMultimediaNotSupported": "\n注意: DeepSeekは動画、音声などのマルチメディアファイルの処理をサポートしていません",
-  "providerGeminiInvalidResponse": "Gemini APIが無効な応答形式を返しました",
-  "providerGeminiMissingCandidates": "Gemini API応答に候補フィールドがありません",
-  "providerGeminiInvalidFormat": "無効なGemini API応答形式",
-  "providerGeminiError": "Gemini APIエラー: {message} (ステータスコード: {statusCode})",
-  "@providerGeminiError": {
-    "placeholders": {
-      "message": {
-        "type": "String"
-      },
-      "statusCode": {
-        "type": "int"
-      }
-    }
-  },
-  "providerGeminiStreamingTimeout": "Geminiストリーミング応答タイムアウト: {seconds} 秒間新しいデータが受信されませんでした",
-  "@providerGeminiStreamingTimeout": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "providerGeminiInvalidFormatWithCode": "Gemini APIエラー: 無効な応答形式 (ステータスコード: {statusCode})",
-  "@providerGeminiInvalidFormatWithCode": {
-    "placeholders": {
-      "statusCode": {
-        "type": "int"
-      }
-    }
-  },
-  "providerResponseBlocked": "安全性フィルターによって応答がブロックされました",
   "platformAndModel": "プラットフォームとモデル",
-  "platformAndModelDesc": "複数のAIプラットフォームとモデル構成を管理",
   "addPlatform": "プラットフォームを追加",
-  "editPlatform": "プラットフォームを編集",
-  "platformType": "プラットフォームタイプ",
   "platformNamePlaceholder": "プラットフォーム名",
-  "endpointPlaceholder": "APIエンドポイントURL",
-  "configured": "構成済み",
-  "notConfigured": "未構成",
-  "models": "モデル",
-  "available": "利用可能",
+  "endpointPlaceholder": "API エンドポイント URL",
   "current": "現在",
-  "currentModel": "現在のモデル",
-  "manageModels": "モデルを管理",
   "refreshModels": "モデルを更新",
   "noModelsAvailable": "利用可能なモデルがありません",
   "noModelSelected": "モデルが選択されていません",
-  "modelsRefreshed": "モデルリストが更新されました",
-  "refreshModelsError": "モデルの更新に失敗しました: {error}",
+  "modelsRefreshed": "モデル一覧を更新しました",
+  "refreshModelsError": "モデル一覧の更新に失敗しました: {error}",
   "@refreshModelsError": {
     "placeholders": {
       "error": {
@@ -671,7 +534,7 @@
     }
   },
   "deletePlatform": "プラットフォームを削除",
-  "deletePlatformConfirm": "プラットフォーム「{name}」を削除してもよろしいですか？",
+  "deletePlatformConfirm": "プラットフォーム「{name}」を削除しますか？",
   "@deletePlatformConfirm": {
     "placeholders": {
       "name": {
@@ -679,43 +542,16 @@
       }
     }
   },
-  "switchToPlatform": "このプラットフォームに切り替える",
-  "switchedToPlatform": "{name} に切り替えました",
-  "@switchedToPlatform": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "addModelTitle": "モデルを追加",
-  "modelNamePh": "モデル名",
-  "addModelBtn": "追加",
-  "deleteModelTitle": "モデルを削除",
-  "deleteModelConfirm": "モデル「{model}」を削除してもよろしいですか？",
-  "@deleteModelConfirm": {
-    "placeholders": {
-      "model": {
-        "type": "String"
-      }
-    }
-  },
-  "deleteModelBtn": "選択したものを削除",
-  "selectModelToDelete": "まず削除するモデルを選択してください",
   "add": "追加",
-  "addNewModel": "新しいモデルを追加",
-  "clickAddToCreate": "上記の+ボタンをタップしてモデルを追加してください",
-  "noPlatformsConfigured": "プラットフォームが構成されていません",
-  "addPlatformHint": "右上の+ボタンをタップして、最初のAIプラットフォームを追加してください",
   "exportConversation": "会話をエクスポート",
   "exportFormat": "エクスポート形式",
   "exportFormatTxt": "プレーンテキスト (.txt)",
   "exportFormatJson": "JSON (.json)",
-  "exportFormatLumenflow": "Lumenflow (.lumenflow)",
+  "exportFormatLumenflow": "LumenFlow (.lumenflow)",
   "exportFormatPdf": "PDF (.pdf)",
-  "exportConversationSuccess": "会話のエクスポートに成功しました",
+  "exportConversationSuccess": "会話をエクスポートしました",
   "exportConversationFailed": "会話のエクスポートに失敗しました",
-  "exportConversationError": "会話のエクスポート中にエラーが発生しました: {error}",
+  "exportConversationError": "会話のエクスポートに失敗しました: {error}",
   "@exportConversationError": {
     "placeholders": {
       "error": {
@@ -727,7 +563,7 @@
   "exportCreatedTime": "作成日時: ",
   "exportUpdatedTime": "更新日時: ",
   "exportMessageCount": "メッセージ数: ",
-  "exportReasoningProcess": "[推論プロセス]",
+  "exportReasoningProcess": "[思考プロセス]",
   "exportAttachments": "[添付ファイル: {count}]",
   "@exportAttachments": {
     "placeholders": {
@@ -742,25 +578,22 @@
   "exportAttachmentsLabel": "添付ファイル",
   "notificationSettings": "通知設定",
   "enableNotification": "通知を有効にする",
-  "enableNotificationDesc": "AIの回答が完了したときに通知を受け取る",
+  "enableNotificationDesc": "AI の応答生成が完了したときにシステム通知を送信します",
   "dataManagement": "データ管理",
-  "liveUpdateAIResponse": "レスポンス",
+  "liveUpdateAIResponse": "応答",
   "enableLiveUpdate": "ライブアップデート",
-  "enableLiveUpdateDesc": "AI返信中にAndroid 16+のライブアップデート通知を表示",
-  "liveUpdateThinking": "思考中...",
+  "enableLiveUpdateDesc": "AI の応答生成中に Android 16+ のライブアップデート通知を表示します",
+  "liveUpdateThinking": "思考中…",
   "liveUpdateThinkingShort": "思考中",
-  "liveUpdateGeneratingShort": "生成中",
-  "liveUpdateCompletedTitle": "{title}：完了",
-  "liveUpdateCompleted": "返信が完了しました",
+  "liveUpdateCompletedTitle": "{title}: 完了",
+  "liveUpdateCompleted": "応答が完了しました",
   "liveUpdateCompletedShort": "完了",
-  "liveUpdatePermissionTitle": "ライブアップデート権限を有効にする",
-  "liveUpdatePermissionDesc": "システムでライブアップデート通知が許可されていません。タップして設定を開きます",
-  "languageChanged": "言語が変更されました",
-  "restartAppToApplyLanguage": "言語の変更を適用するにはアプリを再起動してください",
-  "loading": "読み込み中",
+  "liveUpdatePermissionTitle": "ライブアップデート権限が必要です",
+  "liveUpdatePermissionDesc": "ライブアップデート通知が許可されていません。タップしてシステム設定を開きます",
+  "languageChanged": "言語を変更しました",
+  "restartAppToApplyLanguage": "言語の変更を反映するには、アプリを再起動してください",
   "copyMessage": "メッセージをコピー",
   "copySuccess": "クリップボードにコピーしました",
-  "copyFailed": "コピーに失敗しました",
   "copyError": "コピーエラー: {error}",
   "@copyError": {
     "placeholders": {
@@ -769,47 +602,34 @@
       }
     }
   },
-  "copySuccessTitle": "コピー成功",
-  "copyFailedTitle": "コピー失敗",
   "copyCode": "コピー",
   "copied": "コピー済み",
   "downloadCode": "ダウンロード",
   "downloadCodeSuccess": "コードをダウンロードしました",
   "downloadCodeFailed": "コードのダウンロードに失敗しました",
-  "aiResponseDisclaimer": "内容は参考のみ、ご注意ください",
-  "advancedSettings": "詳細",
-  "advancedSettingsSubtitle": "アプリの動作を設定",
-  "userProfileSubtitle": "アカウントをカスタマイズ",
-  "platformAndModelSubtitle": "AI プラットフォームとモデルの設定",
-  "apiTypeSubtitle": "API 接続パラメータの設定",
-  "modelSettingsSubtitle": "モデルの応答動作を調整",
-  "historyConversationSubtitle": "会話履歴の管理",
-  "toolsSettingsSubtitle": "外部ツールの設定",
-  "appearanceSubtitle": "アプリの外観をカスタマイズ",
+  "aiResponseDisclaimer": "AI によって生成された内容は参考情報です。重要な情報は必ずご確認ください",
   "credits": "クレジット",
   "creditsMainDeveloper": "メイン開発者",
-  "creditsAppImprovementSuggestions": "アプリ改善提案",
-  "creditsAppImprovementAndCode": "アプリ改善及び一部コード",
-  "creditsBugTestingAndCode": "バグテスト及び一部コード",
-  "creditsDescription": "以下の貢献者に感謝申し上げます：",
+  "creditsAppImprovementSuggestions": "プロダクト改善提案",
+  "creditsAppImprovementAndCode": "機能改善およびコード貢献",
+  "creditsBugTestingAndCode": "QA テストおよびコード貢献",
+  "creditsDescription": "本プロジェクトをご支援いただいた以下の貢献者の皆さまに心より感謝申し上げます:",
   "contributors": "貢献者",
   "editMessage": "メッセージを編集",
   "regenerateResponse": "応答を再生成",
   "resubmit": "再送信",
   "editMessageHint": "メッセージ内容を編集",
   "confirmEdit": "編集を確認",
-  "editMessageDialogTitle": "メッセージ編集",
-  "regenerateConfirm": "このAI応答を再生成しますか？",
+  "editMessageDialogTitle": "メッセージを編集",
+  "regenerateConfirm": "この応答を再生成しますか？",
   "continueGeneration": "生成を続ける",
   "continueGenerationPrompt": "前のアシスタントの応答の続きを、止まったところから生成してください。すでに書かれた内容を繰り返さないでください。",
   "forkConversation": "ここから分岐",
   "deleteMessage": "メッセージを削除",
   "deleteMessageConfirm": "このメッセージを削除しますか？",
   "messageOptions": "メッセージオプション",
-  "presetManagement": "プリセット管理",
-  "presetManagementSubtitle": "組み込みおよびユーザーインポート済みプロンプトの管理",
   "presetIssuesTitle": "プリセットの読み込み問題",
-  "presetIssuesCount": "{count} 件の問題、タップで表示",
+  "presetIssuesCount": "{count} 件の問題（タップして表示）",
   "@presetIssuesCount": {
     "placeholders": {
       "count": {
@@ -825,7 +645,7 @@
       }
     }
   },
-  "presetIssueUserJsonCorrupt": "ユーザープリセット JSON が壊れています。{backup} にバックアップしました",
+  "presetIssueUserJsonCorrupt": "ユーザープリセット設定ファイルが破損しているため、{backup} にバックアップしました",
   "@presetIssueUserJsonCorrupt": {
     "placeholders": {
       "backup": {
@@ -881,7 +701,7 @@
       }
     }
   },
-  "presetIssueUserJsonCorruptNoBackup": "ユーザープリセット JSON が壊れており、バックアップにも失敗しました: {detail}",
+  "presetIssueUserJsonCorruptNoBackup": "ユーザープリセット設定ファイルが破損しており、自動バックアップにも失敗しました: {detail}",
   "@presetIssueUserJsonCorruptNoBackup": {
     "placeholders": {
       "detail": {
@@ -905,21 +725,21 @@
   "builtInPresets": "組み込みプリセット",
   "userPresets": "ユーザープリセット",
   "noPresetsAvailable": "利用可能なプリセットはありません",
-  "importXmlHint": "右上の + ボタンをタップしてXMLファイルをインポート",
+  "importXmlHint": "右上の「+」ボタンをタップしてプリセットファイルをインポート",
   "importPresetDialogTitle": "プリセットのインポート",
   "presetNamePlaceholder": "プリセット名",
   "descriptionPlaceholder": "説明",
   "authorPlaceholder": "作者",
   "importButton": "インポート",
-  "presetImportErrorTitle": "キャラクターカードをインポートできません",
-  "presetImportErrorEmpty": "ファイルが空です。",
+  "presetImportErrorTitle": "キャラクターカードのインポートに失敗しました",
+  "presetImportErrorEmpty": "ファイルの内容が空です。",
   "presetImportErrorTooLarge": "ファイルが 200 KB の上限を超えています。",
-  "presetImportErrorInvalidUtf8": "ファイルが有効な UTF-8 テキストではありません。",
+  "presetImportErrorInvalidUtf8": "有効な UTF-8 エンコードのテキストファイルではありません。",
   "presetImportErrorInvalidXml": "XML の形式が正しくありません。",
   "presetImportErrorInvalidRoot": "ルート要素は <system_instruction> である必要があります。",
-  "presetImportWarningNameMissing": "<role_name> が見つかりません。ファイル名を名前として使用します。",
+  "presetImportWarningNameMissing": "<role_name> タグが見つかりません。ファイル名をキャラクター名として使用します。",
   "presetImportDuplicateTitle": "キャラクターカードは既に存在します",
-  "presetImportDuplicateMessage": "「{name}」は既に存在します。それでもインポートしますか？",
+  "presetImportDuplicateMessage": "「{name}」は既に存在します。インポートを続行しますか？",
   "@presetImportDuplicateMessage": {
     "placeholders": {
       "name": {
@@ -927,7 +747,7 @@
       }
     }
   },
-  "presetImportAnyway": "それでもインポート",
+  "presetImportAnyway": "インポートを続行",
   "presetIconLabel": "アイコン",
   "presetVersionPlaceholder": "バージョン",
   "presetLanguageLabel": "言語",
@@ -937,15 +757,13 @@
   "presetTagsPlaceholder": "タグ（カンマ区切り）",
   "presetFilterAll": "すべて",
   "presetFilterNoResults": "条件に合うプリセットがありません",
-  "presetEditTitle": "プリセットを編集",
-  "presetSave": "保存",
-  "presetDuplicate": "自分のコピーを作成",
+  "presetDuplicate": "マイプリセットに複製",
   "presetDuplicateSuffix": "（コピー）",
   "presetExport": "カードを書き出す",
   "presetExportSuccess": "書き出しました",
   "presetExportFailed": "書き出しに失敗しました",
   "includePresetCard": "キャラクターカード本文を含める",
-  "includePresetCardHint": "私的な内容を含む可能性があります。JSON / LumenFlow のみ有効",
+  "includePresetCardHint": "カスタムまたは私的な設定を含む場合があります（JSON / LumenFlow 形式のみ有効）",
   "importPresetSnapshotTitle": "キャラクターカードをインポート",
   "importPresetSnapshotMessage": "キャラクターカード「{name}」をインポートしますか？",
   "@importPresetSnapshotMessage": {
@@ -955,7 +773,7 @@
       }
     }
   },
-  "presetTokenEstimate": "約 {count} tokens",
+  "presetTokenEstimate": "約 {count} トークン",
   "@presetTokenEstimate": {
     "placeholders": {
       "count": {
@@ -963,20 +781,11 @@
       }
     }
   },
-  "presetTokenWarning": "4000 tokens 超：この内容は毎ターン再送信されます。",
-  "presetTokenStrongWarning": "8000 tokens 超：キャラクターカードの簡略化を検討してください。",
-  "presetFullContent": "全文",
+  "presetTokenWarning": "4,000 トークン超: 毎ターン送信されるため、コンテキスト消費が増加する可能性があります。",
+  "presetTokenStrongWarning": "8,000 トークン超: トークン消費と応答遅延を抑えるため、設定の簡略化を推奨します。",
   "deletePresetDialogTitle": "プリセットの削除",
-  "deletePresetConfirm": "プリセット「{presetName}」を削除してもよろしいですか？",
+  "deletePresetConfirm": "プリセット「{presetName}」を削除しますか？",
   "@deletePresetConfirm": {
-    "placeholders": {
-      "presetName": {
-        "type": "String"
-      }
-    }
-  },
-  "presetDeletedSuccess": "削除済み: {presetName}",
-  "@presetDeletedSuccess": {
     "placeholders": {
       "presetName": {
         "type": "String"
@@ -1003,20 +812,8 @@
   "unsupportedFileType": "未対応のファイル形式",
   "authorLabel": "作者:",
   "versionLabel": "バージョン:",
-  "descriptionLabel": "説明:",
-  "systemPromptLabel": "システムプロンプト:",
-  "closeButton": "閉じる",
   "loadPresetsFailed": "プリセットの読み込みに失敗しました: {error}",
   "@loadPresetsFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "roleCardGeneratorLink": "ロールカードジェネレーター",
-  "openLinkFailed": "リンクを開けませんでした: {error}",
-  "@openLinkFailed": {
     "placeholders": {
       "error": {
         "type": "String"
@@ -1027,42 +824,38 @@
   "chatBackground": "チャット背景",
   "selectBackgroundImage": "背景画像を選択",
   "changeBackgroundImage": "背景画像を変更",
-  "selectBackgroundImageDesc": "チャット背景として画像を選択",
+  "selectBackgroundImageDesc": "チャット画面の背景画像をカスタマイズ",
   "currentBackgroundImage": "背景画像が設定されています",
   "clear": "クリア",
   "backgroundOpacity": "背景の透明度",
   "backgroundOpacityDesc": "背景画像の透明度を調整",
   "selectImageFailed": "画像の選択に失敗しました",
   "clearBackgroundImage": "背景画像をクリア",
-  "clearBackgroundImageConfirm": "背景画像をクリアしてもよろしいですか？",
+  "clearBackgroundImageConfirm": "背景画像をクリアしますか？",
   "birthday": "誕生日",
-  "birthdayHint": "誕生日を選択してください",
+  "birthdayHint": "誕生日を選択",
   "selectBirthday": "誕生日を選択",
   "toolManagement": "ツール管理",
   "promptTools": "ツール",
   "addTimeToPrompt": "時間",
-  "addTimeToPromptDesc": "時間を取得する",
+  "addTimeToPromptDesc": "現在の日時情報を取得",
   "builtinCalculator": "電卓",
-  "builtinCalculatorDesc": "算術計算を行う",
+  "builtinCalculatorDesc": "数学・算術計算を実行",
   "builtinTextTools": "テキストツール",
-  "builtinTextToolsDesc": "テキストの比較と集計",
+  "builtinTextToolsDesc": "テキストの差分比較と文字数集計を実行",
   "builtinDateMath": "日付計算",
   "builtinDateMathDesc": "日付の差・加減算と曜日情報",
   "builtinLunarCalendar": "旧暦変換",
   "builtinLunarCalendarDesc": "新暦と旧暦の日付変換",
   "builtinUserProfile": "ユーザープロフィール",
-  "builtinUserProfileDesc": "必要なときにユーザーの名前、性別、誕生日を読み取ることを許可します",
+  "builtinUserProfileDesc": "必要に応じて、ユーザー名・性別・誕生日をモデルが参照することを許可します",
   "builtinUnitConvert": "単位変換",
-  "builtinUnitConvertDesc": "長さ・重さ・温度などの単位を変換",
+  "builtinUnitConvertDesc": "長さ・質量・温度などの一般的な単位を変換",
   "builtinCurrencyConvert": "通貨・為替換算",
-  "builtinCurrencyConvertDesc": "銀聯・Visa・Mastercard の日次為替レートを一括比較・換算（要ネット接続）",
+  "builtinCurrencyConvertDesc": "銀聯・Visa・Mastercard の日次参考レートで通貨を比較・換算",
   "worldInfo": "ワールド情報",
-  "worldInfoPreview": "発動プレビュー",
   "worldInfoBackground": "世界背景",
   "worldInfoInjectionNotice": "以下はワールド情報の背景資料であり、ユーザーの発言ではありません。自然に使い、逐語的に繰り返さないでください。",
-  "worldInfoEntryCategoryLabel": "カテゴリ",
-  "worldInfoEntryMatchLabel": "一致方式",
-  "worldInfoEntryPositionLabel": "位置",
   "worldInfoEntryPriorityLabel": "優先度",
   "worldInfoEntryGroupLabel": "グループ",
   "worldInfoEntryProbabilityLabel": "確率",
@@ -1092,8 +885,8 @@
   "worldInfoSkipBudget": "項目トークン予算超過",
   "worldInfoTestText": "テストテキスト",
   "worldInfoMatched": "一致した項目",
-  "worldInfoUnmatched": "未激活の項目",
-  "worldInfoTokens": "背景 {background} · 項目 {entry} · 合計 {total} tokens",
+  "worldInfoUnmatched": "未発動の項目",
+  "worldInfoTokens": "背景 {background} · 項目 {entry} · 合計 {total} トークン",
   "@worldInfoTokens": {
     "placeholders": {
       "background": {
@@ -1108,7 +901,6 @@
     }
   },
   "worldInfoNoMatches": "一致する項目はありません",
-  "worldInfoRun": "プレビューを実行",
   "lumenflowInvalidArchive": "無効な LumenFlow アーカイブです",
   "lumenflowMissingCharacter": "LumenFlow アーカイブにキャラクターカードがありません",
   "lumenflowWorldInfoInvalid": "ワールド情報ファイルが無効または破損しています",
@@ -1128,13 +920,9 @@
   "presetSectionNegativeConstraints": "絶対禁忌 / ネガティブプロンプト",
   "presetSectionExampleDialogue": "会話例 / シーン",
   "presetSectionUserProfile": "ユーザープロフィール",
-  "presetDetailOverview": "概要",
-  "presetDetailExample": "会話例",
-  "presetDetailNoWorldInfo": "このカードにはワールド情報がありません。",
-  "presetDetailNoExample": "会話例はありません。",
+  "presetDetailNoWorldInfo": "このキャラクターカードにはワールド情報が設定されていません。",
   "presetDetailNoIllustration": "立ち絵なし",
-  "presetDetailViewIllustration": "立ち絵を見る",
-  "presetDetailWorldInfoStats": "項目 {entries} · スキャン深度 {scanDepth} · 予算 {budget} tokens",
+  "presetDetailWorldInfoStats": "項目 {entries} · スキャン深度 {scanDepth} · 予算 {budget} トークン",
   "@presetDetailWorldInfoStats": {
     "placeholders": {
       "entries": {
@@ -1155,11 +943,9 @@
   "characters": "キャラクター",
   "mcpServers": "MCP サーバー",
   "addMcpServer": "MCP サーバーを追加",
-  "editMcpServer": "MCP サーバーを編集",
   "deleteMcpServer": "MCP サーバーを削除",
   "mcpServerName": "サーバー名",
   "mcpServerUrl": "サーバー URL",
-  "mcpTransportLabel": "トランスポート",
   "mcpTestConnection": "接続テスト",
   "mcpConnectedToolsCount": "接続成功、{count} 個のツールを検出",
   "mcpNoToolsReturned": "接続成功、ツールなし",
@@ -1169,7 +955,7 @@
   "headerKeyPlaceholder": "キー (例: Authorization)",
   "headerValuePlaceholder": "値",
   "mcpPlatformSupported": "現在のプラットフォームは HTTP / SSE MCP ツールの呼び出しに対応しています。",
-  "mcpPlatformUnsupported": "現在のプラットフォームはツール呼び出しに対応していません。",
+  "mcpPlatformUnsupported": "現在のプラットフォームはツール呼び出しに対応していません。対応するプロバイダーに切り替えてください。",
   "inspectorMemoryAndLore": "メモリとワールド情報",
   "worldInfoTriggerTest": "トリガーテスト",
   "startChat": "会話を始める",
@@ -1177,7 +963,6 @@
   "enablePlatform": "このプロバイダーを有効化",
   "availableModels": "利用可能なモデル",
   "defaultModelLabel": "デフォルトモデル",
-  "addCustomModel": "カスタムモデルを追加",
   "userProfileSummarySubtitle": "プロフィール・性別・誕生日",
   "pinnedConversations": "ピン留め",
   "recentConversations": "最近",
@@ -1191,12 +976,11 @@
   "growthBadgeLabel": "成長型",
   "growthStageSummary": "成長型 · {count} ステージ",
   "growthStageSummaryBranching": "成長型 · {count} ステージ · 分岐あり",
-  "growthCurrentStage": "現在のステージ",
   "growthEndingBadge": "エンディング",
   "growthCustomNickname": "特別な呼び名",
   "growthMetricsSection": "成長パラメータ",
   "growthMilestonesSection": "成長マイルストーン",
-  "growthMilestonesEmpty": "まだステージの転機は起きていません。会話を続けて関係を進めましょう。",
+  "growthMilestonesEmpty": "マイルストーンはまだ達成されていません。会話の進行に応じて自動で記録されます。",
   "growthControlsSection": "成長コントロール",
   "growthSwitchStage": "ステージを切り替え",
   "growthSwitchStageTitle": "ステージを選択",
@@ -1204,17 +988,16 @@
   "growthLockAutoDesc": "オンにすると現在のステージを維持し、自動遷移を一時停止します",
   "growthResetAction": "この会話の成長をリセット",
   "growthResetTitle": "成長進捗をリセット",
-  "growthResetConfirm": "この会話のステージ・成長指標・マイルストーンを初期状態に戻しますか？会話履歴は削除されません。",
+  "growthResetConfirm": "この会話のステージ・成長指標・マイルストーンを初期状態にリセットしますか？会話メッセージは保持されます。",
   "growthMemoryCompressionOffHint": "自動成長には「メモリ圧縮」の有効化が必要です。手動でステージを切り替えることはできます。",
   "growthStageChangedBanner": "ステージ移行 · 「{stage}」に入りました",
   "growthStageChangedBannerWithTitle": "{title} · 「{stage}」に入りました",
-  "growthSpoilerToggle": "すべての成長段階と隠し設定を表示",
+  "growthSpoilerToggle": "すべての成長ステージと隠し設定を表示",
   "growthStagesOverview": "成長ステージ一覧",
   "growthHiddenLoreCount": "この会話で解放待ちの隠し設定が {count} 件あります",
-  "growthLockedEntryTitle": "未解放の設定",
   "growthUnlockedProgress": "解放済み {unlocked} / {total}",
   "growthSimulatorStage": "シミュレーション用ステージ",
-  "growthPlaythroughNote": "成長の進捗はこの会話内にのみ保存されます。新しい会話は常に初期ステージから始まります。",
+  "growthPlaythroughNote": "成長の進捗はこの会話ごとに保存されます。新しい会話は初期ステージから開始されます。",
   "growthManualSwitchReason": "手動でステージを切り替え",
   "growthLockedBadge": "ロック中",
   "@presetIssueGrowthInvalid": {
@@ -1280,35 +1063,16 @@
     }
   },
   "premiumLiquidGlass": "高度な 3D リキッドガラス屈折",
-  "premiumLiquidGlassDesc": "Windows と Linux で完全な 3D レンズ屈折シェーダーを有効にします。切り替え時や起動直後のウォームアップ時にわずかな引っかかりが生じる場合があります。",
-  "builtinWebSearch": "Web検索と取得",
-  "builtinWebSearchDesc": "Bing と Baidu をローカルで検索し、API キー不要で Web ページの本文を読み取ります",
-  "webSearchConfigTitle": "Web検索と取得の設定",
-  "webSearchConfigDesc": "DeepSeek 公式の検索・取得 API（/v1/tools/search および /v1/tools/fetch）を使用して、モデルに最新情報の検索と Markdown 本文取得を提供します。",
-  "webSearchApiKeyLabel": "DeepSeek API Key",
-  "webSearchApiKeyPlaceholder": "DeepSeek API Key を入力 (sk-...)",
-  "webSearchConfigured": "DeepSeek API Key 設定済み",
-  "webSearchNotConfigured": "DeepSeek API Key 未設定",
-  "webSearchConfigureButton": "設定",
-  "webSearchFillFromPlatform": "DeepSeek プラットフォームから入力",
-  "webSearchTestConnection": "接続テスト",
-  "webSearchTesting": "テスト中...",
-  "webSearchTestSuccess": "接続成功（{count} 件の検索結果を取得）",
-  "@webSearchTestSuccess": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "webSearchApiKeyRequired": "先に DeepSeek API Key を入力してください",
+  "premiumLiquidGlassDesc": "Windows および Linux でフル 3D レンズ屈折シェーダーを有効にします。有効化時や起動直後の初期化中に一時的な引っかかりが生じる場合があります。",
+  "builtinWebSearch": "Web 検索と取得",
+  "builtinWebSearchDesc": "Bing と Baidu の検索結果を集約し、Web ページの本文を取得します",
   "studioCreateCharacterCard": "新規キャラクターカード",
-  "studioImportCharacterCard": "キャラクターカードをインポート (.lumenflow / XML / TXT)",
+  "studioImportCharacterCard": "キャラクターカードをインポート（.lumenflow / XML / TXT）",
   "studioTitleNew": "キャラクタースタジオ",
   "studioTitleEdit": "キャラクターカードを編集",
   "studioDraftsButton": "下書き",
   "studioTabCharacter": "カード",
-  "studioTabWorldInfo": "世界書",
+  "studioTabWorldInfo": "ワールド",
   "studioTabGrowth": "成長",
   "studioTabMeta": "画像",
   "studioTabPreview": "書き出し",
@@ -1318,22 +1082,22 @@
   "studioExportInvalidMessage": "有効な <system_instruction> XML キャラクターカードを作成してください。",
   "studioExportFailedTitle": "書き出し失敗",
   "studioUnnamedCharacter": "名称未設定のキャラクター",
-  "studioDraftsTitle": "ローカル下書き ({count})",
+  "studioDraftsTitle": "ローカル下書き（{count}）",
   "studioNewBlankCard": "新規白紙カード",
-  "studioNoDrafts": "保存された下書きはまだありません。編集内容は自動保存されます。",
+  "studioNoDrafts": "下書きはありません。編集内容は自動で保存されます。",
   "studioCurrentDraftSuffix": "（現在）",
   "studioDraftUpdatedAt": "更新 {month}/{day} {time}",
   "studioEditModeSection": "編集モード",
-  "studioEditModeFooter": "構造化フォームは標準 <system_instruction> XML を自動生成します。生データモードでは XML / TXT を直接編集できます。",
+  "studioEditModeFooter": "構造化フォームは標準の <system_instruction> XML を自動生成します。生データモードでは XML / TXT ソースを直接編集できます。",
   "studioModeStructured": "構造化フォーム",
   "studioModeRaw": "生 XML / TXT",
   "studioRawSourceSection": "プロンプトソース",
   "studioRawSourceLabel": "XML / TXT 本文",
-  "studioMetaCoreSection": "基本アイデンティティ (Meta)",
+  "studioMetaCoreSection": "基本アイデンティティ（Meta）",
   "studioRoleNameLabel": "キャラクター名",
-  "studioRoleNamePlaceholder": "例：陸遥",
+  "studioRoleNamePlaceholder": "例: 陸遥",
   "studioRoleNameEnLabel": "英名・別名（任意）",
-  "studioRoleNameEnPlaceholder": "例：Lu Yao",
+  "studioRoleNameEnPlaceholder": "例: Lu Yao",
   "studioIdentityLabel": "身分・立場",
   "studioIdentityPlaceholder": "役割、職業、またはユーザーとの関係性を簡潔に記述",
   "studioPhilosophyLabel": "核となる信条・価値観",
@@ -1356,53 +1120,53 @@
   "studioAdvancedCollapse": "高度なタグを閉じる",
   "studioAdvancedExpand": "内心の独白・感情の深み・知識境界・禁止事項を表示",
   "studioInternalMonologueLabel": "内心の独白 (<internal_monologue>)",
-  "studioInternalMonologuePlaceholder": "任意：心理描写の表現方法",
+  "studioInternalMonologuePlaceholder": "任意: 心理描写の表現方法",
   "studioEmotionalDepthLabel": "感情の深み (<emotional_depth>)",
-  "studioEmotionalDepthPlaceholder": "任意：感情の層や脆さの表現",
+  "studioEmotionalDepthPlaceholder": "任意: 感情の層や脆さの表現",
   "studioKnowledgeFilterLabel": "知識境界 (<knowledge_filter>)",
-  "studioKnowledgeFilterPlaceholder": "任意：キャラクターが知っていること・知らないこと",
+  "studioKnowledgeFilterPlaceholder": "任意: キャラクターが知っていること・知らないこと",
   "studioNegativeConstraintsLabel": "禁止事項 (<negative_constraints>)",
-  "studioNegativeConstraintsPlaceholder": "任意：キャラ崩壊の禁止、ユーザー発言の代弁禁止など",
+  "studioNegativeConstraintsPlaceholder": "任意: キャラ崩壊の禁止、ユーザー発言の代弁禁止など",
   "studioExampleSection": "会話例",
   "studioExampleLabel": "会話例 (<example_dialogue>)",
   "studioExamplePlaceholder": "口調を安定させるための典型的な会話例を 1〜3 組記述",
   "studioMetaProfileSection": "カード情報",
   "studioVisualAssetsSection": "アバターと立ち絵",
-  "studioVisualAssetsFooter": "PNG / JPG / WebP 対応。サイズと容量は自動最適化されます（アバター 1:1、立ち絵は縦長透過 PNG 推奨）。",
+  "studioVisualAssetsFooter": "PNG / JPG / WebP に対応し、サイズと容量は自動で最適化されます（アバターは 1:1、立ち絵は縦長の透過 PNG を推奨）。",
   "studioAvatarTitle": "アバター",
   "studioIllustrationTitle": "立ち絵",
   "studioAssetSet": "設定済み",
   "studioAssetUnset": "未設定",
   "studioPickImage": "画像を選択",
   "studioReplaceImage": "変更",
-  "studioWorldInfoSwitchSection": "世界書 (World Info)",
+  "studioWorldInfoSwitchSection": "ワールド情報",
   "studioWorldInfoSwitchFooter": "有効にすると world_info.json が同梱され、キーワードに応じて設定が動的に挿入されます。",
-  "studioWorldInfoEnable": "世界書を有効にする",
+  "studioWorldInfoEnable": "ワールド情報を有効にする",
   "studioWorldInfoGlobalSection": "共通背景と予算",
   "studioWorldInfoBgLabel": "世界背景（常時挿入）",
   "studioWorldInfoBgPlaceholder": "世界観のトーン、時代背景、基本ルールなど",
-  "studioWorldInfoScanDepth": "走査深度",
-  "studioWorldInfoBudget": "Token 上限",
+  "studioWorldInfoScanDepth": "スキャン深度",
+  "studioWorldInfoBudget": "トークン上限",
   "studioWorldInfoMinAct": "最小発動",
   "studioWorldInfoRecDepth": "再帰深度",
-  "studioWorldInfoEntriesSection": "世界書エントリ ({count})",
+  "studioWorldInfoEntriesSection": "ワールド情報の項目（{count}）",
   "studioWorldInfoSearchPlaceholder": "タイトル・キーワード・本文を検索…",
-  "studioWorldInfoAddEntry": "新規エントリ",
-  "studioWorldInfoEmptyEntries": "エントリがありません。「新規エントリ」から作成してください。",
-  "studioWorldInfoNoMatch": "一致するエントリがありません。",
+  "studioWorldInfoAddEntry": "項目を追加",
+  "studioWorldInfoEmptyEntries": "ワールド情報の項目がありません。「項目を追加」から作成してください。",
+  "studioWorldInfoNoMatch": "一致する項目がありません。",
   "studioWorldInfoEntrySummary": "キーワード: {keys} · 優先度 {priority}",
   "studioWorldInfoTestSection": "発動テスト",
-  "studioWorldInfoTestPlaceholder": "模擬会話テキストを入力してヒットするエントリを確認…",
+  "studioWorldInfoTestPlaceholder": "テスト用の会話テキストを入力して一致する項目を確認…",
   "studioWorldInfoTestRun": "テスト実行",
-  "studioWorldInfoTestResult": "{count} 件ヒット · 約 {tokens} tokens",
-  "studioWiEntryNewTitle": "新規世界書エントリ",
-  "studioWiEntryEditTitle": "世界書エントリを編集",
+  "studioWorldInfoTestResult": "{count} 件一致 · 約 {tokens} トークン",
+  "studioWiEntryNewTitle": "新規ワールド情報項目",
+  "studioWiEntryEditTitle": "ワールド情報項目を編集",
   "studioWiEntryInvalidTitle": "保存できません",
-  "studioWiEntryInvalidMessage": "トリガーキーワードを 1 つ以上と本文を入力してください。",
+  "studioWiEntryInvalidMessage": "トリガーキーワードを 1 つ以上設定し、本文を入力してください。",
   "studioWiEntryTriggerSection": "トリガーと本文",
   "studioWiEntryEnable": "有効",
   "studioWiEntryTitleLabel": "タイトル",
-  "studioWiEntryTitlePlaceholder": "例：星港法規",
+  "studioWiEntryTitlePlaceholder": "例: 星港法規",
   "studioWiEntryKeysLabel": "主キーワード（カンマまたは改行区切り）",
   "studioWiEntryKeysPlaceholder": "星港, 港務局, 通行証",
   "studioWiEntrySecKeysLabel": "副キーワード（任意・主キーワードと同時一致が必要）",
@@ -1426,9 +1190,9 @@
   "studioWiEntryDepth": "挿入深度（最新メッセージからの数）",
   "studioWiEntryGroup": "排他グループ（同グループ内は最大 1 件発動）",
   "studioWiEntryGroupPlaceholder": "任意",
-  "studioWiEntryProbability": "発動確率 (0〜100)",
-  "studioWiEntrySticky": "持続ターン数 (Sticky)",
-  "studioWiEntryCooldown": "クールダウン (Cooldown)",
+  "studioWiEntryProbability": "発動確率（0〜100）",
+  "studioWiEntrySticky": "持続ターン数（Sticky）",
+  "studioWiEntryCooldown": "クールダウン（Cooldown）",
   "studioWiCatCharacter": "人物",
   "studioWiCatLocation": "場所",
   "studioWiCatItem": "アイテム",
@@ -1437,20 +1201,20 @@
   "studioWiCatLore": "設定",
   "studioWiCatOther": "その他",
   "studioGrowthSwitchSection": "成長システム",
-  "studioGrowthSwitchFooter": "有効にすると growth.json が同梱され、会話ごとに親密度・独自指標・関係段階を追跡できます。",
+  "studioGrowthSwitchFooter": "有効にすると growth.json が同梱され、会話ごとに親密度・カスタム指標・関係ステージを追跡できます。",
   "studioGrowthEnable": "成長システムを有効にする",
-  "studioGrowthIntimacySection": "組み込み親密度軸 (Intimacy)",
+  "studioGrowthIntimacySection": "組み込み親密度軸（Intimacy）",
   "studioGrowthIntimacyLabel": "表示名（空欄時は「親密度」）",
-  "studioGrowthIntimacyLabelPh": "例：信頼度・絆",
-  "studioGrowthIntimacyDesc": "判定ガイド（モデル向け）",
-  "studioGrowthIntimacyDescPh": "例：恋愛感情に限らない親しさと信頼の度合い",
+  "studioGrowthIntimacyLabelPh": "例: 信頼度・絆",
+  "studioGrowthIntimacyDesc": "判定ガイド（モデル参照用）",
+  "studioGrowthIntimacyDescPh": "例: 恋愛感情に限らない親しさと信頼の度合い",
   "studioGrowthInitVal": "初期値 (0-100)",
   "studioGrowthMaxGain": "1ターン最大+",
   "studioGrowthMaxLoss": "1ターン最大-",
-  "studioGrowthMetricsSection": "カスタム指標 ({count}/{max})",
+  "studioGrowthMetricsSection": "カスタム指標（{count}/{max}）",
   "studioGrowthAddMetric": "カスタム指標を追加",
-  "studioGrowthStagesSection": "成長段階 ({count}/{max})",
-  "studioGrowthAddStage": "段階を追加",
+  "studioGrowthStagesSection": "成長ステージ（{count}/{max}）",
+  "studioGrowthAddStage": "ステージを追加",
   "studioGrowthMetricSummary": "範囲 {min}~{max} · 初期 {initial}{hidden}",
   "studioGrowthMetricHiddenTag": " · 非表示",
   "studioGrowthStageInitialTag": "初期",
@@ -1460,7 +1224,7 @@
   "studioGrowthStageIllustrationTag": " · 立ち絵",
   "studioGrowthMetricNewTitle": "新規指標",
   "studioGrowthMetricEditTitle": "指標を編集",
-  "studioGrowthMetricInvalid": "ID は小文字英字で始まり（小文字・数字・_ のみ、intimacy 不可）、表示名を入力してください。",
+  "studioGrowthMetricInvalid": "ID は小文字英字で始め（小文字・数字・_ のみ、intimacy は不可）、表示名を入力してください。",
   "studioGrowthMetricDefSection": "指標の定義",
   "studioGrowthMetricIdLabel": "識別子 ID（小文字英数字）",
   "studioGrowthMetricNameLabel": "表示名",
@@ -1471,28 +1235,27 @@
   "studioGrowthMetricMaxLabel": "最大値",
   "studioGrowthMetricInitLabel": "初期値",
   "studioGrowthMetricHideSwitch": "ユーザーに数値を非表示",
-  "studioGrowthStageNewTitle": "新規成長段階",
-  "studioGrowthStageEditTitle": "成長段階を編集",
-  "studioGrowthStageInvalid": "段階 ID は小文字英字で始まり（小文字・数字・_ のみ）、段階名を入力してください。",
-  "studioGrowthStageBasicSection": "段階の基本情報",
-  "studioGrowthStageIdLabel": "段階 ID（小文字英数字）",
-  "studioGrowthStageNameLabel": "段階名",
+  "studioGrowthStageNewTitle": "新規成長ステージ",
+  "studioGrowthStageEditTitle": "成長ステージを編集",
+  "studioGrowthStageInvalid": "ステージ ID は小文字英字で始め（小文字・数字・_ のみ）、ステージ名を入力してください。",
+  "studioGrowthStageBasicSection": "ステージの基本情報",
+  "studioGrowthStageIdLabel": "ステージ ID（小文字英数字）",
+  "studioGrowthStageNameLabel": "ステージ名",
   "studioGrowthStageNamePh": "初対面",
   "studioGrowthStageSummaryLabel": "概要",
-  "studioGrowthStageSummaryPh": "この段階における関係性を説明",
-  "studioGrowthStageOverlayLabel": "プロンプト上書き (Prompt Overlay)",
-  "studioGrowthStageOverlayPh": "この段階にいる間、モデルに追加注入する振る舞いの指示",
-  "studioGrowthStageSetInitial": "初期段階に設定",
-  "studioGrowthStageSetEnding": "エンディング段階に設定",
-  "studioGrowthStageAssetsSection": "段階専用画像（任意）",
-  "studioGrowthStagePickAvatar": "段階アバターを選択",
-  "studioGrowthStageChangeAvatar": "段階アバターを変更",
-  "studioGrowthStagePickIllustration": "段階立ち絵を選択",
-  "studioGrowthStageChangeIllustration": "段階立ち絵を変更",
-  "studioGrowthStageTransitionsSection": "遷移分岐 ({count})",
+  "studioGrowthStageSummaryPh": "このステージにおける関係性を説明",
+  "studioGrowthStageOverlayLabel": "プロンプト上書き（Prompt Overlay）",
+  "studioGrowthStageOverlayPh": "このステージにいる間、モデルに追加注入する振る舞いの指示",
+  "studioGrowthStageSetInitial": "初期ステージに設定",
+  "studioGrowthStageSetEnding": "エンディングステージに設定",
+  "studioGrowthStageAssetsSection": "ステージ専用画像（任意）",
+  "studioGrowthStagePickAvatar": "ステージアバターを選択",
+  "studioGrowthStageChangeAvatar": "ステージアバターを変更",
+  "studioGrowthStagePickIllustration": "ステージ立ち絵を選択",
+  "studioGrowthStageChangeIllustration": "ステージ立ち絵を変更",
+  "studioGrowthStageTransitionsSection": "遷移分岐（{count}）",
   "studioGrowthStageTransitionDefault": "数値条件",
   "studioGrowthStageAddTransition": "遷移分岐を追加",
-  "studioGrowthDefaultTransitionTrigger": "二人の関係に重要な転機が訪れる",
   "studioGrowthDefaultStageName": "初対面",
   "studioGrowthDefaultStageSummary": "初めての出会いと第一印象。",
   "studioInvalidFormatTitle": "形式エラー",
@@ -1500,8 +1263,8 @@
   "studioAnonymousAuthor": "匿名",
   "studioPreviewStatsSection": "サイズと構成",
   "studioPreviewStatsNotEnabled": "無効",
-  "studioPreviewStatsWorldInfo": "{count} 件（約 {tokens} tokens）",
-  "studioPreviewStatsGrowth": "{stages} 段階 · {metrics} 指標（約 {tokens} tokens）",
+  "studioPreviewStatsWorldInfo": "{count} 件（約 {tokens} トークン）",
+  "studioPreviewStatsGrowth": "{stages} ステージ · {metrics} 指標（約 {tokens} トークン）",
   "studioPreviewVisualAssets": "ビジュアル素材",
   "studioPreviewHasAvatar": "アバターあり",
   "studioPreviewNoAvatar": "アバターなし",
@@ -1514,62 +1277,57 @@
   "studioPreviewSourceSection": "ソースプレビュー",
   "studioPreviewSourceCollapse": "ソースを閉じる",
   "studioPreviewSourceExpand": "生成されたカード本文を表示",
-  "studioWorldInfoNameLabel": "世界書名",
-  "studioWorldInfoNamePlaceholder": "例：星港年代記",
+  "studioWorldInfoNameLabel": "ワールド情報名",
+  "studioWorldInfoNamePlaceholder": "例: 星港年代記",
   "studioWorldInfoDescLabel": "説明（任意）",
-  "studioWorldInfoDescPlaceholder": "世界書・設定集の概要",
+  "studioWorldInfoDescPlaceholder": "ワールド情報・設定集の概要",
   "studioWorldInfoImportJson": "JSON 読込",
   "studioWorldInfoExportJson": "JSON 書出",
   "studioWorldInfoEnableAll": "すべて有効",
   "studioWorldInfoDisableAll": "すべて無効",
   "studioWorldInfoFilterAll": "すべて",
   "studioWorldInfoDuplicate": "複製",
-  "studioWorldInfoTestTokensDetail": "背景 {bg} + エントリ {entry} = 合計 {total} tokens",
+  "studioWorldInfoTestTokensDetail": "背景 {bg} + 項目 {entry} = 合計 {total} トークン",
   "studioWorldInfoTestSkipped": "{count} 件スキップ（{reasons}）",
   "studioWiEntryTagsLabel": "タグ（カンマ区切り・任意）",
   "studioWiEntryTagsPlaceholder": "重要, 勢力, 都市",
   "studioWiEntryRegexInvalid": "正規表現の構文が無効です。",
   "studioWiUnlockSection": "成長アンロック条件（任意）",
-  "studioWiUnlockStagesLabel": "許可段階 ID（カンマ区切り）",
-  "studioWiUnlockStagesPh": "例：stage_2, stage_3",
+  "studioWiUnlockStagesLabel": "許可ステージ ID（カンマ区切り）",
+  "studioWiUnlockStagesPh": "例: stage_2, stage_3",
   "studioWiUnlockMinIntimacy": "最小親密度",
   "studioWiUnlockMaxIntimacy": "最大親密度",
   "studioWiUnlockMetricsLabel": "カスタム指標条件（1行に1つ: trust >= 40）",
   "studioWiUnlockMetricsPh": "trust >= 40",
-  "studioWiUnlockHidden": "アンロック前まで非表示（ネタバレ防止）",
+  "studioWiUnlockHidden": "解放前までユーザーに非表示（ネタバレ防止）",
   "studioWiUnlockConditionSyntaxError": "条件の構文が不正です: {lines}",
   "studioGrowthImportJson": "JSON 読込",
   "studioGrowthExportJson": "JSON 書出",
   "studioGrowthValidationErrorTitle": "成長設定に問題があります",
   "studioGrowthMetricMaxGainLabel": "1ターン最大増加",
   "studioGrowthMetricMaxLossLabel": "1ターン最大減少",
-  "studioGrowthMetricSpanError": "増減上限は 1 〜 (最大値 - 最小値) の範囲にしてください。",
-  "studioGrowthStageInitialRequired": "少なくとも 1 つの初期段階が必要です。",
-  "studioGrowthTransitionNewTitle": "新規段階遷移",
-  "studioGrowthTransitionEditTitle": "段階遷移を編集",
+  "studioGrowthStageInitialRequired": "少なくとも 1 つの初期ステージが必要です。",
+  "studioGrowthTransitionNewTitle": "新規ステージ遷移",
+  "studioGrowthTransitionEditTitle": "ステージ遷移を編集",
   "studioGrowthTransitionIdLabel": "遷移 ID（小文字英数字）",
-  "studioGrowthTransitionTargetLabel": "遷移先の段階",
+  "studioGrowthTransitionTargetLabel": "遷移先ステージ",
   "studioGrowthTransitionTitleLabel": "マイルストーン名（任意）",
-  "studioGrowthTransitionTitlePh": "例：心を開く",
+  "studioGrowthTransitionTitlePh": "例: 心を開く",
   "studioGrowthTransitionPriorityLabel": "優先度（大きいほど優先）",
   "studioGrowthTransitionReversible": "条件未達時に戻ることを許可",
   "studioGrowthTransitionConditionsLabel": "数値条件（1行に1つ: intimacy >= 40）",
   "studioGrowthTransitionConditionsPh": "intimacy >= 40",
   "studioGrowthTransitionNarrativeLabel": "物語トリガー条件（任意）",
-  "studioGrowthTransitionNarrativePh": "例：危機の中で互いを信じる選択をする",
+  "studioGrowthTransitionNarrativePh": "例: 危機の中で互いを信じる選択をする",
   "studioGrowthTransitionBeatLabel": "遷移演出ガイド（任意）",
-  "studioGrowthTransitionBeatPh": "遷移時にモデルへ与える演出指示",
+  "studioGrowthTransitionBeatPh": "ステージ遷移時にモデルが参照する演出ガイド",
   "studioGrowthTransitionInvalid": "有効な小文字 ID、遷移先、および数値条件または物語トリガーを 1 つ以上設定してください。",
-  "studioGrowthTransitionNoTarget": "遷移を追加するには 2 つ以上の段階が必要です。",
+  "studioGrowthTransitionNoTarget": "遷移を追加するには 2 つ以上のステージが必要です。",
   "studioRawToStructuredConfirmTitle": "構造化フォームに切り替えますか？",
-  "studioRawToStructuredConfirmMessage": "現在の本文は標準 <system_instruction> XML ではない（または構文エラーがある）ため、切り替え後は以前のフォーム内容に戻ります。続行しますか？",
+  "studioRawToStructuredConfirmMessage": "現在のソースは標準の <system_instruction> XML 形式に適合していないか、構文エラーがあります。構造化フォームに切り替えると以前のフォーム内容に戻り、現在のソースが上書きされます。続行しますか？",
   "studioRawToStructuredConfirmAction": "切り替える",
   "studioWiPosSystem": "システム注入",
   "studioCopySuffix": "（コピー）",
-  "studioWiNameLabel": "ワールド情報名",
-  "studioWiNamePlaceholder": "例：スターポート世界観",
-  "studioWiDescLabel": "説明",
-  "studioWiDescPlaceholder": "簡単な説明",
   "studioWiMerge": "マージ",
   "studioWiMergeSuccess": "{count} 件の項目をマージしました",
   "@studioWiMergeSuccess": {
@@ -1593,8 +1351,8 @@
     }
   },
   "studioWiLimitError": "ワールド情報の制限を超過しました（最大500項目、本文4000文字以内、キー20個以内、正規表現200文字以内、グループ名64文字以内）。",
-  "studioWiKeysRegexLabel": "主要正規表現キー（1行1件）",
-  "studioWiSecondaryRegexLabel": "補助正規表現キー（1行1件、任意）",
+  "studioWiKeysRegexLabel": "主正規表現キー（1行に1件）",
+  "studioWiSecondaryRegexLabel": "副正規表現キー（1行に1件・任意）",
   "studioWiTestHint": "1行1メッセージ、最終行が現在のメッセージです。",
   "studioWiTestStageLabel": "模擬ステージ",
   "studioWiTestIntimacyLabel": "模擬親密度",
@@ -1602,7 +1360,7 @@
   "studioWiSkipStageLocked": "ステージ未解放",
   "studioWiSkipMetricLocked": "指標条件未達",
   "studioWiSkipNoPrimaryKey": "主キー不一致",
-  "studioWiSkipMissingSecondaryKey": "補助キー不一致",
+  "studioWiSkipMissingSecondaryKey": "副キー不一致",
   "studioWiSkipCooldown": "クールダウン中",
   "studioWiSkipProbability": "確率未発動",
   "studioWiSkipGroup": "グループ競合",
@@ -1615,8 +1373,8 @@
   "studioCopyXml": "本文をコピー",
   "studioCopied": "クリップボードにコピーしました",
   "studioClearForm": "フォームをクリア",
-  "studioClearFormConfirm": "現在の入力・ワールド情報・成長設定・画像をすべて消去しますか？",
-  "studioValidationFailed": "検証エラー：{error}",
+  "studioClearFormConfirm": "現在の入力内容・ワールド情報・成長設定・画像をすべて消去しますか？この操作は元に戻せません。",
+  "studioValidationFailed": "検証エラー: {error}",
   "@studioValidationFailed": {
     "placeholders": {
       "error": {
@@ -1625,7 +1383,6 @@
     }
   },
   "studioGrowthTextTooLong": "文字数上限を超えています（名前80文字、説明300文字、上書き2000文字、親密度名40文字以内）。",
-  "studioAutoSavedIndicator": "自動保存済み",
   "studioInvalidNumberError": "有効な整数を入力してください。",
   "tokenUsageTitle": "トークン使用量",
   "tokenUsageEstimatedTitle": "トークン使用量（推定）",
@@ -1662,7 +1419,7 @@
       }
     }
   },
-  "tokenUsageEstimatedCompact": "約 {total} tokens",
+  "tokenUsageEstimatedCompact": "約 {total} トークン",
   "@tokenUsageEstimatedCompact": {
     "placeholders": {
       "total": {
@@ -1683,25 +1440,22 @@
       }
     }
   },
-  "conversationModelBoundBadge": "個別",
   "lumenflowPassphraseRequired": "このバックアップは暗号化されています。パスワードを入力してください。",
   "lumenflowInvalidPassphrase": "パスワードが正しくないか、バックアップファイルが破損しています。",
   "backupPassphraseSetTitle": "バックアップのパスワードを設定",
-  "backupPassphraseSetMessage": "API キーやプライバシーデータを守るため、バックアップをパスワードで暗号化します。忘れると復元できないため、大切に保管してください。",
+  "backupPassphraseSetMessage": "API キーやプライバシーデータを保護するため、バックアップをパスワードで暗号化します。紛失すると復元できないため、大切に保管してください。",
   "backupPassphrasePlaceholder": "パスワードを入力（6文字以上）",
   "backupPassphraseConfirmPlaceholder": "パスワードを再入力",
   "backupPassphraseTooShort": "パスワードは6文字以上で入力してください。",
   "backupPassphraseMismatch": "入力されたパスワードが一致しません。",
   "backupPassphraseEnterTitle": "バックアップのパスワードを入力",
-  "backupPassphraseEnterMessage": "このバックアップは暗号化されています。エクスポート時に設定したパスワードを入力してください。",
+  "backupPassphraseEnterMessage": "このバックアップは暗号化されています。続行するには暗号化パスワードを入力してください。",
   "backupPassphraseEnterPlaceholder": "パスワードを入力",
   "backupPassphraseEmpty": "パスワードを入力してください。",
   "backupPassphraseUnlock": "ロック解除して続行",
   "backupPassphraseEncryptAndExport": "暗号化してエクスポート",
   "skillsSectionTitle": "AI スキル",
   "skillsSectionFooter": "SKILL.md または ZIP スキルパッケージをインポートすると、会話内容に応じて AI が自動でスキルと参考資料を読み込みます。",
-  "skillsEmptyTitle": "インポート済みのスキルはありません",
-  "skillsEmptyDesc": "単体の SKILL.md ファイル、または SKILL.md と参考資料を含む ZIP パッケージに対応しています。",
   "skillsImportAction": "スキルをインポート（SKILL.md / ZIP）",
   "skillsImportSuccess": "スキル「{name}」をインポートしました",
   "@skillsImportSuccess": {
@@ -1714,7 +1468,7 @@
   "skillsImportFailed": "スキルのインポートに失敗しました",
   "skillsImportInvalidFormat": "有効なスキルファイルではありません。SKILL.md または SKILL.md を含む ZIP ファイルを指定してください。",
   "skillsImportMissingSkillFile": "ZIP パッケージ内に SKILL.md が見つかりませんでした。",
-  "skillsImportAmbiguousSkillFile": "ZIP 内に複数の SKILL.md が含まれています。1 つの ZIP につき 1 スキルにしてください。",
+  "skillsImportAmbiguousSkillFile": "ZIP 内に複数の SKILL.md が含まれています。1 つの ZIP パッケージにつき 1 スキルのみを含めてください。",
   "skillsImportTooLarge": "スキルファイルが 10 MB の上限を超えています。",
   "skillsImportUnsafePath": "安全でないファイルパスが含まれているため、インポートを拒否しました。",
   "skillsOverwriteTitle": "スキルは既に存在します",
@@ -1728,7 +1482,7 @@
   },
   "skillsOverwriteAction": "上書き更新",
   "skillsDeleteTitle": "スキルを削除",
-  "skillsDeleteConfirm": "スキル「{name}」と付属の参考資料を削除しますか？",
+  "skillsDeleteConfirm": "スキル「{name}」と付属の参考資料を削除しますか？この操作は元に戻せません。",
   "@skillsDeleteConfirm": {
     "placeholders": {
       "name": {
@@ -1747,7 +1501,7 @@
   "skillsDetailResources": "付属の参考資料",
   "skillsDetailInstructions": "スキル手順",
   "accentColor": "アクセントカラー",
-  "accentColorDesc": "アプリのメインカラーを選択（即時反映）",
+  "accentColorDesc": "アプリのアクセントカラーを選択（変更は即座に反映されます）",
   "accentColorBlue": "ブルー",
   "accentColorIndigo": "インディゴ",
   "accentColorPurple": "パープル",

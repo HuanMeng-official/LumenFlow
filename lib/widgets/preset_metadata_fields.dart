@@ -137,7 +137,12 @@ class PresetMetadataFields extends StatelessWidget {
               'en',
               'ja',
               'ko',
+              'de',
               'es',
+              'fr',
+              'pt',
+              'ru',
+              'ar',
               'lzh',
             ])
               SwiftPressable(

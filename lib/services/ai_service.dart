@@ -354,7 +354,12 @@ class AIService {
       'en' => l10n.languageNameEn,
       'ja' => l10n.languageNameJa,
       'ko' => l10n.languageNameKo,
+      'de' => l10n.languageNameDe,
       'es' => l10n.languageNameEs,
+      'fr' => l10n.languageNameFr,
+      'pt' => l10n.languageNamePt,
+      'ru' => l10n.languageNameRu,
+      'ar' => l10n.languageNameAr,
       'lzh' => l10n.languageNameLzh,
       _ => l10n.languageNameZh,
     };

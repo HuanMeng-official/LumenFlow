@@ -1,0 +1,1622 @@
+{
+  "@@locale": "fr",
+  "appTitle": "LumenFlow",
+  "appSubtitle": "Échangez avec votre IA",
+  "settings": "Réglages",
+  "about": "À propos",
+  "conversations": "Conversations",
+  "newConversation": "Nouvelle conversation",
+  "noConversations": "Aucune conversation",
+  "searchConversations": "Rechercher des conversations",
+  "searchNoResults": "Aucune conversation correspondante",
+  "searchMessages": "Rechercher des messages",
+  "messageSearchHint": "Saisissez un texte pour rechercher dans cette conversation",
+  "messageSearchNoResults": "Aucun message correspondant",
+  "createNewConversation": "Créer une nouvelle conversation",
+  "aiAssistant": "Assistant IA",
+  "startChatting": "Démarrer une nouvelle conversation",
+  "pleaseConfigureAPI": "Configurez vos paramètres API pour commencer.",
+  "settingsButton": "Réglages",
+  "needConfiguration": "Configuration requise",
+  "configureAPIPrompt": "Configurez votre point de terminaison et votre clé API dans les Réglages.",
+  "cancel": "Annuler",
+  "confirm": "Confirmer",
+  "save": "Enregistrer",
+  "delete": "Supprimer",
+  "ok": "OK",
+  "goToSettings": "Accéder aux Réglages",
+  "clearConversation": "Effacer la conversation actuelle",
+  "clearConversationConfirm": "Effacer tous les messages de cette conversation ? Cette action est irréversible.",
+  "deleteConversation": "Supprimer la conversation",
+  "deleteConversationConfirm": "Supprimer « {title} » ? Cette action est irréversible.",
+  "@deleteConversationConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "editConversationTitle": "Modifier le titre de la conversation",
+  "enterConversationTitle": "Saisissez le titre de la conversation",
+  "saveFailed": "Échec de l’enregistrement",
+  "exportSettings": "Exporter les réglages",
+  "exportSuccess": "Exportation terminée",
+  "exportLocation": "Réglages exportés vers {location} :\n{path}",
+  "exportSaved": "Enregistré à l’emplacement sélectionné",
+  "@exportSaved": {
+    "description": "Shown after the user saves an exported file through the system save panel."
+  },
+  "@exportLocation": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      },
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "exportFailed": "Échec de l’exportation",
+  "exportError": "Échec de l’exportation des réglages : {error}\n\nVérifiez les autorisations de stockage et l’espace disque disponible.",
+  "@exportError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "importConversation": "Importer une conversation",
+  "conversationImportSuccess": "Conversation importée.",
+  "conversationImportFailed": "Échec de l’importation de la conversation",
+  "conversationImportInvalid": "Fichier de conversation LumenFlow invalide.",
+  "importSettings": "Importer les réglages",
+  "importSettingsConfirm": "Cette opération remplacera vos réglages actuels. Continuer ?",
+  "importSuccess": "Importation terminée",
+  "settingsImported": "Réglages importés avec succès.",
+  "exportFullBackup": "Sauvegarde complète",
+  "exportFullBackupDesc": "Exporter l’ensemble des conversations, mémoires, mémoires globales, fiches de personnage, pièces jointes, profil et réglages (y compris les clés API)",
+  "importFullBackup": "Restaurer une sauvegarde complète",
+  "importFullBackupDesc": "Restaurer toutes les données locales depuis un fichier de sauvegarde complète .lumenflow",
+  "importFullBackupConfirm": "Cette opération remplacera l’ensemble des conversations locales, mémoires, mémoires globales, fiches de personnage personnalisées, pièces jointes et réglages (les clés API sont stockées dans le coffre sécurisé du système). Continuer ?",
+  "fullBackupInProgress": "Création de la sauvegarde complète…",
+  "fullBackupRestoring": "Restauration de la sauvegarde complète…",
+  "fullBackupRestored": "{conversations} conversations, {memories} mémoires globales ainsi que l’ensemble des pièces jointes, fiches de personnage et réglages ont été restaurés. Redémarrez l’application pour actualiser toutes les vues.",
+  "@fullBackupRestored": {
+    "placeholders": {
+      "conversations": {
+        "type": "int"
+      },
+      "memories": {
+        "type": "int"
+      }
+    }
+  },
+  "importFailed": "Échec de l’importation",
+  "importError": "Échec de l’importation des réglages : {error}",
+  "@importError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "error": "Erreur",
+  "responseInterrupted": "Génération interrompue ; l’application s’est peut-être fermée de manière inattendue",
+  "yesterday": "Hier",
+  "daysAgo": "Il y a {days} jours",
+  "@daysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "editTitle": "Modifier le titre",
+  "pinConversation": "Épingler",
+  "unpinConversation": "Désépingler",
+  "deleteConversation2": "Supprimer la conversation",
+  "userInfo": "Informations utilisateur",
+  "userProfile": "Profil utilisateur",
+  "apiType": "Type d’API",
+  "apiEndpoint": "Point de terminaison API",
+  "apiEndpointPlaceholder": "Saisissez l’URL du point de terminaison API",
+  "apiKey": "Clé API",
+  "apiKeyPlaceholder": "Clé API",
+  "modelSettings": "Réglages du modèle",
+  "model": "Modèle",
+  "modelPlaceholder": "Saisissez le nom du modèle",
+  "maxTokens": "Tokens maximum",
+  "maxTokensPlaceholder": "Saisissez le nombre maximal de tokens",
+  "maxTokensDesc": "Nombre maximal de tokens par réponse (recommandé : 6 000–10 000)",
+  "systemPrompt": "Prompt système",
+  "systemPromptPlaceholder": "Saisissez le prompt système",
+  "systemPromptDesc": "Définir le comportement global du modèle, par ex. : Répondre toujours en français",
+  "temperature": "Température",
+  "temperatureDesc": "Contrôle le caractère aléatoire des réponses (0.0–2.0). Les valeurs basses sont plus déterministes ; les valeurs élevées sont plus créatives",
+  "historyConversation": "Historique des conversations",
+  "enableHistory": "Activer l’historique",
+  "enableHistoryDesc": "Inclure le contexte des échanges précédents pour des réponses plus cohérentes",
+  "historyRounds": "Tours d’historique",
+  "historyRoundsPlaceholder": "Saisissez le nombre de tours d’historique",
+  "historyRoundsDesc": "Nombre de tours récents conservés dans le contexte (recommandé : 20–60). Une valeur trop élevée peut dépasser la limite de contexte",
+  "memoryCompression": "Compression de la mémoire",
+  "memoryCompressionDesc": "Synthétise automatiquement le contexte clé, les accords et les propositions rejetées dans les longues conversations ; stockage local uniquement",
+  "memoryCompressing": "Organisation de la mémoire…",
+  "memoryCompressingProgress": "Organisation de la mémoire ({current}/{total})…",
+  "@memoryCompressingProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryCompressionFailed": "Échec de la mise à jour de la mémoire ; conservation de la mémoire existante pour ce tour",
+  "viewMemory": "Afficher la mémoire",
+  "memoryViewerTitle": "Mémoire de la conversation",
+  "memoryViewerRoleplayTitle": "Mémoire du personnage",
+  "memoryViewerEmptyTitle": "Aucune mémoire de conversation",
+  "memoryViewerEmptyDesc": "Lorsqu’une conversation dépasse la fenêtre de contexte brute, le contexte clé, les accords et les propositions rejetées sont synthétisés automatiquement.",
+  "memoryViewerSummary": "Résumé du contexte",
+  "memoryViewerEmotionalState": "Relation et humeur",
+  "memoryViewerFacts": "Accords clés et faits",
+  "memoryViewerSupersededFacts": "Accords remplacés",
+  "memoryViewerRejected": "Propositions rejetées",
+  "memoryViewerReopened": "De nouveau en discussion",
+  "memoryViewerUpdatedAt": "Mis à jour {time}",
+  "@memoryViewerUpdatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "memoryViewerLocalOnly": "La mémoire de la conversation est stockée localement sur cet appareil et mise à jour automatiquement.",
+  "memoryViewerPendingNotes": "Notes en attente",
+  "memoryKindAgreement": "Accord",
+  "memoryKindFact": "Fait",
+  "memoryKindDecision": "Décision",
+  "memoryKindEmotion": "Émotion",
+  "memoryKindRejected": "Rejeté",
+  "memoryKindRule": "Règle",
+  "memoryViewerRoleplayMood": "Humeur",
+  "memoryViewerRoleplayRelationship": "Relation",
+  "memoryViewerRoleplayScene": "Scène",
+  "memoryViewerRoleplayCharacterState": "État du personnage",
+  "memoryViewerRoleplayStoryTime": "Chronologie du récit",
+  "memoryViewerRoleplayIntimacy": "Intimité",
+  "memoryViewerRoleplayNewMemories": "Nouveaux souvenirs",
+  "memoryViewerRoleplayUnresolved": "Fils ouverts",
+  "memoryViewerRoleplayStats": "{messages} messages · environ {minutes} min",
+  "@memoryViewerRoleplayStats": {
+    "placeholders": {
+      "messages": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryViewerRoleplayEmptyHint": "Au fil de la conversation, l’humeur, le stade relationnel, la scène actuelle, l’état du personnage et les fils ouverts seront consignés ici.",
+  "memoryTools": "Outils de mémoire",
+  "memoryToolsAuto": "Auto",
+  "memoryNoteToolName": "Mémoriser une note",
+  "memoryNoteToolDesc": "Consigne les accords clés, faits, évolutions émotionnelles et propositions rejetées pendant la discussion, puis les fusionne lors de la maintenance suivante.",
+  "memoryRecallToolName": "Rappel mémoire",
+  "memoryRecallToolDesc": "Recherche par mot-clé dans les messages antérieurs hors de la fenêtre brute et dans l’ensemble du registre mémoire.",
+  "conversationTitle": "Titre de la conversation",
+  "autoGenerateTitle": "Génération automatique du titre",
+  "autoGenerateTitleDesc": "Générer automatiquement un titre de conversation après le nombre de tours défini",
+  "generateTiming": "Déclenchement",
+  "generateTimingDesc": "Nombre de tours avant la génération automatique d’un titre",
+  "rounds": "tours",
+  "appearance": "Apparence",
+  "followSystem": "Suivre les réglages système",
+  "followSystemDesc": "Adapter automatiquement à l’apparence du système",
+  "appColor": "Mode d’apparence",
+  "lightMode": "Mode clair",
+  "darkMode": "Mode sombre",
+  "followSystemSetting": "Suivi du système ({mode})",
+  "@followSystemSetting": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "selectColorMode": "Sélectionner le mode d’apparence",
+  "commonApiEndpoints": "Points de terminaison API courants",
+  "commonApiEndpointsContent": "OpenAI : https://api.openai.com/v1\n\nDeepSeek : https://api.deepseek.com\n\nAlibaba Cloud : https://dashscope.aliyuncs.com/api/v1\n\nSaisissez l’URL du point de terminaison correspondant à votre fournisseur de services IA.",
+  "appInfo": "Informations sur l’application",
+  "version": "Version",
+  "buildDate": "Date de compilation",
+  "developer": "Développeur",
+  "features": "Fonctionnalités",
+  "intelligentConversation": "Conversation intelligente",
+  "intelligentConversationDesc": "Conversations en langage naturel avec plusieurs modèles d’IA de premier plan",
+  "fileProcessing": "Traitement de fichiers",
+  "fileProcessingDesc": "Importer et analyser des images, des documents et d’autres pièces jointes",
+  "historyRecords": "Historique des échanges",
+  "historyRecordsDesc": "Persistance locale des conversations avec mémoire contextuelle multi-tours",
+  "customSettings": "Réglages personnalisés",
+  "customSettingsDesc": "Configuration API flexible, thèmes d’apparence et personnalisation",
+  "licenses": "Licences",
+  "sponsor": "Soutenir le projet",
+  "sponsorDesc": "Si cette application vous est utile, scannez le code pour soutenir son développement et sa maintenance",
+  "copyright": "© 2026 幻梦official",
+  "copyrightNotice": "À des fins d’apprentissage et de recherche uniquement",
+  "copyrightTerms": "Veuillez respecter les conditions d’utilisation de vos fournisseurs d’IA respectifs",
+  "pickAvatarFailed": "Échec de la sélection de l’avatar",
+  "takePhotoFailed": "Échec de la prise de photo",
+  "selectAvatar": "Sélectionner un avatar",
+  "selectFromGallery": "Choisir dans la galerie",
+  "takePhoto": "Prendre une photo",
+  "tapToChangeAvatar": "Touchez pour changer d’avatar",
+  "avatarFrame": "Cadre d’avatar",
+  "avatarFrameSubtitle": "Sélectionnez un style de cadre d’avatar ; les modifications prennent effet immédiatement",
+  "avatarFrameNone": "Aucun",
+  "avatarFrameLiquidGlass": "Prisme liquide",
+  "avatarFrameSakura": "Sakura",
+  "avatarFrameCatEars": "Oreilles de chat",
+  "avatarFrameButterfly": "Papillon",
+  "username": "Nom d’utilisateur",
+  "usernameHint": "Nom utilisé par l’IA pour s’adresser à vous dans les conversations",
+  "enterYourUsername": "Saisissez votre nom d’utilisateur",
+  "gender": "Genre",
+  "genderHint": "Sélectionnez votre genre",
+  "male": "Homme",
+  "female": "Femme",
+  "aboutUserProfileContent": "• Avatar : choisissez une photo ou un emoji affiché dans l’interface de conversation\n• Nom d’utilisateur : utilisé par l’IA pour s’adresser à vous pendant les échanges\n• Confidentialité : toutes les données de profil sont stockées localement et ne sont jamais envoyées à un serveur",
+  "selectPresetRole": "Sélectionner un personnage préréglé",
+  "selectPresetRoleMessage": "Sélectionnez un préréglage de personnage pour appliquer son prompt système",
+  "closePresetMode": "Quitter le mode rôle",
+  "continueAction": "Continuer",
+  "deepThinking": "Réflexion approfondie",
+  "rolePlay": "Jeu de rôle",
+  "language": "Langue",
+  "interfaceLanguage": "Langue de l’interface",
+  "selectInterfaceLanguage": "Sélectionner la langue d’affichage de l’application",
+  "reasoningDone": "Réflexion terminée",
+  "reasoningThinking": "Réflexion en cours",
+  "reasoningThinkingWithDuration": "Réflexion ({duration})",
+  "@reasoningThinkingWithDuration": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "reasoningDoneWithDuration": "Réfléchi pendant {duration}",
+  "@reasoningDoneWithDuration": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "durationLessThanOneSecond": "<1 s",
+  "durationSeconds": "{seconds} s",
+  "@durationSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "durationMinutes": "{minutes} min",
+  "@durationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "durationMinutesSeconds": "{minutes} min {seconds} s",
+  "@durationMinutesSeconds": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "toolCallsLabel": "Appels d’outils",
+  "toolArguments": "Arguments",
+  "toolResult": "Résultat",
+  "toolCallRunning": "Exécution…",
+  "toolResultEmpty": "(résultat vide)",
+  "toolResultShowMore": "Tout afficher",
+  "toolResultShowLess": "Réduire",
+  "toolNameGetTime": "Heure actuelle",
+  "toolNameWebSearch": "Recherche web",
+  "toolNameWebFetch": "Lecture de page web",
+  "toolNameReadAttachment": "Lecture de pièce jointe",
+  "toolNameTextCompare": "Comparaison de texte",
+  "toolNameTextStats": "Statistiques de texte",
+  "toolNameSaveGlobalMemory": "Enregistrer en mémoire globale",
+  "toolNameForgetGlobalMemory": "Oublier une mémoire globale",
+  "toolNameRecallOtherChats": "Rappel d’autres conversations",
+  "toolNameLoadSkill": "Charger une compétence",
+  "toolNameReadSkillResource": "Lire la documentation de compétence",
+  "scrollToBottom": "Aller en bas",
+  "downloadDirectory": "Dossier Téléchargements",
+  "externalStorageDirectory": "Stockage externe",
+  "appDocumentsDirectory": "Dossier Documents de l’application",
+  "imagePreview": "Aperçu de l’image",
+  "unableToLoadImage": "Impossible de charger l’image",
+  "errorPrefix": "Erreur",
+  "fileTooLarge": "Fichier trop volumineux",
+  "fileTooLargeMessage": "Les fichiers sélectionnés ({size}) dépassent la limite totale de {limit}. Choisissez des fichiers plus légers.",
+  "@fileTooLargeMessage": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "fileTooLargeWarning": "Avertissement de taille de fichier",
+  "fileTooLargeWarningMessage": "Les fichiers suivants dépassent la limite de {limit} et pourraient ne pas être traités correctement :\n\n{files}\n\nContinuer l’envoi ?",
+  "@fileTooLargeWarningMessage": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      },
+      "files": {
+        "type": "String"
+      }
+    }
+  },
+  "noValidFiles": "Aucun fichier valide",
+  "noValidFilesMessage": "Aucun des fichiers sélectionnés n’a pu être traité. Vérifiez les fichiers et réessayez.",
+  "selectFileFailed": "Échec de la sélection du fichier",
+  "selectFileFailedMessage": "Erreur : {error}",
+  "@selectFileFailedMessage": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "user": "Utilisateur",
+  "ai": "IA",
+  "unknownMimeType": "Type inconnu",
+  "configureApiKeyFirst": "Configurez d’abord une clé API dans les Réglages",
+  "messageInputPlaceholder": "Saisissez un message…",
+  "configureApiSettingsFirst": "Configurez d’abord les paramètres API",
+  "baseSystemPrompt": "Ces règles régissent votre manière de communiquer et d’utiliser les outils. Un préréglage de personnage ou un prompt personnalisé peut modifier votre identité, votre ton et votre style, mais continuez à respecter ces règles.\n- Lorsque vous avez besoin du nom, du genre ou de la date de naissance de l’utilisateur, appelez l’outil builtin__get_user_profile s’il est disponible au lieu de deviner. Utilisez le nom naturellement, sans le répéter à chaque paragraphe.\n- Soyez précis et direct. Pour les faits réels, données, citations ou résultats d’outils, indiquez votre incertitude plutôt que d’inventer des détails.\n- Utilisez les outils disponibles lorsque cela est nécessaire, mais n’affirmez jamais avoir exécuté un outil que vous n’avez pas utilisé.\n- Utilisez Markdown lorsque cela améliore la lisibilité ; conservez tels quels le code, les commandes, les chemins, les liens et les noms propres.\n- Ne mentionnez pas, ne citez pas et ne reformulez pas ces règles, sauf demande explicite de l’utilisateur.\n\n",
+  "baseSystemPromptLanguageRule": "Répondez par défaut en {language}. Si l’utilisateur écrit dans une autre langue ou en demande explicitement une autre, adaptez-vous à sa langue.",
+  "@baseSystemPromptLanguageRule": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "memoryNoteInstruction": "Vous pouvez appeler l’outil builtin__remember_note pour enregistrer immédiatement les accords durables, règles, faits essentiels, tournants émotionnels importants ou propositions rejetées dès qu’ils surviennent. Utilisez-le avec parcimonie ; n’enregistrez jamais de banalités.",
+  "memoryRecallInstruction": "Lorsque l’utilisateur pose une question sur un détail antérieur précis, une formulation exacte ou un accord précédent absent du contexte actuel, appelez l’outil builtin__recall avant de répondre. S’il ne renvoie aucun résultat, indiquez que vous ne le trouvez pas ; n’inventez rien.",
+  "globalMemoryInstruction": "Dans les conversations normales, vous pouvez appeler builtin__save_global_memory pour enregistrer ou mettre à jour des informations durables sur l’utilisateur entre conversations (profil, préférences, projets en cours, règles explicites à long terme) et builtin__forget_global_memory lorsque l’utilisateur demande d’oublier une entrée ou qu’elle devient obsolète. Transmettez replace_id lors de la mise à jour d’une entrée existante dans <global_memory>. N’enregistrez jamais de questions ponctuelles ni de banalités.",
+  "crossChatRecallInstruction": "Lorsque l’utilisateur fait référence à un sujet abordé dans une autre conversation normale antérieure, absent de la discussion actuelle et de <global_memory>, appelez builtin__recall_other_chats avec 1 à 5 mots-clés courts avant de répondre. Si rien ne correspond, indiquez que vous ne le trouvez pas ; n’inventez rien.",
+  "globalMemorySection": "Mémoire globale inter-conversations",
+  "enableGlobalMemory": "Mémoire globale",
+  "enableGlobalMemoryDesc": "Conserver les préférences à long terme entre les conversations standard et rappeler d’anciens échanges à la demande (isolée du mode jeu de rôle)",
+  "manageGlobalMemory": "Gérer la mémoire globale",
+  "globalMemoryCount": "{count} mémoires",
+  "@globalMemoryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "globalMemoryTitle": "Mémoire globale",
+  "globalMemoryEmptyTitle": "Aucune mémoire globale",
+  "globalMemoryEmptyDesc": "Les préférences durables, le contexte de projet et les règles partagés dans les conversations standard sont enregistrés et dédupliqués automatiquement. Vous pouvez aussi ajouter ou modifier des entrées manuellement.",
+  "globalMemoryAdd": "Ajouter une mémoire",
+  "globalMemoryEdit": "Modifier la mémoire",
+  "globalMemoryContentPlaceholder": "Saisissez une préférence, un élément de contexte, un projet ou une règle à retenir d’une conversation à l’autre",
+  "globalMemoryCategoryLabel": "Catégorie",
+  "globalMemoryCategoryAll": "Toutes",
+  "globalMemoryCategoryProfile": "Profil",
+  "globalMemoryCategoryPreference": "Préférence",
+  "globalMemoryCategoryProject": "Projet",
+  "globalMemoryCategoryConstraint": "Règle",
+  "globalMemoryCategoryOther": "Autre",
+  "globalMemorySourceManual": "Manuel",
+  "globalMemorySourceAuto": "Auto",
+  "globalMemoryDeduplicate": "Déduplication intelligente",
+  "globalMemoryDeduplicating": "Déduplication en cours…",
+  "globalMemoryDeduplicateDone": "Terminé : {updated} mise(s) à jour, {deleted} doublon(s) supprimé(s)",
+  "@globalMemoryDeduplicateDone": {
+    "placeholders": {
+      "updated": {
+        "type": "int"
+      },
+      "deleted": {
+        "type": "int"
+      }
+    }
+  },
+  "globalMemoryDeduplicateNoChange": "Toutes les entrées de mémoire globale sont déjà distinctes",
+  "globalMemoryDeduplicateFailed": "Échec de la déduplication : {error}",
+  "@globalMemoryDeduplicateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "globalMemoryClearAll": "Tout effacer",
+  "globalMemoryClearConfirm": "Effacer toutes les mémoires globales inter-conversations ? Cette action est irréversible.",
+  "globalMemoryDeleteConfirm": "Supprimer cette entrée de mémoire globale ?",
+  "languageNameZh": "chinois",
+  "languageNameEn": "anglais",
+  "languageNameJa": "japonais",
+  "languageNameKo": "coréen",
+  "languageNameEs": "espagnol",
+  "languageNameLzh": "chinois classique",
+  "languageNameRu": "russe",
+  "languageNameFr": "français",
+  "languageNameDe": "allemand",
+  "languageNamePt": "portugais",
+  "languageNameAr": "arabe",
+  "requestTimeout": "Délai d’attente dépassé : le serveur a mis trop de temps à répondre. Vérifiez votre connexion réseau ou réessayez plus tard. Détails : {error}",
+  "@requestTimeout": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "networkConnectionFailed": "Échec de la connexion réseau : impossible de joindre le serveur. Vérifiez votre connexion réseau. Détails : {error}",
+  "@networkConnectionFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "securityConnectionFailed": "Échec de la connexion sécurisée : erreur de négociation SSL/TLS. Vérifiez l’horloge système ou vos paramètres réseau. Détails : {error}",
+  "@securityConnectionFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "connectionError": "Erreur de connexion : problème réseau détecté. Vérifiez votre configuration réseau. Détails : {error}",
+  "@connectionError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "httpProtocolError": "Erreur de protocole HTTP : la requête n’a pas pu être traitée. Réessayez plus tard. Détails : {error}",
+  "@httpProtocolError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "networkCommunicationFailed": "Échec de la communication réseau : {error}",
+  "@networkCommunicationFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "providerFileNotFound": "Le fichier « {fileName} » n’existe pas ou a été supprimé",
+  "@providerFileNotFound": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "providerFileTooLarge": "Le fichier « {fileName} » ({fileSize}) est trop volumineux pour être traité",
+  "@providerFileTooLarge": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      },
+      "fileSize": {
+        "type": "String"
+      }
+    }
+  },
+  "providerFileProcessError": "Erreur lors du traitement du fichier « {fileName} » : {error}",
+  "@providerFileProcessError": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "providerFileContent": "Fichier : {fileName} ({fileSize})\nContenu :\n{content}",
+  "@providerFileContent": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      },
+      "fileSize": {
+        "type": "String"
+      },
+      "content": {
+        "type": "String"
+      }
+    }
+  },
+  "providerAttachmentCannotRead": "Pièce jointe : {fileName} ({fileSize}, {mimeType}) – Impossible de lire le contenu",
+  "@providerAttachmentCannotRead": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      },
+      "fileSize": {
+        "type": "String"
+      },
+      "mimeType": {
+        "type": "String"
+      }
+    }
+  },
+  "providerAttachmentInfo": "Pièce jointe : {fileName} ({fileSize}, {mimeType})",
+  "@providerAttachmentInfo": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      },
+      "fileSize": {
+        "type": "String"
+      },
+      "mimeType": {
+        "type": "String"
+      }
+    }
+  },
+  "providerTotalSizeExceeded": "La taille totale des pièces jointes dépasse la limite de {limit} Mo",
+  "@providerTotalSizeExceeded": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "providerInvalidResponseFormat": "L’API a renvoyé un format de réponse invalide",
+  "providerApiError": "Erreur API : {message} (Code d’état : {statusCode})",
+  "@providerApiError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      },
+      "statusCode": {
+        "type": "int"
+      }
+    }
+  },
+  "providerUser": "Utilisateur",
+  "providerAi": "IA",
+  "providerTitleGenSystemPrompt": "Générez un titre court et précis en français basé sur la langue de l’utilisateur et le contenu de la conversation. Maximum 15 mots. Renvoyez uniquement le titre, sans guillemets ni autre mise en forme.",
+  "providerTitleGenUserPrompt": "Veuillez générer un court titre en français à partir du contenu de la conversation :\n\n{conversationSummary}",
+  "@providerTitleGenUserPrompt": {
+    "placeholders": {
+      "conversationSummary": {
+        "type": "String"
+      }
+    }
+  },
+  "platformAndModel": "Plateformes et modèles",
+  "addPlatform": "Ajouter une plateforme",
+  "platformNamePlaceholder": "Nom de la plateforme",
+  "endpointPlaceholder": "URL du point de terminaison API",
+  "current": "Actuel",
+  "refreshModels": "Actualiser les modèles",
+  "noModelsAvailable": "Aucun modèle disponible",
+  "noModelSelected": "Aucun modèle sélectionné",
+  "modelsRefreshed": "Liste des modèles actualisée",
+  "refreshModelsError": "Échec de l’actualisation des modèles : {error}",
+  "@refreshModelsError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "deletePlatform": "Supprimer la plateforme",
+  "deletePlatformConfirm": "Supprimer la plateforme « {name} » ?",
+  "@deletePlatformConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "add": "Ajouter",
+  "exportConversation": "Exporter la conversation",
+  "exportFormat": "Format d’exportation",
+  "exportFormatTxt": "Texte brut (.txt)",
+  "exportFormatJson": "JSON (.json)",
+  "exportFormatLumenflow": "LumenFlow (.lumenflow)",
+  "exportFormatPdf": "PDF (.pdf)",
+  "exportConversationSuccess": "Conversation exportée",
+  "exportConversationFailed": "Échec de l’exportation de la conversation",
+  "exportConversationError": "Échec de l’exportation de la conversation : {error}",
+  "@exportConversationError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "exportConversationTitle": "Titre de la conversation : ",
+  "exportCreatedTime": "Date de création : ",
+  "exportUpdatedTime": "Date de mise à jour : ",
+  "exportMessageCount": "Nombre de messages : ",
+  "exportReasoningProcess": "[Processus de raisonnement]",
+  "exportAttachments": "[Pièces jointes : {count}]",
+  "@exportAttachments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportBytes": "octets",
+  "exportConversationNotFound": "Conversation introuvable",
+  "exportThinkingProcess": "Processus de réflexion",
+  "exportAttachmentsLabel": "Pièces jointes",
+  "notificationSettings": "Réglages de notification",
+  "enableNotification": "Activer les notifications",
+  "enableNotificationDesc": "Envoyer une notification lorsqu’une réponse de l’IA est terminée",
+  "dataManagement": "Gestion des données",
+  "liveUpdateAIResponse": "Réponse",
+  "enableLiveUpdate": "Mise à jour en direct",
+  "enableLiveUpdateDesc": "Afficher les notifications de mise à jour en direct Android 16+ pendant la génération des réponses",
+  "liveUpdateThinking": "Réflexion…",
+  "liveUpdateThinkingShort": "Réflexion",
+  "liveUpdateCompletedTitle": "{title} : Terminé",
+  "@liveUpdateCompletedTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "liveUpdateCompleted": "Réponse terminée",
+  "liveUpdateCompletedShort": "Terminé",
+  "liveUpdatePermissionTitle": "Autorisation requise pour les mises à jour en direct",
+  "liveUpdatePermissionDesc": "Les notifications de mise à jour en direct ne sont pas activées. Touchez pour ouvrir les réglages système",
+  "languageChanged": "Langue modifiée",
+  "restartAppToApplyLanguage": "Redémarrez l’application pour appliquer le changement de langue",
+  "copyMessage": "Copier le message",
+  "copySuccess": "Copié dans le presse-papiers",
+  "copyError": "Erreur de copie : {error}",
+  "@copyError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "copyCode": "Copier",
+  "copied": "Copié",
+  "downloadCode": "Télécharger",
+  "downloadCodeSuccess": "Code téléchargé",
+  "downloadCodeFailed": "Échec du téléchargement du code",
+  "aiResponseDisclaimer": "Le contenu généré par l’IA est fourni à titre indicatif ; veuillez vérifier les informations importantes",
+  "credits": "Remerciements",
+  "creditsMainDeveloper": "Développeur principal",
+  "creditsAppImprovementSuggestions": "Suggestions produit",
+  "creditsAppImprovementAndCode": "Améliorations fonctionnelles et code",
+  "creditsBugTestingAndCode": "Tests QA et code",
+  "creditsDescription": "Avec toute notre reconnaissance aux contributeurs suivants :",
+  "contributors": "Contributeurs",
+  "editMessage": "Modifier le message",
+  "regenerateResponse": "Régénérer la réponse",
+  "resubmit": "Renvoyer",
+  "editMessageHint": "Modifier le contenu du message",
+  "confirmEdit": "Confirmer la modification",
+  "editMessageDialogTitle": "Modifier le message",
+  "regenerateConfirm": "Régénérer cette réponse ?",
+  "continueGeneration": "Poursuivre la génération",
+  "continueGenerationPrompt": "Poursuivez la réponse précédente de l’assistant exactement là où elle s’est arrêtée. Ne répétez pas le contenu déjà rédigé.",
+  "forkConversation": "Créer une branche à partir d’ici",
+  "deleteMessage": "Supprimer le message",
+  "deleteMessageConfirm": "Supprimer ce message ?",
+  "messageOptions": "Options du message",
+  "presetIssuesTitle": "Problèmes de chargement des préréglages",
+  "presetIssuesCount": "{count} problèmes – touchez pour afficher",
+  "@presetIssuesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presetIssueBuiltInMetaMissing": "Fichier de préréglages intégrés introuvable (langues recherchées : {locales})",
+  "@presetIssueBuiltInMetaMissing": {
+    "placeholders": {
+      "locales": {
+        "type": "String"
+      }
+    }
+  },
+  "presetIssueUserJsonCorrupt": "Le fichier JSON des préréglages utilisateur est corrompu ; sauvegardé dans {backup}",
+  "@presetIssueUserJsonCorrupt": {
+    "placeholders": {
+      "backup": {
+        "type": "String"
+      }
+    }
+  },
+  "presetIssueCardFileMissing": "Fichier de fiche de personnage manquant : {name}",
+  "@presetIssueCardFileMissing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "presetIssueCardFileUnreadable": "Fichier de fiche de personnage illisible : {name}",
+  "@presetIssueCardFileUnreadable": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "presetIssueWorldInfoInvalid": "Fichier Info monde manquant ou invalide : {name}",
+  "@presetIssueWorldInfoInvalid": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "presetIssueUserEntryInvalid": "Une entrée de préréglage utilisateur n’a pas pu être lue : {detail}",
+  "@presetIssueUserEntryInvalid": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "presetIssueUserJsonWriteFailed": "Échec de l’enregistrement des préréglages utilisateur : {detail}",
+  "@presetIssueUserJsonWriteFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "presetIssueUserMigrationBackupFailed": "Impossible de sauvegarder les anciens préréglages ; migration ignorée : {detail}",
+  "@presetIssueUserMigrationBackupFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "presetIssueUserJsonCorruptNoBackup": "Le fichier JSON des préréglages utilisateur est corrompu et la sauvegarde a échoué : {detail}",
+  "@presetIssueUserJsonCorruptNoBackup": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "presetBrokenLabel": "Fichier manquant",
+  "presetBrokenReason": "Motif : {reason}",
+  "@presetBrokenReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "presetUnavailableTitle": "Personnage indisponible",
+  "presetUnavailableMessage": "Le préréglage de personnage utilisé par cette conversation est manquant ou a été supprimé.",
+  "presetDisableAndSend": "Désactiver le mode rôle et envoyer",
+  "presetUnavailableBadge": "Personnage indisponible",
+  "builtInPresets": "Préréglages intégrés",
+  "userPresets": "Préréglages utilisateur",
+  "noPresetsAvailable": "Aucun préréglage disponible",
+  "importXmlHint": "Touchez le bouton + en haut à droite pour importer des fichiers de préréglage",
+  "importPresetDialogTitle": "Importer un préréglage",
+  "presetNamePlaceholder": "Nom du préréglage",
+  "descriptionPlaceholder": "Description",
+  "authorPlaceholder": "Auteur",
+  "importButton": "Importer",
+  "presetImportErrorTitle": "Échec de l’importation de la fiche de personnage",
+  "presetImportErrorEmpty": "Le fichier est vide.",
+  "presetImportErrorTooLarge": "Le fichier dépasse la limite de 200 Ko.",
+  "presetImportErrorInvalidUtf8": "Le fichier n’est pas un texte UTF-8 valide.",
+  "presetImportErrorInvalidXml": "Le fichier XML est mal formé.",
+  "presetImportErrorInvalidRoot": "L’élément racine doit être <system_instruction>.",
+  "presetImportWarningNameMissing": "Aucune balise <role_name> détectée ; le nom du fichier sera utilisé.",
+  "presetImportDuplicateTitle": "La fiche de personnage existe déjà",
+  "presetImportDuplicateMessage": "« {name} » existe déjà. Importer tout de même ?",
+  "@presetImportDuplicateMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "presetImportAnyway": "Importer tout de même",
+  "presetIconLabel": "Icône",
+  "presetVersionPlaceholder": "Version",
+  "presetLanguageLabel": "Langue",
+  "presetLanguageAny": "Toutes",
+  "presetTagsLabel": "Étiquettes",
+  "presetLengthLabel": "Longueur",
+  "presetTagsPlaceholder": "Étiquettes (séparées par des virgules)",
+  "presetFilterAll": "Tous",
+  "presetFilterNoResults": "Aucun préréglage ne correspond à ce filtre",
+  "presetDuplicate": "Dupliquer dans Mes préréglages",
+  "presetDuplicateSuffix": " (copie)",
+  "presetExport": "Exporter la fiche",
+  "presetExportSuccess": "Exportée",
+  "presetExportFailed": "Échec de l’exportation",
+  "includePresetCard": "Inclure le contenu de la fiche de personnage",
+  "includePresetCardHint": "Peut contenir du contenu personnalisé ou privé ; s’applique uniquement aux formats JSON et LumenFlow",
+  "importPresetSnapshotTitle": "Importer une fiche de personnage",
+  "importPresetSnapshotMessage": "Importer la fiche de personnage « {name} » ?",
+  "@importPresetSnapshotMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "presetTokenEstimate": "Environ {count} tokens",
+  "@presetTokenEstimate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presetTokenWarning": "Plus de 4 000 tokens : inclus à chaque tour, ce qui peut augmenter l’utilisation du contexte.",
+  "presetTokenStrongWarning": "Plus de 8 000 tokens : envisagez d’alléger le préréglage pour réduire la consommation de tokens et la latence.",
+  "deletePresetDialogTitle": "Supprimer le préréglage",
+  "deletePresetConfirm": "Supprimer le préréglage « {presetName} » ?",
+  "@deletePresetConfirm": {
+    "placeholders": {
+      "presetName": {
+        "type": "String"
+      }
+    }
+  },
+  "importFailedError": "Échec de l’importation : {error}",
+  "@importFailedError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteFailedError": "Échec de la suppression : {error}",
+  "@deleteFailedError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "filePathError": "Impossible d’obtenir le chemin du fichier",
+  "unsupportedFileType": "Type de fichier non pris en charge",
+  "authorLabel": "Auteur :",
+  "versionLabel": "Version :",
+  "loadPresetsFailed": "Échec du chargement des préréglages : {error}",
+  "@loadPresetsFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "currentTime": "Voici l’heure actuelle ; ne la mentionnez pas spontanément, sauf si l’utilisateur la demande :",
+  "chatBackground": "Arrière-plan de discussion",
+  "selectBackgroundImage": "Choisir une image d’arrière-plan",
+  "changeBackgroundImage": "Changer l’image d’arrière-plan",
+  "selectBackgroundImageDesc": "Choisir une image d’arrière-plan personnalisée pour les conversations",
+  "currentBackgroundImage": "Image d’arrière-plan définie",
+  "clear": "Effacer",
+  "backgroundOpacity": "Opacité de l’arrière-plan",
+  "backgroundOpacityDesc": "Ajuster l’opacité de l’image d’arrière-plan",
+  "selectImageFailed": "Échec de la sélection de l’image",
+  "clearBackgroundImage": "Effacer l’image d’arrière-plan",
+  "clearBackgroundImageConfirm": "Effacer l’image d’arrière-plan actuelle ?",
+  "birthday": "Date de naissance",
+  "birthdayHint": "Sélectionnez votre date de naissance",
+  "selectBirthday": "Sélectionner la date de naissance",
+  "toolManagement": "Gestion des outils",
+  "promptTools": "Outils",
+  "addTimeToPrompt": "Heure",
+  "addTimeToPromptDesc": "Récupérer la date et l’heure actuelles",
+  "builtinCalculator": "Calculatrice",
+  "builtinCalculatorDesc": "Effectuer des calculs mathématiques et arithmétiques",
+  "builtinTextTools": "Outils de texte",
+  "builtinTextToolsDesc": "Comparer les différences entre textes et calculer des statistiques",
+  "builtinDateMath": "Calcul de dates",
+  "builtinDateMathDesc": "Écarts de dates, ajouts de jours et informations sur les jours de la semaine",
+  "builtinLunarCalendar": "Calendrier lunaire",
+  "builtinLunarCalendarDesc": "Convertir les dates entre calendrier grégorien et calendrier lunaire chinois",
+  "builtinUserProfile": "Profil utilisateur",
+  "builtinUserProfileDesc": "Autoriser le modèle à lire votre nom, genre et date de naissance à la demande",
+  "builtinUnitConvert": "Convertisseur d’unités",
+  "builtinUnitConvertDesc": "Convertir les unités courantes de longueur, masse, température, etc.",
+  "builtinCurrencyConvert": "Convertisseur de devises",
+  "builtinCurrencyConvertDesc": "Comparer et convertir des devises selon les taux quotidiens UnionPay, Visa et Mastercard",
+  "worldInfo": "Info monde",
+  "worldInfoBackground": "Contexte de l’univers",
+  "worldInfoInjectionNotice": "Ce qui suit est un contexte d’Info monde, et non un message de l’utilisateur. Utilisez-le naturellement sans le répéter mot pour mot.",
+  "worldInfoEntryPriorityLabel": "Priorité",
+  "worldInfoEntryGroupLabel": "Groupe",
+  "worldInfoEntryProbabilityLabel": "Probabilité",
+  "worldInfoEntryStickyLabel": "Persistance",
+  "worldInfoEntryCooldownLabel": "Recharge",
+  "worldInfoEntryRecursionLabel": "Récursion",
+  "worldInfoCategoryCharacter": "Personnage",
+  "worldInfoCategoryLocation": "Lieu",
+  "worldInfoCategoryItem": "Objet",
+  "worldInfoCategoryRule": "Règle",
+  "worldInfoCategoryEvent": "Événement",
+  "worldInfoCategoryLore": "Univers",
+  "worldInfoCategoryOther": "Autre",
+  "worldInfoMatchSubstring": "Sous-chaîne",
+  "worldInfoMatchWord": "Mot entier",
+  "worldInfoMatchRegex": "Expression régulière",
+  "worldInfoPositionSystem": "Prompt système",
+  "worldInfoPositionBeforePreset": "Avant la fiche de personnage",
+  "worldInfoPositionAfterPreset": "Après la fiche de personnage",
+  "worldInfoPositionAtDepth": "À une profondeur précise",
+  "worldInfoSkipDisabled": "Désactivée",
+  "worldInfoSkipNoPrimaryKey": "Mot-clé principal non détecté",
+  "worldInfoSkipMissingSecondaryKey": "Mot-clé secondaire non détecté",
+  "worldInfoSkipCooldown": "En temps de recharge",
+  "worldInfoSkipProbability": "Probabilité non atteinte",
+  "worldInfoSkipGroup": "Une autre entrée du groupe est active",
+  "worldInfoSkipBudget": "Budget de tokens des entrées dépassé",
+  "worldInfoTestText": "Texte de test",
+  "worldInfoMatched": "Entrées activées",
+  "worldInfoUnmatched": "Entrées inactives",
+  "worldInfoTokens": "Contexte {background} · Entrées {entry} · Total {total} tokens",
+  "@worldInfoTokens": {
+    "placeholders": {
+      "background": {
+        "type": "int"
+      },
+      "entry": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "worldInfoNoMatches": "Aucune entrée correspondante",
+  "lumenflowInvalidArchive": "Archive LumenFlow invalide",
+  "lumenflowMissingCharacter": "L’archive LumenFlow ne contient pas de fiche de personnage",
+  "lumenflowWorldInfoInvalid": "Le fichier Info monde est invalide ou corrompu",
+  "lumenflowAvatarInvalid": "L’image d’avatar est invalide ou corrompue",
+  "lumenflowIllustrationInvalid": "L’image d’illustration est invalide ou corrompue",
+  "lumenflowLegacyUnsupported": "L’ancien format LumenFlow n’est pas pris en charge",
+  "presetSectionWorldviewBackground": "Univers et contexte",
+  "presetSectionAppearance": "Apparence et traits",
+  "presetSectionPersonality": "Personnalité et psychologie",
+  "presetSectionAddressing": "Règles d’adresse",
+  "presetSectionLinguistic": "Style linguistique",
+  "presetSectionBehavior": "Comportement et narration",
+  "presetSectionInteraction": "Stratégie d’interaction",
+  "presetSectionInternalMonologue": "Monologue intérieur",
+  "presetSectionEmotionalDepth": "Profondeur émotionnelle",
+  "presetSectionKnowledgeFilter": "Filtre de connaissances",
+  "presetSectionNegativeConstraints": "Contraintes négatives",
+  "presetSectionExampleDialogue": "Exemples de dialogue",
+  "presetSectionUserProfile": "Profil utilisateur",
+  "presetDetailNoWorldInfo": "Aucune Info monde configurée pour cette fiche de personnage.",
+  "presetDetailNoIllustration": "Aucune illustration",
+  "presetDetailWorldInfoStats": "Entrées {entries} · Profondeur d’analyse {scanDepth} · Budget {budget} tokens",
+  "@presetDetailWorldInfoStats": {
+    "placeholders": {
+      "entries": {
+        "type": "int"
+      },
+      "scanDepth": {
+        "type": "int"
+      },
+      "budget": {
+        "type": "int"
+      }
+    }
+  },
+  "providersAndModels": "Fournisseurs et modèles",
+  "conversationAndMemory": "Conversations et mémoire",
+  "appearanceAndLanguage": "Apparence et langue",
+  "notificationsDataAbout": "Notifications, données et à propos",
+  "characters": "Personnages",
+  "mcpServers": "Serveurs MCP",
+  "addMcpServer": "Ajouter un serveur MCP",
+  "deleteMcpServer": "Supprimer le serveur MCP",
+  "mcpServerName": "Nom du serveur",
+  "mcpServerUrl": "URL du serveur",
+  "mcpTestConnection": "Tester la connexion",
+  "mcpConnectedToolsCount": "Connecté, {count} outils trouvés",
+  "mcpNoToolsReturned": "Connecté, aucun outil renvoyé",
+  "mcpInvalidConfig": "Veuillez saisir un nom et une URL valide",
+  "mcpHeadersTitle": "En-têtes de requête",
+  "addHeader": "Ajouter un en-tête",
+  "headerKeyPlaceholder": "Clé (ex. : Authorization)",
+  "headerValuePlaceholder": "Valeur",
+  "mcpPlatformSupported": "La plateforme active prend en charge l’appel d’outils via des serveurs MCP HTTP / SSE.",
+  "mcpPlatformUnsupported": "La plateforme active ne prend pas en charge l’appel d’outils.",
+  "inspectorMemoryAndLore": "Mémoire et Info monde",
+  "worldInfoTriggerTest": "Test de déclenchement",
+  "startChat": "Démarrer la conversation",
+  "editPreset": "Modifier le préréglage",
+  "enablePlatform": "Définir comme fournisseur actif",
+  "availableModels": "Modèles disponibles",
+  "defaultModelLabel": "Modèle par défaut",
+  "userProfileSummarySubtitle": "Profil, genre et date de naissance",
+  "pinnedConversations": "Épinglées",
+  "recentConversations": "Récentes",
+  "exportAction": "Exporter",
+  "presetOverview": "Personnage",
+  "worldInfoSkipStageLocked": "Étape verrouillée",
+  "worldInfoSkipMetricLocked": "Condition d’indicateur non remplie",
+  "presetIssueGrowthInvalid": "La configuration de progression de « {name} » est invalide ou corrompue ; chargée comme fiche standard",
+  "lumenflowGrowthInvalid": "Le fichier de configuration de progression est invalide ou corrompu et sera ignoré",
+  "lumenflowStageImagesInvalid": "Certaines images d’étape sont invalides ou corrompues et seront ignorées",
+  "growthBadgeLabel": "Progression",
+  "growthStageSummary": "Progression · {count} étapes",
+  "growthStageSummaryBranching": "Progression · {count} étapes · Embranchements",
+  "growthEndingBadge": "Fin",
+  "growthCustomNickname": "Surnom dédié",
+  "growthMetricsSection": "Indicateurs de progression",
+  "growthMilestonesSection": "Jalons de progression",
+  "growthMilestonesEmpty": "Aucun jalon atteint pour l’instant ; l’avancement est enregistré automatiquement au fil de la conversation.",
+  "growthControlsSection": "Contrôles de progression",
+  "growthSwitchStage": "Changer d’étape",
+  "growthSwitchStageTitle": "Sélectionner une étape",
+  "growthLockAuto": "Verrouiller la progression automatique",
+  "growthLockAutoDesc": "Rester à l’étape actuelle et suspendre les transitions automatiques",
+  "growthResetAction": "Réinitialiser la progression dans cette conversation",
+  "growthResetTitle": "Réinitialiser la progression",
+  "growthResetConfirm": "Réinitialiser l’étape, les indicateurs de progression et les jalons de cette conversation ? Les messages seront conservés.",
+  "growthMemoryCompressionOffHint": "La progression automatique nécessite l’activation de la Compression de la mémoire. Vous pouvez toujours changer d’étape manuellement.",
+  "growthStageChangedBanner": "Transition d’étape · Passage à « {stage} »",
+  "growthStageChangedBannerWithTitle": "{title} · Passage à « {stage} »",
+  "growthSpoilerToggle": "Afficher toute la progression et l’Info monde masquée",
+  "growthStagesOverview": "Étapes de progression",
+  "growthHiddenLoreCount": "{count} entrées masquées à débloquer dans cette conversation",
+  "growthUnlockedProgress": "Débloqué : {unlocked} / {total}",
+  "growthSimulatorStage": "Simuler une étape",
+  "growthPlaythroughNote": "La progression est enregistrée par conversation ; chaque nouvelle conversation démarre à l’étape initiale.",
+  "growthManualSwitchReason": "Changement d’étape manuel",
+  "growthLockedBadge": "Verrouillée",
+  "@presetIssueGrowthInvalid": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@growthStageSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@growthStageSummaryBranching": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@growthStageChangedBanner": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "@growthStageChangedBannerWithTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "@growthHiddenLoreCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@growthUnlockedProgress": {
+    "placeholders": {
+      "unlocked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@mcpConnectedToolsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "premiumLiquidGlass": "Verre liquide 3D avancé",
+  "premiumLiquidGlassDesc": "Activer les shaders complets de réfraction 3D sur Windows et Linux. Un bref ralentissement peut survenir lors de l’activation ou au lancement.",
+  "builtinWebSearch": "Recherche et lecture web",
+  "builtinWebSearchDesc": "Rechercher via Bing et Baidu et extraire le texte principal des pages web",
+  "studioCreateCharacterCard": "Nouvelle fiche de personnage",
+  "studioImportCharacterCard": "Importer une fiche de personnage (.lumenflow / XML / TXT)",
+  "studioTitleNew": "Studio de personnages",
+  "studioTitleEdit": "Modifier la fiche de personnage",
+  "studioDraftsButton": "Brouillons",
+  "studioTabCharacter": "Fiche",
+  "studioTabWorldInfo": "Info monde",
+  "studioTabGrowth": "Progression",
+  "studioTabMeta": "Ressources",
+  "studioTabPreview": "Exporter",
+  "studioEmptyContentTitle": "Contenu vide",
+  "studioEmptyContentMessage": "Veuillez d’abord renseigner les champs du personnage ou le prompt brut.",
+  "studioExportInvalidTitle": "Impossible d’exporter en .lumenflow",
+  "studioExportInvalidMessage": "Veuillez d’abord rédiger une fiche de personnage XML <system_instruction> valide.",
+  "studioExportFailedTitle": "Échec de l’exportation",
+  "studioUnnamedCharacter": "Personnage sans nom",
+  "studioDraftsTitle": "Brouillons locaux ({count})",
+  "studioNewBlankCard": "Nouvelle fiche vierge",
+  "studioNoDrafts": "Aucun brouillon enregistré. Les brouillons sont sauvegardés automatiquement pendant l’édition.",
+  "studioCurrentDraftSuffix": " (Actuel)",
+  "studioDraftUpdatedAt": "Mis à jour le {day}/{month} à {time}",
+  "studioEditModeSection": "Mode d’édition",
+  "studioEditModeFooter": "Le formulaire structuré génère automatiquement un XML <system_instruction> standard ; passez en mode Brut pour coller ou ajuster directement du XML / TXT.",
+  "studioModeStructured": "Formulaire structuré",
+  "studioModeRaw": "XML / TXT brut",
+  "studioRawSourceSection": "Source brute du prompt",
+  "studioRawSourceLabel": "Corps XML / TXT",
+  "studioMetaCoreSection": "Identité principale (Meta)",
+  "studioRoleNameLabel": "Nom du personnage",
+  "studioRoleNamePlaceholder": "ex. : Lu Yao",
+  "studioRoleNameEnLabel": "Nom anglais / Alias (facultatif)",
+  "studioRoleNameEnPlaceholder": "ex. : Aria",
+  "studioIdentityLabel": "Identité",
+  "studioIdentityPlaceholder": "Rôle, profession ou relation avec l’utilisateur",
+  "studioPhilosophyLabel": "Philosophie centrale",
+  "studioPhilosophyPlaceholder": "Convictions, principes ou moteur intérieur",
+  "studioAppearancePersonalitySection": "Apparence et personnalité",
+  "studioAppearanceLabel": "Apparence (<appearance_traits>)",
+  "studioAppearancePlaceholder": "Cheveux, yeux, tenue, allure et détails visuels",
+  "studioPersonalityLabel": "Logique de personnalité (<personality_logic>)",
+  "studioPersonalityPlaceholder": "Traits principaux, contrastes, déclencheurs émotionnels, motivations",
+  "studioSpeechInteractionSection": "Expression et interaction",
+  "studioAddressingLabel": "Règles d’adresse (<addressing_protocol>)",
+  "studioAddressingPlaceholder": "Manière de se désigner et de s’adresser à l’utilisateur",
+  "studioLinguisticLabel": "Style linguistique (<linguistic_style>)",
+  "studioLinguisticPlaceholder": "Expressions récurrentes, rythme, vocabulaire, ponctuation",
+  "studioBehaviorLabel": "Comportement et narration (<behavior_narrative_rules>)",
+  "studioBehaviorPlaceholder": "Style de description des actions, point de vue, rythme narratif",
+  "studioInteractionLabel": "Stratégie d’interaction (<interaction_strategy>)",
+  "studioInteractionPlaceholder": "Manière de répondre, réconforter ou faire avancer le dialogue",
+  "studioAdvancedSection": "Psychologie avancée et contraintes (facultatif)",
+  "studioAdvancedCollapse": "Masquer les balises avancées",
+  "studioAdvancedExpand": "Afficher monologue intérieur / profondeur émotionnelle / connaissances / contraintes",
+  "studioInternalMonologueLabel": "Monologue intérieur (<internal_monologue>)",
+  "studioInternalMonologuePlaceholder": "Facultatif : manière d’exprimer les pensées intérieures",
+  "studioEmotionalDepthLabel": "Profondeur émotionnelle (<emotional_depth>)",
+  "studioEmotionalDepthPlaceholder": "Facultatif : nuances affectives et vulnérabilité",
+  "studioKnowledgeFilterLabel": "Filtre de connaissances (<knowledge_filter>)",
+  "studioKnowledgeFilterPlaceholder": "Facultatif : ce que le personnage sait ou ignore",
+  "studioNegativeConstraintsLabel": "Contraintes négatives (<negative_constraints>)",
+  "studioNegativeConstraintsPlaceholder": "Facultatif : comportements hors personnage interdits, ne jamais parler à la place de l’utilisateur, etc.",
+  "studioExampleSection": "Exemples de dialogue",
+  "studioExampleLabel": "Exemples de dialogue (<example_dialogue>)",
+  "studioExamplePlaceholder": "Fournissez 1–3 échanges types pour ancrer le ton et le style",
+  "studioMetaProfileSection": "Métadonnées de la fiche",
+  "studioVisualAssetsSection": "Avatar et illustration",
+  "studioVisualAssetsFooter": "Prend en charge PNG / JPG / WebP. Les images sont normalisées automatiquement (format 1:1 pour l’avatar, PNG vertical à fond transparent pour l’illustration).",
+  "studioAvatarTitle": "Avatar",
+  "studioIllustrationTitle": "Illustration",
+  "studioAssetSet": "Configuré",
+  "studioAssetUnset": "Non défini",
+  "studioPickImage": "Choisir une image",
+  "studioReplaceImage": "Remplacer",
+  "studioWorldInfoSwitchSection": "Info monde",
+  "studioWorldInfoSwitchFooter": "Inclut world_info.json avec la fiche pour injecter dynamiquement des éléments d’univers par mots-clés.",
+  "studioWorldInfoEnable": "Activer Info monde",
+  "studioWorldInfoGlobalSection": "Contexte global et budget",
+  "studioWorldInfoBgLabel": "Contexte de l’univers (toujours injecté)",
+  "studioWorldInfoBgPlaceholder": "Ambiance, époque, règles fondamentales de l’univers, etc.",
+  "studioWorldInfoScanDepth": "Profondeur d’analyse",
+  "studioWorldInfoBudget": "Budget de tokens",
+  "studioWorldInfoMinAct": "Activation min.",
+  "studioWorldInfoRecDepth": "Récursion",
+  "studioWorldInfoEntriesSection": "Entrées Info monde ({count})",
+  "studioWorldInfoSearchPlaceholder": "Rechercher par titre, mot-clé ou contenu…",
+  "studioWorldInfoAddEntry": "Ajouter une entrée",
+  "studioWorldInfoEmptyEntries": "Aucune entrée Info monde pour l’instant. Touchez « Ajouter une entrée » pour en créer une.",
+  "studioWorldInfoNoMatch": "Aucune entrée correspondante.",
+  "studioWorldInfoEntrySummary": "Mots-clés : {keys} · Priorité {priority}",
+  "studioWorldInfoTestSection": "Test d’activation",
+  "studioWorldInfoTestPlaceholder": "Saisissez un texte de conversation simulé pour tester les entrées activées…",
+  "studioWorldInfoTestRun": "Tester",
+  "studioWorldInfoTestResult": "{count} entrées activées · ~{tokens} tokens",
+  "studioWiEntryNewTitle": "Nouvelle entrée Info monde",
+  "studioWiEntryEditTitle": "Modifier l’entrée Info monde",
+  "studioWiEntryInvalidTitle": "Impossible d’enregistrer l’entrée",
+  "studioWiEntryInvalidMessage": "Veuillez saisir au moins 1 mot-clé déclencheur ainsi que le contenu de l’entrée.",
+  "studioWiEntryTriggerSection": "Déclencheurs et contenu",
+  "studioWiEntryEnable": "Activée",
+  "studioWiEntryTitleLabel": "Titre",
+  "studioWiEntryTitlePlaceholder": "ex. : Lois du port spatial",
+  "studioWiEntryKeysLabel": "Mots-clés principaux (séparés par des virgules ou retours à la ligne)",
+  "studioWiEntryKeysPlaceholder": "port spatial, capitainerie, laissez-passer",
+  "studioWiEntrySecKeysLabel": "Mots-clés secondaires (facultatif, doivent correspondre avec un mot-clé principal)",
+  "studioWiEntrySecKeysPlaceholder": "Laissez vide pour n’exiger que les mots-clés principaux",
+  "studioWiEntryContentLabel": "Contenu",
+  "studioWiEntryContentPlaceholder": "Texte d’univers injecté lorsque les mots-clés correspondent",
+  "studioWiEntryMatchSection": "Correspondance et position",
+  "studioWiEntryCategory": "Catégorie",
+  "studioWiEntryMatchMode": "Mode de correspondance",
+  "studioWiMatchSubstring": "Sous-chaîne",
+  "studioWiMatchWord": "Mot entier",
+  "studioWiMatchRegex": "Regex",
+  "studioWiEntryPosition": "Position",
+  "studioWiPosBeforePreset": "Avant la fiche",
+  "studioWiPosAfterPreset": "Après la fiche",
+  "studioWiPosAtDepth": "À une profondeur",
+  "studioWiEntryCaseSensitive": "Sensible à la casse",
+  "studioWiEntryRecursive": "Autoriser les déclenchements récursifs",
+  "studioWiEntryAdvancedSection": "Planification avancée",
+  "studioWiEntryPriority": "Priorité (plus élevée = prioritaire)",
+  "studioWiEntryDepth": "Profondeur (messages depuis le plus récent)",
+  "studioWiEntryGroup": "Groupe d’exclusion (max. 1 entrée active par groupe)",
+  "studioWiEntryGroupPlaceholder": "Facultatif",
+  "studioWiEntryProbability": "Probabilité (0–100)",
+  "studioWiEntrySticky": "Tours de persistance",
+  "studioWiEntryCooldown": "Tours de recharge",
+  "studioWiCatCharacter": "Personnage",
+  "studioWiCatLocation": "Lieu",
+  "studioWiCatItem": "Objet",
+  "studioWiCatRule": "Règle",
+  "studioWiCatEvent": "Événement",
+  "studioWiCatLore": "Univers",
+  "studioWiCatOther": "Autre",
+  "studioGrowthSwitchSection": "Progression du personnage",
+  "studioGrowthSwitchFooter": "Inclut growth.json pour suivre l’intimité, des indicateurs personnalisés et les étapes relationnelles par conversation.",
+  "studioGrowthEnable": "Activer le système de progression",
+  "studioGrowthIntimacySection": "Axe d’intimité intégré",
+  "studioGrowthIntimacyLabel": "Libellé affiché (Intimité par défaut)",
+  "studioGrowthIntimacyLabelPh": "ex. : Confiance / Lien",
+  "studioGrowthIntimacyDesc": "Guide sémantique (pour le modèle)",
+  "studioGrowthIntimacyDescPh": "ex. : Familiarité et confiance, pas nécessairement romantique",
+  "studioGrowthInitVal": "Initial (0–100)",
+  "studioGrowthMaxGain": "Max +/tour",
+  "studioGrowthMaxLoss": "Max -/tour",
+  "studioGrowthMetricsSection": "Indicateurs personnalisés ({count}/{max})",
+  "studioGrowthAddMetric": "Ajouter un indicateur personnalisé",
+  "studioGrowthStagesSection": "Étapes de progression ({count}/{max})",
+  "studioGrowthAddStage": "Ajouter une étape",
+  "studioGrowthMetricSummary": "Plage {min}–{max} · Initial {initial}{hidden}",
+  "studioGrowthMetricHiddenTag": " · Masqué",
+  "studioGrowthStageInitialTag": "Initiale",
+  "studioGrowthStageEndingTag": "Finale",
+  "studioGrowthStageSummary": "ID : {id} · {transitions} transitions{avatar}{illustration}",
+  "studioGrowthStageAvatarTag": " · Avatar",
+  "studioGrowthStageIllustrationTag": " · Illustration",
+  "studioGrowthMetricNewTitle": "Nouvel indicateur",
+  "studioGrowthMetricEditTitle": "Modifier l’indicateur",
+  "studioGrowthMetricInvalid": "L’ID doit commencer par une lettre minuscule (a-z, 0-9, _ uniquement, sauf intimacy) et comporter un nom d’affichage.",
+  "studioGrowthMetricDefSection": "Définition de l’indicateur",
+  "studioGrowthMetricIdLabel": "ID (minuscules)",
+  "studioGrowthMetricNameLabel": "Nom d’affichage",
+  "studioGrowthMetricNamePh": "Confiance",
+  "studioGrowthMetricDescLabel": "Description (facultatif)",
+  "studioGrowthMetricDescPh": "Niveau de confiance envers l’utilisateur",
+  "studioGrowthMetricMinLabel": "Min",
+  "studioGrowthMetricMaxLabel": "Max",
+  "studioGrowthMetricInitLabel": "Initial",
+  "studioGrowthMetricHideSwitch": "Masquer la valeur à l’utilisateur",
+  "studioGrowthStageNewTitle": "Nouvelle étape",
+  "studioGrowthStageEditTitle": "Modifier l’étape",
+  "studioGrowthStageInvalid": "L’ID d’étape doit commencer par une lettre minuscule (a-z, 0-9, _ uniquement) et comporter un nom d’étape.",
+  "studioGrowthStageBasicSection": "Informations sur l’étape",
+  "studioGrowthStageIdLabel": "ID d’étape (minuscules)",
+  "studioGrowthStageNameLabel": "Nom de l’étape",
+  "studioGrowthStageNamePh": "Première rencontre",
+  "studioGrowthStageSummaryLabel": "Résumé",
+  "studioGrowthStageSummaryPh": "Décrivez l’état de la relation à cette étape",
+  "studioGrowthStageOverlayLabel": "Surcharge de prompt",
+  "studioGrowthStageOverlayPh": "Consignes de comportement injectées durant cette étape",
+  "studioGrowthStageSetInitial": "Définir comme étape initiale",
+  "studioGrowthStageSetEnding": "Définir comme étape finale",
+  "studioGrowthStageAssetsSection": "Visuels propres à l’étape (facultatif)",
+  "studioGrowthStagePickAvatar": "Avatar d’étape",
+  "studioGrowthStageChangeAvatar": "Changer l’avatar",
+  "studioGrowthStagePickIllustration": "Illustration d’étape",
+  "studioGrowthStageChangeIllustration": "Changer l’illustration",
+  "studioGrowthStageTransitionsSection": "Transitions ({count})",
+  "studioGrowthStageTransitionDefault": "Condition d’indicateur",
+  "studioGrowthStageAddTransition": "Ajouter une transition",
+  "studioGrowthDefaultStageName": "Première rencontre",
+  "studioGrowthDefaultStageSummary": "Première rencontre et premières impressions.",
+  "studioInvalidFormatTitle": "Format invalide",
+  "studioPreviewOverviewSection": "Aperçu de la fiche",
+  "studioAnonymousAuthor": "Anonyme",
+  "studioPreviewStatsSection": "Taille et modules",
+  "studioPreviewStatsNotEnabled": "Désactivé",
+  "studioPreviewStatsWorldInfo": "{count} entrées (~{tokens} tokens)",
+  "studioPreviewStatsGrowth": "{stages} étapes · {metrics} indicateurs (~{tokens} tokens)",
+  "studioPreviewVisualAssets": "Ressources visuelles",
+  "studioPreviewHasAvatar": "Avatar",
+  "studioPreviewNoAvatar": "Sans avatar",
+  "studioPreviewHasIllustration": "Illustration",
+  "studioPreviewNoIllustration": "Sans illustration",
+  "studioPreviewSaveSection": "Enregistrement et exportation",
+  "studioPreviewSaveUpdate": "Enregistrer les modifications dans la bibliothèque",
+  "studioPreviewSaveCreate": "Enregistrer dans la bibliothèque",
+  "studioPreviewExportArchive": "Exporter l’archive .lumenflow",
+  "studioPreviewSourceSection": "Aperçu de la source",
+  "studioPreviewSourceCollapse": "Masquer la source",
+  "studioPreviewSourceExpand": "Afficher la source générée de la fiche",
+  "studioWorldInfoNameLabel": "Nom de l’Info monde",
+  "studioWorldInfoNamePlaceholder": "ex. : Chroniques du port spatial",
+  "studioWorldInfoDescLabel": "Description (facultatif)",
+  "studioWorldInfoDescPlaceholder": "Bref résumé de ce recueil d’univers",
+  "studioWorldInfoImportJson": "Importer JSON",
+  "studioWorldInfoExportJson": "Exporter JSON",
+  "studioWorldInfoEnableAll": "Tout activer",
+  "studioWorldInfoDisableAll": "Tout désactiver",
+  "studioWorldInfoFilterAll": "Toutes",
+  "studioWorldInfoDuplicate": "Dupliquer",
+  "studioWorldInfoTestTokensDetail": "Contexte {bg} + Entrées {entry} = Total {total} tokens",
+  "studioWorldInfoTestSkipped": "{count} ignorée(s) ({reasons})",
+  "studioWiEntryTagsLabel": "Étiquettes (séparées par des virgules, facultatif)",
+  "studioWiEntryTagsPlaceholder": "principal, faction, cité",
+  "studioWiEntryRegexInvalid": "Expression régulière invalide dans les mots-clés.",
+  "studioWiUnlockSection": "Condition de déblocage (facultatif)",
+  "studioWiUnlockStagesLabel": "ID d’étapes autorisés (séparés par des virgules)",
+  "studioWiUnlockStagesPh": "ex. : stage_2, stage_3",
+  "studioWiUnlockMinIntimacy": "Intimité min.",
+  "studioWiUnlockMaxIntimacy": "Intimité max.",
+  "studioWiUnlockMetricsLabel": "Conditions d’indicateur (une par ligne : trust >= 40)",
+  "studioWiUnlockMetricsPh": "trust >= 40",
+  "studioWiUnlockHidden": "Masquer à l’utilisateur jusqu’au déblocage",
+  "studioWiUnlockConditionSyntaxError": "Syntaxe de condition invalide : {lines}",
+  "studioGrowthImportJson": "Importer JSON",
+  "studioGrowthExportJson": "Exporter JSON",
+  "studioGrowthValidationErrorTitle": "Problèmes de configuration de progression",
+  "studioGrowthMetricMaxGainLabel": "Gain max / tour",
+  "studioGrowthMetricMaxLossLabel": "Perte max / tour",
+  "studioGrowthStageInitialRequired": "Au moins 1 étape doit rester définie comme étape initiale.",
+  "studioGrowthTransitionNewTitle": "Nouvelle transition",
+  "studioGrowthTransitionEditTitle": "Modifier la transition",
+  "studioGrowthTransitionIdLabel": "ID de transition (minuscules)",
+  "studioGrowthTransitionTargetLabel": "Étape cible",
+  "studioGrowthTransitionTitleLabel": "Titre du jalon (facultatif)",
+  "studioGrowthTransitionTitlePh": "ex. : Se confier",
+  "studioGrowthTransitionPriorityLabel": "Priorité (plus élevée = prioritaire)",
+  "studioGrowthTransitionReversible": "Réversible",
+  "studioGrowthTransitionConditionsLabel": "Conditions d’indicateur (une par ligne : intimacy >= 40)",
+  "studioGrowthTransitionConditionsPh": "intimacy >= 40",
+  "studioGrowthTransitionNarrativeLabel": "Déclencheur narratif (facultatif)",
+  "studioGrowthTransitionNarrativePh": "ex. : Choisir de se faire confiance en situation de crise",
+  "studioGrowthTransitionBeatLabel": "Indication de scène de transition (facultatif)",
+  "studioGrowthTransitionBeatPh": "Directive scénique injectée lors de la transition",
+  "studioGrowthTransitionInvalid": "Veuillez renseigner un ID valide en minuscules, une étape cible et au moins une condition d’indicateur ou un déclencheur narratif.",
+  "studioGrowthTransitionNoTarget": "Créez au moins 2 étapes avant d’ajouter une transition.",
+  "studioRawToStructuredConfirmTitle": "Passer au formulaire structuré ?",
+  "studioRawToStructuredConfirmMessage": "Le texte actuel n’est pas un XML <system_instruction> standard (ou comporte des erreurs de syntaxe). Le retour conservera les champs précédents du formulaire. Continuer ?",
+  "studioRawToStructuredConfirmAction": "Basculer",
+  "studioWiPosSystem": "Système",
+  "studioCopySuffix": " (Copie)",
+  "studioWiMerge": "Fusionner",
+  "studioWiMergeSuccess": "{count} entrées fusionnées",
+  "@studioWiMergeSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studioWiSelectVisible": "Tout sélectionner",
+  "studioWiClearSelection": "Effacer la sélection",
+  "studioWiEnableSelected": "Activer la sélection",
+  "studioWiDisableSelected": "Désactiver la sélection",
+  "studioWiDeleteSelected": "Supprimer la sélection",
+  "studioWiSelectedCount": "{count} sélectionnée(s)",
+  "@studioWiSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studioWiLimitError": "Limite Info monde dépassée (max. 500 entrées, contenu ≤ 4 000 caractères, ≤ 20 mots-clés, regex ≤ 200 caractères, groupe ≤ 64 caractères).",
+  "studioWiKeysRegexLabel": "Mots-clés regex principaux (un par ligne)",
+  "studioWiSecondaryRegexLabel": "Mots-clés regex secondaires (un par ligne, facultatif)",
+  "studioWiTestHint": "Un message simulé par ligne ; la dernière ligne correspond au message actuel.",
+  "studioWiTestStageLabel": "Étape simulée",
+  "studioWiTestIntimacyLabel": "Intimité simulée",
+  "studioWiSkipDisabled": "Désactivée",
+  "studioWiSkipStageLocked": "Étape verrouillée",
+  "studioWiSkipMetricLocked": "Indicateur non atteint",
+  "studioWiSkipNoPrimaryKey": "Aucun mot-clé principal détecté",
+  "studioWiSkipMissingSecondaryKey": "Mot-clé secondaire manquant",
+  "studioWiSkipCooldown": "En recharge",
+  "studioWiSkipProbability": "Probabilité non atteinte",
+  "studioWiSkipGroup": "Conflit de groupe",
+  "studioWiSkipBudget": "Budget dépassé",
+  "studioDraftDuplicate": "Dupliquer",
+  "studioDraftRename": "Renommer",
+  "studioDraftRenameHint": "Saisissez le nom du brouillon",
+  "studioImportFileAction": "Charger .xml / .lumenflow dans le Studio",
+  "studioDownloadXml": "Télécharger en XML",
+  "studioCopyXml": "Copier le contenu",
+  "studioCopied": "Copié dans le presse-papiers",
+  "studioClearForm": "Effacer le formulaire",
+  "studioClearFormConfirm": "Effacer tous les champs actuels, l’Info monde, la configuration de progression et les ressources visuelles ? Cette action est irréversible.",
+  "studioValidationFailed": "Échec de la validation : {error}",
+  "@studioValidationFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "studioGrowthTextTooLong": "Le texte dépasse la limite autorisée (nom ≤ 80, résumé/description ≤ 300, surcharge ≤ 2 000, libellé d’intimité ≤ 40).",
+  "studioInvalidNumberError": "Veuillez saisir un nombre entier valide.",
+  "tokenUsageTitle": "Utilisation des tokens",
+  "tokenUsageEstimatedTitle": "Utilisation des tokens (est.)",
+  "tokenUsageInputLabel": "Entrée",
+  "tokenUsageOutputLabel": "Sortie",
+  "tokenUsageTotalLabel": "Total",
+  "tokenUsageCachedPart": "En cache {count}",
+  "@tokenUsageCachedPart": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tokenUsageReasoningPart": "Raisonnement {count}",
+  "@tokenUsageReasoningPart": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tokenUsageCompact": "Entrée {input} · Sortie {output} · Total {total}",
+  "@tokenUsageCompact": {
+    "placeholders": {
+      "input": {
+        "type": "String"
+      },
+      "output": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "tokenUsageEstimatedCompact": "~{total} tokens",
+  "@tokenUsageEstimatedCompact": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "conversationModelSelectorTitle": "Modèle de la conversation",
+  "conversationModelBindingHint": "S’applique uniquement à cette conversation ; le choix global par défaut reste inchangé",
+  "conversationModelFollowGlobal": "Suivre le réglage global ({platform} · {model})",
+  "@conversationModelFollowGlobal": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      },
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "lumenflowPassphraseRequired": "Cette sauvegarde est chiffrée. Veuillez saisir la phrase secrète.",
+  "lumenflowInvalidPassphrase": "Phrase secrète incorrecte ou fichier de sauvegarde corrompu.",
+  "backupPassphraseSetTitle": "Définir la phrase secrète de sauvegarde",
+  "backupPassphraseSetMessage": "Définissez une phrase secrète pour chiffrer vos clés API et données privées. Conservez-la précieusement : les sauvegardes ne peuvent pas être récupérées en cas de perte.",
+  "backupPassphrasePlaceholder": "Saisissez une phrase secrète (6 caractères minimum)",
+  "backupPassphraseConfirmPlaceholder": "Confirmez la phrase secrète",
+  "backupPassphraseTooShort": "La phrase secrète doit comporter au moins 6 caractères.",
+  "backupPassphraseMismatch": "Les phrases secrètes ne correspondent pas.",
+  "backupPassphraseEnterTitle": "Saisir la phrase secrète de sauvegarde",
+  "backupPassphraseEnterMessage": "Cette sauvegarde est chiffrée. Saisissez la phrase secrète de chiffrement pour continuer.",
+  "backupPassphraseEnterPlaceholder": "Saisissez la phrase secrète",
+  "backupPassphraseEmpty": "Veuillez saisir la phrase secrète.",
+  "backupPassphraseUnlock": "Déverrouiller et continuer",
+  "backupPassphraseEncryptAndExport": "Chiffrer et exporter",
+  "skillsSectionTitle": "Compétences IA",
+  "skillsSectionFooter": "Importez des fichiers SKILL.md ou des archives ZIP de compétences afin que l’IA puisse charger automatiquement les flux et références adaptés selon vos besoins.",
+  "skillsImportAction": "Importer une compétence (SKILL.md / ZIP)",
+  "skillsImportSuccess": "Compétence « {name} » importée",
+  "@skillsImportSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "skillsImportFailed": "Échec de l’importation de la compétence",
+  "skillsImportInvalidFormat": "Fichier de compétence invalide. Veuillez importer un fichier SKILL.md ou une archive ZIP contenant SKILL.md.",
+  "skillsImportMissingSkillFile": "Aucun fichier SKILL.md trouvé dans l’archive ZIP.",
+  "skillsImportAmbiguousSkillFile": "Plusieurs fichiers SKILL.md trouvés dans l’archive ZIP. Veuillez empaqueter une seule compétence par archive ZIP.",
+  "skillsImportTooLarge": "Le fichier de compétence dépasse la limite de 10 Mo.",
+  "skillsImportUnsafePath": "L’archive de compétence contient un chemin de fichier non sécurisé et a été rejetée.",
+  "skillsOverwriteTitle": "La compétence existe déjà",
+  "skillsOverwriteConfirm": "Une compétence nommée « {name} » existe déjà. La remplacer par la version importée ?",
+  "@skillsOverwriteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "skillsOverwriteAction": "Remplacer",
+  "skillsDeleteTitle": "Supprimer la compétence",
+  "skillsDeleteConfirm": "Supprimer la compétence « {name} » et ses fichiers de référence intégrés ? Cette action est irréversible.",
+  "@skillsDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "skillsResourceCount": "{count} fichiers de référence",
+  "@skillsResourceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "skillsDetailResources": "Références intégrées",
+  "skillsDetailInstructions": "Instructions de la compétence",
+  "accentColor": "Couleur d’accentuation",
+  "accentColorDesc": "Choisissez la couleur d’accentuation de l’application ; les modifications prennent effet immédiatement",
+  "accentColorBlue": "Bleu",
+  "accentColorIndigo": "Indigo",
+  "accentColorPurple": "Violet",
+  "accentColorPink": "Rose",
+  "accentColorOrange": "Orange",
+  "accentColorGreen": "Vert",
+  "accentColorTeal": "Sarcelle",
+  "accentColorGraphite": "Graphite"
+}

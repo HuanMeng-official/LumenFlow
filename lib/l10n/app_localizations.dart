@@ -5,11 +5,16 @@ import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_ar.dart';
+import 'app_localizations_de.dart';
 import 'app_localizations_en.dart';
 import 'app_localizations_es.dart';
+import 'app_localizations_fr.dart';
 import 'app_localizations_ja.dart';
 import 'app_localizations_ko.dart';
 import 'app_localizations_lzh.dart';
+import 'app_localizations_pt.dart';
+import 'app_localizations_ru.dart';
 import 'app_localizations_zh.dart';
 
 // ignore_for_file: type=lint
@@ -92,11 +97,16 @@ abstract class AppLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('de'),
     Locale('en'),
     Locale('es'),
+    Locale('fr'),
     Locale('ja'),
     Locale('ko'),
     Locale('lzh'),
+    Locale('pt'),
+    Locale('ru'),
     Locale('zh')
   ];
 
@@ -109,14 +119,8 @@ abstract class AppLocalizations {
   /// No description provided for @appSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Chat With Your AI'**
+  /// **'Conversations with Your AI'**
   String get appSubtitle;
-
-  /// No description provided for @chat.
-  ///
-  /// In en, this message translates to:
-  /// **'Chat'**
-  String get chat;
 
   /// No description provided for @settings.
   ///
@@ -193,13 +197,13 @@ abstract class AppLocalizations {
   /// No description provided for @startChatting.
   ///
   /// In en, this message translates to:
-  /// **'Start chatting with AI!'**
+  /// **'Start a New Conversation'**
   String get startChatting;
 
   /// No description provided for @pleaseConfigureAPI.
   ///
   /// In en, this message translates to:
-  /// **'Please configure API settings to start chatting'**
+  /// **'Configure your API settings to begin.'**
   String get pleaseConfigureAPI;
 
   /// No description provided for @settingsButton.
@@ -217,7 +221,7 @@ abstract class AppLocalizations {
   /// No description provided for @configureAPIPrompt.
   ///
   /// In en, this message translates to:
-  /// **'Please configure API endpoint and key in settings'**
+  /// **'Configure your API endpoint and key in Settings.'**
   String get configureAPIPrompt;
 
   /// No description provided for @cancel.
@@ -244,12 +248,6 @@ abstract class AppLocalizations {
   /// **'Delete'**
   String get delete;
 
-  /// No description provided for @edit.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit'**
-  String get edit;
-
   /// No description provided for @ok.
   ///
   /// In en, this message translates to:
@@ -271,7 +269,7 @@ abstract class AppLocalizations {
   /// No description provided for @clearConversationConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Are you sure you want to clear all messages in the current conversation?'**
+  /// **'Clear all messages in this conversation? This action cannot be undone.'**
   String get clearConversationConfirm;
 
   /// No description provided for @deleteConversation.
@@ -283,7 +281,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteConversationConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Are you sure you want to delete conversation \"{title}\"? This action cannot be undone.'**
+  /// **'Delete \"{title}\"? This action cannot be undone.'**
   String deleteConversationConfirm(String title);
 
   /// No description provided for @editConversationTitle.
@@ -298,41 +296,11 @@ abstract class AppLocalizations {
   /// **'Enter conversation title'**
   String get enterConversationTitle;
 
-  /// No description provided for @saveSuccess.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved Successfully'**
-  String get saveSuccess;
-
-  /// No description provided for @settingsSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Settings have been saved'**
-  String get settingsSaved;
-
   /// No description provided for @saveFailed.
   ///
   /// In en, this message translates to:
   /// **'Save Failed'**
   String get saveFailed;
-
-  /// No description provided for @saveError.
-  ///
-  /// In en, this message translates to:
-  /// **'Error saving settings: {error}'**
-  String saveError(String error);
-
-  /// No description provided for @resetSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset Settings'**
-  String get resetSettings;
-
-  /// No description provided for @resetSettingsConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Are you sure you want to restore default settings? This will clear all current configurations.'**
-  String get resetSettingsConfirm;
 
   /// No description provided for @exportSettings.
   ///
@@ -343,13 +311,13 @@ abstract class AppLocalizations {
   /// No description provided for @exportSuccess.
   ///
   /// In en, this message translates to:
-  /// **'Export Successful'**
+  /// **'Export Complete'**
   String get exportSuccess;
 
   /// No description provided for @exportLocation.
   ///
   /// In en, this message translates to:
-  /// **'Settings have been successfully exported to {location}:\n{path}'**
+  /// **'Settings exported to {location}:\n{path}'**
   String exportLocation(String location, String path);
 
   /// Shown after the user saves an exported file through the system save panel.
@@ -367,7 +335,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportError.
   ///
   /// In en, this message translates to:
-  /// **'Error exporting settings: {error}\n\nPlease ensure the app has storage permission and check available storage space.'**
+  /// **'Failed to export settings: {error}\n\nVerify storage permissions and available disk space.'**
   String exportError(String error);
 
   /// No description provided for @importConversation.
@@ -385,13 +353,13 @@ abstract class AppLocalizations {
   /// No description provided for @conversationImportFailed.
   ///
   /// In en, this message translates to:
-  /// **'Import Conversation Failed'**
+  /// **'Conversation Import Failed'**
   String get conversationImportFailed;
 
   /// No description provided for @conversationImportInvalid.
   ///
   /// In en, this message translates to:
-  /// **'Not a valid LumenFlow conversation package.'**
+  /// **'Invalid LumenFlow conversation file.'**
   String get conversationImportInvalid;
 
   /// No description provided for @importSettings.
@@ -403,19 +371,19 @@ abstract class AppLocalizations {
   /// No description provided for @importSettingsConfirm.
   ///
   /// In en, this message translates to:
-  /// **'This will overwrite current settings. Are you sure you want to import?'**
+  /// **'This will overwrite your current settings. Continue?'**
   String get importSettingsConfirm;
 
   /// No description provided for @importSuccess.
   ///
   /// In en, this message translates to:
-  /// **'Import Successful'**
+  /// **'Import Complete'**
   String get importSuccess;
 
   /// No description provided for @settingsImported.
   ///
   /// In en, this message translates to:
-  /// **'Settings have been successfully imported.'**
+  /// **'Settings imported successfully.'**
   String get settingsImported;
 
   /// No description provided for @exportFullBackup.
@@ -427,7 +395,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportFullBackupDesc.
   ///
   /// In en, this message translates to:
-  /// **'Pack all chats, memories, global memories, role cards, attachments, profile, and settings (includes API keys)'**
+  /// **'Export all conversations, memories, global memories, character cards, attachments, profile, and settings (including API keys)'**
   String get exportFullBackupDesc;
 
   /// No description provided for @importFullBackup.
@@ -439,31 +407,31 @@ abstract class AppLocalizations {
   /// No description provided for @importFullBackupDesc.
   ///
   /// In en, this message translates to:
-  /// **'Restore all local data from a .lumenflow full backup archive'**
+  /// **'Restore all local data from a .lumenflow full backup file'**
   String get importFullBackupDesc;
 
   /// No description provided for @importFullBackupConfirm.
   ///
   /// In en, this message translates to:
-  /// **'This will replace all local conversations, memories, global memories, custom role cards, attachments, and settings (API keys will be stored in OS secure storage). Are you sure you want to restore?'**
+  /// **'This will overwrite all local conversations, memories, global memories, custom character cards, attachments, and settings (API keys are stored in system secure storage). Continue?'**
   String get importFullBackupConfirm;
 
   /// No description provided for @fullBackupInProgress.
   ///
   /// In en, this message translates to:
-  /// **'Creating full backup...'**
+  /// **'Creating full backup…'**
   String get fullBackupInProgress;
 
   /// No description provided for @fullBackupRestoring.
   ///
   /// In en, this message translates to:
-  /// **'Restoring full backup...'**
+  /// **'Restoring full backup…'**
   String get fullBackupRestoring;
 
   /// No description provided for @fullBackupRestored.
   ///
   /// In en, this message translates to:
-  /// **'Restored {conversations} conversations, {memories} global memories, and all attachments, role cards, and settings. Restarting the app is recommended so every view refreshes.'**
+  /// **'Restored {conversations} conversations, {memories} global memories, and all attachments, character cards, and settings. Restart the app to refresh all views.'**
   String fullBackupRestored(int conversations, int memories);
 
   /// No description provided for @importFailed.
@@ -475,7 +443,7 @@ abstract class AppLocalizations {
   /// No description provided for @importError.
   ///
   /// In en, this message translates to:
-  /// **'Error importing settings: {error}'**
+  /// **'Failed to import settings: {error}'**
   String importError(String error);
 
   /// No description provided for @error.
@@ -487,7 +455,7 @@ abstract class AppLocalizations {
   /// No description provided for @responseInterrupted.
   ///
   /// In en, this message translates to:
-  /// **'Response interrupted, app may have exited unexpectedly'**
+  /// **'Generation interrupted; the app may have closed unexpectedly'**
   String get responseInterrupted;
 
   /// No description provided for @yesterday.
@@ -538,107 +506,11 @@ abstract class AppLocalizations {
   /// **'User Profile'**
   String get userProfile;
 
-  /// No description provided for @userProfileDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Set avatar and username'**
-  String get userProfileDesc;
-
-  /// No description provided for @basicSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'Basic Settings'**
-  String get basicSettings;
-
   /// No description provided for @apiType.
   ///
   /// In en, this message translates to:
   /// **'API Type'**
   String get apiType;
-
-  /// No description provided for @openaiApi.
-  ///
-  /// In en, this message translates to:
-  /// **'OpenAI API'**
-  String get openaiApi;
-
-  /// No description provided for @geminiApi.
-  ///
-  /// In en, this message translates to:
-  /// **'Gemini API'**
-  String get geminiApi;
-
-  /// No description provided for @deepseekApi.
-  ///
-  /// In en, this message translates to:
-  /// **'DeepSeek API'**
-  String get deepseekApi;
-
-  /// No description provided for @claudeApi.
-  ///
-  /// In en, this message translates to:
-  /// **'Claude API'**
-  String get claudeApi;
-
-  /// No description provided for @siliconflowApi.
-  ///
-  /// In en, this message translates to:
-  /// **'SiliconFlow API'**
-  String get siliconflowApi;
-
-  /// No description provided for @minimaxApi.
-  ///
-  /// In en, this message translates to:
-  /// **'MiniMax API'**
-  String get minimaxApi;
-
-  /// No description provided for @zhipuApi.
-  ///
-  /// In en, this message translates to:
-  /// **'ZhipuAI API'**
-  String get zhipuApi;
-
-  /// No description provided for @kimiApi.
-  ///
-  /// In en, this message translates to:
-  /// **'Kimi API'**
-  String get kimiApi;
-
-  /// No description provided for @lmsApi.
-  ///
-  /// In en, this message translates to:
-  /// **'LM-Studio API'**
-  String get lmsApi;
-
-  /// No description provided for @grokApi.
-  ///
-  /// In en, this message translates to:
-  /// **'Grok API'**
-  String get grokApi;
-
-  /// No description provided for @openrouterApi.
-  ///
-  /// In en, this message translates to:
-  /// **'OpenRouter API'**
-  String get openrouterApi;
-
-  /// No description provided for @otherApi.
-  ///
-  /// In en, this message translates to:
-  /// **'Other API'**
-  String get otherApi;
-
-  /// No description provided for @mimoApi.
-  ///
-  /// In en, this message translates to:
-  /// **'XiaoMi MiMo API'**
-  String get mimoApi;
-
-  /// No description provided for @apiTypeDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Select AI service provider'**
-  String get apiTypeDesc;
 
   /// No description provided for @apiEndpoint.
   ///
@@ -652,12 +524,6 @@ abstract class AppLocalizations {
   /// **'Enter API endpoint URL'**
   String get apiEndpointPlaceholder;
 
-  /// No description provided for @apiEndpointDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'e.g.: https://api.openai.com/v1'**
-  String get apiEndpointDesc;
-
   /// No description provided for @apiKey.
   ///
   /// In en, this message translates to:
@@ -669,12 +535,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'API key'**
   String get apiKeyPlaceholder;
-
-  /// No description provided for @apiKeyDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Authentication key obtained from AI service provider'**
-  String get apiKeyDesc;
 
   /// No description provided for @modelSettings.
   ///
@@ -694,12 +554,6 @@ abstract class AppLocalizations {
   /// **'Enter model name'**
   String get modelPlaceholder;
 
-  /// No description provided for @modelDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'e.g.: gpt-6.1-sol, deepseek-flash'**
-  String get modelDesc;
-
   /// No description provided for @maxTokens.
   ///
   /// In en, this message translates to:
@@ -715,7 +569,7 @@ abstract class AppLocalizations {
   /// No description provided for @maxTokensDesc.
   ///
   /// In en, this message translates to:
-  /// **'Limit the length of single response, recommended 6000-10000'**
+  /// **'Maximum tokens per response (recommended: 6000–10000)'**
   String get maxTokensDesc;
 
   /// No description provided for @systemPrompt.
@@ -727,13 +581,13 @@ abstract class AppLocalizations {
   /// No description provided for @systemPromptPlaceholder.
   ///
   /// In en, this message translates to:
-  /// **'Enter System Prompt'**
+  /// **'Enter system prompt'**
   String get systemPromptPlaceholder;
 
   /// No description provided for @systemPromptDesc.
   ///
   /// In en, this message translates to:
-  /// **'e.g.: Always answer in Chinese'**
+  /// **'Define global model behavior, e.g., Always respond in English'**
   String get systemPromptDesc;
 
   /// No description provided for @temperature.
@@ -745,13 +599,13 @@ abstract class AppLocalizations {
   /// No description provided for @temperatureDesc.
   ///
   /// In en, this message translates to:
-  /// **'Control response randomness, 0.0-2.0, higher value means more creative responses'**
+  /// **'Controls output randomness (0.0–2.0). Lower values are more deterministic; higher values are more creative'**
   String get temperatureDesc;
 
   /// No description provided for @historyConversation.
   ///
   /// In en, this message translates to:
-  /// **'History Conversation'**
+  /// **'Conversation History'**
   String get historyConversation;
 
   /// No description provided for @enableHistory.
@@ -763,7 +617,7 @@ abstract class AppLocalizations {
   /// No description provided for @enableHistoryDesc.
   ///
   /// In en, this message translates to:
-  /// **'When enabled, AI will remember previous conversation context and provide more coherent responses'**
+  /// **'Include prior conversation context for more coherent responses'**
   String get enableHistoryDesc;
 
   /// No description provided for @historyRounds.
@@ -781,7 +635,7 @@ abstract class AppLocalizations {
   /// No description provided for @historyRoundsDesc.
   ///
   /// In en, this message translates to:
-  /// **'Number of conversation rounds AI remembers, recommended 20-60 rounds. Too many may exceed token limit'**
+  /// **'Number of recent turns retained in context (recommended: 20–60). Higher values may exceed context limits'**
   String get historyRoundsDesc;
 
   /// No description provided for @memoryCompression.
@@ -793,7 +647,7 @@ abstract class AppLocalizations {
   /// No description provided for @memoryCompressionDesc.
   ///
   /// In en, this message translates to:
-  /// **'Automatically organizes the story, agreements, and rejected proposals in long conversations; stored only on this device'**
+  /// **'Automatically summarizes key context, agreements, and rejected proposals in long conversations; stored locally only'**
   String get memoryCompressionDesc;
 
   /// No description provided for @memoryCompressing.
@@ -811,7 +665,7 @@ abstract class AppLocalizations {
   /// No description provided for @memoryCompressionFailed.
   ///
   /// In en, this message translates to:
-  /// **'Memory update failed. Using the existing memory this time'**
+  /// **'Memory update failed; retaining existing memory for this turn'**
   String get memoryCompressionFailed;
 
   /// No description provided for @viewMemory.
@@ -835,43 +689,43 @@ abstract class AppLocalizations {
   /// No description provided for @memoryViewerEmptyTitle.
   ///
   /// In en, this message translates to:
-  /// **'No memory yet'**
+  /// **'No Conversation Memory'**
   String get memoryViewerEmptyTitle;
 
   /// No description provided for @memoryViewerEmptyDesc.
   ///
   /// In en, this message translates to:
-  /// **'Once a long conversation exceeds the raw context window, the AI automatically organizes the story, agreements, and rejected proposals.'**
+  /// **'When a conversation exceeds the raw context window, key context, agreements, and rejected proposals are summarized automatically.'**
   String get memoryViewerEmptyDesc;
 
   /// No description provided for @memoryViewerSummary.
   ///
   /// In en, this message translates to:
-  /// **'Story so far'**
+  /// **'Context Summary'**
   String get memoryViewerSummary;
 
   /// No description provided for @memoryViewerEmotionalState.
   ///
   /// In en, this message translates to:
-  /// **'Current relationship & mood'**
+  /// **'Relationship & Mood'**
   String get memoryViewerEmotionalState;
 
   /// No description provided for @memoryViewerFacts.
   ///
   /// In en, this message translates to:
-  /// **'Agreements & facts to remember'**
+  /// **'Key Agreements & Facts'**
   String get memoryViewerFacts;
 
   /// No description provided for @memoryViewerSupersededFacts.
   ///
   /// In en, this message translates to:
-  /// **'Superseded agreements'**
+  /// **'Superseded Agreements'**
   String get memoryViewerSupersededFacts;
 
   /// No description provided for @memoryViewerRejected.
   ///
   /// In en, this message translates to:
-  /// **'Rejected proposals'**
+  /// **'Rejected Proposals'**
   String get memoryViewerRejected;
 
   /// No description provided for @memoryViewerReopened.
@@ -889,7 +743,7 @@ abstract class AppLocalizations {
   /// No description provided for @memoryViewerLocalOnly.
   ///
   /// In en, this message translates to:
-  /// **'Memory is stored only on this device and updates automatically with the conversation.'**
+  /// **'Conversation memory is stored locally on this device and updates automatically.'**
   String get memoryViewerLocalOnly;
 
   /// No description provided for @memoryViewerPendingNotes.
@@ -979,7 +833,7 @@ abstract class AppLocalizations {
   /// No description provided for @memoryViewerRoleplayUnresolved.
   ///
   /// In en, this message translates to:
-  /// **'Unresolved'**
+  /// **'Open Threads'**
   String get memoryViewerRoleplayUnresolved;
 
   /// No description provided for @memoryViewerRoleplayStats.
@@ -991,7 +845,7 @@ abstract class AppLocalizations {
   /// No description provided for @memoryViewerRoleplayEmptyHint.
   ///
   /// In en, this message translates to:
-  /// **'Keep chatting and this page will fill in mood, relationship, scene, character state, and unresolved threads.'**
+  /// **'As the conversation progresses, mood, relationship stage, current scene, character state, and open threads will be recorded here.'**
   String get memoryViewerRoleplayEmptyHint;
 
   /// No description provided for @memoryTools.
@@ -1015,7 +869,7 @@ abstract class AppLocalizations {
   /// No description provided for @memoryNoteToolDesc.
   ///
   /// In en, this message translates to:
-  /// **'Records agreements, facts, emotional turns, or rejected proposals during the conversation; merged into memory on the next maintenance pass.'**
+  /// **'Records key agreements, facts, emotional shifts, and rejected proposals during chat, merging them on the next maintenance pass.'**
   String get memoryNoteToolDesc;
 
   /// No description provided for @memoryRecallToolName.
@@ -1027,32 +881,8 @@ abstract class AppLocalizations {
   /// No description provided for @memoryRecallToolDesc.
   ///
   /// In en, this message translates to:
-  /// **'Searches older messages and the full memory ledger by keyword; available once messages fall outside the raw window.'**
+  /// **'Searches earlier messages outside the raw context window and the full memory ledger by keyword.'**
   String get memoryRecallToolDesc;
-
-  /// No description provided for @memoryNoteToolCalling.
-  ///
-  /// In en, this message translates to:
-  /// **'The model is saving a memory note…'**
-  String get memoryNoteToolCalling;
-
-  /// No description provided for @memoryNoteToolDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Memory note saved'**
-  String get memoryNoteToolDone;
-
-  /// No description provided for @memoryRecallToolCalling.
-  ///
-  /// In en, this message translates to:
-  /// **'The model is searching older memory…'**
-  String get memoryRecallToolCalling;
-
-  /// No description provided for @memoryRecallToolDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Memory search complete'**
-  String get memoryRecallToolDone;
 
   /// No description provided for @conversationTitle.
   ///
@@ -1069,7 +899,7 @@ abstract class AppLocalizations {
   /// No description provided for @autoGenerateTitleDesc.
   ///
   /// In en, this message translates to:
-  /// **'After several rounds of conversation, AI will automatically generate title based on content'**
+  /// **'Automatically generate a conversation title after the specified number of turns'**
   String get autoGenerateTitleDesc;
 
   /// No description provided for @generateTiming.
@@ -1081,7 +911,7 @@ abstract class AppLocalizations {
   /// No description provided for @generateTimingDesc.
   ///
   /// In en, this message translates to:
-  /// **'Set how many rounds of conversation before auto-generating title'**
+  /// **'Number of turns before generating a title automatically'**
   String get generateTimingDesc;
 
   /// No description provided for @rounds.
@@ -1093,7 +923,7 @@ abstract class AppLocalizations {
   /// No description provided for @appearance.
   ///
   /// In en, this message translates to:
-  /// **'APP Appearance'**
+  /// **'Appearance'**
   String get appearance;
 
   /// No description provided for @followSystem.
@@ -1105,13 +935,13 @@ abstract class AppLocalizations {
   /// No description provided for @followSystemDesc.
   ///
   /// In en, this message translates to:
-  /// **'Automatically follow system color mode'**
+  /// **'Automatically match system appearance'**
   String get followSystemDesc;
 
   /// No description provided for @appColor.
   ///
   /// In en, this message translates to:
-  /// **'App Color'**
+  /// **'Appearance Mode'**
   String get appColor;
 
   /// No description provided for @lightMode.
@@ -1135,20 +965,8 @@ abstract class AppLocalizations {
   /// No description provided for @selectColorMode.
   ///
   /// In en, this message translates to:
-  /// **'Select app color mode'**
+  /// **'Select Appearance Mode'**
   String get selectColorMode;
-
-  /// No description provided for @others.
-  ///
-  /// In en, this message translates to:
-  /// **'Others'**
-  String get others;
-
-  /// No description provided for @resetToDefault.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset to Default Settings'**
-  String get resetToDefault;
 
   /// No description provided for @commonApiEndpoints.
   ///
@@ -1159,20 +977,8 @@ abstract class AppLocalizations {
   /// No description provided for @commonApiEndpointsContent.
   ///
   /// In en, this message translates to:
-  /// **'OpenAI: https://api.openai.com/v1\n\nDeepSeek: https://api.deepseek.com\n\nAlibaba Cloud: https://dashscope.aliyuncs.com/api/v1\n\nPlease fill in the corresponding endpoint address based on the AI service provider you use.'**
+  /// **'OpenAI: https://api.openai.com/v1\n\nDeepSeek: https://api.deepseek.com\n\nAlibaba Cloud: https://dashscope.aliyuncs.com/api/v1\n\nEnter the endpoint URL corresponding to your AI service provider.'**
   String get commonApiEndpointsContent;
-
-  /// No description provided for @commonModels.
-  ///
-  /// In en, this message translates to:
-  /// **'Common Models'**
-  String get commonModels;
-
-  /// No description provided for @commonModelsContent.
-  ///
-  /// In en, this message translates to:
-  /// **'OpenAI:\n• gpt-6.1-sol\n• gpt-6-astra\n\nDeepSeek:\n• deepseek-flash\n• deepseek-v4-pro\n\nPlease select the corresponding model based on your API endpoint.'**
-  String get commonModelsContent;
 
   /// No description provided for @appInfo.
   ///
@@ -1213,7 +1019,7 @@ abstract class AppLocalizations {
   /// No description provided for @intelligentConversationDesc.
   ///
   /// In en, this message translates to:
-  /// **'Support natural language conversations with various AI models'**
+  /// **'Natural language conversations across multiple leading AI models'**
   String get intelligentConversationDesc;
 
   /// No description provided for @fileProcessing.
@@ -1225,7 +1031,7 @@ abstract class AppLocalizations {
   /// No description provided for @fileProcessingDesc.
   ///
   /// In en, this message translates to:
-  /// **'Support uploading multiple file formats such as images and documents'**
+  /// **'Upload and analyze images, documents, and other file attachments'**
   String get fileProcessingDesc;
 
   /// No description provided for @historyRecords.
@@ -1237,7 +1043,7 @@ abstract class AppLocalizations {
   /// No description provided for @historyRecordsDesc.
   ///
   /// In en, this message translates to:
-  /// **'Automatically save conversation history with context memory'**
+  /// **'Local conversation persistence with multi-turn context memory'**
   String get historyRecordsDesc;
 
   /// No description provided for @customSettings.
@@ -1249,7 +1055,7 @@ abstract class AppLocalizations {
   /// No description provided for @customSettingsDesc.
   ///
   /// In en, this message translates to:
-  /// **'Flexibly configure API parameters, themes and personalized options'**
+  /// **'Flexible API configuration, appearance themes, and personalization'**
   String get customSettingsDesc;
 
   /// No description provided for @licenses.
@@ -1267,7 +1073,7 @@ abstract class AppLocalizations {
   /// No description provided for @sponsorDesc.
   ///
   /// In en, this message translates to:
-  /// **'If you find this app helpful, please scan the code to sponsor and support development'**
+  /// **'If you find this app helpful, scan the code to support ongoing development and maintenance'**
   String get sponsorDesc;
 
   /// No description provided for @copyright.
@@ -1279,26 +1085,14 @@ abstract class AppLocalizations {
   /// No description provided for @copyrightNotice.
   ///
   /// In en, this message translates to:
-  /// **'This application is for learning and research purposes only'**
+  /// **'For educational and research purposes only'**
   String get copyrightNotice;
 
   /// No description provided for @copyrightTerms.
   ///
   /// In en, this message translates to:
-  /// **'Please ensure compliance with relevant API service terms before use'**
+  /// **'Please comply with the terms of service of your respective AI providers'**
   String get copyrightTerms;
-
-  /// No description provided for @profileSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'User profile has been saved'**
-  String get profileSaved;
-
-  /// No description provided for @saveProfileError.
-  ///
-  /// In en, this message translates to:
-  /// **'Error saving user profile: {error}'**
-  String saveProfileError(String error);
 
   /// No description provided for @pickAvatarFailed.
   ///
@@ -1311,12 +1105,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to take photo'**
   String get takePhotoFailed;
-
-  /// No description provided for @selectEmojiAvatar.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Emoji Avatar'**
-  String get selectEmojiAvatar;
 
   /// No description provided for @selectAvatar.
   ///
@@ -1336,12 +1124,6 @@ abstract class AppLocalizations {
   /// **'Take Photo'**
   String get takePhoto;
 
-  /// No description provided for @selectEmoji.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Emoji'**
-  String get selectEmoji;
-
   /// No description provided for @tapToChangeAvatar.
   ///
   /// In en, this message translates to:
@@ -1357,7 +1139,7 @@ abstract class AppLocalizations {
   /// No description provided for @avatarFrameSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Choose a frame for your avatar, applied everywhere instantly'**
+  /// **'Select an avatar frame style; changes take effect immediately'**
   String get avatarFrameSubtitle;
 
   /// No description provided for @avatarFrameNone.
@@ -1399,7 +1181,7 @@ abstract class AppLocalizations {
   /// No description provided for @usernameHint.
   ///
   /// In en, this message translates to:
-  /// **'AI will use this name to address you'**
+  /// **'The name AI uses to address you in conversations'**
   String get usernameHint;
 
   /// No description provided for @enterYourUsername.
@@ -1432,22 +1214,10 @@ abstract class AppLocalizations {
   /// **'Female'**
   String get female;
 
-  /// No description provided for @selectGender.
-  ///
-  /// In en, this message translates to:
-  /// **'Select gender'**
-  String get selectGender;
-
-  /// No description provided for @aboutUserProfile.
-  ///
-  /// In en, this message translates to:
-  /// **'About User Profile'**
-  String get aboutUserProfile;
-
   /// No description provided for @aboutUserProfileContent.
   ///
   /// In en, this message translates to:
-  /// **'• Avatar: Choose a photo or emoji as your avatar, displayed in chat interface\n• Username: AI will use this name to address you in conversations\n• All information is stored locally only, never uploaded to server'**
+  /// **'• Avatar: Choose a photo or emoji displayed in the conversation interface\n• Username: Used by AI to address you during conversations\n• Privacy: All profile data is stored locally and never uploaded to any server'**
   String get aboutUserProfileContent;
 
   /// No description provided for @selectPresetRole.
@@ -1459,13 +1229,13 @@ abstract class AppLocalizations {
   /// No description provided for @selectPresetRoleMessage.
   ///
   /// In en, this message translates to:
-  /// **'Select a preset role to apply the corresponding system prompt'**
+  /// **'Select a character preset to apply its system prompt'**
   String get selectPresetRoleMessage;
 
   /// No description provided for @closePresetMode.
   ///
   /// In en, this message translates to:
-  /// **'Close Preset Mode'**
+  /// **'Exit Role Mode'**
   String get closePresetMode;
 
   /// No description provided for @continueAction.
@@ -1711,19 +1481,19 @@ abstract class AppLocalizations {
   /// No description provided for @fileTooLargeMessage.
   ///
   /// In en, this message translates to:
-  /// **'Total size of selected files {size} exceeds {limit} limit. Please select smaller files.'**
+  /// **'Selected files ({size}) exceed the {limit} total size limit. Choose smaller files.'**
   String fileTooLargeMessage(String size, String limit);
 
   /// No description provided for @fileTooLargeWarning.
   ///
   /// In en, this message translates to:
-  /// **'File Too Large Warning'**
+  /// **'File Size Notice'**
   String get fileTooLargeWarning;
 
   /// No description provided for @fileTooLargeWarningMessage.
   ///
   /// In en, this message translates to:
-  /// **'The following files exceed {limit} limit and may not be processed correctly:\n\n{files}\n\nContinue uploading?'**
+  /// **'The following files exceed the {limit} limit and may not be processed properly:\n\n{files}\n\nContinue uploading?'**
   String fileTooLargeWarningMessage(String limit, String files);
 
   /// No description provided for @noValidFiles.
@@ -1735,13 +1505,13 @@ abstract class AppLocalizations {
   /// No description provided for @noValidFilesMessage.
   ///
   /// In en, this message translates to:
-  /// **'No files were successfully processed. Please try again.'**
+  /// **'No selected files could be processed. Check the files and try again.'**
   String get noValidFilesMessage;
 
   /// No description provided for @selectFileFailed.
   ///
   /// In en, this message translates to:
-  /// **'Select File Failed'**
+  /// **'File Selection Failed'**
   String get selectFileFailed;
 
   /// No description provided for @selectFileFailedMessage.
@@ -1762,64 +1532,28 @@ abstract class AppLocalizations {
   /// **'AI'**
   String get ai;
 
-  /// No description provided for @unknownError.
-  ///
-  /// In en, this message translates to:
-  /// **'Unknown error'**
-  String get unknownError;
-
-  /// No description provided for @attachmentInfo.
-  ///
-  /// In en, this message translates to:
-  /// **'Attachment: {fileName} ({fileSize}, {mimeType})'**
-  String attachmentInfo(String fileName, String fileSize, String mimeType);
-
-  /// No description provided for @attachmentCannotRead.
-  ///
-  /// In en, this message translates to:
-  /// **' - Cannot read content'**
-  String get attachmentCannotRead;
-
   /// No description provided for @unknownMimeType.
   ///
   /// In en, this message translates to:
   /// **'Unknown type'**
   String get unknownMimeType;
 
-  /// No description provided for @responseBlocked.
-  ///
-  /// In en, this message translates to:
-  /// **'Response blocked by safety filter'**
-  String get responseBlocked;
-
-  /// No description provided for @apiError.
-  ///
-  /// In en, this message translates to:
-  /// **'API Error: {message} (Status code: {statusCode})'**
-  String apiError(String message, int statusCode);
-
   /// No description provided for @configureApiKeyFirst.
   ///
   /// In en, this message translates to:
-  /// **'Please configure API key in settings first'**
+  /// **'Configure an API key in Settings first'**
   String get configureApiKeyFirst;
-
-  /// No description provided for @selectModelFirst.
-  ///
-  /// In en, this message translates to:
-  /// **'Please select a model first'**
-  String get selectModelFirst;
 
   /// No description provided for @messageInputPlaceholder.
   ///
   /// In en, this message translates to:
-  /// **'Type a message...'**
+  /// **'Type a message…'**
   String get messageInputPlaceholder;
 
   /// No description provided for @configureApiSettingsFirst.
   ///
   /// In en, this message translates to:
-  /// **'Please configure API settings first'**
+  /// **'Configure API settings first'**
   String get configureApiSettingsFirst;
 
   /// No description provided for @baseSystemPrompt.
@@ -1873,7 +1607,7 @@ abstract class AppLocalizations {
   /// No description provided for @enableGlobalMemoryDesc.
   ///
   /// In en, this message translates to:
-  /// **'Automatically remember long-term preferences and search past normal chats across conversations (isolated from roleplay mode)'**
+  /// **'Maintain long-term preferences across standard conversations and recall prior chats on demand (isolated from roleplay mode)'**
   String get enableGlobalMemoryDesc;
 
   /// No description provided for @manageGlobalMemory.
@@ -1903,7 +1637,7 @@ abstract class AppLocalizations {
   /// No description provided for @globalMemoryEmptyDesc.
   ///
   /// In en, this message translates to:
-  /// **'In normal chats, LumenFlow automatically saves and deduplicates your long-term preferences, projects, and rules across conversations. You can also add them manually.'**
+  /// **'Long-term preferences, project context, and rules shared in standard conversations are saved and deduplicated automatically. You can also add or edit entries manually.'**
   String get globalMemoryEmptyDesc;
 
   /// No description provided for @globalMemoryAdd.
@@ -1921,7 +1655,7 @@ abstract class AppLocalizations {
   /// No description provided for @globalMemoryContentPlaceholder.
   ///
   /// In en, this message translates to:
-  /// **'Enter a durable preference, background, project, or rule for AI to remember across chats'**
+  /// **'Enter a preference, background detail, project, or rule to retain across conversations'**
   String get globalMemoryContentPlaceholder;
 
   /// No description provided for @globalMemoryCategoryLabel.
@@ -1981,13 +1715,13 @@ abstract class AppLocalizations {
   /// No description provided for @globalMemoryDeduplicate.
   ///
   /// In en, this message translates to:
-  /// **'AI Deduplicate'**
+  /// **'Smart Deduplicate'**
   String get globalMemoryDeduplicate;
 
   /// No description provided for @globalMemoryDeduplicating.
   ///
   /// In en, this message translates to:
-  /// **'Deduplicating...'**
+  /// **'Deduplicating…'**
   String get globalMemoryDeduplicating;
 
   /// No description provided for @globalMemoryDeduplicateDone.
@@ -1999,7 +1733,7 @@ abstract class AppLocalizations {
   /// No description provided for @globalMemoryDeduplicateNoChange.
   ///
   /// In en, this message translates to:
-  /// **'All memories are already clean and distinct'**
+  /// **'All global memory entries are already distinct'**
   String get globalMemoryDeduplicateNoChange;
 
   /// No description provided for @globalMemoryDeduplicateFailed.
@@ -2017,7 +1751,7 @@ abstract class AppLocalizations {
   /// No description provided for @globalMemoryClearConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Are you sure you want to delete all cross-chat global memories? This cannot be undone.'**
+  /// **'Clear all cross-chat global memories? This action cannot be undone.'**
   String get globalMemoryClearConfirm;
 
   /// No description provided for @globalMemoryDeleteConfirm.
@@ -2062,34 +1796,64 @@ abstract class AppLocalizations {
   /// **'Literary Chinese'**
   String get languageNameLzh;
 
+  /// No description provided for @languageNameRu.
+  ///
+  /// In en, this message translates to:
+  /// **'Russian'**
+  String get languageNameRu;
+
+  /// No description provided for @languageNameFr.
+  ///
+  /// In en, this message translates to:
+  /// **'French'**
+  String get languageNameFr;
+
+  /// No description provided for @languageNameDe.
+  ///
+  /// In en, this message translates to:
+  /// **'German'**
+  String get languageNameDe;
+
+  /// No description provided for @languageNamePt.
+  ///
+  /// In en, this message translates to:
+  /// **'Portuguese'**
+  String get languageNamePt;
+
+  /// No description provided for @languageNameAr.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic'**
+  String get languageNameAr;
+
   /// No description provided for @requestTimeout.
   ///
   /// In en, this message translates to:
-  /// **'Request timeout: Server response took too long, please check network connection or try again later. Error details: {error}'**
+  /// **'Request timed out: the server took too long to respond. Check your network connection or try again later. Details: {error}'**
   String requestTimeout(String error);
 
   /// No description provided for @networkConnectionFailed.
   ///
   /// In en, this message translates to:
-  /// **'Network connection failed: Unable to connect to server, please check network connection. Error details: {error}'**
+  /// **'Network connection failed: unable to reach the server. Check your network connection. Details: {error}'**
   String networkConnectionFailed(String error);
 
   /// No description provided for @securityConnectionFailed.
   ///
   /// In en, this message translates to:
-  /// **'Security connection failed: SSL/TLS handshake failed, please check system time or network settings. Error details: {error}'**
+  /// **'Secure connection failed: SSL/TLS handshake error. Verify your system clock or network settings. Details: {error}'**
   String securityConnectionFailed(String error);
 
   /// No description provided for @connectionError.
   ///
   /// In en, this message translates to:
-  /// **'Connection error: Network connection problem occurred, please check network settings. Error details: {error}'**
+  /// **'Connection error: network issue detected. Check your network configuration. Details: {error}'**
   String connectionError(String error);
 
   /// No description provided for @httpProtocolError.
   ///
   /// In en, this message translates to:
-  /// **'HTTP protocol error: Request processing failed, please try again later. Error details: {error}'**
+  /// **'HTTP protocol error: the request could not be processed. Try again later. Details: {error}'**
   String httpProtocolError(String error);
 
   /// No description provided for @networkCommunicationFailed.
@@ -2137,44 +1901,20 @@ abstract class AppLocalizations {
   /// No description provided for @providerTotalSizeExceeded.
   ///
   /// In en, this message translates to:
-  /// **'Total attachment size exceeds {limit}MB limit'**
+  /// **'Total attachment size exceeds the {limit} MB limit'**
   String providerTotalSizeExceeded(int limit);
 
   /// No description provided for @providerInvalidResponseFormat.
   ///
   /// In en, this message translates to:
-  /// **'API returned invalid response format'**
+  /// **'API returned an invalid response format'**
   String get providerInvalidResponseFormat;
-
-  /// No description provided for @providerMissingMessageField.
-  ///
-  /// In en, this message translates to:
-  /// **'API response is missing message field'**
-  String get providerMissingMessageField;
-
-  /// No description provided for @providerInvalidResponseFormatWithCode.
-  ///
-  /// In en, this message translates to:
-  /// **'API Error: Invalid response format (Status code: {statusCode})'**
-  String providerInvalidResponseFormatWithCode(int statusCode);
 
   /// No description provided for @providerApiError.
   ///
   /// In en, this message translates to:
   /// **'API Error: {message} (Status code: {statusCode})'**
   String providerApiError(String message, int statusCode);
-
-  /// No description provided for @providerStreamingTimeout.
-  ///
-  /// In en, this message translates to:
-  /// **'Streaming response timeout: No new data received for {seconds} seconds'**
-  String providerStreamingTimeout(int seconds);
-
-  /// No description provided for @providerUnknownError.
-  ///
-  /// In en, this message translates to:
-  /// **'Unknown error'**
-  String get providerUnknownError;
 
   /// No description provided for @providerUser.
   ///
@@ -2197,56 +1937,8 @@ abstract class AppLocalizations {
   /// No description provided for @providerTitleGenUserPrompt.
   ///
   /// In en, this message translates to:
-  /// **'Please generate a short English title based on the conversation content.:\n\n{conversationSummary}'**
+  /// **'Please generate a short English title based on the conversation content:\n\n{conversationSummary}'**
   String providerTitleGenUserPrompt(String conversationSummary);
-
-  /// No description provided for @providerMultimediaNotSupported.
-  ///
-  /// In en, this message translates to:
-  /// **'\nNote: DeepSeek does not support processing multimedia files such as videos and audio'**
-  String get providerMultimediaNotSupported;
-
-  /// No description provided for @providerGeminiInvalidResponse.
-  ///
-  /// In en, this message translates to:
-  /// **'Gemini API returned invalid response format'**
-  String get providerGeminiInvalidResponse;
-
-  /// No description provided for @providerGeminiMissingCandidates.
-  ///
-  /// In en, this message translates to:
-  /// **'Gemini API response is missing candidates field'**
-  String get providerGeminiMissingCandidates;
-
-  /// No description provided for @providerGeminiInvalidFormat.
-  ///
-  /// In en, this message translates to:
-  /// **'Invalid Gemini API response format'**
-  String get providerGeminiInvalidFormat;
-
-  /// No description provided for @providerGeminiError.
-  ///
-  /// In en, this message translates to:
-  /// **'Gemini API Error: {message} (Status code: {statusCode})'**
-  String providerGeminiError(String message, int statusCode);
-
-  /// No description provided for @providerGeminiStreamingTimeout.
-  ///
-  /// In en, this message translates to:
-  /// **'Gemini streaming response timeout: No new data received for {seconds} seconds'**
-  String providerGeminiStreamingTimeout(int seconds);
-
-  /// No description provided for @providerGeminiInvalidFormatWithCode.
-  ///
-  /// In en, this message translates to:
-  /// **'Gemini API Error: Invalid response format (Status code: {statusCode})'**
-  String providerGeminiInvalidFormatWithCode(int statusCode);
-
-  /// No description provided for @providerResponseBlocked.
-  ///
-  /// In en, this message translates to:
-  /// **'Response blocked by safety filter'**
-  String get providerResponseBlocked;
 
   /// No description provided for @platformAndModel.
   ///
@@ -2254,29 +1946,11 @@ abstract class AppLocalizations {
   /// **'Platforms & Models'**
   String get platformAndModel;
 
-  /// No description provided for @platformAndModelDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Manage multiple AI platforms and model configurations'**
-  String get platformAndModelDesc;
-
   /// No description provided for @addPlatform.
   ///
   /// In en, this message translates to:
   /// **'Add Platform'**
   String get addPlatform;
-
-  /// No description provided for @editPlatform.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit Platform'**
-  String get editPlatform;
-
-  /// No description provided for @platformType.
-  ///
-  /// In en, this message translates to:
-  /// **'Platform Type'**
-  String get platformType;
 
   /// No description provided for @platformNamePlaceholder.
   ///
@@ -2290,47 +1964,11 @@ abstract class AppLocalizations {
   /// **'API endpoint URL'**
   String get endpointPlaceholder;
 
-  /// No description provided for @configured.
-  ///
-  /// In en, this message translates to:
-  /// **'Configured'**
-  String get configured;
-
-  /// No description provided for @notConfigured.
-  ///
-  /// In en, this message translates to:
-  /// **'Not Configured'**
-  String get notConfigured;
-
-  /// No description provided for @models.
-  ///
-  /// In en, this message translates to:
-  /// **'models'**
-  String get models;
-
-  /// No description provided for @available.
-  ///
-  /// In en, this message translates to:
-  /// **'Available'**
-  String get available;
-
   /// No description provided for @current.
   ///
   /// In en, this message translates to:
   /// **'Current'**
   String get current;
-
-  /// No description provided for @currentModel.
-  ///
-  /// In en, this message translates to:
-  /// **'Current Model'**
-  String get currentModel;
-
-  /// No description provided for @manageModels.
-  ///
-  /// In en, this message translates to:
-  /// **'Manage Models'**
-  String get manageModels;
 
   /// No description provided for @refreshModels.
   ///
@@ -2371,92 +2009,14 @@ abstract class AppLocalizations {
   /// No description provided for @deletePlatformConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Are you sure you want to delete platform \"{name}\"?'**
+  /// **'Delete platform \"{name}\"?'**
   String deletePlatformConfirm(String name);
-
-  /// No description provided for @switchToPlatform.
-  ///
-  /// In en, this message translates to:
-  /// **'Switch to this platform'**
-  String get switchToPlatform;
-
-  /// No description provided for @switchedToPlatform.
-  ///
-  /// In en, this message translates to:
-  /// **'Switched to {name}'**
-  String switchedToPlatform(String name);
-
-  /// No description provided for @addModelTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Add Model'**
-  String get addModelTitle;
-
-  /// No description provided for @modelNamePh.
-  ///
-  /// In en, this message translates to:
-  /// **'Model name'**
-  String get modelNamePh;
-
-  /// No description provided for @addModelBtn.
-  ///
-  /// In en, this message translates to:
-  /// **'Add'**
-  String get addModelBtn;
-
-  /// No description provided for @deleteModelTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete Model'**
-  String get deleteModelTitle;
-
-  /// No description provided for @deleteModelConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Are you sure you want to delete model \"{model}\"?'**
-  String deleteModelConfirm(String model);
-
-  /// No description provided for @deleteModelBtn.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete Selected'**
-  String get deleteModelBtn;
-
-  /// No description provided for @selectModelToDelete.
-  ///
-  /// In en, this message translates to:
-  /// **'Please select a model to delete first'**
-  String get selectModelToDelete;
 
   /// No description provided for @add.
   ///
   /// In en, this message translates to:
   /// **'Add'**
   String get add;
-
-  /// No description provided for @addNewModel.
-  ///
-  /// In en, this message translates to:
-  /// **'Add new model'**
-  String get addNewModel;
-
-  /// No description provided for @clickAddToCreate.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap the + button above to add a model'**
-  String get clickAddToCreate;
-
-  /// No description provided for @noPlatformsConfigured.
-  ///
-  /// In en, this message translates to:
-  /// **'No platforms configured'**
-  String get noPlatformsConfigured;
-
-  /// No description provided for @addPlatformHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap the + button in the top right to add your first AI platform'**
-  String get addPlatformHint;
 
   /// No description provided for @exportConversation.
   ///
@@ -2485,7 +2045,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportFormatLumenflow.
   ///
   /// In en, this message translates to:
-  /// **'Lumenflow (.lumenflow)'**
+  /// **'LumenFlow (.lumenflow)'**
   String get exportFormatLumenflow;
 
   /// No description provided for @exportFormatPdf.
@@ -2497,7 +2057,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportConversationSuccess.
   ///
   /// In en, this message translates to:
-  /// **'Conversation exported successfully'**
+  /// **'Conversation exported'**
   String get exportConversationSuccess;
 
   /// No description provided for @exportConversationFailed.
@@ -2509,7 +2069,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportConversationError.
   ///
   /// In en, this message translates to:
-  /// **'Error exporting conversation: {error}'**
+  /// **'Failed to export conversation: {error}'**
   String exportConversationError(String error);
 
   /// No description provided for @exportConversationTitle.
@@ -2587,7 +2147,7 @@ abstract class AppLocalizations {
   /// No description provided for @enableNotificationDesc.
   ///
   /// In en, this message translates to:
-  /// **'Receive notification when AI response is completed'**
+  /// **'Send a notification when an AI response completes'**
   String get enableNotificationDesc;
 
   /// No description provided for @dataManagement.
@@ -2611,13 +2171,13 @@ abstract class AppLocalizations {
   /// No description provided for @enableLiveUpdateDesc.
   ///
   /// In en, this message translates to:
-  /// **'Show Android 16+ live update notification during AI response'**
+  /// **'Display Android 16+ Live Update notifications while generating responses'**
   String get enableLiveUpdateDesc;
 
   /// No description provided for @liveUpdateThinking.
   ///
   /// In en, this message translates to:
-  /// **'Thinking...'**
+  /// **'Thinking…'**
   String get liveUpdateThinking;
 
   /// No description provided for @liveUpdateThinkingShort.
@@ -2625,12 +2185,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Think'**
   String get liveUpdateThinkingShort;
-
-  /// No description provided for @liveUpdateGeneratingShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Reply'**
-  String get liveUpdateGeneratingShort;
 
   /// No description provided for @liveUpdateCompletedTitle.
   ///
@@ -2653,13 +2207,13 @@ abstract class AppLocalizations {
   /// No description provided for @liveUpdatePermissionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Enable Live Updates Permission'**
+  /// **'Live Updates Permission Required'**
   String get liveUpdatePermissionTitle;
 
   /// No description provided for @liveUpdatePermissionDesc.
   ///
   /// In en, this message translates to:
-  /// **'Promoted notifications are not allowed yet. Tap to open system settings'**
+  /// **'Live Update notifications are not enabled. Tap to open system settings'**
   String get liveUpdatePermissionDesc;
 
   /// No description provided for @languageChanged.
@@ -2671,14 +2225,8 @@ abstract class AppLocalizations {
   /// No description provided for @restartAppToApplyLanguage.
   ///
   /// In en, this message translates to:
-  /// **'Please restart the app to apply the language change'**
+  /// **'Restart the app for the language change to take effect'**
   String get restartAppToApplyLanguage;
-
-  /// No description provided for @loading.
-  ///
-  /// In en, this message translates to:
-  /// **'Loading'**
-  String get loading;
 
   /// No description provided for @copyMessage.
   ///
@@ -2692,29 +2240,11 @@ abstract class AppLocalizations {
   /// **'Copied to clipboard'**
   String get copySuccess;
 
-  /// No description provided for @copyFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy failed'**
-  String get copyFailed;
-
   /// No description provided for @copyError.
   ///
   /// In en, this message translates to:
   /// **'Copy error: {error}'**
   String copyError(String error);
-
-  /// No description provided for @copySuccessTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy Success'**
-  String get copySuccessTitle;
-
-  /// No description provided for @copyFailedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy Failed'**
-  String get copyFailedTitle;
 
   /// No description provided for @copyCode.
   ///
@@ -2749,62 +2279,8 @@ abstract class AppLocalizations {
   /// No description provided for @aiResponseDisclaimer.
   ///
   /// In en, this message translates to:
-  /// **'Content is for reference only, please verify carefully'**
+  /// **'AI-generated content is for reference only; please verify important information'**
   String get aiResponseDisclaimer;
-
-  /// No description provided for @advancedSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'Advanced'**
-  String get advancedSettings;
-
-  /// No description provided for @advancedSettingsSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Configure app behavior'**
-  String get advancedSettingsSubtitle;
-
-  /// No description provided for @userProfileSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Personalize your account'**
-  String get userProfileSubtitle;
-
-  /// No description provided for @platformAndModelSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Configure AI platforms and models'**
-  String get platformAndModelSubtitle;
-
-  /// No description provided for @apiTypeSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Set up API connection parameters'**
-  String get apiTypeSubtitle;
-
-  /// No description provided for @modelSettingsSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Adjust model response behavior'**
-  String get modelSettingsSubtitle;
-
-  /// No description provided for @historyConversationSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Manage conversation history'**
-  String get historyConversationSubtitle;
-
-  /// No description provided for @toolsSettingsSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Configure external tools'**
-  String get toolsSettingsSubtitle;
-
-  /// No description provided for @appearanceSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Customize app appearance'**
-  String get appearanceSubtitle;
 
   /// No description provided for @credits.
   ///
@@ -2821,25 +2297,25 @@ abstract class AppLocalizations {
   /// No description provided for @creditsAppImprovementSuggestions.
   ///
   /// In en, this message translates to:
-  /// **'App Improvement Suggestions'**
+  /// **'Product Suggestions'**
   String get creditsAppImprovementSuggestions;
 
   /// No description provided for @creditsAppImprovementAndCode.
   ///
   /// In en, this message translates to:
-  /// **'App Improvement and Partial Code'**
+  /// **'Feature Enhancements & Code'**
   String get creditsAppImprovementAndCode;
 
   /// No description provided for @creditsBugTestingAndCode.
   ///
   /// In en, this message translates to:
-  /// **'Bug Testing and Partial Code'**
+  /// **'QA Testing & Code'**
   String get creditsBugTestingAndCode;
 
   /// No description provided for @creditsDescription.
   ///
   /// In en, this message translates to:
-  /// **'Special thanks to the following contributors for their invaluable support:'**
+  /// **'With sincere appreciation to the following contributors:'**
   String get creditsDescription;
 
   /// No description provided for @contributors.
@@ -2887,7 +2363,7 @@ abstract class AppLocalizations {
   /// No description provided for @regenerateConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Regenerate this AI response?'**
+  /// **'Regenerate this response?'**
   String get regenerateConfirm;
 
   /// No description provided for @continueGeneration.
@@ -2926,28 +2402,16 @@ abstract class AppLocalizations {
   /// **'Message options'**
   String get messageOptions;
 
-  /// No description provided for @presetManagement.
-  ///
-  /// In en, this message translates to:
-  /// **'Preset Management'**
-  String get presetManagement;
-
-  /// No description provided for @presetManagementSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Manage built-in and user-imported prompts'**
-  String get presetManagementSubtitle;
-
   /// No description provided for @presetIssuesTitle.
   ///
   /// In en, this message translates to:
-  /// **'Preset load issues'**
+  /// **'Preset Load Issues'**
   String get presetIssuesTitle;
 
   /// No description provided for @presetIssuesCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} issues, tap to view'**
+  /// **'{count} issues — tap to view'**
   String presetIssuesCount(int count);
 
   /// No description provided for @presetIssueBuiltInMetaMissing.
@@ -3061,7 +2525,7 @@ abstract class AppLocalizations {
   /// No description provided for @importXmlHint.
   ///
   /// In en, this message translates to:
-  /// **'Tap the + button in the top right to import XML files'**
+  /// **'Tap the + button in the top right to import preset files'**
   String get importXmlHint;
 
   /// No description provided for @importPresetDialogTitle.
@@ -3097,7 +2561,7 @@ abstract class AppLocalizations {
   /// No description provided for @presetImportErrorTitle.
   ///
   /// In en, this message translates to:
-  /// **'Cannot import character card'**
+  /// **'Character Card Import Failed'**
   String get presetImportErrorTitle;
 
   /// No description provided for @presetImportErrorEmpty.
@@ -3208,22 +2672,10 @@ abstract class AppLocalizations {
   /// **'No presets match this filter'**
   String get presetFilterNoResults;
 
-  /// No description provided for @presetEditTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit Preset'**
-  String get presetEditTitle;
-
-  /// No description provided for @presetSave.
-  ///
-  /// In en, this message translates to:
-  /// **'Save'**
-  String get presetSave;
-
   /// No description provided for @presetDuplicate.
   ///
   /// In en, this message translates to:
-  /// **'Duplicate as my copy'**
+  /// **'Duplicate to My Presets'**
   String get presetDuplicate;
 
   /// No description provided for @presetDuplicateSuffix.
@@ -3259,7 +2711,7 @@ abstract class AppLocalizations {
   /// No description provided for @includePresetCardHint.
   ///
   /// In en, this message translates to:
-  /// **'May contain private content; only applies to JSON / LumenFlow'**
+  /// **'May contain custom or private content; applies to JSON and LumenFlow formats only'**
   String get includePresetCardHint;
 
   /// No description provided for @importPresetSnapshotTitle.
@@ -3283,20 +2735,14 @@ abstract class AppLocalizations {
   /// No description provided for @presetTokenWarning.
   ///
   /// In en, this message translates to:
-  /// **'Over 4000 tokens: this content is resent on every turn.'**
+  /// **'Over 4,000 tokens: included on every turn, which may increase context usage.'**
   String get presetTokenWarning;
 
   /// No description provided for @presetTokenStrongWarning.
   ///
   /// In en, this message translates to:
-  /// **'Over 8000 tokens: consider trimming the character card.'**
+  /// **'Over 8,000 tokens: consider trimming the preset to reduce token usage and latency.'**
   String get presetTokenStrongWarning;
-
-  /// No description provided for @presetFullContent.
-  ///
-  /// In en, this message translates to:
-  /// **'Full content'**
-  String get presetFullContent;
 
   /// No description provided for @deletePresetDialogTitle.
   ///
@@ -3307,14 +2753,8 @@ abstract class AppLocalizations {
   /// No description provided for @deletePresetConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Are you sure you want to delete preset \"{presetName}\"?'**
+  /// **'Delete preset \"{presetName}\"?'**
   String deletePresetConfirm(String presetName);
-
-  /// No description provided for @presetDeletedSuccess.
-  ///
-  /// In en, this message translates to:
-  /// **'Deleted: {presetName}'**
-  String presetDeletedSuccess(String presetName);
 
   /// No description provided for @importFailedError.
   ///
@@ -3352,41 +2792,11 @@ abstract class AppLocalizations {
   /// **'Version:'**
   String get versionLabel;
 
-  /// No description provided for @descriptionLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Description:'**
-  String get descriptionLabel;
-
-  /// No description provided for @systemPromptLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'System Prompt:'**
-  String get systemPromptLabel;
-
-  /// No description provided for @closeButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Close'**
-  String get closeButton;
-
   /// No description provided for @loadPresetsFailed.
   ///
   /// In en, this message translates to:
   /// **'Failed to load presets: {error}'**
   String loadPresetsFailed(String error);
-
-  /// No description provided for @roleCardGeneratorLink.
-  ///
-  /// In en, this message translates to:
-  /// **'Role Card Generator'**
-  String get roleCardGeneratorLink;
-
-  /// No description provided for @openLinkFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to open link: {error}'**
-  String openLinkFailed(String error);
 
   /// No description provided for @currentTime.
   ///
@@ -3415,7 +2825,7 @@ abstract class AppLocalizations {
   /// No description provided for @selectBackgroundImageDesc.
   ///
   /// In en, this message translates to:
-  /// **'Select an image as chat background'**
+  /// **'Choose a custom background image for conversations'**
   String get selectBackgroundImageDesc;
 
   /// No description provided for @currentBackgroundImage.
@@ -3439,7 +2849,7 @@ abstract class AppLocalizations {
   /// No description provided for @backgroundOpacityDesc.
   ///
   /// In en, this message translates to:
-  /// **'Adjust background image transparency'**
+  /// **'Adjust the opacity of the background image'**
   String get backgroundOpacityDesc;
 
   /// No description provided for @selectImageFailed.
@@ -3457,7 +2867,7 @@ abstract class AppLocalizations {
   /// No description provided for @clearBackgroundImageConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Are you sure you want to clear the background image?'**
+  /// **'Clear the current background image?'**
   String get clearBackgroundImageConfirm;
 
   /// No description provided for @birthday.
@@ -3469,7 +2879,7 @@ abstract class AppLocalizations {
   /// No description provided for @birthdayHint.
   ///
   /// In en, this message translates to:
-  /// **'Select your birthday date'**
+  /// **'Select your birthday'**
   String get birthdayHint;
 
   /// No description provided for @selectBirthday.
@@ -3499,7 +2909,7 @@ abstract class AppLocalizations {
   /// No description provided for @addTimeToPromptDesc.
   ///
   /// In en, this message translates to:
-  /// **'Get time'**
+  /// **'Retrieve current date and time'**
   String get addTimeToPromptDesc;
 
   /// No description provided for @builtinCalculator.
@@ -3511,7 +2921,7 @@ abstract class AppLocalizations {
   /// No description provided for @builtinCalculatorDesc.
   ///
   /// In en, this message translates to:
-  /// **'Evaluate arithmetic'**
+  /// **'Perform mathematical and arithmetic calculations'**
   String get builtinCalculatorDesc;
 
   /// No description provided for @builtinTextTools.
@@ -3523,7 +2933,7 @@ abstract class AppLocalizations {
   /// No description provided for @builtinTextToolsDesc.
   ///
   /// In en, this message translates to:
-  /// **'Compare and count text'**
+  /// **'Compare text differences and compute text statistics'**
   String get builtinTextToolsDesc;
 
   /// No description provided for @builtinDateMath.
@@ -3559,7 +2969,7 @@ abstract class AppLocalizations {
   /// No description provided for @builtinUserProfileDesc.
   ///
   /// In en, this message translates to:
-  /// **'Allow the model to read your name, gender, and birthday when needed'**
+  /// **'Allow the model to read your name, gender, and birthday on demand'**
   String get builtinUserProfileDesc;
 
   /// No description provided for @builtinUnitConvert.
@@ -3571,7 +2981,7 @@ abstract class AppLocalizations {
   /// No description provided for @builtinUnitConvertDesc.
   ///
   /// In en, this message translates to:
-  /// **'Convert length, mass, temperature, and more'**
+  /// **'Convert common units of length, mass, temperature, and more'**
   String get builtinUnitConvertDesc;
 
   /// No description provided for @builtinCurrencyConvert.
@@ -3583,7 +2993,7 @@ abstract class AppLocalizations {
   /// No description provided for @builtinCurrencyConvertDesc.
   ///
   /// In en, this message translates to:
-  /// **'Compare and convert currencies via UnionPay, Visa, and Mastercard daily rates (online)'**
+  /// **'Compare and convert currencies using UnionPay, Visa, and Mastercard daily rates'**
   String get builtinCurrencyConvertDesc;
 
   /// No description provided for @worldInfo.
@@ -3591,12 +3001,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'World Info'**
   String get worldInfo;
-
-  /// No description provided for @worldInfoPreview.
-  ///
-  /// In en, this message translates to:
-  /// **'Activation Preview'**
-  String get worldInfoPreview;
 
   /// No description provided for @worldInfoBackground.
   ///
@@ -3609,24 +3013,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The following is world-info background, not a user message. Use it naturally; do not repeat it verbatim.'**
   String get worldInfoInjectionNotice;
-
-  /// No description provided for @worldInfoEntryCategoryLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Category'**
-  String get worldInfoEntryCategoryLabel;
-
-  /// No description provided for @worldInfoEntryMatchLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Match'**
-  String get worldInfoEntryMatchLabel;
-
-  /// No description provided for @worldInfoEntryPositionLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Position'**
-  String get worldInfoEntryPositionLabel;
 
   /// No description provided for @worldInfoEntryPriorityLabel.
   ///
@@ -3820,12 +3206,6 @@ abstract class AppLocalizations {
   /// **'No entries matched'**
   String get worldInfoNoMatches;
 
-  /// No description provided for @worldInfoRun.
-  ///
-  /// In en, this message translates to:
-  /// **'Run preview'**
-  String get worldInfoRun;
-
   /// No description provided for @lumenflowInvalidArchive.
   ///
   /// In en, this message translates to:
@@ -3940,41 +3320,17 @@ abstract class AppLocalizations {
   /// **'User Profile'**
   String get presetSectionUserProfile;
 
-  /// No description provided for @presetDetailOverview.
-  ///
-  /// In en, this message translates to:
-  /// **'Overview'**
-  String get presetDetailOverview;
-
-  /// No description provided for @presetDetailExample.
-  ///
-  /// In en, this message translates to:
-  /// **'Example Dialogue'**
-  String get presetDetailExample;
-
   /// No description provided for @presetDetailNoWorldInfo.
   ///
   /// In en, this message translates to:
-  /// **'This card has no world info.'**
+  /// **'No World Info configured for this character card.'**
   String get presetDetailNoWorldInfo;
-
-  /// No description provided for @presetDetailNoExample.
-  ///
-  /// In en, this message translates to:
-  /// **'No example dialogue.'**
-  String get presetDetailNoExample;
 
   /// No description provided for @presetDetailNoIllustration.
   ///
   /// In en, this message translates to:
   /// **'No illustration'**
   String get presetDetailNoIllustration;
-
-  /// No description provided for @presetDetailViewIllustration.
-  ///
-  /// In en, this message translates to:
-  /// **'View illustration'**
-  String get presetDetailViewIllustration;
 
   /// No description provided for @presetDetailWorldInfoStats.
   ///
@@ -4024,12 +3380,6 @@ abstract class AppLocalizations {
   /// **'Add MCP Server'**
   String get addMcpServer;
 
-  /// No description provided for @editMcpServer.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit MCP Server'**
-  String get editMcpServer;
-
   /// No description provided for @deleteMcpServer.
   ///
   /// In en, this message translates to:
@@ -4047,12 +3397,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Server URL'**
   String get mcpServerUrl;
-
-  /// No description provided for @mcpTransportLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Transport'**
-  String get mcpTransportLabel;
 
   /// No description provided for @mcpTestConnection.
   ///
@@ -4156,12 +3500,6 @@ abstract class AppLocalizations {
   /// **'Default Model'**
   String get defaultModelLabel;
 
-  /// No description provided for @addCustomModel.
-  ///
-  /// In en, this message translates to:
-  /// **'Add Custom Model'**
-  String get addCustomModel;
-
   /// No description provided for @userProfileSummarySubtitle.
   ///
   /// In en, this message translates to:
@@ -4240,12 +3578,6 @@ abstract class AppLocalizations {
   /// **'Growth · {count} stages · Branching'**
   String growthStageSummaryBranching(int count);
 
-  /// No description provided for @growthCurrentStage.
-  ///
-  /// In en, this message translates to:
-  /// **'Current Stage'**
-  String get growthCurrentStage;
-
   /// No description provided for @growthEndingBadge.
   ///
   /// In en, this message translates to:
@@ -4273,7 +3605,7 @@ abstract class AppLocalizations {
   /// No description provided for @growthMilestonesEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No stage transitions yet. Keep chatting to progress.'**
+  /// **'No milestones reached yet; progress updates automatically during conversation.'**
   String get growthMilestonesEmpty;
 
   /// No description provided for @growthControlsSection.
@@ -4321,7 +3653,7 @@ abstract class AppLocalizations {
   /// No description provided for @growthResetConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Reset stages, growth metrics, and milestones in this conversation to initial values? Messages will not be deleted.'**
+  /// **'Reset stage, growth metrics, and milestones for this conversation? Messages will be preserved.'**
   String get growthResetConfirm;
 
   /// No description provided for @growthMemoryCompressionOffHint.
@@ -4360,12 +3692,6 @@ abstract class AppLocalizations {
   /// **'{count} hidden entries waiting to be unlocked in this chat'**
   String growthHiddenLoreCount(int count);
 
-  /// No description provided for @growthLockedEntryTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Locked Lore'**
-  String get growthLockedEntryTitle;
-
   /// No description provided for @growthUnlockedProgress.
   ///
   /// In en, this message translates to:
@@ -4381,7 +3707,7 @@ abstract class AppLocalizations {
   /// No description provided for @growthPlaythroughNote.
   ///
   /// In en, this message translates to:
-  /// **'Growth progress is saved only in this conversation. New chats always start fresh.'**
+  /// **'Growth progress is stored per conversation; new conversations start from the initial stage.'**
   String get growthPlaythroughNote;
 
   /// No description provided for @growthManualSwitchReason.
@@ -4417,80 +3743,8 @@ abstract class AppLocalizations {
   /// No description provided for @builtinWebSearchDesc.
   ///
   /// In en, this message translates to:
-  /// **'Search locally via Bing & Baidu and read clean web page text without an API key'**
+  /// **'Search via Bing and Baidu and extract clean webpage text'**
   String get builtinWebSearchDesc;
-
-  /// No description provided for @webSearchConfigTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Web Search & Fetch Settings'**
-  String get webSearchConfigTitle;
-
-  /// No description provided for @webSearchConfigDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Uses DeepSeek official Search & Fetch APIs (/v1/tools/search and /v1/tools/fetch) to give models live web search and Markdown page extraction.'**
-  String get webSearchConfigDesc;
-
-  /// No description provided for @webSearchApiKeyLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'DeepSeek API Key'**
-  String get webSearchApiKeyLabel;
-
-  /// No description provided for @webSearchApiKeyPlaceholder.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter DeepSeek API Key (sk-...)'**
-  String get webSearchApiKeyPlaceholder;
-
-  /// No description provided for @webSearchConfigured.
-  ///
-  /// In en, this message translates to:
-  /// **'DeepSeek API Key configured'**
-  String get webSearchConfigured;
-
-  /// No description provided for @webSearchNotConfigured.
-  ///
-  /// In en, this message translates to:
-  /// **'DeepSeek API Key not configured'**
-  String get webSearchNotConfigured;
-
-  /// No description provided for @webSearchConfigureButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Configure'**
-  String get webSearchConfigureButton;
-
-  /// No description provided for @webSearchFillFromPlatform.
-  ///
-  /// In en, this message translates to:
-  /// **'Fill from DeepSeek platform'**
-  String get webSearchFillFromPlatform;
-
-  /// No description provided for @webSearchTestConnection.
-  ///
-  /// In en, this message translates to:
-  /// **'Test Connection'**
-  String get webSearchTestConnection;
-
-  /// No description provided for @webSearchTesting.
-  ///
-  /// In en, this message translates to:
-  /// **'Testing...'**
-  String get webSearchTesting;
-
-  /// No description provided for @webSearchTestSuccess.
-  ///
-  /// In en, this message translates to:
-  /// **'Connected successfully ({count} results returned)'**
-  String webSearchTestSuccess(int count);
-
-  /// No description provided for @webSearchApiKeyRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Please enter a DeepSeek API Key first'**
-  String get webSearchApiKeyRequired;
 
   /// No description provided for @studioCreateCharacterCard.
   ///
@@ -5011,7 +4265,7 @@ abstract class AppLocalizations {
   /// No description provided for @studioWorldInfoEmptyEntries.
   ///
   /// In en, this message translates to:
-  /// **'No entries yet. Tap Add Entry to create one.'**
+  /// **'No World Info entries yet. Tap Add Entry to create one.'**
   String get studioWorldInfoEmptyEntries;
 
   /// No description provided for @studioWorldInfoNoMatch.
@@ -5632,12 +4886,6 @@ abstract class AppLocalizations {
   /// **'Add Transition'**
   String get studioGrowthStageAddTransition;
 
-  /// No description provided for @studioGrowthDefaultTransitionTrigger.
-  ///
-  /// In en, this message translates to:
-  /// **'A turning point occurs in the relationship'**
-  String get studioGrowthDefaultTransitionTrigger;
-
   /// No description provided for @studioGrowthDefaultStageName.
   ///
   /// In en, this message translates to:
@@ -5938,12 +5186,6 @@ abstract class AppLocalizations {
   /// **'Max Loss / Turn'**
   String get studioGrowthMetricMaxLossLabel;
 
-  /// No description provided for @studioGrowthMetricSpanError.
-  ///
-  /// In en, this message translates to:
-  /// **'Max gain and max loss must be between 1 and (max - min).'**
-  String get studioGrowthMetricSpanError;
-
   /// No description provided for @studioGrowthStageInitialRequired.
   ///
   /// In en, this message translates to:
@@ -6075,30 +5317,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **' (Copy)'**
   String get studioCopySuffix;
-
-  /// No description provided for @studioWiNameLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'World Info Name'**
-  String get studioWiNameLabel;
-
-  /// No description provided for @studioWiNamePlaceholder.
-  ///
-  /// In en, this message translates to:
-  /// **'e.g. Starport Lore'**
-  String get studioWiNamePlaceholder;
-
-  /// No description provided for @studioWiDescLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Description'**
-  String get studioWiDescLabel;
-
-  /// No description provided for @studioWiDescPlaceholder.
-  ///
-  /// In en, this message translates to:
-  /// **'Brief description'**
-  String get studioWiDescPlaceholder;
 
   /// No description provided for @studioWiMerge.
   ///
@@ -6289,7 +5507,7 @@ abstract class AppLocalizations {
   /// No description provided for @studioClearFormConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Clear all current fields, world info, growth config, and images?'**
+  /// **'Clear all current fields, World Info, growth configuration, and image assets? This cannot be undone.'**
   String get studioClearFormConfirm;
 
   /// No description provided for @studioValidationFailed.
@@ -6303,12 +5521,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Text exceeds length limit (name <= 80, summary/description <= 300, overlay <= 2000, intimacy label <= 40).'**
   String get studioGrowthTextTooLong;
-
-  /// No description provided for @studioAutoSavedIndicator.
-  ///
-  /// In en, this message translates to:
-  /// **'Auto-saved'**
-  String get studioAutoSavedIndicator;
 
   /// No description provided for @studioInvalidNumberError.
   ///
@@ -6388,12 +5600,6 @@ abstract class AppLocalizations {
   /// **'Follow global default ({platform} · {model})'**
   String conversationModelFollowGlobal(String platform, String model);
 
-  /// No description provided for @conversationModelBoundBadge.
-  ///
-  /// In en, this message translates to:
-  /// **'Custom'**
-  String get conversationModelBoundBadge;
-
   /// No description provided for @lumenflowPassphraseRequired.
   ///
   /// In en, this message translates to:
@@ -6415,7 +5621,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupPassphraseSetMessage.
   ///
   /// In en, this message translates to:
-  /// **'Set a passphrase to encrypt and protect your API keys and private data. Please keep it safe—if forgotten, the backup cannot be recovered.'**
+  /// **'Set a passphrase to encrypt your API keys and private data. Store it safely—backups cannot be recovered if the passphrase is lost.'**
   String get backupPassphraseSetMessage;
 
   /// No description provided for @backupPassphrasePlaceholder.
@@ -6451,7 +5657,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupPassphraseEnterMessage.
   ///
   /// In en, this message translates to:
-  /// **'This backup is encrypted. Enter the passphrase you set when exporting to continue.'**
+  /// **'This backup is encrypted. Enter the encryption passphrase to continue.'**
   String get backupPassphraseEnterMessage;
 
   /// No description provided for @backupPassphraseEnterPlaceholder.
@@ -6489,18 +5695,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Import SKILL.md files or ZIP skill packages so the AI can automatically load matching workflows and references when needed.'**
   String get skillsSectionFooter;
-
-  /// No description provided for @skillsEmptyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'No Skills Imported'**
-  String get skillsEmptyTitle;
-
-  /// No description provided for @skillsEmptyDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Import a standalone SKILL.md file or a ZIP package containing SKILL.md and reference docs.'**
-  String get skillsEmptyDesc;
 
   /// No description provided for @skillsImportAction.
   ///
@@ -6577,7 +5771,7 @@ abstract class AppLocalizations {
   /// No description provided for @skillsDeleteConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Delete skill \"{name}\" and its bundled reference files?'**
+  /// **'Delete skill \"{name}\" and its bundled reference files? This action cannot be undone.'**
   String skillsDeleteConfirm(String name);
 
   /// No description provided for @skillsResourceCount.
@@ -6607,7 +5801,7 @@ abstract class AppLocalizations {
   /// No description provided for @accentColorDesc.
   ///
   /// In en, this message translates to:
-  /// **'Choose the app\'s primary accent color'**
+  /// **'Choose the app accent color; changes take effect immediately'**
   String get accentColorDesc;
 
   /// No description provided for @accentColorBlue.
@@ -6668,7 +5862,7 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['en', 'es', 'ja', 'ko', 'lzh', 'zh'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['ar', 'de', 'en', 'es', 'fr', 'ja', 'ko', 'lzh', 'pt', 'ru', 'zh'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -6679,11 +5873,16 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
 
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'ar': return AppLocalizationsAr();
+    case 'de': return AppLocalizationsDe();
     case 'en': return AppLocalizationsEn();
     case 'es': return AppLocalizationsEs();
+    case 'fr': return AppLocalizationsFr();
     case 'ja': return AppLocalizationsJa();
     case 'ko': return AppLocalizationsKo();
     case 'lzh': return AppLocalizationsLzh();
+    case 'pt': return AppLocalizationsPt();
+    case 'ru': return AppLocalizationsRu();
     case 'zh': return AppLocalizationsZh();
   }
 

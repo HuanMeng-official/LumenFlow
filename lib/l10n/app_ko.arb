@@ -1,8 +1,7 @@
 {
   "@@locale": "ko",
   "appTitle": "LumenFlow",
-  "appSubtitle": "AI와 대화하기",
-  "chat": "채팅",
+  "appSubtitle": "나만의 AI와 시작하는 대화",
   "settings": "설정",
   "about": "정보",
   "conversations": "대화 목록",
@@ -11,26 +10,25 @@
   "searchConversations": "대화 검색",
   "searchNoResults": "일치하는 대화가 없습니다",
   "searchMessages": "메시지 검색",
-  "messageSearchHint": "키워드를 입력해 이 대화에서 검색",
+  "messageSearchHint": "현재 대화 내용 검색",
   "messageSearchNoResults": "일치하는 메시지가 없습니다",
   "createNewConversation": "새 대화 만들기",
   "aiAssistant": "AI 어시스턴트",
-  "startChatting": "AI와 채팅을 시작하세요!",
-  "pleaseConfigureAPI": "채팅을 시작하려면 먼저 API 설정을 구성해주세요",
+  "startChatting": "새 대화 시작",
+  "pleaseConfigureAPI": "대화를 시작하려면 먼저 API 설정을 구성하세요.",
   "settingsButton": "설정",
-  "needConfiguration": "구성이 필요합니다",
-  "configureAPIPrompt": "설정에서 API 엔드포인트 및 키를 구성해주세요",
+  "needConfiguration": "구성 필요",
+  "configureAPIPrompt": "'설정'에서 API 엔드포인트와 키를 구성하세요.",
   "cancel": "취소",
   "confirm": "확인",
   "save": "저장",
   "delete": "삭제",
-  "edit": "편집",
   "ok": "확인",
   "goToSettings": "설정으로 이동",
-  "clearConversation": "현재 대화 지우기",
-  "clearConversationConfirm": "현재 대화의 모든 메시지를 지우시겠습니까?",
+  "clearConversation": "현재 대화 비우기",
+  "clearConversationConfirm": "현재 대화의 모든 메시지를 비우시겠습니까? 이 작업은 되돌릴 수 없습니다.",
   "deleteConversation": "대화 삭제",
-  "deleteConversationConfirm": "「{title}」 대화를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.",
+  "deleteConversationConfirm": "'{title}' 대화를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.",
   "@deleteConversationConfirm": {
     "placeholders": {
       "title": {
@@ -39,24 +37,12 @@
     }
   },
   "editConversationTitle": "대화 제목 편집",
-  "enterConversationTitle": "대화 제목 입력",
-  "saveSuccess": "저장 성공",
-  "settingsSaved": "설정이 저장되었습니다",
+  "enterConversationTitle": "대화 제목을 입력하세요",
   "saveFailed": "저장 실패",
-  "saveError": "설정 저장 오류: {error}",
-  "@saveError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "resetSettings": "설정 초기화",
-  "resetSettingsConfirm": "기본 설정으로 복원하시겠습니까? 현재 모든 구성이 초기화됩니다.",
   "exportSettings": "설정 내보내기",
-  "exportSuccess": "내보내기 성공",
-  "exportLocation": "설정이 다음 위치에 성공적으로 내보내졌습니다: {location}\n{path}",
-  "exportSaved": "선택한 위치에 저장되었습니다",
+  "exportSuccess": "내보내기 완료",
+  "exportLocation": "설정을 {location}에 내보냈습니다:\n{path}",
+  "exportSaved": "지정한 위치에 저장되었습니다.",
   "@exportLocation": {
     "placeholders": {
       "location": {
@@ -68,7 +54,7 @@
     }
   },
   "exportFailed": "내보내기 실패",
-  "exportError": "설정 내보내기 오류: {error}\n\n앱에 저장소 권한이 있는지 확인하고 사용 가능한 저장 공간을 점검해주세요.",
+  "exportError": "설정을 내보내지 못했습니다: {error}\n\n저장소 권한과 사용 가능한 저장 공간을 확인하세요.",
   "@exportError": {
     "placeholders": {
       "error": {
@@ -79,21 +65,21 @@
   "importConversation": "대화 가져오기",
   "conversationImportSuccess": "대화를 가져왔습니다.",
   "conversationImportFailed": "대화 가져오기 실패",
-  "conversationImportInvalid": "유효한 LumenFlow 대화 패키지가 아닙니다.",
+  "conversationImportInvalid": "유효하지 않은 LumenFlow 대화 파일입니다.",
   "importSettings": "설정 가져오기",
-  "importSettingsConfirm": "현재 설정을 덮어씁니다. 가져오시겠습니까?",
-  "importSuccess": "가져오기 성공",
-  "settingsImported": "설정이 성공적으로 가져와졌습니다.",
+  "importSettingsConfirm": "현재 설정을 덮어씁니다. 계속하시겠습니까?",
+  "importSuccess": "가져오기 완료",
+  "settingsImported": "설정을 가져왔습니다.",
   "exportFullBackup": "전체 백업",
-  "exportFullBackupDesc": "모든 대화, 기억, 전역 기억, 캐릭터 카드, 첨부 파일, 프로필 및 설정(API 키 포함)을 한 번에 백업",
+  "exportFullBackupDesc": "모든 대화, 메모리, 전역 메모리, 캐릭터 카드, 첨부 파일, 프로필 및 설정(API 키 포함) 내보내기",
   "importFullBackup": "전체 백업 복원",
   "importFullBackupDesc": ".lumenflow 전체 백업 파일에서 모든 로컬 데이터 복원",
-  "importFullBackupConfirm": "로컬의 모든 대화, 기억, 전역 기억, 사용자 캐릭터 카드, 첨부 파일 및 설정을 덮어씁니다(API 키는 OS 보안 저장소에 암호화되어 저장됩니다). 복원하시겠습니까?",
-  "fullBackupInProgress": "전체 백업을 생성하는 중...",
-  "fullBackupRestoring": "전체 백업을 복원하는 중...",
-  "fullBackupRestored": "대화 {conversations}개, 전역 기억 {memories}개와 모든 첨부 파일, 캐릭터 카드 및 설정을 복원했습니다. 모든 화면이 갱신되도록 앱을 재시작하는 것이 좋습니다.",
+  "importFullBackupConfirm": "로컬의 모든 대화, 메모리, 전역 메모리, 사용자 캐릭터 카드, 첨부 파일 및 설정을 덮어씁니다(API 키는 시스템 보안 저장소에 안전하게 저장됩니다). 복원을 계속하시겠습니까?",
+  "fullBackupInProgress": "전체 백업을 생성하는 중…",
+  "fullBackupRestoring": "전체 백업을 복원하는 중…",
+  "fullBackupRestored": "대화 {conversations}개, 전역 메모리 {memories}개 및 모든 첨부 파일, 캐릭터 카드, 설정을 복원했습니다. 화면을 완전히 갱신하려면 앱을 재시작하세요.",
   "importFailed": "가져오기 실패",
-  "importError": "설정 가져오기 오류: {error}",
+  "importError": "설정을 가져오지 못했습니다: {error}",
   "@importError": {
     "placeholders": {
       "error": {
@@ -102,7 +88,7 @@
     }
   },
   "error": "오류",
-  "responseInterrupted": "응답이 중단되었습니다. 앱이 예기치 않게 종료되었을 수 있습니다",
+  "responseInterrupted": "응답 생성이 중단되었습니다. 앱이 예기치 않게 종료되었을 수 있습니다.",
   "yesterday": "어제",
   "daysAgo": "{days}일 전",
   "@daysAgo": {
@@ -112,77 +98,58 @@
       }
     }
   },
-  "editTitle": "제목 수정",
+  "editTitle": "제목 편집",
   "pinConversation": "고정",
   "unpinConversation": "고정 해제",
   "deleteConversation2": "대화 삭제",
   "userInfo": "사용자 정보",
   "userProfile": "사용자 프로필",
-  "userProfileDesc": "아바타 및 사용자 이름 설정",
-  "basicSettings": "기본 설정",
   "apiType": "API 유형",
-  "openaiApi": "OpenAI API",
-  "geminiApi": "Gemini API",
-  "deepseekApi": "DeepSeek API",
-  "claudeApi": "Claude API",
-  "siliconflowApi": "SiliconFlow API",
-  "minimaxApi": "MiniMax API",
-  "zhipuApi": "ZhipuAI API",
-  "kimiApi": "Kimi API",
-  "lmsApi": "LM-Studio API",
-  "grokApi": "Grok API",
-  "openrouterApi": "OpenRouter API",
-  "otherApi": "Other API",
-  "mimoApi": "XiaoMi MiMo API",
-  "apiTypeDesc": "AI 서비스 제공업체 선택",
   "apiEndpoint": "API 엔드포인트",
-  "apiEndpointPlaceholder": "API 엔드포인트 URL 입력",
-  "apiEndpointDesc": "예: https://api.openai.com/v1",
+  "apiEndpointPlaceholder": "API 엔드포인트 URL을 입력하세요",
   "apiKey": "API 키",
-  "apiKeyPlaceholder": "API 키",
-  "apiKeyDesc": "AI 서비스 제공업체에서 발급받은 인증 키",
+  "apiKeyPlaceholder": "API 키를 입력하세요",
   "modelSettings": "모델 설정",
   "model": "모델",
-  "modelPlaceholder": "모델 이름 입력",
-  "modelDesc": "예: gpt-6.1-sol, deepseek-flash",
+  "modelPlaceholder": "모델 이름을 입력하세요",
   "maxTokens": "최대 토큰 수",
-  "maxTokensPlaceholder": "최대 토큰 수 입력",
-  "maxTokensDesc": "단일 응답 길이 제한, 권장값 6000-10000",
+  "maxTokensPlaceholder": "최대 토큰 수를 입력하세요",
+  "maxTokensDesc": "단일 응답의 최대 토큰 수 제한 (권장: 6000~10000)",
   "systemPrompt": "시스템 프롬프트",
-  "systemPromptPlaceholder": "시스템 프롬프트 입력",
-  "systemPromptDesc": "예: 항상 한국어로 답변하세요",
+  "systemPromptPlaceholder": "시스템 프롬프트를 입력하세요",
+  "systemPromptDesc": "모델의 전역 동작 규칙 정의 (예: 항상 한국어로 답변하세요)",
   "temperature": "온도",
-  "temperatureDesc": "응답 무작위성 제어, 0.0-2.0, 값이 높을수록 창의적인 응답",
+  "temperatureDesc": "응답의 무작위성 제어 (0.0~2.0). 값이 낮을수록 일관되고, 높을수록 창의적입니다.",
   "historyConversation": "대화 기록",
-  "enableHistory": "히스토리 활성화",
-  "enableHistoryDesc": "활성화 시 AI는 이전 대화 맥락을 기억하여 더 일관된 응답 제공",
-  "historyRounds": "히스토리 라운드",
-  "historyRoundsPlaceholder": "히스토리 라운드 수 입력",
-  "historyRoundsDesc": "AI가 기억하는 대화 라운드 수, 권장 20-60라운드. 너무 많으면 토큰 제한 초과 가능",
+  "enableHistory": "대화 기록 활성화",
+  "enableHistoryDesc": "활성화 시 이전 대화 맥락을 참고하여 더욱 일관된 응답 생성",
+  "historyRounds": "대화 기록 라운드",
+  "historyRoundsPlaceholder": "대화 기록 라운드 수를 입력하세요",
+  "historyRoundsDesc": "컨텍스트에 유지할 최근 대화 라운드 수 (권장: 20~60). 값이 크면 컨텍스트 제한을 초과할 수 있습니다.",
   "memoryCompression": "메모리 압축",
-  "memoryCompressionDesc": "긴 대화의 전개, 약속, 거부된 안을 자동으로 정리합니다. 기기에만 저장됩니다",
-  "memoryCompressing": "메모리 정리 중…",
-  "memoryCompressingProgress": "메모리 정리 중 {current}/{total}…",
-  "memoryCompressionFailed": "메모리 정리에 실패했습니다. 이번에는 기존 메모리를 사용합니다",
+  "memoryCompressionDesc": "긴 대화의 핵심 맥락, 약속, 거부된 제안을 자동으로 요약하며 로컬 기기에만 저장합니다.",
+  "memoryCompressing": "대화 메모리 정리 중…",
+  "memoryCompressingProgress": "대화 메모리 정리 중 ({current}/{total})…",
+  "memoryCompressionFailed": "메모리 정리에 실패하여 이번 응답에서는 기존 메모리를 유지합니다.",
   "viewMemory": "메모리 보기",
   "memoryViewerTitle": "대화 메모리",
   "memoryViewerRoleplayTitle": "캐릭터 메모리",
-  "memoryViewerEmptyTitle": "아직 메모리가 없습니다",
-  "memoryViewerEmptyDesc": "긴 대화가 원문 컨텍스트 창을 넘으면 AI가 전개, 약속, 거부된 안을 자동으로 정리합니다.",
-  "memoryViewerSummary": "전개",
-  "memoryViewerEmotionalState": "현재 관계와 감정",
-  "memoryViewerFacts": "기억해야 할 약속과 사실",
+  "memoryViewerEmptyTitle": "대화 메모리 없음",
+  "memoryViewerEmptyDesc": "대화가 원문 컨텍스트 창을 초과하면 핵심 맥락, 약속, 거부된 제안이 자동으로 요약됩니다.",
+  "memoryViewerSummary": "컨텍스트 요약",
+  "memoryViewerEmotionalState": "관계 및 감정",
+  "memoryViewerFacts": "핵심 약속 및 사실",
   "memoryViewerSupersededFacts": "폐기된 약속",
-  "memoryViewerRejected": "거부된 안",
+  "memoryViewerRejected": "거부된 제안",
   "memoryViewerReopened": "다시 논의 중",
   "memoryViewerUpdatedAt": "업데이트: {time}",
-  "memoryViewerLocalOnly": "메모리는 기기에만 저장되며 대화에 따라 자동 업데이트됩니다.",
+  "memoryViewerLocalOnly": "대화 메모리는 이 기기에만 저장되며 대화 진행에 따라 자동으로 업데이트됩니다.",
   "memoryViewerPendingNotes": "병합 대기 메모",
   "memoryKindAgreement": "약속",
   "memoryKindFact": "사실",
   "memoryKindDecision": "결정",
   "memoryKindEmotion": "감정",
-  "memoryKindRejected": "거부",
+  "memoryKindRejected": "거부됨",
   "memoryKindRule": "규칙",
   "memoryViewerRoleplayMood": "기분",
   "memoryViewerRoleplayRelationship": "관계 단계",
@@ -191,29 +158,25 @@
   "memoryViewerRoleplayStoryTime": "이야기 시간",
   "memoryViewerRoleplayIntimacy": "친밀도",
   "memoryViewerRoleplayNewMemories": "이번에 추가된 기억",
-  "memoryViewerRoleplayUnresolved": "미완의 일",
+  "memoryViewerRoleplayUnresolved": "미해결 항목",
   "memoryViewerRoleplayStats": "{messages}개 메시지 · 약 {minutes}분",
-  "memoryViewerRoleplayEmptyHint": "대화를 계속하면 여기에 기분, 관계, 장면, 캐릭터 상태, 미완의 일이 정리됩니다.",
+  "memoryViewerRoleplayEmptyHint": "대화가 진행되면 기분, 관계 단계, 현재 장면, 캐릭터 상태 및 미해결 항목이 자동으로 기록됩니다.",
   "memoryTools": "메모리 도구",
   "memoryToolsAuto": "자동",
-  "memoryNoteToolName": "기억 메모",
-  "memoryNoteToolDesc": "대화 중 약속, 사실, 감정 전환, 거부된 안을 기록합니다. 다음 정리 시 메모리에 병합됩니다.",
-  "memoryRecallToolName": "과거 기억 검색",
-  "memoryRecallToolDesc": "키워드로 원문 창 밖의 과거 메시지와 전체 메모리 장부를 검색합니다. 과거 메시지가 창 밖으로 나가면 사용할 수 있습니다.",
-  "memoryNoteToolCalling": "모델이 기억을 기록하는 중…",
-  "memoryNoteToolDone": "기억이 기록되었습니다",
-  "memoryRecallToolCalling": "모델이 과거 기억을 검색하는 중…",
-  "memoryRecallToolDone": "검색 완료",
+  "memoryNoteToolName": "메모리 메모",
+  "memoryNoteToolDesc": "대화 중 중요한 약속, 사실, 감정 변화, 거부된 제안을 기록하며 다음 정리 시 메모리에 병합합니다.",
+  "memoryRecallToolName": "메모리 검색",
+  "memoryRecallToolDesc": "원문 컨텍스트 창 밖의 이전 메시지와 전체 메모리 기록을 키워드로 검색합니다.",
   "conversationTitle": "대화 제목",
   "autoGenerateTitle": "자동 제목 생성",
-  "autoGenerateTitleDesc": "여러 라운드 대화 후 AI가 내용 기반으로 자동 제목 생성",
+  "autoGenerateTitleDesc": "지정된 대화 라운드 이후 대화 내용을 바탕으로 제목 자동 생성",
   "generateTiming": "생성 타이밍",
-  "generateTimingDesc": "자동 제목 생성 전 대화 라운드 수 설정",
+  "generateTimingDesc": "자동 제목 생성을 실행할 대화 라운드 수 설정",
   "rounds": "라운드",
-  "appearance": "애플리케이션 외관",
+  "appearance": "외관",
   "followSystem": "시스템 설정 따르기",
-  "followSystemDesc": "자동으로 시스템 색상 모드 따름",
-  "appColor": "앱 색상",
+  "followSystemDesc": "시스템 외관 모드에 자동으로 맞춤",
+  "appColor": "외관 모드",
   "lightMode": "라이트 모드",
   "darkMode": "다크 모드",
   "followSystemSetting": "시스템 따름 ({mode})",
@@ -224,76 +187,59 @@
       }
     }
   },
-  "selectColorMode": "앱 색상 모드 선택",
-  "others": "기타",
-  "resetToDefault": "기본 설정으로 재설정",
+  "selectColorMode": "외관 모드 선택",
   "commonApiEndpoints": "일반적인 API 엔드포인트",
-  "commonApiEndpointsContent": "OpenAI: https://api.openai.com/v1\n\nDeepSeek: https://api.deepseek.com\n\n알리바바 클라우드: https://dashscope.aliyuncs.com/api/v1\n\n사용하는 AI 서비스 제공업체에 따라 해당 엔드포인트 주소 입력.",
-  "commonModels": "일반적인 모델",
-  "commonModelsContent": "OpenAI:\n• gpt-6.1-sol\n• gpt-6-astra\n\nDeepSeek:\n• deepseek-flash\n• deepseek-v4-pro\n\nAPI 엔드포인트에 따라 해당 모델 선택.",
+  "commonApiEndpointsContent": "OpenAI: https://api.openai.com/v1\n\nDeepSeek: https://api.deepseek.com\n\n알리바바 클라우드: https://dashscope.aliyuncs.com/api/v1\n\n사용 중인 AI 서비스 제공업체에 맞는 엔드포인트 URL을 입력하세요.",
   "appInfo": "앱 정보",
   "version": "버전",
   "buildDate": "빌드 날짜",
   "developer": "개발자",
   "features": "기능",
   "intelligentConversation": "지능형 대화",
-  "intelligentConversationDesc": "다양한 AI 모델과 자연어 대화 지원",
+  "intelligentConversationDesc": "다양한 주요 AI 모델과 자연스러운 대화 지원",
   "fileProcessing": "파일 처리",
-  "fileProcessingDesc": "이미지 및 문서 등 다양한 파일 형식 업로드 지원",
-  "historyRecords": "히스토리 기록",
-  "historyRecordsDesc": "맥락 기억 기능 포함 대화 기록 자동 저장",
+  "fileProcessingDesc": "이미지, 문서 등 다양한 형식의 첨부 파일 업로드 및 분석",
+  "historyRecords": "대화 기록",
+  "historyRecordsDesc": "대화 기록을 로컬에 자동 저장하고 다중 턴 맥락 기억 지원",
   "customSettings": "사용자 정의 설정",
-  "customSettingsDesc": "API 파라미터, 테마 및 개인 설정 유연하게 구성",
+  "customSettingsDesc": "API 매개변수, 테마 및 개인화 옵션 유연하게 구성",
   "licenses": "라이선스",
   "sponsor": "후원",
-  "sponsorDesc": "이 앱이 도움이 되었다면 코드를 스캔하여 후원하고 개발을 지원해주세요",
+  "sponsorDesc": "앱이 도움이 되셨다면 코드를 스캔해 지속적인 개발과 유지 보수를 후원할 수 있습니다.",
   "copyright": "© 2026 幻梦official",
-  "copyrightNotice": "이 애플리케이션은 학습 및 연구 목적으로만 사용됩니다",
-  "copyrightTerms": "사용 전 관련 API 서비스 약관 준수 여부 확인하세요",
-  "profileSaved": "사용자 프로필이 저장되었습니다",
-  "saveProfileError": "사용자 프로필 저장 오류: {error}",
-  "@saveProfileError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "copyrightNotice": "본 앱은 학습 및 연구 목적으로만 제공됩니다.",
+  "copyrightTerms": "사용 전 각 AI 서비스 제공업체의 이용 약관을 준수하시기 바랍니다.",
   "pickAvatarFailed": "아바타 선택 실패",
   "takePhotoFailed": "사진 촬영 실패",
-  "selectEmojiAvatar": "이모지 아바타 선택",
   "selectAvatar": "아바타 선택",
   "selectFromGallery": "갤러리에서 선택",
   "takePhoto": "사진 촬영",
-  "selectEmoji": "이모지 선택",
   "tapToChangeAvatar": "탭하여 아바타 변경",
   "avatarFrame": "아바타 프레임",
-  "avatarFrameSubtitle": "아바타 장식 선택, 즉시 전체 적용",
+  "avatarFrameSubtitle": "아바타 프레임 스타일 선택, 변경 사항 즉시 적용",
   "avatarFrameNone": "없음",
   "avatarFrameLiquidGlass": "리퀴드 프리즘",
   "avatarFrameSakura": "벚꽃",
   "avatarFrameCatEars": "고양이 귀",
   "avatarFrameButterfly": "나비",
   "username": "사용자 이름",
-  "usernameHint": "AI는 이 이름으로 사용자를 부릅니다",
-  "enterYourUsername": "사용자 이름 입력",
+  "usernameHint": "AI가 대화 중 사용자를 부를 때 사용하는 이름",
+  "enterYourUsername": "사용자 이름을 입력하세요",
   "gender": "성별",
   "genderHint": "성별 선택",
   "male": "남성",
   "female": "여성",
-  "selectGender": "성별 선택",
-  "aboutUserProfile": "사용자 프로필 정보",
-  "aboutUserProfileContent": "• 아바타: 사진 또는 이모지를 아바타로 선택하여 채팅 인터페이스에 표시됨\n• 사용자 이름: AI는 대화 중 이 이름으로 사용자를 부름\n• 모든 정보는 로컬에만 저장되며 서버에 업로드되지 않음",
-  "selectPresetRole": "사전 설정 역할 선택",
-  "selectPresetRoleMessage": "사전 설정 역할을 선택하여 해당 시스템 프롬프트 적용",
-  "closePresetMode": "사전 설정 모드 닫기",
+  "aboutUserProfileContent": "• 아바타: 사진 또는 이모지를 선택하여 대화 화면에 표시\n• 사용자 이름: AI가 대화 중 사용자를 부를 때 사용\n• 개인정보 보호: 모든 프로필 정보는 로컬 기기에만 저장되며 서버로 전송되지 않습니다.",
+  "selectPresetRole": "캐릭터 프리셋 선택",
+  "selectPresetRoleMessage": "캐릭터 프리셋을 선택하여 해당 시스템 프롬프트를 적용합니다",
+  "closePresetMode": "역할 모드 종료",
   "continueAction": "계속",
-  "deepThinking": "심도 있는 사고",
-  "rolePlay": "역할 수행",
+  "deepThinking": "심층 사고",
+  "rolePlay": "역할극",
   "language": "언어",
   "interfaceLanguage": "인터페이스 언어",
-  "selectInterfaceLanguage": "앱 인터페이스 언어 선택",
-  "reasoningDone": "생각함",
+  "selectInterfaceLanguage": "인터페이스 표시 언어 선택",
+  "reasoningDone": "생각 완료",
   "reasoningThinking": "생각 중",
   "reasoningThinkingWithDuration": "생각 중 {duration}",
   "reasoningDoneWithDuration": "{duration} 동안 생각함",
@@ -311,12 +257,12 @@
   "toolNameGetTime": "현재 시각",
   "toolNameWebSearch": "웹 검색",
   "toolNameWebFetch": "웹페이지 읽기",
-  "toolNameReadAttachment": "첨부파일 읽기",
+  "toolNameReadAttachment": "첨부 파일 읽기",
   "toolNameTextCompare": "텍스트 비교",
   "toolNameTextStats": "텍스트 통계",
-  "toolNameSaveGlobalMemory": "전역 기억 저장",
-  "toolNameForgetGlobalMemory": "전역 기억 삭제",
-  "toolNameRecallOtherChats": "다른 대화 회상",
+  "toolNameSaveGlobalMemory": "전역 메모리 저장",
+  "toolNameForgetGlobalMemory": "전역 메모리 삭제",
+  "toolNameRecallOtherChats": "다른 대화 검색",
   "toolNameLoadSkill": "스킬 불러오기",
   "toolNameReadSkillResource": "스킬 문서 읽기",
   "scrollToBottom": "맨 아래로",
@@ -324,10 +270,10 @@
   "externalStorageDirectory": "외부 저장 디렉터리",
   "appDocumentsDirectory": "앱 문서 디렉터리",
   "imagePreview": "이미지 미리보기",
-  "unableToLoadImage": "이미지를 불러올 수 없음",
+  "unableToLoadImage": "이미지를 불러올 수 없습니다",
   "errorPrefix": "오류",
   "fileTooLarge": "파일이 너무 큼",
-  "fileTooLargeMessage": "선택한 파일 총 크기 {size}가 {limit} 제한을 초과합니다. 더 작은 파일을 선택하세요.",
+  "fileTooLargeMessage": "선택한 파일의 총 크기({size})가 {limit} 제한을 초과합니다. 더 작은 파일을 선택하세요.",
   "@fileTooLargeMessage": {
     "placeholders": {
       "size": {
@@ -338,8 +284,8 @@
       }
     }
   },
-  "fileTooLargeWarning": "파일 크기 경고",
-  "fileTooLargeWarningMessage": "다음 파일은 {limit} 제한을 초과하여 올바르게 처리되지 않을 수 있습니다:\n\n{files}\n\n업로드를 계속하시겠습니까?",
+  "fileTooLargeWarning": "파일 크기 안내",
+  "fileTooLargeWarningMessage": "다음 파일은 {limit} 제한을 초과하여 정상적으로 처리되지 않을 수 있습니다:\n\n{files}\n\n계속 업로드하시겠습니까?",
   "@fileTooLargeWarningMessage": {
     "placeholders": {
       "limit": {
@@ -351,7 +297,7 @@
     }
   },
   "noValidFiles": "유효한 파일 없음",
-  "noValidFilesMessage": "파일이 성공적으로 처리되지 않았습니다. 다시 시도하세요.",
+  "noValidFilesMessage": "선택한 파일을 처리할 수 없습니다. 파일을 확인한 후 다시 시도하세요.",
   "selectFileFailed": "파일 선택 실패",
   "selectFileFailedMessage": "오류: {error}",
   "@selectFileFailedMessage": {
@@ -363,39 +309,10 @@
   },
   "user": "사용자",
   "ai": "AI",
-  "unknownError": "알 수 없는 오류",
-  "attachmentInfo": "첨부파일: {fileName} ({fileSize}, {mimeType})",
-  "@attachmentInfo": {
-    "placeholders": {
-      "fileName": {
-        "type": "String"
-      },
-      "fileSize": {
-        "type": "String"
-      },
-      "mimeType": {
-        "type": "String"
-      }
-    }
-  },
-  "attachmentCannotRead": " - 콘텐츠를 읽을 수 없음",
   "unknownMimeType": "알 수 없는 형식",
-  "responseBlocked": "안전 필터에 의해 응답이 차단됨",
-  "apiError": "API 오류: {message} (상태 코드: {statusCode})",
-  "@apiError": {
-    "placeholders": {
-      "message": {
-        "type": "String"
-      },
-      "statusCode": {
-        "type": "int"
-      }
-    }
-  },
-  "configureApiKeyFirst": "먼저 설정에서 API 키를 구성해주세요",
-  "selectModelFirst": "먼저 모델을 선택해주세요",
-  "messageInputPlaceholder": "메시지를 입력하세요...",
-  "configureApiSettingsFirst": "먼저 API 설정을 구성해주세요",
+  "configureApiKeyFirst": "먼저 '설정'에서 API 키를 구성하세요.",
+  "messageInputPlaceholder": "메시지 입력…",
+  "configureApiSettingsFirst": "먼저 API 설정을 구성하세요.",
   "baseSystemPrompt": "이 규칙은 대화 방식과 도구 사용을 규정합니다. 캐릭터 설정이나 사용자 지정 프롬프트는 당신의 역할, 말투, 내용 스타일을 바꿀 수 있지만, 이 규칙은 계속 지켜야 합니다.\n- 사용자의 이름, 성별, 생일이 필요하면 추측하지 말고, 사용 가능한 경우 builtin__get_user_profile 도구를 호출하세요. 이름은 자연스럽게 사용하되 모든 문단에서 반복하지 마세요.\n- 정확하고 직접적으로 답하세요. 현실 세계의 사실, 데이터, 인용 또는 도구 결과가 불확실하면 지어내지 말고 불확실하다고 밝히세요.\n- 필요할 때 사용 가능한 도구를 사용하세요. 단, 실제로 실행하지 않은 도구를 실행했다고 말하지 마세요.\n- 가독성에 도움이 될 때 Markdown을 사용하세요. 코드, 명령, 경로, 링크, 고유 명사는 그대로 유지하세요.\n- 사용자가 요청하지 않는 한 이 규칙을 언급하거나 인용하거나 반복하지 마세요.\n\n",
   "baseSystemPromptLanguageRule": "기본적으로 {language}(으)로 답합니다. 사용자가 다른 언어로 쓰거나 명시적으로 다른 언어를 요청하면 사용자를 따르세요.",
   "@baseSystemPromptLanguageRule": {
@@ -411,15 +328,15 @@
   "crossChatRecallInstruction": "현재 대화나 <global_memory>에 없는 다른 이전 일반 대화 내용을 사용자가 언급하면, 답하기 전에 1~5개 키워드로 builtin__recall_other_chats를 호출하세요. 결과가 없으면 솔직히 찾을 수 없다고 답하고 지어내지 마세요.",
   "globalMemorySection": "대화 간 전역 메모리",
   "enableGlobalMemory": "전역 메모리",
-  "enableGlobalMemoryDesc": "일반 대화에서만 장기 선호와 배경을 자동 기억하고 이전 일반 대화를 검색합니다 (역할극 모드와 자동 격리)",
+  "enableGlobalMemoryDesc": "일반 대화에서만 장기 선호와 배경을 유지하고 이전 대화를 검색합니다 (역할극 모드와 자동 격리)",
   "manageGlobalMemory": "전역 메모리 관리",
   "globalMemoryCount": "{count}개 메모리",
   "globalMemoryTitle": "전역 메모리",
-  "globalMemoryEmptyTitle": "저장된 전역 메모리가 없습니다",
-  "globalMemoryEmptyDesc": "일반 대화에서 장기 선호, 프로젝트 배경, 규칙을 공유하면 AI가 자동으로 저장하고 중복을 정리합니다. 직접 추가할 수도 있습니다.",
+  "globalMemoryEmptyTitle": "전역 메모리 없음",
+  "globalMemoryEmptyDesc": "일반 대화에서 공유한 장기 선호, 프로젝트 배경, 규칙이 자동으로 저장되고 중복 정리됩니다. 직접 추가하거나 편집할 수도 있습니다.",
   "globalMemoryAdd": "메모리 추가",
   "globalMemoryEdit": "메모리 편집",
-  "globalMemoryContentPlaceholder": "대화를 넘어 기억할 선호, 배경, 프로젝트 또는 규칙을 입력하세요",
+  "globalMemoryContentPlaceholder": "대화를 넘어 유지할 선호, 배경, 프로젝트 또는 규칙을 입력하세요",
   "globalMemoryCategoryLabel": "분류",
   "globalMemoryCategoryAll": "전체",
   "globalMemoryCategoryProfile": "프로필",
@@ -429,10 +346,10 @@
   "globalMemoryCategoryOther": "기타",
   "globalMemorySourceManual": "수동",
   "globalMemorySourceAuto": "자동",
-  "globalMemoryDeduplicate": "AI 중복 정리",
-  "globalMemoryDeduplicating": "중복 정리 중...",
+  "globalMemoryDeduplicate": "스마트 중복 정리",
+  "globalMemoryDeduplicating": "중복 정리 중…",
   "globalMemoryDeduplicateDone": "정리 완료: {updated}개 통합 수정, {deleted}개 중복 삭제",
-  "globalMemoryDeduplicateNoChange": "중복된 메모리가 없어 정리가 필요하지 않습니다",
+  "globalMemoryDeduplicateNoChange": "모든 전역 메모리 항목이 이미 중복 없이 정리되어 있습니다.",
   "globalMemoryDeduplicateFailed": "중복 정리 실패: {error}",
   "globalMemoryClearAll": "전체 메모리 삭제",
   "globalMemoryClearConfirm": "모든 대화 간 전역 메모리를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.",
@@ -442,8 +359,13 @@
   "languageNameJa": "일본어",
   "languageNameKo": "한국어",
   "languageNameEs": "스페인어",
-  "languageNameLzh": "문어",
-  "requestTimeout": "요청 시간 초과: 서버 응답이 너무 오래 걸립니다. 네트워크 연결을 확인하거나 나중에 다시 시도하세요. 오류 세부 정보: {error}",
+  "languageNameLzh": "문언문",
+  "languageNameRu": "러시아어",
+  "languageNameFr": "프랑스어",
+  "languageNameDe": "독일어",
+  "languageNamePt": "포르투갈어",
+  "languageNameAr": "아랍어",
+  "requestTimeout": "요청 시간 초과: 서버 응답이 지연되고 있습니다. 네트워크 연결을 확인하거나 잠시 후 다시 시도하세요. 상세 정보: {error}",
   "@requestTimeout": {
     "placeholders": {
       "error": {
@@ -451,7 +373,7 @@
       }
     }
   },
-  "networkConnectionFailed": "네트워크 연결 실패: 서버에 연결할 수 없습니다. 네트워크 연결을 확인하세요. 오류 세부 정보: {error}",
+  "networkConnectionFailed": "네트워크 연결 실패: 서버에 연결할 수 없습니다. 네트워크 연결을 확인하세요. 상세 정보: {error}",
   "@networkConnectionFailed": {
     "placeholders": {
       "error": {
@@ -459,7 +381,7 @@
       }
     }
   },
-  "securityConnectionFailed": "보안 연결 실패: SSL/TLS 핸드셰이크 실패, 시스템 시간 또는 네트워크 설정을 확인하세요. 오류 세부 정보: {error}",
+  "securityConnectionFailed": "보안 연결 실패: SSL/TLS 핸드셰이크에 실패했습니다. 시스템 시간 또는 네트워크 설정을 확인하세요. 상세 정보: {error}",
   "@securityConnectionFailed": {
     "placeholders": {
       "error": {
@@ -467,7 +389,7 @@
       }
     }
   },
-  "connectionError": "연결 오류: 네트워크 연결 문제 발생, 네트워크 설정을 확인하세요. 오류 세부 정보: {error}",
+  "connectionError": "연결 오류: 네트워크 연결에 문제가 발생했습니다. 네트워크 설정을 확인하세요. 상세 정보: {error}",
   "@connectionError": {
     "placeholders": {
       "error": {
@@ -475,7 +397,7 @@
       }
     }
   },
-  "httpProtocolError": "HTTP 프로토콜 오류: 요청 처리 실패, 나중에 다시 시도하세요. 오류 세부 정보: {error}",
+  "httpProtocolError": "HTTP 프로토콜 오류: 요청을 처리하지 못했습니다. 잠시 후 다시 시도하세요. 상세 정보: {error}",
   "@httpProtocolError": {
     "placeholders": {
       "error": {
@@ -491,7 +413,7 @@
       }
     }
   },
-  "providerFileNotFound": "파일 {fileName}이(가) 존재하지 않거나 삭제됨",
+  "providerFileNotFound": "'{fileName}' 파일이 존재하지 않거나 삭제되었습니다.",
   "@providerFileNotFound": {
     "placeholders": {
       "fileName": {
@@ -499,7 +421,7 @@
       }
     }
   },
-  "providerFileTooLarge": "파일 {fileName}({fileSize})이(가) 너무 커서 처리할 수 없습니다",
+  "providerFileTooLarge": "'{fileName}'({fileSize}) 파일이 크기 제한을 초과하여 처리할 수 없습니다.",
   "@providerFileTooLarge": {
     "placeholders": {
       "fileName": {
@@ -510,7 +432,7 @@
       }
     }
   },
-  "providerFileProcessError": "파일 {fileName} 처리 오류: {error}",
+  "providerFileProcessError": "'{fileName}' 파일 처리 실패: {error}",
   "@providerFileProcessError": {
     "placeholders": {
       "fileName": {
@@ -535,7 +457,7 @@
       }
     }
   },
-  "providerAttachmentCannotRead": "첨부파일: {fileName} ({fileSize}, {mimeType}) - 콘텐츠를 읽을 수 없음",
+  "providerAttachmentCannotRead": "첨부 파일: {fileName} ({fileSize}, {mimeType}) — 콘텐츠를 읽을 수 없음",
   "@providerAttachmentCannotRead": {
     "placeholders": {
       "fileName": {
@@ -549,7 +471,7 @@
       }
     }
   },
-  "providerAttachmentInfo": "첨부파일: {fileName} ({fileSize}, {mimeType})",
+  "providerAttachmentInfo": "첨부 파일: {fileName} ({fileSize}, {mimeType})",
   "@providerAttachmentInfo": {
     "placeholders": {
       "fileName": {
@@ -563,7 +485,7 @@
       }
     }
   },
-  "providerTotalSizeExceeded": "총 첨부파일 크기가 {limit}MB 제한을 초과했습니다",
+  "providerTotalSizeExceeded": "총 첨부 파일 크기가 {limit} MB 제한을 초과했습니다.",
   "@providerTotalSizeExceeded": {
     "placeholders": {
       "limit": {
@@ -571,16 +493,7 @@
       }
     }
   },
-  "providerInvalidResponseFormat": "API가 잘못된 응답 형식을 반환했습니다",
-  "providerMissingMessageField": "API 응답에 메시지 필드가 누락되었습니다",
-  "providerInvalidResponseFormatWithCode": "API 오류: 잘못된 응답 형식 (상태 코드: {statusCode})",
-  "@providerInvalidResponseFormatWithCode": {
-    "placeholders": {
-      "statusCode": {
-        "type": "int"
-      }
-    }
-  },
+  "providerInvalidResponseFormat": "API가 유효하지 않은 응답 형식을 반환했습니다.",
   "providerApiError": "API 오류: {message} (상태 코드: {statusCode})",
   "@providerApiError": {
     "placeholders": {
@@ -592,15 +505,6 @@
       }
     }
   },
-  "providerStreamingTimeout": "스트리밍 응답 시간 초과: {seconds}초 동안 새로운 데이터 수신 없음",
-  "@providerStreamingTimeout": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "providerUnknownError": "알 수 없는 오류",
   "providerUser": "사용자",
   "providerAi": "AI",
   "providerTitleGenSystemPrompt": "사용자의 언어 및 대화 내용을 기반으로 짧고 정확한 한글 제목 생성. 15단어 이내. 따옴표나 기타 형식 없이 제목만 반환.",
@@ -612,57 +516,16 @@
       }
     }
   },
-  "providerMultimediaNotSupported": "\n참고: DeepSeek는 동영상, 오디오 등의 멀티미디어 파일 처리를 지원하지 않습니다",
-  "providerGeminiInvalidResponse": "Gemini API가 잘못된 응답 형식을 반환했습니다",
-  "providerGeminiMissingCandidates": "Gemini API 응답에 후보 필드가 누락되었습니다",
-  "providerGeminiInvalidFormat": "잘못된 Gemini API 응답 형식",
-  "providerGeminiError": "Gemini API 오류: {message} (상태 코드: {statusCode})",
-  "@providerGeminiError": {
-    "placeholders": {
-      "message": {
-        "type": "String"
-      },
-      "statusCode": {
-        "type": "int"
-      }
-    }
-  },
-  "providerGeminiStreamingTimeout": "Gemini 스트리밍 응답 시간 초과: {seconds}초 동안 새로운 데이터 수신 없음",
-  "@providerGeminiStreamingTimeout": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "providerGeminiInvalidFormatWithCode": "Gemini API 오류: 잘못된 응답 형식 (상태 코드: {statusCode})",
-  "@providerGeminiInvalidFormatWithCode": {
-    "placeholders": {
-      "statusCode": {
-        "type": "int"
-      }
-    }
-  },
-  "providerResponseBlocked": "안전 필터에 의해 응답이 차단됨",
   "platformAndModel": "플랫폼 및 모델",
-  "platformAndModelDesc": "다양한 AI 플랫폼 및 모델 구성 관리",
   "addPlatform": "플랫폼 추가",
-  "editPlatform": "플랫폼 편집",
-  "platformType": "플랫폼 유형",
   "platformNamePlaceholder": "플랫폼 이름",
   "endpointPlaceholder": "API 엔드포인트 URL",
-  "configured": "구성됨",
-  "notConfigured": "구성되지 않음",
-  "models": "모델",
-  "available": "사용 가능",
   "current": "현재",
-  "currentModel": "현재 모델",
-  "manageModels": "모델 관리",
   "refreshModels": "모델 새로 고침",
   "noModelsAvailable": "사용 가능한 모델 없음",
   "noModelSelected": "모델이 선택되지 않음",
-  "modelsRefreshed": "모델 목록이 새로 고쳐짐",
-  "refreshModelsError": "모델 새로 고침 실패: {error}",
+  "modelsRefreshed": "모델 목록을 새로 고쳤습니다.",
+  "refreshModelsError": "모델 목록 새로 고침 실패: {error}",
   "@refreshModelsError": {
     "placeholders": {
       "error": {
@@ -671,7 +534,7 @@
     }
   },
   "deletePlatform": "플랫폼 삭제",
-  "deletePlatformConfirm": "「{name}」 플랫폼을 삭제하시겠습니까?",
+  "deletePlatformConfirm": "'{name}' 플랫폼을 삭제하시겠습니까?",
   "@deletePlatformConfirm": {
     "placeholders": {
       "name": {
@@ -679,43 +542,16 @@
       }
     }
   },
-  "switchToPlatform": "이 플랫폼으로 전환",
-  "switchedToPlatform": "{name}(으)로 전환됨",
-  "@switchedToPlatform": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "addModelTitle": "모델 추가",
-  "modelNamePh": "모델 이름",
-  "addModelBtn": "추가",
-  "deleteModelTitle": "모델 삭제",
-  "deleteModelConfirm": "「{model}」 모델을 삭제하시겠습니까?",
-  "@deleteModelConfirm": {
-    "placeholders": {
-      "model": {
-        "type": "String"
-      }
-    }
-  },
-  "deleteModelBtn": "선택 항목 삭제",
-  "selectModelToDelete": "먼저 삭제할 모델을 선택하세요",
   "add": "추가",
-  "addNewModel": "새 모델 추가",
-  "clickAddToCreate": "위의 + 버튼을 눌러 모델을 추가하세요",
-  "noPlatformsConfigured": "구성된 플랫폼 없음",
-  "addPlatformHint": "오른쪽 상단의 + 버튼을 눌러 첫 번째 AI 플랫폼을 추가하세요",
   "exportConversation": "대화 내보내기",
   "exportFormat": "내보내기 형식",
   "exportFormatTxt": "일반 텍스트 (.txt)",
   "exportFormatJson": "JSON (.json)",
-  "exportFormatLumenflow": "Lumenflow (.lumenflow)",
+  "exportFormatLumenflow": "LumenFlow (.lumenflow)",
   "exportFormatPdf": "PDF (.pdf)",
-  "exportConversationSuccess": "대화 내보내기 성공",
+  "exportConversationSuccess": "대화를 내보냈습니다",
   "exportConversationFailed": "대화 내보내기 실패",
-  "exportConversationError": "대화 내보내기 오류: {error}",
+  "exportConversationError": "대화를 내보내지 못했습니다: {error}",
   "@exportConversationError": {
     "placeholders": {
       "error": {
@@ -728,7 +564,7 @@
   "exportUpdatedTime": "수정 시간: ",
   "exportMessageCount": "메시지 수: ",
   "exportReasoningProcess": "[추론 과정]",
-  "exportAttachments": "[첨부파일: {count}]",
+  "exportAttachments": "[첨부 파일: {count}개]",
   "@exportAttachments": {
     "placeholders": {
       "count": {
@@ -739,29 +575,26 @@
   "exportBytes": "바이트",
   "exportConversationNotFound": "대화를 찾을 수 없음",
   "exportThinkingProcess": "사고 과정",
-  "exportAttachmentsLabel": "첨부파일",
+  "exportAttachmentsLabel": "첨부 파일",
   "notificationSettings": "알림 설정",
   "enableNotification": "알림 사용",
-  "enableNotificationDesc": "AI 응답 완료 시 알림 받기",
+  "enableNotificationDesc": "AI 응답 생성이 완료되면 시스템 알림 표시",
   "dataManagement": "데이터 관리",
   "liveUpdateAIResponse": "응답",
   "enableLiveUpdate": "실시간 업데이트",
-  "enableLiveUpdateDesc": "AI 응답 중 Android 16+ 실시간 업데이트 알림 표시",
-  "liveUpdateThinking": "생각 중...",
+  "enableLiveUpdateDesc": "AI 응답 생성 중 Android 16+ 실시간 업데이트 알림 표시",
+  "liveUpdateThinking": "생각 중…",
   "liveUpdateThinkingShort": "생각 중",
-  "liveUpdateGeneratingShort": "생성 중",
   "liveUpdateCompletedTitle": "{title}: 완료",
   "liveUpdateCompleted": "응답이 완료되었습니다",
   "liveUpdateCompletedShort": "완료",
-  "liveUpdatePermissionTitle": "실시간 업데이트 권한 켜기",
-  "liveUpdatePermissionDesc": "시스템에서 실시간 업데이트 알림이 허용되지 않았습니다. 탭하여 설정을 엽니다",
-  "languageChanged": "언어가 변경됨",
-  "restartAppToApplyLanguage": "언어 변경 사항을 적용하려면 앱을 다시 시작하세요",
-  "loading": "로드 중",
+  "liveUpdatePermissionTitle": "실시간 업데이트 권한 필요",
+  "liveUpdatePermissionDesc": "실시간 업데이트 알림이 허용되지 않았습니다. 탭하여 시스템 설정을 여세요.",
+  "languageChanged": "언어 변경됨",
+  "restartAppToApplyLanguage": "언어 변경 사항을 적용하려면 앱을 재시작하세요.",
   "copyMessage": "메시지 복사",
   "copySuccess": "클립보드에 복사됨",
-  "copyFailed": "복사 실패",
-  "copyError": "복사 오류: {error}",
+  "copyError": "복사 실패: {error}",
   "@copyError": {
     "placeholders": {
       "error": {
@@ -769,29 +602,18 @@
       }
     }
   },
-  "copySuccessTitle": "복사 성공",
-  "copyFailedTitle": "복사 실패",
   "copyCode": "복사",
   "copied": "복사됨",
   "downloadCode": "다운로드",
-  "downloadCodeSuccess": "코드를 내려받았습니다",
+  "downloadCodeSuccess": "코드를 다운로드했습니다",
   "downloadCodeFailed": "코드 다운로드 실패",
-  "aiResponseDisclaimer": "내용은 참조용이며, 주의 깊게 확인하세요",
-  "advancedSettings": "고급",
-  "advancedSettingsSubtitle": "앱 동작 설정",
-  "userProfileSubtitle": "계정을 개인화",
-  "platformAndModelSubtitle": "AI 플랫폼 및 모델 구성",
-  "apiTypeSubtitle": "API 연결 매개변수 설정",
-  "modelSettingsSubtitle": "모델 응답 동작 조정",
-  "historyConversationSubtitle": "대화 기록 관리",
-  "toolsSettingsSubtitle": "외부 도구 구성",
-  "appearanceSubtitle": "앱 모양 사용자 지정",
+  "aiResponseDisclaimer": "AI가 생성한 내용은 참고용이므로 중요한 정보는 직접 확인하세요.",
   "credits": "크레딧",
   "creditsMainDeveloper": "메인 개발자",
-  "creditsAppImprovementSuggestions": "앱 개선 제안",
-  "creditsAppImprovementAndCode": "앱 개선 및 일부 코드",
-  "creditsBugTestingAndCode": "버그 테스트 및 일부 코드",
-  "creditsDescription": "다음 기여자들에게 특별한 감사를 드립니다：",
+  "creditsAppImprovementSuggestions": "제품 개선 제안",
+  "creditsAppImprovementAndCode": "기능 개선 및 코드 기여",
+  "creditsBugTestingAndCode": "품질 테스트 및 코드 기여",
+  "creditsDescription": "본 프로젝트에 기여해 주신 모든 분께 깊이 감사드립니다:",
   "contributors": "기여자",
   "editMessage": "메시지 편집",
   "regenerateResponse": "응답 다시 생성",
@@ -799,17 +621,15 @@
   "editMessageHint": "메시지 내용 편집",
   "confirmEdit": "편집 확인",
   "editMessageDialogTitle": "메시지 편집",
-  "regenerateConfirm": "이 AI 응답을 다시 생성할까요？",
+  "regenerateConfirm": "이 응답을 다시 생성하시겠습니까?",
   "continueGeneration": "계속 생성",
   "continueGenerationPrompt": "이전 어시스턴트 응답이 중단된 지점부터 이어서 생성하세요. 이미 작성된 내용을 반복하지 마세요.",
   "forkConversation": "여기서 분기",
   "deleteMessage": "메시지 삭제",
-  "deleteMessageConfirm": "이 메시지를 삭제할까요?",
+  "deleteMessageConfirm": "이 메시지를 삭제하시겠습니까?",
   "messageOptions": "메시지 옵션",
-  "presetManagement": "프리셋 관리",
-  "presetManagementSubtitle": "내장 및 사용자 가져온 프롬프트 관리",
   "presetIssuesTitle": "프리셋 로드 문제",
-  "presetIssuesCount": "{count}개 문제, 눌러서 보기",
+  "presetIssuesCount": "{count}건의 문제 — 탭하여 보기",
   "@presetIssuesCount": {
     "placeholders": {
       "count": {
@@ -817,7 +637,7 @@
       }
     }
   },
-  "presetIssueBuiltInMetaMissing": "내장 프리셋 파일을 찾을 수 없습니다(시도: {locales})",
+  "presetIssueBuiltInMetaMissing": "내장 프리셋 파일을 찾을 수 없습니다 (확인한 언어: {locales})",
   "@presetIssueBuiltInMetaMissing": {
     "placeholders": {
       "locales": {
@@ -825,7 +645,7 @@
       }
     }
   },
-  "presetIssueUserJsonCorrupt": "사용자 프리셋 JSON이 손상되어 {backup}에 백업했습니다",
+  "presetIssueUserJsonCorrupt": "사용자 프리셋 구성 파일이 손상되어 {backup}에 백업했습니다.",
   "@presetIssueUserJsonCorrupt": {
     "placeholders": {
       "backup": {
@@ -857,7 +677,7 @@
       }
     }
   },
-  "presetIssueUserEntryInvalid": "사용자 프리셋 항목 하나를 읽을 수 없습니다: {detail}",
+  "presetIssueUserEntryInvalid": "일부 사용자 프리셋 항목을 읽을 수 없습니다: {detail}",
   "@presetIssueUserEntryInvalid": {
     "placeholders": {
       "detail": {
@@ -873,7 +693,7 @@
       }
     }
   },
-  "presetIssueUserMigrationBackupFailed": "이전 프리셋 백업 실패로 마이그레이션을 중단했습니다: {detail}",
+  "presetIssueUserMigrationBackupFailed": "이전 프리셋 백업에 실패하여 마이그레이션을 중단했습니다: {detail}",
   "@presetIssueUserMigrationBackupFailed": {
     "placeholders": {
       "detail": {
@@ -881,7 +701,7 @@
       }
     }
   },
-  "presetIssueUserJsonCorruptNoBackup": "사용자 프리셋 JSON이 손상되었고 백업도 실패했습니다: {detail}",
+  "presetIssueUserJsonCorruptNoBackup": "사용자 프리셋 구성 파일이 손상되었으며 자동 백업에도 실패했습니다: {detail}",
   "@presetIssueUserJsonCorruptNoBackup": {
     "placeholders": {
       "detail": {
@@ -900,26 +720,26 @@
   },
   "presetUnavailableTitle": "캐릭터 사용 불가",
   "presetUnavailableMessage": "이 대화에서 사용 중인 캐릭터 프리셋 파일이 없거나 삭제되었습니다.",
-  "presetDisableAndSend": "역할 모드를 끄고 보내기",
+  "presetDisableAndSend": "역할 모드 종료 후 전송",
   "presetUnavailableBadge": "사용 불가",
   "builtInPresets": "내장 프리셋",
   "userPresets": "사용자 프리셋",
   "noPresetsAvailable": "사용 가능한 프리셋이 없습니다",
-  "importXmlHint": "오른쪽 상단의 + 버튼을 눌러 XML 파일 가져오기",
+  "importXmlHint": "오른쪽 상단의 '+' 버튼을 눌러 프리셋 파일을 가져오세요.",
   "importPresetDialogTitle": "프리셋 가져오기",
   "presetNamePlaceholder": "프리셋 이름",
   "descriptionPlaceholder": "설명",
   "authorPlaceholder": "작성자",
   "importButton": "가져오기",
-  "presetImportErrorTitle": "캐릭터 카드를 가져올 수 없습니다",
+  "presetImportErrorTitle": "캐릭터 카드 가져오기 실패",
   "presetImportErrorEmpty": "파일이 비어 있습니다.",
-  "presetImportErrorTooLarge": "파일이 200KB 제한을 초과합니다.",
-  "presetImportErrorInvalidUtf8": "파일이 유효한 UTF-8 텍스트가 아닙니다.",
+  "presetImportErrorTooLarge": "파일 크기가 200 KB 제한을 초과합니다.",
+  "presetImportErrorInvalidUtf8": "유효한 UTF-8 인코딩 텍스트 파일이 아닙니다.",
   "presetImportErrorInvalidXml": "XML 형식이 올바르지 않습니다.",
   "presetImportErrorInvalidRoot": "루트 요소는 <system_instruction>여야 합니다.",
-  "presetImportWarningNameMissing": "<role_name>을 찾지 못했습니다. 파일 이름을 이름으로 사용합니다.",
+  "presetImportWarningNameMissing": "<role_name> 태그를 찾을 수 없어 파일 이름을 캐릭터 이름으로 사용합니다.",
   "presetImportDuplicateTitle": "캐릭터 카드가 이미 있습니다",
-  "presetImportDuplicateMessage": "「{name}」이(가) 이미 있습니다. 그래도 가져올까요?",
+  "presetImportDuplicateMessage": "'{name}'이(가) 이미 존재합니다. 계속 가져오시겠습니까?",
   "@presetImportDuplicateMessage": {
     "placeholders": {
       "name": {
@@ -927,7 +747,7 @@
       }
     }
   },
-  "presetImportAnyway": "그래도 가져오기",
+  "presetImportAnyway": "계속 가져오기",
   "presetIconLabel": "아이콘",
   "presetVersionPlaceholder": "버전",
   "presetLanguageLabel": "언어",
@@ -937,17 +757,15 @@
   "presetTagsPlaceholder": "태그(쉼표로 구분)",
   "presetFilterAll": "전체",
   "presetFilterNoResults": "필터 조건에 맞는 프리셋이 없습니다",
-  "presetEditTitle": "프리셋 편집",
-  "presetSave": "저장",
-  "presetDuplicate": "내 사본으로 복제",
+  "presetDuplicate": "내 프리셋으로 복제",
   "presetDuplicateSuffix": "(사본)",
   "presetExport": "카드 내보내기",
   "presetExportSuccess": "내보냈습니다",
   "presetExportFailed": "내보내기 실패",
   "includePresetCard": "캐릭터 카드 본문 포함",
-  "includePresetCardHint": "비공개 내용이 포함될 수 있습니다. JSON / LumenFlow에만 적용",
+  "includePresetCardHint": "사용자 지정 또는 비공개 내용이 포함될 수 있으며, JSON 및 LumenFlow 형식에만 적용됩니다.",
   "importPresetSnapshotTitle": "캐릭터 카드 가져오기",
-  "importPresetSnapshotMessage": "캐릭터 카드 「{name}」을(를) 가져올까요?",
+  "importPresetSnapshotMessage": "'{name}' 캐릭터 카드를 가져오시겠습니까?",
   "@importPresetSnapshotMessage": {
     "placeholders": {
       "name": {
@@ -955,7 +773,7 @@
       }
     }
   },
-  "presetTokenEstimate": "약 {count} tokens",
+  "presetTokenEstimate": "약 {count} 토큰",
   "@presetTokenEstimate": {
     "placeholders": {
       "count": {
@@ -963,20 +781,11 @@
       }
     }
   },
-  "presetTokenWarning": "4000 tokens 초과: 이 내용은 매 턴 다시 전송됩니다.",
-  "presetTokenStrongWarning": "8000 tokens 초과: 캐릭터 카드를 줄이는 것이 좋습니다.",
-  "presetFullContent": "전체 내용",
+  "presetTokenWarning": "4,000 토큰 초과: 매 턴마다 포함되어 컨텍스트 사용량이 증가할 수 있습니다.",
+  "presetTokenStrongWarning": "8,000 토큰 초과: 토큰 사용량과 응답 지연을 줄이기 위해 프리셋을 간소화하는 것이 좋습니다.",
   "deletePresetDialogTitle": "프리셋 삭제",
-  "deletePresetConfirm": "프리셋 \"{presetName}\"을(를) 삭제하시겠습니까？",
+  "deletePresetConfirm": "'{presetName}' 프리셋을 삭제하시겠습니까?",
   "@deletePresetConfirm": {
-    "placeholders": {
-      "presetName": {
-        "type": "String"
-      }
-    }
-  },
-  "presetDeletedSuccess": "삭제됨: {presetName}",
-  "@presetDeletedSuccess": {
     "placeholders": {
       "presetName": {
         "type": "String"
@@ -999,24 +808,12 @@
       }
     }
   },
-  "filePathError": "파일 경로를 가져올 수 없습니다",
+  "filePathError": "파일 경로를 가져올 수 없습니다.",
   "unsupportedFileType": "지원하지 않는 파일 형식",
   "authorLabel": "작성자:",
   "versionLabel": "버전:",
-  "descriptionLabel": "설명:",
-  "systemPromptLabel": "시스템 프롬프트:",
-  "closeButton": "닫기",
   "loadPresetsFailed": "프리셋 로드 실패: {error}",
   "@loadPresetsFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "roleCardGeneratorLink": "롤 카드 생성기",
-  "openLinkFailed": "링크를 열지 못했습니다: {error}",
-  "@openLinkFailed": {
     "placeholders": {
       "error": {
         "type": "String"
@@ -1027,42 +824,38 @@
   "chatBackground": "채팅 배경",
   "selectBackgroundImage": "배경 이미지 선택",
   "changeBackgroundImage": "배경 이미지 변경",
-  "selectBackgroundImageDesc": "채팅 배경으로 이미지 선택",
+  "selectBackgroundImageDesc": "대화 화면의 사용자 지정 배경 이미지 선택",
   "currentBackgroundImage": "배경 이미지가 설정됨",
   "clear": "지우기",
   "backgroundOpacity": "배경 투명도",
-  "backgroundOpacityDesc": "배경 이미지 투명도 조정",
+  "backgroundOpacityDesc": "배경 이미지의 투명도 조절",
   "selectImageFailed": "이미지 선택 실패",
   "clearBackgroundImage": "배경 이미지 지우기",
   "clearBackgroundImageConfirm": "배경 이미지를 지우시겠습니까?",
   "birthday": "생일",
-  "birthdayHint": "생일을 선택해 주세요",
+  "birthdayHint": "생일을 선택하세요",
   "selectBirthday": "생일 선택",
   "toolManagement": "도구 관리",
   "promptTools": "도구",
   "addTimeToPrompt": "시간",
-  "addTimeToPromptDesc": "시간 가져오기",
+  "addTimeToPromptDesc": "현재 날짜 및 시간 정보 조회",
   "builtinCalculator": "계산기",
-  "builtinCalculatorDesc": "산술 계산",
+  "builtinCalculatorDesc": "수학 및 산술 연산 수행",
   "builtinTextTools": "텍스트 도구",
-  "builtinTextToolsDesc": "텍스트 비교 및 집계",
+  "builtinTextToolsDesc": "텍스트 차이 비교 및 통계 분석",
   "builtinDateMath": "날짜 계산",
   "builtinDateMathDesc": "날짜 차이, 날짜 더하기/빼기 및 요일 정보",
   "builtinLunarCalendar": "음력 변환",
   "builtinLunarCalendarDesc": "양력과 음력 날짜 변환",
   "builtinUserProfile": "사용자 프로필",
-  "builtinUserProfileDesc": "필요할 때 모델이 사용자의 이름, 성별, 생일을 읽을 수 있도록 허용합니다",
+  "builtinUserProfileDesc": "필요 시 모델이 사용자 이름, 성별, 생일을 조회하도록 허용",
   "builtinUnitConvert": "단위 변환",
-  "builtinUnitConvertDesc": "길이, 무게, 온도 등의 단위 변환",
+  "builtinUnitConvertDesc": "길이, 질량, 온도 등 주요 단위 변환",
   "builtinCurrencyConvert": "환율 변환",
-  "builtinCurrencyConvertDesc": "유니온페이·Visa·Mastercard 일일 환율 통합 비교 및 환산(인터넷 필요)",
+  "builtinCurrencyConvertDesc": "유니온페이·Visa·Mastercard 일일 기준 환율 비교 및 환산",
   "worldInfo": "세계관 정보",
-  "worldInfoPreview": "활성화 미리보기",
   "worldInfoBackground": "세계 배경",
   "worldInfoInjectionNotice": "다음은 세계관 배경 자료이며 사용자 발언이 아닙니다. 자연스럽게 사용하고 그대로 반복하지 마세요.",
-  "worldInfoEntryCategoryLabel": "분류",
-  "worldInfoEntryMatchLabel": "매칭",
-  "worldInfoEntryPositionLabel": "위치",
   "worldInfoEntryPriorityLabel": "우선순위",
   "worldInfoEntryGroupLabel": "그룹",
   "worldInfoEntryProbabilityLabel": "확률",
@@ -1093,7 +886,7 @@
   "worldInfoTestText": "테스트 텍스트",
   "worldInfoMatched": "일치한 항목",
   "worldInfoUnmatched": "비활성 항목",
-  "worldInfoTokens": "배경 {background} · 항목 {entry} · 합계 {total} tokens",
+  "worldInfoTokens": "배경 {background} · 항목 {entry} · 합계 {total} 토큰",
   "@worldInfoTokens": {
     "placeholders": {
       "background": {
@@ -1108,13 +901,12 @@
     }
   },
   "worldInfoNoMatches": "일치하는 항목이 없습니다",
-  "worldInfoRun": "미리보기 실행",
-  "lumenflowInvalidArchive": "유효하지 않은 LumenFlow 아카이브입니다",
-  "lumenflowMissingCharacter": "LumenFlow 아카이브에 캐릭터 카드 파일이 없습니다",
-  "lumenflowWorldInfoInvalid": "세계관 정보 파일이 잘못되었거나 손상되었습니다",
-  "lumenflowAvatarInvalid": "아바타 이미지가 잘못되었거나 손상되었습니다",
-  "lumenflowIllustrationInvalid": "일러스트 이미지가 잘못되었거나 손상되었습니다",
-  "lumenflowLegacyUnsupported": "이전 LumenFlow 형식은 지원되지 않습니다",
+  "lumenflowInvalidArchive": "유효하지 않은 LumenFlow 아카이브입니다.",
+  "lumenflowMissingCharacter": "LumenFlow 아카이브에 캐릭터 카드 파일이 없습니다.",
+  "lumenflowWorldInfoInvalid": "세계관 정보 파일이 유효하지 않거나 손상되었습니다.",
+  "lumenflowAvatarInvalid": "아바타 이미지가 유효하지 않거나 손상되었습니다.",
+  "lumenflowIllustrationInvalid": "일러스트 이미지가 유효하지 않거나 손상되었습니다.",
+  "lumenflowLegacyUnsupported": "이전 버전의 LumenFlow 형식은 지원되지 않습니다.",
   "presetSectionWorldviewBackground": "세계관 및 배경 이야기",
   "presetSectionAppearance": "외모 및 특징",
   "presetSectionPersonality": "성격·심리 구조",
@@ -1128,13 +920,9 @@
   "presetSectionNegativeConstraints": "절대 금기 / 네거티브 프롬프트",
   "presetSectionExampleDialogue": "대화 예시",
   "presetSectionUserProfile": "사용자 프로필",
-  "presetDetailOverview": "개요",
-  "presetDetailExample": "대화 예시",
-  "presetDetailNoWorldInfo": "이 카드에는 세계관 정보가 없습니다.",
-  "presetDetailNoExample": "대화 예시가 없습니다.",
+  "presetDetailNoWorldInfo": "이 캐릭터 카드에는 세계관 정보가 구성되어 있지 않습니다.",
   "presetDetailNoIllustration": "일러스트 없음",
-  "presetDetailViewIllustration": "일러스트 보기",
-  "presetDetailWorldInfoStats": "항목 {entries} · 스캔 깊이 {scanDepth} · 예산 {budget} tokens",
+  "presetDetailWorldInfoStats": "항목 {entries} · 스캔 깊이 {scanDepth} · 예산 {budget} 토큰",
   "@presetDetailWorldInfoStats": {
     "placeholders": {
       "entries": {
@@ -1155,11 +943,9 @@
   "characters": "캐릭터",
   "mcpServers": "MCP 서버",
   "addMcpServer": "MCP 서버 추가",
-  "editMcpServer": "MCP 서버 편집",
   "deleteMcpServer": "MCP 서버 삭제",
   "mcpServerName": "서버 이름",
   "mcpServerUrl": "서버 URL",
-  "mcpTransportLabel": "전송 방식",
   "mcpTestConnection": "연결 테스트",
   "mcpConnectedToolsCount": "연결 성공, {count}개 도구 발견",
   "mcpNoToolsReturned": "연결됨, 반환된 도구 없음",
@@ -1169,7 +955,7 @@
   "headerKeyPlaceholder": "키 (예: Authorization)",
   "headerValuePlaceholder": "값",
   "mcpPlatformSupported": "현재 플랫폼은 HTTP / SSE MCP 도구 호출을 지원합니다.",
-  "mcpPlatformUnsupported": "현재 플랫폼은 도구 호출을 지원하지 않습니다.",
+  "mcpPlatformUnsupported": "현재 플랫폼은 도구 호출을 지원하지 않습니다. 도구 호출을 지원하는 제공업체로 전환하세요.",
   "inspectorMemoryAndLore": "메모리 및 세계관",
   "worldInfoTriggerTest": "트리거 테스트",
   "startChat": "대화 시작",
@@ -1177,7 +963,6 @@
   "enablePlatform": "이 제공자 활성화",
   "availableModels": "사용 가능한 모델",
   "defaultModelLabel": "기본 모델",
-  "addCustomModel": "사용자 정의 모델 추가",
   "userProfileSummarySubtitle": "프로필, 성별 및 생일",
   "pinnedConversations": "고정됨",
   "recentConversations": "최근",
@@ -1185,36 +970,34 @@
   "presetOverview": "캐릭터 설정",
   "worldInfoSkipStageLocked": "단계 잠김",
   "worldInfoSkipMetricLocked": "수치 조건 미충족",
-  "presetIssueGrowthInvalid": "'{name}'의 성장 설정이 잘못되었거나 손상되어 일반 카드로 불러왔습니다",
-  "lumenflowGrowthInvalid": "성장 설정 파일이 잘못되었거나 손상되어 건너뜁니다",
-  "lumenflowStageImagesInvalid": "일부 단계별 이미지가 잘못되었거나 손상되어 건너뜁니다",
+  "presetIssueGrowthInvalid": "'{name}'의 성장 구성이 유효하지 않거나 손상되어 일반 카드로 불러왔습니다.",
+  "lumenflowGrowthInvalid": "성장 구성 파일이 유효하지 않거나 손상되어 건너뜁니다.",
+  "lumenflowStageImagesInvalid": "일부 단계별 이미지가 유효하지 않거나 손상되어 건너뜁니다.",
   "growthBadgeLabel": "성장형",
   "growthStageSummary": "성장형 · {count}단계",
   "growthStageSummaryBranching": "성장형 · {count}단계 · 다중 분기",
-  "growthCurrentStage": "현재 단계",
   "growthEndingBadge": "엔딩",
   "growthCustomNickname": "특별 호칭",
   "growthMetricsSection": "성장 지표",
   "growthMilestonesSection": "성장 마일스톤",
-  "growthMilestonesEmpty": "아직 단계 전환이 일어나지 않았습니다. 대화를 이어가며 관계를 발전시켜 보세요.",
+  "growthMilestonesEmpty": "달성한 단계 마일스톤이 없습니다. 대화가 진행되면 자동으로 기록됩니다.",
   "growthControlsSection": "성장 제어",
   "growthSwitchStage": "단계 전환",
   "growthSwitchStageTitle": "단계 선택",
   "growthLockAuto": "자동 성장 잠금",
-  "growthLockAutoDesc": "켜면 현재 단계를 유지하고 자동 전환을 일시 중지합니다",
+  "growthLockAutoDesc": "활성화 시 현재 단계를 유지하고 자동 단계 전환을 일시 중지합니다",
   "growthResetAction": "이 대화의 성장 초기화",
   "growthResetTitle": "성장 진행도 초기화",
-  "growthResetConfirm": "이 대화의 단계, 성장 지표 및 마일스톤을 초기 상태로 되돌릴까요? 대화 내역은 삭제되지 않습니다.",
-  "growthMemoryCompressionOffHint": "자동 성장은 '메모리 압축'을 켜야 작동합니다. 현재도 수동으로 단계를 전환할 수 있습니다.",
+  "growthResetConfirm": "이 대화의 단계, 성장 지표 및 마일스톤을 초기 상태로 재설정하시겠습니까? 대화 메시지는 유지됩니다.",
+  "growthMemoryCompressionOffHint": "자동 성장은 '메모리 압축'을 활성화해야 작동합니다. 현재도 수동으로 단계를 전환할 수 있습니다.",
   "growthStageChangedBanner": "단계 전환 · '{stage}' 진입",
   "growthStageChangedBannerWithTitle": "{title} · '{stage}' 진입",
   "growthSpoilerToggle": "전체 성장 단계 및 숨겨진 설정 보기",
   "growthStagesOverview": "성장 단계 개요",
   "growthHiddenLoreCount": "이 대화에서 해금 대기 중인 숨겨진 설정 {count}개",
-  "growthLockedEntryTitle": "잠긴 설정",
   "growthUnlockedProgress": "해금됨 {unlocked} / {total}",
   "growthSimulatorStage": "시뮬레이션 단계",
-  "growthPlaythroughNote": "성장 진행도는 이 대화에만 저장됩니다. 새 대화는 항상 초기 단계에서 시작합니다.",
+  "growthPlaythroughNote": "성장 진행도는 대화별로 저장되며, 새 대화는 항상 초기 단계에서 시작합니다.",
   "growthManualSwitchReason": "수동 단계 전환",
   "growthLockedBadge": "잠금됨",
   "@presetIssueGrowthInvalid": {
@@ -1280,51 +1063,32 @@
     }
   },
   "premiumLiquidGlass": "고급 3D 리퀴드 글래스 굴절",
-  "premiumLiquidGlassDesc": "Windows 및 Linux에서 전체 3D 렌즈 굴절 셰이더를 활성화합니다. 전환 시나 실행 직후 예열 중 잠시 버벅임이 발생할 수 있습니다.",
+  "premiumLiquidGlassDesc": "Windows 및 Linux에서 전체 3D 렌즈 굴절 셰이더를 활성화합니다. 처음 전환하거나 실행 직후 예열 중 일시적인 끊김이 발생할 수 있습니다.",
   "builtinWebSearch": "웹 검색 및 가져오기",
-  "builtinWebSearchDesc": "API 키 없이 로컬에서 Bing 및 바이두 검색과 웹페이지 본문 읽기를 수행합니다",
-  "webSearchConfigTitle": "웹 검색 및 가져오기 설정",
-  "webSearchConfigDesc": "DeepSeek 공식 검색 및 가져오기 API(/v1/tools/search, /v1/tools/fetch)를 통해 모델에 실시간 웹 검색과 Markdown 본문 추출 기능을 제공합니다.",
-  "webSearchApiKeyLabel": "DeepSeek API Key",
-  "webSearchApiKeyPlaceholder": "DeepSeek API Key 입력 (sk-...)",
-  "webSearchConfigured": "DeepSeek API Key 설정됨",
-  "webSearchNotConfigured": "DeepSeek API Key 미설정",
-  "webSearchConfigureButton": "설정",
-  "webSearchFillFromPlatform": "DeepSeek 플랫폼에서 불러오기",
-  "webSearchTestConnection": "연결 테스트",
-  "webSearchTesting": "테스트 중...",
-  "webSearchTestSuccess": "연결 성공 ({count}개 검색 결과 반환)",
-  "@webSearchTestSuccess": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "webSearchApiKeyRequired": "먼저 DeepSeek API Key를 입력해 주세요",
+  "builtinWebSearchDesc": "Bing 및 바이두 검색 결과를 통합하고 웹페이지 본문을 추출합니다",
   "studioCreateCharacterCard": "새 캐릭터 카드",
   "studioImportCharacterCard": "캐릭터 카드 가져오기 (.lumenflow / XML / TXT)",
   "studioTitleNew": "캐릭터 스튜디오",
   "studioTitleEdit": "캐릭터 카드 편집",
   "studioDraftsButton": "임시 저장",
   "studioTabCharacter": "카드",
-  "studioTabWorldInfo": "월드 인포",
+  "studioTabWorldInfo": "세계관",
   "studioTabGrowth": "성장",
   "studioTabMeta": "이미지",
   "studioTabPreview": "내보내기",
   "studioEmptyContentTitle": "내용이 비어 있습니다",
-  "studioEmptyContentMessage": "캐릭터 설정 또는 프롬프트 본문을 먼저 입력해 주세요.",
+  "studioEmptyContentMessage": "캐릭터 설정 또는 원본 프롬프트 본문을 먼저 입력하세요.",
   "studioExportInvalidTitle": ".lumenflow 내보내기 불가",
-  "studioExportInvalidMessage": "유효한 <system_instruction> XML 캐릭터 카드를 먼저 작성해 주세요.",
+  "studioExportInvalidMessage": "유효한 <system_instruction> XML 캐릭터 카드를 먼저 작성하세요.",
   "studioExportFailedTitle": "내보내기 실패",
   "studioUnnamedCharacter": "이름 없는 캐릭터",
   "studioDraftsTitle": "로컬 임시 저장 ({count})",
   "studioNewBlankCard": "새 빈 카드",
-  "studioNoDrafts": "저장된 초안이 없습니다. 편집 시 자동으로 저장됩니다.",
+  "studioNoDrafts": "저장된 로컬 초안이 없습니다. 편집 중 자동으로 저장됩니다.",
   "studioCurrentDraftSuffix": " (현재)",
   "studioDraftUpdatedAt": "업데이트 {month}/{day} {time}",
   "studioEditModeSection": "편집 모드",
-  "studioEditModeFooter": "구조화 폼은 표준 <system_instruction> XML을 자동 생성합니다. 원본 모드에서는 XML / TXT를 직접 수정할 수 있습니다.",
+  "studioEditModeFooter": "구조화 폼은 표준 <system_instruction> XML을 자동 생성합니다. 원본 모드에서는 XML / TXT 소스를 직접 편집하거나 붙여넣을 수 있습니다.",
   "studioModeStructured": "구조화 폼",
   "studioModeRaw": "원본 XML / TXT",
   "studioRawSourceSection": "원본 프롬프트 소스",
@@ -1362,22 +1126,22 @@
   "studioKnowledgeFilterLabel": "지식 경계 (<knowledge_filter>)",
   "studioKnowledgeFilterPlaceholder": "선택: 캐릭터가 아는 것과 모르는 것의 경계",
   "studioNegativeConstraintsLabel": "부정적 제약 (<negative_constraints>)",
-  "studioNegativeConstraintsPlaceholder": "선택: 캐붕 금지, 사용자 대사 대행 금지 등",
+  "studioNegativeConstraintsPlaceholder": "선택: 캐릭터 붕괴(OOC) 금지, 사용자 대사 대행 금지 등",
   "studioExampleSection": "예시 대화",
   "studioExampleLabel": "예시 대화 (<example_dialogue>)",
   "studioExamplePlaceholder": "말투를 고정하기 위한 1~3개의 대표적인 대화 예시",
   "studioMetaProfileSection": "카드 정보",
   "studioVisualAssetsSection": "아바타 및 일러스트",
-  "studioVisualAssetsFooter": "PNG / JPG / WebP 지원. 크기와 용량이 자동 정규화됩니다 (아바타 1:1, 전신은 세로 투명 PNG 권장).",
+  "studioVisualAssetsFooter": "PNG, JPG, WebP 형식을 지원하며 크기와 용량이 자동으로 정규화됩니다 (아바타 1:1 비율, 전신 일러스트는 세로 투명 PNG 권장).",
   "studioAvatarTitle": "아바타",
   "studioIllustrationTitle": "전신 일러스트",
   "studioAssetSet": "설정됨",
   "studioAssetUnset": "미설정",
   "studioPickImage": "이미지 선택",
   "studioReplaceImage": "변경",
-  "studioWorldInfoSwitchSection": "월드 인포",
+  "studioWorldInfoSwitchSection": "세계관 정보",
   "studioWorldInfoSwitchFooter": "활성화하면 world_info.json이 포함되어 키워드에 따라 설정이 동적으로 주입됩니다.",
-  "studioWorldInfoEnable": "월드 인포 활성화",
+  "studioWorldInfoEnable": "세계관 정보 활성화",
   "studioWorldInfoGlobalSection": "전역 배경 및 예산",
   "studioWorldInfoBgLabel": "세계관 배경 (상시 주입)",
   "studioWorldInfoBgPlaceholder": "세계관 분위기, 시대 배경, 핵심 설정 등",
@@ -1385,20 +1149,20 @@
   "studioWorldInfoBudget": "토큰 예산",
   "studioWorldInfoMinAct": "최소 발동",
   "studioWorldInfoRecDepth": "재귀 깊이",
-  "studioWorldInfoEntriesSection": "월드 인포 항목 ({count})",
+  "studioWorldInfoEntriesSection": "세계관 정보 항목 ({count})",
   "studioWorldInfoSearchPlaceholder": "제목, 키워드 또는 본문 검색…",
   "studioWorldInfoAddEntry": "항목 추가",
-  "studioWorldInfoEmptyEntries": "항목이 없습니다. \"항목 추가\"를 눌러 작성하세요.",
+  "studioWorldInfoEmptyEntries": "세계관 정보 항목이 없습니다. '항목 추가'를 눌러 새로 작성하세요.",
   "studioWorldInfoNoMatch": "일치하는 항목이 없습니다.",
   "studioWorldInfoEntrySummary": "키워드: {keys} · 우선순위 {priority}",
   "studioWorldInfoTestSection": "발동 테스트",
   "studioWorldInfoTestPlaceholder": "모의 대화 텍스트를 입력해 매칭되는 항목을 확인…",
   "studioWorldInfoTestRun": "테스트",
-  "studioWorldInfoTestResult": "{count}개 매칭 · 약 {tokens} tokens",
-  "studioWiEntryNewTitle": "새 월드 인포 항목",
-  "studioWiEntryEditTitle": "월드 인포 항목 편집",
+  "studioWorldInfoTestResult": "{count}개 매칭 · 약 {tokens} 토큰",
+  "studioWiEntryNewTitle": "새 세계관 정보 항목",
+  "studioWiEntryEditTitle": "세계관 정보 항목 편집",
   "studioWiEntryInvalidTitle": "저장할 수 없음",
-  "studioWiEntryInvalidMessage": "트리거 키워드 1개 이상과 본문을 입력해 주세요.",
+  "studioWiEntryInvalidMessage": "트리거 키워드 1개 이상과 항목 내용을 입력하세요.",
   "studioWiEntryTriggerSection": "트리거 및 본문",
   "studioWiEntryEnable": "사용",
   "studioWiEntryTitleLabel": "제목",
@@ -1442,9 +1206,9 @@
   "studioGrowthIntimacySection": "기본 친밀도 축 (Intimacy)",
   "studioGrowthIntimacyLabel": "표시 이름 (비워두면 친밀도)",
   "studioGrowthIntimacyLabelPh": "예: 신뢰도 / 유대감",
-  "studioGrowthIntimacyDesc": "판정 가이드 (모델 참고용)",
+  "studioGrowthIntimacyDesc": "의미 판정 가이드 (모델 참고용)",
   "studioGrowthIntimacyDescPh": "예: 단순 연애가 아닌 친숙함과 신뢰 정도",
-  "studioGrowthInitVal": "초기값 (0-100)",
+  "studioGrowthInitVal": "초기값 (0~100)",
   "studioGrowthMaxGain": "턴당 최대+",
   "studioGrowthMaxLoss": "턴당 최대-",
   "studioGrowthMetricsSection": "사용자 지정 지표 ({count}/{max})",
@@ -1492,7 +1256,6 @@
   "studioGrowthStageTransitionsSection": "단계 전이 분기 ({count})",
   "studioGrowthStageTransitionDefault": "수치 조건",
   "studioGrowthStageAddTransition": "전이 분기 추가",
-  "studioGrowthDefaultTransitionTrigger": "두 사람의 관계에 중요한 전환점이 발생함",
   "studioGrowthDefaultStageName": "첫 만남",
   "studioGrowthDefaultStageSummary": "첫 만남과 첫인상 형성.",
   "studioInvalidFormatTitle": "형식 오류",
@@ -1500,8 +1263,8 @@
   "studioAnonymousAuthor": "익명",
   "studioPreviewStatsSection": "크기 및 구성",
   "studioPreviewStatsNotEnabled": "비활성",
-  "studioPreviewStatsWorldInfo": "{count}개 항목 (약 {tokens} tokens)",
-  "studioPreviewStatsGrowth": "{stages}단계 · {metrics}개 지표 (약 {tokens} tokens)",
+  "studioPreviewStatsWorldInfo": "{count}개 항목 (약 {tokens} 토큰)",
+  "studioPreviewStatsGrowth": "{stages}단계 · {metrics}개 지표 (약 {tokens} 토큰)",
   "studioPreviewVisualAssets": "시각 자산",
   "studioPreviewHasAvatar": "아바타 있음",
   "studioPreviewNoAvatar": "아바타 없음",
@@ -1514,7 +1277,7 @@
   "studioPreviewSourceSection": "소스 미리보기",
   "studioPreviewSourceCollapse": "소스 접기",
   "studioPreviewSourceExpand": "생성된 카드 본문 보기",
-  "studioWorldInfoNameLabel": "월드 인포 이름",
+  "studioWorldInfoNameLabel": "세계관 정보 이름",
   "studioWorldInfoNamePlaceholder": "예: 스타포트 연대기",
   "studioWorldInfoDescLabel": "설명 (선택)",
   "studioWorldInfoDescPlaceholder": "설정집 개요 및 활용 안내",
@@ -1524,7 +1287,7 @@
   "studioWorldInfoDisableAll": "모두 끄기",
   "studioWorldInfoFilterAll": "전체",
   "studioWorldInfoDuplicate": "복제",
-  "studioWorldInfoTestTokensDetail": "배경 {bg} + 항목 {entry} = 총 {total} tokens",
+  "studioWorldInfoTestTokensDetail": "배경 {bg} + 항목 {entry} = 합계 {total} 토큰",
   "studioWorldInfoTestSkipped": "{count}개 건너뜀 ({reasons})",
   "studioWiEntryTagsLabel": "태그 (쉼표 구분, 선택)",
   "studioWiEntryTagsPlaceholder": "핵심, 세력, 도시",
@@ -1543,7 +1306,6 @@
   "studioGrowthValidationErrorTitle": "성장 설정 오류",
   "studioGrowthMetricMaxGainLabel": "턴당 최대 증가",
   "studioGrowthMetricMaxLossLabel": "턴당 최대 감소",
-  "studioGrowthMetricSpanError": "증감 한도는 1 ~ (최댓값 - 최솟값) 범위여야 합니다.",
   "studioGrowthStageInitialRequired": "최소 1개의 초기 단계가 유지되어야 합니다.",
   "studioGrowthTransitionNewTitle": "새 단계 전이",
   "studioGrowthTransitionEditTitle": "단계 전이 편집",
@@ -1558,18 +1320,14 @@
   "studioGrowthTransitionNarrativeLabel": "서사 트리거 (선택)",
   "studioGrowthTransitionNarrativePh": "예: 위기 상황에서 서로를 믿기로 선택함",
   "studioGrowthTransitionBeatLabel": "전이 연출 가이드 (선택)",
-  "studioGrowthTransitionBeatPh": "전이 발생 시 모델에 전달할 연출 힌트",
-  "studioGrowthTransitionInvalid": "유효한 소문자 ID, 대상 단계, 그리고 수치 조건 또는 서사 트리거를 1개 이상 입력해 주세요.",
+  "studioGrowthTransitionBeatPh": "단계 전이 시 모델이 참고할 연출 가이드",
+  "studioGrowthTransitionInvalid": "유효한 소문자 ID, 대상 단계, 그리고 수치 조건 또는 서사 트리거를 1개 이상 입력하세요.",
   "studioGrowthTransitionNoTarget": "전이 분기를 추가하려면 최소 2개의 단계가 필요합니다.",
-  "studioRawToStructuredConfirmTitle": "구조화 폼으로 전환할까요?",
-  "studioRawToStructuredConfirmMessage": "현재 본문이 표준 <system_instruction> XML이 아니거나 문법 오류가 있어, 전환 시 이전 폼 내용으로 복원됩니다. 계속할까요?",
+  "studioRawToStructuredConfirmTitle": "구조화 폼으로 전환하시겠습니까?",
+  "studioRawToStructuredConfirmMessage": "현재 원본이 표준 <system_instruction> XML 형식이 아니거나 구문 오류가 있습니다. 구조화 폼으로 전환하면 이전 폼 내용이 유지되며 현재 원본을 덮어씁니다. 계속하시겠습니까?",
   "studioRawToStructuredConfirmAction": "전환",
   "studioWiPosSystem": "시스템 주입",
   "studioCopySuffix": " (복사본)",
-  "studioWiNameLabel": "월드 정보 이름",
-  "studioWiNamePlaceholder": "예: 스타포트 세계관",
-  "studioWiDescLabel": "설명",
-  "studioWiDescPlaceholder": "간단한 설명",
   "studioWiMerge": "병합",
   "studioWiMergeSuccess": "{count}개 항목을 병합했습니다",
   "@studioWiMergeSuccess": {
@@ -1592,18 +1350,18 @@
       }
     }
   },
-  "studioWiLimitError": "월드 정보 제한을 초과했습니다 (최대 500개 항목, 내용 4000자 이하, 키 20개 이하, 정규식 200자 이하, 그룹명 64자 이하).",
-  "studioWiKeysRegexLabel": "기본 정규식 키 (한 줄에 하나)",
-  "studioWiSecondaryRegexLabel": "보조 정규식 키 (한 줄에 하나, 선택)",
+  "studioWiLimitError": "세계관 정보 제한을 초과했습니다 (최대 500개 항목, 내용 4,000자 이하, 키워드 20개 이하, 정규식 200자 이하, 그룹명 64자 이하).",
+  "studioWiKeysRegexLabel": "주 정규식 키워드 (줄당 하나)",
+  "studioWiSecondaryRegexLabel": "보조 정규식 키워드 (줄당 하나, 선택)",
   "studioWiTestHint": "한 줄에 메시지 하나, 마지막 줄이 현재 메시지입니다.",
   "studioWiTestStageLabel": "시뮬레이션 단계",
   "studioWiTestIntimacyLabel": "시뮬레이션 친밀도",
   "studioWiSkipDisabled": "비활성화됨",
   "studioWiSkipStageLocked": "단계 잠김",
-  "studioWiSkipMetricLocked": "지표 조건 미달",
-  "studioWiSkipNoPrimaryKey": "기본 키 미일치",
-  "studioWiSkipMissingSecondaryKey": "보조 키 미일치",
-  "studioWiSkipCooldown": "쿨다운 중",
+  "studioWiSkipMetricLocked": "수치 조건 미충족",
+  "studioWiSkipNoPrimaryKey": "주 키워드 불일치",
+  "studioWiSkipMissingSecondaryKey": "보조 키워드 불일치",
+  "studioWiSkipCooldown": "재사용 대기 중",
   "studioWiSkipProbability": "확률 미발동",
   "studioWiSkipGroup": "그룹 충돌",
   "studioWiSkipBudget": "토큰 예산 초과",
@@ -1615,7 +1373,7 @@
   "studioCopyXml": "본문 복사",
   "studioCopied": "클립보드에 복사되었습니다",
   "studioClearForm": "양식 비우기",
-  "studioClearFormConfirm": "현재 입력, 월드 정보, 성장 설정, 이미지를 모두 비우시겠습니까?",
+  "studioClearFormConfirm": "현재 입력 내용, 세계관 정보, 성장 구성 및 이미지를 모두 비우시겠습니까? 이 작업은 되돌릴 수 없습니다.",
   "studioValidationFailed": "유효성 검사 실패: {error}",
   "@studioValidationFailed": {
     "placeholders": {
@@ -1624,8 +1382,7 @@
       }
     }
   },
-  "studioGrowthTextTooLong": "글자 수 제한을 초과했습니다 (이름 80자, 설명 300자, 오버레이 2000자, 친밀도명 40자 이하).",
-  "studioAutoSavedIndicator": "자동 저장됨",
+  "studioGrowthTextTooLong": "글자 수 제한을 초과했습니다 (이름 80자, 설명 300자, 오버레이 2,000자, 친밀도명 40자 이하).",
   "studioInvalidNumberError": "유효한 정수를 입력하세요.",
   "tokenUsageTitle": "토큰 사용량",
   "tokenUsageEstimatedTitle": "토큰 사용량(추정)",
@@ -1662,7 +1419,7 @@
       }
     }
   },
-  "tokenUsageEstimatedCompact": "약 {total} tokens",
+  "tokenUsageEstimatedCompact": "약 {total} 토큰",
   "@tokenUsageEstimatedCompact": {
     "placeholders": {
       "total": {
@@ -1683,27 +1440,24 @@
       }
     }
   },
-  "conversationModelBoundBadge": "개별",
-  "lumenflowPassphraseRequired": "이 백업 파일은 암호화되어 있습니다. 암호를 입력해 주세요.",
+  "lumenflowPassphraseRequired": "이 백업 파일은 암호화되어 있습니다. 암호를 입력하세요.",
   "lumenflowInvalidPassphrase": "암호가 올바르지 않거나 백업 파일이 손상되었습니다.",
   "backupPassphraseSetTitle": "백업 암호 설정",
-  "backupPassphraseSetMessage": "API 키와 개인 데이터를 안전하게 보호하기 위해 백업을 암호로 잠급니다. 암호를 잊어버리면 복구할 수 없으니 꼭 기억해 두세요.",
-  "backupPassphrasePlaceholder": "암호 입력 (최소 6자)",
-  "backupPassphraseConfirmPlaceholder": "암호 다시 입력",
+  "backupPassphraseSetMessage": "API 키와 개인 데이터를 보호하기 위해 백업 암호를 설정하세요. 암호를 분실하면 백업을 복원할 수 없으므로 안전하게 보관하시기 바랍니다.",
+  "backupPassphrasePlaceholder": "암호를 입력하세요 (최소 6자)",
+  "backupPassphraseConfirmPlaceholder": "암호를 다시 입력하세요",
   "backupPassphraseTooShort": "암호는 최소 6자 이상이어야 합니다.",
   "backupPassphraseMismatch": "입력한 암호가 일치하지 않습니다.",
   "backupPassphraseEnterTitle": "백업 암호 입력",
-  "backupPassphraseEnterMessage": "이 백업은 암호화되어 있습니다. 내보낼 때 설정한 암호를 입력해 계속하세요.",
-  "backupPassphraseEnterPlaceholder": "암호 입력",
-  "backupPassphraseEmpty": "암호를 입력해 주세요.",
+  "backupPassphraseEnterMessage": "이 백업 파일은 암호화되어 있습니다. 계속하려면 암호화 시 설정한 암호를 입력하세요.",
+  "backupPassphraseEnterPlaceholder": "암호를 입력하세요",
+  "backupPassphraseEmpty": "암호를 입력하세요.",
   "backupPassphraseUnlock": "잠금 해제 후 계속",
   "backupPassphraseEncryptAndExport": "암호화하여 내보내기",
   "skillsSectionTitle": "AI 스킬",
-  "skillsSectionFooter": "SKILL.md 또는 ZIP 스킬 패키지를 가져오면 대화 중 필요할 때 AI가 자동으로 해당 스킬과 참고 자료를 불러옵니다.",
-  "skillsEmptyTitle": "가져온 스킬이 없습니다",
-  "skillsEmptyDesc": "단일 SKILL.md 파일 또는 SKILL.md와 참고 자료가 포함된 ZIP 패키지를 가져올 수 있습니다.",
+  "skillsSectionFooter": "SKILL.md 또는 ZIP 스킬 패키지를 가져오면 대화 중 필요할 때 AI가 해당 스킬과 참고 자료를 자동으로 불러옵니다.",
   "skillsImportAction": "스킬 가져오기 (SKILL.md / ZIP)",
-  "skillsImportSuccess": "스킬 \"{name}\"을(를) 가져왔습니다",
+  "skillsImportSuccess": "'{name}' 스킬을 가져왔습니다.",
   "@skillsImportSuccess": {
     "placeholders": {
       "name": {
@@ -1712,13 +1466,13 @@
     }
   },
   "skillsImportFailed": "스킬 가져오기 실패",
-  "skillsImportInvalidFormat": "유효한 스킬 파일이 아닙니다. SKILL.md 또는 SKILL.md가 포함된 ZIP 파일을 선택해 주세요.",
+  "skillsImportInvalidFormat": "유효한 스킬 파일이 아닙니다. SKILL.md 또는 SKILL.md가 포함된 ZIP 파일을 선택하세요.",
   "skillsImportMissingSkillFile": "ZIP 패키지에서 SKILL.md 파일을 찾을 수 없습니다.",
-  "skillsImportAmbiguousSkillFile": "ZIP 안에 여러 개의 SKILL.md가 있습니다. ZIP 하나에 스킬 하나만 담아 주세요.",
+  "skillsImportAmbiguousSkillFile": "ZIP 파일에 여러 개의 SKILL.md가 포함되어 있습니다. 패키지 하나당 하나의 스킬만 포함하세요.",
   "skillsImportTooLarge": "스킬 파일 크기가 10 MB 제한을 초과했습니다.",
   "skillsImportUnsafePath": "안전하지 않은 파일 경로가 포함되어 가져오기가 거부되었습니다.",
   "skillsOverwriteTitle": "스킬이 이미 존재합니다",
-  "skillsOverwriteConfirm": "같은 이름의 스킬 \"{name}\"이(가) 이미 있습니다. 새 파일로 덮어쓸까요?",
+  "skillsOverwriteConfirm": "'{name}' 스킬이 이미 존재합니다. 새 파일로 덮어쓰시겠습니까?",
   "@skillsOverwriteConfirm": {
     "placeholders": {
       "name": {
@@ -1728,7 +1482,7 @@
   },
   "skillsOverwriteAction": "덮어쓰기",
   "skillsDeleteTitle": "스킬 삭제",
-  "skillsDeleteConfirm": "스킬 \"{name}\"과(와) 포함된 참고 자료를 삭제하시겠습니까?",
+  "skillsDeleteConfirm": "'{name}' 스킬과 포함된 참고 자료를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.",
   "@skillsDeleteConfirm": {
     "placeholders": {
       "name": {
@@ -1747,7 +1501,7 @@
   "skillsDetailResources": "포함된 참고 자료",
   "skillsDetailInstructions": "스킬 지침",
   "accentColor": "강조 색상",
-  "accentColorDesc": "앱의 기본 강조 색상을 선택합니다",
+  "accentColorDesc": "앱 강조 색상을 선택합니다. 변경 사항은 즉시 적용됩니다.",
   "accentColorBlue": "블루",
   "accentColorIndigo": "인디고",
   "accentColorPurple": "퍼플",

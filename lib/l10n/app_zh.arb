@@ -1,36 +1,34 @@
 {
   "@@locale": "zh",
   "appTitle": "流光",
-  "appSubtitle": "对话，与独属于你的AI一起",
-  "chat": "对话",
+  "appSubtitle": "与您的专属 AI 开启对话",
   "settings": "设置",
   "about": "关于",
   "conversations": "对话记录",
   "newConversation": "新对话",
   "noConversations": "暂无对话记录",
   "searchConversations": "搜索对话",
-  "searchNoResults": "没有找到匹配的对话",
+  "searchNoResults": "未找到匹配的对话",
   "searchMessages": "搜索消息",
-  "messageSearchHint": "输入关键词搜索当前对话",
-  "messageSearchNoResults": "没有找到匹配的消息",
+  "messageSearchHint": "搜索当前对话内容",
+  "messageSearchNoResults": "未找到匹配的消息",
   "createNewConversation": "创建新对话",
   "aiAssistant": "AI 助手",
-  "startChatting": "开始与AI对话吧！",
-  "pleaseConfigureAPI": "请先配置API设置才能开始对话",
+  "startChatting": "开启新的 AI 对话",
+  "pleaseConfigureAPI": "请先完成 API 配置以开始对话",
   "settingsButton": "设置",
-  "needConfiguration": "需要配置",
-  "configureAPIPrompt": "请先在设置中配置API端点和密钥",
+  "needConfiguration": "尚未完成配置",
+  "configureAPIPrompt": "请前往「设置」配置 API 端点与密钥",
   "cancel": "取消",
   "confirm": "确定",
   "save": "保存",
   "delete": "删除",
-  "edit": "编辑",
   "ok": "确定",
-  "goToSettings": "去设置",
-  "clearConversation": "清除当前对话",
-  "clearConversationConfirm": "确定要清除当前对话的所有消息吗？",
+  "goToSettings": "前往设置",
+  "clearConversation": "清空当前对话",
+  "clearConversationConfirm": "确定要清空当前对话中的全部消息吗？此操作无法撤销。",
   "deleteConversation": "删除对话",
-  "deleteConversationConfirm": "确定要删除对话\"{title}\"吗？此操作无法撤销。",
+  "deleteConversationConfirm": "确定要删除对话「{title}」吗？此操作无法撤销。",
   "@deleteConversationConfirm": {
     "placeholders": {
       "title": {
@@ -39,24 +37,12 @@
     }
   },
   "editConversationTitle": "编辑对话标题",
-  "enterConversationTitle": "输入对话标题",
-  "saveSuccess": "保存成功",
-  "settingsSaved": "设置已保存",
+  "enterConversationTitle": "请输入对话标题",
   "saveFailed": "保存失败",
-  "saveError": "保存设置时出错: {error}",
-  "@saveError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "resetSettings": "重置设置",
-  "resetSettingsConfirm": "确定要恢复默认设置吗？这将清除所有当前配置。",
   "exportSettings": "导出设置",
   "exportSuccess": "导出成功",
-  "exportLocation": "设置已成功导出到{location}：\n{path}",
-  "exportSaved": "已保存到你选择的位置",
+  "exportLocation": "设置已导出至{location}：\n{path}",
+  "exportSaved": "已保存至指定位置",
   "@exportLocation": {
     "placeholders": {
       "location": {
@@ -68,7 +54,7 @@
     }
   },
   "exportFailed": "导出失败",
-  "exportError": "导出设置时出错: {error}\n\n请确保应用有存储权限，并检查存储空间是否充足。",
+  "exportError": "导出设置失败：{error}\n\n请确认应用已获得存储权限，并检查设备剩余存储空间。",
   "@exportError": {
     "placeholders": {
       "error": {
@@ -77,21 +63,21 @@
     }
   },
   "importConversation": "导入对话",
-  "conversationImportSuccess": "对话已导入。",
+  "conversationImportSuccess": "对话导入成功。",
   "conversationImportFailed": "导入对话失败",
-  "conversationImportInvalid": "不是有效的 LumenFlow 对话包。",
+  "conversationImportInvalid": "无效的 LumenFlow 对话文件。",
   "importSettings": "导入设置",
-  "importSettingsConfirm": "这将覆盖当前设置，确定要导入吗？",
+  "importSettingsConfirm": "导入操作将覆盖当前设置，确定继续吗？",
   "importSuccess": "导入成功",
-  "settingsImported": "设置已成功导入。",
-  "exportFullBackup": "整库一键备份",
-  "exportFullBackupDesc": "打包全部对话、记忆、全局记忆、角色卡、附件、资料与设置（含 API Key）",
-  "importFullBackup": "从整库备份恢复",
-  "importFullBackupDesc": "从 .lumenflow 整库备份包还原全部本地数据",
-  "importFullBackupConfirm": "这将覆盖本地全部对话、记忆、全局记忆、自定义角色卡、附件与设置（API Key 将自动存入系统级加密存储）。确定要恢复吗？",
-  "fullBackupInProgress": "正在打包整库备份...",
-  "fullBackupRestoring": "正在恢复整库备份...",
-  "fullBackupRestored": "已恢复 {conversations} 条对话、{memories} 条全局记忆及全部附件、角色卡与设置。建议重启应用以确保所有界面完全刷新。",
+  "settingsImported": "设置导入成功。",
+  "exportFullBackup": "完整数据备份",
+  "exportFullBackupDesc": "导出全部对话、记忆、全局记忆、角色卡、附件、个人资料与设置（含 API 密钥）",
+  "importFullBackup": "从完整备份恢复",
+  "importFullBackupDesc": "从 .lumenflow 完整备份文件还原全部本地数据",
+  "importFullBackupConfirm": "此操作将覆盖本地全部对话、记忆、全局记忆、自定义角色卡、附件与设置（API 密钥将自动存入系统加密凭据库）。确定继续恢复吗？",
+  "fullBackupInProgress": "正在创建完整备份…",
+  "fullBackupRestoring": "正在恢复完整备份…",
+  "fullBackupRestored": "已恢复 {conversations} 条对话、{memories} 条全局记忆，以及全部附件、角色卡与设置。建议重启应用以完成界面同步。",
   "@fullBackupRestored": {
     "placeholders": {
       "conversations": {
@@ -103,7 +89,7 @@
     }
   },
   "importFailed": "导入失败",
-  "importError": "导入设置时出错: {error}",
+  "importError": "导入设置失败：{error}",
   "@importError": {
     "placeholders": {
       "error": {
@@ -112,9 +98,9 @@
     }
   },
   "error": "错误",
-  "responseInterrupted": "响应中断，应用可能意外退出",
+  "responseInterrupted": "生成已中断，应用可能曾意外退出",
   "yesterday": "昨天",
-  "daysAgo": "{days}天前",
+  "daysAgo": "{days} 天前",
   "@daysAgo": {
     "placeholders": {
       "days": {
@@ -128,71 +114,52 @@
   "deleteConversation2": "删除对话",
   "userInfo": "用户信息",
   "userProfile": "个人资料",
-  "userProfileDesc": "设置头像和用户名",
-  "basicSettings": "基础设置",
-  "apiType": "API格式",
-  "openaiApi": "OpenAI API",
-  "geminiApi": "Gemini API",
-  "deepseekApi": "DeepSeek API",
-  "claudeApi": "Claude API",
-  "siliconflowApi": "SiliconFlow API",
-  "minimaxApi": "MiniMax API",
-  "zhipuApi": "ZhipuAI API",
-  "kimiApi": "Kimi API",
-  "lmsApi": "LM-Studio API",
-  "grokApi": "Grok API",
-  "openrouterApi": "OpenRouter API",
-  "otherApi": "Other API",
-  "mimoApi": "XiaoMi MiMo API",
-  "apiTypeDesc": "选择AI服务提供商",
-  "apiEndpoint": "API端点",
-  "apiEndpointPlaceholder": "输入API端点URL",
-  "apiEndpointDesc": "例如: https://api.openai.com/v1",
-  "apiKey": "API密钥",
-  "apiKeyPlaceholder": "API密钥",
-  "apiKeyDesc": "从AI服务提供商获取的认证密钥",
+  "apiType": "API 类型",
+  "apiEndpoint": "API 端点",
+  "apiEndpointPlaceholder": "请输入 API 端点地址",
+  "apiKey": "API 密钥",
+  "apiKeyPlaceholder": "请输入 API 密钥",
   "modelSettings": "模型设置",
   "model": "模型",
-  "modelPlaceholder": "输入模型名称",
-  "modelDesc": "例如: gpt-6.1-sol, deepseek-flash",
-  "maxTokens": "最大Token数",
-  "maxTokensPlaceholder": "输入最大Token数",
-  "maxTokensDesc": "限制单次回复的长度，建议6000-10000",
-  "systemPrompt": "System Prompt",
-  "systemPromptPlaceholder": "输入 System Prompt",
-  "systemPromptDesc": "例如：始终使用中文回答",
+  "modelPlaceholder": "请输入模型名称",
+  "maxTokens": "最大输出 Token 数",
+  "maxTokensPlaceholder": "请输入最大 Token 数",
+  "maxTokensDesc": "限制单次回复的最大 Token 长度，建议设置为 6000–10000",
+  "systemPrompt": "系统提示词",
+  "systemPromptPlaceholder": "请输入系统提示词",
+  "systemPromptDesc": "定义模型的全局行为准则，例如：始终使用中文回复",
   "temperature": "温度",
-  "temperatureDesc": "控制回复的随机性，0.0-2.0，数值越高回复越有创意",
+  "temperatureDesc": "控制生成结果的随机性（0.0–2.0）。数值越低越严谨稳定，越高越具创造性",
   "historyConversation": "历史对话",
   "enableHistory": "启用历史对话",
-  "enableHistoryDesc": "开启后AI会记住之前的对话内容，提供更连贯的回复",
+  "enableHistoryDesc": "开启后，模型将结合历史上下文生成更连贯的回复",
   "historyRounds": "历史对话轮数",
-  "historyRoundsPlaceholder": "输入历史对话轮数",
-  "historyRoundsDesc": "AI记住的历史对话轮数，建议20-60轮，过多可能超出Token限制",
+  "historyRoundsPlaceholder": "请输入历史对话轮数",
+  "historyRoundsDesc": "保留的历史对话轮数（建议 20–60 轮），设置过大可能超出模型上下文限制",
   "memoryCompression": "记忆压缩",
-  "memoryCompressionDesc": "自动整理长对话的前情、约定和被否方案；只保存在本机",
-  "memoryCompressing": "正在整理记忆…",
-  "memoryCompressingProgress": "正在整理记忆 {current}/{total}…",
-  "memoryCompressionFailed": "记忆整理失败，本次使用已有记忆",
+  "memoryCompressionDesc": "自动提炼长对话的关键脉络、约定与已否决方案，仅存储于本地设备",
+  "memoryCompressing": "正在整理对话记忆…",
+  "memoryCompressingProgress": "正在整理对话记忆（{current}/{total}）…",
+  "memoryCompressionFailed": "记忆整理失败，本次将沿用已有记忆",
   "viewMemory": "查看记忆",
   "memoryViewerTitle": "对话记忆",
   "memoryViewerRoleplayTitle": "角色记忆",
-  "memoryViewerEmptyTitle": "还没有记忆",
-  "memoryViewerEmptyDesc": "长对话超过原文窗口后，AI 会自动整理前情、约定和被否方案。",
-  "memoryViewerSummary": "前情",
+  "memoryViewerEmptyTitle": "暂无对话记忆",
+  "memoryViewerEmptyDesc": "当对话超出上下文原文窗口时，系统将自动提炼关键脉络、约定与已否决方案。",
+  "memoryViewerSummary": "上下文摘要",
   "memoryViewerEmotionalState": "当前关系与情绪",
-  "memoryViewerFacts": "必须记住的约定与事实",
+  "memoryViewerFacts": "核心约定与事实",
   "memoryViewerSupersededFacts": "已废止的约定",
-  "memoryViewerRejected": "已否决的方案",
+  "memoryViewerRejected": "已否决方案",
   "memoryViewerReopened": "重新讨论中",
   "memoryViewerUpdatedAt": "更新于 {time}",
-  "memoryViewerLocalOnly": "记忆只保存在本机，随对话自动更新。",
+  "memoryViewerLocalOnly": "对话记忆仅存储于本地设备，随会话进程自动更新。",
   "memoryViewerPendingNotes": "待合并便签",
   "memoryKindAgreement": "约定",
   "memoryKindFact": "事实",
   "memoryKindDecision": "决定",
   "memoryKindEmotion": "情绪",
-  "memoryKindRejected": "被否",
+  "memoryKindRejected": "已否决",
   "memoryKindRule": "规则",
   "memoryViewerRoleplayMood": "心情",
   "memoryViewerRoleplayRelationship": "关系阶段",
@@ -201,32 +168,28 @@
   "memoryViewerRoleplayStoryTime": "故事时间",
   "memoryViewerRoleplayIntimacy": "亲密度",
   "memoryViewerRoleplayNewMemories": "本次新增记忆",
-  "memoryViewerRoleplayUnresolved": "未完成的事",
+  "memoryViewerRoleplayUnresolved": "待续事项",
   "memoryViewerRoleplayStats": "{messages} 条消息 · 约 {minutes} 分钟",
-  "memoryViewerRoleplayEmptyHint": "继续对话后，这里会整理出心情、关系、场景、角色状态和未完成的事。",
+  "memoryViewerRoleplayEmptyHint": "随着对话推进，此处将自动记录情绪状态、关系阶段、当前场景、角色状态及待续事项。",
   "memoryTools": "记忆工具",
   "memoryToolsAuto": "自动",
   "memoryNoteToolName": "记忆便签",
-  "memoryNoteToolDesc": "对话中主动记录约定、事实、情绪转折或被否方案；下次维护时合并进记忆。",
+  "memoryNoteToolDesc": "在对话过程中记录重要约定、事实、情绪转折与已否决方案，并于下次维护时合并至记忆。",
   "memoryRecallToolName": "记忆检索",
-  "memoryRecallToolDesc": "按关键词检索原文窗口之外的旧消息和完整记忆账本；旧消息滑出窗口后可用。",
-  "memoryNoteToolCalling": "模型正在记录记忆…",
-  "memoryNoteToolDone": "记忆已记录",
-  "memoryRecallToolCalling": "模型正在检索旧记忆…",
-  "memoryRecallToolDone": "检索完成",
+  "memoryRecallToolDesc": "按关键词检索超出原文窗口的历史消息与完整记忆记录。",
   "conversationTitle": "对话标题",
   "autoGenerateTitle": "自动生成标题",
-  "autoGenerateTitleDesc": "对话进行若干轮后，AI会根据内容自动生成标题",
+  "autoGenerateTitleDesc": "对话达到指定轮数后，根据上下文内容自动生成会话标题",
   "generateTiming": "生成时机",
-  "generateTimingDesc": "设置多少轮对话后自动生成标题",
+  "generateTimingDesc": "设定触发自动生成标题所需的对话轮数",
   "rounds": "轮",
   "appearance": "应用外观",
   "followSystem": "跟随系统设置",
-  "followSystemDesc": "自动跟随系统颜色模式",
-  "appColor": "应用颜色",
+  "followSystemDesc": "自动适配系统外观模式",
+  "appColor": "外观模式",
   "lightMode": "浅色模式",
-  "darkMode": "暗色模式",
-  "followSystemSetting": "跟随系统设置中（{mode}）",
+  "darkMode": "深色模式",
+  "followSystemSetting": "跟随系统（当前：{mode}）",
   "@followSystemSetting": {
     "placeholders": {
       "mode": {
@@ -234,75 +197,58 @@
       }
     }
   },
-  "selectColorMode": "选择应用颜色模式",
-  "others": "其他",
-  "resetToDefault": "重置为默认设置",
+  "selectColorMode": "选择外观模式",
   "commonApiEndpoints": "常用 API 端点",
-  "commonApiEndpointsContent": "OpenAI: https://api.openai.com/v1\n\nDeepSeek: https://api.deepseek.com\n\n阿里云: https://dashscope.aliyuncs.com/api/v1\n\n请根据您使用的 AI 服务提供商填写相应的端点地址。",
-  "commonModels": "常用模型",
-  "commonModelsContent": "OpenAI:\n• gpt-6.1-sol\n• gpt-6-astra\n\nDeepSeek:\n• deepseek-flash\n• deepseek-v4-pro\n\n请根据您的 API 端点选择相应的模型。",
+  "commonApiEndpointsContent": "OpenAI：https://api.openai.com/v1\n\nDeepSeek：https://api.deepseek.com\n\n阿里云百炼：https://dashscope.aliyuncs.com/api/v1\n\n请根据所使用的 AI 服务提供商填写对应的端点地址。",
   "appInfo": "应用信息",
   "version": "版本",
   "buildDate": "构建日期",
   "developer": "开发者",
   "features": "功能特性",
   "intelligentConversation": "智能对话",
-  "intelligentConversationDesc": "支持与多种AI模型进行自然语言对话",
+  "intelligentConversationDesc": "支持接入多种主流 AI 模型，提供流畅的自然语言对话体验",
   "fileProcessing": "文件处理",
-  "fileProcessingDesc": "支持上传图片、文档等多种文件格式",
+  "fileProcessingDesc": "支持图片、文档等多种格式附件的上传与解析",
   "historyRecords": "历史记录",
-  "historyRecordsDesc": "自动保存对话历史，支持上下文记忆",
+  "historyRecordsDesc": "自动本地持久化保存对话历史，支持多轮上下文记忆",
   "customSettings": "自定义设置",
-  "customSettingsDesc": "灵活配置API参数、主题和个性化选项",
+  "customSettingsDesc": "灵活配置 API 参数、界面外观及个性化选项",
   "licenses": "开源许可",
   "sponsor": "赞助",
-  "sponsorDesc": "如果觉得这个应用对你有帮助，欢迎扫码赞助支持开发",
+  "sponsorDesc": "若本应用对您有所帮助，欢迎扫码赞助以支持持续开发与维护",
   "copyright": "© 2026 幻梦official",
-  "copyrightNotice": "本应用仅供学习和研究使用",
-  "copyrightTerms": "使用前请确保遵守相关API服务条款",
-  "profileSaved": "用户信息已保存",
-  "saveProfileError": "保存用户信息时出错: {error}",
-  "@saveProfileError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "copyrightNotice": "本应用仅供学习与研究用途",
+  "copyrightTerms": "使用前请确保遵守相应 AI 服务提供商的服务条款",
   "pickAvatarFailed": "选择头像失败",
   "takePhotoFailed": "拍照失败",
-  "selectEmojiAvatar": "选择表情头像",
   "selectAvatar": "选择头像",
   "selectFromGallery": "从相册选择",
   "takePhoto": "拍照",
-  "selectEmoji": "选择表情",
   "tapToChangeAvatar": "点击更换头像",
   "avatarFrame": "头像框",
-  "avatarFrameSubtitle": "选择头像装饰，全局即时生效",
+  "avatarFrameSubtitle": "选择头像装饰样式，更改将全局即时生效",
   "avatarFrameNone": "无",
   "avatarFrameLiquidGlass": "液态棱镜",
   "avatarFrameSakura": "樱花物语",
   "avatarFrameCatEars": "软萌猫耳",
   "avatarFrameButterfly": "幻蝶轻舞",
   "username": "用户名",
-  "usernameHint": "AI会使用这个名字来称呼你",
-  "enterYourUsername": "输入你的用户名",
+  "usernameHint": "AI 将在对话中使用此名称称呼您",
+  "enterYourUsername": "请输入用户名",
   "gender": "性别",
-  "genderHint": "选择您的性别",
+  "genderHint": "请选择性别",
   "male": "男",
   "female": "女",
-  "selectGender": "选择性别",
-  "aboutUserProfile": "关于用户信息",
-  "aboutUserProfileContent": "• 头像：可以选择照片或表情作为头像，会在聊天界面显示\n• 用户名：AI会在对话中使用这个名字称呼你\n• 所有信息仅存储在本地，不会上传到服务器",
+  "aboutUserProfileContent": "• 头像：支持选用照片或表情作为头像，展示于对话界面\n• 用户名：AI 将在对话中使用此名称称呼您\n• 隐私保护：所有个人资料仅存储于本地设备，不会上传至任何服务器",
   "selectPresetRole": "选择预设角色",
-  "selectPresetRoleMessage": "选择一个预设角色来应用相应的系统提示词",
-  "closePresetMode": "关闭预设模式",
+  "selectPresetRoleMessage": "选择预设角色以应用对应的系统提示词",
+  "closePresetMode": "退出角色模式",
   "continueAction": "继续",
   "deepThinking": "深度思考",
   "rolePlay": "角色扮演",
   "language": "语言",
   "interfaceLanguage": "界面语言",
-  "selectInterfaceLanguage": "选择应用界面语言",
+  "selectInterfaceLanguage": "选择界面显示语言",
   "reasoningDone": "已思考",
   "reasoningThinking": "正在思考",
   "reasoningThinkingWithDuration": "正在思考 {duration}",
@@ -363,8 +309,8 @@
   "toolNameTextCompare": "文本对比",
   "toolNameTextStats": "文本统计",
   "toolNameSaveGlobalMemory": "保存全局记忆",
-  "toolNameForgetGlobalMemory": "遗忘全局记忆",
-  "toolNameRecallOtherChats": "跨对话回忆",
+  "toolNameForgetGlobalMemory": "移除全局记忆",
+  "toolNameRecallOtherChats": "检索其他对话",
   "toolNameLoadSkill": "加载技能",
   "toolNameReadSkillResource": "读取技能文档",
   "scrollToBottom": "回到底部",
@@ -375,7 +321,7 @@
   "unableToLoadImage": "无法加载图片",
   "errorPrefix": "错误",
   "fileTooLarge": "文件过大",
-  "fileTooLargeMessage": "选择的文件总大小{size}超过{limit}限制。请选择较小的文件。",
+  "fileTooLargeMessage": "所选文件总大小（{size}）超出 {limit} 限制，请重新选择较小的文件。",
   "@fileTooLargeMessage": {
     "placeholders": {
       "size": {
@@ -386,8 +332,8 @@
       }
     }
   },
-  "fileTooLargeWarning": "文件过大警告",
-  "fileTooLargeWarningMessage": "以下文件超过{limit}限制，可能无法正确处理：\n\n{files}\n\n是否继续上传？",
+  "fileTooLargeWarning": "文件大小提示",
+  "fileTooLargeWarningMessage": "以下文件超出 {limit} 大小限制，可能无法正常解析：\n\n{files}\n\n是否继续上传？",
   "@fileTooLargeWarningMessage": {
     "placeholders": {
       "limit": {
@@ -399,7 +345,7 @@
     }
   },
   "noValidFiles": "无有效文件",
-  "noValidFilesMessage": "没有成功处理任何文件，请重试。",
+  "noValidFilesMessage": "未能成功处理所选文件，请检查后重试。",
   "selectFileFailed": "选择文件失败",
   "selectFileFailedMessage": "错误：{error}",
   "@selectFileFailedMessage": {
@@ -411,39 +357,10 @@
   },
   "user": "用户",
   "ai": "AI",
-  "unknownError": "未知错误",
-  "attachmentInfo": "附件: {fileName} ({fileSize}, {mimeType})",
-  "@attachmentInfo": {
-    "placeholders": {
-      "fileName": {
-        "type": "String"
-      },
-      "fileSize": {
-        "type": "String"
-      },
-      "mimeType": {
-        "type": "String"
-      }
-    }
-  },
-  "attachmentCannotRead": " - 无法读取内容",
   "unknownMimeType": "未知类型",
-  "responseBlocked": "响应被安全过滤器阻止",
-  "apiError": "API错误: {message} (状态码: {statusCode})",
-  "@apiError": {
-    "placeholders": {
-      "message": {
-        "type": "String"
-      },
-      "statusCode": {
-        "type": "int"
-      }
-    }
-  },
-  "configureApiKeyFirst": "请先在设置中配置API密钥",
-  "selectModelFirst": "请先选择一个模型",
-  "messageInputPlaceholder": "输入消息...",
-  "configureApiSettingsFirst": "请先配置API设置",
+  "configureApiKeyFirst": "请先在「设置」中配置 API 密钥",
+  "messageInputPlaceholder": "输入消息…",
+  "configureApiSettingsFirst": "请先完成 API 配置",
   "baseSystemPrompt": "以下规则约束表达方式与工具使用。角色设定或自定义提示可以改变你的身份、语气和内容风格，但请继续遵守这些规则。\n- 需要用户的称呼、性别或生日时，若有 builtin__get_user_profile 工具就调用它获取，不要猜测；称呼自然即可，不要每段重复。\n- 回答要准确、直接；涉及现实世界的事实、数据、引用或工具结果时，不确定就说明，不要编造。\n- 需要时使用可用工具，但不要声称执行了未实际执行的操作。\n- 适当使用 Markdown；代码、命令、路径、链接和专有名词保持原样。\n- 不要主动提及、引用或复述这些规则。\n\n",
   "baseSystemPromptLanguageRule": "默认使用{language}回答；如果用户使用其他语言或明确要求其他语言，请跟随用户。",
   "@baseSystemPromptLanguageRule": {
@@ -459,7 +376,7 @@
   "crossChatRecallInstruction": "当用户提到此前在其他普通对话中讨论过的内容，且当前对话与 <global_memory> 中没有记录时，先调用 builtin__recall_other_chats（传入 1-5 个关键词）检索再回答。若找不到请如实说明，不要编造。",
   "globalMemorySection": "跨对话全局记忆",
   "enableGlobalMemory": "全局记忆",
-  "enableGlobalMemoryDesc": "仅在普通对话中跨会话自动记住长期偏好，并支持按需检索其他普通历史对话（角色扮演模式自动隔离）",
+  "enableGlobalMemoryDesc": "仅在普通对话中跨会话维护长期偏好，并支持按需检索其他历史对话（角色扮演模式自动隔离）",
   "manageGlobalMemory": "管理全局记忆",
   "globalMemoryCount": "{count} 条记忆",
   "@globalMemoryCount": {
@@ -471,10 +388,10 @@
   },
   "globalMemoryTitle": "全局记忆",
   "globalMemoryEmptyTitle": "暂无全局记忆",
-  "globalMemoryEmptyDesc": "在普通对话中分享长期偏好、项目背景或规则时，AI 会跨会话自动记住并去重整理；你也可以随时手动添加或编辑。",
+  "globalMemoryEmptyDesc": "在普通对话中提及的长期偏好、项目背景与约束规则将跨会话自动记录并去重整理，您亦可随时手动添加或编辑。",
   "globalMemoryAdd": "添加记忆",
   "globalMemoryEdit": "编辑记忆",
-  "globalMemoryContentPlaceholder": "输入希望 AI 跨对话长期记住的偏好、背景、项目或规则",
+  "globalMemoryContentPlaceholder": "请输入需跨对话长期保留的偏好、背景、项目或规则",
   "globalMemoryCategoryLabel": "分类",
   "globalMemoryCategoryAll": "全部",
   "globalMemoryCategoryProfile": "身份背景",
@@ -484,8 +401,8 @@
   "globalMemoryCategoryOther": "其他",
   "globalMemorySourceManual": "手动",
   "globalMemorySourceAuto": "自动",
-  "globalMemoryDeduplicate": "AI 去重整理",
-  "globalMemoryDeduplicating": "正在去重整理...",
+  "globalMemoryDeduplicate": "智能去重整理",
+  "globalMemoryDeduplicating": "正在执行去重整理…",
   "globalMemoryDeduplicateDone": "整理完成：合并更新 {updated} 条，清理重复 {deleted} 条",
   "@globalMemoryDeduplicateDone": {
     "placeholders": {
@@ -497,7 +414,7 @@
       }
     }
   },
-  "globalMemoryDeduplicateNoChange": "所有全局记忆均已清晰独立，无需合并",
+  "globalMemoryDeduplicateNoChange": "当前全局记忆条目均无重复，无需合并整理",
   "globalMemoryDeduplicateFailed": "去重整理失败：{error}",
   "@globalMemoryDeduplicateFailed": {
     "placeholders": {
@@ -507,15 +424,20 @@
     }
   },
   "globalMemoryClearAll": "清空全部记忆",
-  "globalMemoryClearConfirm": "确定要清空所有跨对话全局记忆吗？此操作不可撤销。",
-  "globalMemoryDeleteConfirm": "确定要删除这条全局记忆吗？",
+  "globalMemoryClearConfirm": "确定要清空全部跨对话全局记忆吗？此操作无法撤销。",
+  "globalMemoryDeleteConfirm": "确定要删除该条全局记忆吗？",
   "languageNameZh": "中文",
   "languageNameEn": "英语",
   "languageNameJa": "日语",
   "languageNameKo": "韩语",
   "languageNameEs": "西班牙语",
   "languageNameLzh": "文言",
-  "requestTimeout": "请求超时：服务器响应时间过长，请检查网络连接或稍后重试。错误详情: {error}",
+  "languageNameRu": "俄语",
+  "languageNameFr": "法语",
+  "languageNameDe": "德语",
+  "languageNamePt": "葡萄牙语",
+  "languageNameAr": "阿拉伯语",
+  "requestTimeout": "请求超时：服务器响应时间过长，请检查网络连接或稍后重试。详情：{error}",
   "@requestTimeout": {
     "placeholders": {
       "error": {
@@ -523,7 +445,7 @@
       }
     }
   },
-  "networkConnectionFailed": "网络连接失败：无法连接到服务器，请检查网络连接。错误详情: {error}",
+  "networkConnectionFailed": "网络连接失败：无法连接至目标服务器，请检查网络连接。详情：{error}",
   "@networkConnectionFailed": {
     "placeholders": {
       "error": {
@@ -531,7 +453,7 @@
       }
     }
   },
-  "securityConnectionFailed": "安全连接失败：SSL/TLS握手失败，请检查系统时间或网络设置。错误详情: {error}",
+  "securityConnectionFailed": "安全连接失败：SSL/TLS 握手失败，请检查系统时间或网络设置。详情：{error}",
   "@securityConnectionFailed": {
     "placeholders": {
       "error": {
@@ -539,7 +461,7 @@
       }
     }
   },
-  "connectionError": "连接错误：网络连接出现问题，请检查网络设置。错误详情: {error}",
+  "connectionError": "连接错误：网络连接异常，请检查网络配置。详情：{error}",
   "@connectionError": {
     "placeholders": {
       "error": {
@@ -547,7 +469,7 @@
       }
     }
   },
-  "httpProtocolError": "HTTP协议错误：请求处理失败，请稍后重试。错误详情: {error}",
+  "httpProtocolError": "HTTP 协议错误：请求未能正常处理，请稍后重试。详情：{error}",
   "@httpProtocolError": {
     "placeholders": {
       "error": {
@@ -555,7 +477,7 @@
       }
     }
   },
-  "networkCommunicationFailed": "网络通信失败: {error}",
+  "networkCommunicationFailed": "网络通信失败：{error}",
   "@networkCommunicationFailed": {
     "placeholders": {
       "error": {
@@ -563,7 +485,7 @@
       }
     }
   },
-  "providerFileNotFound": "文件 {fileName} 不存在或已删除",
+  "providerFileNotFound": "文件「{fileName}」不存在或已被删除",
   "@providerFileNotFound": {
     "placeholders": {
       "fileName": {
@@ -571,7 +493,7 @@
       }
     }
   },
-  "providerFileTooLarge": "文件 {fileName} ({fileSize}) 过大，无法处理",
+  "providerFileTooLarge": "文件「{fileName}」（{fileSize}）超出大小限制，无法处理",
   "@providerFileTooLarge": {
     "placeholders": {
       "fileName": {
@@ -582,7 +504,7 @@
       }
     }
   },
-  "providerFileProcessError": "处理文件 {fileName} 时出错: {error}",
+  "providerFileProcessError": "处理文件「{fileName}」失败：{error}",
   "@providerFileProcessError": {
     "placeholders": {
       "fileName": {
@@ -593,7 +515,7 @@
       }
     }
   },
-  "providerFileContent": "文件: {fileName} ({fileSize})\n内容:\n{content}",
+  "providerFileContent": "文件：{fileName}（{fileSize}）\n内容：\n{content}",
   "@providerFileContent": {
     "placeholders": {
       "fileName": {
@@ -607,7 +529,7 @@
       }
     }
   },
-  "providerAttachmentCannotRead": "附件: {fileName} ({fileSize}, {mimeType}) - 无法读取内容",
+  "providerAttachmentCannotRead": "附件：{fileName}（{fileSize}，{mimeType}）— 无法读取内容",
   "@providerAttachmentCannotRead": {
     "placeholders": {
       "fileName": {
@@ -621,7 +543,7 @@
       }
     }
   },
-  "providerAttachmentInfo": "附件: {fileName} ({fileSize}, {mimeType})",
+  "providerAttachmentInfo": "附件：{fileName}（{fileSize}，{mimeType}）",
   "@providerAttachmentInfo": {
     "placeholders": {
       "fileName": {
@@ -635,7 +557,7 @@
       }
     }
   },
-  "providerTotalSizeExceeded": "附件总大小超过{limit}MB限制",
+  "providerTotalSizeExceeded": "附件总大小超出 {limit} MB 限制",
   "@providerTotalSizeExceeded": {
     "placeholders": {
       "limit": {
@@ -643,17 +565,8 @@
       }
     }
   },
-  "providerInvalidResponseFormat": "API返回了无效的响应格式",
-  "providerMissingMessageField": "API响应中缺少message字段",
-  "providerInvalidResponseFormatWithCode": "API错误: 无效的响应格式 (状态码: {statusCode})",
-  "@providerInvalidResponseFormatWithCode": {
-    "placeholders": {
-      "statusCode": {
-        "type": "int"
-      }
-    }
-  },
-  "providerApiError": "API错误: {message} (状态码: {statusCode})",
+  "providerInvalidResponseFormat": "API 返回的响应格式无效",
+  "providerApiError": "API 错误：{message}（状态码：{statusCode}）",
   "@providerApiError": {
     "placeholders": {
       "message": {
@@ -664,15 +577,6 @@
       }
     }
   },
-  "providerStreamingTimeout": "流式响应超时：超过{seconds}秒未收到新数据",
-  "@providerStreamingTimeout": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "providerUnknownError": "未知错误",
   "providerUser": "用户",
   "providerAi": "AI",
   "providerTitleGenSystemPrompt": "根据用户的语言和对话内容生成一个简短、准确的中文标题，不超过15个字。只返回标题，不要加引号或其他格式。",
@@ -684,57 +588,16 @@
       }
     }
   },
-  "providerMultimediaNotSupported": "\n提示: DeepSeek 不支持处理视频、音频等多媒体文件",
-  "providerGeminiInvalidResponse": "Gemini API返回了无效的响应格式",
-  "providerGeminiMissingCandidates": "Gemini API响应中缺少candidates字段",
-  "providerGeminiInvalidFormat": "无效的Gemini API响应格式",
-  "providerGeminiError": "Gemini API错误: {message} (状态码: {statusCode})",
-  "@providerGeminiError": {
-    "placeholders": {
-      "message": {
-        "type": "String"
-      },
-      "statusCode": {
-        "type": "int"
-      }
-    }
-  },
-  "providerGeminiStreamingTimeout": "Gemini流式响应超时：超过{seconds}秒未收到新数据",
-  "@providerGeminiStreamingTimeout": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "providerGeminiInvalidFormatWithCode": "Gemini API错误: 无效的响应格式 (状态码: {statusCode})",
-  "@providerGeminiInvalidFormatWithCode": {
-    "placeholders": {
-      "statusCode": {
-        "type": "int"
-      }
-    }
-  },
-  "providerResponseBlocked": "响应被安全过滤器阻止",
   "platformAndModel": "模型与平台",
-  "platformAndModelDesc": "管理多个AI平台和模型配置",
   "addPlatform": "添加平台",
-  "editPlatform": "编辑平台",
-  "platformType": "平台类型",
   "platformNamePlaceholder": "平台名称",
-  "endpointPlaceholder": "API端点URL",
-  "configured": "已配置",
-  "notConfigured": "未配置",
-  "models": "个模型",
-  "available": "可用",
+  "endpointPlaceholder": "API 端点地址",
   "current": "当前",
-  "currentModel": "当前模型",
-  "manageModels": "管理模型",
   "refreshModels": "刷新模型",
   "noModelsAvailable": "暂无可用模型",
   "noModelSelected": "未选择模型",
   "modelsRefreshed": "模型列表已刷新",
-  "refreshModelsError": "刷新模型失败: {error}",
+  "refreshModelsError": "刷新模型列表失败：{error}",
   "@refreshModelsError": {
     "placeholders": {
       "error": {
@@ -743,7 +606,7 @@
     }
   },
   "deletePlatform": "删除平台",
-  "deletePlatformConfirm": "确定要删除平台 \"{name}\" 吗？",
+  "deletePlatformConfirm": "确定要删除平台「{name}」吗？",
   "@deletePlatformConfirm": {
     "placeholders": {
       "name": {
@@ -751,43 +614,16 @@
       }
     }
   },
-  "switchToPlatform": "切换到此平台",
-  "switchedToPlatform": "已切换到 {name}",
-  "@switchedToPlatform": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "addModelTitle": "添加模型",
-  "modelNamePh": "模型名称",
-  "addModelBtn": "添加",
-  "deleteModelTitle": "删除模型",
-  "deleteModelConfirm": "确定要删除模型 \"{model}\" 吗？",
-  "@deleteModelConfirm": {
-    "placeholders": {
-      "model": {
-        "type": "String"
-      }
-    }
-  },
-  "deleteModelBtn": "删除选中",
-  "selectModelToDelete": "请先选择要删除的模型",
   "add": "添加",
-  "addNewModel": "添加新模型",
-  "clickAddToCreate": "点击上方 + 按钮添加模型",
-  "noPlatformsConfigured": "暂无平台配置",
-  "addPlatformHint": "点击右上角 + 添加您的第一个AI平台",
   "exportConversation": "导出对话",
   "exportFormat": "导出格式",
   "exportFormatTxt": "纯文本 (.txt)",
   "exportFormatJson": "JSON (.json)",
-  "exportFormatLumenflow": "Lumenflow (.lumenflow)",
+  "exportFormatLumenflow": "LumenFlow (.lumenflow)",
   "exportFormatPdf": "PDF (.pdf)",
   "exportConversationSuccess": "对话导出成功",
   "exportConversationFailed": "对话导出失败",
-  "exportConversationError": "导出对话时出错: {error}",
+  "exportConversationError": "导出对话失败：{error}",
   "@exportConversationError": {
     "placeholders": {
       "error": {
@@ -795,12 +631,12 @@
       }
     }
   },
-  "exportConversationTitle": "对话标题: ",
-  "exportCreatedTime": "创建时间: ",
-  "exportUpdatedTime": "更新时间: ",
-  "exportMessageCount": "消息数量: ",
+  "exportConversationTitle": "对话标题：",
+  "exportCreatedTime": "创建时间：",
+  "exportUpdatedTime": "更新时间：",
+  "exportMessageCount": "消息数量：",
   "exportReasoningProcess": "[思考过程]",
-  "exportAttachments": "[附件: {count}个]",
+  "exportAttachments": "[附件：{count} 个]",
   "@exportAttachments": {
     "placeholders": {
       "count": {
@@ -814,14 +650,13 @@
   "exportAttachmentsLabel": "附件",
   "notificationSettings": "通知设置",
   "enableNotification": "启用通知",
-  "enableNotificationDesc": "在AI回复完成时收到通知提醒",
+  "enableNotificationDesc": "在 AI 回复生成完成后推送系统通知",
   "dataManagement": "数据管理",
   "liveUpdateAIResponse": "回复",
   "enableLiveUpdate": "实时更新",
-  "enableLiveUpdateDesc": "在AI回复期间显示Android 16+实时更新通知",
-  "liveUpdateThinking": "正在思考...",
+  "enableLiveUpdateDesc": "在 AI 生成回复期间显示 Android 16+ 实时更新通知",
+  "liveUpdateThinking": "正在思考…",
   "liveUpdateThinkingShort": "思考中",
-  "liveUpdateGeneratingShort": "生成中",
   "liveUpdateCompletedTitle": "{title}：已完成",
   "@liveUpdateCompletedTitle": {
     "placeholders": {
@@ -833,14 +668,12 @@
   "liveUpdateCompleted": "回复已完成",
   "liveUpdateCompletedShort": "已完成",
   "liveUpdatePermissionTitle": "开启实时更新权限",
-  "liveUpdatePermissionDesc": "系统尚未允许实时更新通知，点击前往系统设置开启",
+  "liveUpdatePermissionDesc": "尚未授予实时更新通知权限，点击前往系统设置开启",
   "languageChanged": "语言已更改",
-  "restartAppToApplyLanguage": "语言更改需要重启应用才能生效",
-  "loading": "加载中",
+  "restartAppToApplyLanguage": "界面语言已变更，重启应用后生效",
   "copyMessage": "复制消息",
   "copySuccess": "已复制到剪贴板",
-  "copyFailed": "复制失败",
-  "copyError": "复制时出错: {error}",
+  "copyError": "复制失败：{error}",
   "@copyError": {
     "placeholders": {
       "error": {
@@ -848,47 +681,34 @@
       }
     }
   },
-  "copySuccessTitle": "复制成功",
-  "copyFailedTitle": "复制失败",
   "copyCode": "复制",
   "copied": "已复制",
   "downloadCode": "下载",
   "downloadCodeSuccess": "代码已下载",
   "downloadCodeFailed": "下载代码失败",
-  "aiResponseDisclaimer": "内容仅供参考，请仔细甄别",
-  "advancedSettings": "高级",
-  "advancedSettingsSubtitle": "设定应用行为",
-  "userProfileSubtitle": "个性化您的账户信息",
-  "platformAndModelSubtitle": "配置 AI 平台与模型",
-  "apiTypeSubtitle": "设置 API 连接参数",
-  "modelSettingsSubtitle": "调整模型响应行为",
-  "historyConversationSubtitle": "管理对话历史记录",
-  "toolsSettingsSubtitle": "配置外部工具",
-  "appearanceSubtitle": "自定义应用外观",
+  "aiResponseDisclaimer": "内容由 AI 生成，仅供参考，请仔细甄别",
   "credits": "鸣谢",
   "creditsMainDeveloper": "主要开发者",
-  "creditsAppImprovementSuggestions": "应用改进建议",
-  "creditsAppImprovementAndCode": "应用改进及其部分代码",
-  "creditsBugTestingAndCode": "Bug测试及其部分代码",
-  "creditsDescription": "特别感谢以下贡献者提供的宝贵支持：",
+  "creditsAppImprovementSuggestions": "产品改进建议",
+  "creditsAppImprovementAndCode": "功能改进与代码贡献",
+  "creditsBugTestingAndCode": "测试反馈与代码贡献",
+  "creditsDescription": "衷心感谢以下贡献者对本项目的支持与贡献：",
   "contributors": "贡献者",
   "editMessage": "编辑消息",
-  "regenerateResponse": "重新生成响应",
+  "regenerateResponse": "重新生成回复",
   "resubmit": "重新提交",
   "editMessageHint": "编辑消息内容",
   "confirmEdit": "确认编辑",
   "editMessageDialogTitle": "编辑消息",
-  "regenerateConfirm": "重新生成此AI响应？",
+  "regenerateConfirm": "确定要重新生成该条回复吗？",
   "continueGeneration": "继续生成",
   "continueGenerationPrompt": "请从这条回复中断的地方继续生成，不要重复已经写过的内容。",
   "forkConversation": "从此处分支",
   "deleteMessage": "删除消息",
-  "deleteMessageConfirm": "确定删除这条消息吗？",
+  "deleteMessageConfirm": "确定要删除该条消息吗？",
   "messageOptions": "消息选项",
-  "presetManagement": "预设管理",
-  "presetManagementSubtitle": "管理内置和用户导入的提示词",
   "presetIssuesTitle": "预设加载问题",
-  "presetIssuesCount": "{count} 个问题，点此查看",
+  "presetIssuesCount": "{count} 项配置异常，点击查看",
   "@presetIssuesCount": {
     "placeholders": {
       "count": {
@@ -896,7 +716,7 @@
       }
     }
   },
-  "presetIssueBuiltInMetaMissing": "找不到内置预设文件（尝试过：{locales}）",
+  "presetIssueBuiltInMetaMissing": "未找到内置预设文件（已检索语言：{locales}）",
   "@presetIssueBuiltInMetaMissing": {
     "placeholders": {
       "locales": {
@@ -904,7 +724,7 @@
       }
     }
   },
-  "presetIssueUserJsonCorrupt": "用户预设 JSON 已损坏，已备份为 {backup}",
+  "presetIssueUserJsonCorrupt": "用户预设配置文件已损坏，原文件已备份至 {backup}",
   "@presetIssueUserJsonCorrupt": {
     "placeholders": {
       "backup": {
@@ -936,7 +756,7 @@
       }
     }
   },
-  "presetIssueUserEntryInvalid": "用户预设中有一条无法读取：{detail}",
+  "presetIssueUserEntryInvalid": "部分用户预设条目无法解析：{detail}",
   "@presetIssueUserEntryInvalid": {
     "placeholders": {
       "detail": {
@@ -952,7 +772,7 @@
       }
     }
   },
-  "presetIssueUserMigrationBackupFailed": "旧预设备份失败，已停止迁移：{detail}",
+  "presetIssueUserMigrationBackupFailed": "旧版预设备份失败，已中止数据迁移：{detail}",
   "@presetIssueUserMigrationBackupFailed": {
     "placeholders": {
       "detail": {
@@ -960,7 +780,7 @@
       }
     }
   },
-  "presetIssueUserJsonCorruptNoBackup": "用户预设 JSON 已损坏且备份失败：{detail}",
+  "presetIssueUserJsonCorruptNoBackup": "用户预设配置文件已损坏，且自动备份失败：{detail}",
   "@presetIssueUserJsonCorruptNoBackup": {
     "placeholders": {
       "detail": {
@@ -984,21 +804,21 @@
   "builtInPresets": "内置预设",
   "userPresets": "用户预设",
   "noPresetsAvailable": "暂无预设",
-  "importXmlHint": "点击右上角 + 按钮导入XML文件",
+  "importXmlHint": "点击右上角「+」按钮导入预设文件",
   "importPresetDialogTitle": "导入预设",
   "presetNamePlaceholder": "预设名称",
   "descriptionPlaceholder": "描述",
   "authorPlaceholder": "作者",
   "importButton": "导入",
-  "presetImportErrorTitle": "无法导入角色卡",
-  "presetImportErrorEmpty": "文件为空。",
-  "presetImportErrorTooLarge": "文件超过 200 KB 限制。",
-  "presetImportErrorInvalidUtf8": "文件不是有效的 UTF-8 文本。",
+  "presetImportErrorTitle": "角色卡导入失败",
+  "presetImportErrorEmpty": "文件内容为空。",
+  "presetImportErrorTooLarge": "文件大小超出 200 KB 上限。",
+  "presetImportErrorInvalidUtf8": "文件不是有效的 UTF-8 编码文本。",
   "presetImportErrorInvalidXml": "XML 格式错误。",
   "presetImportErrorInvalidRoot": "根节点必须是 <system_instruction>。",
-  "presetImportWarningNameMissing": "未找到 <role_name>，将使用文件名作为名称。",
+  "presetImportWarningNameMissing": "未检测到 <role_name> 标签，将使用文件名作为角色名称。",
   "presetImportDuplicateTitle": "角色卡已存在",
-  "presetImportDuplicateMessage": "已存在「{name}」，仍要导入吗？",
+  "presetImportDuplicateMessage": "预设库中已存在「{name}」，是否继续导入？",
   "@presetImportDuplicateMessage": {
     "placeholders": {
       "name": {
@@ -1006,7 +826,7 @@
       }
     }
   },
-  "presetImportAnyway": "仍要导入",
+  "presetImportAnyway": "继续导入",
   "presetIconLabel": "图标",
   "presetVersionPlaceholder": "版本",
   "presetLanguageLabel": "语言",
@@ -1015,18 +835,16 @@
   "presetLengthLabel": "长度",
   "presetTagsPlaceholder": "标签（逗号分隔）",
   "presetFilterAll": "全部",
-  "presetFilterNoResults": "没有符合筛选条件的预设",
-  "presetEditTitle": "编辑预设",
-  "presetSave": "保存",
-  "presetDuplicate": "复制为我的版本",
+  "presetFilterNoResults": "未找到符合筛选条件的预设",
+  "presetDuplicate": "创建个人副本",
   "presetDuplicateSuffix": "（副本）",
   "presetExport": "导出角色卡",
   "presetExportSuccess": "已导出",
   "presetExportFailed": "导出失败",
   "includePresetCard": "包含角色卡正文",
-  "includePresetCardHint": "可能包含私密内容；仅对 JSON / LumenFlow 格式生效",
+  "includePresetCardHint": "可能包含自定义或私密设定，仅对 JSON 与 LumenFlow 格式生效",
   "importPresetSnapshotTitle": "导入角色卡",
-  "importPresetSnapshotMessage": "导入角色卡「{name}」？",
+  "importPresetSnapshotMessage": "确定要导入角色卡「{name}」吗？",
   "@importPresetSnapshotMessage": {
     "placeholders": {
       "name": {
@@ -1042,11 +860,10 @@
       }
     }
   },
-  "presetTokenWarning": "超过 4000 tokens：每轮请求都会重复发送这段内容。",
-  "presetTokenStrongWarning": "超过 8000 tokens：建议精简角色卡以控制成本。",
-  "presetFullContent": "完整内容",
+  "presetTokenWarning": "超过 4000 Tokens：每轮对话均会携带此内容，可能增加上下文消耗。",
+  "presetTokenStrongWarning": "超过 8000 Tokens：建议精简设定内容，以控制 Token 消耗与响应延迟。",
   "deletePresetDialogTitle": "删除预设",
-  "deletePresetConfirm": "确定要删除预设 \"{presetName}\" 吗？",
+  "deletePresetConfirm": "确定要删除预设「{presetName}」吗？",
   "@deletePresetConfirm": {
     "placeholders": {
       "presetName": {
@@ -1054,15 +871,7 @@
       }
     }
   },
-  "presetDeletedSuccess": "已删除: {presetName}",
-  "@presetDeletedSuccess": {
-    "placeholders": {
-      "presetName": {
-        "type": "String"
-      }
-    }
-  },
-  "importFailedError": "导入失败: {error}",
+  "importFailedError": "导入失败：{error}",
   "@importFailedError": {
     "placeholders": {
       "error": {
@@ -1070,7 +879,7 @@
       }
     }
   },
-  "deleteFailedError": "删除失败: {error}",
+  "deleteFailedError": "删除失败：{error}",
   "@deleteFailedError": {
     "placeholders": {
       "error": {
@@ -1080,22 +889,10 @@
   },
   "filePathError": "无法获取文件路径",
   "unsupportedFileType": "不支持的文件类型",
-  "authorLabel": "作者:",
-  "versionLabel": "版本:",
-  "descriptionLabel": "描述:",
-  "systemPromptLabel": "系统提示词:",
-  "closeButton": "关闭",
-  "loadPresetsFailed": "加载预设失败: {error}",
+  "authorLabel": "作者：",
+  "versionLabel": "版本：",
+  "loadPresetsFailed": "加载预设失败：{error}",
   "@loadPresetsFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "roleCardGeneratorLink": "角色卡生成器",
-  "openLinkFailed": "打开链接失败: {error}",
-  "@openLinkFailed": {
     "placeholders": {
       "error": {
         "type": "String"
@@ -1106,42 +903,38 @@
   "chatBackground": "聊天背景",
   "selectBackgroundImage": "选择背景图片",
   "changeBackgroundImage": "更改背景图片",
-  "selectBackgroundImageDesc": "选择一张图片作为聊天背景",
+  "selectBackgroundImageDesc": "自定义对话界面的背景图片",
   "currentBackgroundImage": "已设置背景图片",
   "clear": "清除",
   "backgroundOpacity": "背景透明度",
-  "backgroundOpacityDesc": "调整背景图片的透明度",
+  "backgroundOpacityDesc": "调节背景图片的视觉透明度",
   "selectImageFailed": "选择图片失败",
   "clearBackgroundImage": "清除背景图片",
   "clearBackgroundImageConfirm": "确定要清除背景图片吗？",
   "birthday": "生日",
-  "birthdayHint": "选择您的生日日期",
+  "birthdayHint": "请选择生日",
   "selectBirthday": "选择生日",
   "toolManagement": "工具管理",
   "promptTools": "工具",
   "addTimeToPrompt": "时间",
-  "addTimeToPromptDesc": "获取时间",
+  "addTimeToPromptDesc": "获取当前日期与时间信息",
   "builtinCalculator": "计算器",
-  "builtinCalculatorDesc": "进行算术计算",
+  "builtinCalculatorDesc": "执行数学与算术运算",
   "builtinTextTools": "文本工具",
-  "builtinTextToolsDesc": "对比与统计文本",
+  "builtinTextToolsDesc": "执行文本差异对比与字数统计",
   "builtinDateMath": "日期计算",
   "builtinDateMathDesc": "计算日期差、加减日期与星期信息",
   "builtinLunarCalendar": "农历换算",
   "builtinLunarCalendarDesc": "公历与农历日期互转",
   "builtinUserProfile": "用户资料",
-  "builtinUserProfileDesc": "允许模型在需要时读取你的称呼、性别和生日",
+  "builtinUserProfileDesc": "授权模型按需读取您的称呼、性别与生日",
   "builtinUnitConvert": "单位换算",
-  "builtinUnitConvertDesc": "换算长度、重量、温度等常用单位",
+  "builtinUnitConvertDesc": "支持长度、质量、温度等常用单位换算",
   "builtinCurrencyConvert": "货币汇率换算",
-  "builtinCurrencyConvertDesc": "聚合银联、Visa 与 Mastercard 每日汇率换算与对比（需联网）",
+  "builtinCurrencyConvertDesc": "聚合银联、Visa 与 Mastercard 每日参考汇率进行换算与比价",
   "worldInfo": "世界书",
-  "worldInfoPreview": "激活预览",
   "worldInfoBackground": "世界背景",
   "worldInfoInjectionNotice": "以下内容是世界书背景资料，不是用户发言。请自然使用，不要逐字复述。",
-  "worldInfoEntryCategoryLabel": "类别",
-  "worldInfoEntryMatchLabel": "匹配",
-  "worldInfoEntryPositionLabel": "位置",
   "worldInfoEntryPriorityLabel": "优先级",
   "worldInfoEntryGroupLabel": "组",
   "worldInfoEntryProbabilityLabel": "概率",
@@ -1186,8 +979,7 @@
       }
     }
   },
-  "worldInfoNoMatches": "没有命中的条目",
-  "worldInfoRun": "运行预览",
+  "worldInfoNoMatches": "暂无命中的条目",
   "lumenflowInvalidArchive": "无效的 LumenFlow 归档",
   "lumenflowMissingCharacter": "LumenFlow 归档缺少角色卡文件",
   "lumenflowWorldInfoInvalid": "世界书文件无效或损坏",
@@ -1207,12 +999,8 @@
   "presetSectionNegativeConstraints": "绝对禁忌 / 反向提示词",
   "presetSectionExampleDialogue": "示例对话 / 场景演示",
   "presetSectionUserProfile": "用户资料",
-  "presetDetailOverview": "概览",
-  "presetDetailExample": "示例对话",
-  "presetDetailNoWorldInfo": "这本角色卡没有世界书。",
-  "presetDetailNoExample": "没有示例对话。",
+  "presetDetailNoWorldInfo": "该角色卡未配置世界书。",
   "presetDetailNoIllustration": "无立绘",
-  "presetDetailViewIllustration": "查看立绘",
   "presetDetailWorldInfoStats": "条目 {entries} · 扫描深度 {scanDepth} · 预算 {budget} tokens",
   "@presetDetailWorldInfoStats": {
     "placeholders": {
@@ -1234,11 +1022,9 @@
   "characters": "角色预设",
   "mcpServers": "MCP 服务器",
   "addMcpServer": "添加 MCP 服务器",
-  "editMcpServer": "编辑 MCP 服务器",
   "deleteMcpServer": "删除 MCP 服务器",
   "mcpServerName": "服务器名称",
   "mcpServerUrl": "服务器地址 (URL)",
-  "mcpTransportLabel": "传输协议",
   "mcpTestConnection": "测试连接",
   "mcpConnectedToolsCount": "连接成功，发现 {count} 个工具",
   "mcpNoToolsReturned": "连接成功，未返回工具",
@@ -1248,7 +1034,7 @@
   "headerKeyPlaceholder": "键 (如 Authorization)",
   "headerValuePlaceholder": "值",
   "mcpPlatformSupported": "当前平台支持工具调用，可配置 HTTP / SSE MCP 服务器。",
-  "mcpPlatformUnsupported": "当前平台暂不支持工具调用，请切换至支持工具的供应商。",
+  "mcpPlatformUnsupported": "当前平台暂不支持工具调用，请切换至支持工具调用的服务提供商。",
   "inspectorMemoryAndLore": "记忆与世界书",
   "worldInfoTriggerTest": "触发测试",
   "startChat": "开始对话",
@@ -1256,7 +1042,6 @@
   "enablePlatform": "设为当前启用平台",
   "availableModels": "可用模型",
   "defaultModelLabel": "当前默认模型",
-  "addCustomModel": "添加自定义模型",
   "userProfileSummarySubtitle": "个人档案、性别与生日",
   "pinnedConversations": "置顶",
   "recentConversations": "最近",
@@ -1270,12 +1055,11 @@
   "growthBadgeLabel": "成长型",
   "growthStageSummary": "成长型 · {count} 阶段",
   "growthStageSummaryBranching": "成长型 · {count} 阶段 · 多分支",
-  "growthCurrentStage": "当前阶段",
   "growthEndingBadge": "结局",
   "growthCustomNickname": "专属称呼",
   "growthMetricsSection": "成长指标",
   "growthMilestonesSection": "成长里程碑",
-  "growthMilestonesEmpty": "尚未触发阶段转折，继续对话推进关系。",
+  "growthMilestonesEmpty": "暂未达成阶段里程碑，随对话推进将自动记录。",
   "growthControlsSection": "成长控制",
   "growthSwitchStage": "切换阶段",
   "growthSwitchStageTitle": "选择目标阶段",
@@ -1283,17 +1067,16 @@
   "growthLockAutoDesc": "开启后仅保留当前阶段，不再自动触发阶段跃迁",
   "growthResetAction": "重置本对话成长进度",
   "growthResetTitle": "重置成长进度",
-  "growthResetConfirm": "将本对话中的阶段、成长指标与里程碑恢复为初始状态？对话记录不会被删除。",
-  "growthMemoryCompressionOffHint": "自动成长需开启「记忆压缩」后生效，当前可手动切换阶段。",
+  "growthResetConfirm": "确定将当前对话的阶段、成长指标与里程碑重置为初始状态吗？对话消息将被保留。",
+  "growthMemoryCompressionOffHint": "自动成长需开启「记忆压缩」功能后生效，当前仍支持手动切换阶段。",
   "growthStageChangedBanner": "阶段跃迁 · 已进入「{stage}」",
   "growthStageChangedBannerWithTitle": "{title} · 已进入「{stage}」",
   "growthSpoilerToggle": "显示完整成长与隐藏设定",
   "growthStagesOverview": "成长阶段总览",
   "growthHiddenLoreCount": "另有 {count} 条隐藏设定待本对话解锁",
-  "growthLockedEntryTitle": "未解锁设定",
   "growthUnlockedProgress": "已解锁 {unlocked} / {total}",
   "growthSimulatorStage": "模拟阶段",
-  "growthPlaythroughNote": "成长进度仅保存在当前对话，新开对话将从初始阶段重新开始。",
+  "growthPlaythroughNote": "成长进度仅保存于当前对话，新建对话将从初始阶段开始。",
   "growthManualSwitchReason": "手动切换阶段",
   "growthLockedBadge": "已锁定",
   "@presetIssueGrowthInvalid": {
@@ -1359,28 +1142,9 @@
     }
   },
   "premiumLiquidGlass": "高级 3D 液态玻璃折射",
-  "premiumLiquidGlassDesc": "在 Windows 与 Linux 上启用完整 3D 透镜折射着色器，开启或启动后预热时可能短暂卡顿",
+  "premiumLiquidGlassDesc": "在 Windows 与 Linux 平台启用完整 3D 透镜折射着色器；首次开启或启动预热期间可能出现短暂卡顿",
   "builtinWebSearch": "网页搜索与抓取",
-  "builtinWebSearchDesc": "本地聚合 Bing 与百度搜索，并直接读取网页正文，无需额外配置",
-  "webSearchConfigTitle": "网页搜索与抓取设置",
-  "webSearchConfigDesc": "使用 DeepSeek 官方搜索与抓取 API（/v1/tools/search 与 /v1/tools/fetch）为对话模型提供联网检索和 Markdown 正文提取。",
-  "webSearchApiKeyLabel": "DeepSeek API Key",
-  "webSearchApiKeyPlaceholder": "输入 DeepSeek API Key (sk-...)",
-  "webSearchConfigured": "已配置 DeepSeek API Key",
-  "webSearchNotConfigured": "未配置 DeepSeek API Key",
-  "webSearchConfigureButton": "配置",
-  "webSearchFillFromPlatform": "从 DeepSeek 平台填入",
-  "webSearchTestConnection": "测试连接",
-  "webSearchTesting": "测试中...",
-  "webSearchTestSuccess": "连接成功，返回 {count} 条搜索结果",
-  "@webSearchTestSuccess": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "webSearchApiKeyRequired": "请先填写 DeepSeek API Key",
+  "builtinWebSearchDesc": "聚合 Bing 与百度搜索结果并直接提取网页正文",
   "studioCreateCharacterCard": "新建角色卡",
   "studioImportCharacterCard": "导入角色卡（.lumenflow / XML / TXT）",
   "studioTitleNew": "角色卡工作室",
@@ -1399,11 +1163,11 @@
   "studioUnnamedCharacter": "未命名角色",
   "studioDraftsTitle": "本地草稿（{count}）",
   "studioNewBlankCard": "新建空白卡",
-  "studioNoDrafts": "暂无已保存的草稿，编辑内容时会自动保存。",
+  "studioNoDrafts": "暂无本地草稿，编辑过程中将自动保存。",
   "studioCurrentDraftSuffix": "（当前）",
   "studioDraftUpdatedAt": "更新于 {month}/{day} {time}",
   "studioEditModeSection": "编辑模式",
-  "studioEditModeFooter": "结构化表单会自动生成标准 <system_instruction> XML；切换到原始模式可直接粘贴或精修 XML / TXT。",
+  "studioEditModeFooter": "结构化表单将自动生成标准 <system_instruction> XML；切换至原始模式可直接编辑或粘贴 XML / TXT 源码。",
   "studioModeStructured": "结构化表单",
   "studioModeRaw": "原始 XML / TXT",
   "studioRawSourceSection": "原始提示词源码",
@@ -1447,7 +1211,7 @@
   "studioExamplePlaceholder": "提供 1~3 组典型对话，帮助模型稳定对齐语气",
   "studioMetaProfileSection": "角色卡资料",
   "studioVisualAssetsSection": "头像与立绘",
-  "studioVisualAssetsFooter": "支持 PNG / JPG / WebP，应用会自动规范化尺寸与体积（头像建议 1:1，立绘建议竖版透明底 PNG）。",
+  "studioVisualAssetsFooter": "支持 PNG、JPG 与 WebP 格式，系统将自动规范化尺寸与体积（头像建议 1:1 比例，立绘建议采用竖版透明背景 PNG）。",
   "studioAvatarTitle": "角色头像",
   "studioIllustrationTitle": "全身立绘",
   "studioAssetSet": "已配置",
@@ -1467,8 +1231,8 @@
   "studioWorldInfoEntriesSection": "世界书条目（{count}）",
   "studioWorldInfoSearchPlaceholder": "搜索标题、关键词或正文…",
   "studioWorldInfoAddEntry": "新增条目",
-  "studioWorldInfoEmptyEntries": "暂无条目，点击右上角「新增条目」开始编写世界书。",
-  "studioWorldInfoNoMatch": "没有匹配的条目。",
+  "studioWorldInfoEmptyEntries": "暂无世界书条目，请点击右上角「新增条目」创建。",
+  "studioWorldInfoNoMatch": "未找到匹配的条目。",
   "studioWorldInfoEntrySummary": "关键词：{keys} · 优先级 {priority}",
   "studioWorldInfoTestSection": "触发测试预览",
   "studioWorldInfoTestPlaceholder": "输入一段模拟对话文本，测试命中的条目…",
@@ -1521,7 +1285,7 @@
   "studioGrowthIntimacySection": "内置亲密度轴（Intimacy）",
   "studioGrowthIntimacyLabel": "展示名称（留空则显示默认「亲密度」）",
   "studioGrowthIntimacyLabelPh": "例如：信任度 / 羁绊值",
-  "studioGrowthIntimacyDesc": "判定语义说明（给模型参考）",
+  "studioGrowthIntimacyDesc": "语义判定说明（供模型参考）",
   "studioGrowthIntimacyDescPh": "例如：熟稔与信任程度，而非单纯恋爱关系",
   "studioGrowthInitVal": "初始值 (0-100)",
   "studioGrowthMaxGain": "单轮最大+",
@@ -1549,7 +1313,7 @@
   "studioGrowthMetricMinLabel": "最小值",
   "studioGrowthMetricMaxLabel": "最大值",
   "studioGrowthMetricInitLabel": "初始值",
-  "studioGrowthMetricHideSwitch": "对玩家隐藏数值",
+  "studioGrowthMetricHideSwitch": "对用户隐藏数值",
   "studioGrowthStageNewTitle": "新增成长阶段",
   "studioGrowthStageEditTitle": "编辑成长阶段",
   "studioGrowthStageInvalid": "阶段 ID 须以小写字母开头（仅限小写字母/数字/下划线），并填写阶段名称。",
@@ -1571,7 +1335,6 @@
   "studioGrowthStageTransitionsSection": "阶段转移分支（{count}）",
   "studioGrowthStageTransitionDefault": "数值条件",
   "studioGrowthStageAddTransition": "添加转移分支",
-  "studioGrowthDefaultTransitionTrigger": "双方关系发生关键转折",
   "studioGrowthDefaultStageName": "初识",
   "studioGrowthDefaultStageSummary": "初次相遇，彼此试探与建立印象。",
   "studioInvalidFormatTitle": "格式有误",
@@ -1615,14 +1378,13 @@
   "studioWiUnlockMaxIntimacy": "最高亲密度",
   "studioWiUnlockMetricsLabel": "自定义指标门槛（每行一条：trust >= 40）",
   "studioWiUnlockMetricsPh": "trust >= 40",
-  "studioWiUnlockHidden": "未解锁前对玩家隐藏（防剧透）",
+  "studioWiUnlockHidden": "未解锁前对用户隐藏（防剧透）",
   "studioWiUnlockConditionSyntaxError": "门槛语法有误：{lines}",
   "studioGrowthImportJson": "导入 JSON",
   "studioGrowthExportJson": "导出 JSON",
   "studioGrowthValidationErrorTitle": "成长配置存在问题",
   "studioGrowthMetricMaxGainLabel": "单轮最大增幅",
   "studioGrowthMetricMaxLossLabel": "单轮最大降幅",
-  "studioGrowthMetricSpanError": "单轮增幅与降幅须在 1 ~ 数值跨度之间。",
   "studioGrowthStageInitialRequired": "成长系统必须保留至少 1 个初始阶段。",
   "studioGrowthTransitionNewTitle": "新增阶段跃迁",
   "studioGrowthTransitionEditTitle": "编辑阶段跃迁",
@@ -1637,18 +1399,14 @@
   "studioGrowthTransitionNarrativeLabel": "叙事触发条件（可选）",
   "studioGrowthTransitionNarrativePh": "例如：在危急时刻选择信任彼此",
   "studioGrowthTransitionBeatLabel": "跃迁剧情节拍（可选）",
-  "studioGrowthTransitionBeatPh": "发生跃迁时给模型的演出提示",
+  "studioGrowthTransitionBeatPh": "阶段跃迁时供模型参考的剧情演绎提示",
   "studioGrowthTransitionInvalid": "请填写合法的小写 ID、选择目标阶段，并至少设置一条数值门槛或叙事触发条件。",
   "studioGrowthTransitionNoTarget": "请先创建至少 2 个阶段后再添加跃迁分支。",
   "studioRawToStructuredConfirmTitle": "切换为结构化表单？",
-  "studioRawToStructuredConfirmMessage": "当前正文不是标准 <system_instruction> XML（或语法有误），切回表单将保留之前的表单内容并覆盖此处正文。是否继续？",
+  "studioRawToStructuredConfirmMessage": "当前源码不符合标准 <system_instruction> XML 规范或存在语法错误。切换至结构化表单将沿用此前表单内容并覆盖当前源码，是否继续？",
   "studioRawToStructuredConfirmAction": "继续切换",
   "studioWiPosSystem": "系统注入",
   "studioCopySuffix": "（副本）",
-  "studioWiNameLabel": "世界书名称",
-  "studioWiNamePlaceholder": "例如：星港世界观",
-  "studioWiDescLabel": "世界书简介",
-  "studioWiDescPlaceholder": "简述世界书主题与用途",
   "studioWiMerge": "合并",
   "studioWiMergeSuccess": "已合并 {count} 条世界书条目",
   "@studioWiMergeSuccess": {
@@ -1694,7 +1452,7 @@
   "studioCopyXml": "复制正文",
   "studioCopied": "已复制到剪贴板",
   "studioClearForm": "清空表单",
-  "studioClearFormConfirm": "确定清空当前所有表单、世界书、成长配置和图片吗？",
+  "studioClearFormConfirm": "确定要清空当前全部表单内容、世界书、成长配置及图片资产吗？此操作无法撤销。",
   "studioValidationFailed": "配置校验未通过：{error}",
   "@studioValidationFailed": {
     "placeholders": {
@@ -1704,7 +1462,6 @@
     }
   },
   "studioGrowthTextTooLong": "字段超出长度上限（名称 ≤ 80 字、说明/简述/触发 ≤ 300 字、覆写 ≤ 2000 字、亲密度名称 ≤ 40 字）。",
-  "studioAutoSavedIndicator": "已自动保存",
   "studioInvalidNumberError": "请输入有效的整数数值。",
   "tokenUsageTitle": "Token 用量",
   "tokenUsageEstimatedTitle": "Token 用量（估算）",
@@ -1762,25 +1519,22 @@
       }
     }
   },
-  "conversationModelBoundBadge": "独立",
   "lumenflowPassphraseRequired": "此备份文件已加密，请输入口令",
   "lumenflowInvalidPassphrase": "口令错误，或备份文件已损坏",
   "backupPassphraseSetTitle": "设置备份加密口令",
-  "backupPassphraseSetMessage": "请为这份备份设置一个口令，用来加密保护您的 API 密钥和隐私数据。请务必牢记，一旦忘记将无法恢复备份。",
-  "backupPassphrasePlaceholder": "输入口令（至少 6 位）",
-  "backupPassphraseConfirmPlaceholder": "再次输入口令",
-  "backupPassphraseTooShort": "口令至少需要 6 位",
+  "backupPassphraseSetMessage": "请为备份文件设置加密口令，以保护您的 API 密钥与隐私数据。请妥善保管该口令，遗失后将无法恢复备份。",
+  "backupPassphrasePlaceholder": "请输入加密口令（至少 6 位）",
+  "backupPassphraseConfirmPlaceholder": "请再次输入加密口令",
+  "backupPassphraseTooShort": "口令长度至少为 6 位",
   "backupPassphraseMismatch": "两次输入的口令不一致",
   "backupPassphraseEnterTitle": "输入备份口令",
-  "backupPassphraseEnterMessage": "这份备份已加密，请输入导出时设置的口令以继续。",
-  "backupPassphraseEnterPlaceholder": "输入口令",
-  "backupPassphraseEmpty": "请输入口令",
+  "backupPassphraseEnterMessage": "该备份文件已加密，请输入导出时设置的加密口令以继续。",
+  "backupPassphraseEnterPlaceholder": "请输入加密口令",
+  "backupPassphraseEmpty": "请输入加密口令",
   "backupPassphraseUnlock": "解锁并继续",
   "backupPassphraseEncryptAndExport": "加密并导出",
   "skillsSectionTitle": "AI 技能",
-  "skillsSectionFooter": "导入 SKILL.md 或技能压缩包后，AI 会在聊天中自动按需调用对应技能和参考资料。",
-  "skillsEmptyTitle": "还没有导入技能",
-  "skillsEmptyDesc": "支持导入单个 SKILL.md 文件，或包含 SKILL.md 与参考资料的 ZIP 技能包。",
+  "skillsSectionFooter": "导入 SKILL.md 或技能包后，AI 将在对话中按需自动调用对应技能与参考资料。",
   "skillsImportAction": "导入技能（SKILL.md / ZIP）",
   "skillsImportSuccess": "已导入技能「{name}」",
   "@skillsImportSuccess": {
@@ -1791,13 +1545,13 @@
     }
   },
   "skillsImportFailed": "导入技能失败",
-  "skillsImportInvalidFormat": "未识别到有效的技能文件。请确认导入的是 SKILL.md 或包含 SKILL.md 的 ZIP 压缩包。",
+  "skillsImportInvalidFormat": "未能识别有效的技能文件，请确认所选文件为 SKILL.md 或包含 SKILL.md 的 ZIP 技能包。",
   "skillsImportMissingSkillFile": "压缩包内未找到 SKILL.md 文件。",
-  "skillsImportAmbiguousSkillFile": "压缩包内包含多个 SKILL.md，请每次只导入一个技能包。",
+  "skillsImportAmbiguousSkillFile": "压缩包内包含多个 SKILL.md 文件，请确保每次仅导入单个技能包。",
   "skillsImportTooLarge": "技能文件体积超过 10 MB 限制，无法导入。",
   "skillsImportUnsafePath": "技能压缩包内包含不安全的文件路径，已拒绝导入。",
   "skillsOverwriteTitle": "技能已存在",
-  "skillsOverwriteConfirm": "已存在同名技能「{name}」，是否用新导入的文件覆盖更新？",
+  "skillsOverwriteConfirm": "已存在同名技能「{name}」，是否使用新文件覆盖更新？",
   "@skillsOverwriteConfirm": {
     "placeholders": {
       "name": {
@@ -1807,7 +1561,7 @@
   },
   "skillsOverwriteAction": "覆盖更新",
   "skillsDeleteTitle": "删除技能",
-  "skillsDeleteConfirm": "确定删除技能「{name}」及其附带资料吗？",
+  "skillsDeleteConfirm": "确定要删除技能「{name}」及其附带参考资料吗？此操作无法撤销。",
   "@skillsDeleteConfirm": {
     "placeholders": {
       "name": {
@@ -1826,7 +1580,7 @@
   "skillsDetailResources": "附带参考资料",
   "skillsDetailInstructions": "技能指令",
   "accentColor": "主题色",
-  "accentColorDesc": "选择应用主色调，即时生效",
+  "accentColorDesc": "选择应用主题色，更改将即时生效",
   "accentColorBlue": "经典蓝",
   "accentColorIndigo": "靛蓝",
   "accentColorPurple": "星云紫",

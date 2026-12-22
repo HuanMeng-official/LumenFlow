@@ -15,9 +15,6 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get appSubtitle => '與靈犀對談';
 
   @override
-  String get chat => '對談';
-
-  @override
   String get settings => '規度';
 
   @override
@@ -81,9 +78,6 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get delete => '裁撤';
 
   @override
-  String get edit => '修訂';
-
-  @override
   String get ok => '善';
 
   @override
@@ -110,24 +104,7 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get enterConversationTitle => '賜題談名';
 
   @override
-  String get saveSuccess => '存錄已妥';
-
-  @override
-  String get settingsSaved => '規度已存';
-
-  @override
   String get saveFailed => '存錄未果';
-
-  @override
-  String saveError(String error) {
-    return '存錄生乖謬: $error';
-  }
-
-  @override
-  String get resetSettings => '返本歸元';
-
-  @override
-  String get resetSettingsConfirm => '確欲返本歸元乎？諸般規度皆將消散。';
 
   @override
   String get exportSettings => '謄錄規度';
@@ -242,55 +219,7 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get userProfile => '容貌名諱';
 
   @override
-  String get userProfileDesc => '設小像與尊號';
-
-  @override
-  String get basicSettings => '根本規度';
-
-  @override
   String get apiType => '樞機法式';
-
-  @override
-  String get openaiApi => 'OpenAI 樞機';
-
-  @override
-  String get geminiApi => 'Gemini 樞機';
-
-  @override
-  String get deepseekApi => 'DeepSeek 樞機';
-
-  @override
-  String get claudeApi => 'Claude 樞機';
-
-  @override
-  String get siliconflowApi => 'SiliconFlow 樞機';
-
-  @override
-  String get minimaxApi => 'MiniMax 樞機';
-
-  @override
-  String get zhipuApi => '智譜 樞機';
-
-  @override
-  String get kimiApi => 'Kimi 樞機';
-
-  @override
-  String get lmsApi => 'LM-Studio 樞機';
-
-  @override
-  String get grokApi => 'Grok 樞機';
-
-  @override
-  String get openrouterApi => 'OpenRouter 樞機';
-
-  @override
-  String get otherApi => '他邦樞機';
-
-  @override
-  String get mimoApi => '小米 MiMo 樞機';
-
-  @override
-  String get apiTypeDesc => '擇靈犀之門戶';
 
   @override
   String get apiEndpoint => '樞機渡口';
@@ -299,16 +228,10 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get apiEndpointPlaceholder => '賜下樞機渡口之址';
 
   @override
-  String get apiEndpointDesc => '如: https://api.openai.com/v1';
-
-  @override
   String get apiKey => '樞機符節';
 
   @override
   String get apiKeyPlaceholder => '樞機符節';
-
-  @override
-  String get apiKeyDesc => '自靈犀門戶求得之勘合符節';
 
   @override
   String get modelSettings => '法象規度';
@@ -318,9 +241,6 @@ class AppLocalizationsLzh extends AppLocalizations {
 
   @override
   String get modelPlaceholder => '賜下法象之名';
-
-  @override
-  String get modelDesc => '如: gpt-6.1-sol, deepseek-flash';
 
   @override
   String get maxTokens => '至多言數';
@@ -494,18 +414,6 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get memoryRecallToolDesc => '以關鍵詞檢原文窗外之舊言與全帳；舊言出窗後可用。';
 
   @override
-  String get memoryNoteToolCalling => '靈犀方記記憶…';
-
-  @override
-  String get memoryNoteToolDone => '記憶已記';
-
-  @override
-  String get memoryRecallToolCalling => '靈犀方檢舊憶…';
-
-  @override
-  String get memoryRecallToolDone => '檢畢';
-
-  @override
   String get conversationTitle => '對談題名';
 
   @override
@@ -550,22 +458,10 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get selectColorMode => '擇本器之明暗';
 
   @override
-  String get others => '雜項';
-
-  @override
-  String get resetToDefault => '返本歸元';
-
-  @override
   String get commonApiEndpoints => '常見樞機渡口';
 
   @override
   String get commonApiEndpointsContent => 'OpenAI: https://api.openai.com/v1\n\nDeepSeek: https://api.deepseek.com\n\n阿里雲: https://dashscope.aliyuncs.com/api/v1\n\n祈察閣下所用之靈犀門戶，填其相應渡口。';
-
-  @override
-  String get commonModels => '常見法象';
-
-  @override
-  String get commonModelsContent => 'OpenAI:\n• gpt-6.1-sol\n• gpt-6-astra\n\nDeepSeek:\n• deepseek-flash\n• deepseek-v4-pro\n\n祈察渡口以擇相應法象。';
 
   @override
   String get appInfo => '本器綱要';
@@ -625,21 +521,10 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get copyrightTerms => '啟刃前祈遵諸門戶樞機之條陳';
 
   @override
-  String get profileSaved => '閣下生平已存錄';
-
-  @override
-  String saveProfileError(String error) {
-    return '存錄生平生乖謬: $error';
-  }
-
-  @override
   String get pickAvatarFailed => '擇小像未果';
 
   @override
   String get takePhotoFailed => '寫真未果';
-
-  @override
-  String get selectEmojiAvatar => '擇面譜作小像';
 
   @override
   String get selectAvatar => '擇小像';
@@ -649,9 +534,6 @@ class AppLocalizationsLzh extends AppLocalizations {
 
   @override
   String get takePhoto => '對鏡寫真';
-
-  @override
-  String get selectEmoji => '擇面譜';
 
   @override
   String get tapToChangeAvatar => '輕觸易貌';
@@ -697,12 +579,6 @@ class AppLocalizationsLzh extends AppLocalizations {
 
   @override
   String get female => '女';
-
-  @override
-  String get selectGender => '定性別';
-
-  @override
-  String get aboutUserProfile => '生平敘略';
 
   @override
   String get aboutUserProfileContent => '• 小像：可擇畫像或面譜，示於對談之卷首\n• 尊號：靈犀對答時以此相稱\n• 諸般底細皆藏於本地，不登聞於雲端';
@@ -880,32 +756,10 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get ai => '靈犀';
 
   @override
-  String get unknownError => '無名之謬';
-
-  @override
-  String attachmentInfo(String fileName, String fileSize, String mimeType) {
-    return '隨附: $fileName ($fileSize, $mimeType)';
-  }
-
-  @override
-  String get attachmentCannotRead => ' - 字跡莫辨';
-
-  @override
   String get unknownMimeType => '無名之卷';
 
   @override
-  String get responseBlocked => '言辭犯忌，為守關者所阻';
-
-  @override
-  String apiError(String message, int statusCode) {
-    return '樞機之謬: $message (勘合碼: $statusCode)';
-  }
-
-  @override
   String get configureApiKeyFirst => '祈先於規度中賜下樞機符節';
-
-  @override
-  String get selectModelFirst => '祈先擇定一法象';
 
   @override
   String get messageInputPlaceholder => '落筆於此...';
@@ -1042,6 +896,21 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get languageNameLzh => '文言';
 
   @override
+  String get languageNameRu => '俄文';
+
+  @override
+  String get languageNameFr => '法文';
+
+  @override
+  String get languageNameDe => '德文';
+
+  @override
+  String get languageNamePt => '葡萄牙文';
+
+  @override
+  String get languageNameAr => '阿拉伯文';
+
+  @override
   String requestTimeout(String error) {
     return '晷漏已盡：門戶良久無音，祈察靈犀綱或少待再試。乖謬之詳: $error';
   }
@@ -1110,25 +979,9 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get providerInvalidResponseFormat => '門戶傳書，不合體式';
 
   @override
-  String get providerMissingMessageField => '門戶傳書，缺失片言隻語（message）';
-
-  @override
-  String providerInvalidResponseFormatWithCode(int statusCode) {
-    return '樞機之謬: 傳書不合體式 (勘合碼: $statusCode)';
-  }
-
-  @override
   String providerApiError(String message, int statusCode) {
     return '樞機之謬: $message (勘合碼: $statusCode)';
   }
-
-  @override
-  String providerStreamingTimeout(int seconds) {
-    return '傳書逾時：過$seconds息未見新辭';
-  }
-
-  @override
-  String get providerUnknownError => '無名之謬';
 
   @override
   String get providerUser => '閣下';
@@ -1145,49 +998,10 @@ class AppLocalizationsLzh extends AppLocalizations {
   }
 
   @override
-  String get providerMultimediaNotSupported => '\n誡：DeepSeek 弗識幻影、聲樂諸般雅玩';
-
-  @override
-  String get providerGeminiInvalidResponse => 'Gemini 門戶傳書，不合體式';
-
-  @override
-  String get providerGeminiMissingCandidates => 'Gemini 門戶傳書，缺 candidates 之目';
-
-  @override
-  String get providerGeminiInvalidFormat => 'Gemini 傳書，不合體式';
-
-  @override
-  String providerGeminiError(String message, int statusCode) {
-    return 'Gemini 樞機之謬: $message (勘合碼: $statusCode)';
-  }
-
-  @override
-  String providerGeminiStreamingTimeout(int seconds) {
-    return 'Gemini 傳書逾時：過$seconds息未見新辭';
-  }
-
-  @override
-  String providerGeminiInvalidFormatWithCode(int statusCode) {
-    return 'Gemini 樞機之謬: 傳書不合體式 (勘合碼: $statusCode)';
-  }
-
-  @override
-  String get providerResponseBlocked => '言辭犯忌，為守關者所阻';
-
-  @override
   String get platformAndModel => '門戶與法象';
 
   @override
-  String get platformAndModelDesc => '總理諸邦靈犀門戶與法象之規度';
-
-  @override
   String get addPlatform => '廣開門戶';
-
-  @override
-  String get editPlatform => '修訂門戶';
-
-  @override
-  String get platformType => '門戶之屬';
 
   @override
   String get platformNamePlaceholder => '門戶之名';
@@ -1196,25 +1010,7 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get endpointPlaceholder => '樞機渡口之址';
 
   @override
-  String get configured => '已設';
-
-  @override
-  String get notConfigured => '未設';
-
-  @override
-  String get models => '尊法象';
-
-  @override
-  String get available => '堪用';
-
-  @override
   String get current => '當下';
-
-  @override
-  String get currentModel => '當下法象';
-
-  @override
-  String get manageModels => '總理法象';
 
   @override
   String get refreshModels => '點閱法象';
@@ -1242,50 +1038,7 @@ class AppLocalizationsLzh extends AppLocalizations {
   }
 
   @override
-  String get switchToPlatform => '移步此門';
-
-  @override
-  String switchedToPlatform(String name) {
-    return '已移步至 $name';
-  }
-
-  @override
-  String get addModelTitle => '添置法象';
-
-  @override
-  String get modelNamePh => '法象之名';
-
-  @override
-  String get addModelBtn => '添置';
-
-  @override
-  String get deleteModelTitle => '裁撤法象';
-
-  @override
-  String deleteModelConfirm(String model) {
-    return '確欲裁撤法象「$model」乎？';
-  }
-
-  @override
-  String get deleteModelBtn => '裁撤所選';
-
-  @override
-  String get selectModelToDelete => '祈先擇定欲裁之法象';
-
-  @override
   String get add => '添置';
-
-  @override
-  String get addNewModel => '新置法象';
-
-  @override
-  String get clickAddToCreate => '點擊上方「+」以添法象';
-
-  @override
-  String get noPlatformsConfigured => '尚未定立門戶之規度';
-
-  @override
-  String get addPlatformHint => '點擊右首「+」以開闢首個靈犀門戶';
 
   @override
   String get exportConversation => '謄錄對談';
@@ -1376,9 +1129,6 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get liveUpdateThinkingShort => '思索';
 
   @override
-  String get liveUpdateGeneratingShort => '撰答';
-
-  @override
   String liveUpdateCompletedTitle(String title) {
     return '$title：已畢';
   }
@@ -1402,27 +1152,15 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get restartAppToApplyLanguage => '雅言既易，須重啟本器方能踐行';
 
   @override
-  String get loading => '正展卷...';
-
-  @override
   String get copyMessage => '抄錄此言';
 
   @override
   String get copySuccess => '已抄入袖中';
 
   @override
-  String get copyFailed => '抄錄未果';
-
-  @override
   String copyError(String error) {
     return '抄錄生乖謬: $error';
   }
-
-  @override
-  String get copySuccessTitle => '抄錄妥當';
-
-  @override
-  String get copyFailedTitle => '抄錄未果';
 
   @override
   String get copyCode => '摹寫';
@@ -1441,33 +1179,6 @@ class AppLocalizationsLzh extends AppLocalizations {
 
   @override
   String get aiResponseDisclaimer => '幻神之言，聊備一格，祈明察秋毫';
-
-  @override
-  String get advancedSettings => '玄妙';
-
-  @override
-  String get advancedSettingsSubtitle => '定本器之樞要';
-
-  @override
-  String get userProfileSubtitle => '點染閣下之儀容';
-
-  @override
-  String get platformAndModelSubtitle => '佈置門戶與法象';
-
-  @override
-  String get apiTypeSubtitle => '定樞機之度';
-
-  @override
-  String get modelSettingsSubtitle => '調法象之性情';
-
-  @override
-  String get historyConversationSubtitle => '總理前塵往事';
-
-  @override
-  String get toolsSettingsSubtitle => '置辦外邦奇巧';
-
-  @override
-  String get appearanceSubtitle => '裁本器之衣冠';
 
   @override
   String get credits => '芳名錄';
@@ -1528,12 +1239,6 @@ class AppLocalizationsLzh extends AppLocalizations {
 
   @override
   String get messageOptions => '言辭之度';
-
-  @override
-  String get presetManagement => '錦囊總理';
-
-  @override
-  String get presetManagementSubtitle => '總理本器及閣下所納之錦囊';
 
   @override
   String get presetIssuesTitle => '錦囊載入之虞';
@@ -1695,12 +1400,6 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get presetFilterNoResults => '無合此選之錦囊';
 
   @override
-  String get presetEditTitle => '修錦囊';
-
-  @override
-  String get presetSave => '存之';
-
-  @override
   String get presetDuplicate => '錄為己有';
 
   @override
@@ -1741,19 +1440,11 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get presetTokenStrongWarning => '逾八千 tokens：宜刪繁就簡。';
 
   @override
-  String get presetFullContent => '全文';
-
-  @override
   String get deletePresetDialogTitle => '焚毀錦囊';
 
   @override
   String deletePresetConfirm(String presetName) {
     return '確欲焚毀錦囊「$presetName」乎？';
-  }
-
-  @override
-  String presetDeletedSuccess(String presetName) {
-    return '已焚毀: $presetName';
   }
 
   @override
@@ -1779,25 +1470,8 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get versionLabel => '修次:';
 
   @override
-  String get descriptionLabel => '敘略:';
-
-  @override
-  String get systemPromptLabel => '開宗明義之言:';
-
-  @override
-  String get closeButton => '合卷';
-
-  @override
   String loadPresetsFailed(String error) {
     return '請出錦囊未果: $error';
-  }
-
-  @override
-  String get roleCardGeneratorLink => '名帖坊';
-
-  @override
-  String openLinkFailed(String error) {
-    return '叩關未果: $error';
   }
 
   @override
@@ -1897,28 +1571,16 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get builtinCurrencyConvert => '泉幣匯兌';
 
   @override
-  String get builtinCurrencyConvertDesc => '彙聚銀聯、Visa 及 Mastercard 日更匯率折算對比（須連網）';
+  String get builtinCurrencyConvertDesc => '彙聚銀聯、Visa 及 Mastercard 日更匯率折算對比';
 
   @override
   String get worldInfo => '世界書';
-
-  @override
-  String get worldInfoPreview => '激活預覽';
 
   @override
   String get worldInfoBackground => '世界背景';
 
   @override
   String get worldInfoInjectionNotice => '以下乃世界書之背景，非客官之言。宜自然用之，勿逐字複述。';
-
-  @override
-  String get worldInfoEntryCategoryLabel => '類別';
-
-  @override
-  String get worldInfoEntryMatchLabel => '匹配';
-
-  @override
-  String get worldInfoEntryPositionLabel => '位置';
 
   @override
   String get worldInfoEntryPriorityLabel => '次序';
@@ -2019,9 +1681,6 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get worldInfoNoMatches => '沒有命中條目';
 
   @override
-  String get worldInfoRun => '執行預覽';
-
-  @override
   String get lumenflowInvalidArchive => '無效之 LumenFlow 歸檔';
 
   @override
@@ -2079,22 +1738,10 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get presetSectionUserProfile => '用戶資料';
 
   @override
-  String get presetDetailOverview => '概覽';
-
-  @override
-  String get presetDetailExample => '示例對話';
-
-  @override
   String get presetDetailNoWorldInfo => '此卡無世界書。';
 
   @override
-  String get presetDetailNoExample => '無示例對話。';
-
-  @override
   String get presetDetailNoIllustration => '無立繪';
-
-  @override
-  String get presetDetailViewIllustration => '觀立繪';
 
   @override
   String presetDetailWorldInfoStats(int entries, int scanDepth, int budget) {
@@ -2123,9 +1770,6 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get addMcpServer => '增置 MCP 伺服器';
 
   @override
-  String get editMcpServer => '修訂 MCP 伺服器';
-
-  @override
   String get deleteMcpServer => '移除 MCP 伺服器';
 
   @override
@@ -2133,9 +1777,6 @@ class AppLocalizationsLzh extends AppLocalizations {
 
   @override
   String get mcpServerUrl => '伺服器網址 (URL)';
-
-  @override
-  String get mcpTransportLabel => '傳輸之制';
 
   @override
   String get mcpTestConnection => '試通';
@@ -2191,9 +1832,6 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get defaultModelLabel => '默認模型';
 
   @override
-  String get addCustomModel => '增自定模型';
-
-  @override
   String get userProfileSummarySubtitle => '身世、男女與生辰';
 
   @override
@@ -2237,9 +1875,6 @@ class AppLocalizationsLzh extends AppLocalizations {
   String growthStageSummaryBranching(int count) {
     return '成長型 · $count 階段 · 岐路多途';
   }
-
-  @override
-  String get growthCurrentStage => '今處階段';
 
   @override
   String get growthEndingBadge => '終章';
@@ -2305,9 +1940,6 @@ class AppLocalizationsLzh extends AppLocalizations {
   }
 
   @override
-  String get growthLockedEntryTitle => '未啟世典';
-
-  @override
   String growthUnlockedProgress(int unlocked, int total) {
     return '已解鎖 $unlocked / $total';
   }
@@ -2334,45 +1966,7 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get builtinWebSearch => '網頁檢索與擷取';
 
   @override
-  String get builtinWebSearchDesc => '於本地彙集 Bing 與百度檢索並擷取網頁正文，無須另設密鑰';
-
-  @override
-  String get webSearchConfigTitle => '網頁檢索與擷取設定';
-
-  @override
-  String get webSearchConfigDesc => '調用 DeepSeek 官設檢索與擷取接口（/v1/tools/search 及 /v1/tools/fetch），為模型供即時檢索與 Markdown 正文提取。';
-
-  @override
-  String get webSearchApiKeyLabel => 'DeepSeek API 密鑰';
-
-  @override
-  String get webSearchApiKeyPlaceholder => '入 DeepSeek API 密鑰 (sk-...)';
-
-  @override
-  String get webSearchConfigured => '已備 DeepSeek API 密鑰';
-
-  @override
-  String get webSearchNotConfigured => '未備 DeepSeek API 密鑰';
-
-  @override
-  String get webSearchConfigureButton => '設定';
-
-  @override
-  String get webSearchFillFromPlatform => '自 DeepSeek 平台填入';
-
-  @override
-  String get webSearchTestConnection => '驗通';
-
-  @override
-  String get webSearchTesting => '方驗...';
-
-  @override
-  String webSearchTestSuccess(int count) {
-    return '已通，得檢索結果 $count 條';
-  }
-
-  @override
-  String get webSearchApiKeyRequired => '請先填 DeepSeek API 密鑰';
+  String get builtinWebSearchDesc => '於本地彙集 Bing 與百度檢索並擷取網頁正文';
 
   @override
   String get studioCreateCharacterCard => '新製名帖';
@@ -2965,9 +2559,6 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get studioGrowthStageAddTransition => '增遷轉岐路';
 
   @override
-  String get studioGrowthDefaultTransitionTrigger => '雙方交情逢關鍵轉折';
-
-  @override
   String get studioGrowthDefaultStageName => '初逢';
 
   @override
@@ -3128,9 +2719,6 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get studioGrowthMetricMaxLossLabel => '單輪至減';
 
   @override
-  String get studioGrowthMetricSpanError => '單輪增減須於 1 與上下界之差之間。';
-
-  @override
   String get studioGrowthStageInitialRequired => '長養之道必留至少一處初境。';
 
   @override
@@ -3195,18 +2783,6 @@ class AppLocalizationsLzh extends AppLocalizations {
 
   @override
   String get studioCopySuffix => '（摹本）';
-
-  @override
-  String get studioWiNameLabel => '世界書名';
-
-  @override
-  String get studioWiNamePlaceholder => '如：星港輿圖';
-
-  @override
-  String get studioWiDescLabel => '略述';
-
-  @override
-  String get studioWiDescPlaceholder => '簡述大旨與用途';
 
   @override
   String get studioWiMerge => '併入';
@@ -3317,9 +2893,6 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get studioGrowthTextTooLong => '文字逾越上限（名號不逾八十、略述不逾三百、覆寫不逾二千、親密名不逾四十）。';
 
   @override
-  String get studioAutoSavedIndicator => '已自動存檔';
-
-  @override
   String get studioInvalidNumberError => '請鍵入有效整數。';
 
   @override
@@ -3369,9 +2942,6 @@ class AppLocalizationsLzh extends AppLocalizations {
   }
 
   @override
-  String get conversationModelBoundBadge => '獨定';
-
-  @override
   String get lumenflowPassphraseRequired => '此備份已設秘鎖，請輸入口令';
 
   @override
@@ -3418,12 +2988,6 @@ class AppLocalizationsLzh extends AppLocalizations {
 
   @override
   String get skillsSectionFooter => '導入 SKILL.md 或技藝卷包後，智械於清談之際自會按需召用相應法門與典籍。';
-
-  @override
-  String get skillsEmptyTitle => '尚未導入技藝';
-
-  @override
-  String get skillsEmptyDesc => '支援單篇 SKILL.md 文檔，或內含 SKILL.md 及參考典籍之 ZIP 卷包。';
 
   @override
   String get skillsImportAction => '導入技藝（SKILL.md / ZIP）';

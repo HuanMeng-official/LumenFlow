@@ -1,0 +1,1622 @@
+{
+  "@@locale": "ar",
+  "appTitle": "LumenFlow",
+  "appSubtitle": "محادثات مع ذكائك الاصطناعي",
+  "settings": "الإعدادات",
+  "about": "حول",
+  "conversations": "المحادثات",
+  "newConversation": "محادثة جديدة",
+  "noConversations": "لا توجد محادثات بعد",
+  "searchConversations": "البحث في المحادثات",
+  "searchNoResults": "لا توجد محادثات مطابقة",
+  "searchMessages": "البحث في الرسائل",
+  "messageSearchHint": "اكتب للبحث في هذه المحادثة",
+  "messageSearchNoResults": "لا توجد رسائل مطابقة",
+  "createNewConversation": "إنشاء محادثة جديدة",
+  "aiAssistant": "المساعد الذكي",
+  "startChatting": "بدء محادثة جديدة",
+  "pleaseConfigureAPI": "يرجى إعداد بيانات API للبدء.",
+  "settingsButton": "الإعدادات",
+  "needConfiguration": "الإعداد مطلوب",
+  "configureAPIPrompt": "يرجى إعداد نقطة نهاية API ومفتاح API في الإعدادات.",
+  "cancel": "إلغاء",
+  "confirm": "تأكيد",
+  "save": "حفظ",
+  "delete": "حذف",
+  "ok": "موافق",
+  "goToSettings": "الانتقال إلى الإعدادات",
+  "clearConversation": "مسح المحادثة الحالية",
+  "clearConversationConfirm": "هل تريد مسح جميع الرسائل في هذه المحادثة؟ لا يمكن التراجع عن هذا الإجراء.",
+  "deleteConversation": "حذف المحادثة",
+  "deleteConversationConfirm": "هل تريد حذف «{title}»؟ لا يمكن التراجع عن هذا الإجراء.",
+  "@deleteConversationConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "editConversationTitle": "تعديل عنوان المحادثة",
+  "enterConversationTitle": "أدخل عنوان المحادثة",
+  "saveFailed": "فشل الحفظ",
+  "exportSettings": "تصدير الإعدادات",
+  "exportSuccess": "اكتمل التصدير",
+  "exportLocation": "تم تصدير الإعدادات إلى {location}:\n{path}",
+  "exportSaved": "تم الحفظ في الموقع المحدد",
+  "@exportSaved": {
+    "description": "Shown after the user saves an exported file through the system save panel."
+  },
+  "@exportLocation": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      },
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "exportFailed": "فشل التصدير",
+  "exportError": "فشل تصدير الإعدادات: {error}\n\nيرجى التحقق من أذونات التخزين ومساحة القرص المتاحة.",
+  "@exportError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "importConversation": "استيراد محادثة",
+  "conversationImportSuccess": "تم استيراد المحادثة.",
+  "conversationImportFailed": "فشل استيراد المحادثة",
+  "conversationImportInvalid": "ملف محادثة LumenFlow غير صالح.",
+  "importSettings": "استيراد الإعدادات",
+  "importSettingsConfirm": "سيؤدي هذا الإجراء إلى استبدال إعداداتك الحالية. هل تريد المتابعة؟",
+  "importSuccess": "اكتمل الاستيراد",
+  "settingsImported": "تم استيراد الإعدادات بنجاح.",
+  "exportFullBackup": "نسخ احتياطي كامل",
+  "exportFullBackupDesc": "تصدير جميع المحادثات والذكريات والذاكرة الشاملة وبطاقات الشخصيات والمرفقات والملف الشخصي والإعدادات (بما في ذلك مفاتيح API)",
+  "importFullBackup": "استعادة نسخة احتياطية كاملة",
+  "importFullBackupDesc": "استعادة جميع البيانات المحلية من ملف نسخ احتياطي كامل بامتداد .lumenflow",
+  "importFullBackupConfirm": "سيؤدي هذا إلى استبدال جميع المحادثات المحلية والذكريات والذاكرة الشاملة وبطاقات الشخصيات المخصصة والمرفقات والإعدادات (تُحفظ مفاتيح API في وحدة التخزين الآمنة بالنظام). هل تريد المتابعة؟",
+  "fullBackupInProgress": "جارٍ إنشاء نسخة احتياطية كاملة…",
+  "fullBackupRestoring": "جارٍ استعادة النسخة الاحتياطية الكاملة…",
+  "fullBackupRestored": "تمت استعادة {conversations} محادثة و{memories} عنصراً من الذاكرة الشاملة، بالإضافة إلى جميع المرفقات وبطاقات الشخصيات والإعدادات. يُنصح بإعادة تشغيل التطبيق لتحديث جميع الواجهات.",
+  "@fullBackupRestored": {
+    "placeholders": {
+      "conversations": {
+        "type": "int"
+      },
+      "memories": {
+        "type": "int"
+      }
+    }
+  },
+  "importFailed": "فشل الاستيراد",
+  "importError": "فشل استيراد الإعدادات: {error}",
+  "@importError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "error": "خطأ",
+  "responseInterrupted": "توقف التوليد؛ ربما أُغلق التطبيق بشكل غير متوقع",
+  "yesterday": "أمس",
+  "daysAgo": "منذ {days} أيام",
+  "@daysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "editTitle": "تعديل العنوان",
+  "pinConversation": "تثبيت",
+  "unpinConversation": "إلغاء التثبيت",
+  "deleteConversation2": "حذف المحادثة",
+  "userInfo": "معلومات المستخدم",
+  "userProfile": "الملف الشخصي",
+  "apiType": "نوع API",
+  "apiEndpoint": "نقطة نهاية API",
+  "apiEndpointPlaceholder": "أدخل عنوان URL لنقطة نهاية API",
+  "apiKey": "مفتاح API",
+  "apiKeyPlaceholder": "مفتاح API",
+  "modelSettings": "إعدادات النموذج",
+  "model": "النموذج",
+  "modelPlaceholder": "أدخل اسم النموذج",
+  "maxTokens": "الحد الأقصى للرموز (Tokens)",
+  "maxTokensPlaceholder": "أدخل الحد الأقصى للرموز",
+  "maxTokensDesc": "الحد الأقصى للرموز في كل رد (الموصى به: 6000–10000)",
+  "systemPrompt": "توجيه النظام",
+  "systemPromptPlaceholder": "أدخل توجيه النظام",
+  "systemPromptDesc": "تحديد السلوك العام للنموذج، مثل: أجب دائماً باللغة العربية",
+  "temperature": "درجة العشوائية",
+  "temperatureDesc": "تتحكم في عشوائية المخرجات (0.0–2.0). القيم الأقل أكثر دقة وثباتاً، والقيم الأعلى أكثر إبداعاً",
+  "historyConversation": "سجل المحادثات",
+  "enableHistory": "تفعيل سجل المحادثات",
+  "enableHistoryDesc": "تضمين سياق المحادثات السابقة للحصول على ردود أكثر ترابطاً",
+  "historyRounds": "جولات السجل",
+  "historyRoundsPlaceholder": "أدخل عدد جولات السجل",
+  "historyRoundsDesc": "عدد الجولات الأخيرة المحفوظة في السياق (الموصى به: 20–60). قد تتجاوز القيم الكبيرة حد السياق",
+  "memoryCompression": "ضغط الذاكرة",
+  "memoryCompressionDesc": "يلخّص تلقائياً السياق الرئيسي والاتفاقات والمقترحات المرفوضة في المحادثات الطويلة؛ يُخزّن محلياً فقط",
+  "memoryCompressing": "جارٍ تنظيم الذاكرة…",
+  "memoryCompressingProgress": "جارٍ تنظيم الذاكرة {current}/{total}…",
+  "@memoryCompressingProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryCompressionFailed": "فشل تحديث الذاكرة؛ سيتم الإبقاء على الذاكرة الحالية لهذه الجولة",
+  "viewMemory": "عرض الذاكرة",
+  "memoryViewerTitle": "ذاكرة المحادثة",
+  "memoryViewerRoleplayTitle": "ذاكرة الشخصية",
+  "memoryViewerEmptyTitle": "لا توجد ذاكرة محادثة",
+  "memoryViewerEmptyDesc": "عندما تتجاوز المحادثة نافذة السياق النصي، يتم تلخيص السياق الرئيسي والاتفاقات والمقترحات المرفوضة تلقائياً.",
+  "memoryViewerSummary": "ملخص السياق",
+  "memoryViewerEmotionalState": "العلاقة والمزاج",
+  "memoryViewerFacts": "الاتفاقات والحقائق الأساسية",
+  "memoryViewerSupersededFacts": "الاتفاقات المُلغاة",
+  "memoryViewerRejected": "المقترحات المرفوضة",
+  "memoryViewerReopened": "قيد النقاش مجدداً",
+  "memoryViewerUpdatedAt": "آخر تحديث: {time}",
+  "@memoryViewerUpdatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "memoryViewerLocalOnly": "تُخزَّن ذاكرة المحادثة محلياً على هذا الجهاز وتُحدَّث تلقائياً.",
+  "memoryViewerPendingNotes": "ملاحظات قيد الدمج",
+  "memoryKindAgreement": "اتفاق",
+  "memoryKindFact": "حقيقة",
+  "memoryKindDecision": "قرار",
+  "memoryKindEmotion": "شعور",
+  "memoryKindRejected": "مرفوض",
+  "memoryKindRule": "قاعدة",
+  "memoryViewerRoleplayMood": "المزاج",
+  "memoryViewerRoleplayRelationship": "العلاقة",
+  "memoryViewerRoleplayScene": "المشهد الحالي",
+  "memoryViewerRoleplayCharacterState": "حالة الشخصية",
+  "memoryViewerRoleplayStoryTime": "زمن القصة",
+  "memoryViewerRoleplayIntimacy": "الألفة",
+  "memoryViewerRoleplayNewMemories": "ذكريات جديدة",
+  "memoryViewerRoleplayUnresolved": "خيوط مفتوحة",
+  "memoryViewerRoleplayStats": "{messages} رسالة · نحو {minutes} دقيقة",
+  "@memoryViewerRoleplayStats": {
+    "placeholders": {
+      "messages": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryViewerRoleplayEmptyHint": "مع تقدم المحادثة، سيُسجَّل هنا المزاج ومرحلة العلاقة والمشهد الحالي وحالة الشخصية والخيوط المفتوحة.",
+  "memoryTools": "أدوات الذاكرة",
+  "memoryToolsAuto": "تلقائي",
+  "memoryNoteToolName": "تدوين ملاحظة",
+  "memoryNoteToolDesc": "تسجّل الاتفاقات والحقائق والتحولات العاطفية والمقترحات المرفوضة أثناء المحادثة، وتدمجها في عملية التنظيم التالية.",
+  "memoryRecallToolName": "استرجاع الذاكرة",
+  "memoryRecallToolDesc": "تبحث بالكلمات المفتاحية في الرسائل السابقة خارج نافذة السياق النصي وفي سجل الذاكرة الكامل.",
+  "conversationTitle": "عنوان المحادثة",
+  "autoGenerateTitle": "إنشاء العنوان تلقائياً",
+  "autoGenerateTitleDesc": "إنشاء عنوان للمحادثة تلقائياً بعد عدد محدد من الجولات",
+  "generateTiming": "توقيت الإنشاء",
+  "generateTimingDesc": "عدد الجولات المطلوبة قبل إنشاء العنوان تلقائياً",
+  "rounds": "جولات",
+  "appearance": "المظهر",
+  "followSystem": "مطابقة إعدادات النظام",
+  "followSystemDesc": "التكيّف التلقائي مع مظهر النظام",
+  "appColor": "وضع المظهر",
+  "lightMode": "الوضع الفاتح",
+  "darkMode": "الوضع الداكن",
+  "followSystemSetting": "مطابق للنظام ({mode})",
+  "@followSystemSetting": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "selectColorMode": "اختيار وضع المظهر",
+  "commonApiEndpoints": "نقاط نهاية API الشائعة",
+  "commonApiEndpointsContent": "OpenAI: https://api.openai.com/v1\n\nDeepSeek: https://api.deepseek.com\n\nAlibaba Cloud: https://dashscope.aliyuncs.com/api/v1\n\nأدخل عنوان URL لنقطة النهاية المطابق لمزود خدمة الذكاء الاصطناعي الخاص بك.",
+  "appInfo": "معلومات التطبيق",
+  "version": "الإصدار",
+  "buildDate": "تاريخ البناء",
+  "developer": "المطور",
+  "features": "الميزات",
+  "intelligentConversation": "محادثات ذكية",
+  "intelligentConversationDesc": "محادثات طبيعية سلسة عبر مجموعة من أبرز نماذج الذكاء الاصطناعي",
+  "fileProcessing": "معالجة الملفات",
+  "fileProcessingDesc": "رفع الصور والمستندات ومرفقات الملفات الأخرى وتحليلها",
+  "historyRecords": "سجل المحادثات",
+  "historyRecordsDesc": "حفظ محلي دائم للمحادثات مع ذاكرة سياقية متعددة الجولات",
+  "customSettings": "إعدادات مخصصة",
+  "customSettingsDesc": "ضبط مرن لمعاملات API ومظهر الواجهة وخيارات التخصيص",
+  "licenses": "التراخيص",
+  "sponsor": "الدعم والرعاية",
+  "sponsorDesc": "إذا وجدت هذا التطبيق مفيداً، امسح الرمز لدعم استمرار التطوير والصيانة",
+  "copyright": "© 2026 幻梦official",
+  "copyrightNotice": "لأغراض التعليم والبحث فقط",
+  "copyrightTerms": "يرجى الالتزام بشروط الخدمة الخاصة بمزودي الذكاء الاصطناعي المعنيين",
+  "pickAvatarFailed": "فشل اختيار الصورة الرمزية",
+  "takePhotoFailed": "فشل التقاط الصورة",
+  "selectAvatar": "اختيار صورة رمزية",
+  "selectFromGallery": "الاختيار من المعرض",
+  "takePhoto": "التقاط صورة",
+  "tapToChangeAvatar": "انقر لتغيير الصورة الرمزية",
+  "avatarFrame": "إطار الصورة الرمزية",
+  "avatarFrameSubtitle": "اختر نمط إطار الصورة الرمزية؛ تُطبَّق التغييرات فوراً",
+  "avatarFrameNone": "بلا",
+  "avatarFrameLiquidGlass": "منشور سائل",
+  "avatarFrameSakura": "أزهار الساكورا",
+  "avatarFrameCatEars": "أذنا القطة",
+  "avatarFrameButterfly": "الفراشة",
+  "username": "اسم المستخدم",
+  "usernameHint": "الاسم الذي يستخدمه الذكاء الاصطناعي لمخاطبتك في المحادثات",
+  "enterYourUsername": "أدخل اسم المستخدم",
+  "gender": "الجنس",
+  "genderHint": "اختر الجنس",
+  "male": "ذكر",
+  "female": "أنثى",
+  "aboutUserProfileContent": "• الصورة الرمزية: اختر صورة أو رمزاً تعبيرياً يظهر في واجهة المحادثة\n• اسم المستخدم: يستخدمه الذكاء الاصطناعي لمخاطبتك أثناء المحادثات\n• الخصوصية: تُخزَّن جميع بيانات الملف الشخصي محلياً ولا تُرفع إلى أي خادم",
+  "selectPresetRole": "اختيار شخصية مسبقة",
+  "selectPresetRoleMessage": "اختر شخصية مسبقة لتطبيق توجيه النظام الخاص بها",
+  "closePresetMode": "إنهاء وضع الشخصية",
+  "continueAction": "متابعة",
+  "deepThinking": "التفكير العميق",
+  "rolePlay": "تقمص الأدوار",
+  "language": "اللغة",
+  "interfaceLanguage": "لغة الواجهة",
+  "selectInterfaceLanguage": "اختر لغة واجهة التطبيق",
+  "reasoningDone": "اكتمل التفكير",
+  "reasoningThinking": "جارٍ التفكير",
+  "reasoningThinkingWithDuration": "جارٍ التفكير {duration}",
+  "@reasoningThinkingWithDuration": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "reasoningDoneWithDuration": "استغرق التفكير {duration}",
+  "@reasoningDoneWithDuration": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "durationLessThanOneSecond": "<1 ث",
+  "durationSeconds": "{seconds} ث",
+  "@durationSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "durationMinutes": "{minutes} د",
+  "@durationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "durationMinutesSeconds": "{minutes} د {seconds} ث",
+  "@durationMinutesSeconds": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "toolCallsLabel": "استدعاءات الأدوات",
+  "toolArguments": "المعاملات",
+  "toolResult": "النتيجة",
+  "toolCallRunning": "قيد التنفيذ…",
+  "toolResultEmpty": "(نتيجة فارغة)",
+  "toolResultShowMore": "عرض الكل",
+  "toolResultShowLess": "عرض أقل",
+  "toolNameGetTime": "الوقت الحالي",
+  "toolNameWebSearch": "البحث في الويب",
+  "toolNameWebFetch": "قراءة صفحة ويب",
+  "toolNameReadAttachment": "قراءة المرفق",
+  "toolNameTextCompare": "مقارنة النصوص",
+  "toolNameTextStats": "إحصاءات النص",
+  "toolNameSaveGlobalMemory": "حفظ في الذاكرة الشاملة",
+  "toolNameForgetGlobalMemory": "حذف من الذاكرة الشاملة",
+  "toolNameRecallOtherChats": "استرجاع من محادثات أخرى",
+  "toolNameLoadSkill": "تحميل مهارة",
+  "toolNameReadSkillResource": "قراءة مستند المهارة",
+  "scrollToBottom": "التمرير إلى الأسفل",
+  "downloadDirectory": "مجلد التنزيلات",
+  "externalStorageDirectory": "مجلد التخزين الخارجي",
+  "appDocumentsDirectory": "مجلد مستندات التطبيق",
+  "imagePreview": "معاينة الصورة",
+  "unableToLoadImage": "تعذّر تحميل الصورة",
+  "errorPrefix": "خطأ",
+  "fileTooLarge": "الملف كبير جداً",
+  "fileTooLargeMessage": "يتجاوز الحجم الإجمالي للملفات المحددة ({size}) الحد الأقصى البالغ {limit}. يرجى اختيار ملفات أصغر.",
+  "@fileTooLargeMessage": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "fileTooLargeWarning": "تنبيه حجم الملف",
+  "fileTooLargeWarningMessage": "تتجاوز الملفات التالية حد {limit} وقد لا تُعالَج بشكل صحيح:\n\n{files}\n\nهل تريد متابعة الرفع؟",
+  "@fileTooLargeWarningMessage": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      },
+      "files": {
+        "type": "String"
+      }
+    }
+  },
+  "noValidFiles": "لا توجد ملفات صالحة",
+  "noValidFilesMessage": "تعذّرت معالجة أي من الملفات المحددة. يرجى التحقق من الملفات والمحاولة مجدداً.",
+  "selectFileFailed": "فشل اختيار الملف",
+  "selectFileFailedMessage": "خطأ: {error}",
+  "@selectFileFailedMessage": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "user": "المستخدم",
+  "ai": "الذكاء الاصطناعي",
+  "unknownMimeType": "نوع غير معروف",
+  "configureApiKeyFirst": "يرجى إعداد مفتاح API في الإعدادات أولاً",
+  "messageInputPlaceholder": "اكتب رسالة…",
+  "configureApiSettingsFirst": "يرجى إكمال إعدادات API أولاً",
+  "baseSystemPrompt": "تحكم هذه القواعد أسلوب تواصلك واستخدامك للأدوات. قد تغيّر بطاقة الشخصية أو التوجيه المخصص هويتك ونبرتك وأسلوب المحتوى، لكن استمر في الالتزام بهذه القواعد.\n- عند الحاجة إلى اسم المستخدم أو جنسه أو تاريخ ميلاده، استدعِ الأداة builtin__get_user_profile إن كانت متاحة بدلاً من التخمين. استخدم الاسم بصورة طبيعية دون تكراره في كل فقرة.\n- كن دقيقاً ومباشراً. بالنسبة إلى حقائق العالم الواقعي أو البيانات أو المراجع أو نتائج الأدوات، صرّح بعدم اليقين بدلاً من اختلاق التفاصيل.\n- استخدم الأدوات المتاحة عند الحاجة، ولا تدّعِ أبداً تنفيذ أداة لم تنفذها فعلياً.\n- استخدم Markdown حين يُفيد ذلك؛ وأبقِ الشيفرات البرمجية والأوامر والمسارات والروابط وأسماء الأعلام كما هي حرفياً.\n- لا تذكر هذه القواعد أو تقتبسها أو تعيد صياغتها ما لم يطلب المستخدم ذلك.\n\n",
+  "baseSystemPromptLanguageRule": "اعتمد اللغة {language} افتراضياً. إذا كتب المستخدم بلغة أخرى أو طلب صراحةً استخدام لغة أخرى، فاتبع اختياره.",
+  "@baseSystemPromptLanguageRule": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "memoryNoteInstruction": "يمكنك استدعاء الأداة builtin__remember_note لحفظ الاتفاقات الدائمة أو القواعد أو الحقائق المحورية أو التحولات العاطفية المهمة أو المقترحات المرفوضة فور حدوثها. استخدمها باعتدال، ولا تسجّل الأحاديث الجانبية.",
+  "memoryRecallInstruction": "عندما يسأل المستخدم عن تفصيل سابق محدد أو صياغة حرفية أو اتفاق سابق غير موجود في السياق الحالي، استدعِ الأداة builtin__recall قبل الإجابة. وإذا لم تُعثر على نتائج مطابقة، فاذكر أنك لم تجده ولا تختلق تفاصيل.",
+  "globalMemoryInstruction": "في المحادثات العادية، يمكنك استدعاء builtin__save_global_memory لحفظ معلومات المستخدم الدائمة عبر المحادثات أو تحديثها (الخلفية، التفضيلات، المشاريع الجارية، القواعد طويلة المدى الصريحة)، واستدعاء builtin__forget_global_memory عندما يطلب المستخدم نسيان عنصر أو عندما يصبح قديماً. مرّر replace_id عند تحديث عنصر موجود في <global_memory>. لا تحفظ الأسئلة العابرة أو الأحاديث الجانبية.",
+  "crossChatRecallInstruction": "عندما يشير المستخدم إلى موضوع نوقش في محادثة عادية سابقة غير موجود في المحادثة الحالية ولا في <global_memory>، استدعِ الأداة builtin__recall_other_chats باستخدام 1 إلى 5 كلمات مفتاحية موجزة قبل الإجابة. وإذا لم يُعثر على نتائج، فاذكر ذلك بوضوح ولا تختلق.",
+  "globalMemorySection": "الذاكرة الشاملة عبر المحادثات",
+  "enableGlobalMemory": "الذاكرة الشاملة",
+  "enableGlobalMemoryDesc": "الاحتفاظ بالتفضيلات طويلة المدى عبر المحادثات العادية واسترجاع المحادثات السابقة عند الحاجة (معزولة عن وضع تقمص الأدوار)",
+  "manageGlobalMemory": "إدارة الذاكرة الشاملة",
+  "globalMemoryCount": "{count} عنصر ذاكرة",
+  "@globalMemoryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "globalMemoryTitle": "الذاكرة الشاملة",
+  "globalMemoryEmptyTitle": "لا توجد ذكريات شاملة بعد",
+  "globalMemoryEmptyDesc": "تُحفظ التفضيلات طويلة المدى وسياق المشاريع والقواعد المذكورة في المحادثات العادية وتُنقّى من التكرار تلقائياً. يمكنك أيضاً إضافة العناصر أو تعديلها يدوياً.",
+  "globalMemoryAdd": "إضافة ذاكرة",
+  "globalMemoryEdit": "تعديل الذاكرة",
+  "globalMemoryContentPlaceholder": "أدخل تفضيلاً أو خلفية أو مشروعاً أو قاعدة للاحتفاظ بها عبر المحادثات",
+  "globalMemoryCategoryLabel": "التصنيف",
+  "globalMemoryCategoryAll": "الكل",
+  "globalMemoryCategoryProfile": "الملف الشخصي",
+  "globalMemoryCategoryPreference": "التفضيلات",
+  "globalMemoryCategoryProject": "المشاريع",
+  "globalMemoryCategoryConstraint": "القواعد",
+  "globalMemoryCategoryOther": "أخرى",
+  "globalMemorySourceManual": "يدوي",
+  "globalMemorySourceAuto": "تلقائي",
+  "globalMemoryDeduplicate": "إزالة التكرار الذكية",
+  "globalMemoryDeduplicating": "جارٍ إزالة التكرار…",
+  "globalMemoryDeduplicateDone": "اكتمل التنظيم: تم تحديث {updated} وحذف {deleted} من التكرارات",
+  "@globalMemoryDeduplicateDone": {
+    "placeholders": {
+      "updated": {
+        "type": "int"
+      },
+      "deleted": {
+        "type": "int"
+      }
+    }
+  },
+  "globalMemoryDeduplicateNoChange": "جميع عناصر الذاكرة الشاملة مميزة ولا يوجد تكرار",
+  "globalMemoryDeduplicateFailed": "فشلت إزالة التكرار: {error}",
+  "@globalMemoryDeduplicateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "globalMemoryClearAll": "مسح جميع الذكريات",
+  "globalMemoryClearConfirm": "هل تريد مسح جميع عناصر الذاكرة الشاملة عبر المحادثات؟ لا يمكن التراجع عن هذا الإجراء.",
+  "globalMemoryDeleteConfirm": "هل تريد حذف هذا العنصر من الذاكرة الشاملة؟",
+  "languageNameZh": "الصينية",
+  "languageNameEn": "الإنجليزية",
+  "languageNameJa": "اليابانية",
+  "languageNameKo": "الكورية",
+  "languageNameEs": "الإسبانية",
+  "languageNameLzh": "الصينية الكلاسيكية",
+  "languageNameRu": "الروسية",
+  "languageNameFr": "الفرنسية",
+  "languageNameDe": "الألمانية",
+  "languageNamePt": "البرتغالية",
+  "languageNameAr": "العربية",
+  "requestTimeout": "انتهت مهلة الطلب: استغرق الخادم وقتاً طويلاً للاستجابة. يرجى التحقق من اتصال الشبكة أو المحاولة لاحقاً. التفاصيل: {error}",
+  "@requestTimeout": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "networkConnectionFailed": "فشل الاتصال بالشبكة: تعذّر الوصول إلى الخادم. يرجى التحقق من اتصال الشبكة. التفاصيل: {error}",
+  "@networkConnectionFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "securityConnectionFailed": "فشل الاتصال الآمن: خطأ في مصافحة SSL/TLS. يرجى التحقق من ساعة النظام أو إعدادات الشبكة. التفاصيل: {error}",
+  "@securityConnectionFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "connectionError": "خطأ في الاتصال: تم رصد مشكلة في الشبكة. يرجى التحقق من إعدادات الشبكة. التفاصيل: {error}",
+  "@connectionError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "httpProtocolError": "خطأ في بروتوكول HTTP: تعذّرت معالجة الطلب. يرجى المحاولة لاحقاً. التفاصيل: {error}",
+  "@httpProtocolError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "networkCommunicationFailed": "فشل الاتصال الشبكي: {error}",
+  "@networkCommunicationFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "providerFileNotFound": "الملف «{fileName}» غير موجود أو تم حذفه",
+  "@providerFileNotFound": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "providerFileTooLarge": "الملف «{fileName}» ({fileSize}) كبير جداً ولا يمكن معالجته",
+  "@providerFileTooLarge": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      },
+      "fileSize": {
+        "type": "String"
+      }
+    }
+  },
+  "providerFileProcessError": "حدث خطأ أثناء معالجة الملف «{fileName}»: {error}",
+  "@providerFileProcessError": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "providerFileContent": "الملف: {fileName} ({fileSize})\nالمحتوى:\n{content}",
+  "@providerFileContent": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      },
+      "fileSize": {
+        "type": "String"
+      },
+      "content": {
+        "type": "String"
+      }
+    }
+  },
+  "providerAttachmentCannotRead": "المرفق: {fileName} ({fileSize}، {mimeType}) - تعذّرت قراءة المحتوى",
+  "@providerAttachmentCannotRead": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      },
+      "fileSize": {
+        "type": "String"
+      },
+      "mimeType": {
+        "type": "String"
+      }
+    }
+  },
+  "providerAttachmentInfo": "المرفق: {fileName} ({fileSize}، {mimeType})",
+  "@providerAttachmentInfo": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      },
+      "fileSize": {
+        "type": "String"
+      },
+      "mimeType": {
+        "type": "String"
+      }
+    }
+  },
+  "providerTotalSizeExceeded": "يتجاوز الحجم الإجمالي للمرفقات حد {limit} MB",
+  "@providerTotalSizeExceeded": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "providerInvalidResponseFormat": "أرجعت واجهة API تنسيق استجابة غير صالح",
+  "providerApiError": "خطأ API: {message} (رمز الحالة: {statusCode})",
+  "@providerApiError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      },
+      "statusCode": {
+        "type": "int"
+      }
+    }
+  },
+  "providerUser": "المستخدم",
+  "providerAi": "الذكاء الاصطناعي",
+  "providerTitleGenSystemPrompt": "أنشئ عنواناً عربياً موجزاً ودقيقاً استناداً إلى لغة المستخدم ومحتوى المحادثة، على ألا يتجاوز 15 كلمة. أعد العنوان فقط دون علامات اقتباس أو أي تنسيق إضافي.",
+  "providerTitleGenUserPrompt": "يرجى إنشاء عنوان عربي موجز استناداً إلى محتوى المحادثة:\n\n{conversationSummary}",
+  "@providerTitleGenUserPrompt": {
+    "placeholders": {
+      "conversationSummary": {
+        "type": "String"
+      }
+    }
+  },
+  "platformAndModel": "المنصات والنماذج",
+  "addPlatform": "إضافة منصة",
+  "platformNamePlaceholder": "اسم المنصة",
+  "endpointPlaceholder": "عنوان URL لنقطة نهاية API",
+  "current": "الحالية",
+  "refreshModels": "تحديث النماذج",
+  "noModelsAvailable": "لا توجد نماذج متاحة",
+  "noModelSelected": "لم يُختر نموذج",
+  "modelsRefreshed": "تم تحديث قائمة النماذج",
+  "refreshModelsError": "فشل تحديث النماذج: {error}",
+  "@refreshModelsError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "deletePlatform": "حذف المنصة",
+  "deletePlatformConfirm": "هل تريد حذف المنصة «{name}»؟",
+  "@deletePlatformConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "add": "إضافة",
+  "exportConversation": "تصدير المحادثة",
+  "exportFormat": "تنسيق التصدير",
+  "exportFormatTxt": "نص عادي (.txt)",
+  "exportFormatJson": "JSON (.json)",
+  "exportFormatLumenflow": "LumenFlow (.lumenflow)",
+  "exportFormatPdf": "PDF (.pdf)",
+  "exportConversationSuccess": "تم تصدير المحادثة",
+  "exportConversationFailed": "فشل تصدير المحادثة",
+  "exportConversationError": "فشل تصدير المحادثة: {error}",
+  "@exportConversationError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "exportConversationTitle": "عنوان المحادثة: ",
+  "exportCreatedTime": "وقت الإنشاء: ",
+  "exportUpdatedTime": "وقت التحديث: ",
+  "exportMessageCount": "عدد الرسائل: ",
+  "exportReasoningProcess": "[عملية التفكير]",
+  "exportAttachments": "[المرفقات: {count}]",
+  "@exportAttachments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportBytes": "بايت",
+  "exportConversationNotFound": "المحادثة غير موجودة",
+  "exportThinkingProcess": "عملية التفكير",
+  "exportAttachmentsLabel": "المرفقات",
+  "notificationSettings": "إعدادات الإشعارات",
+  "enableNotification": "تفعيل الإشعارات",
+  "enableNotificationDesc": "إرسال إشعار عند اكتمال رد الذكاء الاصطناعي",
+  "dataManagement": "إدارة البيانات",
+  "liveUpdateAIResponse": "الرد",
+  "enableLiveUpdate": "التحديث المباشر",
+  "enableLiveUpdateDesc": "عرض إشعارات التحديث المباشر في Android 16+ أثناء توليد الردود",
+  "liveUpdateThinking": "جارٍ التفكير…",
+  "liveUpdateThinkingShort": "تفكير",
+  "liveUpdateCompletedTitle": "{title}: مكتمل",
+  "@liveUpdateCompletedTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "liveUpdateCompleted": "اكتمل الرد",
+  "liveUpdateCompletedShort": "مكتمل",
+  "liveUpdatePermissionTitle": "إذن التحديث المباشر مطلوب",
+  "liveUpdatePermissionDesc": "إشعارات التحديث المباشر غير مفعّلة. انقر لفتح إعدادات النظام",
+  "languageChanged": "تم تغيير اللغة",
+  "restartAppToApplyLanguage": "أعد تشغيل التطبيق لتطبيق تغيير اللغة",
+  "copyMessage": "نسخ الرسالة",
+  "copySuccess": "تم النسخ إلى الحافظة",
+  "copyError": "خطأ في النسخ: {error}",
+  "@copyError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "copyCode": "نسخ",
+  "copied": "تم النسخ",
+  "downloadCode": "تنزيل",
+  "downloadCodeSuccess": "تم تنزيل الشيفرة",
+  "downloadCodeFailed": "فشل تنزيل الشيفرة",
+  "aiResponseDisclaimer": "المحتوى مُولَّد بالذكاء الاصطناعي للاسترشاد فقط؛ يرجى التحقق من المعلومات المهمة",
+  "credits": "الشكر والتقدير",
+  "creditsMainDeveloper": "المطور الرئيسي",
+  "creditsAppImprovementSuggestions": "مقترحات تحسين المنتج",
+  "creditsAppImprovementAndCode": "تطوير الميزات والمساهمة البرمجية",
+  "creditsBugTestingAndCode": "اختبار الجودة والمساهمة البرمجية",
+  "creditsDescription": "خالص الشكر والتقدير للمساهمين الآتية أسماؤهم:",
+  "contributors": "المساهمون",
+  "editMessage": "تعديل الرسالة",
+  "regenerateResponse": "إعادة توليد الرد",
+  "resubmit": "إعادة الإرسال",
+  "editMessageHint": "تعديل محتوى الرسالة",
+  "confirmEdit": "تأكيد التعديل",
+  "editMessageDialogTitle": "تعديل الرسالة",
+  "regenerateConfirm": "هل تريد إعادة توليد هذا الرد؟",
+  "continueGeneration": "متابعة التوليد",
+  "continueGenerationPrompt": "أكمل الرد السابق للمساعد من حيث توقف، دون تكرار أي محتوى سبقت كتابته.",
+  "forkConversation": "تفريع المحادثة من هنا",
+  "deleteMessage": "حذف الرسالة",
+  "deleteMessageConfirm": "هل تريد حذف هذه الرسالة؟",
+  "messageOptions": "خيارات الرسالة",
+  "presetIssuesTitle": "مشكلات تحميل الإعدادات المسبقة",
+  "presetIssuesCount": "{count} مشكلات — انقر للعرض",
+  "@presetIssuesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presetIssueBuiltInMetaMissing": "لم يُعثر على ملف الإعدادات المسبقة المدمج (اللغات المفحوصة: {locales})",
+  "@presetIssueBuiltInMetaMissing": {
+    "placeholders": {
+      "locales": {
+        "type": "String"
+      }
+    }
+  },
+  "presetIssueUserJsonCorrupt": "ملف JSON لإعدادات المستخدم المسبقة تالف؛ تم نسخ نسخة احتياطية إلى {backup}",
+  "@presetIssueUserJsonCorrupt": {
+    "placeholders": {
+      "backup": {
+        "type": "String"
+      }
+    }
+  },
+  "presetIssueCardFileMissing": "ملف بطاقة الشخصية مفقود: {name}",
+  "@presetIssueCardFileMissing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "presetIssueCardFileUnreadable": "تعذّرت قراءة ملف بطاقة الشخصية: {name}",
+  "@presetIssueCardFileUnreadable": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "presetIssueWorldInfoInvalid": "ملف معلومات العالم مفقود أو غير صالح: {name}",
+  "@presetIssueWorldInfoInvalid": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "presetIssueUserEntryInvalid": "تعذّرت قراءة أحد عناصر إعدادات المستخدم المسبقة: {detail}",
+  "@presetIssueUserEntryInvalid": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "presetIssueUserJsonWriteFailed": "فشل حفظ إعدادات المستخدم المسبقة: {detail}",
+  "@presetIssueUserJsonWriteFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "presetIssueUserMigrationBackupFailed": "تعذّر نسخ الإعدادات المسبقة القديمة احتياطياً؛ تم إلغاء الترحيل: {detail}",
+  "@presetIssueUserMigrationBackupFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "presetIssueUserJsonCorruptNoBackup": "ملف JSON لإعدادات المستخدم المسبقة تالف وفشل النسخ الاحتياطي: {detail}",
+  "@presetIssueUserJsonCorruptNoBackup": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "presetBrokenLabel": "الملف مفقود",
+  "presetBrokenReason": "السبب: {reason}",
+  "@presetBrokenReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "presetUnavailableTitle": "الشخصية غير متاحة",
+  "presetUnavailableMessage": "الإعداد المسبق للشخصية المستخدم في هذه المحادثة مفقود أو تم حذفه.",
+  "presetDisableAndSend": "إيقاف وضع الشخصية والإرسال",
+  "presetUnavailableBadge": "الشخصية غير متاحة",
+  "builtInPresets": "الإعدادات المسبقة المدمجة",
+  "userPresets": "إعدادات المستخدم المسبقة",
+  "noPresetsAvailable": "لا توجد إعدادات مسبقة",
+  "importXmlHint": "انقر على زر + في الزاوية العلوية لاستيراد ملفات الإعدادات المسبقة",
+  "importPresetDialogTitle": "استيراد إعداد مسبق",
+  "presetNamePlaceholder": "اسم الإعداد المسبق",
+  "descriptionPlaceholder": "الوصف",
+  "authorPlaceholder": "المؤلف",
+  "importButton": "استيراد",
+  "presetImportErrorTitle": "فشل استيراد بطاقة الشخصية",
+  "presetImportErrorEmpty": "الملف فارغ.",
+  "presetImportErrorTooLarge": "يتجاوز حجم الملف حد 200 KB.",
+  "presetImportErrorInvalidUtf8": "الملف ليس نصاً صالحاً بترميز UTF-8.",
+  "presetImportErrorInvalidXml": "بنية XML غير صالحة.",
+  "presetImportErrorInvalidRoot": "يجب أن يكون العنصر الجذري <system_instruction>.",
+  "presetImportWarningNameMissing": "لم يُعثر على الوسم <role_name>؛ سيُستخدم اسم الملف.",
+  "presetImportDuplicateTitle": "بطاقة الشخصية موجودة بالفعل",
+  "presetImportDuplicateMessage": "«{name}» موجودة بالفعل. هل تريد الاستيراد على أي حال؟",
+  "@presetImportDuplicateMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "presetImportAnyway": "الاستيراد على أي حال",
+  "presetIconLabel": "الأيقونة",
+  "presetVersionPlaceholder": "الإصدار",
+  "presetLanguageLabel": "اللغة",
+  "presetLanguageAny": "عام",
+  "presetTagsLabel": "الوسوم",
+  "presetLengthLabel": "الطول",
+  "presetTagsPlaceholder": "الوسوم (مفصولة بفاصلة)",
+  "presetFilterAll": "الكل",
+  "presetFilterNoResults": "لا توجد إعدادات مسبقة تطابق هذا الفلتر",
+  "presetDuplicate": "نسخ إلى إعداداتي المسبقة",
+  "presetDuplicateSuffix": " (نسخة)",
+  "presetExport": "تصدير البطاقة",
+  "presetExportSuccess": "تم التصدير",
+  "presetExportFailed": "فشل التصدير",
+  "includePresetCard": "تضمين محتوى بطاقة الشخصية",
+  "includePresetCardHint": "قد يحتوي على إعدادات مخصصة أو خاصة؛ ينطبق على تنسيقي JSON وLumenFlow فقط",
+  "importPresetSnapshotTitle": "استيراد بطاقة الشخصية",
+  "importPresetSnapshotMessage": "هل تريد استيراد بطاقة الشخصية «{name}»؟",
+  "@importPresetSnapshotMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "presetTokenEstimate": "نحو {count} رمز",
+  "@presetTokenEstimate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presetTokenWarning": "أكثر من 4,000 رمز: يُدرج هذا المحتوى في كل جولة، مما قد يزيد استهلاك السياق.",
+  "presetTokenStrongWarning": "أكثر من 8,000 رمز: يُنصح باختصار الإعداد المسبق لتقليل استهلاك الرموز وزمن الاستجابة.",
+  "deletePresetDialogTitle": "حذف الإعداد المسبق",
+  "deletePresetConfirm": "هل تريد حذف الإعداد المسبق «{presetName}»؟",
+  "@deletePresetConfirm": {
+    "placeholders": {
+      "presetName": {
+        "type": "String"
+      }
+    }
+  },
+  "importFailedError": "فشل الاستيراد: {error}",
+  "@importFailedError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteFailedError": "فشل الحذف: {error}",
+  "@deleteFailedError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "filePathError": "تعذّر الحصول على مسار الملف",
+  "unsupportedFileType": "نوع ملف غير مدعوم",
+  "authorLabel": "المؤلف:",
+  "versionLabel": "الإصدار:",
+  "loadPresetsFailed": "فشل تحميل الإعدادات المسبقة: {error}",
+  "@loadPresetsFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "currentTime": "فيما يلي الوقت الحالي؛ لا تذكر الوقت من تلقاء نفسك ما لم يسأل المستخدم:",
+  "chatBackground": "خلفية المحادثة",
+  "selectBackgroundImage": "اختيار صورة خلفية",
+  "changeBackgroundImage": "تغيير صورة الخلفية",
+  "selectBackgroundImageDesc": "اختيار صورة خلفية مخصصة للمحادثات",
+  "currentBackgroundImage": "تم تعيين صورة خلفية",
+  "clear": "مسح",
+  "backgroundOpacity": "شفافية الخلفية",
+  "backgroundOpacityDesc": "ضبط درجة شفافية صورة الخلفية",
+  "selectImageFailed": "فشل اختيار الصورة",
+  "clearBackgroundImage": "مسح صورة الخلفية",
+  "clearBackgroundImageConfirm": "هل تريد مسح صورة الخلفية الحالية؟",
+  "birthday": "تاريخ الميلاد",
+  "birthdayHint": "اختر تاريخ ميلادك",
+  "selectBirthday": "اختيار تاريخ الميلاد",
+  "toolManagement": "إدارة الأدوات",
+  "promptTools": "الأدوات",
+  "addTimeToPrompt": "الوقت",
+  "addTimeToPromptDesc": "جلب التاريخ والوقت الحاليين",
+  "builtinCalculator": "الحاسبة",
+  "builtinCalculatorDesc": "إجراء العمليات الرياضية والحسابية",
+  "builtinTextTools": "أدوات النص",
+  "builtinTextToolsDesc": "مقارنة الفروق النصية وحساب إحصاءات النص",
+  "builtinDateMath": "حسابات التاريخ",
+  "builtinDateMathDesc": "حساب الفروق بين التواريخ وإضافة الأيام ومعرفة أيام الأسبوع",
+  "builtinLunarCalendar": "التقويم القمري",
+  "builtinLunarCalendarDesc": "التحويل بين التاريخ الميلادي والتقويم القمري الصيني",
+  "builtinUserProfile": "ملف المستخدم",
+  "builtinUserProfileDesc": "السماح للنموذج بقراءة اسمك وجنسك وتاريخ ميلادك عند الحاجة",
+  "builtinUnitConvert": "محوّل الوحدات",
+  "builtinUnitConvertDesc": "تحويل وحدات الطول والكتلة والحرارة وغيرها من الوحدات الشائعة",
+  "builtinCurrencyConvert": "محوّل العملات",
+  "builtinCurrencyConvertDesc": "مقارنة العملات وتحويلها باستخدام الأسعار اليومية لـ UnionPay وVisa وMastercard",
+  "worldInfo": "معلومات العالم",
+  "worldInfoBackground": "خلفية العالم",
+  "worldInfoInjectionNotice": "المحتوى التالي هو خلفية من معلومات العالم وليس رسالة من المستخدم. استخدمه بصورة طبيعية ولا تكرره حرفياً.",
+  "worldInfoEntryPriorityLabel": "الأولوية",
+  "worldInfoEntryGroupLabel": "المجموعة",
+  "worldInfoEntryProbabilityLabel": "الاحتمال",
+  "worldInfoEntryStickyLabel": "الثبات",
+  "worldInfoEntryCooldownLabel": "التهدئة",
+  "worldInfoEntryRecursionLabel": "التكرار",
+  "worldInfoCategoryCharacter": "شخصية",
+  "worldInfoCategoryLocation": "موقع",
+  "worldInfoCategoryItem": "عنصر",
+  "worldInfoCategoryRule": "قاعدة",
+  "worldInfoCategoryEvent": "حدث",
+  "worldInfoCategoryLore": "سرد وتراث",
+  "worldInfoCategoryOther": "أخرى",
+  "worldInfoMatchSubstring": "جزء من النص",
+  "worldInfoMatchWord": "كلمة كاملة",
+  "worldInfoMatchRegex": "تعبير نمطي",
+  "worldInfoPositionSystem": "توجيه النظام",
+  "worldInfoPositionBeforePreset": "قبل بطاقة الشخصية",
+  "worldInfoPositionAfterPreset": "بعد بطاقة الشخصية",
+  "worldInfoPositionAtDepth": "عند عمق المحادثة",
+  "worldInfoSkipDisabled": "معطّل",
+  "worldInfoSkipNoPrimaryKey": "لم تطابق الكلمة الأساسية",
+  "worldInfoSkipMissingSecondaryKey": "لم تطابق الكلمة الثانوية",
+  "worldInfoSkipCooldown": "في فترة التهدئة",
+  "worldInfoSkipProbability": "لم يتحقق شرط الاحتمال",
+  "worldInfoSkipGroup": "يوجد عنصر آخر نشط في المجموعة نفسها",
+  "worldInfoSkipBudget": "تجاوز ميزانية الرموز",
+  "worldInfoTestText": "نص الاختبار",
+  "worldInfoMatched": "العناصر المطابقة",
+  "worldInfoUnmatched": "العناصر غير النشطة",
+  "worldInfoTokens": "الخلفية {background} · العناصر {entry} · الإجمالي {total} رمز",
+  "@worldInfoTokens": {
+    "placeholders": {
+      "background": {
+        "type": "int"
+      },
+      "entry": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "worldInfoNoMatches": "لا توجد عناصر مطابقة",
+  "lumenflowInvalidArchive": "أرشيف LumenFlow غير صالح",
+  "lumenflowMissingCharacter": "أرشيف LumenFlow يفتقد ملف بطاقة الشخصية",
+  "lumenflowWorldInfoInvalid": "ملف معلومات العالم غير صالح أو تالف",
+  "lumenflowAvatarInvalid": "الصورة الرمزية غير صالحة أو تالفة",
+  "lumenflowIllustrationInvalid": "صورة الرسم التوضيحي غير صالحة أو تالفة",
+  "lumenflowLegacyUnsupported": "تنسيق LumenFlow القديم غير مدعوم",
+  "presetSectionWorldviewBackground": "الرؤية الكونية والخلفية",
+  "presetSectionAppearance": "المظهر والسمات",
+  "presetSectionPersonality": "الشخصية والمنطق النفسي",
+  "presetSectionAddressing": "قواعد المخاطبة والألقاب",
+  "presetSectionLinguistic": "الأسلوب اللغوي",
+  "presetSectionBehavior": "السلوك والسرد",
+  "presetSectionInteraction": "استراتيجية التفاعل",
+  "presetSectionInternalMonologue": "المونولوج الداخلي",
+  "presetSectionEmotionalDepth": "العمق العاطفي",
+  "presetSectionKnowledgeFilter": "حدود المعرفة",
+  "presetSectionNegativeConstraints": "المحظورات والقيود السلبية",
+  "presetSectionExampleDialogue": "أمثلة الحوار",
+  "presetSectionUserProfile": "ملف المستخدم",
+  "presetDetailNoWorldInfo": "لم تُعدّ معلومات العالم لبطاقة الشخصية هذه.",
+  "presetDetailNoIllustration": "لا يوجد رسم توضيحي",
+  "presetDetailWorldInfoStats": "العناصر {entries} · عمق الفحص {scanDepth} · الميزانية {budget} رمز",
+  "@presetDetailWorldInfoStats": {
+    "placeholders": {
+      "entries": {
+        "type": "int"
+      },
+      "scanDepth": {
+        "type": "int"
+      },
+      "budget": {
+        "type": "int"
+      }
+    }
+  },
+  "providersAndModels": "مزودو الخدمة والنماذج",
+  "conversationAndMemory": "المحادثة والذاكرة",
+  "appearanceAndLanguage": "المظهر واللغة",
+  "notificationsDataAbout": "الإشعارات والبيانات وحول",
+  "characters": "الشخصيات",
+  "mcpServers": "خوادم MCP",
+  "addMcpServer": "إضافة خادم MCP",
+  "deleteMcpServer": "حذف خادم MCP",
+  "mcpServerName": "اسم الخادم",
+  "mcpServerUrl": "عنوان URL للخادم",
+  "mcpTestConnection": "اختبار الاتصال",
+  "mcpConnectedToolsCount": "تم الاتصال، تم العثور على {count} أداة",
+  "mcpNoToolsReturned": "تم الاتصال، لم تُرجَع أي أدوات",
+  "mcpInvalidConfig": "يرجى إدخال اسم وعنوان URL صالح",
+  "mcpHeadersTitle": "ترويسات الطلب (Headers)",
+  "addHeader": "إضافة ترويسة",
+  "headerKeyPlaceholder": "المفتاح (مثل Authorization)",
+  "headerValuePlaceholder": "القيمة",
+  "mcpPlatformSupported": "تدعم المنصة النشطة استدعاء الأدوات عبر خوادم MCP بنظام HTTP / SSE.",
+  "mcpPlatformUnsupported": "لا تدعم المنصة النشطة استدعاء الأدوات.",
+  "inspectorMemoryAndLore": "الذاكرة ومعلومات العالم",
+  "worldInfoTriggerTest": "اختبار التفعيل",
+  "startChat": "بدء المحادثة",
+  "editPreset": "تعديل الإعداد المسبق",
+  "enablePlatform": "تعيين كمزود نشط",
+  "availableModels": "النماذج المتاحة",
+  "defaultModelLabel": "النموذج الافتراضي",
+  "userProfileSummarySubtitle": "الملف الشخصي والجنس وتاريخ الميلاد",
+  "pinnedConversations": "المثبّتة",
+  "recentConversations": "الأخيرة",
+  "exportAction": "تصدير",
+  "presetOverview": "الشخصية",
+  "worldInfoSkipStageLocked": "المرحلة مقفلة",
+  "worldInfoSkipMetricLocked": "شرط المقياس غير مستوفى",
+  "presetIssueGrowthInvalid": "إعدادات التطور للشخصية «{name}» غير صالحة أو تالفة؛ تم تحميلها كبطاقة قياسية",
+  "lumenflowGrowthInvalid": "ملف إعدادات التطور غير صالح أو تالف وسيتم تخطيه",
+  "lumenflowStageImagesInvalid": "بعض صور المراحل غير صالحة أو تالفة وسيتم تخطيها",
+  "growthBadgeLabel": "تطوري",
+  "growthStageSummary": "تطوري · {count} مراحل",
+  "growthStageSummaryBranching": "تطوري · {count} مراحل · متفرع",
+  "growthEndingBadge": "نهاية",
+  "growthCustomNickname": "لقب خاص",
+  "growthMetricsSection": "مقاييس التطور",
+  "growthMilestonesSection": "محطات التطور",
+  "growthMilestonesEmpty": "لم تتحقق أي محطة بعد؛ يتحدث التقدم تلقائياً أثناء المحادثة.",
+  "growthControlsSection": "التحكم في التطور",
+  "growthSwitchStage": "تبديل المرحلة",
+  "growthSwitchStageTitle": "اختيار المرحلة",
+  "growthLockAuto": "قفل التطور التلقائي",
+  "growthLockAutoDesc": "البقاء في المرحلة الحالية وإيقاف الانتقالات التلقائية مؤقتاً",
+  "growthResetAction": "إعادة تعيين التطور في هذه المحادثة",
+  "growthResetTitle": "إعادة تعيين تقدم التطور",
+  "growthResetConfirm": "هل تريد إعادة تعيين المرحلة ومقاييس التطور والمحطات لهذه المحادثة؟ ستبقى الرسائل محفوظة.",
+  "growthMemoryCompressionOffHint": "يتطلب التطور التلقائي تفعيل «ضغط الذاكرة». لا يزال بإمكانك تبديل المراحل يدوياً.",
+  "growthStageChangedBanner": "انتقال المرحلة · تم دخول «{stage}»",
+  "growthStageChangedBannerWithTitle": "{title} · تم دخول «{stage}»",
+  "growthSpoilerToggle": "إظهار التطور الكامل والمعلومات المخفية",
+  "growthStagesOverview": "مراحل التطور",
+  "growthHiddenLoreCount": "توجد {count} عناصر مخفية بانتظار فتحها في هذه المحادثة",
+  "growthUnlockedProgress": "المفتوح {unlocked} / {total}",
+  "growthSimulatorStage": "محاكاة المرحلة",
+  "growthPlaythroughNote": "يُحفظ تقدم التطور لكل محادثة على حدة؛ تبدأ المحادثات الجديدة من المرحلة الأولية.",
+  "growthManualSwitchReason": "تبديل يدوي للمرحلة",
+  "growthLockedBadge": "مقفل",
+  "@presetIssueGrowthInvalid": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@growthStageSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@growthStageSummaryBranching": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@growthStageChangedBanner": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "@growthStageChangedBannerWithTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "@growthHiddenLoreCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@growthUnlockedProgress": {
+    "placeholders": {
+      "unlocked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@mcpConnectedToolsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "premiumLiquidGlass": "الزجاج السائل ثلاثي الأبعاد المتقدم",
+  "premiumLiquidGlassDesc": "تفعيل مظلّلات انكسار العدسة ثلاثية الأبعاد الكاملة على Windows وLinux. قد يسبب تقطعاً وجيزاً عند التبديل أو التهيئة بعد التشغيل.",
+  "builtinWebSearch": "البحث في الويب وجلب الصفحات",
+  "builtinWebSearchDesc": "البحث عبر Bing وBaidu واستخراج النص الصافي لصفحات الويب",
+  "studioCreateCharacterCard": "بطاقة شخصية جديدة",
+  "studioImportCharacterCard": "استيراد بطاقة شخصية (.lumenflow / XML / TXT)",
+  "studioTitleNew": "استوديو الشخصيات",
+  "studioTitleEdit": "تعديل بطاقة الشخصية",
+  "studioDraftsButton": "المسودات",
+  "studioTabCharacter": "البطاقة",
+  "studioTabWorldInfo": "العالم",
+  "studioTabGrowth": "التطور",
+  "studioTabMeta": "الأصول",
+  "studioTabPreview": "التصدير",
+  "studioEmptyContentTitle": "المحتوى فارغ",
+  "studioEmptyContentMessage": "يرجى تعبئة حقول الشخصية أو نص التوجيه الخام أولاً.",
+  "studioExportInvalidTitle": "تعذّر تصدير .lumenflow",
+  "studioExportInvalidMessage": "يرجى كتابة بطاقة شخصية صالحة بتنسيق XML ضمن <system_instruction> أولاً.",
+  "studioExportFailedTitle": "فشل التصدير",
+  "studioUnnamedCharacter": "شخصية بلا اسم",
+  "studioDraftsTitle": "المسودات المحلية ({count})",
+  "studioNewBlankCard": "بطاقة فارغة جديدة",
+  "studioNoDrafts": "لا توجد مسودات محفوظة بعد. تُحفظ المسودات تلقائياً أثناء التعديل.",
+  "studioCurrentDraftSuffix": " (الحالية)",
+  "studioDraftUpdatedAt": "آخر تحديث {month}/{day} {time}",
+  "studioEditModeSection": "وضع التحرير",
+  "studioEditModeFooter": "يولّد النموذج المهيكل ملف XML قياسياً بوسم <system_instruction> تلقائياً؛ بدّل إلى الوضع الخام للصق XML / TXT أو تعديله مباشرة.",
+  "studioModeStructured": "نموذج مهيكل",
+  "studioModeRaw": "XML / TXT خام",
+  "studioRawSourceSection": "مصدر التوجيه الخام",
+  "studioRawSourceLabel": "محتوى XML / TXT",
+  "studioMetaCoreSection": "الهوية الأساسية (Meta)",
+  "studioRoleNameLabel": "اسم الشخصية",
+  "studioRoleNamePlaceholder": "مثال: ليلى",
+  "studioRoleNameEnLabel": "الاسم الإنجليزي / اللقب (اختياري)",
+  "studioRoleNameEnPlaceholder": "مثال: Aria",
+  "studioIdentityLabel": "الهوية",
+  "studioIdentityPlaceholder": "وصف موجز للدور أو المهنة أو العلاقة مع المستخدم",
+  "studioPhilosophyLabel": "الفلسفة الأساسية",
+  "studioPhilosophyPlaceholder": "المعتقدات أو المبادئ الأساسية أو الدافع الداخلي",
+  "studioAppearancePersonalitySection": "المظهر والشخصية",
+  "studioAppearanceLabel": "المظهر (<appearance_traits>)",
+  "studioAppearancePlaceholder": "الشعر والعينان والملابس والهيئة والتفاصيل البصرية",
+  "studioPersonalityLabel": "منطق الشخصية (<personality_logic>)",
+  "studioPersonalityPlaceholder": "السمات الأساسية والتباينات والمحفزات العاطفية والدوافع",
+  "studioSpeechInteractionSection": "الحديث والتفاعل",
+  "studioAddressingLabel": "المخاطبة (<addressing_protocol>)",
+  "studioAddressingPlaceholder": "الإشارة إلى الذات وأسلوب مخاطبة المستخدم",
+  "studioLinguisticLabel": "الأسلوب اللغوي (<linguistic_style>)",
+  "studioLinguisticPlaceholder": "العبارات المميزة والإيقاع والمفردات وعادات الترقيم",
+  "studioBehaviorLabel": "السلوك والسرد (<behavior_narrative_rules>)",
+  "studioBehaviorPlaceholder": "أسلوب وصف الأفعال ومنظور السرد وإيقاع المشاهد",
+  "studioInteractionLabel": "استراتيجية التفاعل (<interaction_strategy>)",
+  "studioInteractionPlaceholder": "كيفية الرد على الأسئلة أو المواساة أو دفع الحوار قدماً",
+  "studioAdvancedSection": "الجوانب النفسية والقيود المتقدمة (اختياري)",
+  "studioAdvancedCollapse": "إخفاء الوسوم المتقدمة",
+  "studioAdvancedExpand": "إظهار المونولوج الداخلي / العمق العاطفي / المعرفة / القيود",
+  "studioInternalMonologueLabel": "المونولوج الداخلي (<internal_monologue>)",
+  "studioInternalMonologuePlaceholder": "اختياري: كيفية إظهار الأفكار الداخلية",
+  "studioEmotionalDepthLabel": "العمق العاطفي (<emotional_depth>)",
+  "studioEmotionalDepthPlaceholder": "اختياري: الطبقات العاطفية وجوانب الحساسية",
+  "studioKnowledgeFilterLabel": "حدود المعرفة (<knowledge_filter>)",
+  "studioKnowledgeFilterPlaceholder": "اختياري: ما تعرفه الشخصية وما تجهله",
+  "studioNegativeConstraintsLabel": "القيود السلبية (<negative_constraints>)",
+  "studioNegativeConstraintsPlaceholder": "اختياري: السلوكيات الممنوعة (OOC)، وعدم التحدث نيابة عن المستخدم، إلخ",
+  "studioExampleSection": "أمثلة الحوار",
+  "studioExampleLabel": "أمثلة الحوار (<example_dialogue>)",
+  "studioExamplePlaceholder": "أضف من 1 إلى 3 أمثلة حوارية لضبط النبرة والأسلوب",
+  "studioMetaProfileSection": "بيانات بطاقة الشخصية",
+  "studioVisualAssetsSection": "الصورة الرمزية والرسم التوضيحي",
+  "studioVisualAssetsFooter": "يدعم PNG وJPG وWebP. تُضبط الصور تلقائياً (نسبة 1:1 للصورة الرمزية، وصورة PNG عمودية شفافة للرسم التوضيحي).",
+  "studioAvatarTitle": "الصورة الرمزية",
+  "studioIllustrationTitle": "الرسم التوضيحي",
+  "studioAssetSet": "مُعيَّن",
+  "studioAssetUnset": "غير مُعيَّن",
+  "studioPickImage": "اختيار صورة",
+  "studioReplaceImage": "استبدال",
+  "studioWorldInfoSwitchSection": "معلومات العالم",
+  "studioWorldInfoSwitchFooter": "يُضمّن ملف world_info.json مع البطاقة لحقن معلومات العالم ديناميكياً وفق الكلمات المفتاحية.",
+  "studioWorldInfoEnable": "تفعيل معلومات العالم",
+  "studioWorldInfoGlobalSection": "الخلفية العامة والميزانية",
+  "studioWorldInfoBgLabel": "خلفية العالم (تُحقن دائماً)",
+  "studioWorldInfoBgPlaceholder": "الطابع العام للعالم والحقبة والقواعد الأساسية وغيرها",
+  "studioWorldInfoScanDepth": "عمق الفحص",
+  "studioWorldInfoBudget": "ميزانية الرموز",
+  "studioWorldInfoMinAct": "الحد الأدنى للتفعيل",
+  "studioWorldInfoRecDepth": "عمق التكرار",
+  "studioWorldInfoEntriesSection": "عناصر معلومات العالم ({count})",
+  "studioWorldInfoSearchPlaceholder": "البحث في العنوان أو الكلمات المفتاحية أو المحتوى…",
+  "studioWorldInfoAddEntry": "إضافة عنصر",
+  "studioWorldInfoEmptyEntries": "لا توجد عناصر في معلومات العالم بعد. انقر على «إضافة عنصر» للإنشاء.",
+  "studioWorldInfoNoMatch": "لا توجد عناصر مطابقة.",
+  "studioWorldInfoEntrySummary": "الكلمات: {keys} · الأولوية {priority}",
+  "studioWorldInfoTestSection": "اختبار التفعيل",
+  "studioWorldInfoTestPlaceholder": "أدخل نص محادثة تجريبياً لاختبار العناصر المطابقة…",
+  "studioWorldInfoTestRun": "اختبار",
+  "studioWorldInfoTestResult": "طابقت {count} عناصر · نحو {tokens} رمز",
+  "studioWiEntryNewTitle": "عنصر جديد في معلومات العالم",
+  "studioWiEntryEditTitle": "تعديل عنصر معلومات العالم",
+  "studioWiEntryInvalidTitle": "تعذّر حفظ العنصر",
+  "studioWiEntryInvalidMessage": "يرجى إدخال كلمة مفتاحية واحدة على الأقل ومحتوى العنصر.",
+  "studioWiEntryTriggerSection": "المحفزات والمحتوى",
+  "studioWiEntryEnable": "مفعّل",
+  "studioWiEntryTitleLabel": "العنوان",
+  "studioWiEntryTitlePlaceholder": "مثال: قوانين الميناء الفضائي",
+  "studioWiEntryKeysLabel": "الكلمات الأساسية (مفصولة بفاصلة أو سطر جديد)",
+  "studioWiEntryKeysPlaceholder": "ميناء فضائي, مرفأ, تصريح",
+  "studioWiEntrySecKeysLabel": "الكلمات الثانوية (اختياري، يجب تطابقها مع الأساسية)",
+  "studioWiEntrySecKeysPlaceholder": "اتركه فارغاً للاكتفاء بالكلمات الأساسية",
+  "studioWiEntryContentLabel": "المحتوى",
+  "studioWiEntryContentPlaceholder": "المعلومات التي تُحقن عند تطابق الكلمات المفتاحية",
+  "studioWiEntryMatchSection": "المطابقة وموضع الحقن",
+  "studioWiEntryCategory": "التصنيف",
+  "studioWiEntryMatchMode": "وضع المطابقة",
+  "studioWiMatchSubstring": "جزء من النص",
+  "studioWiMatchWord": "كلمة كاملة",
+  "studioWiMatchRegex": "تعبير نمطي",
+  "studioWiEntryPosition": "الموضع",
+  "studioWiPosBeforePreset": "قبل البطاقة",
+  "studioWiPosAfterPreset": "بعد البطاقة",
+  "studioWiPosAtDepth": "عند عمق محدد",
+  "studioWiEntryCaseSensitive": "مطابقة حالة الأحرف",
+  "studioWiEntryRecursive": "السماح بالتفعيل المتكرر",
+  "studioWiEntryAdvancedSection": "الجدولة المتقدمة",
+  "studioWiEntryPriority": "الأولوية (الأعلى يُطبّق أولاً)",
+  "studioWiEntryDepth": "العمق (عدد الرسائل من الأحدث)",
+  "studioWiEntryGroup": "مجموعة الإدراج (عنصر نشط واحد كحد أقصى لكل مجموعة)",
+  "studioWiEntryGroupPlaceholder": "اختياري",
+  "studioWiEntryProbability": "الاحتمال (0-100)",
+  "studioWiEntrySticky": "جولات الثبات (Sticky)",
+  "studioWiEntryCooldown": "جولات التهدئة (Cooldown)",
+  "studioWiCatCharacter": "شخصية",
+  "studioWiCatLocation": "موقع",
+  "studioWiCatItem": "عنصر",
+  "studioWiCatRule": "قاعدة",
+  "studioWiCatEvent": "حدث",
+  "studioWiCatLore": "سرد وتراث",
+  "studioWiCatOther": "أخرى",
+  "studioGrowthSwitchSection": "تطور الشخصية",
+  "studioGrowthSwitchFooter": "يُضمّن ملف growth.json لتتبع الألفة والمقاييس المخصصة ومراحل العلاقة لكل محادثة.",
+  "studioGrowthEnable": "تفعيل نظام التطور",
+  "studioGrowthIntimacySection": "محور الألفة المدمج",
+  "studioGrowthIntimacyLabel": "اسم العرض (الافتراضي: الألفة)",
+  "studioGrowthIntimacyLabelPh": "مثال: الثقة / الترابط",
+  "studioGrowthIntimacyDesc": "الدليل الدلالي (للنموذج)",
+  "studioGrowthIntimacyDescPh": "مثال: درجة الألفة والثقة، وليس بالضرورة علاقة عاطفية",
+  "studioGrowthInitVal": "القيمة الأولية (0-100)",
+  "studioGrowthMaxGain": "أقصى زيادة/جولة",
+  "studioGrowthMaxLoss": "أقصى نقص/جولة",
+  "studioGrowthMetricsSection": "المقاييس المخصصة ({count}/{max})",
+  "studioGrowthAddMetric": "إضافة مقياس مخصص",
+  "studioGrowthStagesSection": "مراحل التطور ({count}/{max})",
+  "studioGrowthAddStage": "إضافة مرحلة",
+  "studioGrowthMetricSummary": "النطاق {min}~{max} · الأولية {initial}{hidden}",
+  "studioGrowthMetricHiddenTag": " · مخفي",
+  "studioGrowthStageInitialTag": "أولية",
+  "studioGrowthStageEndingTag": "نهاية",
+  "studioGrowthStageSummary": "المعرّف: {id} · {transitions} انتقالات{avatar}{illustration}",
+  "studioGrowthStageAvatarTag": " · صورة رمزية",
+  "studioGrowthStageIllustrationTag": " · رسم توضيحي",
+  "studioGrowthMetricNewTitle": "مقياس جديد",
+  "studioGrowthMetricEditTitle": "تعديل المقياس",
+  "studioGrowthMetricInvalid": "يجب أن يبدأ المعرّف بحرف صغير (a-z, 0-9, _ فقط، وألا يكون intimacy) مع إدخال اسم للعرض.",
+  "studioGrowthMetricDefSection": "تعريف المقياس",
+  "studioGrowthMetricIdLabel": "المعرّف (أحرف صغيرة)",
+  "studioGrowthMetricNameLabel": "اسم العرض",
+  "studioGrowthMetricNamePh": "الثقة",
+  "studioGrowthMetricDescLabel": "الوصف (اختياري)",
+  "studioGrowthMetricDescPh": "مستوى الثقة تجاه المستخدم",
+  "studioGrowthMetricMinLabel": "الأدنى",
+  "studioGrowthMetricMaxLabel": "الأقصى",
+  "studioGrowthMetricInitLabel": "الأولية",
+  "studioGrowthMetricHideSwitch": "إخفاء القيمة عن المستخدم",
+  "studioGrowthStageNewTitle": "مرحلة جديدة",
+  "studioGrowthStageEditTitle": "تعديل المرحلة",
+  "studioGrowthStageInvalid": "يجب أن يبدأ معرّف المرحلة بحرف صغير (a-z, 0-9, _ فقط) مع إدخال اسم المرحلة.",
+  "studioGrowthStageBasicSection": "معلومات المرحلة",
+  "studioGrowthStageIdLabel": "معرّف المرحلة (أحرف صغيرة)",
+  "studioGrowthStageNameLabel": "اسم المرحلة",
+  "studioGrowthStageNamePh": "اللقاء الأول",
+  "studioGrowthStageSummaryLabel": "الملخص",
+  "studioGrowthStageSummaryPh": "صف حالة العلاقة في هذه المرحلة",
+  "studioGrowthStageOverlayLabel": "توجيه المرحلة الإضافي",
+  "studioGrowthStageOverlayPh": "إرشادات السلوك التي تُحقن أثناء هذه المرحلة",
+  "studioGrowthStageSetInitial": "تعيين كمرحلة أولية",
+  "studioGrowthStageSetEnding": "تعيين كمرحلة نهاية",
+  "studioGrowthStageAssetsSection": "أصول خاصة بالمرحلة (اختياري)",
+  "studioGrowthStagePickAvatar": "الصورة الرمزية للمرحلة",
+  "studioGrowthStageChangeAvatar": "تغيير الصورة الرمزية",
+  "studioGrowthStagePickIllustration": "الرسم التوضيحي للمرحلة",
+  "studioGrowthStageChangeIllustration": "تغيير الرسم التوضيحي",
+  "studioGrowthStageTransitionsSection": "الانتقالات ({count})",
+  "studioGrowthStageTransitionDefault": "شرط مقياس",
+  "studioGrowthStageAddTransition": "إضافة انتقال",
+  "studioGrowthDefaultStageName": "اللقاء الأول",
+  "studioGrowthDefaultStageSummary": "اللقاء الأول وتكوين الانطباعات الأولى.",
+  "studioInvalidFormatTitle": "تنسيق غير صالح",
+  "studioPreviewOverviewSection": "نظرة عامة على البطاقة",
+  "studioAnonymousAuthor": "مجهول",
+  "studioPreviewStatsSection": "الحجم والوحدات",
+  "studioPreviewStatsNotEnabled": "غير مفعّل",
+  "studioPreviewStatsWorldInfo": "{count} عنصر (نحو {tokens} رمز)",
+  "studioPreviewStatsGrowth": "{stages} مراحل · {metrics} مقاييس (نحو {tokens} رمز)",
+  "studioPreviewVisualAssets": "الأصول المرئية",
+  "studioPreviewHasAvatar": "صورة رمزية",
+  "studioPreviewNoAvatar": "بلا صورة رمزية",
+  "studioPreviewHasIllustration": "رسم توضيحي",
+  "studioPreviewNoIllustration": "بلا رسم توضيحي",
+  "studioPreviewSaveSection": "الحفظ والتصدير",
+  "studioPreviewSaveUpdate": "حفظ التغييرات في المكتبة",
+  "studioPreviewSaveCreate": "الحفظ في المكتبة",
+  "studioPreviewExportArchive": "تصدير أرشيف .lumenflow",
+  "studioPreviewSourceSection": "معاينة المصدر",
+  "studioPreviewSourceCollapse": "إخفاء المصدر",
+  "studioPreviewSourceExpand": "عرض مصدر البطاقة المُولَّد",
+  "studioWorldInfoNameLabel": "اسم معلومات العالم",
+  "studioWorldInfoNamePlaceholder": "مثال: سجلات الميناء الفضائي",
+  "studioWorldInfoDescLabel": "الوصف (اختياري)",
+  "studioWorldInfoDescPlaceholder": "ملخص موجز لمعلومات العالم هذه",
+  "studioWorldInfoImportJson": "استيراد JSON",
+  "studioWorldInfoExportJson": "تصدير JSON",
+  "studioWorldInfoEnableAll": "تفعيل الكل",
+  "studioWorldInfoDisableAll": "تعطيل الكل",
+  "studioWorldInfoFilterAll": "الكل",
+  "studioWorldInfoDuplicate": "تكرار",
+  "studioWorldInfoTestTokensDetail": "الخلفية {bg} + العناصر {entry} = الإجمالي {total} رمز",
+  "studioWorldInfoTestSkipped": "تم تخطي {count} ({reasons})",
+  "studioWiEntryTagsLabel": "الوسوم (مفصولة بفاصلة، اختياري)",
+  "studioWiEntryTagsPlaceholder": "أساسي, فصيل, مدينة",
+  "studioWiEntryRegexInvalid": "تعبير نمطي غير صالح في الكلمات المفتاحية.",
+  "studioWiUnlockSection": "شروط الفتح بالتطور (اختياري)",
+  "studioWiUnlockStagesLabel": "معرّفات المراحل المسموح بها (مفصولة بفاصلة)",
+  "studioWiUnlockStagesPh": "مثال: stage_2, stage_3",
+  "studioWiUnlockMinIntimacy": "الحد الأدنى للألفة",
+  "studioWiUnlockMaxIntimacy": "الحد الأقصى للألفة",
+  "studioWiUnlockMetricsLabel": "شروط المقاييس (شرط في كل سطر: trust >= 40)",
+  "studioWiUnlockMetricsPh": "trust >= 40",
+  "studioWiUnlockHidden": "إخفاء عن المستخدم حتى يتم الفتح",
+  "studioWiUnlockConditionSyntaxError": "صيغة الشرط غير صالحة: {lines}",
+  "studioGrowthImportJson": "استيراد JSON",
+  "studioGrowthExportJson": "تصدير JSON",
+  "studioGrowthValidationErrorTitle": "مشكلات في إعدادات التطور",
+  "studioGrowthMetricMaxGainLabel": "أقصى زيادة / جولة",
+  "studioGrowthMetricMaxLossLabel": "أقصى نقص / جولة",
+  "studioGrowthStageInitialRequired": "يجب إبقاء مرحلة واحدة على الأقل محددة كمرحلة أولية.",
+  "studioGrowthTransitionNewTitle": "انتقال جديد",
+  "studioGrowthTransitionEditTitle": "تعديل الانتقال",
+  "studioGrowthTransitionIdLabel": "معرّف الانتقال (أحرف صغيرة)",
+  "studioGrowthTransitionTargetLabel": "المرحلة الهدف",
+  "studioGrowthTransitionTitleLabel": "عنوان المحطة (اختياري)",
+  "studioGrowthTransitionTitlePh": "مثال: كسر الحاجز",
+  "studioGrowthTransitionPriorityLabel": "الأولوية (الأعلى يُطبّق أولاً)",
+  "studioGrowthTransitionReversible": "قابل للرجوع",
+  "studioGrowthTransitionConditionsLabel": "شروط المقاييس (شرط في كل سطر: intimacy >= 40)",
+  "studioGrowthTransitionConditionsPh": "intimacy >= 40",
+  "studioGrowthTransitionNarrativeLabel": "المحفز السردي (اختياري)",
+  "studioGrowthTransitionNarrativePh": "مثال: اختيار الثقة المتبادلة في وقت الأزمة",
+  "studioGrowthTransitionBeatLabel": "إيقاع الانتقال (اختياري)",
+  "studioGrowthTransitionBeatPh": "توجيه المشهد الذي يُحقن عند الانتقال",
+  "studioGrowthTransitionInvalid": "يرجى إدخال معرّف صالح بأحرف صغيرة واختيار المرحلة الهدف وتحديد شرط مقياس واحد أو محفز سردي واحد على الأقل.",
+  "studioGrowthTransitionNoTarget": "أنشئ مرحلتين على الأقل قبل إضافة انتقال.",
+  "studioRawToStructuredConfirmTitle": "التبديل إلى النموذج المهيكل؟",
+  "studioRawToStructuredConfirmMessage": "النص الحالي لا يطابق XML القياسي لوسم <system_instruction> أو يحتوي على أخطاء نحوية. سيؤدي التبديل إلى الاحتفاظ بحقول النموذج السابقة بدلاً منه. هل تريد المتابعة؟",
+  "studioRawToStructuredConfirmAction": "تبديل",
+  "studioWiPosSystem": "النظام",
+  "studioCopySuffix": " (نسخة)",
+  "studioWiMerge": "دمج",
+  "studioWiMergeSuccess": "تم دمج {count} عنصر",
+  "@studioWiMergeSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studioWiSelectVisible": "تحديد الكل",
+  "studioWiClearSelection": "إلغاء التحديد",
+  "studioWiEnableSelected": "تفعيل المحدد",
+  "studioWiDisableSelected": "تعطيل المحدد",
+  "studioWiDeleteSelected": "حذف المحدد",
+  "studioWiSelectedCount": "تم تحديد {count}",
+  "@studioWiSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studioWiLimitError": "تم تجاوز حد معلومات العالم (الحد الأقصى 500 عنصر، المحتوى <= 4000 حرف، <= 20 كلمة مفتاحية، التعبير النمطي <= 200 حرف، اسم المجموعة <= 64 حرفاً).",
+  "studioWiKeysRegexLabel": "الكلمات النمطية الأساسية (سطر لكل تعبير)",
+  "studioWiSecondaryRegexLabel": "الكلمات النمطية الثانوية (سطر لكل تعبير، اختياري)",
+  "studioWiTestHint": "رسالة محاكاة واحدة في كل سطر؛ يُعد السطر الأخير الرسالة الحالية.",
+  "studioWiTestStageLabel": "المرحلة المحاكاة",
+  "studioWiTestIntimacyLabel": "الألفة المحاكاة",
+  "studioWiSkipDisabled": "معطّل",
+  "studioWiSkipStageLocked": "المرحلة مقفلة",
+  "studioWiSkipMetricLocked": "المقياس مقفل",
+  "studioWiSkipNoPrimaryKey": "لم تطابق الكلمة الأساسية",
+  "studioWiSkipMissingSecondaryKey": "الكلمة الثانوية مفقودة",
+  "studioWiSkipCooldown": "في فترة التهدئة",
+  "studioWiSkipProbability": "لم يتحقق الاحتمال",
+  "studioWiSkipGroup": "تعارض مجموعة",
+  "studioWiSkipBudget": "تجاوز الميزانية",
+  "studioDraftDuplicate": "تكرار",
+  "studioDraftRename": "إعادة تسمية",
+  "studioDraftRenameHint": "أدخل اسم المسودة",
+  "studioImportFileAction": "تحميل .xml / .lumenflow إلى الاستوديو",
+  "studioDownloadXml": "تنزيل XML",
+  "studioCopyXml": "نسخ المحتوى",
+  "studioCopied": "تم النسخ إلى الحافظة",
+  "studioClearForm": "مسح النموذج",
+  "studioClearFormConfirm": "هل تريد مسح جميع الحقول الحالية ومعلومات العالم وإعدادات التطور وأصول الصور؟ لا يمكن التراجع عن هذا الإجراء.",
+  "studioValidationFailed": "فشل التحقق: {error}",
+  "@studioValidationFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "studioGrowthTextTooLong": "يتجاوز النص الحد المسموح به (الاسم <= 80، الملخص/الوصف <= 300، التوجيه الإضافي <= 2000، اسم الألفة <= 40).",
+  "studioInvalidNumberError": "يرجى إدخال عدد صحيح صالح.",
+  "tokenUsageTitle": "استهلاك الرموز (Tokens)",
+  "tokenUsageEstimatedTitle": "استهلاك الرموز (تقديري)",
+  "tokenUsageInputLabel": "الإدخال",
+  "tokenUsageOutputLabel": "الإخراج",
+  "tokenUsageTotalLabel": "الإجمالي",
+  "tokenUsageCachedPart": "مخزّن مؤقتاً {count}",
+  "@tokenUsageCachedPart": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tokenUsageReasoningPart": "التفكير {count}",
+  "@tokenUsageReasoningPart": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tokenUsageCompact": "إدخال {input} · إخراج {output} · إجمالي {total}",
+  "@tokenUsageCompact": {
+    "placeholders": {
+      "input": {
+        "type": "String"
+      },
+      "output": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "tokenUsageEstimatedCompact": "نحو {total} رمز",
+  "@tokenUsageEstimatedCompact": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "conversationModelSelectorTitle": "نموذج المحادثة",
+  "conversationModelBindingHint": "ينطبق على هذه المحادثة فقط؛ يبقى الافتراضي العام دون تغيير",
+  "conversationModelFollowGlobal": "مطابقة الافتراضي العام ({platform} · {model})",
+  "@conversationModelFollowGlobal": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      },
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "lumenflowPassphraseRequired": "هذه النسخة الاحتياطية مشفّرة. يرجى إدخال عبارة المرور.",
+  "lumenflowInvalidPassphrase": "عبارة المرور غير صحيحة أو ملف النسخة الاحتياطية تالف.",
+  "backupPassphraseSetTitle": "تعيين عبارة مرور النسخ الاحتياطي",
+  "backupPassphraseSetMessage": "عيّن عبارة مرور لتشفير مفاتيح API وبياناتك الخاصة. احتفظ بها في مكان آمن؛ إذ لا يمكن استعادة النسخ الاحتياطية في حال فقدانها.",
+  "backupPassphrasePlaceholder": "أدخل عبارة المرور (6 أحرف على الأقل)",
+  "backupPassphraseConfirmPlaceholder": "تأكيد عبارة المرور",
+  "backupPassphraseTooShort": "يجب أن تتكون عبارة المرور من 6 أحرف على الأقل.",
+  "backupPassphraseMismatch": "عبارتا المرور غير متطابقتين.",
+  "backupPassphraseEnterTitle": "إدخال عبارة مرور النسخ الاحتياطي",
+  "backupPassphraseEnterMessage": "هذه النسخة الاحتياطية مشفّرة. أدخل عبارة مرور التشفير للمتابعة.",
+  "backupPassphraseEnterPlaceholder": "أدخل عبارة المرور",
+  "backupPassphraseEmpty": "يرجى إدخال عبارة المرور.",
+  "backupPassphraseUnlock": "فتح القفل والمتابعة",
+  "backupPassphraseEncryptAndExport": "تشفير وتصدير",
+  "skillsSectionTitle": "مهارات الذكاء الاصطناعي",
+  "skillsSectionFooter": "استورد ملفات SKILL.md أو حزم مهارات ZIP ليتمكن الذكاء الاصطناعي من تحميل سير العمل والمراجع المناسبة تلقائياً عند الحاجة.",
+  "skillsImportAction": "استيراد مهارة (SKILL.md / ZIP)",
+  "skillsImportSuccess": "تم استيراد المهارة «{name}»",
+  "@skillsImportSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "skillsImportFailed": "فشل استيراد المهارة",
+  "skillsImportInvalidFormat": "ملف المهارة غير صالح. يرجى استيراد ملف SKILL.md أو حزمة ZIP تحتوي على SKILL.md.",
+  "skillsImportMissingSkillFile": "لم يُعثر على ملف SKILL.md داخل حزمة ZIP.",
+  "skillsImportAmbiguousSkillFile": "تم العثور على عدة ملفات SKILL.md داخل حزمة ZIP. يرجى تضمين مهارة واحدة فقط في كل حزمة ZIP.",
+  "skillsImportTooLarge": "يتجاوز ملف المهارة حد الحجم البالغ 10 MB.",
+  "skillsImportUnsafePath": "تحتوي حزمة المهارة على مسار ملف غير آمن وتم رفضها.",
+  "skillsOverwriteTitle": "المهارة موجودة بالفعل",
+  "skillsOverwriteConfirm": "توجد مهارة باسم «{name}» بالفعل. هل تريد استبدالها بالنسخة المستوردة؟",
+  "@skillsOverwriteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "skillsOverwriteAction": "استبدال",
+  "skillsDeleteTitle": "حذف المهارة",
+  "skillsDeleteConfirm": "هل تريد حذف المهارة «{name}» وملفاتها المرجعية المرفقة؟ لا يمكن التراجع عن هذا الإجراء.",
+  "@skillsDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "skillsResourceCount": "{count} ملفات مرجعية",
+  "@skillsResourceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "skillsDetailResources": "المراجع المرفقة",
+  "skillsDetailInstructions": "تعليمات المهارة",
+  "accentColor": "لون التمييز",
+  "accentColorDesc": "اختر لون تمييز التطبيق؛ تُطبَّق التغييرات فوراً",
+  "accentColorBlue": "أزرق",
+  "accentColorIndigo": "نيلي",
+  "accentColorPurple": "بنفسجي",
+  "accentColorPink": "وردي",
+  "accentColorOrange": "برتقالي",
+  "accentColorGreen": "أخضر",
+  "accentColorTeal": "أزرق مخضر",
+  "accentColorGraphite": "غرافيتي"
+}

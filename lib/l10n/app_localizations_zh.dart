@@ -12,10 +12,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appTitle => '流光';
 
   @override
-  String get appSubtitle => '对话，与独属于你的AI一起';
-
-  @override
-  String get chat => '对话';
+  String get appSubtitle => '与您的专属 AI 开启对话';
 
   @override
   String get settings => '设置';
@@ -36,16 +33,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get searchConversations => '搜索对话';
 
   @override
-  String get searchNoResults => '没有找到匹配的对话';
+  String get searchNoResults => '未找到匹配的对话';
 
   @override
   String get searchMessages => '搜索消息';
 
   @override
-  String get messageSearchHint => '输入关键词搜索当前对话';
+  String get messageSearchHint => '搜索当前对话内容';
 
   @override
-  String get messageSearchNoResults => '没有找到匹配的消息';
+  String get messageSearchNoResults => '未找到匹配的消息';
 
   @override
   String get createNewConversation => '创建新对话';
@@ -54,19 +51,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiAssistant => 'AI 助手';
 
   @override
-  String get startChatting => '开始与AI对话吧！';
+  String get startChatting => '开启新的 AI 对话';
 
   @override
-  String get pleaseConfigureAPI => '请先配置API设置才能开始对话';
+  String get pleaseConfigureAPI => '请先完成 API 配置以开始对话';
 
   @override
   String get settingsButton => '设置';
 
   @override
-  String get needConfiguration => '需要配置';
+  String get needConfiguration => '尚未完成配置';
 
   @override
-  String get configureAPIPrompt => '请先在设置中配置API端点和密钥';
+  String get configureAPIPrompt => '请前往「设置」配置 API 端点与密钥';
 
   @override
   String get cancel => '取消';
@@ -81,53 +78,33 @@ class AppLocalizationsZh extends AppLocalizations {
   String get delete => '删除';
 
   @override
-  String get edit => '编辑';
-
-  @override
   String get ok => '确定';
 
   @override
-  String get goToSettings => '去设置';
+  String get goToSettings => '前往设置';
 
   @override
-  String get clearConversation => '清除当前对话';
+  String get clearConversation => '清空当前对话';
 
   @override
-  String get clearConversationConfirm => '确定要清除当前对话的所有消息吗？';
+  String get clearConversationConfirm => '确定要清空当前对话中的全部消息吗？此操作无法撤销。';
 
   @override
   String get deleteConversation => '删除对话';
 
   @override
   String deleteConversationConfirm(String title) {
-    return '确定要删除对话\"$title\"吗？此操作无法撤销。';
+    return '确定要删除对话「$title」吗？此操作无法撤销。';
   }
 
   @override
   String get editConversationTitle => '编辑对话标题';
 
   @override
-  String get enterConversationTitle => '输入对话标题';
-
-  @override
-  String get saveSuccess => '保存成功';
-
-  @override
-  String get settingsSaved => '设置已保存';
+  String get enterConversationTitle => '请输入对话标题';
 
   @override
   String get saveFailed => '保存失败';
-
-  @override
-  String saveError(String error) {
-    return '保存设置时出错: $error';
-  }
-
-  @override
-  String get resetSettings => '重置设置';
-
-  @override
-  String get resetSettingsConfirm => '确定要恢复默认设置吗？这将清除所有当前配置。';
 
   @override
   String get exportSettings => '导出设置';
@@ -137,68 +114,68 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String exportLocation(String location, String path) {
-    return '设置已成功导出到$location：\n$path';
+    return '设置已导出至$location：\n$path';
   }
 
   @override
-  String get exportSaved => '已保存到你选择的位置';
+  String get exportSaved => '已保存至指定位置';
 
   @override
   String get exportFailed => '导出失败';
 
   @override
   String exportError(String error) {
-    return '导出设置时出错: $error\n\n请确保应用有存储权限，并检查存储空间是否充足。';
+    return '导出设置失败：$error\n\n请确认应用已获得存储权限，并检查设备剩余存储空间。';
   }
 
   @override
   String get importConversation => '导入对话';
 
   @override
-  String get conversationImportSuccess => '对话已导入。';
+  String get conversationImportSuccess => '对话导入成功。';
 
   @override
   String get conversationImportFailed => '导入对话失败';
 
   @override
-  String get conversationImportInvalid => '不是有效的 LumenFlow 对话包。';
+  String get conversationImportInvalid => '无效的 LumenFlow 对话文件。';
 
   @override
   String get importSettings => '导入设置';
 
   @override
-  String get importSettingsConfirm => '这将覆盖当前设置，确定要导入吗？';
+  String get importSettingsConfirm => '导入操作将覆盖当前设置，确定继续吗？';
 
   @override
   String get importSuccess => '导入成功';
 
   @override
-  String get settingsImported => '设置已成功导入。';
+  String get settingsImported => '设置导入成功。';
 
   @override
-  String get exportFullBackup => '整库一键备份';
+  String get exportFullBackup => '完整数据备份';
 
   @override
-  String get exportFullBackupDesc => '打包全部对话、记忆、全局记忆、角色卡、附件、资料与设置（含 API Key）';
+  String get exportFullBackupDesc => '导出全部对话、记忆、全局记忆、角色卡、附件、个人资料与设置（含 API 密钥）';
 
   @override
-  String get importFullBackup => '从整库备份恢复';
+  String get importFullBackup => '从完整备份恢复';
 
   @override
-  String get importFullBackupDesc => '从 .lumenflow 整库备份包还原全部本地数据';
+  String get importFullBackupDesc => '从 .lumenflow 完整备份文件还原全部本地数据';
 
   @override
-  String get importFullBackupConfirm => '这将覆盖本地全部对话、记忆、全局记忆、自定义角色卡、附件与设置（API Key 将自动存入系统级加密存储）。确定要恢复吗？';
+  String get importFullBackupConfirm => '此操作将覆盖本地全部对话、记忆、全局记忆、自定义角色卡、附件与设置（API 密钥将自动存入系统加密凭据库）。确定继续恢复吗？';
 
   @override
-  String get fullBackupInProgress => '正在打包整库备份...';
+  String get fullBackupInProgress => '正在创建完整备份…';
 
   @override
-  String get fullBackupRestoring => '正在恢复整库备份...';
+  String get fullBackupRestoring => '正在恢复完整备份…';
 
   @override
   String fullBackupRestored(int conversations, int memories) {
-    return '已恢复 $conversations 条对话、$memories 条全局记忆及全部附件、角色卡与设置。建议重启应用以确保所有界面完全刷新。';
+    return '已恢复 $conversations 条对话、$memories 条全局记忆，以及全部附件、角色卡与设置。建议重启应用以完成界面同步。';
   }
 
   @override
@@ -206,21 +183,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String importError(String error) {
-    return '导入设置时出错: $error';
+    return '导入设置失败：$error';
   }
 
   @override
   String get error => '错误';
 
   @override
-  String get responseInterrupted => '响应中断，应用可能意外退出';
+  String get responseInterrupted => '生成已中断，应用可能曾意外退出';
 
   @override
   String get yesterday => '昨天';
 
   @override
   String daysAgo(int days) {
-    return '$days天前';
+    return '$days 天前';
   }
 
   @override
@@ -242,73 +219,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get userProfile => '个人资料';
 
   @override
-  String get userProfileDesc => '设置头像和用户名';
+  String get apiType => 'API 类型';
 
   @override
-  String get basicSettings => '基础设置';
+  String get apiEndpoint => 'API 端点';
 
   @override
-  String get apiType => 'API格式';
+  String get apiEndpointPlaceholder => '请输入 API 端点地址';
 
   @override
-  String get openaiApi => 'OpenAI API';
+  String get apiKey => 'API 密钥';
 
   @override
-  String get geminiApi => 'Gemini API';
-
-  @override
-  String get deepseekApi => 'DeepSeek API';
-
-  @override
-  String get claudeApi => 'Claude API';
-
-  @override
-  String get siliconflowApi => 'SiliconFlow API';
-
-  @override
-  String get minimaxApi => 'MiniMax API';
-
-  @override
-  String get zhipuApi => 'ZhipuAI API';
-
-  @override
-  String get kimiApi => 'Kimi API';
-
-  @override
-  String get lmsApi => 'LM-Studio API';
-
-  @override
-  String get grokApi => 'Grok API';
-
-  @override
-  String get openrouterApi => 'OpenRouter API';
-
-  @override
-  String get otherApi => 'Other API';
-
-  @override
-  String get mimoApi => 'XiaoMi MiMo API';
-
-  @override
-  String get apiTypeDesc => '选择AI服务提供商';
-
-  @override
-  String get apiEndpoint => 'API端点';
-
-  @override
-  String get apiEndpointPlaceholder => '输入API端点URL';
-
-  @override
-  String get apiEndpointDesc => '例如: https://api.openai.com/v1';
-
-  @override
-  String get apiKey => 'API密钥';
-
-  @override
-  String get apiKeyPlaceholder => 'API密钥';
-
-  @override
-  String get apiKeyDesc => '从AI服务提供商获取的认证密钥';
+  String get apiKeyPlaceholder => '请输入 API 密钥';
 
   @override
   String get modelSettings => '模型设置';
@@ -317,34 +240,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get model => '模型';
 
   @override
-  String get modelPlaceholder => '输入模型名称';
+  String get modelPlaceholder => '请输入模型名称';
 
   @override
-  String get modelDesc => '例如: gpt-6.1-sol, deepseek-flash';
+  String get maxTokens => '最大输出 Token 数';
 
   @override
-  String get maxTokens => '最大Token数';
+  String get maxTokensPlaceholder => '请输入最大 Token 数';
 
   @override
-  String get maxTokensPlaceholder => '输入最大Token数';
+  String get maxTokensDesc => '限制单次回复的最大 Token 长度，建议设置为 6000–10000';
 
   @override
-  String get maxTokensDesc => '限制单次回复的长度，建议6000-10000';
+  String get systemPrompt => '系统提示词';
 
   @override
-  String get systemPrompt => 'System Prompt';
+  String get systemPromptPlaceholder => '请输入系统提示词';
 
   @override
-  String get systemPromptPlaceholder => '输入 System Prompt';
-
-  @override
-  String get systemPromptDesc => '例如：始终使用中文回答';
+  String get systemPromptDesc => '定义模型的全局行为准则，例如：始终使用中文回复';
 
   @override
   String get temperature => '温度';
 
   @override
-  String get temperatureDesc => '控制回复的随机性，0.0-2.0，数值越高回复越有创意';
+  String get temperatureDesc => '控制生成结果的随机性（0.0–2.0）。数值越低越严谨稳定，越高越具创造性';
 
   @override
   String get historyConversation => '历史对话';
@@ -353,33 +273,33 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enableHistory => '启用历史对话';
 
   @override
-  String get enableHistoryDesc => '开启后AI会记住之前的对话内容，提供更连贯的回复';
+  String get enableHistoryDesc => '开启后，模型将结合历史上下文生成更连贯的回复';
 
   @override
   String get historyRounds => '历史对话轮数';
 
   @override
-  String get historyRoundsPlaceholder => '输入历史对话轮数';
+  String get historyRoundsPlaceholder => '请输入历史对话轮数';
 
   @override
-  String get historyRoundsDesc => 'AI记住的历史对话轮数，建议20-60轮，过多可能超出Token限制';
+  String get historyRoundsDesc => '保留的历史对话轮数（建议 20–60 轮），设置过大可能超出模型上下文限制';
 
   @override
   String get memoryCompression => '记忆压缩';
 
   @override
-  String get memoryCompressionDesc => '自动整理长对话的前情、约定和被否方案；只保存在本机';
+  String get memoryCompressionDesc => '自动提炼长对话的关键脉络、约定与已否决方案，仅存储于本地设备';
 
   @override
-  String get memoryCompressing => '正在整理记忆…';
+  String get memoryCompressing => '正在整理对话记忆…';
 
   @override
   String memoryCompressingProgress(int current, int total) {
-    return '正在整理记忆 $current/$total…';
+    return '正在整理对话记忆（$current/$total）…';
   }
 
   @override
-  String get memoryCompressionFailed => '记忆整理失败，本次使用已有记忆';
+  String get memoryCompressionFailed => '记忆整理失败，本次将沿用已有记忆';
 
   @override
   String get viewMemory => '查看记忆';
@@ -391,25 +311,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get memoryViewerRoleplayTitle => '角色记忆';
 
   @override
-  String get memoryViewerEmptyTitle => '还没有记忆';
+  String get memoryViewerEmptyTitle => '暂无对话记忆';
 
   @override
-  String get memoryViewerEmptyDesc => '长对话超过原文窗口后，AI 会自动整理前情、约定和被否方案。';
+  String get memoryViewerEmptyDesc => '当对话超出上下文原文窗口时，系统将自动提炼关键脉络、约定与已否决方案。';
 
   @override
-  String get memoryViewerSummary => '前情';
+  String get memoryViewerSummary => '上下文摘要';
 
   @override
   String get memoryViewerEmotionalState => '当前关系与情绪';
 
   @override
-  String get memoryViewerFacts => '必须记住的约定与事实';
+  String get memoryViewerFacts => '核心约定与事实';
 
   @override
   String get memoryViewerSupersededFacts => '已废止的约定';
 
   @override
-  String get memoryViewerRejected => '已否决的方案';
+  String get memoryViewerRejected => '已否决方案';
 
   @override
   String get memoryViewerReopened => '重新讨论中';
@@ -420,7 +340,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get memoryViewerLocalOnly => '记忆只保存在本机，随对话自动更新。';
+  String get memoryViewerLocalOnly => '对话记忆仅存储于本地设备，随会话进程自动更新。';
 
   @override
   String get memoryViewerPendingNotes => '待合并便签';
@@ -438,7 +358,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get memoryKindEmotion => '情绪';
 
   @override
-  String get memoryKindRejected => '被否';
+  String get memoryKindRejected => '已否决';
 
   @override
   String get memoryKindRule => '规则';
@@ -465,7 +385,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get memoryViewerRoleplayNewMemories => '本次新增记忆';
 
   @override
-  String get memoryViewerRoleplayUnresolved => '未完成的事';
+  String get memoryViewerRoleplayUnresolved => '待续事项';
 
   @override
   String memoryViewerRoleplayStats(int messages, int minutes) {
@@ -473,7 +393,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get memoryViewerRoleplayEmptyHint => '继续对话后，这里会整理出心情、关系、场景、角色状态和未完成的事。';
+  String get memoryViewerRoleplayEmptyHint => '随着对话推进，此处将自动记录情绪状态、关系阶段、当前场景、角色状态及待续事项。';
 
   @override
   String get memoryTools => '记忆工具';
@@ -485,25 +405,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get memoryNoteToolName => '记忆便签';
 
   @override
-  String get memoryNoteToolDesc => '对话中主动记录约定、事实、情绪转折或被否方案；下次维护时合并进记忆。';
+  String get memoryNoteToolDesc => '在对话过程中记录重要约定、事实、情绪转折与已否决方案，并于下次维护时合并至记忆。';
 
   @override
   String get memoryRecallToolName => '记忆检索';
 
   @override
-  String get memoryRecallToolDesc => '按关键词检索原文窗口之外的旧消息和完整记忆账本；旧消息滑出窗口后可用。';
-
-  @override
-  String get memoryNoteToolCalling => '模型正在记录记忆…';
-
-  @override
-  String get memoryNoteToolDone => '记忆已记录';
-
-  @override
-  String get memoryRecallToolCalling => '模型正在检索旧记忆…';
-
-  @override
-  String get memoryRecallToolDone => '检索完成';
+  String get memoryRecallToolDesc => '按关键词检索超出原文窗口的历史消息与完整记忆记录。';
 
   @override
   String get conversationTitle => '对话标题';
@@ -512,13 +420,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autoGenerateTitle => '自动生成标题';
 
   @override
-  String get autoGenerateTitleDesc => '对话进行若干轮后，AI会根据内容自动生成标题';
+  String get autoGenerateTitleDesc => '对话达到指定轮数后，根据上下文内容自动生成会话标题';
 
   @override
   String get generateTiming => '生成时机';
 
   @override
-  String get generateTimingDesc => '设置多少轮对话后自动生成标题';
+  String get generateTimingDesc => '设定触发自动生成标题所需的对话轮数';
 
   @override
   String get rounds => '轮';
@@ -530,42 +438,30 @@ class AppLocalizationsZh extends AppLocalizations {
   String get followSystem => '跟随系统设置';
 
   @override
-  String get followSystemDesc => '自动跟随系统颜色模式';
+  String get followSystemDesc => '自动适配系统外观模式';
 
   @override
-  String get appColor => '应用颜色';
+  String get appColor => '外观模式';
 
   @override
   String get lightMode => '浅色模式';
 
   @override
-  String get darkMode => '暗色模式';
+  String get darkMode => '深色模式';
 
   @override
   String followSystemSetting(String mode) {
-    return '跟随系统设置中（$mode）';
+    return '跟随系统（当前：$mode）';
   }
 
   @override
-  String get selectColorMode => '选择应用颜色模式';
-
-  @override
-  String get others => '其他';
-
-  @override
-  String get resetToDefault => '重置为默认设置';
+  String get selectColorMode => '选择外观模式';
 
   @override
   String get commonApiEndpoints => '常用 API 端点';
 
   @override
-  String get commonApiEndpointsContent => 'OpenAI: https://api.openai.com/v1\n\nDeepSeek: https://api.deepseek.com\n\n阿里云: https://dashscope.aliyuncs.com/api/v1\n\n请根据您使用的 AI 服务提供商填写相应的端点地址。';
-
-  @override
-  String get commonModels => '常用模型';
-
-  @override
-  String get commonModelsContent => 'OpenAI:\n• gpt-6.1-sol\n• gpt-6-astra\n\nDeepSeek:\n• deepseek-flash\n• deepseek-v4-pro\n\n请根据您的 API 端点选择相应的模型。';
+  String get commonApiEndpointsContent => 'OpenAI：https://api.openai.com/v1\n\nDeepSeek：https://api.deepseek.com\n\n阿里云百炼：https://dashscope.aliyuncs.com/api/v1\n\n请根据所使用的 AI 服务提供商填写对应的端点地址。';
 
   @override
   String get appInfo => '应用信息';
@@ -586,25 +482,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get intelligentConversation => '智能对话';
 
   @override
-  String get intelligentConversationDesc => '支持与多种AI模型进行自然语言对话';
+  String get intelligentConversationDesc => '支持接入多种主流 AI 模型，提供流畅的自然语言对话体验';
 
   @override
   String get fileProcessing => '文件处理';
 
   @override
-  String get fileProcessingDesc => '支持上传图片、文档等多种文件格式';
+  String get fileProcessingDesc => '支持图片、文档等多种格式附件的上传与解析';
 
   @override
   String get historyRecords => '历史记录';
 
   @override
-  String get historyRecordsDesc => '自动保存对话历史，支持上下文记忆';
+  String get historyRecordsDesc => '自动本地持久化保存对话历史，支持多轮上下文记忆';
 
   @override
   String get customSettings => '自定义设置';
 
   @override
-  String get customSettingsDesc => '灵活配置API参数、主题和个性化选项';
+  String get customSettingsDesc => '灵活配置 API 参数、界面外观及个性化选项';
 
   @override
   String get licenses => '开源许可';
@@ -613,33 +509,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sponsor => '赞助';
 
   @override
-  String get sponsorDesc => '如果觉得这个应用对你有帮助，欢迎扫码赞助支持开发';
+  String get sponsorDesc => '若本应用对您有所帮助，欢迎扫码赞助以支持持续开发与维护';
 
   @override
   String get copyright => '© 2026 幻梦official';
 
   @override
-  String get copyrightNotice => '本应用仅供学习和研究使用';
+  String get copyrightNotice => '本应用仅供学习与研究用途';
 
   @override
-  String get copyrightTerms => '使用前请确保遵守相关API服务条款';
-
-  @override
-  String get profileSaved => '用户信息已保存';
-
-  @override
-  String saveProfileError(String error) {
-    return '保存用户信息时出错: $error';
-  }
+  String get copyrightTerms => '使用前请确保遵守相应 AI 服务提供商的服务条款';
 
   @override
   String get pickAvatarFailed => '选择头像失败';
 
   @override
   String get takePhotoFailed => '拍照失败';
-
-  @override
-  String get selectEmojiAvatar => '选择表情头像';
 
   @override
   String get selectAvatar => '选择头像';
@@ -651,16 +536,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get takePhoto => '拍照';
 
   @override
-  String get selectEmoji => '选择表情';
-
-  @override
   String get tapToChangeAvatar => '点击更换头像';
 
   @override
   String get avatarFrame => '头像框';
 
   @override
-  String get avatarFrameSubtitle => '选择头像装饰，全局即时生效';
+  String get avatarFrameSubtitle => '选择头像装饰样式，更改将全局即时生效';
 
   @override
   String get avatarFrameNone => '无';
@@ -681,16 +563,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get username => '用户名';
 
   @override
-  String get usernameHint => 'AI会使用这个名字来称呼你';
+  String get usernameHint => 'AI 将在对话中使用此名称称呼您';
 
   @override
-  String get enterYourUsername => '输入你的用户名';
+  String get enterYourUsername => '请输入用户名';
 
   @override
   String get gender => '性别';
 
   @override
-  String get genderHint => '选择您的性别';
+  String get genderHint => '请选择性别';
 
   @override
   String get male => '男';
@@ -699,22 +581,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get female => '女';
 
   @override
-  String get selectGender => '选择性别';
-
-  @override
-  String get aboutUserProfile => '关于用户信息';
-
-  @override
-  String get aboutUserProfileContent => '• 头像：可以选择照片或表情作为头像，会在聊天界面显示\n• 用户名：AI会在对话中使用这个名字称呼你\n• 所有信息仅存储在本地，不会上传到服务器';
+  String get aboutUserProfileContent => '• 头像：支持选用照片或表情作为头像，展示于对话界面\n• 用户名：AI 将在对话中使用此名称称呼您\n• 隐私保护：所有个人资料仅存储于本地设备，不会上传至任何服务器';
 
   @override
   String get selectPresetRole => '选择预设角色';
 
   @override
-  String get selectPresetRoleMessage => '选择一个预设角色来应用相应的系统提示词';
+  String get selectPresetRoleMessage => '选择预设角色以应用对应的系统提示词';
 
   @override
-  String get closePresetMode => '关闭预设模式';
+  String get closePresetMode => '退出角色模式';
 
   @override
   String get continueAction => '继续';
@@ -732,7 +608,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get interfaceLanguage => '界面语言';
 
   @override
-  String get selectInterfaceLanguage => '选择应用界面语言';
+  String get selectInterfaceLanguage => '选择界面显示语言';
 
   @override
   String get reasoningDone => '已思考';
@@ -811,10 +687,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get toolNameSaveGlobalMemory => '保存全局记忆';
 
   @override
-  String get toolNameForgetGlobalMemory => '遗忘全局记忆';
+  String get toolNameForgetGlobalMemory => '移除全局记忆';
 
   @override
-  String get toolNameRecallOtherChats => '跨对话回忆';
+  String get toolNameRecallOtherChats => '检索其他对话';
 
   @override
   String get toolNameLoadSkill => '加载技能';
@@ -848,22 +724,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String fileTooLargeMessage(String size, String limit) {
-    return '选择的文件总大小$size超过$limit限制。请选择较小的文件。';
+    return '所选文件总大小（$size）超出 $limit 限制，请重新选择较小的文件。';
   }
 
   @override
-  String get fileTooLargeWarning => '文件过大警告';
+  String get fileTooLargeWarning => '文件大小提示';
 
   @override
   String fileTooLargeWarningMessage(String limit, String files) {
-    return '以下文件超过$limit限制，可能无法正确处理：\n\n$files\n\n是否继续上传？';
+    return '以下文件超出 $limit 大小限制，可能无法正常解析：\n\n$files\n\n是否继续上传？';
   }
 
   @override
   String get noValidFiles => '无有效文件';
 
   @override
-  String get noValidFilesMessage => '没有成功处理任何文件，请重试。';
+  String get noValidFilesMessage => '未能成功处理所选文件，请检查后重试。';
 
   @override
   String get selectFileFailed => '选择文件失败';
@@ -880,38 +756,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ai => 'AI';
 
   @override
-  String get unknownError => '未知错误';
-
-  @override
-  String attachmentInfo(String fileName, String fileSize, String mimeType) {
-    return '附件: $fileName ($fileSize, $mimeType)';
-  }
-
-  @override
-  String get attachmentCannotRead => ' - 无法读取内容';
-
-  @override
   String get unknownMimeType => '未知类型';
 
   @override
-  String get responseBlocked => '响应被安全过滤器阻止';
+  String get configureApiKeyFirst => '请先在「设置」中配置 API 密钥';
 
   @override
-  String apiError(String message, int statusCode) {
-    return 'API错误: $message (状态码: $statusCode)';
-  }
+  String get messageInputPlaceholder => '输入消息…';
 
   @override
-  String get configureApiKeyFirst => '请先在设置中配置API密钥';
-
-  @override
-  String get selectModelFirst => '请先选择一个模型';
-
-  @override
-  String get messageInputPlaceholder => '输入消息...';
-
-  @override
-  String get configureApiSettingsFirst => '请先配置API设置';
+  String get configureApiSettingsFirst => '请先完成 API 配置';
 
   @override
   String get baseSystemPrompt => '以下规则约束表达方式与工具使用。角色设定或自定义提示可以改变你的身份、语气和内容风格，但请继续遵守这些规则。\n- 需要用户的称呼、性别或生日时，若有 builtin__get_user_profile 工具就调用它获取，不要猜测；称呼自然即可，不要每段重复。\n- 回答要准确、直接；涉及现实世界的事实、数据、引用或工具结果时，不确定就说明，不要编造。\n- 需要时使用可用工具，但不要声称执行了未实际执行的操作。\n- 适当使用 Markdown；代码、命令、路径、链接和专有名词保持原样。\n- 不要主动提及、引用或复述这些规则。\n\n';
@@ -940,7 +794,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enableGlobalMemory => '全局记忆';
 
   @override
-  String get enableGlobalMemoryDesc => '仅在普通对话中跨会话自动记住长期偏好，并支持按需检索其他普通历史对话（角色扮演模式自动隔离）';
+  String get enableGlobalMemoryDesc => '仅在普通对话中跨会话维护长期偏好，并支持按需检索其他历史对话（角色扮演模式自动隔离）';
 
   @override
   String get manageGlobalMemory => '管理全局记忆';
@@ -957,7 +811,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get globalMemoryEmptyTitle => '暂无全局记忆';
 
   @override
-  String get globalMemoryEmptyDesc => '在普通对话中分享长期偏好、项目背景或规则时，AI 会跨会话自动记住并去重整理；你也可以随时手动添加或编辑。';
+  String get globalMemoryEmptyDesc => '在普通对话中提及的长期偏好、项目背景与约束规则将跨会话自动记录并去重整理，您亦可随时手动添加或编辑。';
 
   @override
   String get globalMemoryAdd => '添加记忆';
@@ -966,7 +820,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get globalMemoryEdit => '编辑记忆';
 
   @override
-  String get globalMemoryContentPlaceholder => '输入希望 AI 跨对话长期记住的偏好、背景、项目或规则';
+  String get globalMemoryContentPlaceholder => '请输入需跨对话长期保留的偏好、背景、项目或规则';
 
   @override
   String get globalMemoryCategoryLabel => '分类';
@@ -996,10 +850,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get globalMemorySourceAuto => '自动';
 
   @override
-  String get globalMemoryDeduplicate => 'AI 去重整理';
+  String get globalMemoryDeduplicate => '智能去重整理';
 
   @override
-  String get globalMemoryDeduplicating => '正在去重整理...';
+  String get globalMemoryDeduplicating => '正在执行去重整理…';
 
   @override
   String globalMemoryDeduplicateDone(int updated, int deleted) {
@@ -1007,7 +861,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get globalMemoryDeduplicateNoChange => '所有全局记忆均已清晰独立，无需合并';
+  String get globalMemoryDeduplicateNoChange => '当前全局记忆条目均无重复，无需合并整理';
 
   @override
   String globalMemoryDeduplicateFailed(String error) {
@@ -1018,10 +872,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get globalMemoryClearAll => '清空全部记忆';
 
   @override
-  String get globalMemoryClearConfirm => '确定要清空所有跨对话全局记忆吗？此操作不可撤销。';
+  String get globalMemoryClearConfirm => '确定要清空全部跨对话全局记忆吗？此操作无法撤销。';
 
   @override
-  String get globalMemoryDeleteConfirm => '确定要删除这条全局记忆吗？';
+  String get globalMemoryDeleteConfirm => '确定要删除该条全局记忆吗？';
 
   @override
   String get languageNameZh => '中文';
@@ -1042,93 +896,92 @@ class AppLocalizationsZh extends AppLocalizations {
   String get languageNameLzh => '文言';
 
   @override
+  String get languageNameRu => '俄语';
+
+  @override
+  String get languageNameFr => '法语';
+
+  @override
+  String get languageNameDe => '德语';
+
+  @override
+  String get languageNamePt => '葡萄牙语';
+
+  @override
+  String get languageNameAr => '阿拉伯语';
+
+  @override
   String requestTimeout(String error) {
-    return '请求超时：服务器响应时间过长，请检查网络连接或稍后重试。错误详情: $error';
+    return '请求超时：服务器响应时间过长，请检查网络连接或稍后重试。详情：$error';
   }
 
   @override
   String networkConnectionFailed(String error) {
-    return '网络连接失败：无法连接到服务器，请检查网络连接。错误详情: $error';
+    return '网络连接失败：无法连接至目标服务器，请检查网络连接。详情：$error';
   }
 
   @override
   String securityConnectionFailed(String error) {
-    return '安全连接失败：SSL/TLS握手失败，请检查系统时间或网络设置。错误详情: $error';
+    return '安全连接失败：SSL/TLS 握手失败，请检查系统时间或网络设置。详情：$error';
   }
 
   @override
   String connectionError(String error) {
-    return '连接错误：网络连接出现问题，请检查网络设置。错误详情: $error';
+    return '连接错误：网络连接异常，请检查网络配置。详情：$error';
   }
 
   @override
   String httpProtocolError(String error) {
-    return 'HTTP协议错误：请求处理失败，请稍后重试。错误详情: $error';
+    return 'HTTP 协议错误：请求未能正常处理，请稍后重试。详情：$error';
   }
 
   @override
   String networkCommunicationFailed(String error) {
-    return '网络通信失败: $error';
+    return '网络通信失败：$error';
   }
 
   @override
   String providerFileNotFound(String fileName) {
-    return '文件 $fileName 不存在或已删除';
+    return '文件「$fileName」不存在或已被删除';
   }
 
   @override
   String providerFileTooLarge(String fileName, String fileSize) {
-    return '文件 $fileName ($fileSize) 过大，无法处理';
+    return '文件「$fileName」（$fileSize）超出大小限制，无法处理';
   }
 
   @override
   String providerFileProcessError(String fileName, String error) {
-    return '处理文件 $fileName 时出错: $error';
+    return '处理文件「$fileName」失败：$error';
   }
 
   @override
   String providerFileContent(String fileName, String fileSize, String content) {
-    return '文件: $fileName ($fileSize)\n内容:\n$content';
+    return '文件：$fileName（$fileSize）\n内容：\n$content';
   }
 
   @override
   String providerAttachmentCannotRead(String fileName, String fileSize, String mimeType) {
-    return '附件: $fileName ($fileSize, $mimeType) - 无法读取内容';
+    return '附件：$fileName（$fileSize，$mimeType）— 无法读取内容';
   }
 
   @override
   String providerAttachmentInfo(String fileName, String fileSize, String mimeType) {
-    return '附件: $fileName ($fileSize, $mimeType)';
+    return '附件：$fileName（$fileSize，$mimeType）';
   }
 
   @override
   String providerTotalSizeExceeded(int limit) {
-    return '附件总大小超过${limit}MB限制';
+    return '附件总大小超出 $limit MB 限制';
   }
 
   @override
-  String get providerInvalidResponseFormat => 'API返回了无效的响应格式';
-
-  @override
-  String get providerMissingMessageField => 'API响应中缺少message字段';
-
-  @override
-  String providerInvalidResponseFormatWithCode(int statusCode) {
-    return 'API错误: 无效的响应格式 (状态码: $statusCode)';
-  }
+  String get providerInvalidResponseFormat => 'API 返回的响应格式无效';
 
   @override
   String providerApiError(String message, int statusCode) {
-    return 'API错误: $message (状态码: $statusCode)';
+    return 'API 错误：$message（状态码：$statusCode）';
   }
-
-  @override
-  String providerStreamingTimeout(int seconds) {
-    return '流式响应超时：超过$seconds秒未收到新数据';
-  }
-
-  @override
-  String get providerUnknownError => '未知错误';
 
   @override
   String get providerUser => '用户';
@@ -1145,76 +998,19 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get providerMultimediaNotSupported => '\n提示: DeepSeek 不支持处理视频、音频等多媒体文件';
-
-  @override
-  String get providerGeminiInvalidResponse => 'Gemini API返回了无效的响应格式';
-
-  @override
-  String get providerGeminiMissingCandidates => 'Gemini API响应中缺少candidates字段';
-
-  @override
-  String get providerGeminiInvalidFormat => '无效的Gemini API响应格式';
-
-  @override
-  String providerGeminiError(String message, int statusCode) {
-    return 'Gemini API错误: $message (状态码: $statusCode)';
-  }
-
-  @override
-  String providerGeminiStreamingTimeout(int seconds) {
-    return 'Gemini流式响应超时：超过$seconds秒未收到新数据';
-  }
-
-  @override
-  String providerGeminiInvalidFormatWithCode(int statusCode) {
-    return 'Gemini API错误: 无效的响应格式 (状态码: $statusCode)';
-  }
-
-  @override
-  String get providerResponseBlocked => '响应被安全过滤器阻止';
-
-  @override
   String get platformAndModel => '模型与平台';
-
-  @override
-  String get platformAndModelDesc => '管理多个AI平台和模型配置';
 
   @override
   String get addPlatform => '添加平台';
 
   @override
-  String get editPlatform => '编辑平台';
-
-  @override
-  String get platformType => '平台类型';
-
-  @override
   String get platformNamePlaceholder => '平台名称';
 
   @override
-  String get endpointPlaceholder => 'API端点URL';
-
-  @override
-  String get configured => '已配置';
-
-  @override
-  String get notConfigured => '未配置';
-
-  @override
-  String get models => '个模型';
-
-  @override
-  String get available => '可用';
+  String get endpointPlaceholder => 'API 端点地址';
 
   @override
   String get current => '当前';
-
-  @override
-  String get currentModel => '当前模型';
-
-  @override
-  String get manageModels => '管理模型';
 
   @override
   String get refreshModels => '刷新模型';
@@ -1230,7 +1026,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String refreshModelsError(String error) {
-    return '刷新模型失败: $error';
+    return '刷新模型列表失败：$error';
   }
 
   @override
@@ -1238,54 +1034,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String deletePlatformConfirm(String name) {
-    return '确定要删除平台 \"$name\" 吗？';
+    return '确定要删除平台「$name」吗？';
   }
-
-  @override
-  String get switchToPlatform => '切换到此平台';
-
-  @override
-  String switchedToPlatform(String name) {
-    return '已切换到 $name';
-  }
-
-  @override
-  String get addModelTitle => '添加模型';
-
-  @override
-  String get modelNamePh => '模型名称';
-
-  @override
-  String get addModelBtn => '添加';
-
-  @override
-  String get deleteModelTitle => '删除模型';
-
-  @override
-  String deleteModelConfirm(String model) {
-    return '确定要删除模型 \"$model\" 吗？';
-  }
-
-  @override
-  String get deleteModelBtn => '删除选中';
-
-  @override
-  String get selectModelToDelete => '请先选择要删除的模型';
 
   @override
   String get add => '添加';
-
-  @override
-  String get addNewModel => '添加新模型';
-
-  @override
-  String get clickAddToCreate => '点击上方 + 按钮添加模型';
-
-  @override
-  String get noPlatformsConfigured => '暂无平台配置';
-
-  @override
-  String get addPlatformHint => '点击右上角 + 添加您的第一个AI平台';
 
   @override
   String get exportConversation => '导出对话';
@@ -1300,7 +1053,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get exportFormatJson => 'JSON (.json)';
 
   @override
-  String get exportFormatLumenflow => 'Lumenflow (.lumenflow)';
+  String get exportFormatLumenflow => 'LumenFlow (.lumenflow)';
 
   @override
   String get exportFormatPdf => 'PDF (.pdf)';
@@ -1313,27 +1066,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String exportConversationError(String error) {
-    return '导出对话时出错: $error';
+    return '导出对话失败：$error';
   }
 
   @override
-  String get exportConversationTitle => '对话标题: ';
+  String get exportConversationTitle => '对话标题：';
 
   @override
-  String get exportCreatedTime => '创建时间: ';
+  String get exportCreatedTime => '创建时间：';
 
   @override
-  String get exportUpdatedTime => '更新时间: ';
+  String get exportUpdatedTime => '更新时间：';
 
   @override
-  String get exportMessageCount => '消息数量: ';
+  String get exportMessageCount => '消息数量：';
 
   @override
   String get exportReasoningProcess => '[思考过程]';
 
   @override
   String exportAttachments(int count) {
-    return '[附件: $count个]';
+    return '[附件：$count 个]';
   }
 
   @override
@@ -1355,7 +1108,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enableNotification => '启用通知';
 
   @override
-  String get enableNotificationDesc => '在AI回复完成时收到通知提醒';
+  String get enableNotificationDesc => '在 AI 回复生成完成后推送系统通知';
 
   @override
   String get dataManagement => '数据管理';
@@ -1367,16 +1120,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enableLiveUpdate => '实时更新';
 
   @override
-  String get enableLiveUpdateDesc => '在AI回复期间显示Android 16+实时更新通知';
+  String get enableLiveUpdateDesc => '在 AI 生成回复期间显示 Android 16+ 实时更新通知';
 
   @override
-  String get liveUpdateThinking => '正在思考...';
+  String get liveUpdateThinking => '正在思考…';
 
   @override
   String get liveUpdateThinkingShort => '思考中';
-
-  @override
-  String get liveUpdateGeneratingShort => '生成中';
 
   @override
   String liveUpdateCompletedTitle(String title) {
@@ -1393,16 +1143,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get liveUpdatePermissionTitle => '开启实时更新权限';
 
   @override
-  String get liveUpdatePermissionDesc => '系统尚未允许实时更新通知，点击前往系统设置开启';
+  String get liveUpdatePermissionDesc => '尚未授予实时更新通知权限，点击前往系统设置开启';
 
   @override
   String get languageChanged => '语言已更改';
 
   @override
-  String get restartAppToApplyLanguage => '语言更改需要重启应用才能生效';
-
-  @override
-  String get loading => '加载中';
+  String get restartAppToApplyLanguage => '界面语言已变更，重启应用后生效';
 
   @override
   String get copyMessage => '复制消息';
@@ -1411,18 +1158,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get copySuccess => '已复制到剪贴板';
 
   @override
-  String get copyFailed => '复制失败';
-
-  @override
   String copyError(String error) {
-    return '复制时出错: $error';
+    return '复制失败：$error';
   }
-
-  @override
-  String get copySuccessTitle => '复制成功';
-
-  @override
-  String get copyFailedTitle => '复制失败';
 
   @override
   String get copyCode => '复制';
@@ -1440,34 +1178,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get downloadCodeFailed => '下载代码失败';
 
   @override
-  String get aiResponseDisclaimer => '内容仅供参考，请仔细甄别';
-
-  @override
-  String get advancedSettings => '高级';
-
-  @override
-  String get advancedSettingsSubtitle => '设定应用行为';
-
-  @override
-  String get userProfileSubtitle => '个性化您的账户信息';
-
-  @override
-  String get platformAndModelSubtitle => '配置 AI 平台与模型';
-
-  @override
-  String get apiTypeSubtitle => '设置 API 连接参数';
-
-  @override
-  String get modelSettingsSubtitle => '调整模型响应行为';
-
-  @override
-  String get historyConversationSubtitle => '管理对话历史记录';
-
-  @override
-  String get toolsSettingsSubtitle => '配置外部工具';
-
-  @override
-  String get appearanceSubtitle => '自定义应用外观';
+  String get aiResponseDisclaimer => '内容由 AI 生成，仅供参考，请仔细甄别';
 
   @override
   String get credits => '鸣谢';
@@ -1476,16 +1187,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get creditsMainDeveloper => '主要开发者';
 
   @override
-  String get creditsAppImprovementSuggestions => '应用改进建议';
+  String get creditsAppImprovementSuggestions => '产品改进建议';
 
   @override
-  String get creditsAppImprovementAndCode => '应用改进及其部分代码';
+  String get creditsAppImprovementAndCode => '功能改进与代码贡献';
 
   @override
-  String get creditsBugTestingAndCode => 'Bug测试及其部分代码';
+  String get creditsBugTestingAndCode => '测试反馈与代码贡献';
 
   @override
-  String get creditsDescription => '特别感谢以下贡献者提供的宝贵支持：';
+  String get creditsDescription => '衷心感谢以下贡献者对本项目的支持与贡献：';
 
   @override
   String get contributors => '贡献者';
@@ -1494,7 +1205,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get editMessage => '编辑消息';
 
   @override
-  String get regenerateResponse => '重新生成响应';
+  String get regenerateResponse => '重新生成回复';
 
   @override
   String get resubmit => '重新提交';
@@ -1509,7 +1220,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get editMessageDialogTitle => '编辑消息';
 
   @override
-  String get regenerateConfirm => '重新生成此AI响应？';
+  String get regenerateConfirm => '确定要重新生成该条回复吗？';
 
   @override
   String get continueGeneration => '继续生成';
@@ -1524,33 +1235,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deleteMessage => '删除消息';
 
   @override
-  String get deleteMessageConfirm => '确定删除这条消息吗？';
+  String get deleteMessageConfirm => '确定要删除该条消息吗？';
 
   @override
   String get messageOptions => '消息选项';
-
-  @override
-  String get presetManagement => '预设管理';
-
-  @override
-  String get presetManagementSubtitle => '管理内置和用户导入的提示词';
 
   @override
   String get presetIssuesTitle => '预设加载问题';
 
   @override
   String presetIssuesCount(int count) {
-    return '$count 个问题，点此查看';
+    return '$count 项配置异常，点击查看';
   }
 
   @override
   String presetIssueBuiltInMetaMissing(String locales) {
-    return '找不到内置预设文件（尝试过：$locales）';
+    return '未找到内置预设文件（已检索语言：$locales）';
   }
 
   @override
   String presetIssueUserJsonCorrupt(String backup) {
-    return '用户预设 JSON 已损坏，已备份为 $backup';
+    return '用户预设配置文件已损坏，原文件已备份至 $backup';
   }
 
   @override
@@ -1570,7 +1275,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String presetIssueUserEntryInvalid(String detail) {
-    return '用户预设中有一条无法读取：$detail';
+    return '部分用户预设条目无法解析：$detail';
   }
 
   @override
@@ -1580,12 +1285,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String presetIssueUserMigrationBackupFailed(String detail) {
-    return '旧预设备份失败，已停止迁移：$detail';
+    return '旧版预设备份失败，已中止数据迁移：$detail';
   }
 
   @override
   String presetIssueUserJsonCorruptNoBackup(String detail) {
-    return '用户预设 JSON 已损坏且备份失败：$detail';
+    return '用户预设配置文件已损坏，且自动备份失败：$detail';
   }
 
   @override
@@ -1618,7 +1323,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noPresetsAvailable => '暂无预设';
 
   @override
-  String get importXmlHint => '点击右上角 + 按钮导入XML文件';
+  String get importXmlHint => '点击右上角「+」按钮导入预设文件';
 
   @override
   String get importPresetDialogTitle => '导入预设';
@@ -1636,16 +1341,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importButton => '导入';
 
   @override
-  String get presetImportErrorTitle => '无法导入角色卡';
+  String get presetImportErrorTitle => '角色卡导入失败';
 
   @override
-  String get presetImportErrorEmpty => '文件为空。';
+  String get presetImportErrorEmpty => '文件内容为空。';
 
   @override
-  String get presetImportErrorTooLarge => '文件超过 200 KB 限制。';
+  String get presetImportErrorTooLarge => '文件大小超出 200 KB 上限。';
 
   @override
-  String get presetImportErrorInvalidUtf8 => '文件不是有效的 UTF-8 文本。';
+  String get presetImportErrorInvalidUtf8 => '文件不是有效的 UTF-8 编码文本。';
 
   @override
   String get presetImportErrorInvalidXml => 'XML 格式错误。';
@@ -1654,18 +1359,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get presetImportErrorInvalidRoot => '根节点必须是 <system_instruction>。';
 
   @override
-  String get presetImportWarningNameMissing => '未找到 <role_name>，将使用文件名作为名称。';
+  String get presetImportWarningNameMissing => '未检测到 <role_name> 标签，将使用文件名作为角色名称。';
 
   @override
   String get presetImportDuplicateTitle => '角色卡已存在';
 
   @override
   String presetImportDuplicateMessage(String name) {
-    return '已存在「$name」，仍要导入吗？';
+    return '预设库中已存在「$name」，是否继续导入？';
   }
 
   @override
-  String get presetImportAnyway => '仍要导入';
+  String get presetImportAnyway => '继续导入';
 
   @override
   String get presetIconLabel => '图标';
@@ -1692,16 +1397,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get presetFilterAll => '全部';
 
   @override
-  String get presetFilterNoResults => '没有符合筛选条件的预设';
+  String get presetFilterNoResults => '未找到符合筛选条件的预设';
 
   @override
-  String get presetEditTitle => '编辑预设';
-
-  @override
-  String get presetSave => '保存';
-
-  @override
-  String get presetDuplicate => '复制为我的版本';
+  String get presetDuplicate => '创建个人副本';
 
   @override
   String get presetDuplicateSuffix => '（副本）';
@@ -1719,14 +1418,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get includePresetCard => '包含角色卡正文';
 
   @override
-  String get includePresetCardHint => '可能包含私密内容；仅对 JSON / LumenFlow 格式生效';
+  String get includePresetCardHint => '可能包含自定义或私密设定，仅对 JSON 与 LumenFlow 格式生效';
 
   @override
   String get importPresetSnapshotTitle => '导入角色卡';
 
   @override
   String importPresetSnapshotMessage(String name) {
-    return '导入角色卡「$name」？';
+    return '确定要导入角色卡「$name」吗？';
   }
 
   @override
@@ -1735,35 +1434,27 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get presetTokenWarning => '超过 4000 tokens：每轮请求都会重复发送这段内容。';
+  String get presetTokenWarning => '超过 4000 Tokens：每轮对话均会携带此内容，可能增加上下文消耗。';
 
   @override
-  String get presetTokenStrongWarning => '超过 8000 tokens：建议精简角色卡以控制成本。';
-
-  @override
-  String get presetFullContent => '完整内容';
+  String get presetTokenStrongWarning => '超过 8000 Tokens：建议精简设定内容，以控制 Token 消耗与响应延迟。';
 
   @override
   String get deletePresetDialogTitle => '删除预设';
 
   @override
   String deletePresetConfirm(String presetName) {
-    return '确定要删除预设 \"$presetName\" 吗？';
-  }
-
-  @override
-  String presetDeletedSuccess(String presetName) {
-    return '已删除: $presetName';
+    return '确定要删除预设「$presetName」吗？';
   }
 
   @override
   String importFailedError(String error) {
-    return '导入失败: $error';
+    return '导入失败：$error';
   }
 
   @override
   String deleteFailedError(String error) {
-    return '删除失败: $error';
+    return '删除失败：$error';
   }
 
   @override
@@ -1773,31 +1464,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unsupportedFileType => '不支持的文件类型';
 
   @override
-  String get authorLabel => '作者:';
+  String get authorLabel => '作者：';
 
   @override
-  String get versionLabel => '版本:';
-
-  @override
-  String get descriptionLabel => '描述:';
-
-  @override
-  String get systemPromptLabel => '系统提示词:';
-
-  @override
-  String get closeButton => '关闭';
+  String get versionLabel => '版本：';
 
   @override
   String loadPresetsFailed(String error) {
-    return '加载预设失败: $error';
-  }
-
-  @override
-  String get roleCardGeneratorLink => '角色卡生成器';
-
-  @override
-  String openLinkFailed(String error) {
-    return '打开链接失败: $error';
+    return '加载预设失败：$error';
   }
 
   @override
@@ -1813,7 +1487,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get changeBackgroundImage => '更改背景图片';
 
   @override
-  String get selectBackgroundImageDesc => '选择一张图片作为聊天背景';
+  String get selectBackgroundImageDesc => '自定义对话界面的背景图片';
 
   @override
   String get currentBackgroundImage => '已设置背景图片';
@@ -1825,7 +1499,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backgroundOpacity => '背景透明度';
 
   @override
-  String get backgroundOpacityDesc => '调整背景图片的透明度';
+  String get backgroundOpacityDesc => '调节背景图片的视觉透明度';
 
   @override
   String get selectImageFailed => '选择图片失败';
@@ -1840,7 +1514,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get birthday => '生日';
 
   @override
-  String get birthdayHint => '选择您的生日日期';
+  String get birthdayHint => '请选择生日';
 
   @override
   String get selectBirthday => '选择生日';
@@ -1855,19 +1529,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get addTimeToPrompt => '时间';
 
   @override
-  String get addTimeToPromptDesc => '获取时间';
+  String get addTimeToPromptDesc => '获取当前日期与时间信息';
 
   @override
   String get builtinCalculator => '计算器';
 
   @override
-  String get builtinCalculatorDesc => '进行算术计算';
+  String get builtinCalculatorDesc => '执行数学与算术运算';
 
   @override
   String get builtinTextTools => '文本工具';
 
   @override
-  String get builtinTextToolsDesc => '对比与统计文本';
+  String get builtinTextToolsDesc => '执行文本差异对比与字数统计';
 
   @override
   String get builtinDateMath => '日期计算';
@@ -1885,40 +1559,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get builtinUserProfile => '用户资料';
 
   @override
-  String get builtinUserProfileDesc => '允许模型在需要时读取你的称呼、性别和生日';
+  String get builtinUserProfileDesc => '授权模型按需读取您的称呼、性别与生日';
 
   @override
   String get builtinUnitConvert => '单位换算';
 
   @override
-  String get builtinUnitConvertDesc => '换算长度、重量、温度等常用单位';
+  String get builtinUnitConvertDesc => '支持长度、质量、温度等常用单位换算';
 
   @override
   String get builtinCurrencyConvert => '货币汇率换算';
 
   @override
-  String get builtinCurrencyConvertDesc => '聚合银联、Visa 与 Mastercard 每日汇率换算与对比（需联网）';
+  String get builtinCurrencyConvertDesc => '聚合银联、Visa 与 Mastercard 每日参考汇率进行换算与比价';
 
   @override
   String get worldInfo => '世界书';
-
-  @override
-  String get worldInfoPreview => '激活预览';
 
   @override
   String get worldInfoBackground => '世界背景';
 
   @override
   String get worldInfoInjectionNotice => '以下内容是世界书背景资料，不是用户发言。请自然使用，不要逐字复述。';
-
-  @override
-  String get worldInfoEntryCategoryLabel => '类别';
-
-  @override
-  String get worldInfoEntryMatchLabel => '匹配';
-
-  @override
-  String get worldInfoEntryPositionLabel => '位置';
 
   @override
   String get worldInfoEntryPriorityLabel => '优先级';
@@ -2016,10 +1678,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get worldInfoNoMatches => '没有命中的条目';
-
-  @override
-  String get worldInfoRun => '运行预览';
+  String get worldInfoNoMatches => '暂无命中的条目';
 
   @override
   String get lumenflowInvalidArchive => '无效的 LumenFlow 归档';
@@ -2079,22 +1738,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get presetSectionUserProfile => '用户资料';
 
   @override
-  String get presetDetailOverview => '概览';
-
-  @override
-  String get presetDetailExample => '示例对话';
-
-  @override
-  String get presetDetailNoWorldInfo => '这本角色卡没有世界书。';
-
-  @override
-  String get presetDetailNoExample => '没有示例对话。';
+  String get presetDetailNoWorldInfo => '该角色卡未配置世界书。';
 
   @override
   String get presetDetailNoIllustration => '无立绘';
-
-  @override
-  String get presetDetailViewIllustration => '查看立绘';
 
   @override
   String presetDetailWorldInfoStats(int entries, int scanDepth, int budget) {
@@ -2123,9 +1770,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get addMcpServer => '添加 MCP 服务器';
 
   @override
-  String get editMcpServer => '编辑 MCP 服务器';
-
-  @override
   String get deleteMcpServer => '删除 MCP 服务器';
 
   @override
@@ -2133,9 +1777,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mcpServerUrl => '服务器地址 (URL)';
-
-  @override
-  String get mcpTransportLabel => '传输协议';
 
   @override
   String get mcpTestConnection => '测试连接';
@@ -2167,7 +1808,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mcpPlatformSupported => '当前平台支持工具调用，可配置 HTTP / SSE MCP 服务器。';
 
   @override
-  String get mcpPlatformUnsupported => '当前平台暂不支持工具调用，请切换至支持工具的供应商。';
+  String get mcpPlatformUnsupported => '当前平台暂不支持工具调用，请切换至支持工具调用的服务提供商。';
 
   @override
   String get inspectorMemoryAndLore => '记忆与世界书';
@@ -2189,9 +1830,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get defaultModelLabel => '当前默认模型';
-
-  @override
-  String get addCustomModel => '添加自定义模型';
 
   @override
   String get userProfileSummarySubtitle => '个人档案、性别与生日';
@@ -2239,9 +1877,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get growthCurrentStage => '当前阶段';
-
-  @override
   String get growthEndingBadge => '结局';
 
   @override
@@ -2254,7 +1889,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get growthMilestonesSection => '成长里程碑';
 
   @override
-  String get growthMilestonesEmpty => '尚未触发阶段转折，继续对话推进关系。';
+  String get growthMilestonesEmpty => '暂未达成阶段里程碑，随对话推进将自动记录。';
 
   @override
   String get growthControlsSection => '成长控制';
@@ -2278,10 +1913,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get growthResetTitle => '重置成长进度';
 
   @override
-  String get growthResetConfirm => '将本对话中的阶段、成长指标与里程碑恢复为初始状态？对话记录不会被删除。';
+  String get growthResetConfirm => '确定将当前对话的阶段、成长指标与里程碑重置为初始状态吗？对话消息将被保留。';
 
   @override
-  String get growthMemoryCompressionOffHint => '自动成长需开启「记忆压缩」后生效，当前可手动切换阶段。';
+  String get growthMemoryCompressionOffHint => '自动成长需开启「记忆压缩」功能后生效，当前仍支持手动切换阶段。';
 
   @override
   String growthStageChangedBanner(String stage) {
@@ -2305,9 +1940,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get growthLockedEntryTitle => '未解锁设定';
-
-  @override
   String growthUnlockedProgress(int unlocked, int total) {
     return '已解锁 $unlocked / $total';
   }
@@ -2316,7 +1948,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get growthSimulatorStage => '模拟阶段';
 
   @override
-  String get growthPlaythroughNote => '成长进度仅保存在当前对话，新开对话将从初始阶段重新开始。';
+  String get growthPlaythroughNote => '成长进度仅保存于当前对话，新建对话将从初始阶段开始。';
 
   @override
   String get growthManualSwitchReason => '手动切换阶段';
@@ -2328,51 +1960,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get premiumLiquidGlass => '高级 3D 液态玻璃折射';
 
   @override
-  String get premiumLiquidGlassDesc => '在 Windows 与 Linux 上启用完整 3D 透镜折射着色器，开启或启动后预热时可能短暂卡顿';
+  String get premiumLiquidGlassDesc => '在 Windows 与 Linux 平台启用完整 3D 透镜折射着色器；首次开启或启动预热期间可能出现短暂卡顿';
 
   @override
   String get builtinWebSearch => '网页搜索与抓取';
 
   @override
-  String get builtinWebSearchDesc => '本地聚合 Bing 与百度搜索，并直接读取网页正文，无需额外配置';
-
-  @override
-  String get webSearchConfigTitle => '网页搜索与抓取设置';
-
-  @override
-  String get webSearchConfigDesc => '使用 DeepSeek 官方搜索与抓取 API（/v1/tools/search 与 /v1/tools/fetch）为对话模型提供联网检索和 Markdown 正文提取。';
-
-  @override
-  String get webSearchApiKeyLabel => 'DeepSeek API Key';
-
-  @override
-  String get webSearchApiKeyPlaceholder => '输入 DeepSeek API Key (sk-...)';
-
-  @override
-  String get webSearchConfigured => '已配置 DeepSeek API Key';
-
-  @override
-  String get webSearchNotConfigured => '未配置 DeepSeek API Key';
-
-  @override
-  String get webSearchConfigureButton => '配置';
-
-  @override
-  String get webSearchFillFromPlatform => '从 DeepSeek 平台填入';
-
-  @override
-  String get webSearchTestConnection => '测试连接';
-
-  @override
-  String get webSearchTesting => '测试中...';
-
-  @override
-  String webSearchTestSuccess(int count) {
-    return '连接成功，返回 $count 条搜索结果';
-  }
-
-  @override
-  String get webSearchApiKeyRequired => '请先填写 DeepSeek API Key';
+  String get builtinWebSearchDesc => '聚合 Bing 与百度搜索结果并直接提取网页正文';
 
   @override
   String get studioCreateCharacterCard => '新建角色卡';
@@ -2431,7 +2025,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get studioNewBlankCard => '新建空白卡';
 
   @override
-  String get studioNoDrafts => '暂无已保存的草稿，编辑内容时会自动保存。';
+  String get studioNoDrafts => '暂无本地草稿，编辑过程中将自动保存。';
 
   @override
   String get studioCurrentDraftSuffix => '（当前）';
@@ -2445,7 +2039,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get studioEditModeSection => '编辑模式';
 
   @override
-  String get studioEditModeFooter => '结构化表单会自动生成标准 <system_instruction> XML；切换到原始模式可直接粘贴或精修 XML / TXT。';
+  String get studioEditModeFooter => '结构化表单将自动生成标准 <system_instruction> XML；切换至原始模式可直接编辑或粘贴 XML / TXT 源码。';
 
   @override
   String get studioModeStructured => '结构化表单';
@@ -2577,7 +2171,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get studioVisualAssetsSection => '头像与立绘';
 
   @override
-  String get studioVisualAssetsFooter => '支持 PNG / JPG / WebP，应用会自动规范化尺寸与体积（头像建议 1:1，立绘建议竖版透明底 PNG）。';
+  String get studioVisualAssetsFooter => '支持 PNG、JPG 与 WebP 格式，系统将自动规范化尺寸与体积（头像建议 1:1 比例，立绘建议采用竖版透明背景 PNG）。';
 
   @override
   String get studioAvatarTitle => '角色头像';
@@ -2639,10 +2233,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get studioWorldInfoAddEntry => '新增条目';
 
   @override
-  String get studioWorldInfoEmptyEntries => '暂无条目，点击右上角「新增条目」开始编写世界书。';
+  String get studioWorldInfoEmptyEntries => '暂无世界书条目，请点击右上角「新增条目」创建。';
 
   @override
-  String get studioWorldInfoNoMatch => '没有匹配的条目。';
+  String get studioWorldInfoNoMatch => '未找到匹配的条目。';
 
   @override
   String studioWorldInfoEntrySummary(Object keys, Object priority) {
@@ -2805,7 +2399,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get studioGrowthIntimacyLabelPh => '例如：信任度 / 羁绊值';
 
   @override
-  String get studioGrowthIntimacyDesc => '判定语义说明（给模型参考）';
+  String get studioGrowthIntimacyDesc => '语义判定说明（供模型参考）';
 
   @override
   String get studioGrowthIntimacyDescPh => '例如：熟稔与信任程度，而非单纯恋爱关系';
@@ -2897,7 +2491,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get studioGrowthMetricInitLabel => '初始值';
 
   @override
-  String get studioGrowthMetricHideSwitch => '对玩家隐藏数值';
+  String get studioGrowthMetricHideSwitch => '对用户隐藏数值';
 
   @override
   String get studioGrowthStageNewTitle => '新增成长阶段';
@@ -2963,9 +2557,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get studioGrowthStageAddTransition => '添加转移分支';
-
-  @override
-  String get studioGrowthDefaultTransitionTrigger => '双方关系发生关键转折';
 
   @override
   String get studioGrowthDefaultStageName => '初识';
@@ -3105,7 +2696,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get studioWiUnlockMetricsPh => 'trust >= 40';
 
   @override
-  String get studioWiUnlockHidden => '未解锁前对玩家隐藏（防剧透）';
+  String get studioWiUnlockHidden => '未解锁前对用户隐藏（防剧透）';
 
   @override
   String studioWiUnlockConditionSyntaxError(Object lines) {
@@ -3126,9 +2717,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get studioGrowthMetricMaxLossLabel => '单轮最大降幅';
-
-  @override
-  String get studioGrowthMetricSpanError => '单轮增幅与降幅须在 1 ~ 数值跨度之间。';
 
   @override
   String get studioGrowthStageInitialRequired => '成长系统必须保留至少 1 个初始阶段。';
@@ -3173,7 +2761,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get studioGrowthTransitionBeatLabel => '跃迁剧情节拍（可选）';
 
   @override
-  String get studioGrowthTransitionBeatPh => '发生跃迁时给模型的演出提示';
+  String get studioGrowthTransitionBeatPh => '阶段跃迁时供模型参考的剧情演绎提示';
 
   @override
   String get studioGrowthTransitionInvalid => '请填写合法的小写 ID、选择目标阶段，并至少设置一条数值门槛或叙事触发条件。';
@@ -3185,7 +2773,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get studioRawToStructuredConfirmTitle => '切换为结构化表单？';
 
   @override
-  String get studioRawToStructuredConfirmMessage => '当前正文不是标准 <system_instruction> XML（或语法有误），切回表单将保留之前的表单内容并覆盖此处正文。是否继续？';
+  String get studioRawToStructuredConfirmMessage => '当前源码不符合标准 <system_instruction> XML 规范或存在语法错误。切换至结构化表单将沿用此前表单内容并覆盖当前源码，是否继续？';
 
   @override
   String get studioRawToStructuredConfirmAction => '继续切换';
@@ -3195,18 +2783,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get studioCopySuffix => '（副本）';
-
-  @override
-  String get studioWiNameLabel => '世界书名称';
-
-  @override
-  String get studioWiNamePlaceholder => '例如：星港世界观';
-
-  @override
-  String get studioWiDescLabel => '世界书简介';
-
-  @override
-  String get studioWiDescPlaceholder => '简述世界书主题与用途';
 
   @override
   String get studioWiMerge => '合并';
@@ -3306,7 +2882,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get studioClearForm => '清空表单';
 
   @override
-  String get studioClearFormConfirm => '确定清空当前所有表单、世界书、成长配置和图片吗？';
+  String get studioClearFormConfirm => '确定要清空当前全部表单内容、世界书、成长配置及图片资产吗？此操作无法撤销。';
 
   @override
   String studioValidationFailed(String error) {
@@ -3315,9 +2891,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get studioGrowthTextTooLong => '字段超出长度上限（名称 ≤ 80 字、说明/简述/触发 ≤ 300 字、覆写 ≤ 2000 字、亲密度名称 ≤ 40 字）。';
-
-  @override
-  String get studioAutoSavedIndicator => '已自动保存';
 
   @override
   String get studioInvalidNumberError => '请输入有效的整数数值。';
@@ -3369,9 +2942,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get conversationModelBoundBadge => '独立';
-
-  @override
   String get lumenflowPassphraseRequired => '此备份文件已加密，请输入口令';
 
   @override
@@ -3381,16 +2951,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backupPassphraseSetTitle => '设置备份加密口令';
 
   @override
-  String get backupPassphraseSetMessage => '请为这份备份设置一个口令，用来加密保护您的 API 密钥和隐私数据。请务必牢记，一旦忘记将无法恢复备份。';
+  String get backupPassphraseSetMessage => '请为备份文件设置加密口令，以保护您的 API 密钥与隐私数据。请妥善保管该口令，遗失后将无法恢复备份。';
 
   @override
-  String get backupPassphrasePlaceholder => '输入口令（至少 6 位）';
+  String get backupPassphrasePlaceholder => '请输入加密口令（至少 6 位）';
 
   @override
-  String get backupPassphraseConfirmPlaceholder => '再次输入口令';
+  String get backupPassphraseConfirmPlaceholder => '请再次输入加密口令';
 
   @override
-  String get backupPassphraseTooShort => '口令至少需要 6 位';
+  String get backupPassphraseTooShort => '口令长度至少为 6 位';
 
   @override
   String get backupPassphraseMismatch => '两次输入的口令不一致';
@@ -3399,13 +2969,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backupPassphraseEnterTitle => '输入备份口令';
 
   @override
-  String get backupPassphraseEnterMessage => '这份备份已加密，请输入导出时设置的口令以继续。';
+  String get backupPassphraseEnterMessage => '该备份文件已加密，请输入导出时设置的加密口令以继续。';
 
   @override
-  String get backupPassphraseEnterPlaceholder => '输入口令';
+  String get backupPassphraseEnterPlaceholder => '请输入加密口令';
 
   @override
-  String get backupPassphraseEmpty => '请输入口令';
+  String get backupPassphraseEmpty => '请输入加密口令';
 
   @override
   String get backupPassphraseUnlock => '解锁并继续';
@@ -3417,13 +2987,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get skillsSectionTitle => 'AI 技能';
 
   @override
-  String get skillsSectionFooter => '导入 SKILL.md 或技能压缩包后，AI 会在聊天中自动按需调用对应技能和参考资料。';
-
-  @override
-  String get skillsEmptyTitle => '还没有导入技能';
-
-  @override
-  String get skillsEmptyDesc => '支持导入单个 SKILL.md 文件，或包含 SKILL.md 与参考资料的 ZIP 技能包。';
+  String get skillsSectionFooter => '导入 SKILL.md 或技能包后，AI 将在对话中按需自动调用对应技能与参考资料。';
 
   @override
   String get skillsImportAction => '导入技能（SKILL.md / ZIP）';
@@ -3437,13 +3001,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get skillsImportFailed => '导入技能失败';
 
   @override
-  String get skillsImportInvalidFormat => '未识别到有效的技能文件。请确认导入的是 SKILL.md 或包含 SKILL.md 的 ZIP 压缩包。';
+  String get skillsImportInvalidFormat => '未能识别有效的技能文件，请确认所选文件为 SKILL.md 或包含 SKILL.md 的 ZIP 技能包。';
 
   @override
   String get skillsImportMissingSkillFile => '压缩包内未找到 SKILL.md 文件。';
 
   @override
-  String get skillsImportAmbiguousSkillFile => '压缩包内包含多个 SKILL.md，请每次只导入一个技能包。';
+  String get skillsImportAmbiguousSkillFile => '压缩包内包含多个 SKILL.md 文件，请确保每次仅导入单个技能包。';
 
   @override
   String get skillsImportTooLarge => '技能文件体积超过 10 MB 限制，无法导入。';
@@ -3456,7 +3020,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String skillsOverwriteConfirm(String name) {
-    return '已存在同名技能「$name」，是否用新导入的文件覆盖更新？';
+    return '已存在同名技能「$name」，是否使用新文件覆盖更新？';
   }
 
   @override
@@ -3467,7 +3031,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String skillsDeleteConfirm(String name) {
-    return '确定删除技能「$name」及其附带资料吗？';
+    return '确定要删除技能「$name」及其附带参考资料吗？此操作无法撤销。';
   }
 
   @override
@@ -3485,7 +3049,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accentColor => '主题色';
 
   @override
-  String get accentColorDesc => '选择应用主色调，即时生效';
+  String get accentColorDesc => '选择应用主题色，更改将即时生效';
 
   @override
   String get accentColorBlue => '经典蓝';

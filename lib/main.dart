@@ -207,14 +207,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             // ignore: deprecated_member_use
             flutter_l10n.GlobalCupertinoLocalizations.delegate,
           ],
-          supportedLocales: const [
-            Locale('en'),
-            Locale('ja'),
-            Locale('ko'),
-            Locale('zh'),
-            Locale('lzh'),
-            Locale('es'),
-          ],
+          supportedLocales: AppLocalizations.supportedLocales,
           locale: _locale,
           theme: buildAppTheme(brightness, _locale, accentColor: accent),
           builder: (context, child) => Theme(

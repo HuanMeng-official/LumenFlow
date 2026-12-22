@@ -1731,7 +1731,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       },
       errorContentBuilder: (error) =>
           '${l10n.errorPrefix}: ${error.toString().replaceAll('Exception: ', '')}',
-      emptyResponseContent: '${l10n.errorPrefix}: API未返回任何响应内容',
+      emptyResponseContent: '${l10n.errorPrefix}：API 未返回任何响应内容',
     );
 
     if (!mounted || sessionToken != _conversationSessionToken) {
@@ -3775,7 +3775,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       showSwiftAlertDialog<void>(
         context: context,
         title: l10n.exportConversationFailed,
-        message: '当前没有对话可以导出',
+        message: '当前暂无可导出的对话',
         actions: [
           SwiftDialogAction(
             label: l10n.ok,
