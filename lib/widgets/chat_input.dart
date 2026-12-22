@@ -73,22 +73,23 @@ class _ChatInputState extends State<ChatInput> {
   }
 
   void _onFocusChanged() {
-    if (mounted) {
-      setState(() => _isFocused = _focusNode.hasFocus);
+    final nextFocused = _focusNode.hasFocus;
+    if (mounted && nextFocused != _isFocused) {
+      setState(() => _isFocused = nextFocused);
     }
   }
 
   void _onTextChanged() {
-    setState(() {
-      // 如果正在生成，按钮应该始终可点击（用于停止）
-      if (widget.isGenerating) {
-        _canSend = true;
-      } else {
-        _canSend =
-            (_controller.text.trim().isNotEmpty || _attachments.isNotEmpty) &&
-            widget.enabled;
-      }
-    });
+    // 如果正在生成，按钮应该始终可点击（用于停止）
+    final nextCanSend = widget.isGenerating
+        ? true
+        : (_controller.text.trim().isNotEmpty || _attachments.isNotEmpty) &&
+              widget.enabled;
+    if (nextCanSend != _canSend && mounted) {
+      setState(() {
+        _canSend = nextCanSend;
+      });
+    }
   }
 
   void _updateAttachments(List<Attachment> newAttachments) {

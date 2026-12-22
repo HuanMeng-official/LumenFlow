@@ -23,20 +23,9 @@ class AvatarWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveFrame = frameOverride ?? userProfile.avatarFrame;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
 
-    Widget buildInner(double innerSize) {
-      if (userProfile.avatarPath != null &&
-          userProfile.avatarPath!.isNotEmpty &&
-          File(userProfile.avatarPath!).existsSync()) {
-        return ClipOval(
-          child: Image.file(
-            File(userProfile.avatarPath!),
-            width: innerSize,
-            height: innerSize,
-            fit: BoxFit.cover,
-          ),
-        );
-      }
+    Widget buildFallback(double innerSize) {
       if (userProfile.avatarEmoji != null &&
           userProfile.avatarEmoji!.isNotEmpty) {
         return Container(
@@ -67,6 +56,27 @@ class AvatarWidget extends StatelessWidget {
           size: innerSize * 0.5,
         ),
       );
+    }
+
+    Widget buildInner(double innerSize) {
+      final path = userProfile.avatarPath;
+      if (path != null && path.isNotEmpty) {
+        final cachePx = (innerSize * dpr).round().clamp(32, 512);
+        return ClipOval(
+          child: Image.file(
+            File(path),
+            width: innerSize,
+            height: innerSize,
+            fit: BoxFit.cover,
+            cacheWidth: cachePx,
+            cacheHeight: cachePx,
+            gaplessPlayback: true,
+            errorBuilder: (context, error, stackTrace) =>
+                buildFallback(innerSize),
+          ),
+        );
+      }
+      return buildFallback(innerSize);
     }
 
     final framedAvatar = AvatarFrameDecoration(

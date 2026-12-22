@@ -39,7 +39,11 @@ class SidebarFooter extends StatelessWidget {
               child: Row(
                 children: [
                   if (userProfile != null)
-                    AvatarWidget(userProfile: userProfile!, size: 26)
+                    AvatarWidget(
+                      userProfile: userProfile!,
+                      size: 26,
+                      animateFrame: false,
+                    )
                   else
                     Container(
                       width: 26,

@@ -152,7 +152,14 @@ class ConversationDatabase {
         final existing = _db;
         _db = null;
         _initFuture = null;
-        existing?.close();
+        if (existing != null) {
+          try {
+            existing.execute('PRAGMA wal_checkpoint(TRUNCATE)');
+          } catch (_) {
+            // 非 WAL 模式或只读环境忽略 checkpoint 失败。
+          }
+          existing.close();
+        }
         return await action();
       } finally {
         if (identical(_maintenanceLock, gate)) {
@@ -202,9 +209,16 @@ class ConversationDatabase {
       final db = sqlite3.open(dbPath);
       opened = db;
 
-      // 配置忙等待超时与外键约束，避免短暂锁竞争直接失败。
+      // 配置忙等待超时、外键约束与 WAL 模式，消除 Windows/移动端的每次写入同步 fsync 阻塞。
       db.execute('PRAGMA busy_timeout = 5000');
       db.execute('PRAGMA foreign_keys = ON');
+      try {
+        db.execute('PRAGMA journal_mode = WAL');
+        db.execute('PRAGMA synchronous = NORMAL');
+        db.execute('PRAGMA temp_store = MEMORY');
+      } catch (_) {
+        // 内存库或不支持 WAL 的文件系统静默回退默认日志模式。
+      }
 
       // 建表与迁移放在同一个事务里，避免中途失败留下半套结构。
       db.execute('BEGIN IMMEDIATE TRANSACTION');

@@ -200,6 +200,12 @@ class _ComputerUsePreviewCardState extends State<ComputerUsePreviewCard> {
   }
 
   @override
+  void dispose() {
+    _decodedCache.clear();
+    super.dispose();
+  }
+
+  @override
   void didUpdateWidget(covariant ComputerUsePreviewCard oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.frames.isEmpty) {

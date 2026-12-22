@@ -141,6 +141,48 @@ class _CodeBlockWithCopyButton extends StatefulWidget {
 
 class __CodeBlockWithCopyButtonState extends State<_CodeBlockWithCopyButton> {
   bool _isCopied = false;
+  String? _cachedCode;
+  String? _cachedLanguage;
+  Brightness? _cachedBrightness;
+  Locale? _cachedLocale;
+  Widget? _cachedHighlightView;
+
+  Widget _buildCachedHighlightView(
+    Brightness brightness,
+    Locale? locale,
+    List<String> cjkFallback,
+  ) {
+    if (_cachedHighlightView != null &&
+        _cachedCode == widget.codeContent &&
+        _cachedLanguage == widget.language &&
+        _cachedBrightness == brightness &&
+        _cachedLocale == locale) {
+      return _cachedHighlightView!;
+    }
+    _cachedCode = widget.codeContent;
+    _cachedLanguage = widget.language;
+    _cachedBrightness = brightness;
+    _cachedLocale = locale;
+    return _cachedHighlightView = RepaintBoundary(
+      child: HighlightView(
+        widget.codeContent,
+        language: widget.language,
+        padding: EdgeInsets.zero,
+        theme: codeHighlightTheme(brightness),
+        textStyle: TextStyle(
+          fontSize: 14.5,
+          height: 1.45,
+          fontFamily: 'JetBrains Mono',
+          fontFamilyFallback: [
+            'SF Mono',
+            'Courier',
+            'monospace',
+            ...cjkFallback,
+          ],
+        ),
+      ),
+    );
+  }
 
   Future<void> _copyCodeToClipboard() async {
     final l10n = AppLocalizations.of(context)!;
@@ -270,9 +312,8 @@ class __CodeBlockWithCopyButtonState extends State<_CodeBlockWithCopyButton> {
   Widget build(BuildContext context) {
     final brightness = widget.brightness;
     final l10n = AppLocalizations.of(context)!;
-    final cjkFallback = cjkFontFallbackForLocale(
-      Localizations.maybeLocaleOf(context),
-    );
+    final locale = Localizations.maybeLocaleOf(context);
+    final cjkFallback = cjkFontFallbackForLocale(locale);
 
     final isDark = brightness == Brightness.dark;
     return SwiftSquircleClip(
@@ -334,22 +375,10 @@ class __CodeBlockWithCopyButtonState extends State<_CodeBlockWithCopyButton> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-              child: HighlightView(
-                widget.codeContent,
-                language: widget.language,
-                padding: EdgeInsets.zero,
-                theme: codeHighlightTheme(brightness),
-                textStyle: TextStyle(
-                  fontSize: 14.5,
-                  height: 1.45,
-                  fontFamily: 'JetBrains Mono',
-                  fontFamilyFallback: [
-                    'SF Mono',
-                    'Courier',
-                    'monospace',
-                    ...cjkFallback,
-                  ],
-                ),
+              child: _buildCachedHighlightView(
+                brightness,
+                locale,
+                cjkFallback,
               ),
             ),
           ],
@@ -405,6 +434,27 @@ class _MessageBubbleState extends State<MessageBubble>
     with AutomaticKeepAliveClientMixin {
   bool _isReasoningExpanded = false;
   bool _userToggledReasoning = false;
+  List<MessageToolCall>? _cachedToolCallsSource;
+  List<ComputerUsePreviewFrame> _cachedComputerUseFrames =
+      const <ComputerUsePreviewFrame>[];
+
+  List<ComputerUsePreviewFrame> _resolveComputerUseFrames(
+    List<MessageToolCall> toolCalls,
+  ) {
+    if (widget.message.isUser || toolCalls.isEmpty) {
+      _cachedToolCallsSource = toolCalls;
+      _cachedComputerUseFrames = const <ComputerUsePreviewFrame>[];
+      return _cachedComputerUseFrames;
+    }
+    if (identical(_cachedToolCallsSource, toolCalls)) {
+      return _cachedComputerUseFrames;
+    }
+    _cachedToolCallsSource = toolCalls;
+    _cachedComputerUseFrames = ComputerUsePreviewFrame.extractFromToolCalls(
+      toolCalls,
+    );
+    return _cachedComputerUseFrames;
+  }
 
   @override
   void initState() {
@@ -920,9 +970,7 @@ class _MessageBubbleState extends State<MessageBubble>
         !hasRunningToolCalls;
     final toolCalls = widget.message.toolCalls;
     final hasToolCalls = toolCalls.isNotEmpty;
-    final computerUseFrames = !widget.message.isUser && hasToolCalls
-        ? ComputerUsePreviewFrame.extractFromToolCalls(toolCalls)
-        : const <ComputerUsePreviewFrame>[];
+    final computerUseFrames = _resolveComputerUseFrames(toolCalls);
 
     TextStyle codeFallback(TextStyle style) {
       return style.copyWith(
@@ -976,8 +1024,7 @@ class _MessageBubbleState extends State<MessageBubble>
                               constraints: widget.message.isUser
                                   ? BoxConstraints(
                                       maxWidth: math.min(
-                                        MediaQuery.of(context).size.width *
-                                            0.75,
+                                        MediaQuery.sizeOf(context).width * 0.75,
                                         560,
                                       ),
                                     )
@@ -1660,7 +1707,11 @@ class _MessageBubbleState extends State<MessageBubble>
                 if (widget.message.isUser) ...[
                   const SizedBox(width: 8),
                   _userProfile != null
-                      ? AvatarWidget(userProfile: _userProfile!, size: 28)
+                      ? AvatarWidget(
+                          userProfile: _userProfile!,
+                          size: 28,
+                          animateFrame: false,
+                        )
                       : Container(
                           width: 28,
                           height: 28,

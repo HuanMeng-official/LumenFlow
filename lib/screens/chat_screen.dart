@@ -743,7 +743,15 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
     _pendingStreamingMessage = message;
     if (_streamingNotifyTimer == null || !_streamingNotifyTimer!.isActive) {
-      _streamingNotifyTimer = Timer(const Duration(milliseconds: 50), () {
+      // 长回复流式期间自适应拉大单气泡刷新间隔，避免超长 Markdown 反复全量解析占满 UI 帧预算。
+      final contentLen =
+          message.content.length + (message.reasoningContent?.length ?? 0);
+      final throttleMs = contentLen > 6000
+          ? 125
+          : contentLen > 2000
+          ? 85
+          : 50;
+      _streamingNotifyTimer = Timer(Duration(milliseconds: throttleMs), () {
         _streamingNotifyTimer = null;
         final pending = _pendingStreamingMessage;
         _pendingStreamingMessage = null;
@@ -2452,13 +2460,20 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 ),
               ),
 
-            // 背景层（使用 Image.opacity 避免 Opacity 触发全屏离屏 saveLayer）
+            // 背景层（使用 Image.opacity 避免 Opacity 触发全屏离屏 saveLayer，
+            // 并按视口物理宽度限制解码尺寸，避免高分辨率壁纸占用过量显存与模糊采样开销）
             if (_backgroundImagePath.isNotEmpty)
               Positioned.fill(
                 child: RepaintBoundary(
                   child: Image.file(
                     File(_backgroundImagePath),
                     fit: BoxFit.cover,
+                    cacheWidth:
+                        (MediaQuery.sizeOf(innerContext).width *
+                                MediaQuery.devicePixelRatioOf(innerContext))
+                            .round()
+                            .clamp(640, 2560),
+                    gaplessPlayback: true,
                     opacity: AlwaysStoppedAnimation<double>(
                       _backgroundImageOpacity,
                     ),
@@ -2466,17 +2481,19 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 ),
               ),
 
-            // 消息列表层（铺满全高，自然滚入顶栏与悬浮输入胶囊背后呈现毛玻璃模糊）
+            // 消息列表层（铺满全高，自然滚入顶栏与悬浮输入胶囊背后呈现毛玻璃模糊；
+            // RepaintBoundary 将滚动与流式重绘与外层悬浮液态玻璃隔离）
             Positioned.fill(
-              child: _messages.isEmpty
-                  ? Padding(
-                      padding: EdgeInsets.only(
-                        top: topInset,
-                        bottom: bottomReserve,
-                      ),
-                      child: _buildEmptyState(),
-                    )
-                  : ListView.builder(
+              child: RepaintBoundary(
+                child: _messages.isEmpty
+                    ? Padding(
+                        padding: EdgeInsets.only(
+                          top: topInset,
+                          bottom: bottomReserve,
+                        ),
+                        child: _buildEmptyState(),
+                      )
+                    : ListView.builder(
                       controller: _scrollController,
                       padding: EdgeInsets.fromLTRB(
                         isWide ? 24 : 16,
@@ -2547,6 +2564,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                         return buildBubble(message);
                       },
                     ),
+              ),
             ),
 
             // 顶部极薄边缘渐隐（仅覆盖顶边 22px，既防止文字在顶边硬切，

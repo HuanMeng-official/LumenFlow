@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
@@ -82,8 +83,27 @@ final RegExp _inlineMathPattern = RegExp(
   r'(?<!\\)\$(?!\$)([^\n$]+?)(?<!\\)\$(?!\$)',
 );
 
+final LinkedHashMap<String, MarkdownMathData> _mathPrepCache =
+    LinkedHashMap<String, MarkdownMathData>();
+const int _mathPrepCacheMaxEntries = 96;
+
 /// 把 `$...$` / `$$...$$` 替换成占位符，代码围栏和行内代码里的内容不动。
 MarkdownMathData prepareMarkdownMath(String markdown) {
+  // 绝大多数消息不含 `$` 公式定界符，直接走 O(1) 零正则快路径。
+  if (!markdown.contains(r'$')) {
+    return MarkdownMathData(
+      markdown: markdown,
+      inlineMath: const {},
+      blockMath: const {},
+    );
+  }
+
+  final cached = _mathPrepCache.remove(markdown);
+  if (cached != null) {
+    _mathPrepCache[markdown] = cached;
+    return cached;
+  }
+
   final inlineMath = <int, String>{};
   final blockMath = <int, String>{};
   final buffer = StringBuffer();
@@ -104,11 +124,16 @@ MarkdownMathData prepareMarkdownMath(String markdown) {
     _processNonCode(markdown.substring(cursor), inlineMath, blockMath),
   );
 
-  return MarkdownMathData(
+  final prepared = MarkdownMathData(
     markdown: buffer.toString(),
     inlineMath: inlineMath,
     blockMath: blockMath,
   );
+  if (_mathPrepCache.length >= _mathPrepCacheMaxEntries) {
+    _mathPrepCache.remove(_mathPrepCache.keys.first);
+  }
+  _mathPrepCache[markdown] = prepared;
+  return prepared;
 }
 
 String _processNonCode(
@@ -240,6 +265,7 @@ class MathMarkdownBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final math = prepareMarkdownMath(data);
+    final hasMath = math.inlineMath.isNotEmpty || math.blockMath.isNotEmpty;
     final baseStyleSheet = styleSheet ?? MarkdownStyleSheet();
     final effectiveStyleSheet = clearCodeBlockWrapper
         ? baseStyleSheet.copyWith(
@@ -250,9 +276,9 @@ class MathMarkdownBody extends StatelessWidget {
     return MarkdownBody(
       data: math.markdown,
       extensionSet: cjkSafeMarkdownExtensionSet,
-      inlineSyntaxes: mathInlineSyntaxes(math),
-      blockSyntaxes: mathBlockSyntaxes(math),
-      builders: {...builders, ...mathMarkdownBuilders()},
+      inlineSyntaxes: hasMath ? mathInlineSyntaxes(math) : const [],
+      blockSyntaxes: hasMath ? mathBlockSyntaxes(math) : const [],
+      builders: hasMath ? {...builders, ...mathMarkdownBuilders()} : builders,
       styleSheet: effectiveStyleSheet,
       onTapLink:
           onTapLink ??
