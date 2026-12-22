@@ -18,6 +18,7 @@ import '../models/prompt_preset.dart';
 import '../models/token_usage.dart';
 import '../models/user_profile.dart';
 import '../screens/image_preview_screen.dart';
+import '../services/settings_service.dart';
 import '../utils/app_theme.dart';
 import '../utils/code_download.dart';
 import '../utils/code_highlight_theme.dart';
@@ -364,6 +365,7 @@ class MessageBubble extends StatefulWidget {
   final PromptPreset? activePreset;
   final String? activeStageId;
   final String? assistantName;
+  final bool autoExpandThinking;
   final Function(Message message)? onEdit;
   final Function(Message message)? onRegenerate;
   final Function(Message message)? onResubmit;
@@ -380,6 +382,7 @@ class MessageBubble extends StatefulWidget {
     this.activePreset,
     this.activeStageId,
     this.assistantName,
+    this.autoExpandThinking = SettingsService.defaultAutoExpandThinking,
     this.onEdit,
     this.onRegenerate,
     this.onResubmit,
@@ -401,6 +404,16 @@ class MessageBubble extends StatefulWidget {
 class _MessageBubbleState extends State<MessageBubble>
     with AutomaticKeepAliveClientMixin {
   bool _isReasoningExpanded = false;
+  bool _userToggledReasoning = false;
+
+  @override
+  void initState() {
+    final hasReasoningOrTools =
+        (widget.message.reasoningContent?.isNotEmpty ?? false) ||
+        widget.message.toolCalls.isNotEmpty;
+    _isReasoningExpanded = widget.autoExpandThinking && hasReasoningOrTools;
+    super.initState();
+  }
 
   // 使用外部传入的用户配置，避免每个气泡重复加载
   UserProfile? get _userProfile => widget.userProfile;
@@ -606,9 +619,26 @@ class _MessageBubbleState extends State<MessageBubble>
   @override
   void didUpdateWidget(covariant MessageBubble oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.message.toolCalls.isEmpty &&
-        widget.message.toolCalls.isNotEmpty) {
-      _isReasoningExpanded = true;
+    final hadReasoningOrTools =
+        (oldWidget.message.reasoningContent?.isNotEmpty ?? false) ||
+        oldWidget.message.toolCalls.isNotEmpty;
+    final hasReasoningOrTools =
+        (widget.message.reasoningContent?.isNotEmpty ?? false) ||
+        widget.message.toolCalls.isNotEmpty;
+
+    if (widget.autoExpandThinking && !_userToggledReasoning) {
+      if ((!hadReasoningOrTools && hasReasoningOrTools) ||
+          (oldWidget.message.toolCalls.isEmpty &&
+              widget.message.toolCalls.isNotEmpty)) {
+        _isReasoningExpanded = true;
+        updateKeepAlive();
+      }
+    }
+
+    if (oldWidget.autoExpandThinking != widget.autoExpandThinking &&
+        !_userToggledReasoning &&
+        hasReasoningOrTools) {
+      _isReasoningExpanded = widget.autoExpandThinking;
       updateKeepAlive();
     }
   }
@@ -994,6 +1024,7 @@ class _MessageBubbleState extends State<MessageBubble>
                                         isExpanded: _isReasoningExpanded,
                                         onChanged: (expanded) {
                                           setState(() {
+                                            _userToggledReasoning = true;
                                             _isReasoningExpanded = expanded;
                                           });
                                           updateKeepAlive();
@@ -1047,7 +1078,7 @@ class _MessageBubbleState extends State<MessageBubble>
                                             ],
                                           ],
                                         ),
-                                        content: Column(
+                                        contentBuilder: (context) => Column(
                                           crossAxisAlignment:
                                               CrossAxisAlignment.start,
                                           children: [

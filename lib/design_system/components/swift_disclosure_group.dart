@@ -16,7 +16,8 @@ class SwiftDisclosureGroup extends StatefulWidget {
   final bool isExpanded;
   final ValueChanged<bool> onChanged;
   final Widget header;
-  final Widget content;
+  final Widget? content;
+  final WidgetBuilder? contentBuilder;
   final double radius;
   final Color? backgroundColor;
   final Color? borderColor;
@@ -30,7 +31,8 @@ class SwiftDisclosureGroup extends StatefulWidget {
     required this.isExpanded,
     required this.onChanged,
     required this.header,
-    required this.content,
+    this.content,
+    this.contentBuilder,
     this.radius = SwiftRadius.sm,
     this.backgroundColor,
     this.borderColor,
@@ -39,7 +41,10 @@ class SwiftDisclosureGroup extends StatefulWidget {
     this.contentPadding = const EdgeInsets.fromLTRB(12, 0, 12, 12),
     this.showChevron = true,
     this.chevronOnLeading = false,
-  });
+  }) : assert(
+         content != null || contentBuilder != null,
+         'Either content or contentBuilder must be provided.',
+       );
 
   @override
   State<SwiftDisclosureGroup> createState() => _SwiftDisclosureGroupState();
@@ -48,20 +53,34 @@ class SwiftDisclosureGroup extends StatefulWidget {
 class _SwiftDisclosureGroupState extends State<SwiftDisclosureGroup>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
+  late bool _shouldBuildContent;
 
   @override
   void initState() {
     super.initState();
+    _shouldBuildContent = widget.isExpanded;
     _controller = AnimationController.unbounded(
       vsync: this,
       value: widget.isExpanded ? 1.0 : 0.0,
-    );
+    )..addListener(_handleAnimationTick);
+  }
+
+  void _handleAnimationTick() {
+    final visible = widget.isExpanded || _controller.value > 0.001;
+    if (visible != _shouldBuildContent && mounted) {
+      setState(() {
+        _shouldBuildContent = visible;
+      });
+    }
   }
 
   @override
   void didUpdateWidget(covariant SwiftDisclosureGroup oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.isExpanded != widget.isExpanded) {
+      if (widget.isExpanded && !_shouldBuildContent) {
+        _shouldBuildContent = true;
+      }
       _controller.animateSpringTo(
         widget.isExpanded ? 1.0 : 0.0,
         spring: SwiftSpring.smooth,
@@ -72,6 +91,7 @@ class _SwiftDisclosureGroupState extends State<SwiftDisclosureGroup>
 
   @override
   void dispose() {
+    _controller.removeListener(_handleAnimationTick);
     _controller.dispose();
     super.dispose();
   }
@@ -138,29 +158,30 @@ class _SwiftDisclosureGroupState extends State<SwiftDisclosureGroup>
                 ],
               ),
             ),
-            AnimatedBuilder(
-              animation: _controller,
-              builder: (context, child) {
-                final t = _controller.value.clamp(0.0, 1.0);
-                if (t <= 0.001 && !widget.isExpanded) {
-                  return const SizedBox.shrink();
-                }
-                if (t >= 0.999 && widget.isExpanded) {
-                  return child!;
-                }
-                return ClipRect(
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    heightFactor: t,
-                    child: child,
-                  ),
-                );
-              },
-              child: Padding(
-                padding: widget.contentPadding,
-                child: widget.content,
+            if (_shouldBuildContent)
+              AnimatedBuilder(
+                animation: _controller,
+                builder: (context, child) {
+                  final t = _controller.value.clamp(0.0, 1.0);
+                  if (t <= 0.001 && !widget.isExpanded) {
+                    return const SizedBox.shrink();
+                  }
+                  if (t >= 0.999 && widget.isExpanded) {
+                    return child!;
+                  }
+                  return ClipRect(
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      heightFactor: t,
+                      child: child,
+                    ),
+                  );
+                },
+                child: Padding(
+                  padding: widget.contentPadding,
+                  child: widget.content ?? widget.contentBuilder!(context),
+                ),
               ),
-            ),
           ],
         ),
       ),

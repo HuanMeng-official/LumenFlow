@@ -3339,4 +3339,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get computerUseActionWait => 'Ожидание отклика экрана';
+
+  @override
+  String get thinkingDisplaySection => 'Процесс размышления';
+
+  @override
+  String get autoExpandThinking => 'Разворачивать размышления по умолчанию';
+
+  @override
+  String get autoExpandThinkingDesc => 'Если отключено, ход размышлений и вызовы инструментов по умолчанию свёрнуты, что снижает нагрузку на отрисовку при длительном рассуждении; карточку можно развернуть в любой момент';
 }

@@ -6361,6 +6361,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Waited for screen update'**
   String get computerUseActionWait;
+
+  /// No description provided for @thinkingDisplaySection.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking Process'**
+  String get thinkingDisplaySection;
+
+  /// No description provided for @autoExpandThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand Thinking by Default'**
+  String get autoExpandThinking;
+
+  /// No description provided for @autoExpandThinkingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'When disabled, thinking traces and tool calls stay collapsed by default to reduce rendering overhead during long reasoning; tap the card anytime to expand'**
+  String get autoExpandThinkingDesc;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

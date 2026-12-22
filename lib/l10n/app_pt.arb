@@ -1744,5 +1744,8 @@
   "computerUseActionType": "Texto digitado",
   "computerUseActionKey": "Tecla pressionada",
   "computerUseActionHotkey": "Atalho executado",
-  "computerUseActionWait": "Aguardando atualização da tela"
+  "computerUseActionWait": "Aguardando atualização da tela",
+  "thinkingDisplaySection": "Processo de pensamento",
+  "autoExpandThinking": "Expandir pensamento por padrão",
+  "autoExpandThinkingDesc": "Quando desativado, o raciocínio e as chamadas de ferramentas permanecem recolhidos por padrão para reduzir o custo de renderização em pensamentos longos; toque no cartão para expandir a qualquer momento"
 }

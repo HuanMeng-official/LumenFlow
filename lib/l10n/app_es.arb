@@ -1635,5 +1635,8 @@
   "computerUseActionType": "Texto introducido",
   "computerUseActionKey": "Tecla pulsada",
   "computerUseActionHotkey": "Atajo ejecutado",
-  "computerUseActionWait": "Esperando respuesta de pantalla"
+  "computerUseActionWait": "Esperando respuesta de pantalla",
+  "thinkingDisplaySection": "Proceso de pensamiento",
+  "autoExpandThinking": "Expandir el pensamiento por defecto",
+  "autoExpandThinkingDesc": "Si está desactivado, el proceso de pensamiento y las llamadas a herramientas permanecen contraídos por defecto para reducir la carga de renderizado en razonamientos largos; toque la tarjeta para expandir en cualquier momento"
 }

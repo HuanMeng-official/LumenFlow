@@ -3339,4 +3339,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get computerUseActionWait => 'Auf Aktualisierung gewartet';
+
+  @override
+  String get thinkingDisplaySection => 'Denkprozess';
+
+  @override
+  String get autoExpandThinking => 'Denkprozess standardmäßig ausklappen';
+
+  @override
+  String get autoExpandThinkingDesc => 'Wenn deaktiviert, bleiben Denkprozesse und Werkzeugaufrufe standardmäßig eingeklappt, um den Rendering-Aufwand bei langem Nachdenken zu verringern; durch Tippen jederzeit ausklappbar';
 }

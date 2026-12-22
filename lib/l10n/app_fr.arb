@@ -1744,5 +1744,8 @@
   "computerUseActionType": "Texte saisi",
   "computerUseActionKey": "Touche appuyée",
   "computerUseActionHotkey": "Raccourci exécuté",
-  "computerUseActionWait": "En attente de mise à jour"
+  "computerUseActionWait": "En attente de mise à jour",
+  "thinkingDisplaySection": "Processus de réflexion",
+  "autoExpandThinking": "Déplier la réflexion par défaut",
+  "autoExpandThinkingDesc": "Lorsque désactivé, le raisonnement et les appels d'outils restent repliés par défaut afin de réduire la charge d'affichage lors des réflexions longues ; touchez la carte pour déplier à tout moment"
 }

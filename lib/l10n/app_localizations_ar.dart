@@ -3339,4 +3339,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get computerUseActionWait => 'انتظار استجابة الشاشة';
+
+  @override
+  String get thinkingDisplaySection => 'عملية التفكير';
+
+  @override
+  String get autoExpandThinking => 'توسيع عملية التفكير افتراضيًا';
+
+  @override
+  String get autoExpandThinkingDesc => 'عند التعطيل، تبقى تفاصيل التفكير واستدعاءات الأدوات مطوية افتراضيًا لتقليل عبء العرض أثناء التفكير المطوّل؛ ويمكن توسيع البطاقة بالنقر في أي وقت';
 }

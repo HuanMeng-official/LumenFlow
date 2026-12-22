@@ -3339,4 +3339,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get computerUseActionWait => '等待界面响应';
+
+  @override
+  String get thinkingDisplaySection => '思考过程';
+
+  @override
+  String get autoExpandThinking => '默认展开思考过程';
+
+  @override
+  String get autoExpandThinkingDesc => '关闭后，回复中的思考过程与工具调用默认保持折叠，可减少长思考时的页面渲染开销；点击卡片仍可随时展开';
 }

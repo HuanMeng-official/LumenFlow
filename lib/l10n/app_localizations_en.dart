@@ -3339,4 +3339,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get computerUseActionWait => 'Waited for screen update';
+
+  @override
+  String get thinkingDisplaySection => 'Thinking Process';
+
+  @override
+  String get autoExpandThinking => 'Expand Thinking by Default';
+
+  @override
+  String get autoExpandThinkingDesc => 'When disabled, thinking traces and tool calls stay collapsed by default to reduce rendering overhead during long reasoning; tap the card anytime to expand';
 }

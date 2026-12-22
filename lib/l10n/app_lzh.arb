@@ -1635,5 +1635,8 @@
   "computerUseActionType": "鍵入文辭",
   "computerUseActionKey": "按下按鍵",
   "computerUseActionHotkey": "施以捷鍵",
-  "computerUseActionWait": "靜候介面回應"
+  "computerUseActionWait": "靜候介面回應",
+  "thinkingDisplaySection": "思辨之程",
+  "autoExpandThinking": "默然展開思辨",
+  "autoExpandThinkingDesc": "既閉，則答中思辨與器用皆默然收斂，以省長思之耗；觸箋仍可隨時展閱"
 }

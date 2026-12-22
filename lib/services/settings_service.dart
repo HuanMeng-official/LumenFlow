@@ -39,6 +39,7 @@ class SettingsService {
   static const String _appThemeKey = 'app_theme';
   static const String _appAccentColorKey = 'app_accent_color';
   static const String _thinkingModeKey = 'thinking_mode';
+  static const String _autoExpandThinkingKey = 'auto_expand_thinking';
   static const String _autoTitleEnabledKey = 'auto_title_enabled';
   static const String _autoTitleRoundsKey = 'auto_title_rounds';
   static const String _localeKey = 'locale';
@@ -77,6 +78,9 @@ class SettingsService {
   static const String defaultAppTheme = 'light';
   static const String defaultAppAccentColor = 'blue';
   static const bool defaultThinkingMode = false;
+  static const bool defaultAutoExpandThinking = false;
+  static final ValueNotifier<bool> autoExpandThinkingNotifier =
+      ValueNotifier<bool>(defaultAutoExpandThinking);
   static const bool defaultAutoTitleEnabled = true;
   static const int defaultAutoTitleRounds = 3;
   static const String defaultLocale = 'zh';
@@ -695,6 +699,23 @@ class SettingsService {
     await prefs.setBool(_thinkingModeKey, thinkingMode);
   }
 
+  /// 是否在对话中默认展开思考过程与工具调用卡片（默认关闭，以减少长思考时的页面渲染开销）。
+  Future<bool> getAutoExpandThinking() async {
+    final prefs = await SharedPreferences.getInstance();
+    final enabled =
+        prefs.getBool(_autoExpandThinkingKey) ?? defaultAutoExpandThinking;
+    if (autoExpandThinkingNotifier.value != enabled) {
+      autoExpandThinkingNotifier.value = enabled;
+    }
+    return enabled;
+  }
+
+  Future<void> setAutoExpandThinking(bool enabled) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_autoExpandThinkingKey, enabled);
+    autoExpandThinkingNotifier.value = enabled;
+  }
+
   Future<bool> getAutoTitleEnabled() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool(_autoTitleEnabledKey) ?? defaultAutoTitleEnabled;
@@ -976,6 +997,8 @@ class SettingsService {
     ).id;
     settings[_thinkingModeKey] =
         prefs.getBool(_thinkingModeKey) ?? defaultThinkingMode;
+    settings[_autoExpandThinkingKey] =
+        prefs.getBool(_autoExpandThinkingKey) ?? defaultAutoExpandThinking;
     settings[_autoTitleEnabledKey] =
         prefs.getBool(_autoTitleEnabledKey) ?? defaultAutoTitleEnabled;
     settings[_autoTitleRoundsKey] =
@@ -1154,6 +1177,12 @@ class SettingsService {
       appAccentColor.value = preset;
     }
     await setBoolIfValid(_thinkingModeKey);
+    if (settings[_autoExpandThinkingKey] is bool &&
+        canWrite(_autoExpandThinkingKey)) {
+      final enabled = settings[_autoExpandThinkingKey] as bool;
+      await prefs.setBool(_autoExpandThinkingKey, enabled);
+      autoExpandThinkingNotifier.value = enabled;
+    }
     await setBoolIfValid(_autoTitleEnabledKey);
     await setIntIfValid(_autoTitleRoundsKey);
     await setStringIfValid(_localeKey);

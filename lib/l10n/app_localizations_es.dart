@@ -3339,4 +3339,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get computerUseActionWait => 'Esperando respuesta de pantalla';
+
+  @override
+  String get thinkingDisplaySection => 'Proceso de pensamiento';
+
+  @override
+  String get autoExpandThinking => 'Expandir el pensamiento por defecto';
+
+  @override
+  String get autoExpandThinkingDesc => 'Si está desactivado, el proceso de pensamiento y las llamadas a herramientas permanecen contraídos por defecto para reducir la carga de renderizado en razonamientos largos; toque la tarjeta para expandir en cualquier momento';
 }

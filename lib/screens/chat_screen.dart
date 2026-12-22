@@ -190,6 +190,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   int _memoryRevision = 0; // 记忆版本号，驱动检查器内实时刷新
   String? _stageTransitionBanner; // 阶段跃迁轻量提示横幅
   bool _memoryCompressionEnabled = true; // 缓存记忆压缩开关状态
+  bool _autoExpandThinking =
+      SettingsService.autoExpandThinkingNotifier.value; // 是否默认展开思考过程
 
   @override
   void initState() {
@@ -199,6 +201,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _presetRepository.addListener(_onPresetsChanged);
     UserService.profileNotifier.addListener(_onUserProfileChanged);
+    SettingsService.autoExpandThinkingNotifier.addListener(
+      _onAutoExpandThinkingChanged,
+    );
     PhoneLinkManager.instance.addListener(_onPhoneLinkChanged);
     unawaited(_initPhoneLink());
 
@@ -284,6 +289,15 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (!mounted || updated == null) return;
     setState(() {
       _userProfile = updated;
+    });
+  }
+
+  /// 默认展开思考过程偏好修改后实时同步当前会话气泡。
+  void _onAutoExpandThinkingChanged() {
+    final next = SettingsService.autoExpandThinkingNotifier.value;
+    if (!mounted || _autoExpandThinking == next) return;
+    setState(() {
+      _autoExpandThinking = next;
     });
   }
 
@@ -402,6 +416,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     PhoneLinkManager.instance.removeListener(_onPhoneLinkChanged);
     _presetRepository.removeListener(_onPresetsChanged);
     UserService.profileNotifier.removeListener(_onUserProfileChanged);
+    SettingsService.autoExpandThinkingNotifier.removeListener(
+      _onAutoExpandThinkingChanged,
+    );
     widget.controller?.detach(this);
     // 取消所有定时器与局部刷新器
     _setStateTimer?.cancel();
@@ -477,6 +494,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final liveUpdateEnabled = await _settingsService.getLiveUpdateEnabled();
     final memoryCompressionEnabled = await _settingsService
         .getMemoryCompressionEnabled();
+    final autoExpandThinking = await _settingsService.getAutoExpandThinking();
     await _presetRepository.ensureLoaded();
     // 预加载用户头像，避免每个消息气泡重复加载
     final userProfile = await _userService.getUserProfile();
@@ -488,6 +506,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     setState(() {
       _liveUpdateEnabled = liveUpdateEnabled;
       _memoryCompressionEnabled = memoryCompressionEnabled;
+      _autoExpandThinking = autoExpandThinking;
       _userProfile = userProfile;
       _backgroundImagePath = backgroundImagePath;
       _backgroundImageOpacity = backgroundImageOpacity;
@@ -2496,6 +2515,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                               activePreset: activePreset,
                               activeStageId: activeStageId,
                               assistantName: _currentModel,
+                              autoExpandThinking: _autoExpandThinking,
                               onEdit: _editUserMessage,
                               onRegenerate: _regenerateAiResponse,
                               onResubmit: (msg) =>

@@ -22,11 +22,13 @@ import 'global_memory_screen.dart';
 class ConversationSettingsScreen extends StatefulWidget {
   final bool embedded;
   final String? previousPageTitle;
+  final GlobalMemoryService? globalMemoryService;
 
   const ConversationSettingsScreen({
     super.key,
     this.embedded = false,
     this.previousPageTitle,
+    this.globalMemoryService,
   });
 
   @override
@@ -37,7 +39,8 @@ class ConversationSettingsScreen extends StatefulWidget {
 class _ConversationSettingsScreenState
     extends State<ConversationSettingsScreen> {
   final SettingsService _settingsService = SettingsService();
-  final GlobalMemoryService _globalMemoryService = GlobalMemoryService();
+  late final GlobalMemoryService _globalMemoryService =
+      widget.globalMemoryService ?? GlobalMemoryService();
   final TextEditingController _historyContextLengthController =
       TextEditingController();
   bool _isLoading = true;
@@ -47,6 +50,7 @@ class _ConversationSettingsScreenState
   bool _globalMemoryEnabled = SettingsService.defaultGlobalMemoryEnabled;
   int _globalMemoryCount = 0;
   bool _autoTitleEnabled = SettingsService.defaultAutoTitleEnabled;
+  bool _autoExpandThinking = SettingsService.defaultAutoExpandThinking;
   final ValueNotifier<double> _autoTitleRoundsNotifier = ValueNotifier<double>(
     SettingsService.defaultAutoTitleRounds.toDouble(),
   );
@@ -70,6 +74,7 @@ class _ConversationSettingsScreenState
         .getHistoryContextLength();
     final autoTitleEnabled = await _settingsService.getAutoTitleEnabled();
     final autoTitleRounds = await _settingsService.getAutoTitleRounds();
+    final autoExpandThinking = await _settingsService.getAutoExpandThinking();
     final memoryCompressionEnabled =
         await _settingsService.getMemoryCompressionEnabled();
     final globalMemoryEnabled =
@@ -90,6 +95,7 @@ class _ConversationSettingsScreenState
       _historyContextLengthController.text = historyContextLength.toString();
       _autoTitleEnabled = autoTitleEnabled;
       _autoTitleRoundsNotifier.value = autoTitleRounds.toDouble();
+      _autoExpandThinking = autoExpandThinking;
       _isLoading = false;
     });
   }
@@ -154,6 +160,14 @@ class _ConversationSettingsScreenState
     } catch (_) {
       // 忽略刷新异常
     }
+  }
+
+  /// 实时保存默认展开思考过程开关状态
+  Future<void> _onAutoExpandThinkingChanged(bool value) async {
+    setState(() {
+      _autoExpandThinking = value;
+    });
+    await _settingsService.setAutoExpandThinking(value);
   }
 
   /// 实时保存自动标题开关状态
@@ -266,6 +280,17 @@ class _ConversationSettingsScreenState
                     onChangeEnd: _onAutoTitleRoundsChangeEnd,
                   ),
                 ),
+            ],
+          ),
+          SettingsSection(
+            title: l10n.thinkingDisplaySection,
+            children: [
+              SettingsSwitchTile(
+                title: l10n.autoExpandThinking,
+                value: _autoExpandThinking,
+                subtitle: l10n.autoExpandThinkingDesc,
+                onChanged: _onAutoExpandThinkingChanged,
+              ),
             ],
           ),
           const SizedBox(height: 32),

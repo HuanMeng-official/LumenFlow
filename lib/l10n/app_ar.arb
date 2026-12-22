@@ -1744,5 +1744,8 @@
   "computerUseActionType": "إدخال نص",
   "computerUseActionKey": "الضغط على مفتاح",
   "computerUseActionHotkey": "تنفيذ اختصار",
-  "computerUseActionWait": "انتظار استجابة الشاشة"
+  "computerUseActionWait": "انتظار استجابة الشاشة",
+  "thinkingDisplaySection": "عملية التفكير",
+  "autoExpandThinking": "توسيع عملية التفكير افتراضيًا",
+  "autoExpandThinkingDesc": "عند التعطيل، تبقى تفاصيل التفكير واستدعاءات الأدوات مطوية افتراضيًا لتقليل عبء العرض أثناء التفكير المطوّل؛ ويمكن توسيع البطاقة بالنقر في أي وقت"
 }

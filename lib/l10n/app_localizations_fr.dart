@@ -3339,4 +3339,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get computerUseActionWait => 'En attente de mise à jour';
+
+  @override
+  String get thinkingDisplaySection => 'Processus de réflexion';
+
+  @override
+  String get autoExpandThinking => 'Déplier la réflexion par défaut';
+
+  @override
+  String get autoExpandThinkingDesc => 'Lorsque désactivé, le raisonnement et les appels d\'outils restent repliés par défaut afin de réduire la charge d\'affichage lors des réflexions longues ; touchez la carte pour déplier à tout moment';
 }

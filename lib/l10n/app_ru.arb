@@ -1744,5 +1744,8 @@
   "computerUseActionType": "Ввод текста",
   "computerUseActionKey": "Нажатие клавиши",
   "computerUseActionHotkey": "Сочетание клавиш",
-  "computerUseActionWait": "Ожидание отклика экрана"
+  "computerUseActionWait": "Ожидание отклика экрана",
+  "thinkingDisplaySection": "Процесс размышления",
+  "autoExpandThinking": "Разворачивать размышления по умолчанию",
+  "autoExpandThinkingDesc": "Если отключено, ход размышлений и вызовы инструментов по умолчанию свёрнуты, что снижает нагрузку на отрисовку при длительном рассуждении; карточку можно развернуть в любой момент"
 }

@@ -1744,5 +1744,8 @@
   "computerUseActionType": "Typed text",
   "computerUseActionKey": "Pressed key",
   "computerUseActionHotkey": "Pressed shortcut",
-  "computerUseActionWait": "Waited for screen update"
+  "computerUseActionWait": "Waited for screen update",
+  "thinkingDisplaySection": "Thinking Process",
+  "autoExpandThinking": "Expand Thinking by Default",
+  "autoExpandThinkingDesc": "When disabled, thinking traces and tool calls stay collapsed by default to reduce rendering overhead during long reasoning; tap the card anytime to expand"
 }

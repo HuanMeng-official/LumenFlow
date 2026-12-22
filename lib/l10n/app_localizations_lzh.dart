@@ -3339,4 +3339,13 @@ class AppLocalizationsLzh extends AppLocalizations {
 
   @override
   String get computerUseActionWait => '靜候介面回應';
+
+  @override
+  String get thinkingDisplaySection => '思辨之程';
+
+  @override
+  String get autoExpandThinking => '默然展開思辨';
+
+  @override
+  String get autoExpandThinkingDesc => '既閉，則答中思辨與器用皆默然收斂，以省長思之耗；觸箋仍可隨時展閱';
 }

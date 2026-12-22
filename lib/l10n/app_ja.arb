@@ -1635,5 +1635,8 @@
   "computerUseActionType": "テキストを入力",
   "computerUseActionKey": "キーを入力",
   "computerUseActionHotkey": "ショートカットを実行",
-  "computerUseActionWait": "画面の応答を待機"
+  "computerUseActionWait": "画面の応答を待機",
+  "thinkingDisplaySection": "思考プロセス",
+  "autoExpandThinking": "思考プロセスを既定で展開",
+  "autoExpandThinkingDesc": "オフにすると、応答内の思考プロセスとツール呼び出しは既定で折りたたまれ、長時間の推論時の描画負荷を抑えます。カードをタップすればいつでも展開できます"
 }

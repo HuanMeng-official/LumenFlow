@@ -3339,4 +3339,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get computerUseActionWait => '화면 응답 대기';
+
+  @override
+  String get thinkingDisplaySection => '사고 과정';
+
+  @override
+  String get autoExpandThinking => '사고 과정 기본 펼치기';
+
+  @override
+  String get autoExpandThinkingDesc => '비활성화하면 응답의 사고 과정과 도구 호출이 기본적으로 접힌 상태로 유지되어 긴 추론 시 화면 렌더링 부하를 줄입니다. 카드를 눌러 언제든 펼칠 수 있습니다';
 }

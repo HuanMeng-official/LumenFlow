@@ -3339,4 +3339,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get computerUseActionWait => '画面の応答を待機';
+
+  @override
+  String get thinkingDisplaySection => '思考プロセス';
+
+  @override
+  String get autoExpandThinking => '思考プロセスを既定で展開';
+
+  @override
+  String get autoExpandThinkingDesc => 'オフにすると、応答内の思考プロセスとツール呼び出しは既定で折りたたまれ、長時間の推論時の描画負荷を抑えます。カードをタップすればいつでも展開できます';
 }
