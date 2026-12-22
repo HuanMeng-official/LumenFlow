@@ -17,7 +17,7 @@
 ## Highlights
 
 - **13 AI platforms, 4 protocols** – OpenAI, Claude, Gemini, DeepSeek, Kimi, MiniMax, Zhipu, SiliconFlow, Xiaomi MiMo, Grok, OpenRouter, LM Studio and any OpenAI-compatible endpoint.
-- **Agentic tool loop** – built-in tools, web search/fetch, platform-aware desktop terminal shell, importable Skills, and MCP servers, with unified user approval gates and persisted tool activity.
+- **Agentic tool loop** – built-in tools, web search/fetch, platform-aware desktop terminal shell & Computer Use, importable Skills, and MCP servers, with unified user approval gates and persisted tool activity.
 - **Phone Link (LAN)** – end-to-end encrypted (`X25519` + `AES-256-GCM`) local Wi-Fi pairing via QR code or 6-digit one-time code, real-time cross-device conversation continuity, full LAN sync, and remote desktop execution with mobile authorization prompts.
 - **Long-conversation memory** – rolling summaries, active notes, on-demand recall, cross-chat global memory and a dedicated role-play state viewer.
 - **Role cards & world info** – XML/TXT/`.lumenflow` cards, keyword-activated world info, character growth stages, avatars and illustrations, plus a built-in native Character Card Studio.
@@ -48,15 +48,16 @@
 - **Web search & fetch**: pure-Dart and fully local on every platform. `web_search` queries Bing and Baidu concurrently with a hard timeout per engine, decodes Bing redirect links locally, de-duplicates and fuses results with weighted RRF (login-walled sites such as Zhihu, Xiaohongshu, WeChat Official Accounts, Douyin and Kuaishou are down-ranked). `web_fetch` sends modern browser headers, follows redirects, enforces size/time/content-type limits, strips page noise, extracts the main article in a background isolate, and falls back to JSON-LD, meta tags and SSR/SPA hydration data (`__NEXT_DATA__`, `__NUXT__`, …).
 - **AI Skills**: import a standalone `SKILL.md` or a `.zip` / `.skill` package with reference docs. Enabled skills are listed to the model, which loads full instructions (`load_skill`) and read-only resource files (`read_skill_resource`) on demand. Skills can be enabled, disabled, updated or deleted, and are included in full backups.
 - **Platform-aware terminal shell**: enabled by default on desktop (`PowerShell 7+` and `Git Bash` only on Windows; `bash` / `zsh` / `sh` on macOS and Linux) and never loaded on Android or iOS.
+- **Desktop Computer Use**: desktop-only screen observation and mouse/keyboard GUI automation (`Windows Win32 FFI`, `macOS CoreGraphics + AppKit` with full Unicode/CJK input, `Linux X11 xdotool / scrot` and `Linux Wayland ydotool + wtype / grim`), enabled by default on desktop and never loaded on Android or iOS. Screenshots are scaled with DPI-aware coordinate mapping, returned as multimodal tool outputs across all 4 protocols (Claude, OpenAI Responses, Gemini Interactions, and Chat Completions), and streamed inline into a live in-chat desktop preview card with click indicators, step playback, Liquid Glass expanded viewer, and a one-tap **Take control** button (including remotely on mobile via Phone Link).
 - **MCP**: connect Streamable HTTP MCP servers and expose their tools to the model.
-- **Unified tool authorization**: both terminal commands and external MCP tool calls pass through an interactive approval dialog (*Deny*, *Allow Once*, or *Allow for This Conversation*) with risk indicators (*Destructive*, *Read-Only*, *External*); tools marked `destructiveHint` always require per-call confirmation.
+- **Unified tool authorization**: terminal commands, desktop Computer Use actions, and external MCP tool calls all pass through an interactive approval dialog (*Deny*, *Allow Once*, or *Allow for This Conversation*) with risk indicators (*Destructive*, *Read-Only*, *External*, *Desktop Control*); tools marked `destructiveHint` always require per-call confirmation, and multi-step automation can be aborted immediately via **Stop**.
 - `AgentRunner` alternates model turns and tool calls within a bounded iteration budget. Failed tools are reported back to the model as errors, and every call (arguments and results) is stored with the message.
 
 ### Phone Link (LAN)
 
 - **LAN-only & end-to-end encrypted**: accepts private LAN connections only; pair desktop and mobile via QR code or a 6-digit one-time pairing code (5-minute TTL, auto-rotated on success or repeated failures) backed by `X25519` key exchange, `HKDF-SHA256`, and `AES-256-GCM`.
 - **Real-time cross-device continuity**: synchronizes the same conversation bidirectionally over an encrypted WebSocket so you can switch seamlessly between desktop and mobile, with automatic manifest catch-up after reconnecting and automatic model-binding sanitization when devices have different configured providers.
-- **Remote desktop execution**: optionally execute mobile conversations on your paired desktop to reuse its AI model configuration, terminal shell, and MCP servers, while shell and MCP authorization prompts are relayed to your mobile device for approval.
+- **Remote desktop execution**: optionally execute mobile conversations on your paired desktop to reuse its AI model configuration, terminal shell, Computer Use, and MCP servers, while authorization prompts are relayed to your mobile device for approval.
 - **Full LAN sync & handoff**: pull or push complete encrypted snapshots (conversations, memories, character cards, attachments, and settings) over LAN, or explicitly hand off the active conversation to the paired device.
 
 ### Memory
