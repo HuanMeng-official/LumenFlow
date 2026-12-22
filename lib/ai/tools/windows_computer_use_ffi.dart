@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import '../contracts/cancellation_token.dart';
@@ -451,14 +452,18 @@ class WindowsComputerUseFfi {
 
     ComputerUseScreenshot? screenshot;
     if (shouldCapture) {
-      final pngBytes = _captureScreenPng(
-        screenW: screenW,
-        screenH: screenH,
-        targetW: imgW,
-        targetH: imgH,
+      // 在后台 Isolate 中完成 BitBlt + 缩放 + Zlib PNG 编码 + Base64，彻底避免阻塞 Flutter UI 主线程帧调度。
+      final pngBase64 = await Isolate.run(
+        () => _captureScreenPngBase64InIsolate(
+          screenW: screenW,
+          screenH: screenH,
+          targetW: imgW,
+          targetH: imgH,
+        ),
       );
+      cancellationToken?.throwIfCancelled();
       screenshot = ComputerUseScreenshot(
-        base64Data: base64Encode(pngBytes),
+        base64Data: pngBase64,
         mimeType: 'image/png',
         screenWidth: screenW,
         screenHeight: screenH,
@@ -663,6 +668,23 @@ class WindowsComputerUseFfi {
     return out;
   }
 
+  static String _captureScreenPngBase64InIsolate({
+    required int screenW,
+    required int screenH,
+    required int targetW,
+    required int targetH,
+  }) {
+    final pngBytes = WindowsComputerUseFfi.instance._captureScreenPng(
+      screenW: screenW,
+      screenH: screenH,
+      targetW: targetW,
+      targetH: targetH,
+    );
+    return base64Encode(pngBytes);
+  }
+
+  static final ZLibCodec _fastZlib = ZLibCodec(level: 3);
+
   static Uint8List _encodeRgbPng(int width, int height, Uint8List scanlines) {
     final out = BytesBuilder(copy: false);
     // PNG signature
@@ -679,8 +701,8 @@ class WindowsComputerUseFfi {
       ..setUint8(12, 0);
     _writePngChunk(out, 'IHDR', ihdr.buffer.asUint8List());
 
-    // IDAT (native zlib level 6)
-    final compressed = Uint8List.fromList(zlib.encode(scanlines));
+    // IDAT (level 3 在后台 Isolate 兼顾编码速度与体积)
+    final compressed = Uint8List.fromList(_fastZlib.encode(scanlines));
     _writePngChunk(out, 'IDAT', compressed);
 
     // IEND
