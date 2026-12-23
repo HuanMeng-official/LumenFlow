@@ -1780,5 +1780,45 @@
   "webSearchEngineBraveDesc": "Datenschutzorientierte Such-API mit eigenem Index",
   "webSearchEngineExaDesc": "Semantische Such-API für Fachdokumentation und Recherche",
   "webSearchEngineBochaDesc": "Für chinesische Inhalte optimierte Such-API",
-  "webSearchEngineSearxngDesc": "Verbindung zu einer selbst gehosteten oder eigenen SearXNG-Instanz"
+  "webSearchEngineSearxngDesc": "Verbindung zu einer selbst gehosteten oder eigenen SearXNG-Instanz",
+  "comfyUiServerUrlLabel": "Server-URL",
+  "comfyUiServerUrlPlaceholder": "http://127.0.0.1:8188",
+  "comfyUiFetchModelsButton": "Modelle abrufen",
+  "comfyUiFetchingModels": "Wird abgerufen…",
+  "comfyUiModelsLoaded": "{count} Modelle geladen",
+  "@comfyUiModelsLoaded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "comfyUiNoModelsFound": "Verbunden, jedoch keine verfügbaren Checkpoints gefunden",
+  "comfyUiConnectionFailed": "Verbindung zu ComfyUI fehlgeschlagen. Prüfen Sie Adresse und Dienststatus",
+  "comfyUiWorkflowModeLabel": "Workflow-Modus",
+  "comfyUiModeStandard": "Standard",
+  "comfyUiModeCustom": "Eigener Workflow",
+  "comfyUiCheckpointLabel": "Checkpoint-Modell",
+  "comfyUiCheckpointPlaceholder": "Checkpoint-Dateiname auswählen oder eingeben",
+  "comfyUiNegativePromptLabel": "Negativer Prompt (optional)",
+  "comfyUiNegativePromptPlaceholder": "Elemente, die im Bild vermieden werden sollen",
+  "comfyUiWidthLabel": "Breite",
+  "comfyUiHeightLabel": "Höhe",
+  "comfyUiStepsLabel": "Schritte",
+  "comfyUiCfgLabel": "CFG-Skala",
+  "comfyUiCustomWorkflowLabel": "Workflow-JSON (API-Format)",
+  "comfyUiCustomWorkflowPlaceholder": "Aus ComfyUI exportiertes API-Workflow-JSON einfügen oder Datei importieren",
+  "comfyUiImportWorkflowButton": "JSON importieren",
+  "comfyUiCustomWorkflowHint": "Erkennt Prompt-, Seed- und LoadImage-Knoten automatisch oder unterstützt explizite Platzhalter: {placeholders}.",
+  "comfyUiInvalidServerUrl": "Bitte geben Sie eine gültige ComfyUI-Server-URL ein.",
+  "comfyUiCheckpointRequired": "Bitte wählen oder geben Sie ein Checkpoint-Modell ein.",
+  "comfyUiWorkflowUiFormatError": "UI-Workflow-Format erkannt. Bitte exportieren Sie den Workflow in ComfyUI im API-Format.",
+  "comfyUiWorkflowInvalidJson": "Bitte geben Sie ein gültiges ComfyUI-Workflow-JSON im API-Format ein.",
+  "@comfyUiCustomWorkflowHint": {
+    "placeholders": {
+      "placeholders": {
+        "type": "String"
+      }
+    }
+  }
 }

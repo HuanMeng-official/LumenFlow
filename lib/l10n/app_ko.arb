@@ -1671,5 +1671,45 @@
   "webSearchEngineBraveDesc": "독립 색인 기반 개인정보 보호 검색 API",
   "webSearchEngineExaDesc": "기술 문서 및 의미 검색용 API",
   "webSearchEngineBochaDesc": "중국어 콘텐츠에 최적화된 검색 API",
-  "webSearchEngineSearxngDesc": "자체 호스팅 또는 지정된 SearXNG 인스턴스에 연결"
+  "webSearchEngineSearxngDesc": "자체 호스팅 또는 지정된 SearXNG 인스턴스에 연결",
+  "comfyUiServerUrlLabel": "서버 주소",
+  "comfyUiServerUrlPlaceholder": "http://127.0.0.1:8188",
+  "comfyUiFetchModelsButton": "모델 가져오기",
+  "comfyUiFetchingModels": "가져오는 중…",
+  "comfyUiModelsLoaded": "모델 {count}개를 불러왔습니다",
+  "@comfyUiModelsLoaded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "comfyUiNoModelsFound": "연결되었으나 사용 가능한 모델을 찾지 못했습니다",
+  "comfyUiConnectionFailed": "ComfyUI 서버에 연결할 수 없습니다. 주소와 실행 상태를 확인해 주세요",
+  "comfyUiWorkflowModeLabel": "워크플로 모드",
+  "comfyUiModeStandard": "표준 모드",
+  "comfyUiModeCustom": "사용자 지정 워크플로",
+  "comfyUiCheckpointLabel": "체크포인트 모델",
+  "comfyUiCheckpointPlaceholder": "체크포인트 파일 이름을 선택하거나 입력",
+  "comfyUiNegativePromptLabel": "부정 프롬프트(선택)",
+  "comfyUiNegativePromptPlaceholder": "이미지에서 제외할 요소를 입력",
+  "comfyUiWidthLabel": "너비",
+  "comfyUiHeightLabel": "높이",
+  "comfyUiStepsLabel": "샘플링 단계",
+  "comfyUiCfgLabel": "CFG 강도",
+  "comfyUiCustomWorkflowLabel": "워크플로 구성(API 형식 JSON)",
+  "comfyUiCustomWorkflowPlaceholder": "ComfyUI에서 내보낸 API 형식 JSON을 붙여넣거나 파일을 가져오세요",
+  "comfyUiImportWorkflowButton": "JSON 가져오기",
+  "comfyUiCustomWorkflowHint": "프롬프트, 시드, LoadImage 노드를 자동으로 감지하며 {placeholders} 자리 표시자로 명시할 수도 있습니다.",
+  "comfyUiInvalidServerUrl": "유효한 ComfyUI 서버 주소를 입력해 주세요.",
+  "comfyUiCheckpointRequired": "체크포인트 모델 이름을 선택하거나 입력해 주세요.",
+  "comfyUiWorkflowUiFormatError": "UI 형식의 워크플로 파일입니다. ComfyUI에서 API 형식으로 내보낸 JSON을 사용해 주세요.",
+  "comfyUiWorkflowInvalidJson": "유효한 ComfyUI API 형식 워크플로 JSON을 입력해 주세요.",
+  "@comfyUiCustomWorkflowHint": {
+    "placeholders": {
+      "placeholders": {
+        "type": "String"
+      }
+    }
+  }
 }

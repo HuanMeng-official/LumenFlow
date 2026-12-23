@@ -1750,5 +1750,45 @@
   "webSearchEngineBraveDesc": "独立索引的隐私搜索接口",
   "webSearchEngineExaDesc": "面向技术文档与语义检索的搜索接口",
   "webSearchEngineBochaDesc": "面向中文场景的搜索接口",
-  "webSearchEngineSearxngDesc": "连接自建或指定的 SearXNG 实例"
+  "webSearchEngineSearxngDesc": "连接自建或指定的 SearXNG 实例",
+  "comfyUiServerUrlLabel": "服务地址",
+  "comfyUiServerUrlPlaceholder": "http://127.0.0.1:8188",
+  "comfyUiFetchModelsButton": "获取模型",
+  "comfyUiFetchingModels": "正在获取…",
+  "comfyUiModelsLoaded": "已获取 {count} 个模型",
+  "@comfyUiModelsLoaded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "comfyUiNoModelsFound": "连接成功，但未检测到可用模型",
+  "comfyUiConnectionFailed": "无法连接至 ComfyUI 服务，请确认服务已启动且地址正确",
+  "comfyUiWorkflowModeLabel": "工作流模式",
+  "comfyUiModeStandard": "标准模式",
+  "comfyUiModeCustom": "自定义工作流",
+  "comfyUiCheckpointLabel": "模型文件",
+  "comfyUiCheckpointPlaceholder": "选择或输入 Checkpoint 模型名称",
+  "comfyUiNegativePromptLabel": "反向提示词（可选）",
+  "comfyUiNegativePromptPlaceholder": "输入希望在画面中避免的元素",
+  "comfyUiWidthLabel": "宽度",
+  "comfyUiHeightLabel": "高度",
+  "comfyUiStepsLabel": "采样步数",
+  "comfyUiCfgLabel": "相关性（CFG）",
+  "comfyUiCustomWorkflowLabel": "工作流配置（API 格式 JSON）",
+  "comfyUiCustomWorkflowPlaceholder": "粘贴从 ComfyUI 导出的 API 格式 JSON，或点击右侧导入文件",
+  "comfyUiImportWorkflowButton": "导入 JSON",
+  "comfyUiCustomWorkflowHint": "支持自动识别提示词、随机种子与参考图节点，也可使用 {placeholders} 显式指定。",
+  "comfyUiInvalidServerUrl": "请输入有效的 ComfyUI 服务地址。",
+  "comfyUiCheckpointRequired": "请选择或输入模型文件名称。",
+  "comfyUiWorkflowUiFormatError": "当前为界面工作流格式，请在 ComfyUI 中导出 API 格式 JSON 后导入。",
+  "comfyUiWorkflowInvalidJson": "请输入有效的 ComfyUI API 格式工作流 JSON。",
+  "@comfyUiCustomWorkflowHint": {
+    "placeholders": {
+      "placeholders": {
+        "type": "String"
+      }
+    }
+  }
 }

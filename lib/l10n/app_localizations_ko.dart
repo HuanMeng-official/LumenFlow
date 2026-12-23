@@ -3447,4 +3447,86 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get webSearchEngineSearxngDesc => '자체 호스팅 또는 지정된 SearXNG 인스턴스에 연결';
+
+  @override
+  String get comfyUiServerUrlLabel => '서버 주소';
+
+  @override
+  String get comfyUiServerUrlPlaceholder => 'http://127.0.0.1:8188';
+
+  @override
+  String get comfyUiFetchModelsButton => '모델 가져오기';
+
+  @override
+  String get comfyUiFetchingModels => '가져오는 중…';
+
+  @override
+  String comfyUiModelsLoaded(int count) {
+    return '모델 $count개를 불러왔습니다';
+  }
+
+  @override
+  String get comfyUiNoModelsFound => '연결되었으나 사용 가능한 모델을 찾지 못했습니다';
+
+  @override
+  String get comfyUiConnectionFailed => 'ComfyUI 서버에 연결할 수 없습니다. 주소와 실행 상태를 확인해 주세요';
+
+  @override
+  String get comfyUiWorkflowModeLabel => '워크플로 모드';
+
+  @override
+  String get comfyUiModeStandard => '표준 모드';
+
+  @override
+  String get comfyUiModeCustom => '사용자 지정 워크플로';
+
+  @override
+  String get comfyUiCheckpointLabel => '체크포인트 모델';
+
+  @override
+  String get comfyUiCheckpointPlaceholder => '체크포인트 파일 이름을 선택하거나 입력';
+
+  @override
+  String get comfyUiNegativePromptLabel => '부정 프롬프트(선택)';
+
+  @override
+  String get comfyUiNegativePromptPlaceholder => '이미지에서 제외할 요소를 입력';
+
+  @override
+  String get comfyUiWidthLabel => '너비';
+
+  @override
+  String get comfyUiHeightLabel => '높이';
+
+  @override
+  String get comfyUiStepsLabel => '샘플링 단계';
+
+  @override
+  String get comfyUiCfgLabel => 'CFG 강도';
+
+  @override
+  String get comfyUiCustomWorkflowLabel => '워크플로 구성(API 형식 JSON)';
+
+  @override
+  String get comfyUiCustomWorkflowPlaceholder => 'ComfyUI에서 내보낸 API 형식 JSON을 붙여넣거나 파일을 가져오세요';
+
+  @override
+  String get comfyUiImportWorkflowButton => 'JSON 가져오기';
+
+  @override
+  String comfyUiCustomWorkflowHint(String placeholders) {
+    return '프롬프트, 시드, LoadImage 노드를 자동으로 감지하며 $placeholders 자리 표시자로 명시할 수도 있습니다.';
+  }
+
+  @override
+  String get comfyUiInvalidServerUrl => '유효한 ComfyUI 서버 주소를 입력해 주세요.';
+
+  @override
+  String get comfyUiCheckpointRequired => '체크포인트 모델 이름을 선택하거나 입력해 주세요.';
+
+  @override
+  String get comfyUiWorkflowUiFormatError => 'UI 형식의 워크플로 파일입니다. ComfyUI에서 API 형식으로 내보낸 JSON을 사용해 주세요.';
+
+  @override
+  String get comfyUiWorkflowInvalidJson => '유효한 ComfyUI API 형식 워크플로 JSON을 입력해 주세요.';
 }

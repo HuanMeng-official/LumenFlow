@@ -1780,5 +1780,45 @@
   "webSearchEngineBraveDesc": "Приватный поисковый API с собственным индексом",
   "webSearchEngineExaDesc": "Семантический поисковый API для технической документации и исследований",
   "webSearchEngineBochaDesc": "Поисковый API для контента на китайском языке",
-  "webSearchEngineSearxngDesc": "Подключение к собственному или выбранному инстансу SearXNG"
+  "webSearchEngineSearxngDesc": "Подключение к собственному или выбранному инстансу SearXNG",
+  "comfyUiServerUrlLabel": "Адрес сервера",
+  "comfyUiServerUrlPlaceholder": "http://127.0.0.1:8188",
+  "comfyUiFetchModelsButton": "Загрузить модели",
+  "comfyUiFetchingModels": "Загрузка…",
+  "comfyUiModelsLoaded": "Загружено моделей: {count}",
+  "@comfyUiModelsLoaded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "comfyUiNoModelsFound": "Подключение установлено, но модели не найдены",
+  "comfyUiConnectionFailed": "Не удалось подключиться к ComfyUI. Проверьте адрес и состояние сервера",
+  "comfyUiWorkflowModeLabel": "Режим рабочего процесса",
+  "comfyUiModeStandard": "Стандартный",
+  "comfyUiModeCustom": "Пользовательский",
+  "comfyUiCheckpointLabel": "Модель Checkpoint",
+  "comfyUiCheckpointPlaceholder": "Выберите или введите имя файла checkpoint",
+  "comfyUiNegativePromptLabel": "Негативный промпт (необязательно)",
+  "comfyUiNegativePromptPlaceholder": "Элементы, которых следует избегать на изображении",
+  "comfyUiWidthLabel": "Ширина",
+  "comfyUiHeightLabel": "Высота",
+  "comfyUiStepsLabel": "Шаги",
+  "comfyUiCfgLabel": "Шкала CFG",
+  "comfyUiCustomWorkflowLabel": "JSON рабочего процесса (формат API)",
+  "comfyUiCustomWorkflowPlaceholder": "Вставьте JSON в формате API из ComfyUI или импортируйте файл",
+  "comfyUiImportWorkflowButton": "Импорт JSON",
+  "comfyUiCustomWorkflowHint": "Автоматически определяет узлы промпта, seed и LoadImage, либо поддерживает явные плейсхолдеры: {placeholders}.",
+  "comfyUiInvalidServerUrl": "Введите корректный адрес сервера ComfyUI.",
+  "comfyUiCheckpointRequired": "Выберите или введите имя модели checkpoint.",
+  "comfyUiWorkflowUiFormatError": "Обнаружен файл формата интерфейса. Экспортируйте рабочий процесс в формате API в ComfyUI.",
+  "comfyUiWorkflowInvalidJson": "Укажите корректный JSON рабочего процесса ComfyUI в формате API.",
+  "@comfyUiCustomWorkflowHint": {
+    "placeholders": {
+      "placeholders": {
+        "type": "String"
+      }
+    }
+  }
 }

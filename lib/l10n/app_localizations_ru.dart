@@ -3447,4 +3447,86 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get webSearchEngineSearxngDesc => 'Подключение к собственному или выбранному инстансу SearXNG';
+
+  @override
+  String get comfyUiServerUrlLabel => 'Адрес сервера';
+
+  @override
+  String get comfyUiServerUrlPlaceholder => 'http://127.0.0.1:8188';
+
+  @override
+  String get comfyUiFetchModelsButton => 'Загрузить модели';
+
+  @override
+  String get comfyUiFetchingModels => 'Загрузка…';
+
+  @override
+  String comfyUiModelsLoaded(int count) {
+    return 'Загружено моделей: $count';
+  }
+
+  @override
+  String get comfyUiNoModelsFound => 'Подключение установлено, но модели не найдены';
+
+  @override
+  String get comfyUiConnectionFailed => 'Не удалось подключиться к ComfyUI. Проверьте адрес и состояние сервера';
+
+  @override
+  String get comfyUiWorkflowModeLabel => 'Режим рабочего процесса';
+
+  @override
+  String get comfyUiModeStandard => 'Стандартный';
+
+  @override
+  String get comfyUiModeCustom => 'Пользовательский';
+
+  @override
+  String get comfyUiCheckpointLabel => 'Модель Checkpoint';
+
+  @override
+  String get comfyUiCheckpointPlaceholder => 'Выберите или введите имя файла checkpoint';
+
+  @override
+  String get comfyUiNegativePromptLabel => 'Негативный промпт (необязательно)';
+
+  @override
+  String get comfyUiNegativePromptPlaceholder => 'Элементы, которых следует избегать на изображении';
+
+  @override
+  String get comfyUiWidthLabel => 'Ширина';
+
+  @override
+  String get comfyUiHeightLabel => 'Высота';
+
+  @override
+  String get comfyUiStepsLabel => 'Шаги';
+
+  @override
+  String get comfyUiCfgLabel => 'Шкала CFG';
+
+  @override
+  String get comfyUiCustomWorkflowLabel => 'JSON рабочего процесса (формат API)';
+
+  @override
+  String get comfyUiCustomWorkflowPlaceholder => 'Вставьте JSON в формате API из ComfyUI или импортируйте файл';
+
+  @override
+  String get comfyUiImportWorkflowButton => 'Импорт JSON';
+
+  @override
+  String comfyUiCustomWorkflowHint(String placeholders) {
+    return 'Автоматически определяет узлы промпта, seed и LoadImage, либо поддерживает явные плейсхолдеры: $placeholders.';
+  }
+
+  @override
+  String get comfyUiInvalidServerUrl => 'Введите корректный адрес сервера ComfyUI.';
+
+  @override
+  String get comfyUiCheckpointRequired => 'Выберите или введите имя модели checkpoint.';
+
+  @override
+  String get comfyUiWorkflowUiFormatError => 'Обнаружен файл формата интерфейса. Экспортируйте рабочий процесс в формате API в ComfyUI.';
+
+  @override
+  String get comfyUiWorkflowInvalidJson => 'Укажите корректный JSON рабочего процесса ComfyUI в формате API.';
 }

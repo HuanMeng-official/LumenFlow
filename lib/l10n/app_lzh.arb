@@ -1671,5 +1671,45 @@
   "webSearchEngineBraveDesc": "獨立索引且重隱私之檢索介面",
   "webSearchEngineExaDesc": "適於技術文獻與語義檢索之介面",
   "webSearchEngineBochaDesc": "適於漢文語境之檢索介面",
-  "webSearchEngineSearxngDesc": "接續自建或指定之 SearXNG 實例"
+  "webSearchEngineSearxngDesc": "接續自建或指定之 SearXNG 實例",
+  "comfyUiServerUrlLabel": "服務網址",
+  "comfyUiServerUrlPlaceholder": "http://127.0.0.1:8188",
+  "comfyUiFetchModelsButton": "獲取模型",
+  "comfyUiFetchingModels": "正在獲取…",
+  "comfyUiModelsLoaded": "已得模型 {count} 項",
+  "@comfyUiModelsLoaded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "comfyUiNoModelsFound": "已連通，然未見可用模型",
+  "comfyUiConnectionFailed": "未能連通 ComfyUI 服務，請核驗網址與運行狀態",
+  "comfyUiWorkflowModeLabel": "流程模式",
+  "comfyUiModeStandard": "標準模式",
+  "comfyUiModeCustom": "自定流程",
+  "comfyUiCheckpointLabel": "模型檔案",
+  "comfyUiCheckpointPlaceholder": "擇取或輸入 Checkpoint 模型名",
+  "comfyUiNegativePromptLabel": "負向提示（可選）",
+  "comfyUiNegativePromptPlaceholder": "書寫畫面所欲避之物象",
+  "comfyUiWidthLabel": "寬度",
+  "comfyUiHeightLabel": "高度",
+  "comfyUiStepsLabel": "採樣步數",
+  "comfyUiCfgLabel": "引導係數（CFG）",
+  "comfyUiCustomWorkflowLabel": "流程配置（API 格式 JSON）",
+  "comfyUiCustomWorkflowPlaceholder": "粘貼自 ComfyUI 匯出之 API 格式 JSON，或點按匯入檔案",
+  "comfyUiImportWorkflowButton": "匯入 JSON",
+  "comfyUiCustomWorkflowHint": "可自動辨識提示詞、隨機種子與參考圖節點，亦可以 {placeholders} 顯式標記。",
+  "comfyUiInvalidServerUrl": "請入有效之 ComfyUI 服務網址。",
+  "comfyUiCheckpointRequired": "請擇取或輸入模型檔案名稱。",
+  "comfyUiWorkflowUiFormatError": "此乃介面流程格式，請於 ComfyUI 匯出 API 格式 JSON 後再入。",
+  "comfyUiWorkflowInvalidJson": "請入有效之 ComfyUI API 格式流程 JSON。",
+  "@comfyUiCustomWorkflowHint": {
+    "placeholders": {
+      "placeholders": {
+        "type": "String"
+      }
+    }
+  }
 }

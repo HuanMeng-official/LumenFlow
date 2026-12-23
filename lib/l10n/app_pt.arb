@@ -1780,5 +1780,45 @@
   "webSearchEngineBraveDesc": "API de busca privada com índice independente",
   "webSearchEngineExaDesc": "API de busca semântica para documentação e pesquisa",
   "webSearchEngineBochaDesc": "API de busca otimizada para conteúdo em chinês",
-  "webSearchEngineSearxngDesc": "Conecta-se a uma instância SearXNG própria ou personalizada"
+  "webSearchEngineSearxngDesc": "Conecta-se a uma instância SearXNG própria ou personalizada",
+  "comfyUiServerUrlLabel": "URL do servidor",
+  "comfyUiServerUrlPlaceholder": "http://127.0.0.1:8188",
+  "comfyUiFetchModelsButton": "Obter modelos",
+  "comfyUiFetchingModels": "Carregando…",
+  "comfyUiModelsLoaded": "{count} modelos carregados",
+  "@comfyUiModelsLoaded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "comfyUiNoModelsFound": "Conectado, mas nenhum checkpoint disponível foi encontrado",
+  "comfyUiConnectionFailed": "Não foi possível conectar ao ComfyUI. Verifique o endereço e o status do serviço",
+  "comfyUiWorkflowModeLabel": "Modo de fluxo de trabalho",
+  "comfyUiModeStandard": "Padrão",
+  "comfyUiModeCustom": "Fluxo personalizado",
+  "comfyUiCheckpointLabel": "Modelo Checkpoint",
+  "comfyUiCheckpointPlaceholder": "Selecione ou insira o nome do checkpoint",
+  "comfyUiNegativePromptLabel": "Prompt negativo (opcional)",
+  "comfyUiNegativePromptPlaceholder": "Elementos a evitar na imagem gerada",
+  "comfyUiWidthLabel": "Largura",
+  "comfyUiHeightLabel": "Altura",
+  "comfyUiStepsLabel": "Passos",
+  "comfyUiCfgLabel": "Escala CFG",
+  "comfyUiCustomWorkflowLabel": "JSON do fluxo de trabalho (formato API)",
+  "comfyUiCustomWorkflowPlaceholder": "Cole um JSON no formato API exportado do ComfyUI ou importe um arquivo",
+  "comfyUiImportWorkflowButton": "Importar JSON",
+  "comfyUiCustomWorkflowHint": "Detecta automaticamente nós de prompt, semente e LoadImage, ou aceita marcadores explícitos: {placeholders}.",
+  "comfyUiInvalidServerUrl": "Insira uma URL válida do servidor ComfyUI.",
+  "comfyUiCheckpointRequired": "Selecione ou insira o nome de um checkpoint.",
+  "comfyUiWorkflowUiFormatError": "Formato de interface detectado. Exporte o fluxo no formato API pelo ComfyUI.",
+  "comfyUiWorkflowInvalidJson": "Forneça um JSON de fluxo de trabalho do ComfyUI válido no formato API.",
+  "@comfyUiCustomWorkflowHint": {
+    "placeholders": {
+      "placeholders": {
+        "type": "String"
+      }
+    }
+  }
 }

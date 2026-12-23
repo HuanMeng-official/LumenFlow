@@ -3447,4 +3447,86 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get webSearchEngineSearxngDesc => '连接自建或指定的 SearXNG 实例';
+
+  @override
+  String get comfyUiServerUrlLabel => '服务地址';
+
+  @override
+  String get comfyUiServerUrlPlaceholder => 'http://127.0.0.1:8188';
+
+  @override
+  String get comfyUiFetchModelsButton => '获取模型';
+
+  @override
+  String get comfyUiFetchingModels => '正在获取…';
+
+  @override
+  String comfyUiModelsLoaded(int count) {
+    return '已获取 $count 个模型';
+  }
+
+  @override
+  String get comfyUiNoModelsFound => '连接成功，但未检测到可用模型';
+
+  @override
+  String get comfyUiConnectionFailed => '无法连接至 ComfyUI 服务，请确认服务已启动且地址正确';
+
+  @override
+  String get comfyUiWorkflowModeLabel => '工作流模式';
+
+  @override
+  String get comfyUiModeStandard => '标准模式';
+
+  @override
+  String get comfyUiModeCustom => '自定义工作流';
+
+  @override
+  String get comfyUiCheckpointLabel => '模型文件';
+
+  @override
+  String get comfyUiCheckpointPlaceholder => '选择或输入 Checkpoint 模型名称';
+
+  @override
+  String get comfyUiNegativePromptLabel => '反向提示词（可选）';
+
+  @override
+  String get comfyUiNegativePromptPlaceholder => '输入希望在画面中避免的元素';
+
+  @override
+  String get comfyUiWidthLabel => '宽度';
+
+  @override
+  String get comfyUiHeightLabel => '高度';
+
+  @override
+  String get comfyUiStepsLabel => '采样步数';
+
+  @override
+  String get comfyUiCfgLabel => '相关性（CFG）';
+
+  @override
+  String get comfyUiCustomWorkflowLabel => '工作流配置（API 格式 JSON）';
+
+  @override
+  String get comfyUiCustomWorkflowPlaceholder => '粘贴从 ComfyUI 导出的 API 格式 JSON，或点击右侧导入文件';
+
+  @override
+  String get comfyUiImportWorkflowButton => '导入 JSON';
+
+  @override
+  String comfyUiCustomWorkflowHint(String placeholders) {
+    return '支持自动识别提示词、随机种子与参考图节点，也可使用 $placeholders 显式指定。';
+  }
+
+  @override
+  String get comfyUiInvalidServerUrl => '请输入有效的 ComfyUI 服务地址。';
+
+  @override
+  String get comfyUiCheckpointRequired => '请选择或输入模型文件名称。';
+
+  @override
+  String get comfyUiWorkflowUiFormatError => '当前为界面工作流格式，请在 ComfyUI 中导出 API 格式 JSON 后导入。';
+
+  @override
+  String get comfyUiWorkflowInvalidJson => '请输入有效的 ComfyUI API 格式工作流 JSON。';
 }

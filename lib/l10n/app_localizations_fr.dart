@@ -3447,4 +3447,86 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get webSearchEngineSearxngDesc => 'Connexion à une instance SearXNG auto-hébergée ou dédiée';
+
+  @override
+  String get comfyUiServerUrlLabel => 'Adresse du serveur';
+
+  @override
+  String get comfyUiServerUrlPlaceholder => 'http://127.0.0.1:8188';
+
+  @override
+  String get comfyUiFetchModelsButton => 'Charger les modèles';
+
+  @override
+  String get comfyUiFetchingModels => 'Chargement…';
+
+  @override
+  String comfyUiModelsLoaded(int count) {
+    return '$count modèles chargés';
+  }
+
+  @override
+  String get comfyUiNoModelsFound => 'Connexion établie, mais aucun modèle disponible n’a été détecté';
+
+  @override
+  String get comfyUiConnectionFailed => 'Impossible de se connecter à ComfyUI. Vérifiez l’adresse et l’état du serveur';
+
+  @override
+  String get comfyUiWorkflowModeLabel => 'Mode de workflow';
+
+  @override
+  String get comfyUiModeStandard => 'Standard';
+
+  @override
+  String get comfyUiModeCustom => 'Workflow personnalisé';
+
+  @override
+  String get comfyUiCheckpointLabel => 'Modèle Checkpoint';
+
+  @override
+  String get comfyUiCheckpointPlaceholder => 'Sélectionnez ou saisissez un fichier checkpoint';
+
+  @override
+  String get comfyUiNegativePromptLabel => 'Prompt négatif (facultatif)';
+
+  @override
+  String get comfyUiNegativePromptPlaceholder => 'Éléments à éviter dans l’image générée';
+
+  @override
+  String get comfyUiWidthLabel => 'Largeur';
+
+  @override
+  String get comfyUiHeightLabel => 'Hauteur';
+
+  @override
+  String get comfyUiStepsLabel => 'Étapes';
+
+  @override
+  String get comfyUiCfgLabel => 'Échelle CFG';
+
+  @override
+  String get comfyUiCustomWorkflowLabel => 'JSON du workflow (format API)';
+
+  @override
+  String get comfyUiCustomWorkflowPlaceholder => 'Collez un workflow JSON au format API exporté depuis ComfyUI ou importez un fichier';
+
+  @override
+  String get comfyUiImportWorkflowButton => 'Importer JSON';
+
+  @override
+  String comfyUiCustomWorkflowHint(String placeholders) {
+    return 'Détecte automatiquement les nœuds de prompt, graine et LoadImage, ou prend en charge les variables explicites : $placeholders.';
+  }
+
+  @override
+  String get comfyUiInvalidServerUrl => 'Veuillez saisir une adresse de serveur ComfyUI valide.';
+
+  @override
+  String get comfyUiCheckpointRequired => 'Veuillez sélectionner ou saisir un modèle checkpoint.';
+
+  @override
+  String get comfyUiWorkflowUiFormatError => 'Format d’interface détecté. Veuillez exporter le workflow au format API depuis ComfyUI.';
+
+  @override
+  String get comfyUiWorkflowInvalidJson => 'Veuillez fournir un JSON de workflow ComfyUI valide au format API.';
 }

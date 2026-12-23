@@ -3447,4 +3447,86 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get webSearchEngineSearxngDesc => 'セルフホストまたは指定の SearXNG インスタンスに接続';
+
+  @override
+  String get comfyUiServerUrlLabel => 'サーバー URL';
+
+  @override
+  String get comfyUiServerUrlPlaceholder => 'http://127.0.0.1:8188';
+
+  @override
+  String get comfyUiFetchModelsButton => 'モデルを取得';
+
+  @override
+  String get comfyUiFetchingModels => '取得中…';
+
+  @override
+  String comfyUiModelsLoaded(int count) {
+    return '$count 件のモデルを取得しました';
+  }
+
+  @override
+  String get comfyUiNoModelsFound => '接続できましたが、利用可能なモデルが見つかりませんでした';
+
+  @override
+  String get comfyUiConnectionFailed => 'ComfyUI サーバーに接続できません。アドレスと起動状態を確認してください';
+
+  @override
+  String get comfyUiWorkflowModeLabel => 'ワークフローモード';
+
+  @override
+  String get comfyUiModeStandard => '標準モード';
+
+  @override
+  String get comfyUiModeCustom => 'カスタムワークフロー';
+
+  @override
+  String get comfyUiCheckpointLabel => 'モデルファイル';
+
+  @override
+  String get comfyUiCheckpointPlaceholder => 'チェックポイント名を選択または入力';
+
+  @override
+  String get comfyUiNegativePromptLabel => 'ネガティブプロンプト（任意）';
+
+  @override
+  String get comfyUiNegativePromptPlaceholder => '画像に含めたくない要素を入力';
+
+  @override
+  String get comfyUiWidthLabel => '幅';
+
+  @override
+  String get comfyUiHeightLabel => '高さ';
+
+  @override
+  String get comfyUiStepsLabel => 'ステップ数';
+
+  @override
+  String get comfyUiCfgLabel => 'CFG スケール';
+
+  @override
+  String get comfyUiCustomWorkflowLabel => 'ワークフロー設定（API 形式 JSON）';
+
+  @override
+  String get comfyUiCustomWorkflowPlaceholder => 'ComfyUI からエクスポートした API 形式の JSON を貼り付けるか、ファイルをインポートしてください';
+
+  @override
+  String get comfyUiImportWorkflowButton => 'JSON をインポート';
+
+  @override
+  String comfyUiCustomWorkflowHint(String placeholders) {
+    return 'プロンプト・シード・画像ノードを自動認識します。$placeholders で明示指定することもできます。';
+  }
+
+  @override
+  String get comfyUiInvalidServerUrl => '有効な ComfyUI サーバー URL を入力してください。';
+
+  @override
+  String get comfyUiCheckpointRequired => 'モデルファイル名を選択または入力してください。';
+
+  @override
+  String get comfyUiWorkflowUiFormatError => 'UI 形式のワークフローが検出されました。ComfyUI から API 形式でエクスポートしてください。';
+
+  @override
+  String get comfyUiWorkflowInvalidJson => '有効な ComfyUI API 形式のワークフロー JSON を入力してください。';
 }

@@ -1780,5 +1780,45 @@
   "webSearchEngineBraveDesc": "Independent privacy-focused search API",
   "webSearchEngineExaDesc": "Semantic search API for technical and research content",
   "webSearchEngineBochaDesc": "Search API optimized for Chinese content",
-  "webSearchEngineSearxngDesc": "Connect to a self-hosted or custom SearXNG instance"
+  "webSearchEngineSearxngDesc": "Connect to a self-hosted or custom SearXNG instance",
+  "comfyUiServerUrlLabel": "Server URL",
+  "comfyUiServerUrlPlaceholder": "http://127.0.0.1:8188",
+  "comfyUiFetchModelsButton": "Fetch Models",
+  "comfyUiFetchingModels": "Fetching…",
+  "comfyUiModelsLoaded": "{count} models loaded",
+  "@comfyUiModelsLoaded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "comfyUiNoModelsFound": "Connected, but no checkpoints were found",
+  "comfyUiConnectionFailed": "Unable to connect to ComfyUI. Verify the server address and status",
+  "comfyUiWorkflowModeLabel": "Workflow Mode",
+  "comfyUiModeStandard": "Standard",
+  "comfyUiModeCustom": "Custom Workflow",
+  "comfyUiCheckpointLabel": "Checkpoint",
+  "comfyUiCheckpointPlaceholder": "Select or enter a checkpoint filename",
+  "comfyUiNegativePromptLabel": "Negative Prompt (Optional)",
+  "comfyUiNegativePromptPlaceholder": "Elements to avoid in generated images",
+  "comfyUiWidthLabel": "Width",
+  "comfyUiHeightLabel": "Height",
+  "comfyUiStepsLabel": "Steps",
+  "comfyUiCfgLabel": "CFG Scale",
+  "comfyUiCustomWorkflowLabel": "Workflow JSON (API Format)",
+  "comfyUiCustomWorkflowPlaceholder": "Paste an API-format workflow JSON exported from ComfyUI, or import a file",
+  "comfyUiImportWorkflowButton": "Import JSON",
+  "comfyUiCustomWorkflowHint": "Automatically detects prompt, seed, and LoadImage nodes, or use explicit placeholders: {placeholders}.",
+  "comfyUiInvalidServerUrl": "Please enter a valid ComfyUI server URL.",
+  "comfyUiCheckpointRequired": "Please select or enter a checkpoint name.",
+  "comfyUiWorkflowUiFormatError": "Detected a UI workflow file. Please export in API format from ComfyUI.",
+  "comfyUiWorkflowInvalidJson": "Please provide a valid ComfyUI API-format workflow JSON.",
+  "@comfyUiCustomWorkflowHint": {
+    "placeholders": {
+      "placeholders": {
+        "type": "String"
+      }
+    }
+  }
 }

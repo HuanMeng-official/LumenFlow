@@ -6,6 +6,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../ai/mcp/mcp_models.dart';
+import '../ai/providers/comfyui_image_client.dart';
 import '../ai/tools/web_search_config.dart';
 import '../models/active_platform_config.dart';
 import '../models/ai_platform.dart';
@@ -47,6 +48,7 @@ class SettingsService {
   static const String _imageGenerationPlatformIdKey =
       'image_generation_platform_id';
   static const String _imageGenerationModelKey = 'image_generation_model';
+  static const String _comfyUiConfigKey = 'comfyui_image_config';
   static const String _autoTitleEnabledKey = 'auto_title_enabled';
   static const String _autoTitleRoundsKey = 'auto_title_rounds';
   static const String _localeKey = 'locale';
@@ -779,6 +781,18 @@ class SettingsService {
     await prefs.setString(_imageGenerationModelKey, model.trim());
   }
 
+  /// 读取 ComfyUI 图像生成配置。
+  Future<ComfyUiConfig> getComfyUiConfig() async {
+    final prefs = await SharedPreferences.getInstance();
+    return ComfyUiConfig.fromJsonString(prefs.getString(_comfyUiConfigKey));
+  }
+
+  /// 保存 ComfyUI 图像生成配置。
+  Future<void> saveComfyUiConfig(ComfyUiConfig config) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_comfyUiConfigKey, config.toJsonString());
+  }
+
   Future<bool> getAutoTitleEnabled() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool(_autoTitleEnabledKey) ?? defaultAutoTitleEnabled;
@@ -1109,6 +1123,10 @@ class SettingsService {
     settings[_imageGenerationModelKey] =
         prefs.getString(_imageGenerationModelKey) ??
         defaultImageGenerationModel;
+    final comfyUiConfig = ComfyUiConfig.fromJsonString(
+      prefs.getString(_comfyUiConfigKey),
+    );
+    settings[_comfyUiConfigKey] = comfyUiConfig.toJsonString();
     settings[_autoTitleEnabledKey] =
         prefs.getBool(_autoTitleEnabledKey) ?? defaultAutoTitleEnabled;
     settings[_autoTitleRoundsKey] =
@@ -1308,6 +1326,19 @@ class SettingsService {
     await setBoolIfValid(_builtinImageGenerationKey);
     await setStringIfValid(_imageGenerationPlatformIdKey);
     await setStringIfValid(_imageGenerationModelKey);
+    if (settings.containsKey(_comfyUiConfigKey) &&
+        settings[_comfyUiConfigKey] != null &&
+        canWrite(_comfyUiConfigKey)) {
+      final rawComfy = settings[_comfyUiConfigKey];
+      final parsed = rawComfy is String
+          ? ComfyUiConfig.fromJsonString(rawComfy)
+          : rawComfy is Map
+          ? ComfyUiConfig.fromJson(rawComfy.cast<String, dynamic>())
+          : null;
+      if (parsed != null) {
+        await saveComfyUiConfig(parsed);
+      }
+    }
     await setBoolIfValid(_autoTitleEnabledKey);
     await setIntIfValid(_autoTitleRoundsKey);
     await setStringIfValid(_localeKey);

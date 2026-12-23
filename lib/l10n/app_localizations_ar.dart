@@ -3447,4 +3447,86 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get webSearchEngineSearxngDesc => 'الاتصال بمثيل SearXNG مستضاف ذاتياً أو مخصّص';
+
+  @override
+  String get comfyUiServerUrlLabel => 'عنوان الخادم';
+
+  @override
+  String get comfyUiServerUrlPlaceholder => 'http://127.0.0.1:8188';
+
+  @override
+  String get comfyUiFetchModelsButton => 'جلب النماذج';
+
+  @override
+  String get comfyUiFetchingModels => 'جارٍ الجلب…';
+
+  @override
+  String comfyUiModelsLoaded(int count) {
+    return 'تم تحميل $count نموذج';
+  }
+
+  @override
+  String get comfyUiNoModelsFound => 'تم الاتصال بنجاح، ولكن لم يتم العثور على نماذج متاحة';
+
+  @override
+  String get comfyUiConnectionFailed => 'تعذّر الاتصال بخدمة ComfyUI. يرجى التحقق من العنوان وحالة التشغيل';
+
+  @override
+  String get comfyUiWorkflowModeLabel => 'وضع سير العمل';
+
+  @override
+  String get comfyUiModeStandard => 'الوضع القياسي';
+
+  @override
+  String get comfyUiModeCustom => 'سير عمل مخصّص';
+
+  @override
+  String get comfyUiCheckpointLabel => 'ملف النموذج';
+
+  @override
+  String get comfyUiCheckpointPlaceholder => 'اختر أو أدخل اسم نموذج Checkpoint';
+
+  @override
+  String get comfyUiNegativePromptLabel => 'الموجّه السلبي (اختياري)';
+
+  @override
+  String get comfyUiNegativePromptPlaceholder => 'العناصر المطلوب تجنّبها في الصورة';
+
+  @override
+  String get comfyUiWidthLabel => 'العرض';
+
+  @override
+  String get comfyUiHeightLabel => 'الارتفاع';
+
+  @override
+  String get comfyUiStepsLabel => 'عدد الخطوات';
+
+  @override
+  String get comfyUiCfgLabel => 'معامل CFG';
+
+  @override
+  String get comfyUiCustomWorkflowLabel => 'إعداد سير العمل (JSON بتنسيق API)';
+
+  @override
+  String get comfyUiCustomWorkflowPlaceholder => 'الصق ملف JSON بتنسيق API المُصدَّر من ComfyUI أو استورد ملفاً';
+
+  @override
+  String get comfyUiImportWorkflowButton => 'استيراد JSON';
+
+  @override
+  String comfyUiCustomWorkflowHint(String placeholders) {
+    return 'يتعرّف تلقائياً على عُقد الموجّه والبذرة والصورة المرجعية، كما يدعم المتغيرات الصريحة: $placeholders.';
+  }
+
+  @override
+  String get comfyUiInvalidServerUrl => 'يرجى إدخال عنوان خادم ComfyUI صالح.';
+
+  @override
+  String get comfyUiCheckpointRequired => 'يرجى اختيار أو إدخال اسم ملف النموذج.';
+
+  @override
+  String get comfyUiWorkflowUiFormatError => 'تم اكتشاف تنسيق واجهة المستخدم. يرجى التصدير بتنسيق API من ComfyUI.';
+
+  @override
+  String get comfyUiWorkflowInvalidJson => 'يرجى إدخال ملف JSON صالح لسير عمل ComfyUI بتنسيق API.';
 }

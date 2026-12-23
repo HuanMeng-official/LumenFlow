@@ -182,6 +182,7 @@ class AIService {
           target: imageGenerationTarget,
           referenceImages: imageReferenceParts,
           imageModeration: imageModeration,
+          cancellationToken: cancellationToken,
         ),
       if (attachmentContext != null)
         BuiltInReadAttachmentTool(context: attachmentContext),
@@ -702,11 +703,13 @@ class AIService {
           final prefPlatformId = await _settingsService
               .getImageGenerationPlatformId();
           final prefModel = await _settingsService.getImageGenerationModel();
+          final comfyUiConfig = await _settingsService.getComfyUiConfig();
           imageGenTarget = resolveImageGenerationTarget(
             activeConfig: config,
             allPlatforms: allPlatforms,
             preferredPlatformId: prefPlatformId,
             preferredModel: prefModel,
+            comfyUiConfig: comfyUiConfig,
           );
         }
 

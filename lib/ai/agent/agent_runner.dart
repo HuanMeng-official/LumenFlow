@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../contracts/ai_content_part.dart';
 import '../contracts/ai_error.dart';
 import '../contracts/ai_message.dart';
@@ -49,43 +51,62 @@ class AgentRunner {
     final tools = request.tools.isNotEmpty ? request.tools : executor.tools;
     var hasEmittedAnswer = false;
     var lastEmittedEndsWithNewline = true;
+    var hasAttachedGeneratedImageParts = false;
 
     for (var iteration = 0; iteration < maxIterations; iteration++) {
-      final currentRequest = request.copyWith(
-        messages: messages,
-        tools: tools,
-        toolChoice:
-            iteration == 0 ? request.toolChoice : AIToolChoice.auto,
-      );
-
       final answer = StringBuffer();
       final reasoning = StringBuffer();
       var toolCalls = const <AIToolCall>[];
       var emittedAnswerInThisRound = false;
+      var emittedAnyEventInThisRound = false;
 
-      await for (final event in provider.stream(currentRequest)) {
-        if (event is AIAnswerDelta) {
-          if (event.text.isNotEmpty) {
-            if (!emittedAnswerInThisRound &&
-                hasEmittedAnswer &&
-                !lastEmittedEndsWithNewline &&
-                !event.text.startsWith('\n')) {
-              yield const AIAnswerDelta('\n\n');
+      while (true) {
+        final currentRequest = request.copyWith(
+          messages: messages,
+          tools: tools,
+          toolChoice:
+              iteration == 0 ? request.toolChoice : AIToolChoice.auto,
+        );
+
+        try {
+          await for (final event in provider.stream(currentRequest)) {
+            emittedAnyEventInThisRound = true;
+            if (event is AIAnswerDelta) {
+              if (event.text.isNotEmpty) {
+                if (!emittedAnswerInThisRound &&
+                    hasEmittedAnswer &&
+                    !lastEmittedEndsWithNewline &&
+                    !event.text.startsWith('\n')) {
+                  yield const AIAnswerDelta('\n\n');
+                }
+                emittedAnswerInThisRound = true;
+                hasEmittedAnswer = true;
+                lastEmittedEndsWithNewline = event.text.endsWith('\n');
+              }
+              answer.write(event.text);
+              yield event;
+            } else if (event is AIReasoningDelta) {
+              reasoning.write(event.text);
+              yield event;
+            } else if (event is AIToolCallsComplete) {
+              toolCalls = event.calls;
+              yield event;
+            } else {
+              yield event;
             }
-            emittedAnswerInThisRound = true;
-            hasEmittedAnswer = true;
-            lastEmittedEndsWithNewline = event.text.endsWith('\n');
           }
-          answer.write(event.text);
-          yield event;
-        } else if (event is AIReasoningDelta) {
-          reasoning.write(event.text);
-          yield event;
-        } else if (event is AIToolCallsComplete) {
-          toolCalls = event.calls;
-          yield event;
-        } else {
-          yield event;
+          break;
+        } catch (error) {
+          // 兼容不支持视觉输入的纯文本对话模型：若刚向对话模型回传了生图结果且上游以
+          // 400/413/422 或 unsupported 拒收图片，则自动剥离图片并告知模型不得臆测画面后重试。
+          if (!emittedAnyEventInThisRound &&
+              hasAttachedGeneratedImageParts &&
+              _isImageInputRejectionError(error)) {
+            hasAttachedGeneratedImageParts = false;
+            _stripGeneratedImagePartsFromMessages(messages);
+            continue;
+          }
+          rethrow;
         }
       }
 
@@ -135,18 +156,20 @@ class AgentRunner {
         if (result.name == BuiltInImageGenerationTool.toolName &&
             !result.isError &&
             result.parts.isNotEmpty) {
+          final generatedImageParts = <AIMediaPart>[];
           for (final part in result.parts) {
             if (part is AIMediaPart &&
                 part.mediaType == AIMediaType.image &&
                 part.base64Data.isNotEmpty) {
+              generatedImageParts.add(part);
               yield AIGeneratedImageEvent(
                 base64Data: part.base64Data,
                 mimeType: part.mimeType,
               );
             }
           }
-          // 图像已作为独立 AIGeneratedImageEvent 渲染到气泡大图，不向对话模型回灌原始字节，
-          // 既省 Token 又兼容不支持图片工具结果的纯文本对话模型。
+          // UI 侧已通过 AIGeneratedImageEvent 渲染大图，AIToolResultEvent 保持轻量避免工具卡片重复展示；
+          // 模型上下文侧回传生成的图片（最多 2 张），让对话模型基于真实画面准确描述或继续调整。
           final lightResult = AIToolResult(
             toolCallId: result.toolCallId,
             name: result.name,
@@ -154,11 +177,18 @@ class AgentRunner {
             isError: result.isError,
           );
           yield AIToolResultEvent(call: call, result: lightResult);
+          final modelImageParts = generatedImageParts.take(2).toList(
+            growable: false,
+          );
+          if (modelImageParts.isNotEmpty) {
+            hasAttachedGeneratedImageParts = true;
+          }
           messages.add(
             AIMessage.tool(
               toolCallId: call.id,
               name: call.name,
               content: lightResult.content,
+              parts: modelImageParts,
               isError: lightResult.isError,
             ),
           );
@@ -202,31 +232,48 @@ class AgentRunner {
             name: lastTool.name,
             content:
                 '${lastTool.content}\n\n[System note: Tool call limit reached. Do not call any more tools or emit tool-call markup; answer the user directly based on the gathered information.]',
+            parts: lastTool.parts,
             isError: lastTool.isError,
           );
         }
-        final finalRequest = request.copyWith(
-          messages: finalMessages,
-          tools: const [],
-          toolChoice: AIToolChoice.none,
-        );
         var emittedAnswerInFinal = false;
-        await for (final event in provider.stream(finalRequest)) {
-          if (event is AIAnswerDelta) {
-            if (event.text.isNotEmpty) {
-              if (!emittedAnswerInFinal &&
-                  hasEmittedAnswer &&
-                  !lastEmittedEndsWithNewline &&
-                  !event.text.startsWith('\n')) {
-                yield const AIAnswerDelta('\n\n');
+        var emittedAnyFinalEvent = false;
+        while (true) {
+          final finalRequest = request.copyWith(
+            messages: finalMessages,
+            tools: const [],
+            toolChoice: AIToolChoice.none,
+          );
+          try {
+            await for (final event in provider.stream(finalRequest)) {
+              emittedAnyFinalEvent = true;
+              if (event is AIAnswerDelta) {
+                if (event.text.isNotEmpty) {
+                  if (!emittedAnswerInFinal &&
+                      hasEmittedAnswer &&
+                      !lastEmittedEndsWithNewline &&
+                      !event.text.startsWith('\n')) {
+                    yield const AIAnswerDelta('\n\n');
+                  }
+                  emittedAnswerInFinal = true;
+                  hasEmittedAnswer = true;
+                  lastEmittedEndsWithNewline = event.text.endsWith('\n');
+                }
+                yield event;
+              } else if (event is AIReasoningDelta || event is AIUsageEvent) {
+                yield event;
               }
-              emittedAnswerInFinal = true;
-              hasEmittedAnswer = true;
-              lastEmittedEndsWithNewline = event.text.endsWith('\n');
             }
-            yield event;
-          } else if (event is AIReasoningDelta || event is AIUsageEvent) {
-            yield event;
+            break;
+          } catch (error) {
+            if (!emittedAnyFinalEvent &&
+                hasAttachedGeneratedImageParts &&
+                _isImageInputRejectionError(error)) {
+              hasAttachedGeneratedImageParts = false;
+              _stripGeneratedImagePartsFromMessages(finalMessages);
+              continue;
+            }
+            rethrow;
           }
         }
         return;
@@ -237,6 +284,52 @@ class AgentRunner {
       type: AIErrorType.invalidResponse,
       message: 'Tool call limit reached',
     );
+  }
+
+  static bool _isImageInputRejectionError(Object error) {
+    if (error is! AIError) return false;
+    if (error.type == AIErrorType.cancelled ||
+        error.type == AIErrorType.authentication ||
+        error.type == AIErrorType.rateLimit) {
+      return false;
+    }
+    if (error.type == AIErrorType.unsupported) return true;
+    final status = error.statusCode;
+    return status == 400 || status == 413 || status == 422;
+  }
+
+  static void _stripGeneratedImagePartsFromMessages(List<AIMessage> messages) {
+    for (var i = 0; i < messages.length; i++) {
+      final msg = messages[i];
+      if (msg.role != AIMessageRole.tool ||
+          msg.name != BuiltInImageGenerationTool.toolName ||
+          msg.parts.isEmpty) {
+        continue;
+      }
+      var updatedContent = msg.content;
+      try {
+        final decoded = jsonDecode(msg.content);
+        if (decoded is Map) {
+          final map = decoded.cast<String, dynamic>();
+          map['image_visible_to_model'] = false;
+          map['note'] =
+              'The generated image has already been displayed directly to the user, '
+              'but this model cannot inspect images directly. '
+              'Do NOT invent, guess, or describe specific visual details of the generated image; '
+              'simply inform the user concisely that the image has been generated.';
+          updatedContent = jsonEncode(map);
+        }
+      } catch (_) {
+        updatedContent =
+            '${msg.content}\n\n[Note: Image preview could not be attached to this text-only model. Do not guess or describe unseen visual details.]';
+      }
+      messages[i] = AIMessage.tool(
+        toolCallId: msg.toolCallId ?? '',
+        name: msg.name,
+        content: updatedContent,
+        isError: msg.isError,
+      );
+    }
   }
 
   Future<AIToolResult> _executeTool(

@@ -1780,5 +1780,45 @@
   "webSearchEngineBraveDesc": "واجهة بحث تراعي الخصوصية بفهرس مستقل",
   "webSearchEngineExaDesc": "واجهة بحث دلالي للوثائق التقنية والأبحاث",
   "webSearchEngineBochaDesc": "واجهة بحث محسّنة للمحتوى الصيني",
-  "webSearchEngineSearxngDesc": "الاتصال بمثيل SearXNG مستضاف ذاتياً أو مخصّص"
+  "webSearchEngineSearxngDesc": "الاتصال بمثيل SearXNG مستضاف ذاتياً أو مخصّص",
+  "comfyUiServerUrlLabel": "عنوان الخادم",
+  "comfyUiServerUrlPlaceholder": "http://127.0.0.1:8188",
+  "comfyUiFetchModelsButton": "جلب النماذج",
+  "comfyUiFetchingModels": "جارٍ الجلب…",
+  "comfyUiModelsLoaded": "تم تحميل {count} نموذج",
+  "@comfyUiModelsLoaded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "comfyUiNoModelsFound": "تم الاتصال بنجاح، ولكن لم يتم العثور على نماذج متاحة",
+  "comfyUiConnectionFailed": "تعذّر الاتصال بخدمة ComfyUI. يرجى التحقق من العنوان وحالة التشغيل",
+  "comfyUiWorkflowModeLabel": "وضع سير العمل",
+  "comfyUiModeStandard": "الوضع القياسي",
+  "comfyUiModeCustom": "سير عمل مخصّص",
+  "comfyUiCheckpointLabel": "ملف النموذج",
+  "comfyUiCheckpointPlaceholder": "اختر أو أدخل اسم نموذج Checkpoint",
+  "comfyUiNegativePromptLabel": "الموجّه السلبي (اختياري)",
+  "comfyUiNegativePromptPlaceholder": "العناصر المطلوب تجنّبها في الصورة",
+  "comfyUiWidthLabel": "العرض",
+  "comfyUiHeightLabel": "الارتفاع",
+  "comfyUiStepsLabel": "عدد الخطوات",
+  "comfyUiCfgLabel": "معامل CFG",
+  "comfyUiCustomWorkflowLabel": "إعداد سير العمل (JSON بتنسيق API)",
+  "comfyUiCustomWorkflowPlaceholder": "الصق ملف JSON بتنسيق API المُصدَّر من ComfyUI أو استورد ملفاً",
+  "comfyUiImportWorkflowButton": "استيراد JSON",
+  "comfyUiCustomWorkflowHint": "يتعرّف تلقائياً على عُقد الموجّه والبذرة والصورة المرجعية، كما يدعم المتغيرات الصريحة: {placeholders}.",
+  "comfyUiInvalidServerUrl": "يرجى إدخال عنوان خادم ComfyUI صالح.",
+  "comfyUiCheckpointRequired": "يرجى اختيار أو إدخال اسم ملف النموذج.",
+  "comfyUiWorkflowUiFormatError": "تم اكتشاف تنسيق واجهة المستخدم. يرجى التصدير بتنسيق API من ComfyUI.",
+  "comfyUiWorkflowInvalidJson": "يرجى إدخال ملف JSON صالح لسير عمل ComfyUI بتنسيق API.",
+  "@comfyUiCustomWorkflowHint": {
+    "placeholders": {
+      "placeholders": {
+        "type": "String"
+      }
+    }
+  }
 }

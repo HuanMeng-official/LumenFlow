@@ -6577,6 +6577,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Connect to a self-hosted or custom SearXNG instance'**
   String get webSearchEngineSearxngDesc;
+
+  /// No description provided for @comfyUiServerUrlLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Server URL'**
+  String get comfyUiServerUrlLabel;
+
+  /// No description provided for @comfyUiServerUrlPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'http://127.0.0.1:8188'**
+  String get comfyUiServerUrlPlaceholder;
+
+  /// No description provided for @comfyUiFetchModelsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetch Models'**
+  String get comfyUiFetchModelsButton;
+
+  /// No description provided for @comfyUiFetchingModels.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetching…'**
+  String get comfyUiFetchingModels;
+
+  /// No description provided for @comfyUiModelsLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} models loaded'**
+  String comfyUiModelsLoaded(int count);
+
+  /// No description provided for @comfyUiNoModelsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected, but no checkpoints were found'**
+  String get comfyUiNoModelsFound;
+
+  /// No description provided for @comfyUiConnectionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to connect to ComfyUI. Verify the server address and status'**
+  String get comfyUiConnectionFailed;
+
+  /// No description provided for @comfyUiWorkflowModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Workflow Mode'**
+  String get comfyUiWorkflowModeLabel;
+
+  /// No description provided for @comfyUiModeStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get comfyUiModeStandard;
+
+  /// No description provided for @comfyUiModeCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Workflow'**
+  String get comfyUiModeCustom;
+
+  /// No description provided for @comfyUiCheckpointLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Checkpoint'**
+  String get comfyUiCheckpointLabel;
+
+  /// No description provided for @comfyUiCheckpointPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Select or enter a checkpoint filename'**
+  String get comfyUiCheckpointPlaceholder;
+
+  /// No description provided for @comfyUiNegativePromptLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Negative Prompt (Optional)'**
+  String get comfyUiNegativePromptLabel;
+
+  /// No description provided for @comfyUiNegativePromptPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Elements to avoid in generated images'**
+  String get comfyUiNegativePromptPlaceholder;
+
+  /// No description provided for @comfyUiWidthLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Width'**
+  String get comfyUiWidthLabel;
+
+  /// No description provided for @comfyUiHeightLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Height'**
+  String get comfyUiHeightLabel;
+
+  /// No description provided for @comfyUiStepsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get comfyUiStepsLabel;
+
+  /// No description provided for @comfyUiCfgLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'CFG Scale'**
+  String get comfyUiCfgLabel;
+
+  /// No description provided for @comfyUiCustomWorkflowLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Workflow JSON (API Format)'**
+  String get comfyUiCustomWorkflowLabel;
+
+  /// No description provided for @comfyUiCustomWorkflowPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste an API-format workflow JSON exported from ComfyUI, or import a file'**
+  String get comfyUiCustomWorkflowPlaceholder;
+
+  /// No description provided for @comfyUiImportWorkflowButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Import JSON'**
+  String get comfyUiImportWorkflowButton;
+
+  /// No description provided for @comfyUiCustomWorkflowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically detects prompt, seed, and LoadImage nodes, or use explicit placeholders: {placeholders}.'**
+  String comfyUiCustomWorkflowHint(String placeholders);
+
+  /// No description provided for @comfyUiInvalidServerUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid ComfyUI server URL.'**
+  String get comfyUiInvalidServerUrl;
+
+  /// No description provided for @comfyUiCheckpointRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select or enter a checkpoint name.'**
+  String get comfyUiCheckpointRequired;
+
+  /// No description provided for @comfyUiWorkflowUiFormatError.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected a UI workflow file. Please export in API format from ComfyUI.'**
+  String get comfyUiWorkflowUiFormatError;
+
+  /// No description provided for @comfyUiWorkflowInvalidJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Please provide a valid ComfyUI API-format workflow JSON.'**
+  String get comfyUiWorkflowInvalidJson;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -1671,5 +1671,45 @@
   "webSearchEngineBraveDesc": "独自インデックスのプライバシー検索 API",
   "webSearchEngineExaDesc": "技術資料・セマンティック検索向け API",
   "webSearchEngineBochaDesc": "中国語コンテンツ向け検索 API",
-  "webSearchEngineSearxngDesc": "セルフホストまたは指定の SearXNG インスタンスに接続"
+  "webSearchEngineSearxngDesc": "セルフホストまたは指定の SearXNG インスタンスに接続",
+  "comfyUiServerUrlLabel": "サーバー URL",
+  "comfyUiServerUrlPlaceholder": "http://127.0.0.1:8188",
+  "comfyUiFetchModelsButton": "モデルを取得",
+  "comfyUiFetchingModels": "取得中…",
+  "comfyUiModelsLoaded": "{count} 件のモデルを取得しました",
+  "@comfyUiModelsLoaded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "comfyUiNoModelsFound": "接続できましたが、利用可能なモデルが見つかりませんでした",
+  "comfyUiConnectionFailed": "ComfyUI サーバーに接続できません。アドレスと起動状態を確認してください",
+  "comfyUiWorkflowModeLabel": "ワークフローモード",
+  "comfyUiModeStandard": "標準モード",
+  "comfyUiModeCustom": "カスタムワークフロー",
+  "comfyUiCheckpointLabel": "モデルファイル",
+  "comfyUiCheckpointPlaceholder": "チェックポイント名を選択または入力",
+  "comfyUiNegativePromptLabel": "ネガティブプロンプト（任意）",
+  "comfyUiNegativePromptPlaceholder": "画像に含めたくない要素を入力",
+  "comfyUiWidthLabel": "幅",
+  "comfyUiHeightLabel": "高さ",
+  "comfyUiStepsLabel": "ステップ数",
+  "comfyUiCfgLabel": "CFG スケール",
+  "comfyUiCustomWorkflowLabel": "ワークフロー設定（API 形式 JSON）",
+  "comfyUiCustomWorkflowPlaceholder": "ComfyUI からエクスポートした API 形式の JSON を貼り付けるか、ファイルをインポートしてください",
+  "comfyUiImportWorkflowButton": "JSON をインポート",
+  "comfyUiCustomWorkflowHint": "プロンプト・シード・画像ノードを自動認識します。{placeholders} で明示指定することもできます。",
+  "comfyUiInvalidServerUrl": "有効な ComfyUI サーバー URL を入力してください。",
+  "comfyUiCheckpointRequired": "モデルファイル名を選択または入力してください。",
+  "comfyUiWorkflowUiFormatError": "UI 形式のワークフローが検出されました。ComfyUI から API 形式でエクスポートしてください。",
+  "comfyUiWorkflowInvalidJson": "有効な ComfyUI API 形式のワークフロー JSON を入力してください。",
+  "@comfyUiCustomWorkflowHint": {
+    "placeholders": {
+      "placeholders": {
+        "type": "String"
+      }
+    }
+  }
 }

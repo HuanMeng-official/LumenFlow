@@ -11,9 +11,13 @@ import '../contracts/ai_tool_executor.dart';
 import '../contracts/cancellation_token.dart';
 import '../providers/ai_provider_factory.dart';
 import '../providers/chat_completions_tool_provider.dart' show AIStreamingProvider;
+import '../providers/comfyui_image_client.dart';
 import '../providers/image_generation_support.dart';
 
-/// 解析后的图像生成路由目标（平台类型 + 端点 + 密钥 + 目标生图模型）。
+export '../providers/comfyui_image_client.dart'
+    show ComfyUiConfig, ComfyUiImageClient, ComfyUiWorkflowMode;
+
+/// 解析后的图像生成路由目标（平台类型 + 端点 + 密钥 + 目标生图模型，或本地/局域网 ComfyUI）。
 class ImageGenerationTarget {
   const ImageGenerationTarget({
     required this.apiType,
@@ -21,19 +25,26 @@ class ImageGenerationTarget {
     required this.apiKey,
     required this.model,
     this.platformName = '',
+    this.comfyUiConfig,
   });
+
+  static const String comfyUiPlatformId = '__comfyui__';
+  static const String comfyUiApiType = 'comfyui';
 
   final String apiType;
   final String endpoint;
   final String apiKey;
   final String model;
   final String platformName;
+  final ComfyUiConfig? comfyUiConfig;
+
+  bool get isComfyUi => apiType == comfyUiApiType && comfyUiConfig != null;
 }
 
 /// 根据当前会话平台、已配置平台列表与可选用户手动偏好，自动解析最佳生图模型路由目标。
 ///
 /// 路由优先级：
-/// 1. 用户在「工具管理」中显式指定的生图平台与模型；
+/// 1. 用户在「工具管理」中显式指定的 ComfyUI 或生图平台与模型；
 /// 2. 当前对话平台的 `availableModels` 中匹配到的生图模型（完美支持 `Other` 中转站与带 `OAI/` 前缀的模型）；
 /// 3. 当前对话平台为官方 `openai` / `gemini` / `grok` 时的默认生图模型兜底；
 /// 4. 跨平台兜底：扫描其余已启用且已配置的平台（优先已有生图模型列表，其次 `openai` / `gemini` / `grok`）。
@@ -42,9 +53,24 @@ ImageGenerationTarget? resolveImageGenerationTarget({
   required List<AIPlatform> allPlatforms,
   String preferredPlatformId = '',
   String preferredModel = '',
+  ComfyUiConfig? comfyUiConfig,
 }) {
   final trimmedPrefPlatform = preferredPlatformId.trim();
   final trimmedPrefModel = preferredModel.trim();
+
+  // 0. 用户显式选择了 ComfyUI
+  if (trimmedPrefPlatform == ImageGenerationTarget.comfyUiPlatformId) {
+    if (comfyUiConfig != null && comfyUiConfig.isConfigured) {
+      return ImageGenerationTarget(
+        apiType: ImageGenerationTarget.comfyUiApiType,
+        endpoint: comfyUiConfig.baseUrl,
+        apiKey: '',
+        model: comfyUiConfig.displayLabel,
+        platformName: 'ComfyUI',
+        comfyUiConfig: comfyUiConfig,
+      );
+    }
+  }
 
   // 1. 用户显式指定了生图平台或模型
   if (trimmedPrefPlatform.isNotEmpty || trimmedPrefModel.isNotEmpty) {
@@ -235,7 +261,9 @@ class BuiltInImageGenerationTool implements AIToolExecutor {
     required this.target,
     this.referenceImages = const [],
     this.imageModeration,
+    this.cancellationToken,
     AIStreamingProvider Function(String apiType)? providerFactory,
+    this.comfyUiClient,
   }) : _providerFactory = providerFactory ?? AIProviderFactory.create;
 
   static const String toolName = 'builtin__generate_image';
@@ -243,21 +271,34 @@ class BuiltInImageGenerationTool implements AIToolExecutor {
   final ImageGenerationTarget target;
   final List<AIMediaPart> referenceImages;
   final String? imageModeration;
+  final CancellationToken? cancellationToken;
   final AIStreamingProvider Function(String apiType) _providerFactory;
+  final ComfyUiImageClient? comfyUiClient;
 
   static final AIToolDefinition definition = AIToolDefinition(
     name: toolName,
     description:
         'Generate a new image or edit user-attached reference images using the configured image generation model. '
         'ALWAYS call this tool when the user asks to draw, paint, illustrate, design, create, or edit an image. '
-        'Never draw ASCII art or claim you cannot generate images when this tool is available.',
+        'Never draw ASCII art or claim you cannot generate images when this tool is available. '
+        'CRITICAL: Always write "prompt" and "negative_prompt" in English regardless of the conversation language, '
+        'because most image generation models only interpret English prompts accurately. '
+        'Only keep non-English characters verbatim inside quotation marks when the user explicitly wants that exact text rendered inside the image.',
     inputSchema: {
       'type': 'object',
       'properties': {
         'prompt': {
           'type': 'string',
           'description':
-              'Detailed visual description of the image to generate or the edit instructions, including subject, style, lighting, and composition.',
+              'MUST be written in clear, detailed English (translate non-English requests into English). '
+              'Describe the subject, style, lighting, colors, and composition, or the edit instructions. '
+              'Only keep non-English words verbatim inside quotes if they must literally appear as visible text in the image.',
+        },
+        'negative_prompt': {
+          'type': 'string',
+          'description':
+              'MUST be written in English (e.g., "lowres, blurry, deformed hands, watermark"). '
+              'Optional elements to avoid in the generated image (used by local diffusion backends such as ComfyUI).',
         },
         'aspect_ratio': {
           'type': 'string',
@@ -285,7 +326,8 @@ class BuiltInImageGenerationTool implements AIToolExecutor {
     AIToolCall call, {
     CancellationToken? cancellationToken,
   }) async {
-    cancellationToken?.throwIfCancelled();
+    final effectiveCancel = cancellationToken ?? this.cancellationToken;
+    effectiveCancel?.throwIfCancelled();
 
     Map<String, dynamic> args;
     try {
@@ -320,11 +362,76 @@ class BuiltInImageGenerationTool implements AIToolExecutor {
       );
     }
 
+    final negativePrompt = args['negative_prompt']?.toString().trim();
     final aspectRatio = args['aspect_ratio']?.toString().trim();
     final useRefs = args['use_reference_images'] is bool
         ? args['use_reference_images'] as bool
         : referenceImages.isNotEmpty;
     final activeRefs = useRefs ? referenceImages : const <AIMediaPart>[];
+
+    if (target.isComfyUi) {
+      final ownsClient = comfyUiClient == null;
+      final client = comfyUiClient ?? ComfyUiImageClient();
+      try {
+        final images = await client.generateImages(
+          config: target.comfyUiConfig!,
+          prompt: prompt,
+          negativePrompt: negativePrompt,
+          aspectRatio: aspectRatio,
+          referenceImages: activeRefs,
+          cancellationToken: effectiveCancel,
+        );
+        if (images.isEmpty) {
+          return AIToolResult(
+            toolCallId: call.id,
+            name: call.name,
+            content: jsonEncode({
+              'ok': false,
+              'model': target.model,
+              'error': 'ComfyUI did not return any image.',
+            }),
+            isError: true,
+          );
+        }
+        final parts = [
+          for (final img in images)
+            AIMediaPart(
+              mediaType: AIMediaType.image,
+              mimeType: img.mimeType,
+              base64Data: img.base64Data,
+            ),
+        ];
+        return AIToolResult(
+          toolCallId: call.id,
+          name: call.name,
+          content: jsonEncode({
+            'ok': true,
+            'model': target.model,
+            'images_generated': parts.length,
+            'note':
+                'The generated image has already been displayed directly to the user and is attached to this tool result for your visual inspection. '
+                'Base any description strictly on what you actually see in the attached image, and provide a concise natural response without outputting markdown image links or ASCII art.',
+          }),
+          parts: parts,
+        );
+      } catch (error) {
+        if (effectiveCancel?.isCancelled ?? false) rethrow;
+        return AIToolResult(
+          toolCallId: call.id,
+          name: call.name,
+          content: jsonEncode({
+            'ok': false,
+            'model': target.model,
+            'error': error.toString(),
+          }),
+          isError: true,
+        );
+      } finally {
+        if (ownsClient) {
+          client.close();
+        }
+      }
+    }
 
     final effectivePrompt = (aspectRatio != null &&
             aspectRatio.isNotEmpty &&
@@ -348,7 +455,7 @@ class BuiltInImageGenerationTool implements AIToolExecutor {
       toolChoice: AIToolChoice.none,
       imageModeration: imageModeration,
       imageSize: _mapAspectRatioToSize(aspectRatio, target.model),
-      cancellationToken: cancellationToken,
+      cancellationToken: effectiveCancel,
     );
 
     final provider = _providerFactory(target.apiType);
@@ -356,7 +463,7 @@ class BuiltInImageGenerationTool implements AIToolExecutor {
     final textNotes = StringBuffer();
 
     await for (final event in provider.stream(request)) {
-      cancellationToken?.throwIfCancelled();
+      effectiveCancel?.throwIfCancelled();
       if (event is AIGeneratedImageEvent) {
         generatedParts.add(
           AIMediaPart(
@@ -394,8 +501,8 @@ class BuiltInImageGenerationTool implements AIToolExecutor {
         'model': target.model,
         'images_generated': generatedParts.length,
         'note':
-            'The generated image has already been displayed directly to the user. '
-            'Provide a concise natural response without outputting markdown image links or ASCII art.',
+            'The generated image has already been displayed directly to the user and is attached to this tool result for your visual inspection. '
+            'Base any description strictly on what you actually see in the attached image, and provide a concise natural response without outputting markdown image links or ASCII art.',
       }),
       parts: generatedParts,
     );

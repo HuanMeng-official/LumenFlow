@@ -3447,4 +3447,86 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get webSearchEngineSearxngDesc => 'Connect to a self-hosted or custom SearXNG instance';
+
+  @override
+  String get comfyUiServerUrlLabel => 'Server URL';
+
+  @override
+  String get comfyUiServerUrlPlaceholder => 'http://127.0.0.1:8188';
+
+  @override
+  String get comfyUiFetchModelsButton => 'Fetch Models';
+
+  @override
+  String get comfyUiFetchingModels => 'Fetching…';
+
+  @override
+  String comfyUiModelsLoaded(int count) {
+    return '$count models loaded';
+  }
+
+  @override
+  String get comfyUiNoModelsFound => 'Connected, but no checkpoints were found';
+
+  @override
+  String get comfyUiConnectionFailed => 'Unable to connect to ComfyUI. Verify the server address and status';
+
+  @override
+  String get comfyUiWorkflowModeLabel => 'Workflow Mode';
+
+  @override
+  String get comfyUiModeStandard => 'Standard';
+
+  @override
+  String get comfyUiModeCustom => 'Custom Workflow';
+
+  @override
+  String get comfyUiCheckpointLabel => 'Checkpoint';
+
+  @override
+  String get comfyUiCheckpointPlaceholder => 'Select or enter a checkpoint filename';
+
+  @override
+  String get comfyUiNegativePromptLabel => 'Negative Prompt (Optional)';
+
+  @override
+  String get comfyUiNegativePromptPlaceholder => 'Elements to avoid in generated images';
+
+  @override
+  String get comfyUiWidthLabel => 'Width';
+
+  @override
+  String get comfyUiHeightLabel => 'Height';
+
+  @override
+  String get comfyUiStepsLabel => 'Steps';
+
+  @override
+  String get comfyUiCfgLabel => 'CFG Scale';
+
+  @override
+  String get comfyUiCustomWorkflowLabel => 'Workflow JSON (API Format)';
+
+  @override
+  String get comfyUiCustomWorkflowPlaceholder => 'Paste an API-format workflow JSON exported from ComfyUI, or import a file';
+
+  @override
+  String get comfyUiImportWorkflowButton => 'Import JSON';
+
+  @override
+  String comfyUiCustomWorkflowHint(String placeholders) {
+    return 'Automatically detects prompt, seed, and LoadImage nodes, or use explicit placeholders: $placeholders.';
+  }
+
+  @override
+  String get comfyUiInvalidServerUrl => 'Please enter a valid ComfyUI server URL.';
+
+  @override
+  String get comfyUiCheckpointRequired => 'Please select or enter a checkpoint name.';
+
+  @override
+  String get comfyUiWorkflowUiFormatError => 'Detected a UI workflow file. Please export in API format from ComfyUI.';
+
+  @override
+  String get comfyUiWorkflowInvalidJson => 'Please provide a valid ComfyUI API-format workflow JSON.';
 }

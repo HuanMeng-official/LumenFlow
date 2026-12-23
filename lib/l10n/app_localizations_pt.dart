@@ -3447,4 +3447,86 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get webSearchEngineSearxngDesc => 'Conecta-se a uma instância SearXNG própria ou personalizada';
+
+  @override
+  String get comfyUiServerUrlLabel => 'URL do servidor';
+
+  @override
+  String get comfyUiServerUrlPlaceholder => 'http://127.0.0.1:8188';
+
+  @override
+  String get comfyUiFetchModelsButton => 'Obter modelos';
+
+  @override
+  String get comfyUiFetchingModels => 'Carregando…';
+
+  @override
+  String comfyUiModelsLoaded(int count) {
+    return '$count modelos carregados';
+  }
+
+  @override
+  String get comfyUiNoModelsFound => 'Conectado, mas nenhum checkpoint disponível foi encontrado';
+
+  @override
+  String get comfyUiConnectionFailed => 'Não foi possível conectar ao ComfyUI. Verifique o endereço e o status do serviço';
+
+  @override
+  String get comfyUiWorkflowModeLabel => 'Modo de fluxo de trabalho';
+
+  @override
+  String get comfyUiModeStandard => 'Padrão';
+
+  @override
+  String get comfyUiModeCustom => 'Fluxo personalizado';
+
+  @override
+  String get comfyUiCheckpointLabel => 'Modelo Checkpoint';
+
+  @override
+  String get comfyUiCheckpointPlaceholder => 'Selecione ou insira o nome do checkpoint';
+
+  @override
+  String get comfyUiNegativePromptLabel => 'Prompt negativo (opcional)';
+
+  @override
+  String get comfyUiNegativePromptPlaceholder => 'Elementos a evitar na imagem gerada';
+
+  @override
+  String get comfyUiWidthLabel => 'Largura';
+
+  @override
+  String get comfyUiHeightLabel => 'Altura';
+
+  @override
+  String get comfyUiStepsLabel => 'Passos';
+
+  @override
+  String get comfyUiCfgLabel => 'Escala CFG';
+
+  @override
+  String get comfyUiCustomWorkflowLabel => 'JSON do fluxo de trabalho (formato API)';
+
+  @override
+  String get comfyUiCustomWorkflowPlaceholder => 'Cole um JSON no formato API exportado do ComfyUI ou importe um arquivo';
+
+  @override
+  String get comfyUiImportWorkflowButton => 'Importar JSON';
+
+  @override
+  String comfyUiCustomWorkflowHint(String placeholders) {
+    return 'Detecta automaticamente nós de prompt, semente e LoadImage, ou aceita marcadores explícitos: $placeholders.';
+  }
+
+  @override
+  String get comfyUiInvalidServerUrl => 'Insira uma URL válida do servidor ComfyUI.';
+
+  @override
+  String get comfyUiCheckpointRequired => 'Selecione ou insira o nome de um checkpoint.';
+
+  @override
+  String get comfyUiWorkflowUiFormatError => 'Formato de interface detectado. Exporte o fluxo no formato API pelo ComfyUI.';
+
+  @override
+  String get comfyUiWorkflowInvalidJson => 'Forneça um JSON de fluxo de trabalho do ComfyUI válido no formato API.';
 }
