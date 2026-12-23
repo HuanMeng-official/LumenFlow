@@ -10,6 +10,7 @@ import 'package:lumen_flow/l10n/fallback_localizations.dart';
 import 'package:window_manager/window_manager.dart';
 import 'l10n/app_localizations.dart';
 import 'services/settings_service.dart';
+import 'services/system_proxy_service.dart';
 import 'services/notification_service.dart';
 import 'services/live_update_service.dart';
 import 'screens/adaptive_home.dart';
@@ -36,6 +37,7 @@ void _initDesktopWindow() {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  SystemProxyService.install();
 
   // 启动首帧前仅读取主题偏好，避免首帧闪白或主题跳变；
   // 通知（WinRT COM）、Live Update、窗口管理与着色器预热均延后至首帧后异步执行，
@@ -159,6 +161,14 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   void didChangePlatformBrightness() {
     _updateAppThemeFromSystem();
     super.didChangePlatformBrightness();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(SystemProxyService.instance.refresh(force: true));
+    }
+    super.didChangeAppLifecycleState(state);
   }
 
   Future<void> _updateAppThemeFromSystem() async {

@@ -1,3 +1,4 @@
+import CFNetwork
 import Flutter
 import UIKit
 import UserNotifications
@@ -5,6 +6,7 @@ import UserNotifications
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private var backgroundExecutionChannel: FlutterMethodChannel?
+  private var systemProxyChannel: FlutterMethodChannel?
   private var backgroundTaskId: UIBackgroundTaskIdentifier = .invalid
   private var activeLeaseIds: Set<String> = []
   private var legacyActiveCount: Int = 0
@@ -32,6 +34,60 @@ import UserNotifications
       }
       backgroundExecutionChannel = channel
     }
+
+    if let proxyRegistrar = engineBridge.pluginRegistry.registrar(forPlugin: "SystemProxyPlugin") {
+      let channel = FlutterMethodChannel(
+        name: "me.huanmeng.lumenflow/system_proxy",
+        binaryMessenger: proxyRegistrar.messenger()
+      )
+      channel.setMethodCallHandler { [weak self] call, result in
+        if call.method == "getSystemProxy" {
+          result(self?.readSystemProxy() ?? [:])
+        } else {
+          result(FlutterMethodNotImplemented)
+        }
+      }
+      systemProxyChannel = channel
+    }
+  }
+
+  private func readSystemProxy() -> [String: Any] {
+    guard let settings = CFNetworkCopySystemProxySettings()?.takeRetainedValue() as? [String: Any] else {
+      return [:]
+    }
+
+    var httpProxy = ""
+    if let enabled = settings[kCFNetworkProxiesHTTPEnable as String] as? NSNumber,
+       enabled.intValue == 1,
+       let host = settings[kCFNetworkProxiesHTTPProxy as String] as? String,
+       let port = settings[kCFNetworkProxiesHTTPPort as String] as? NSNumber,
+       !host.isEmpty, port.intValue > 0 {
+      httpProxy = formatHostPort(host: host, port: port.intValue)
+    }
+
+    var httpsProxy = ""
+    if let enabled = settings["HTTPSEnable"] as? NSNumber,
+       enabled.intValue == 1,
+       let host = settings["HTTPSProxy"] as? String,
+       let port = settings["HTTPSPort"] as? NSNumber,
+       !host.isEmpty, port.intValue > 0 {
+      httpsProxy = formatHostPort(host: host, port: port.intValue)
+    }
+
+    let exceptions = (settings["ExceptionsList"] as? [String]) ?? []
+    return [
+      "httpProxy": httpProxy,
+      "httpsProxy": httpsProxy.isEmpty ? httpProxy : httpsProxy,
+      "bypass": exceptions,
+    ]
+  }
+
+  private func formatHostPort(host: String, port: Int) -> String {
+    let trimmed = host.trimmingCharacters(in: .whitespacesAndNewlines)
+    if trimmed.contains(":") && !trimmed.hasPrefix("[") {
+      return "[\(trimmed)]:\(port)"
+    }
+    return "\(trimmed):\(port)"
   }
 
   private func handleBackgroundExecutionCall(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
