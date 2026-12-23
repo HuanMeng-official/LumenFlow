@@ -1747,5 +1747,13 @@
   "computerUseActionWait": "Waited for screen update",
   "thinkingDisplaySection": "Thinking Process",
   "autoExpandThinking": "Expand Thinking by Default",
-  "autoExpandThinkingDesc": "When disabled, thinking traces and tool calls stay collapsed by default to reduce rendering overhead during long reasoning; tap the card anytime to expand"
+  "autoExpandThinkingDesc": "Automatically expand thinking traces and tool calls in responses; when disabled, they remain collapsed until opened",
+  "imageGenerationSection": "Image Generation",
+  "gptImageLowModeration": "Relaxed Content Filtering",
+  "gptImageLowModerationDesc": "Use a lower content moderation level for GPT Image models; applies only to GPT Image models",
+  "builtinImageGeneration": "Image Generation",
+  "builtinImageGenerationDesc": "Allow chat models to automatically invoke an image model to create or edit images",
+  "imageGenerationTargetTitle": "Default Image Model",
+  "imageGenerationTargetAuto": "Automatic",
+  "imageGenerationModelPlaceholder": "Leave blank for automatic selection, or enter a model ID"
 }

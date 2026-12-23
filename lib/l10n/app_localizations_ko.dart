@@ -3347,5 +3347,29 @@ class AppLocalizationsKo extends AppLocalizations {
   String get autoExpandThinking => '사고 과정 기본 펼치기';
 
   @override
-  String get autoExpandThinkingDesc => '비활성화하면 응답의 사고 과정과 도구 호출이 기본적으로 접힌 상태로 유지되어 긴 추론 시 화면 렌더링 부하를 줄입니다. 카드를 눌러 언제든 펼칠 수 있습니다';
+  String get autoExpandThinkingDesc => '활성화하면 응답의 사고 과정과 도구 호출 기록이 자동으로 펼쳐집니다. 비활성화 시 접힌 상태로 유지되며 언제든 열어볼 수 있습니다';
+
+  @override
+  String get imageGenerationSection => '이미지 생성';
+
+  @override
+  String get gptImageLowModeration => '완화된 콘텐츠 필터링';
+
+  @override
+  String get gptImageLowModerationDesc => 'GPT Image 계열 모델에 낮은 수준의 콘텐츠 필터링을 적용합니다(GPT Image 모델 전용)';
+
+  @override
+  String get builtinImageGeneration => '이미지 생성';
+
+  @override
+  String get builtinImageGenerationDesc => '대화 모델이 필요 시 이미지 모델을 자동으로 호출하여 이미지를 생성하거나 편집할 수 있습니다';
+
+  @override
+  String get imageGenerationTargetTitle => '기본 이미지 모델';
+
+  @override
+  String get imageGenerationTargetAuto => '자동 선택';
+
+  @override
+  String get imageGenerationModelPlaceholder => '비워 두면 자동 선택되며, 모델명을 직접 입력할 수 있습니다';
 }

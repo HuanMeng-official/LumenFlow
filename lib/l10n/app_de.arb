@@ -1747,5 +1747,13 @@
   "computerUseActionWait": "Auf Aktualisierung gewartet",
   "thinkingDisplaySection": "Denkprozess",
   "autoExpandThinking": "Denkprozess standardmäßig ausklappen",
-  "autoExpandThinkingDesc": "Wenn deaktiviert, bleiben Denkprozesse und Werkzeugaufrufe standardmäßig eingeklappt, um den Rendering-Aufwand bei langem Nachdenken zu verringern; durch Tippen jederzeit ausklappbar"
+  "autoExpandThinkingDesc": "Klappbare Denkprozesse und Werkzeugaufrufe in Antworten automatisch öffnen; wenn deaktiviert, bleiben sie bis zum Öffnen eingeklappt",
+  "imageGenerationSection": "Bildgenerierung",
+  "gptImageLowModeration": "Gelockerte Inhaltsfilterung",
+  "gptImageLowModerationDesc": "Verwendet eine niedrigere Inhaltsmoderationsstufe für GPT-Image-Modelle; gilt ausschließlich für GPT-Image-Modelle",
+  "builtinImageGeneration": "Bildgenerierung",
+  "builtinImageGenerationDesc": "Ermöglicht Chat-Modellen, bei Bedarf automatisch ein Bildmodell zum Erstellen oder Bearbeiten von Bildern aufzurufen",
+  "imageGenerationTargetTitle": "Standard-Bildmodell",
+  "imageGenerationTargetAuto": "Automatisch",
+  "imageGenerationModelPlaceholder": "Leer lassen für automatische Auswahl oder Modellnamen eingeben"
 }

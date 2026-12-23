@@ -1637,6 +1637,14 @@
   "computerUseActionHotkey": "施以捷鍵",
   "computerUseActionWait": "靜候介面回應",
   "thinkingDisplaySection": "思辨之程",
-  "autoExpandThinking": "默然展開思辨",
-  "autoExpandThinkingDesc": "既閉，則答中思辨與器用皆默然收斂，以省長思之耗；觸箋仍可隨時展閱"
+  "autoExpandThinking": "默展思辨之程",
+  "autoExpandThinkingDesc": "既啟，答中思辨與器用皆自展開；既閉則默然收斂，觸之可閱",
+  "imageGenerationSection": "繪圖造像",
+  "gptImageLowModeration": "寬鬆內容審核",
+  "gptImageLowModerationDesc": "為 GPT Image 諸式啟用較寬之內容濾檢，唯適用於 GPT Image 模型",
+  "builtinImageGeneration": "繪圖造像",
+  "builtinImageGenerationDesc": "許對談模型按需自呼繪圖模型以創作或修潤圖像",
+  "imageGenerationTargetTitle": "預設繪圖模型",
+  "imageGenerationTargetAuto": "自動擇用",
+  "imageGenerationModelPlaceholder": "留空則自動擇用，或自填模型名號"
 }

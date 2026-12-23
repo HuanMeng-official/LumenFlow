@@ -3347,5 +3347,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autoExpandThinking => '默认展开思考过程';
 
   @override
-  String get autoExpandThinkingDesc => '关闭后，回复中的思考过程与工具调用默认保持折叠，可减少长思考时的页面渲染开销；点击卡片仍可随时展开';
+  String get autoExpandThinkingDesc => '开启后，回复中的思考过程与工具调用记录将自动展开；关闭则默认收起，可随时点击查看';
+
+  @override
+  String get imageGenerationSection => '图像生成';
+
+  @override
+  String get gptImageLowModeration => '宽松内容审核';
+
+  @override
+  String get gptImageLowModerationDesc => '为 GPT Image 系列模型启用较低的内容过滤级别，仅适用于 GPT Image 模型';
+
+  @override
+  String get builtinImageGeneration => '图像生成';
+
+  @override
+  String get builtinImageGenerationDesc => '允许对话模型按需自动调用图像模型创建或编辑图像';
+
+  @override
+  String get imageGenerationTargetTitle => '默认图像模型';
+
+  @override
+  String get imageGenerationTargetAuto => '自动选择';
+
+  @override
+  String get imageGenerationModelPlaceholder => '留空则自动匹配，或输入指定模型名称';
 }

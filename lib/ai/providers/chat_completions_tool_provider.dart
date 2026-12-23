@@ -15,6 +15,8 @@ import '../contracts/cancellation_token.dart';
 import '../transport/http_stream_utils.dart';
 import '../transport/sse_decoder.dart';
 import 'chat_completions_profile.dart';
+import 'image_generation_support.dart';
+import 'markdown_image_stream_extractor.dart';
 
 abstract class AIStreamingProvider {
   Stream<AIStreamEvent> stream(AIRequest request);
@@ -52,6 +54,25 @@ class ChatCompletionsToolProvider implements AIStreamingProvider {
 
   @override
   Stream<AIStreamEvent> stream(AIRequest request) async* {
+    request.cancellationToken?.throwIfCancelled();
+
+    if (isDedicatedOpenAiImageModel(request.model)) {
+      yield* OpenAiImagesApiClient(
+        clientFactory: _clientFactory,
+      ).stream(request, extraHeaders: profile.extraHeaders(request));
+      return;
+    }
+
+    yield* interceptRelayMarkdownImages(
+      _streamChatCompletions(request),
+      model: request.model,
+      endpoint: request.endpoint,
+      clientFactory: _clientFactory,
+      cancellationToken: request.cancellationToken,
+    );
+  }
+
+  Stream<AIStreamEvent> _streamChatCompletions(AIRequest request) async* {
     request.cancellationToken?.throwIfCancelled();
 
     if (!profile.supportsTools && request.tools.isNotEmpty) {
@@ -333,6 +354,13 @@ class ChatCompletionsToolProvider implements AIStreamingProvider {
     final content = messageMap['content'];
     if (content is String && content.isNotEmpty) {
       yield AIAnswerDelta(content);
+    } else if (content is List) {
+      for (final event in _extractInlineContentParts(content)) {
+        yield event;
+      }
+    }
+    for (final imgEvent in _extractChatImages(messageMap['images'])) {
+      yield imgEvent;
     }
 
     final toolCalls = messageMap['tool_calls'];
@@ -412,7 +440,10 @@ class ChatCompletionsToolProvider implements AIStreamingProvider {
     final content = deltaMap['content'];
     if (content is String && content.isNotEmpty) {
       events.add(AIAnswerDelta(content));
+    } else if (content is List) {
+      events.addAll(_extractInlineContentParts(content));
     }
+    events.addAll(_extractChatImages(deltaMap['images']));
 
     final toolCalls = deltaMap['tool_calls'];
     if (toolCalls is List) {
@@ -442,6 +473,58 @@ class ChatCompletionsToolProvider implements AIStreamingProvider {
     }
 
     return (events: events, terminal: terminal, usage: usage);
+  }
+
+  List<AIStreamEvent> _extractInlineContentParts(List<dynamic> parts) {
+    final events = <AIStreamEvent>[];
+    for (final raw in parts) {
+      if (raw is! Map) continue;
+      final map = raw.cast<String, dynamic>();
+      final type = map['type']?.toString();
+      if (type == 'text') {
+        final text = map['text']?.toString();
+        if (text != null && text.isNotEmpty) {
+          events.add(AIAnswerDelta(text));
+        }
+      } else if (type == 'image_url' || type == 'image') {
+        events.addAll(_extractChatImages([map]));
+      }
+    }
+    return events;
+  }
+
+  List<AIStreamEvent> _extractChatImages(dynamic rawImages) {
+    if (rawImages is! List) return const [];
+    final events = <AIStreamEvent>[];
+    for (final raw in rawImages) {
+      if (raw is! Map) continue;
+      final map = raw.cast<String, dynamic>();
+      final imageUrl = map['image_url'];
+      final rawUrl = imageUrl is Map
+          ? imageUrl['url']?.toString()
+          : (imageUrl ?? map['url'])?.toString();
+      final parsedUri = parseImageDataUri(rawUrl);
+      if (parsedUri != null) {
+        events.add(
+          AIGeneratedImageEvent(
+            base64Data: parsedUri.base64Data,
+            mimeType: parsedUri.mimeType,
+          ),
+        );
+        continue;
+      }
+      final b64 = (map['b64_json'] ?? map['data'])?.toString().trim();
+      if (b64 != null && b64.isNotEmpty) {
+        final mime = (map['mime_type'] ?? map['mimeType'])?.toString().trim();
+        events.add(
+          AIGeneratedImageEvent(
+            base64Data: b64,
+            mimeType: (mime != null && mime.isNotEmpty) ? mime : 'image/png',
+          ),
+        );
+      }
+    }
+    return events;
   }
 
   String? _extractReasoningDelta(

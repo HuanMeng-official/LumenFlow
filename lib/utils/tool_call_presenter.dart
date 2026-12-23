@@ -8,6 +8,7 @@ import '../ai/tools/builtin_cross_chat_recall_tool.dart';
 import '../ai/tools/builtin_currency_convert_tool.dart';
 import '../ai/tools/builtin_date_math_tool.dart';
 import '../ai/tools/builtin_global_memory_tool.dart';
+import '../ai/tools/builtin_image_generation_tool.dart';
 import '../ai/tools/builtin_lunar_calendar_tool.dart';
 import '../ai/tools/builtin_memory_note_tool.dart';
 import '../ai/tools/builtin_memory_recall_tool.dart';
@@ -73,6 +74,13 @@ ToolCallPresentation describeToolCall(
         title: l10n.builtinComputerUse,
         summary: _truncate(_stringArg(args, 'action')),
         icon: CupertinoIcons.desktopcomputer,
+        showsRawNameInDetails: true,
+      );
+    case BuiltInImageGenerationTool.toolName:
+      return ToolCallPresentation(
+        title: l10n.imageGenerationSection,
+        summary: _truncate(_stringArg(args, 'prompt')),
+        icon: CupertinoIcons.photo,
         showsRawNameInDetails: true,
       );
     case BuiltInTimeTool.toolName:

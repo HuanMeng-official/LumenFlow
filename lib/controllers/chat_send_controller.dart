@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import '../models/attachment.dart';
 import '../models/message.dart';
 import '../models/token_usage.dart';
 import '../services/computer_use_preview_store.dart';
 import '../services/conversation_service.dart';
+import '../services/generated_image_store.dart';
 import '../utils/reasoning_duration.dart';
 
 /// Owns one streaming AI send: append the placeholder, consume chunks,
@@ -38,6 +40,10 @@ class ChatSendController {
        _toolCallsSnapshot = List<MessageToolCall>.unmodifiable(
          _initialMessage.toolCalls,
        ),
+       _attachments = List<Attachment>.from(_initialMessage.attachments),
+       _attachmentsSnapshot = List<Attachment>.unmodifiable(
+         _initialMessage.attachments,
+       ),
        _tokenUsage = initialTokenUsage,
        _clock = clock ?? DateTime.now,
        _accumulatedReasoningMs =
@@ -69,6 +75,10 @@ class ChatSendController {
   String? _cachedReasoning;
   final List<MessageToolCall> _toolCalls;
   List<MessageToolCall> _toolCallsSnapshot;
+  final List<Attachment> _attachments;
+  List<Attachment> _attachmentsSnapshot;
+  final List<Future<void>> _pendingImageSaves = <Future<void>>[];
+  int _receivedImages = 0;
   TokenUsage? _tokenUsage;
 
   StreamSubscription<Map<String, dynamic>>? _subscription;
@@ -216,6 +226,33 @@ class ChatSendController {
       }
       return;
     }
+    if (type == 'image') {
+      _pauseReasoningTimer();
+      final base64Data = (chunk['base64'] ?? chunk['data'])?.toString() ?? '';
+      if (base64Data.isEmpty) return;
+      final mimeType = chunk['mimeType']?.toString() ?? 'image/png';
+      _receivedImages++;
+      _receivedChunks++;
+      late final Future<void> saveFuture;
+      saveFuture = GeneratedImageStore.saveGeneratedImage(
+        base64Data: base64Data,
+        mimeType: mimeType,
+        createdAt: _clock(),
+      ).then((attachment) {
+        if (attachment == null || _disposed) return;
+        _attachments.add(attachment);
+        _attachmentsSnapshot = List<Attachment>.unmodifiable(_attachments);
+        if (!_finalized) {
+          final updated = _build(MessageStatus.sending);
+          _onUpdate(updated);
+          _schedulePersist(updated);
+        }
+      }).catchError((Object _) {}).whenComplete(() {
+        _pendingImageSaves.remove(saveFuture);
+      });
+      _pendingImageSaves.add(saveFuture);
+      return;
+    }
 
     _receivedChunks++;
     final content = chunk['content'] as String? ?? '';
@@ -244,7 +281,7 @@ class ChatSendController {
 
     _pauseReasoningTimer();
 
-    if (_receivedChunks == 0 && _toolCalls.isEmpty) {
+    if (_receivedChunks == 0 && _toolCalls.isEmpty && _receivedImages == 0) {
       await _finalizeError(null, empty: true);
       return;
     }
@@ -331,6 +368,10 @@ class ChatSendController {
       await _subscription?.cancel();
       _subscription = null;
 
+      if (_pendingImageSaves.isNotEmpty) {
+        await Future.wait(List<Future<void>>.from(_pendingImageSaves));
+      }
+
       final pendingPersist = _inFlightPersist;
       if (pendingPersist != null) {
         try {
@@ -338,8 +379,13 @@ class ChatSendController {
         } catch (_) {}
       }
 
+      final hydratedMessage =
+          identical(message.attachments, _attachmentsSnapshot)
+          ? message
+          : message.copyWith(attachments: _attachmentsSnapshot);
+
       final externalizedMessage =
-          await ComputerUsePreviewStore.externalizeMessage(message);
+          await ComputerUsePreviewStore.externalizeMessage(hydratedMessage);
 
       try {
         await _conversationService.updateMessage(
@@ -499,7 +545,7 @@ class ChatSendController {
       isUser: _initialMessage.isUser,
       timestamp: _initialMessage.timestamp,
       status: status,
-      attachments: _initialMessage.attachments,
+      attachments: _attachmentsSnapshot,
       variants: variants,
       activeVariantIndex: activeVariantIndex,
       toolCalls: toolCalls,

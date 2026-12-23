@@ -16,6 +16,7 @@ import '../transport/http_stream_utils.dart';
 import '../transport/sse_decoder.dart';
 import 'chat_completions_tool_provider.dart'
     show AIStreamingProvider, ResettableStreamingProvider;
+import 'image_generation_support.dart';
 
 class _ToolCallBuilder {
   String? id;
@@ -57,6 +58,13 @@ class GeminiToolProvider
   Stream<AIStreamEvent> stream(AIRequest request) async* {
     request.cancellationToken?.throwIfCancelled();
 
+    if (isGeminiImagenModel(request.model)) {
+      yield* GeminiImagenApiClient(
+        clientFactory: _clientFactory,
+      ).stream(request);
+      return;
+    }
+
     for (var attempt = 0; ; attempt++) {
       request.cancellationToken?.throwIfCancelled();
 
@@ -67,6 +75,7 @@ class GeminiToolProvider
       final decoder = SseDecoder();
       final stepTypes = <int, String>{};
       final builders = <int, _ToolCallBuilder>{};
+      final emittedImageKeys = <String>{};
       final answer = StringBuffer();
       final reasoning = StringBuffer();
       TokenUsage? latestUsage;
@@ -146,6 +155,7 @@ class GeminiToolProvider
                   event.event,
                   stepTypes,
                   builders,
+                  emittedImageKeys,
                   answer,
                   reasoning,
                 );
@@ -199,6 +209,7 @@ class GeminiToolProvider
                 event.event,
                 stepTypes,
                 builders,
+                emittedImageKeys,
                 answer,
                 reasoning,
               );
@@ -327,6 +338,7 @@ class GeminiToolProvider
     String? eventName,
     Map<int, String> stepTypes,
     Map<int, _ToolCallBuilder> builders,
+    Set<String> emittedImageKeys,
     StringBuffer answer,
     StringBuffer reasoning,
   ) {
@@ -422,6 +434,11 @@ class GeminiToolProvider
               answer.write(text);
               events.add(AIAnswerDelta(text));
             }
+            events.addAll(
+              _extractImages(stepMap['content'], emittedImageKeys),
+            );
+          } else if (stepType == 'image') {
+            events.addAll(_extractImages(stepMap, emittedImageKeys));
           } else if (stepType == 'thought') {
             for (final text in _extractTexts(stepMap['summary'])) {
               reasoning.write(text);
@@ -462,6 +479,8 @@ class GeminiToolProvider
             reasoning.write(thought);
             events.add(AIReasoningDelta(thought));
           }
+        } else if (deltaType == 'image') {
+          events.addAll(_extractImages(deltaMap, emittedImageKeys));
         } else if (deltaType == 'text') {
           final text = deltaMap['text'];
           if (text is String && text.isNotEmpty) {
@@ -519,7 +538,30 @@ class GeminiToolProvider
             message: 'Gemini interaction cancelled',
           );
         }
-        return (events: const [], terminal: true, usage: usage, interactionId: detectedInteractionId);
+        if (completed is Map) {
+          final completedMap = completed.cast<String, dynamic>();
+          events.addAll(
+            _extractImages(completedMap['output_image'], emittedImageKeys),
+          );
+          events.addAll(
+            _extractImages(completedMap['outputs'], emittedImageKeys),
+          );
+          final completedSteps = completedMap['steps'];
+          if (completedSteps is List) {
+            for (final rawStep in completedSteps) {
+              if (rawStep is! Map) continue;
+              final step = rawStep.cast<String, dynamic>();
+              if (step['type'] == 'model_output') {
+                events.addAll(
+                  _extractImages(step['content'], emittedImageKeys),
+                );
+              } else if (step['type'] == 'image') {
+                events.addAll(_extractImages(step, emittedImageKeys));
+              }
+            }
+          }
+        }
+        return (events: events, terminal: true, usage: usage, interactionId: detectedInteractionId);
 
       default:
         return (events: const [], terminal: false, usage: usage, interactionId: detectedInteractionId);
@@ -568,7 +610,9 @@ class GeminiToolProvider
 
     final id = map['id'];
     final steps = map['steps'];
-    if (steps is! List) {
+    final outputs = map['outputs'];
+    final outputImage = map['output_image'];
+    if (steps is! List && outputs is! List && outputImage is! Map) {
       throw const AIError(
         type: AIErrorType.invalidResponse,
         message: 'Response contains no steps',
@@ -581,32 +625,53 @@ class GeminiToolProvider
     final answer = StringBuffer();
     final reasoning = StringBuffer();
     final calls = <AIToolCall>[];
+    final emittedImageKeys = <String>{};
+    final imageEvents = <AIStreamEvent>[];
 
-    for (final rawStep in steps) {
-      if (rawStep is! Map) continue;
-      final step = rawStep.cast<String, dynamic>();
+    if (steps is List) {
+      for (final rawStep in steps) {
+        if (rawStep is! Map) continue;
+        final step = rawStep.cast<String, dynamic>();
 
-      switch (step['type']) {
-        case 'thought':
-          _collectThought(step, reasoning);
-        case 'model_output':
-          _collectModelOutput(step, answer);
-        case 'function_call':
-          final name = step['name']?.toString() ?? '';
-          if (name.isEmpty) continue;
-          final args = step['arguments'];
-          calls.add(
-            AIToolCall(
-              id: step['id']?.toString() ?? 'gemini_call_${calls.length}',
-              name: name,
-              argumentsJson: args is Map
-                  ? jsonEncode(args)
-                  : args is String
-                  ? args
-                  : '{}',
-            ),
-          );
+        switch (step['type']) {
+          case 'thought':
+            _collectThought(step, reasoning);
+          case 'model_output':
+            _collectModelOutput(step, answer);
+            imageEvents.addAll(
+              _extractImages(step['content'], emittedImageKeys),
+            );
+          case 'image':
+            imageEvents.addAll(_extractImages(step, emittedImageKeys));
+          case 'function_call':
+            final name = step['name']?.toString() ?? '';
+            if (name.isEmpty) continue;
+            final args = step['arguments'];
+            calls.add(
+              AIToolCall(
+                id: step['id']?.toString() ?? 'gemini_call_${calls.length}',
+                name: name,
+                argumentsJson: args is Map
+                    ? jsonEncode(args)
+                    : args is String
+                    ? args
+                    : '{}',
+              ),
+            );
+        }
       }
+    }
+
+    if (outputs is List) {
+      for (final text in _extractTexts(outputs)) {
+        if (answer.isEmpty) {
+          answer.write(text);
+        }
+      }
+      imageEvents.addAll(_extractImages(outputs, emittedImageKeys));
+    }
+    if (outputImage != null) {
+      imageEvents.addAll(_extractImages(outputImage, emittedImageKeys));
     }
 
     if (reasoning.isNotEmpty) {
@@ -615,6 +680,9 @@ class GeminiToolProvider
     if (answer.isNotEmpty) {
       yield AIAnswerDelta(answer.toString());
     }
+    for (final imgEvent in imageEvents) {
+      yield imgEvent;
+    }
     if (calls.isNotEmpty) {
       yield AIToolCallsComplete(calls);
     }
@@ -622,6 +690,46 @@ class GeminiToolProvider
     if (usage != null && usage.hasData) {
       yield AIUsageEvent(usage);
     }
+  }
+
+  List<AIStreamEvent> _extractImages(
+    dynamic raw,
+    Set<String> emittedImageKeys,
+  ) {
+    if (raw == null) return const [];
+    final items = raw is List ? raw : [raw];
+    final events = <AIStreamEvent>[];
+    for (final item in items) {
+      if (item is! Map) continue;
+      final map = item.cast<String, dynamic>();
+      final itemType = map['type']?.toString();
+      final inlineData = map['inlineData'] ?? map['inline_data'];
+      String? b64;
+      String mime = 'image/png';
+      if (inlineData is Map) {
+        b64 = inlineData['data']?.toString().trim();
+        final m = (inlineData['mimeType'] ?? inlineData['mime_type'])
+            ?.toString()
+            .trim();
+        if (m != null && m.isNotEmpty) mime = m;
+      } else if (itemType == 'image' ||
+          (itemType == null && map['data'] is String)) {
+        b64 = map['data']?.toString().trim();
+        final m = (map['mime_type'] ?? map['mimeType'])?.toString().trim();
+        if (m != null && m.isNotEmpty) mime = m;
+      }
+      if (b64 == null || b64.isEmpty) continue;
+      final parsedUri = parseImageDataUri(b64);
+      if (parsedUri != null) {
+        b64 = parsedUri.base64Data;
+        mime = parsedUri.mimeType;
+      }
+      final sig = 'len:${b64.length}:${b64.hashCode}';
+      if (emittedImageKeys.add(sig)) {
+        events.add(AIGeneratedImageEvent(base64Data: b64, mimeType: mime));
+      }
+    }
+    return events;
   }
 
   Iterable<String> _extractTexts(dynamic raw) sync* {
@@ -698,22 +806,26 @@ class GeminiToolProvider
     httpRequest.headers.addAll(request.headers);
 
     final built = _buildInput(request);
+    final isNativeImageModel = isGeminiNativeImageModel(request.model);
+    final includeTools = request.tools.isNotEmpty && !isNativeImageModel;
     final body = <String, dynamic>{
       'model': _normalizeModel(request.model),
       'input': built.input,
       'stream': true,
-      'store': request.tools.isNotEmpty,
+      'store': includeTools,
+      if (isNativeImageModel) 'response_modalities': const ['text', 'image'],
       if (built.system.isNotEmpty) 'system_instruction': built.system,
       'generation_config': {
         'max_output_tokens': _effectiveMaxTokens(request.maxTokens),
-        'thinking_level': request.thinkingMode ? 'high' : 'low',
-        'thinking_summaries': request.thinkingMode ? 'auto' : 'none',
+        if (!isNativeImageModel) ...{
+          'thinking_level': request.thinkingMode ? 'high' : 'low',
+          'thinking_summaries': request.thinkingMode ? 'auto' : 'none',
+        },
         if (_supportsSamplingParams(request.model))
           'temperature': request.temperature,
-        if (request.tools.isNotEmpty)
-          'tool_choice': _toolChoice(request.toolChoice),
+        if (includeTools) 'tool_choice': _toolChoice(request.toolChoice),
       },
-      if (request.tools.isNotEmpty)
+      if (includeTools)
         'tools': request.tools
             .map(
               (tool) => {

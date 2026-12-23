@@ -6377,8 +6377,56 @@ abstract class AppLocalizations {
   /// No description provided for @autoExpandThinkingDesc.
   ///
   /// In en, this message translates to:
-  /// **'When disabled, thinking traces and tool calls stay collapsed by default to reduce rendering overhead during long reasoning; tap the card anytime to expand'**
+  /// **'Automatically expand thinking traces and tool calls in responses; when disabled, they remain collapsed until opened'**
   String get autoExpandThinkingDesc;
+
+  /// No description provided for @imageGenerationSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Image Generation'**
+  String get imageGenerationSection;
+
+  /// No description provided for @gptImageLowModeration.
+  ///
+  /// In en, this message translates to:
+  /// **'Relaxed Content Filtering'**
+  String get gptImageLowModeration;
+
+  /// No description provided for @gptImageLowModerationDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a lower content moderation level for GPT Image models; applies only to GPT Image models'**
+  String get gptImageLowModerationDesc;
+
+  /// No description provided for @builtinImageGeneration.
+  ///
+  /// In en, this message translates to:
+  /// **'Image Generation'**
+  String get builtinImageGeneration;
+
+  /// No description provided for @builtinImageGenerationDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow chat models to automatically invoke an image model to create or edit images'**
+  String get builtinImageGenerationDesc;
+
+  /// No description provided for @imageGenerationTargetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Default Image Model'**
+  String get imageGenerationTargetTitle;
+
+  /// No description provided for @imageGenerationTargetAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get imageGenerationTargetAuto;
+
+  /// No description provided for @imageGenerationModelPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave blank for automatic selection, or enter a model ID'**
+  String get imageGenerationModelPlaceholder;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

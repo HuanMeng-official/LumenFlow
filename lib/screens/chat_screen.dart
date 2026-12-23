@@ -714,7 +714,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     var removedEmptySending = false;
     for (final message in fullConversation.messages) {
       if (!message.isUser && message.status == MessageStatus.sending) {
-        if (message.content.isEmpty) {
+        if (message.content.isEmpty && message.attachments.isEmpty) {
           removedEmptySending = true;
           continue;
         } else {

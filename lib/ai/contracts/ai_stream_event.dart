@@ -38,3 +38,16 @@ class AIUsageEvent extends AIStreamEvent {
 
   const AIUsageEvent(this.usage);
 }
+
+/// Emitted when a model generates an image (e.g. GPT Image, DALL-E, Gemini Image, Imagen).
+class AIGeneratedImageEvent extends AIStreamEvent {
+  final String base64Data;
+  final String mimeType;
+  final String? revisedPrompt;
+
+  const AIGeneratedImageEvent({
+    required this.base64Data,
+    this.mimeType = 'image/png',
+    this.revisedPrompt,
+  });
+}

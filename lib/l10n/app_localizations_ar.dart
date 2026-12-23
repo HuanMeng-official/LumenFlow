@@ -3347,5 +3347,29 @@ class AppLocalizationsAr extends AppLocalizations {
   String get autoExpandThinking => 'توسيع عملية التفكير افتراضيًا';
 
   @override
-  String get autoExpandThinkingDesc => 'عند التعطيل، تبقى تفاصيل التفكير واستدعاءات الأدوات مطوية افتراضيًا لتقليل عبء العرض أثناء التفكير المطوّل؛ ويمكن توسيع البطاقة بالنقر في أي وقت';
+  String get autoExpandThinkingDesc => 'توسيع تفاصيل التفكير واستدعاءات الأدوات تلقائيًا في الردود؛ وعند التعطيل تبقى مطوية حتى يتم فتحها';
+
+  @override
+  String get imageGenerationSection => 'إنشاء الصور';
+
+  @override
+  String get gptImageLowModeration => 'تصفية محتوى مرنة';
+
+  @override
+  String get gptImageLowModerationDesc => 'تطبيق مستوى أقل من الإشراف على المحتوى لنماذج GPT Image؛ يسري على نماذج GPT Image فقط';
+
+  @override
+  String get builtinImageGeneration => 'إنشاء الصور';
+
+  @override
+  String get builtinImageGenerationDesc => 'يسمح لنماذج المحادثة باستدعاء نموذج صور تلقائيًا لإنشاء الصور أو تعديلها عند الحاجة';
+
+  @override
+  String get imageGenerationTargetTitle => 'نموذج الصور الافتراضي';
+
+  @override
+  String get imageGenerationTargetAuto => 'تلقائي';
+
+  @override
+  String get imageGenerationModelPlaceholder => 'اتركه فارغًا للاختيار التلقائي أو أدخل اسم النموذج';
 }

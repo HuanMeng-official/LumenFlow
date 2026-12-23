@@ -1638,5 +1638,13 @@
   "computerUseActionWait": "Esperando respuesta de pantalla",
   "thinkingDisplaySection": "Proceso de pensamiento",
   "autoExpandThinking": "Expandir el pensamiento por defecto",
-  "autoExpandThinkingDesc": "Si está desactivado, el proceso de pensamiento y las llamadas a herramientas permanecen contraídos por defecto para reducir la carga de renderizado en razonamientos largos; toque la tarjeta para expandir en cualquier momento"
+  "autoExpandThinkingDesc": "Expande automáticamente el proceso de pensamiento y las llamadas a herramientas en las respuestas; si está desactivado, permanecen contraídos hasta abrirlos",
+  "imageGenerationSection": "Generación de imágenes",
+  "gptImageLowModeration": "Filtrado de contenido moderado",
+  "gptImageLowModerationDesc": "Aplica un nivel de filtrado de contenido más bajo para los modelos GPT Image; válido solo para modelos GPT Image",
+  "builtinImageGeneration": "Generación de imágenes",
+  "builtinImageGenerationDesc": "Permite a los modelos de chat invocar automáticamente un modelo de imagen para crear o editar imágenes",
+  "imageGenerationTargetTitle": "Modelo de imagen predeterminado",
+  "imageGenerationTargetAuto": "Automático",
+  "imageGenerationModelPlaceholder": "Deje vacío para selección automática o introduzca un modelo"
 }

@@ -16,6 +16,8 @@ import '../transport/http_stream_utils.dart';
 import '../transport/sse_decoder.dart';
 import 'chat_completions_tool_provider.dart'
     show AIStreamingProvider, ResettableStreamingProvider;
+import 'image_generation_support.dart';
+import 'markdown_image_stream_extractor.dart';
 
 bool _openAiSupportsTemperature(AIRequest request) {
   if (request.thinkingMode) return false;
@@ -161,6 +163,25 @@ class ResponsesToolProvider
   Stream<AIStreamEvent> stream(AIRequest request) async* {
     request.cancellationToken?.throwIfCancelled();
 
+    if (isDedicatedOpenAiImageModel(request.model)) {
+      yield* OpenAiImagesApiClient(
+        clientFactory: _clientFactory,
+      ).stream(request, extraHeaders: profile.extraHeaders);
+      return;
+    }
+
+    yield* interceptRelayMarkdownImages(
+      _streamResponses(request),
+      model: request.model,
+      endpoint: request.endpoint,
+      clientFactory: _clientFactory,
+      cancellationToken: request.cancellationToken,
+    );
+  }
+
+  Stream<AIStreamEvent> _streamResponses(AIRequest request) async* {
+    request.cancellationToken?.throwIfCancelled();
+
     for (var attempt = 0; ; attempt++) {
       request.cancellationToken?.throwIfCancelled();
 
@@ -171,6 +192,7 @@ class ResponsesToolProvider
       final builders = <Object, _ToolCallBuilder>{};
       final indexToKey = <int, Object>{};
       final reasoningItems = <Map<String, dynamic>>[];
+      final emittedImageKeys = <String>{};
       final decoder = SseDecoder();
         final answer = StringBuffer();
         final reasoning = StringBuffer();
@@ -240,6 +262,7 @@ class ResponsesToolProvider
                   builders,
                   indexToKey,
                   reasoningItems,
+                  emittedImageKeys,
                   answer,
                   reasoning,
                 );
@@ -277,6 +300,7 @@ class ResponsesToolProvider
                 builders,
                 indexToKey,
                 reasoningItems,
+                emittedImageKeys,
                 answer,
                 reasoning,
               );
@@ -386,6 +410,7 @@ class ResponsesToolProvider
     Map<Object, _ToolCallBuilder> builders,
     Map<int, Object> indexToKey,
     List<Map<String, dynamic>> reasoningItems,
+    Set<String> emittedImageKeys,
     StringBuffer answer,
     StringBuffer reasoning,
   ) {
@@ -432,6 +457,7 @@ class ResponsesToolProvider
       case 'response.output_item.added':
       case 'response.output_item.done':
         final item = map['item'];
+        final itemEvents = <AIStreamEvent>[];
         if (item is Map) {
           final itemMap = item.cast<String, dynamic>();
           _handleOutputItem(
@@ -440,14 +466,19 @@ class ResponsesToolProvider
             builders,
             indexToKey,
           );
-          if (type == 'response.output_item.done' &&
-              itemMap['type'] == 'reasoning' &&
-              itemMap['encrypted_content'] is String &&
-              (itemMap['encrypted_content'] as String).isNotEmpty) {
-            _recordReasoningItem(reasoningItems, itemMap);
+          if (type == 'response.output_item.done') {
+            if (itemMap['type'] == 'reasoning' &&
+                itemMap['encrypted_content'] is String &&
+                (itemMap['encrypted_content'] as String).isNotEmpty) {
+              _recordReasoningItem(reasoningItems, itemMap);
+            } else {
+              itemEvents.addAll(
+                _extractImagesFromOutputItem(itemMap, emittedImageKeys),
+              );
+            }
           }
         }
-        return (events: const [], terminal: false);
+        return (events: itemEvents, terminal: false);
       case 'response.function_call_arguments.delta':
         final builder = _resolveStreamingBuilder(map, builders, indexToKey);
         if (builder == null) return (events: const [], terminal: false);
@@ -472,6 +503,7 @@ class ResponsesToolProvider
           builders,
           indexToKey,
           reasoningItems,
+          emittedImageKeys,
           answer,
           reasoning,
           fallbackUsage: map['usage'],
@@ -589,6 +621,7 @@ class ResponsesToolProvider
     Map<Object, _ToolCallBuilder> builders,
     Map<int, Object> indexToKey,
     List<Map<String, dynamic>> reasoningItems,
+    Set<String> emittedImageKeys,
     StringBuffer answer,
     StringBuffer reasoning, {
     Object? fallbackUsage,
@@ -616,6 +649,7 @@ class ResponsesToolProvider
 
     final completedAnswer = StringBuffer();
     final completedReasoning = StringBuffer();
+    final imageEvents = <AIStreamEvent>[];
 
     for (var index = 0; index < output.length; index++) {
       final rawItem = output[index];
@@ -632,6 +666,9 @@ class ResponsesToolProvider
           );
         case 'message':
           _collectMessageParts(item, completedAnswer, completedReasoning);
+          imageEvents.addAll(_extractImagesFromOutputItem(item, emittedImageKeys));
+        case 'image_generation_call':
+          imageEvents.addAll(_extractImagesFromOutputItem(item, emittedImageKeys));
         case 'reasoning':
           _collectReasoningParts(item, completedReasoning);
           if (item['encrypted_content'] is String &&
@@ -663,8 +700,90 @@ class ResponsesToolProvider
         reasoning: false,
       ),
     );
+    events.addAll(imageEvents);
     if (usage != null && usage.hasData) {
       events.add(AIUsageEvent(usage));
+    }
+    return events;
+  }
+
+  List<AIStreamEvent> _extractImagesFromOutputItem(
+    Map<String, dynamic> item,
+    Set<String> emittedImageKeys,
+  ) {
+    final events = <AIStreamEvent>[];
+    final itemType = item['type']?.toString();
+    final itemId = item['id']?.toString() ?? '';
+
+    if (itemType == 'image_generation_call') {
+      final result = item['result']?.toString().trim();
+      if (result != null && result.isNotEmpty) {
+        final dedupKey = itemId.isNotEmpty
+            ? 'id:$itemId'
+            : 'len:${result.length}:${result.hashCode}';
+        if (emittedImageKeys.add(dedupKey)) {
+          final parsedUri = parseImageDataUri(result);
+          final b64 = parsedUri?.base64Data ?? result;
+          final mime = parsedUri?.mimeType ??
+              mimeTypeFromOutputFormat(item['output_format']?.toString());
+          final revised = item['revised_prompt']?.toString().trim();
+          events.add(
+            AIGeneratedImageEvent(
+              base64Data: b64,
+              mimeType: mime,
+              revisedPrompt: (revised != null && revised.isNotEmpty)
+                  ? revised
+                  : null,
+            ),
+          );
+        }
+      }
+      return events;
+    }
+
+    if (itemType == 'message') {
+      final content = item['content'];
+      if (content is List) {
+        for (var i = 0; i < content.length; i++) {
+          final raw = content[i];
+          if (raw is! Map) continue;
+          final part = raw.cast<String, dynamic>();
+          final partType = part['type']?.toString();
+          if (partType != 'output_image' &&
+              partType != 'image' &&
+              partType != 'image_url') {
+            continue;
+          }
+          String? b64;
+          String mime = 'image/png';
+          final rawUrl = part['image_url'] is Map
+              ? (part['image_url'] as Map)['url']?.toString()
+              : part['image_url']?.toString();
+          final parsedUri = parseImageDataUri(rawUrl);
+          if (parsedUri != null) {
+            b64 = parsedUri.base64Data;
+            mime = parsedUri.mimeType;
+          } else {
+            final rawData = (part['data'] ?? part['b64_json'] ?? part['result'])
+                ?.toString()
+                .trim();
+            if (rawData != null && rawData.isNotEmpty) {
+              b64 = rawData;
+              final rawMime = part['mime_type']?.toString().trim();
+              if (rawMime != null && rawMime.isNotEmpty) {
+                mime = rawMime;
+              }
+            }
+          }
+          if (b64 == null || b64.isEmpty) continue;
+          final dedupKey = itemId.isNotEmpty
+              ? 'msg:$itemId:$i'
+              : 'len:${b64.length}:${b64.hashCode}';
+          if (emittedImageKeys.add(dedupKey)) {
+            events.add(AIGeneratedImageEvent(base64Data: b64, mimeType: mime));
+          }
+        }
+      }
     }
     return events;
   }
@@ -796,6 +915,8 @@ class ResponsesToolProvider
     final builders = <Object, _ToolCallBuilder>{};
     final indexToKey = <int, Object>{};
     final reasoningItems = <Map<String, dynamic>>[];
+    final emittedImageKeys = <String>{};
+    final imageEvents = <AIStreamEvent>[];
     final answer = StringBuffer();
     final reasoning = StringBuffer();
 
@@ -814,6 +935,9 @@ class ResponsesToolProvider
           );
         case 'message':
           _collectMessageParts(item, answer, reasoning);
+          imageEvents.addAll(_extractImagesFromOutputItem(item, emittedImageKeys));
+        case 'image_generation_call':
+          imageEvents.addAll(_extractImagesFromOutputItem(item, emittedImageKeys));
         case 'reasoning':
           _collectReasoningParts(item, reasoning);
           if (item['encrypted_content'] is String &&
@@ -835,6 +959,9 @@ class ResponsesToolProvider
     }
     if (answer.isNotEmpty) {
       yield AIAnswerDelta(answer.toString());
+    }
+    for (final imgEvent in imageEvents) {
+      yield imgEvent;
     }
     yield* _emitToolCalls(builders, reasoningItems);
     final usage = TokenUsage.fromProviderMap(map['usage']);

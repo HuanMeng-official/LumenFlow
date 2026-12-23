@@ -17,6 +17,13 @@ class AIRequest {
   final Map<String, String> headers;
   final CancellationToken? cancellationToken;
 
+  /// OpenAI GPT Image 系列生图模型的审核力度参数（`'auto'` 或 `'low'`）；
+  /// 仅对 `gpt-image-*` 生效，绝不发送给其他模型。
+  final String? imageModeration;
+
+  /// 可选的输出尺寸（例如 `'1024x1024'`、`'1536x1024'`、`'1024x1536'`），仅对生图模型生效。
+  final String? imageSize;
+
   const AIRequest({
     required this.model,
     required this.endpoint,
@@ -29,6 +36,8 @@ class AIRequest {
     this.toolChoice = AIToolChoice.auto,
     this.headers = const {},
     this.cancellationToken,
+    this.imageModeration,
+    this.imageSize,
   });
 
   AIRequest copyWith({
@@ -43,6 +52,8 @@ class AIRequest {
     AIToolChoice? toolChoice,
     Map<String, String>? headers,
     CancellationToken? cancellationToken,
+    String? imageModeration,
+    String? imageSize,
   }) {
     return AIRequest(
       model: model ?? this.model,
@@ -56,6 +67,8 @@ class AIRequest {
       toolChoice: toolChoice ?? this.toolChoice,
       headers: headers ?? this.headers,
       cancellationToken: cancellationToken ?? this.cancellationToken,
+      imageModeration: imageModeration ?? this.imageModeration,
+      imageSize: imageSize ?? this.imageSize,
     );
   }
 }

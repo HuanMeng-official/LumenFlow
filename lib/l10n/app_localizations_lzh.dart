@@ -3344,8 +3344,32 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get thinkingDisplaySection => '思辨之程';
 
   @override
-  String get autoExpandThinking => '默然展開思辨';
+  String get autoExpandThinking => '默展思辨之程';
 
   @override
-  String get autoExpandThinkingDesc => '既閉，則答中思辨與器用皆默然收斂，以省長思之耗；觸箋仍可隨時展閱';
+  String get autoExpandThinkingDesc => '既啟，答中思辨與器用皆自展開；既閉則默然收斂，觸之可閱';
+
+  @override
+  String get imageGenerationSection => '繪圖造像';
+
+  @override
+  String get gptImageLowModeration => '寬鬆內容審核';
+
+  @override
+  String get gptImageLowModerationDesc => '為 GPT Image 諸式啟用較寬之內容濾檢，唯適用於 GPT Image 模型';
+
+  @override
+  String get builtinImageGeneration => '繪圖造像';
+
+  @override
+  String get builtinImageGenerationDesc => '許對談模型按需自呼繪圖模型以創作或修潤圖像';
+
+  @override
+  String get imageGenerationTargetTitle => '預設繪圖模型';
+
+  @override
+  String get imageGenerationTargetAuto => '自動擇用';
+
+  @override
+  String get imageGenerationModelPlaceholder => '留空則自動擇用，或自填模型名號';
 }

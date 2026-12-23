@@ -3347,5 +3347,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get autoExpandThinking => 'Expand Thinking by Default';
 
   @override
-  String get autoExpandThinkingDesc => 'When disabled, thinking traces and tool calls stay collapsed by default to reduce rendering overhead during long reasoning; tap the card anytime to expand';
+  String get autoExpandThinkingDesc => 'Automatically expand thinking traces and tool calls in responses; when disabled, they remain collapsed until opened';
+
+  @override
+  String get imageGenerationSection => 'Image Generation';
+
+  @override
+  String get gptImageLowModeration => 'Relaxed Content Filtering';
+
+  @override
+  String get gptImageLowModerationDesc => 'Use a lower content moderation level for GPT Image models; applies only to GPT Image models';
+
+  @override
+  String get builtinImageGeneration => 'Image Generation';
+
+  @override
+  String get builtinImageGenerationDesc => 'Allow chat models to automatically invoke an image model to create or edit images';
+
+  @override
+  String get imageGenerationTargetTitle => 'Default Image Model';
+
+  @override
+  String get imageGenerationTargetAuto => 'Automatic';
+
+  @override
+  String get imageGenerationModelPlaceholder => 'Leave blank for automatic selection, or enter a model ID';
 }

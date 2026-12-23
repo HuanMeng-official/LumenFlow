@@ -9,12 +9,16 @@ class SettingsSwitchTile extends StatelessWidget {
   final String? subtitle;
   final ValueChanged<bool> onChanged;
 
+  /// 可选的工具/高级设置按钮：渲染在开关左侧，点击打开该项的详细设置而不触发开关切换。
+  final VoidCallback? onSettingsPressed;
+
   const SettingsSwitchTile({
     super.key,
     required this.title,
     required this.value,
     this.subtitle,
     required this.onChanged,
+    this.onSettingsPressed,
   });
 
   @override
@@ -53,7 +57,25 @@ class SettingsSwitchTile extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 16),
+          if (onSettingsPressed != null) ...[
+            const SizedBox(width: 8),
+            SwiftPressable(
+              onPressed: () {
+                SwiftHaptics.light();
+                onSettingsPressed!();
+              },
+              radius: SwiftRadius.pill,
+              pressedScale: 0.90,
+              padding: const EdgeInsets.all(7),
+              child: Icon(
+                CupertinoIcons.gear,
+                size: 18,
+                color: SwiftColors.labelSecondary(context),
+              ),
+            ),
+            const SizedBox(width: 6),
+          ] else
+            const SizedBox(width: 16),
           SwiftToggle(
             value: value,
             onChanged: onChanged,

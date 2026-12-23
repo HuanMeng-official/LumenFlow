@@ -1717,5 +1717,13 @@
   "computerUseActionWait": "等待界面响应",
   "thinkingDisplaySection": "思考过程",
   "autoExpandThinking": "默认展开思考过程",
-  "autoExpandThinkingDesc": "关闭后，回复中的思考过程与工具调用默认保持折叠，可减少长思考时的页面渲染开销；点击卡片仍可随时展开"
+  "autoExpandThinkingDesc": "开启后，回复中的思考过程与工具调用记录将自动展开；关闭则默认收起，可随时点击查看",
+  "imageGenerationSection": "图像生成",
+  "gptImageLowModeration": "宽松内容审核",
+  "gptImageLowModerationDesc": "为 GPT Image 系列模型启用较低的内容过滤级别，仅适用于 GPT Image 模型",
+  "builtinImageGeneration": "图像生成",
+  "builtinImageGenerationDesc": "允许对话模型按需自动调用图像模型创建或编辑图像",
+  "imageGenerationTargetTitle": "默认图像模型",
+  "imageGenerationTargetAuto": "自动选择",
+  "imageGenerationModelPlaceholder": "留空则自动匹配，或输入指定模型名称"
 }

@@ -1747,5 +1747,13 @@
   "computerUseActionWait": "انتظار استجابة الشاشة",
   "thinkingDisplaySection": "عملية التفكير",
   "autoExpandThinking": "توسيع عملية التفكير افتراضيًا",
-  "autoExpandThinkingDesc": "عند التعطيل، تبقى تفاصيل التفكير واستدعاءات الأدوات مطوية افتراضيًا لتقليل عبء العرض أثناء التفكير المطوّل؛ ويمكن توسيع البطاقة بالنقر في أي وقت"
+  "autoExpandThinkingDesc": "توسيع تفاصيل التفكير واستدعاءات الأدوات تلقائيًا في الردود؛ وعند التعطيل تبقى مطوية حتى يتم فتحها",
+  "imageGenerationSection": "إنشاء الصور",
+  "gptImageLowModeration": "تصفية محتوى مرنة",
+  "gptImageLowModerationDesc": "تطبيق مستوى أقل من الإشراف على المحتوى لنماذج GPT Image؛ يسري على نماذج GPT Image فقط",
+  "builtinImageGeneration": "إنشاء الصور",
+  "builtinImageGenerationDesc": "يسمح لنماذج المحادثة باستدعاء نموذج صور تلقائيًا لإنشاء الصور أو تعديلها عند الحاجة",
+  "imageGenerationTargetTitle": "نموذج الصور الافتراضي",
+  "imageGenerationTargetAuto": "تلقائي",
+  "imageGenerationModelPlaceholder": "اتركه فارغًا للاختيار التلقائي أو أدخل اسم النموذج"
 }

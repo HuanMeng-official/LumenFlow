@@ -100,12 +100,10 @@ Future<List<String>> fetchPlatformModelsFromApi(AIPlatform platform) async {
         final modelsData = data['models'] as List;
         const excludedPatterns = [
           'embedding',
-          'imagen',
           'veo',
           '-tts',
           'robotics',
           'computer-use',
-          'nano-banana',
           'aqa',
           'deep-research',
         ];
@@ -117,7 +115,8 @@ Future<List<String>> fetchPlatformModelsFromApi(AIPlatform platform) async {
               final rawMethods = m['supportedGenerationMethods'];
               final methods = rawMethods is List ? rawMethods : const [];
               if (!methods.contains('generateContent') &&
-                  !methods.contains('interactions')) {
+                  !methods.contains('interactions') &&
+                  !methods.contains('predict')) {
                 return false;
               }
               for (final pattern in excludedPatterns) {

@@ -14,12 +14,14 @@ import '../ai/mcp/mcp_client.dart';
 import '../ai/mcp/mcp_models.dart';
 import '../ai/mcp/mcp_tool_manager.dart';
 import '../ai/providers/ai_provider_factory.dart';
+import '../ai/providers/image_generation_support.dart';
 import '../ai/tools/attachment_tool_context.dart';
 import '../ai/tools/builtin_calculator_tool.dart';
 import '../ai/tools/builtin_cross_chat_recall_tool.dart';
 import '../ai/tools/builtin_currency_convert_tool.dart';
 import '../ai/tools/builtin_date_math_tool.dart';
 import '../ai/tools/builtin_global_memory_tool.dart';
+import '../ai/tools/builtin_image_generation_tool.dart';
 import '../ai/tools/builtin_lunar_calendar_tool.dart';
 import '../ai/tools/builtin_memory_note_tool.dart';
 import '../ai/tools/builtin_memory_recall_tool.dart';
@@ -118,6 +120,9 @@ class AIService {
     ComputerUseEnvironment? computerUseEnvironment,
     ComputerUseApprovalCallback? computerUseApprovalHandler,
     ComputerUseDriver? computerUseDriver,
+    ImageGenerationTarget? imageGenerationTarget,
+    List<AIMediaPart> imageReferenceParts = const [],
+    String? imageModeration,
     McpApprovalCallback? mcpApprovalHandler,
     ConversationToolApprovalMemory? toolApprovalMemory,
     String? conversationId,
@@ -171,6 +176,12 @@ class AIService {
           approvalMemory: toolApprovalMemory,
           conversationId: conversationId,
           cancellationToken: cancellationToken,
+        ),
+      if (imageGenerationTarget != null)
+        BuiltInImageGenerationTool(
+          target: imageGenerationTarget,
+          referenceImages: imageReferenceParts,
+          imageModeration: imageModeration,
         ),
       if (attachmentContext != null)
         BuiltInReadAttachmentTool(context: attachmentContext),
@@ -633,6 +644,8 @@ class AIService {
         useTextAttachmentTool: supportsTools,
       );
 
+      final imageModeration = await _settingsService.getImageModeration();
+
       AIToolExecutor executor = CompositeToolExecutor(const []);
       if (supportsTools) {
         final servers = await _settingsService.getMcpServers();
@@ -669,8 +682,31 @@ class AIService {
         final shellEnabled = await _settingsService.getBuiltinShellEnabled();
         final computerUseEnabled = await _settingsService
             .getBuiltinComputerUseEnabled();
+        final imageGenEnabled = await _settingsService
+            .getBuiltinImageGenerationEnabled();
         if (webSearchEnabled) {
           webSearchClient = LocalWebSearchClient();
+        }
+
+        ImageGenerationTarget? imageGenTarget;
+        final imageReferenceParts = <AIMediaPart>[
+          for (final part in encoded.parts)
+            if (part is AIMediaPart &&
+                part.mediaType == AIMediaType.image &&
+                part.base64Data.isNotEmpty)
+              part,
+        ];
+        if (imageGenEnabled && !isKnownImageGenerationModel(config.model)) {
+          final allPlatforms = await _settingsService.getPlatforms();
+          final prefPlatformId = await _settingsService
+              .getImageGenerationPlatformId();
+          final prefModel = await _settingsService.getImageGenerationModel();
+          imageGenTarget = resolveImageGenerationTarget(
+            activeConfig: config,
+            allPlatforms: allPlatforms,
+            preferredPlatformId: prefPlatformId,
+            preferredModel: prefModel,
+          );
         }
 
         executor = buildToolExecutor(
@@ -691,6 +727,9 @@ class AIService {
           computerUseEnvironment: computerUseEnvironment,
           computerUseApprovalHandler: computerUseApprovalHandler,
           computerUseDriver: computerUseDriver,
+          imageGenerationTarget: imageGenTarget,
+          imageReferenceParts: imageReferenceParts,
+          imageModeration: imageModeration,
           mcpApprovalHandler: mcpApprovalHandler,
           toolApprovalMemory: toolApprovalMemory,
           conversationId: conversationId,
@@ -735,6 +774,7 @@ class AIService {
         thinkingMode: thinkingMode,
         enableHistory: enableHistory,
         historyContextLength: historyContextLength,
+        imageModeration: imageModeration,
         cancellationToken: effectiveCancelToken,
       )) {
         yield event;

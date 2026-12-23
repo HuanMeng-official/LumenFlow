@@ -6,17 +6,20 @@ import 'package:path/path.dart' as p;
 import '../ai/mcp/mcp_client.dart';
 import '../ai/mcp/mcp_models.dart';
 import '../ai/providers/ai_provider_factory.dart';
+import '../ai/providers/image_generation_support.dart';
 import '../ai/tools/computer_use_environment.dart';
 import '../ai/tools/shell_environment.dart';
 import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../models/agent_skill.dart';
+import '../models/ai_platform.dart';
 import '../services/settings_service.dart';
 import '../services/skill_parser.dart';
 import '../services/skill_service.dart';
 import '../services/version_service.dart';
 import '../utils/app_theme.dart';
 import '../utils/import_file_picker.dart';
+import '../utils/platform_utils.dart';
 import '../widgets/settings/settings_page_scaffold.dart';
 import '../widgets/settings/settings_section.dart';
 import '../widgets/settings/settings_switch_tile.dart';
@@ -57,6 +60,14 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
       SettingsService.defaultBuiltinLunarCalendarEnabled;
   bool _builtinUserProfile = SettingsService.defaultBuiltinUserProfileEnabled;
   bool _builtinWebSearch = SettingsService.defaultBuiltinWebSearchEnabled;
+  bool _builtinImageGeneration =
+      SettingsService.defaultBuiltinImageGenerationEnabled;
+  String _imageGenerationPlatformId =
+      SettingsService.defaultImageGenerationPlatformId;
+  String _imageGenerationModel = SettingsService.defaultImageGenerationModel;
+  bool _gptImageLowModeration =
+      SettingsService.defaultImageModeration == 'low';
+  List<AIPlatform> _configuredPlatforms = const [];
   bool _builtinShell = SettingsService.defaultBuiltinShellEnabled;
   bool _builtinComputerUse = SettingsService.defaultBuiltinComputerUseEnabled;
 
@@ -119,6 +130,13 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
         await _settingsService.getBuiltinUserProfileEnabled();
     final builtinWebSearch =
         await _settingsService.getBuiltinWebSearchEnabled();
+    final builtinImageGeneration =
+        await _settingsService.getBuiltinImageGenerationEnabled();
+    final imageGenPlatformId =
+        await _settingsService.getImageGenerationPlatformId();
+    final imageGenModel = await _settingsService.getImageGenerationModel();
+    final imageModeration = await _settingsService.getImageModeration();
+    final allPlatforms = await _settingsService.getPlatforms();
     final builtinShell = await _settingsService.getBuiltinShellEnabled();
     final builtinComputerUse = await _settingsService
         .getBuiltinComputerUseEnabled();
@@ -136,6 +154,13 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
       _builtinLunarCalendar = builtinLunarCalendar;
       _builtinUserProfile = builtinUserProfile;
       _builtinWebSearch = builtinWebSearch;
+      _builtinImageGeneration = builtinImageGeneration;
+      _imageGenerationPlatformId = imageGenPlatformId;
+      _imageGenerationModel = imageGenModel;
+      _gptImageLowModeration = imageModeration == 'low';
+      _configuredPlatforms = allPlatforms
+          .where((p) => p.isConfigured)
+          .toList(growable: false);
       _builtinShell = builtinShell;
       _builtinComputerUse = builtinComputerUse;
       _servers = servers;
@@ -454,6 +479,336 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
   bool get _platformSupportsTools =>
       AIProviderFactory.supportsTools(_activePlatformType);
 
+  Future<void> _openImageGenerationTargetPicker(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    var selectedPlatformId = _imageGenerationPlatformId;
+    var lowModeration = _gptImageLowModeration;
+    final modelController = TextEditingController(text: _imageGenerationModel);
+    final isWide = useWideLayout(MediaQuery.sizeOf(context));
+
+    Widget buildBody(BuildContext modalContext, {required bool showHeader}) {
+      return StatefulBuilder(
+        builder: (context, setModalState) {
+          AIPlatform? selectedPlatform;
+          for (final p in _configuredPlatforms) {
+            if (p.id == selectedPlatformId) {
+              selectedPlatform = p;
+              break;
+            }
+          }
+          final suggestedModels = selectedPlatform == null
+              ? const <String>[]
+              : [
+                  ...selectedPlatform.availableModels.where(
+                    isKnownImageGenerationModel,
+                  ),
+                  ...selectedPlatform.availableModels.where(
+                    (m) => !isKnownImageGenerationModel(m),
+                  ),
+                ];
+
+          Widget buildPlatformChip({
+            required String label,
+            required bool selected,
+            required VoidCallback onTap,
+          }) {
+            final accent = SwiftColors.accent(context);
+            return SwiftPressable(
+              onPressed: onTap,
+              radius: SwiftRadius.pill,
+              pressedScale: 0.96,
+              padding: EdgeInsets.zero,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                decoration: SwiftShape.decoration(
+                  radius: SwiftRadius.pill,
+                  color: selected
+                      ? accent.withValues(alpha: 0.16)
+                      : SwiftColors.fillSoft(context),
+                  side: BorderSide(
+                    color: selected
+                        ? accent.withValues(alpha: 0.45)
+                        : SwiftColors.hairline(context),
+                    width: 0.5,
+                  ),
+                ),
+                child: Text(
+                  label,
+                  style: SwiftTypography.footnote(
+                    context,
+                    color: selected ? accent : SwiftColors.label(context),
+                  ).copyWith(
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                    height: 1.2,
+                  ),
+                ),
+              ),
+            );
+          }
+
+          final bottomInset = showHeader
+              ? MediaQuery.paddingOf(context).bottom
+              : 0.0;
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (showHeader)
+                Container(
+                  height: 50,
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(
+                        color: SwiftColors.hairline(context),
+                        width: 0.5,
+                      ),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.imageGenerationSection,
+                          style: SwiftTypography.headline(context),
+                        ),
+                      ),
+                      SwiftButton(
+                        icon: CupertinoIcons.xmark,
+                        iconSize: 15,
+                        compact: true,
+                        style: SwiftButtonStyle.glass,
+                        radius: SwiftRadius.pill,
+                        onPressed: () => Navigator.of(modalContext).maybePop(),
+                      ),
+                    ],
+                  ),
+                ),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        l10n.imageGenerationTargetTitle,
+                        style: SwiftTypography.footnote(
+                          context,
+                          color: SwiftColors.labelSecondary(context),
+                        ).copyWith(fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          buildPlatformChip(
+                            label: l10n.imageGenerationTargetAuto,
+                            selected: selectedPlatformId.isEmpty,
+                            onTap: () {
+                              setModalState(() {
+                                selectedPlatformId = '';
+                                modelController.clear();
+                              });
+                            },
+                          ),
+                          for (final platform in _configuredPlatforms)
+                            buildPlatformChip(
+                              label: platform.name,
+                              selected: selectedPlatformId == platform.id,
+                              onTap: () {
+                                setModalState(() {
+                                  selectedPlatformId = platform.id;
+                                });
+                              },
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      CupertinoTextField(
+                        controller: modelController,
+                        placeholder: l10n.imageGenerationModelPlaceholder,
+                        style: SwiftTypography.body(context).copyWith(
+                          fontSize: 14.5,
+                        ),
+                        placeholderStyle: SwiftTypography.body(
+                          context,
+                          color: SwiftColors.labelTertiary(context),
+                        ).copyWith(fontSize: 14),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(SwiftRadius.md),
+                          color: SwiftColors.fillSoft(context),
+                          border: Border.all(
+                            color: SwiftColors.hairline(context),
+                            width: 0.5,
+                          ),
+                        ),
+                      ),
+                      if (suggestedModels.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        Container(
+                          constraints: const BoxConstraints(maxHeight: 168),
+                          decoration: SwiftShape.decoration(
+                            radius: SwiftRadius.md,
+                            color: SwiftColors.surface(context),
+                            side: BorderSide(
+                              color: SwiftColors.hairline(context),
+                              width: 0.5,
+                            ),
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(SwiftRadius.md),
+                            child: ListView.separated(
+                              shrinkWrap: true,
+                              padding: EdgeInsets.zero,
+                              itemCount: suggestedModels.length,
+                              separatorBuilder: (_, _) => Container(
+                                height: 0.5,
+                                margin: const EdgeInsets.only(left: 12),
+                                color: SwiftColors.hairline(context),
+                              ),
+                              itemBuilder: (context, index) {
+                                final modelId = suggestedModels[index];
+                                final isSelected =
+                                    modelController.text.trim() == modelId;
+                                return SwiftPressable(
+                                  onPressed: () {
+                                    setModalState(() {
+                                      modelController.text = modelId;
+                                    });
+                                  },
+                                  radius: 0,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 10,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          modelId,
+                                          style: SwiftTypography.body(context)
+                                              .copyWith(fontSize: 14),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                      if (isSelected)
+                                        Icon(
+                                          CupertinoIcons.check_mark,
+                                          size: 15,
+                                          color: SwiftColors.accent(context),
+                                        ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 18),
+                      Container(
+                        decoration: SwiftShape.decoration(
+                          radius: SwiftRadius.md,
+                          color: SwiftColors.surface(context),
+                          side: BorderSide(
+                            color: SwiftColors.hairline(context),
+                            width: 0.5,
+                          ),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(SwiftRadius.md),
+                          child: SettingsSwitchTile(
+                            title: l10n.gptImageLowModeration,
+                            subtitle: l10n.gptImageLowModerationDesc,
+                            value: lowModeration,
+                            onChanged: (v) {
+                              setModalState(() => lowModeration = v);
+                            },
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Container(
+                padding: EdgeInsets.fromLTRB(20, 12, 20, 14 + bottomInset),
+                decoration: BoxDecoration(
+                  border: Border(
+                    top: BorderSide(
+                      color: SwiftColors.hairline(context),
+                      width: 0.5,
+                    ),
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    SwiftButton(
+                      label: l10n.cancel,
+                      style: SwiftButtonStyle.glass,
+                      onPressed: () => Navigator.of(modalContext).pop(),
+                    ),
+                    const SizedBox(width: 8),
+                    SwiftButton(
+                      label: l10n.save,
+                      style: SwiftButtonStyle.tinted,
+                      onPressed: () => Navigator.of(modalContext).pop((
+                        platformId: selectedPlatformId,
+                        model: modelController.text.trim(),
+                        lowModeration: lowModeration,
+                      )),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
+      );
+    }
+
+    final ({String platformId, String model, bool lowModeration})? result;
+    if (isWide) {
+      result = await showSwiftModalWindow(
+        context: context,
+        title: l10n.imageGenerationSection,
+        maxWidth: 460,
+        maxHeight: 460,
+        builder: (modalContext) => buildBody(modalContext, showHeader: false),
+      );
+    } else {
+      result = await showSwiftSheet(
+        context: context,
+        detents: const [SwiftSheetDetent.medium, SwiftSheetDetent.large],
+        builder: (sheetContext) => buildBody(sheetContext, showHeader: true),
+      );
+    }
+    modelController.dispose();
+
+    if (result == null || !mounted) return;
+    setState(() {
+      _imageGenerationPlatformId = result!.platformId;
+      _imageGenerationModel = result.model;
+      _gptImageLowModeration = result.lowModeration;
+    });
+    await _settingsService.setImageGenerationPlatformId(result.platformId);
+    await _settingsService.setImageGenerationModel(result.model);
+    await _settingsService.setImageModeration(
+      result.lowModeration ? 'low' : 'auto',
+    );
+  }
+
   Widget _disabledShellToolTile(
     BuildContext context, {
     required String title,
@@ -711,6 +1066,17 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
                 onChanged: (v) async {
                   setState(() => _builtinWebSearch = v);
                   await _settingsService.setBuiltinWebSearchEnabled(v);
+                },
+              ),
+              SettingsSwitchTile(
+                title: l10n.builtinImageGeneration,
+                value: _builtinImageGeneration,
+                subtitle: l10n.builtinImageGenerationDesc,
+                onSettingsPressed: () =>
+                    _openImageGenerationTargetPicker(context),
+                onChanged: (v) async {
+                  setState(() => _builtinImageGeneration = v);
+                  await _settingsService.setBuiltinImageGenerationEnabled(v);
                 },
               ),
               if (shellEnvironment.isDesktop)

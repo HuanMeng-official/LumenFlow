@@ -40,6 +40,12 @@ class SettingsService {
   static const String _appAccentColorKey = 'app_accent_color';
   static const String _thinkingModeKey = 'thinking_mode';
   static const String _autoExpandThinkingKey = 'auto_expand_thinking';
+  static const String _imageModerationKey = 'image_moderation';
+  static const String _builtinImageGenerationKey =
+      'builtin_image_generation_enabled';
+  static const String _imageGenerationPlatformIdKey =
+      'image_generation_platform_id';
+  static const String _imageGenerationModelKey = 'image_generation_model';
   static const String _autoTitleEnabledKey = 'auto_title_enabled';
   static const String _autoTitleRoundsKey = 'auto_title_rounds';
   static const String _localeKey = 'locale';
@@ -79,6 +85,10 @@ class SettingsService {
   static const String defaultAppAccentColor = 'blue';
   static const bool defaultThinkingMode = false;
   static const bool defaultAutoExpandThinking = false;
+  static const String defaultImageModeration = 'auto';
+  static const bool defaultBuiltinImageGenerationEnabled = true;
+  static const String defaultImageGenerationPlatformId = '';
+  static const String defaultImageGenerationModel = '';
   static final ValueNotifier<bool> autoExpandThinkingNotifier =
       ValueNotifier<bool>(defaultAutoExpandThinking);
   static const bool defaultAutoTitleEnabled = true;
@@ -716,6 +726,57 @@ class SettingsService {
     autoExpandThinkingNotifier.value = enabled;
   }
 
+  /// GPT Image 系列生图审核力度（`'auto'` 或 `'low'`），仅对 `gpt-image-*` 生效。
+  Future<String> getImageModeration() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = (prefs.getString(_imageModerationKey) ?? defaultImageModeration)
+        .trim()
+        .toLowerCase();
+    return raw == 'low' ? 'low' : 'auto';
+  }
+
+  Future<void> setImageModeration(String value) async {
+    final normalized = value.trim().toLowerCase() == 'low' ? 'low' : 'auto';
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_imageModerationKey, normalized);
+  }
+
+  /// 是否启用内置图像生成自动路由工具（默认开启，对话模型可按需自动调用生图模型）。
+  Future<bool> getBuiltinImageGenerationEnabled() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_builtinImageGenerationKey) ??
+        defaultBuiltinImageGenerationEnabled;
+  }
+
+  Future<void> setBuiltinImageGenerationEnabled(bool enabled) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_builtinImageGenerationKey, enabled);
+  }
+
+  /// 图像生成工具偏好的平台 ID（空字符串表示自动选择）。
+  Future<String> getImageGenerationPlatformId() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_imageGenerationPlatformIdKey) ??
+        defaultImageGenerationPlatformId;
+  }
+
+  Future<void> setImageGenerationPlatformId(String platformId) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_imageGenerationPlatformIdKey, platformId.trim());
+  }
+
+  /// 图像生成工具偏好的模型名称（空字符串表示自动选择）。
+  Future<String> getImageGenerationModel() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_imageGenerationModelKey) ??
+        defaultImageGenerationModel;
+  }
+
+  Future<void> setImageGenerationModel(String model) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_imageGenerationModelKey, model.trim());
+  }
+
   Future<bool> getAutoTitleEnabled() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool(_autoTitleEnabledKey) ?? defaultAutoTitleEnabled;
@@ -999,6 +1060,19 @@ class SettingsService {
         prefs.getBool(_thinkingModeKey) ?? defaultThinkingMode;
     settings[_autoExpandThinkingKey] =
         prefs.getBool(_autoExpandThinkingKey) ?? defaultAutoExpandThinking;
+    settings[_imageModerationKey] =
+        (prefs.getString(_imageModerationKey) ?? defaultImageModeration) == 'low'
+        ? 'low'
+        : 'auto';
+    settings[_builtinImageGenerationKey] =
+        prefs.getBool(_builtinImageGenerationKey) ??
+        defaultBuiltinImageGenerationEnabled;
+    settings[_imageGenerationPlatformIdKey] =
+        prefs.getString(_imageGenerationPlatformIdKey) ??
+        defaultImageGenerationPlatformId;
+    settings[_imageGenerationModelKey] =
+        prefs.getString(_imageGenerationModelKey) ??
+        defaultImageGenerationModel;
     settings[_autoTitleEnabledKey] =
         prefs.getBool(_autoTitleEnabledKey) ?? defaultAutoTitleEnabled;
     settings[_autoTitleRoundsKey] =
@@ -1183,6 +1257,14 @@ class SettingsService {
       await prefs.setBool(_autoExpandThinkingKey, enabled);
       autoExpandThinkingNotifier.value = enabled;
     }
+    if (settings[_imageModerationKey] is String &&
+        canWrite(_imageModerationKey)) {
+      final raw = (settings[_imageModerationKey] as String).trim().toLowerCase();
+      await prefs.setString(_imageModerationKey, raw == 'low' ? 'low' : 'auto');
+    }
+    await setBoolIfValid(_builtinImageGenerationKey);
+    await setStringIfValid(_imageGenerationPlatformIdKey);
+    await setStringIfValid(_imageGenerationModelKey);
     await setBoolIfValid(_autoTitleEnabledKey);
     await setIntIfValid(_autoTitleRoundsKey);
     await setStringIfValid(_localeKey);

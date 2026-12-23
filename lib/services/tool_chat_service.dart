@@ -43,6 +43,7 @@ class ToolChatService {
     required bool thinkingMode,
     required bool enableHistory,
     required int historyContextLength,
+    String? imageModeration,
     CancellationToken? cancellationToken,
   }) {
     final token = cancellationToken ?? CancellationToken();
@@ -67,6 +68,7 @@ class ToolChatService {
           thinkingMode: thinkingMode,
           enableHistory: enableHistory,
           historyContextLength: historyContextLength,
+          imageModeration: imageModeration,
           cancellationToken: token,
         );
 
@@ -117,6 +119,15 @@ class ToolChatService {
               controller.add({
                 'type': 'usage',
                 'usage': event.usage.toJson(),
+              });
+            } else if (event is AIGeneratedImageEvent) {
+              controller.add({
+                'type': 'image',
+                'base64': event.base64Data,
+                'mimeType': event.mimeType,
+                if (event.revisedPrompt != null &&
+                    event.revisedPrompt!.isNotEmpty)
+                  'revisedPrompt': event.revisedPrompt,
               });
             }
           },
@@ -220,6 +231,7 @@ class ToolChatService {
     required bool thinkingMode,
     required bool enableHistory,
     required int historyContextLength,
+    String? imageModeration,
     required CancellationToken cancellationToken,
   }) {
     final messages = <AIMessage>[
@@ -270,6 +282,7 @@ class ToolChatService {
       // 工具定义位于提示词前缀最前部，按名称排序保证跨请求字节稳定。
       tools: sortedTools,
       toolChoice: sortedTools.isEmpty ? AIToolChoice.none : AIToolChoice.auto,
+      imageModeration: imageModeration,
       cancellationToken: cancellationToken,
     );
   }

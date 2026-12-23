@@ -700,6 +700,11 @@ class _MessageBubbleState extends State<MessageBubble>
 
     final isDark = brightness == Brightness.dark;
     final onUser = widget.message.isUser;
+
+    if (!onUser && isImage && hasLocalFile) {
+      return _buildGeneratedImageCard(attachment, isDark);
+    }
+
     final card = Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(11),
@@ -845,6 +850,117 @@ class _MessageBubbleState extends State<MessageBubble>
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
       child: Icon(CupertinoIcons.ellipsis, size: 15, color: color),
     );
+  }
+
+  Widget _buildGeneratedImageCard(Attachment attachment, bool isDark) {
+    final filePath = attachment.filePath!;
+    final pixelWidth = (380 * MediaQuery.devicePixelRatioOf(context))
+        .round()
+        .clamp(512, 1280);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 380, maxHeight: 420),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(SwiftRadius.lg),
+            border: Border.all(
+              color: isDark
+                  ? CupertinoColors.white.withValues(alpha: 0.14)
+                  : CupertinoColors.black.withValues(alpha: 0.08),
+              width: 0.8,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: CupertinoColors.black.withValues(
+                  alpha: isDark ? 0.32 : 0.10,
+                ),
+                blurRadius: 18,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: SwiftSquircleClip(
+            radius: SwiftRadius.lg,
+            child: Stack(
+              children: [
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => _showImagePreview(filePath),
+                  child: Image.file(
+                    File(filePath),
+                    fit: BoxFit.contain,
+                    cacheWidth: pixelWidth,
+                    gaplessPlayback: true,
+                    filterQuality: FilterQuality.medium,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Container(
+                        width: 240,
+                        height: 160,
+                        alignment: Alignment.center,
+                        color: SwiftColors.fillSoft(context),
+                        child: Icon(
+                          CupertinoIcons.photo,
+                          size: 28,
+                          color: SwiftColors.labelSecondary(context),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                Positioned(
+                  right: 10,
+                  bottom: 10,
+                  child: SwiftMaterialSurface(
+                    tier: SwiftMaterialTier.elevated,
+                    radius: SwiftRadius.pill,
+                    showBorder: true,
+                    showShadow: true,
+                    child: SwiftPressable(
+                      onPressed: () => _saveGeneratedImage(attachment),
+                      radius: SwiftRadius.pill,
+                      padding: const EdgeInsets.all(8),
+                      child: Icon(
+                        CupertinoIcons.arrow_down_to_line,
+                        size: 14.5,
+                        color: SwiftColors.label(context),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _saveGeneratedImage(Attachment attachment) async {
+    final filePath = attachment.filePath;
+    if (filePath == null || filePath.isEmpty) return;
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      final bytes = await File(filePath).readAsBytes();
+      final result = await saveExportBytes(
+        fileName: attachment.fileName,
+        bytes: bytes,
+      );
+      if (!mounted || result.isCancelled) return;
+      showSwiftToast(
+        context,
+        message: l10n.exportSaved,
+        tone: SwiftToastTone.success,
+      );
+    } catch (_) {
+      if (!mounted) return;
+      showSwiftToast(
+        context,
+        message: l10n.saveFailed,
+        tone: SwiftToastTone.error,
+      );
+    }
   }
 
   Widget _buildImageThumbnail(String filePath, Brightness brightness) {
@@ -1313,10 +1429,12 @@ class _MessageBubbleState extends State<MessageBubble>
                                       MessageStatus.sending,
                                   onTakeControl: widget.onTakeControl,
                                 ),
-                              SelectableRegion(
-                                selectionControls:
-                                    cupertinoTextSelectionControls,
-                                child: MathMarkdownBody(
+                              if (widget.message.content.isNotEmpty ||
+                                  widget.message.attachments.isEmpty)
+                                SelectableRegion(
+                                  selectionControls:
+                                      cupertinoTextSelectionControls,
+                                  child: MathMarkdownBody(
                                   data: widget.message.content,
                                   builders: {
                                     'pre': CodeBlockBuilder(
@@ -1640,7 +1758,8 @@ class _MessageBubbleState extends State<MessageBubble>
                                 ),
                               ),
                               if (widget.message.attachments.isNotEmpty) ...[
-                                const SizedBox(height: 8),
+                                if (widget.message.content.isNotEmpty)
+                                  const SizedBox(height: 8),
                                 ...widget.message.attachments.map(
                                   (attachment) =>
                                       _buildAttachment(attachment, brightness),

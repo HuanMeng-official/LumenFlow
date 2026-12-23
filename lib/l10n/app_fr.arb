@@ -1747,5 +1747,13 @@
   "computerUseActionWait": "En attente de mise à jour",
   "thinkingDisplaySection": "Processus de réflexion",
   "autoExpandThinking": "Déplier la réflexion par défaut",
-  "autoExpandThinkingDesc": "Lorsque désactivé, le raisonnement et les appels d'outils restent repliés par défaut afin de réduire la charge d'affichage lors des réflexions longues ; touchez la carte pour déplier à tout moment"
+  "autoExpandThinkingDesc": "Déplie automatiquement le raisonnement et les appels d'outils dans les réponses ; lorsqu'elle est désactivée, la section reste repliée jusqu'à ouverture",
+  "imageGenerationSection": "Génération d'images",
+  "gptImageLowModeration": "Filtrage de contenu assoupli",
+  "gptImageLowModerationDesc": "Applique un niveau de modération de contenu moins strict aux modèles GPT Image ; s'applique uniquement aux modèles GPT Image",
+  "builtinImageGeneration": "Génération d'images",
+  "builtinImageGenerationDesc": "Autorise les modèles de discussion à appeler automatiquement un modèle d'image pour créer ou modifier des images",
+  "imageGenerationTargetTitle": "Modèle d'image par défaut",
+  "imageGenerationTargetAuto": "Automatique",
+  "imageGenerationModelPlaceholder": "Laissez vide pour la sélection automatique ou saisissez un modèle"
 }

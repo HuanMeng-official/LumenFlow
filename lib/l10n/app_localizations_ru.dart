@@ -3347,5 +3347,29 @@ class AppLocalizationsRu extends AppLocalizations {
   String get autoExpandThinking => 'Разворачивать размышления по умолчанию';
 
   @override
-  String get autoExpandThinkingDesc => 'Если отключено, ход размышлений и вызовы инструментов по умолчанию свёрнуты, что снижает нагрузку на отрисовку при длительном рассуждении; карточку можно развернуть в любой момент';
+  String get autoExpandThinkingDesc => 'Автоматически разворачивать ход размышлений и вызовы инструментов в ответах; при отключении они остаются свёрнутыми до открытия';
+
+  @override
+  String get imageGenerationSection => 'Генерация изображений';
+
+  @override
+  String get gptImageLowModeration => 'Смягчённая фильтрация контента';
+
+  @override
+  String get gptImageLowModerationDesc => 'Применяет пониженный уровень модерации контента для моделей GPT Image; действует только для моделей GPT Image';
+
+  @override
+  String get builtinImageGeneration => 'Генерация изображений';
+
+  @override
+  String get builtinImageGenerationDesc => 'Позволяет чат-моделям автоматически вызывать модель генерации для создания или редактирования изображений';
+
+  @override
+  String get imageGenerationTargetTitle => 'Модель изображений по умолчанию';
+
+  @override
+  String get imageGenerationTargetAuto => 'Автоматически';
+
+  @override
+  String get imageGenerationModelPlaceholder => 'Оставьте пустым для автовыбора или введите имя модели';
 }

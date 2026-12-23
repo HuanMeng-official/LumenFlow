@@ -3347,5 +3347,29 @@ class AppLocalizationsDe extends AppLocalizations {
   String get autoExpandThinking => 'Denkprozess standardmäßig ausklappen';
 
   @override
-  String get autoExpandThinkingDesc => 'Wenn deaktiviert, bleiben Denkprozesse und Werkzeugaufrufe standardmäßig eingeklappt, um den Rendering-Aufwand bei langem Nachdenken zu verringern; durch Tippen jederzeit ausklappbar';
+  String get autoExpandThinkingDesc => 'Klappbare Denkprozesse und Werkzeugaufrufe in Antworten automatisch öffnen; wenn deaktiviert, bleiben sie bis zum Öffnen eingeklappt';
+
+  @override
+  String get imageGenerationSection => 'Bildgenerierung';
+
+  @override
+  String get gptImageLowModeration => 'Gelockerte Inhaltsfilterung';
+
+  @override
+  String get gptImageLowModerationDesc => 'Verwendet eine niedrigere Inhaltsmoderationsstufe für GPT-Image-Modelle; gilt ausschließlich für GPT-Image-Modelle';
+
+  @override
+  String get builtinImageGeneration => 'Bildgenerierung';
+
+  @override
+  String get builtinImageGenerationDesc => 'Ermöglicht Chat-Modellen, bei Bedarf automatisch ein Bildmodell zum Erstellen oder Bearbeiten von Bildern aufzurufen';
+
+  @override
+  String get imageGenerationTargetTitle => 'Standard-Bildmodell';
+
+  @override
+  String get imageGenerationTargetAuto => 'Automatisch';
+
+  @override
+  String get imageGenerationModelPlaceholder => 'Leer lassen für automatische Auswahl oder Modellnamen eingeben';
 }

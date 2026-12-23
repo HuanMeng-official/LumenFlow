@@ -1638,5 +1638,13 @@
   "computerUseActionWait": "화면 응답 대기",
   "thinkingDisplaySection": "사고 과정",
   "autoExpandThinking": "사고 과정 기본 펼치기",
-  "autoExpandThinkingDesc": "비활성화하면 응답의 사고 과정과 도구 호출이 기본적으로 접힌 상태로 유지되어 긴 추론 시 화면 렌더링 부하를 줄입니다. 카드를 눌러 언제든 펼칠 수 있습니다"
+  "autoExpandThinkingDesc": "활성화하면 응답의 사고 과정과 도구 호출 기록이 자동으로 펼쳐집니다. 비활성화 시 접힌 상태로 유지되며 언제든 열어볼 수 있습니다",
+  "imageGenerationSection": "이미지 생성",
+  "gptImageLowModeration": "완화된 콘텐츠 필터링",
+  "gptImageLowModerationDesc": "GPT Image 계열 모델에 낮은 수준의 콘텐츠 필터링을 적용합니다(GPT Image 모델 전용)",
+  "builtinImageGeneration": "이미지 생성",
+  "builtinImageGenerationDesc": "대화 모델이 필요 시 이미지 모델을 자동으로 호출하여 이미지를 생성하거나 편집할 수 있습니다",
+  "imageGenerationTargetTitle": "기본 이미지 모델",
+  "imageGenerationTargetAuto": "자동 선택",
+  "imageGenerationModelPlaceholder": "비워 두면 자동 선택되며, 모델명을 직접 입력할 수 있습니다"
 }

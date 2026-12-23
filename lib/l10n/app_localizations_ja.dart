@@ -3347,5 +3347,29 @@ class AppLocalizationsJa extends AppLocalizations {
   String get autoExpandThinking => '思考プロセスを既定で展開';
 
   @override
-  String get autoExpandThinkingDesc => 'オフにすると、応答内の思考プロセスとツール呼び出しは既定で折りたたまれ、長時間の推論時の描画負荷を抑えます。カードをタップすればいつでも展開できます';
+  String get autoExpandThinkingDesc => 'オンにすると、応答内の思考プロセスとツール呼び出しが自動的に展開されます。オフの場合は折りたたまれ、必要に応じて開けます';
+
+  @override
+  String get imageGenerationSection => '画像生成';
+
+  @override
+  String get gptImageLowModeration => 'コンテンツフィルタを緩和';
+
+  @override
+  String get gptImageLowModerationDesc => 'GPT Image 系列モデルに低レベルのコンテンツフィルタを適用します（GPT Image モデルのみ有効）';
+
+  @override
+  String get builtinImageGeneration => '画像生成';
+
+  @override
+  String get builtinImageGenerationDesc => 'チャットモデルが必要に応じて画像モデルを自動呼び出しし、画像の作成や編集を行えます';
+
+  @override
+  String get imageGenerationTargetTitle => '既定の画像モデル';
+
+  @override
+  String get imageGenerationTargetAuto => '自動選択';
+
+  @override
+  String get imageGenerationModelPlaceholder => '空欄の場合は自動選択、またはモデル名を入力';
 }

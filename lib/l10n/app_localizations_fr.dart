@@ -3347,5 +3347,29 @@ class AppLocalizationsFr extends AppLocalizations {
   String get autoExpandThinking => 'Déplier la réflexion par défaut';
 
   @override
-  String get autoExpandThinkingDesc => 'Lorsque désactivé, le raisonnement et les appels d\'outils restent repliés par défaut afin de réduire la charge d\'affichage lors des réflexions longues ; touchez la carte pour déplier à tout moment';
+  String get autoExpandThinkingDesc => 'Déplie automatiquement le raisonnement et les appels d\'outils dans les réponses ; lorsqu\'elle est désactivée, la section reste repliée jusqu\'à ouverture';
+
+  @override
+  String get imageGenerationSection => 'Génération d\'images';
+
+  @override
+  String get gptImageLowModeration => 'Filtrage de contenu assoupli';
+
+  @override
+  String get gptImageLowModerationDesc => 'Applique un niveau de modération de contenu moins strict aux modèles GPT Image ; s\'applique uniquement aux modèles GPT Image';
+
+  @override
+  String get builtinImageGeneration => 'Génération d\'images';
+
+  @override
+  String get builtinImageGenerationDesc => 'Autorise les modèles de discussion à appeler automatiquement un modèle d\'image pour créer ou modifier des images';
+
+  @override
+  String get imageGenerationTargetTitle => 'Modèle d\'image par défaut';
+
+  @override
+  String get imageGenerationTargetAuto => 'Automatique';
+
+  @override
+  String get imageGenerationModelPlaceholder => 'Laissez vide pour la sélection automatique ou saisissez un modèle';
 }

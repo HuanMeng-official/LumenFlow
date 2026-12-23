@@ -104,6 +104,13 @@ String _mimeTypeForFileName(String fileName) {
       return 'text/plain';
     case '.xml':
       return 'application/xml';
+    case '.png':
+      return 'image/png';
+    case '.jpg':
+    case '.jpeg':
+      return 'image/jpeg';
+    case '.webp':
+      return 'image/webp';
     default:
       return 'application/octet-stream';
   }

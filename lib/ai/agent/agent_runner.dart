@@ -1,3 +1,4 @@
+import '../contracts/ai_content_part.dart';
 import '../contracts/ai_error.dart';
 import '../contracts/ai_message.dart';
 import '../contracts/cancellation_token.dart';
@@ -7,6 +8,7 @@ import '../contracts/ai_tool.dart';
 import '../contracts/ai_tool_executor.dart';
 import '../providers/chat_completions_tool_provider.dart';
 import '../tools/builtin_global_memory_tool.dart';
+import '../tools/builtin_image_generation_tool.dart';
 import '../tools/builtin_memory_note_tool.dart';
 
 /// Alternates model calls and tool executions until the model produces a
@@ -130,16 +132,48 @@ class AgentRunner {
         }
 
         executedResults.add(result);
-        yield AIToolResultEvent(call: call, result: result);
-        messages.add(
-          AIMessage.tool(
-            toolCallId: call.id,
-            name: call.name,
+        if (result.name == BuiltInImageGenerationTool.toolName &&
+            !result.isError &&
+            result.parts.isNotEmpty) {
+          for (final part in result.parts) {
+            if (part is AIMediaPart &&
+                part.mediaType == AIMediaType.image &&
+                part.base64Data.isNotEmpty) {
+              yield AIGeneratedImageEvent(
+                base64Data: part.base64Data,
+                mimeType: part.mimeType,
+              );
+            }
+          }
+          // 图像已作为独立 AIGeneratedImageEvent 渲染到气泡大图，不向对话模型回灌原始字节，
+          // 既省 Token 又兼容不支持图片工具结果的纯文本对话模型。
+          final lightResult = AIToolResult(
+            toolCallId: result.toolCallId,
+            name: result.name,
             content: result.content,
-            parts: result.parts,
             isError: result.isError,
-          ),
-        );
+          );
+          yield AIToolResultEvent(call: call, result: lightResult);
+          messages.add(
+            AIMessage.tool(
+              toolCallId: call.id,
+              name: call.name,
+              content: lightResult.content,
+              isError: lightResult.isError,
+            ),
+          );
+        } else {
+          yield AIToolResultEvent(call: call, result: result);
+          messages.add(
+            AIMessage.tool(
+              toolCallId: call.id,
+              name: call.name,
+              content: result.content,
+              parts: result.parts,
+              isError: result.isError,
+            ),
+          );
+        }
       }
 
       final hasSubstantiveAnswer = answer.toString().trim().isNotEmpty;
