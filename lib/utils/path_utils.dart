@@ -12,9 +12,9 @@ class PathUtils {
   /// 获取应用数据目录
   ///
   /// 平台特定行为：
-  /// - Android: 返回应用文档目录 (getApplicationDocumentsDirectory)
-  /// - iOS: 返回应用支持目录 (Library/Application Support)
-  /// - Windows/Linux/macOS: 返回用户主目录下的 `.lumenflow` 隐藏文件夹
+  /// 1. Android: 返回应用文档目录 (getApplicationDocumentsDirectory)
+  /// 2. iOS: 返回应用支持目录 (Library/Application Support)
+  /// 3. Windows/Linux/macOS: 返回用户主目录下的 .lumenflow 隐藏文件夹
   static Future<Directory> getAppDataDirectory() async {
     final override = debugAppDataDirectoryProvider;
     if (override != null) {
@@ -29,8 +29,10 @@ class PathUtils {
       // Android 平台使用标准应用文档目录
       return await getApplicationDocumentsDirectory();
     } else if (Platform.isIOS) {
-      // iOS 沙盒不允许在应用容器根目录下创建自定义目录，
-      // 必须使用系统提供的可写目录（Library/Application Support）
+      /*
+       * iOS 沙盒不允许在应用容器根目录下创建自定义目录，
+       * 必须使用系统提供的可写目录（Library/Application Support）
+       */
       return await getApplicationSupportDirectory();
     } else {
       // 桌面平台使用用户主目录下的 .lumenflow 文件夹
@@ -244,7 +246,7 @@ class PathUtils {
     }
   }
 
-  /// 复制目录及其所有内容
+  // 复制目录及其所有内容
   static Future<void> _copyDirectory(Directory source, Directory destination) async {
     if (!await destination.exists()) {
       await destination.create(recursive: true);

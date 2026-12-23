@@ -6,7 +6,7 @@ import 'package:xml/xml.dart';
 import 'character_growth.dart';
 import 'world_info.dart';
 
-/// 角色卡结构化字段（与 LumenFlow `character.xml` 规范完全对齐）。
+/// 角色卡结构化字段（与 LumenFlow character.xml 规范完全对齐）。
 class CharacterStudioFields {
   const CharacterStudioFields({
     this.roleName = '',
@@ -95,7 +95,7 @@ class CharacterStudioFields {
     );
   }
 
-  /// 生成 `<system_instruction>` XML 字符串。
+  /// 生成 system_instruction XML 字符串。
   String buildXmlString() {
     final name = roleName.trim().isEmpty ? 'Unknown' : roleName.trim();
     final en = roleNameEn.trim();
@@ -193,7 +193,7 @@ class CharacterStudioFields {
     'core_philosophy',
   };
 
-  /// 判断文本是否为有效的 `<system_instruction>` XML（允许 BOM、XML 声明与注释）。
+  /// 判断文本是否为有效的 system_instruction XML（允许 BOM、XML 声明与注释）。
   static bool isValidSystemInstructionXml(String raw) {
     var text = raw.trim();
     if (text.startsWith('\uFEFF')) {
@@ -208,7 +208,7 @@ class CharacterStudioFields {
     }
   }
 
-  /// 尝试从 `<system_instruction>` XML 解析回结构化字段；非标准格式或含自定义/嵌套标签返回 null。
+  /// 尝试从 system_instruction XML 解析回结构化字段；非标准格式或含自定义/嵌套标签返回 null。
   static CharacterStudioFields? tryParseXml(String xml) {
     var trimmed = xml.trim();
     if (trimmed.startsWith('\uFEFF')) {
@@ -603,7 +603,7 @@ class CharacterStudioDraft {
   static String encodePrettyJson(Map<String, dynamic> map) =>
       const JsonEncoder.withIndent('  ').convert(map);
 
-  /// 解析多行指标门槛（如 `intimacy >= 40`、`trust < 30`）。
+  /// 解析多行指标门槛（如 intimacy >= 40、trust < 30）。
   /// 若提供 [validMetricIds]，同时拒绝未定义的指标 ID。
   static ({List<GrowthMetricCondition> conditions, List<String> errors})
   parseConditionLines(String text, {Set<String>? validMetricIds}) {

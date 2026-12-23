@@ -11,7 +11,7 @@ import '../../models/world_info.dart';
 import '../../utils/token_estimator.dart';
 import '../../widgets/settings/settings_section.dart';
 
-/// 预览、Token 统计、直接保存到预设库、导出 `.lumenflow`/`.xml` 与导入/清空页签。
+/// 预览、Token 统计、直接保存到预设库、导出 .lumenflow/.xml 与导入/清空页签。
 class StudioPreviewTab extends StatefulWidget {
   const StudioPreviewTab({
     super.key,

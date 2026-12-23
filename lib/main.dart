@@ -39,9 +39,11 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemProxyService.install();
 
-  // 启动首帧前仅读取主题偏好，避免首帧闪白或主题跳变；
-  // 通知（WinRT COM）、Live Update、窗口管理与着色器预热均延后至首帧后异步执行，
-  // 彻底消除冷启动阻塞。
+  /*
+   * 启动首帧前仅读取主题偏好，避免首帧闪白或主题跳变；
+   * 通知（WinRT COM）、Live Update、窗口管理与着色器预热均延后至首帧后异步执行，
+   * 彻底消除冷启动阻塞。
+   */
   final settingsService = SettingsService();
   try {
     final bool followSystemTheme = await settingsService.getFollowSystemTheme();
@@ -64,11 +66,15 @@ void main() async {
     SwiftGlassQualityScope(
       child: LiquidGlassWidgets.wrap(
         theme: const GlassThemeData.ios27(),
-        // Windows / Linux 的质量分级由 SwiftGlassQualityScope 与外观设置中的
-        // 「高级 3D 液态玻璃折射」开关控制，避免 GlassAdaptiveScope 静态锁死 standard。
+        /*
+         * Windows / Linux 的质量分级由 SwiftGlassQualityScope 与外观设置中的
+         * 「高级 3D 液态玻璃折射」开关控制，避免 GlassAdaptiveScope 静态锁死 standard。
+         */
         adaptiveQuality: !isDesktopAngleGlassPlatform,
-        // 面向移动端高刷屏的渐进自适应策略：GPU 吃紧时优先通过 frostStep 卸掉最昂贵的
-        // frost 通道同时保留 3D 球面折射与高光；下限锁在 standard，始终维持真实液态玻璃。
+        /*
+         * 面向移动端高刷屏的渐进自适应策略：GPU 吃紧时优先通过 frostStep 卸掉最昂贵的
+         * frost 通道同时保留 3D 球面折射与高光；下限锁在 standard，始终维持真实液态玻璃。
+         */
         adaptiveConfig: const GlassAdaptiveScopeConfig(
           minQuality: GlassQuality.standard,
           maxQuality: GlassQuality.premium,
@@ -212,8 +218,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             GlobalMaterialLocalizations.delegate,
             flutter_l10n.GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
-            // liquid_glass_widgets 1.26.x 内部仍依赖 package:flutter/cupertino.dart，
-            // 需保留其对应的 CupertinoLocalizations delegate。
+            /*
+             * liquid_glass_widgets 1.26.x 内部仍依赖 package:flutter/cupertino.dart，
+             * 需保留其对应的 CupertinoLocalizations delegate。
+             */
             // ignore: deprecated_member_use
             flutter_l10n.GlobalCupertinoLocalizations.delegate,
           ],

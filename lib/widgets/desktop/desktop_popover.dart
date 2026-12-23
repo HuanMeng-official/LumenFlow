@@ -2,7 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../../design_system/design_system.dart';
 
-/// 桌面端就地弹出菜单项定义（委托至 LumenSwift `SwiftPopoverItem`）。
+/// 桌面端就地弹出菜单项定义（委托至 LumenSwift SwiftPopoverItem）。
 class DesktopPopoverItem {
   final String label;
   final String? subtitle;

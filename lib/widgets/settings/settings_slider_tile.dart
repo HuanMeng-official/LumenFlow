@@ -2,7 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../../design_system/design_system.dart';
 
-/// 设置页面滑块组件（采用 `SwiftSlider` 物理拖拽滑块与等宽数字数值徽标）。
+/// 设置页面滑块组件（采用 SwiftSlider 物理拖拽滑块与等宽数字数值徽标）。
 class SettingsSliderTile extends StatelessWidget {
   final String title;
   final double value;

@@ -19,7 +19,7 @@ abstract class GlobalMemoryStore {
   Future<void> replaceAll(List<GlobalMemoryEntry> entries);
 }
 
-/// 基于本地 SQLite `global_memories` 表的默认实现。
+/// 基于本地 SQLite global_memories 表的默认实现。
 class SqliteGlobalMemoryStore implements GlobalMemoryStore {
   SqliteGlobalMemoryStore([ConversationDatabase? database])
     : _database = database ?? ConversationDatabase();
@@ -47,7 +47,7 @@ class SqliteGlobalMemoryStore implements GlobalMemoryStore {
 /// 跨对话全局记忆服务（严格仅用于普通对话模式）。
 ///
 /// 支持双通道写入 + 最终模型去重整理：
-/// 1. 对话中实时工具写入（`builtin__save_global_memory` / `builtin__forget_global_memory`），带本地归一化去重；
+/// 1. 对话中实时工具写入（builtin__save_global_memory / builtin__forget_global_memory），带本地归一化去重；
 /// 2. 回复完成后后台异步提炼 + 调用最终模型通读全部条目执行语义去重与冲突消解；
 /// 3. 管理页面手动 CRUD 与一键「AI 智能去重整理」。
 class GlobalMemoryService {
@@ -94,7 +94,7 @@ class GlobalMemoryService {
   /// 读取全部全局记忆条目。
   Future<List<GlobalMemoryEntry>> loadAll() => _store.loadAll();
 
-  /// 构建注入到普通对话系统提示词中的 `<global_memory>` 块。
+  /// 构建注入到普通对话系统提示词中的 global_memory 块。
   Future<String> buildPromptBlock({
     int maxEntries = 40,
     int maxChars = 1600,
@@ -107,7 +107,7 @@ class GlobalMemoryService {
     );
   }
 
-  /// 将全局记忆条目格式化为紧凑、带 ID 且防标签注入的 `<global_memory>` 块。
+  /// 将全局记忆条目格式化为紧凑、带 ID 且防标签注入的 global_memory 块。
   static String formatGlobalMemoryBlock(
     List<GlobalMemoryEntry> entries, {
     int maxEntries = 40,
@@ -235,7 +235,7 @@ class GlobalMemoryService {
     });
   }
 
-  /// 对话模型通过 `builtin__save_global_memory` 工具实时写入或更新一条全局记忆。
+  /// 对话模型通过 builtin__save_global_memory 工具实时写入或更新一条全局记忆。
   Future<({GlobalMemoryEntry entry, bool replaced})> saveFromTool({
     required String content,
     GlobalMemoryCategory category = GlobalMemoryCategory.other,
@@ -297,7 +297,7 @@ class GlobalMemoryService {
     });
   }
 
-  /// 对话模型通过 `builtin__forget_global_memory` 工具删除一条全局记忆。
+  /// 对话模型通过 builtin__forget_global_memory 工具删除一条全局记忆。
   Future<GlobalMemoryEntry?> forgetFromTool({String? id, String? query}) {
     return _serialized(() async {
       final existing = await _store.loadAll();

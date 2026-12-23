@@ -79,8 +79,10 @@ class AIMessage {
   }) {
     final Object serializedContent;
     if (role == AIMessageRole.tool) {
-      // OpenAI Chat Completions 兼容端点普遍要求 role=tool 的 content 为纯字符串，
-      // 附带的截图由上层在紧随其后的 user 消息中以 image_url 形式补充发送。
+      /*
+       * OpenAI Chat Completions 兼容端点普遍要求 role=tool 的 content 为纯字符串，
+       * 附带的截图由上层在紧随其后的 user 消息中以 image_url 形式补充发送。
+       */
       serializedContent = content;
     } else if (parts.isNotEmpty && hasMedia) {
       serializedContent = _encodeOpenAIParts(
@@ -104,10 +106,12 @@ class AIMessage {
       'content': serializedContent,
     };
 
-    // DeepSeek/Kimi/MiMo/MiniMax/GLM require `reasoning_content` to be replayed
-    // on assistant tool-call turns (even when empty), and when present on
-    // historical reasoning turns; avoid injecting empty `""` into plain history
-    // for legacy non-thinking models.
+    /*
+     * DeepSeek/Kimi/MiMo/MiniMax/GLM require reasoning_content to be replayed
+     * on assistant tool-call turns (even when empty), and when present on
+     * historical reasoning turns; avoid injecting empty "" into plain history
+     * for legacy non-thinking models.
+     */
     if (includeReasoningContent && role == AIMessageRole.assistant) {
       final reasoning = reasoningContent ?? '';
       final requiredForTools = toolCalls.isNotEmpty && !omitEmptyReasoning;

@@ -45,9 +45,9 @@ class SkillService {
     return all.where((s) => s.enabled).toList(growable: false);
   }
 
-  /// 从字节内容导入技能（支持 `SKILL.md` 单文件或 `.zip` / `.skill` 技能包）。
+  /// 从字节内容导入技能（支持 SKILL.md 单文件或 .zip / .skill 技能包）。
   ///
-  /// 当已存在同 `id` 技能且 [overwrite] 为 `false` 时，抛出
+  /// 当已存在同 id 技能且 [overwrite] 为 false 时，抛出
   /// [SkillAlreadyExistsException] 以便 UI 确认是否覆盖更新。
   Future<AgentSkill> importFromBytes(
     List<int> bytes, {
@@ -173,7 +173,7 @@ class SkillService {
     });
   }
 
-  /// 读取指定技能的完整 `SKILL.md` 正文。
+  /// 读取指定技能的完整 SKILL.md 正文。
   Future<String> readSkillMarkdown(String skillId) async {
     if (!SkillParser.isValidSkillId(skillId)) {
       throw const FormatException('Invalid skill id');

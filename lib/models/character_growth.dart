@@ -1,6 +1,6 @@
 /// 成长型角色卡的蓝图配置模型（只读模板，随角色卡存储）。
 ///
-/// 会话内的实际成长进度存放在 `RoleplayMemory` 中，做到角色卡纯净、单会话周目独立。
+/// 会话内的实际成长进度存放在 RoleplayMemory 中，做到角色卡纯净、单会话周目独立。
 const int maxGrowthMetrics = 4;
 const int maxGrowthStages = 20;
 const int maxGrowthTransitionsPerStage = 8;
@@ -44,7 +44,7 @@ String _operatorToJson(GrowthMetricOperator op) {
   }
 }
 
-/// 单条数值门槛条件（可作用于内置 `intimacy` 或作者自定义属性）。
+/// 单条数值门槛条件（可作用于内置 intimacy 或作者自定义属性）。
 class GrowthMetricCondition {
   const GrowthMetricCondition({
     required this.metric,
@@ -437,7 +437,7 @@ class GrowthStage {
   }
 }
 
-/// 成长型角色卡总配置（对应 `growth.json`）。
+/// 成长型角色卡总配置（对应 growth.json）。
 class CharacterGrowthConfig {
   const CharacterGrowthConfig({
     this.intimacyLabel = '',
@@ -452,10 +452,10 @@ class CharacterGrowthConfig {
   static const String format = 'lumenflow_character_growth';
   static const int version = 1;
 
-  /// 内置 `intimacy` 轴在 UI 与提示词中的自定义展示名（留空时回退本地化“亲密度”）。
+  /// 内置 intimacy 轴在 UI 与提示词中的自定义展示名（留空时回退本地化“亲密度”）。
   final String intimacyLabel;
 
-  /// 内置 `intimacy` 轴的语义判定说明（例如“熟稔与信任程度，而非恋爱关系”）。
+  /// 内置 intimacy 轴的语义判定说明（例如“熟稔与信任程度，而非恋爱关系”）。
   final String intimacyDescription;
 
   final int initialIntimacy;
@@ -465,7 +465,7 @@ class CharacterGrowthConfig {
   /// 0 ~ 4 个作者自定义数值属性。
   final List<GrowthMetricDefinition> metrics;
 
-  /// 1 ~ 20 个成长阶段节点，其中有且仅有一个 `isInitial == true`。
+  /// 1 ~ 20 个成长阶段节点，其中有且仅有一个 isInitial == true。
   final List<GrowthStage> stages;
 
   GrowthStage get initialStage {

@@ -385,8 +385,10 @@ class _PresetDetailViewState extends State<PresetDetailView> {
     );
 
     final isDark = SwiftColors.isDark(context);
-    // 立绘框采用零离屏开销的超椭圆表面容器 + RepaintBoundary，避免外层 sidebar 玻璃与
-    // 右下角 elevated 全屏液态玻璃胶囊形成双层嵌套 BackdropFilter 导致卡顿。
+    /*
+     * 立绘框采用零离屏开销的超椭圆表面容器 + RepaintBoundary，避免外层 sidebar 玻璃与
+     * 右下角 elevated 全屏液态玻璃胶囊形成双层嵌套 BackdropFilter 导致卡顿。
+     */
     final panel = RepaintBoundary(
       child: DecoratedBox(
         decoration: ShapeDecoration(
@@ -1042,7 +1044,7 @@ class _PresetDetailViewState extends State<PresetDetailView> {
   }
 }
 
-/// 移动端 Push 进入的角色卡全屏详情页（带 `< 角色` 返回、更多菜单和底部 `开始对话` 按钮）。
+/// 移动端 Push 进入的角色卡全屏详情页（带 < 角色 返回、更多菜单和底部 开始对话 按钮）。
 class PresetDetailPage extends StatefulWidget {
   const PresetDetailPage({
     super.key,

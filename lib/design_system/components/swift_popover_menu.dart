@@ -30,10 +30,10 @@ class SwiftPopoverItem {
 
 /// 从锚点位置物理弹簧展开的 macOS / iPadOS 风格半透明 Popover 菜单。
 ///
-/// 相比 `showCupertinoDialog` 的硬弹出：
-/// - 自动根据锚点方向计算 `Alignment` 缩放原点，使用 `SwiftSpring.snappy` 弹性展开；
-/// - 磨砂材质 + `0.5px` 顶部高光内描边 + 柔光外阴影；
-/// - 悬停高亮胶囊带柔和过渡，支持 `Esc` 关闭。
+/// 相比 showCupertinoDialog 的硬弹出：
+/// 1. 自动根据锚点方向计算 Alignment 缩放原点，使用 SwiftSpring.snappy 弹性展开；
+/// 2. 磨砂材质 + 0.5px 顶部高光内描边 + 柔光外阴影；
+/// 3. 悬停高亮胶囊带柔和过渡，支持 Esc 关闭。
 Future<void> showSwiftPopoverMenu({
   required BuildContext anchorContext,
   required List<SwiftPopoverItem> items,

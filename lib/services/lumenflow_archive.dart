@@ -276,15 +276,15 @@ class LumenflowArchive {
   final LumenflowManifest manifest;
   final Map<String, List<int>> files;
 
-  /// 仅解析并校验外层 `manifest.json`，不解压或解密正文载荷。
+  /// 仅解析并校验外层 manifest.json，不解压或解密正文载荷。
   ///
-  /// 适用于导入前快速判断归档类型（`manifest.type`）以及是否为 v2.1 口令加密归档
-  /// （`manifest.isEncrypted`）。
+  /// 适用于导入前快速判断归档类型（manifest.type）以及是否为 v2.1 口令加密归档
+  /// （manifest.isEncrypted）。
   static LumenflowManifest inspectManifest(List<int> bytes) {
     return _decodeContainerHeader(bytes).manifest;
   }
 
-  /// 同步读取未加密的 v2.0 `.lumenflow` 归档。
+  /// 同步读取未加密的 v2.0 .lumenflow 归档。
   ///
   /// 若归档为 v2.1 口令加密格式，将抛出 [LumenflowPassphraseRequiredException]，
   /// 调用方应改用 [readAsync] 并提供口令。
@@ -296,10 +296,10 @@ class LumenflowArchive {
     return container;
   }
 
-  /// 异步读取 `.lumenflow` 归档，兼容 v2.0 明文归档与 v2.1 口令加密归档。
+  /// 异步读取 .lumenflow 归档，兼容 v2.0 明文归档与 v2.1 口令加密归档。
   ///
-  /// - 未提供 [passphrase] 时走常驻后台 Worker Isolate 解压并校验 v2.0 归档（遇到 v2.1 加密归档会抛出 [LumenflowPassphraseRequiredException]）；
-  /// - 提供 [passphrase] 时在独立后台 Isolate 中完成外层解包、PBKDF2+AES-256-GCM 解密与内层解包校验，不阻塞 UI 线程也不阻塞高频常驻 Worker。
+  /// 1. 未提供 [passphrase] 时走常驻后台 Worker Isolate 解压并校验 v2.0 归档（遇到 v2.1 加密归档会抛出 [LumenflowPassphraseRequiredException]）；
+  /// 2. 提供 [passphrase] 时在独立后台 Isolate 中完成外层解包、PBKDF2+AES-256-GCM 解密与内层解包校验，不阻塞 UI 线程也不阻塞高频常驻 Worker。
   static Future<LumenflowArchive> readAsync(
     List<int> bytes, {
     String? passphrase,
@@ -605,7 +605,7 @@ class LumenflowArchive {
     return ZipEncoder().encode(archive);
   }
 
-  /// 异步在常驻后台 Worker Isolate 中打包未加密的 v2.0 `.lumenflow` ZIP 归档。
+  /// 异步在常驻后台 Worker Isolate 中打包未加密的 v2.0 .lumenflow ZIP 归档。
   static Future<Uint8List> writeAsync(
     LumenflowManifest manifest,
     List<LumenflowArchiveFile> files,
@@ -616,7 +616,7 @@ class LumenflowArchive {
     );
   }
 
-  /// 生成口令加密的 `.lumenflow` v2.1 归档。
+  /// 生成口令加密的 .lumenflow v2.1 归档。
   ///
   /// 整条流水线（内层 ZIP 压缩 + SHA-256 + PBKDF2-HMAC-SHA256 + AES-256-GCM + 外层 ZIP 封装）
   /// 全部在独立后台 Isolate 中执行，彻底避免阻塞 Flutter UI 线程。
@@ -725,8 +725,10 @@ class LumenflowArchive {
     return TransferableTypedData.fromList(<Uint8List>[uint8]);
   }
 
-  /// 在调用 `ZipDecoder.decodeBytes` 之前先检查中央目录，阻止符号链接预解压、
-  /// 负值 Zip64 尺寸绕过、超高条目数以及 LZMA 等大字典解压炸弹。
+  /*
+   * 在调用 ZipDecoder.decodeBytes 之前先检查中央目录，阻止符号链接预解压、
+   * 负值 Zip64 尺寸绕过、超高条目数以及 LZMA 等大字典解压炸弹。
+   */
   static void _preflightValidateZip(List<int> bytes) {
     final directory = ZipDirectory();
     try {

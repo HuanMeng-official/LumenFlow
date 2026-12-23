@@ -310,8 +310,10 @@ class ChatSendController {
     final subscription = _subscription;
     _subscription = null;
     if (subscription != null) {
-      // Do not await cancellation: the upstream may be suspended in a slow
-      // tool call. The UI must stop immediately; late events are ignored.
+      /*
+       * Do not await cancellation: the upstream may be suspended in a slow
+       * tool call. The UI must stop immediately; late events are ignored.
+       */
       unawaited(subscription.cancel());
     }
     await _finalize(_build(MessageStatus.stopped), _onStopped);
@@ -558,9 +560,11 @@ class ChatSendController {
     final now = DateTime.now();
     final last = _lastPersistAt;
 
-    // Leading edge: persist the first chunk immediately and at most one write
-    // per interval thereafter. A trailing debounce would never fire during
-    // continuous token streaming.
+    /*
+     * Leading edge: persist the first chunk immediately and at most one write
+     * per interval thereafter. A trailing debounce would never fire during
+     * continuous token streaming.
+     */
     if (last == null || now.difference(last) >= _persistInterval) {
       _lastPersistAt = now;
       _persistTimer?.cancel();

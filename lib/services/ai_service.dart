@@ -57,7 +57,7 @@ import 'world_info_service.dart';
 /// AI 服务入口：统一封装所有 13 个平台的多模态对话、工具调用、记忆更新与标题生成。
 ///
 /// 底层全部收口到 [AIProviderFactory] 管理的 4 套协议层 Provider
-///（Chat Completions / Responses / Claude Messages / Gemini Interactions），
+/// （Chat Completions / Responses / Claude Messages / Gemini Interactions），
 /// 不再维护平行的直连实现，保证多模态附件与工具调用可在同一轮内协同工作。
 class AIService {
   AIService({
@@ -318,11 +318,13 @@ class AIService {
     _lastToolRefresh = null;
   }
 
-  /// 构建完整的系统提示词
-  ///
-  /// 按“基础规则 → 自定义提示 → 角色卡前世界书 → 角色预设 →
-  /// 角色卡后世界书”的顺序拼接。角色预设位于世界书之间，因此可以覆盖
-  /// 全局身份与文风，同时保留写作前资料与补充设定。
+  /*
+   * 构建完整的系统提示词
+   *
+   * 按“基础规则 → 自定义提示 → 角色卡前世界书 → 角色预设 →
+   * 角色卡后世界书”的顺序拼接。角色预设位于世界书之间，因此可以覆盖
+   * 全局身份与文风，同时保留写作前资料与补充设定。
+   */
   Future<String> _buildSystemPrompt(
     String presetSystemPrompt,
     AppLocalizations l10n, {
@@ -531,8 +533,8 @@ class AIService {
 
   /// 生成一次记忆更新结果。
   ///
-  /// 待总结的消息块由调用方序列化进 [userPrompt]，`enableHistory` 故意关闭，
-  /// 避免被 `historyContextLength` 二次截断。
+  /// 待总结的消息块由调用方序列化进 [userPrompt]，enableHistory 故意关闭，
+  /// 避免被 historyContextLength 二次截断。
   Future<String> generateMemoryUpdate({
     required String systemPrompt,
     required String userPrompt,
@@ -819,8 +821,10 @@ class AIService {
         history: const [],
         systemPrompt: l10n.providerTitleGenSystemPrompt,
         temperature: 0.3,
-        // 强制思考模型（Gemini 4 / Grok 4.7 / Claude 5 / Kimi K3 / GLM 5.4 / MiniMax M3）
-        // 的输出上限包含内部推理 token，给足余量避免标题被思考耗尽。
+        /*
+         * 强制思考模型（Gemini 4 / Grok 4.7 / Claude 5 / Kimi K3 / GLM 5.4 / MiniMax M3）
+         * 的输出上限包含内部推理 token，给足余量避免标题被思考耗尽。
+         */
         maxTokens: config.apiType == 'gemini' ? 512 : 256,
         thinkingMode: false,
         enableHistory: false,
@@ -845,7 +849,7 @@ class AIService {
     }
   }
 
-  /// 统一错误处理：将底层协议异常与网络错误转换为本地化提示。
+  // 统一错误处理：将底层协议异常与网络错误转换为本地化提示。
   Exception _handleError(dynamic e, AppLocalizations l10n) {
     if (e is AIError) {
       switch (e.type) {

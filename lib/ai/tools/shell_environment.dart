@@ -5,9 +5,9 @@ import 'package:path/path.dart' as p;
 
 /// 支持的桌面端 Shell 类型。
 ///
-/// - Windows 仅允许 PowerShell 7+（`pwsh`）与 Git Bash（`git_bash`）。
-/// - macOS / Linux 允许 `zsh` 与 `bash`。
-/// - Android / iOS 不提供任何 Shell 工具。
+/// 1. Windows 仅允许 PowerShell 7+（pwsh）与 Git Bash（git_bash）。
+/// 2. macOS / Linux 允许 zsh 与 bash。
+/// 3. Android / iOS 不提供任何 Shell 工具。
 enum ShellKind {
   pwsh('pwsh', 'PowerShell 7+'),
   gitBash('git_bash', 'Git Bash'),
@@ -62,7 +62,7 @@ class DetectedShell {
   String get id => kind.id;
   String get displayName => kind.displayName;
 
-  /// 构建非交互、单次命令执行参数（直接启动目标 Shell，不经过 `cmd.exe`）。
+  /// 构建非交互、单次命令执行参数（直接启动目标 Shell，不经过 cmd.exe）。
   List<String> buildArguments(String command) {
     switch (kind) {
       case ShellKind.pwsh:
@@ -241,8 +241,10 @@ class ShellEnvironmentDetector {
       candidates.add(p.windows.join(base, 'Git', 'usr', 'bin', 'bash.exe'));
     }
 
-    // 兼容通过 PATH 中 git.exe 或 Git\bin / Git\usr\bin 推导的自定义安装位置，
-    // 同时明确排除 Windows System32 / Sysnative / WindowsApps 下的 WSL bash.exe。
+    /*
+     * 兼容通过 PATH 中 git.exe 或 Git\bin / Git\usr\bin 推导的自定义安装位置，
+     * 同时明确排除 Windows System32 / Sysnative / WindowsApps 下的 WSL bash.exe。
+     */
     for (final dir in _pathEntries(separator: ';')) {
       final normalizedDir = dir.replaceAll('/', '\\').toLowerCase();
       if (_isExcludedWslPath(normalizedDir)) {

@@ -11,11 +11,11 @@ import 'lumenflow_archive.dart';
 /// 常驻后台计算 Worker Isolate（延迟启动、全生命周期复用、异常自动重建）。
 ///
 /// 专门承载高频或较重的纯 Dart CPU 任务，彻底移出 Flutter UI 主 Isolate：
-/// - 手机连接（Phone Link）全部 AES-256-GCM 加解密与 JSON 编解码；
-/// - Computer Use 桌面截屏与同步归档的大体积 Base64 编解码；
-/// - `.lumenflow` v2.0 对话/角色卡 ZIP 压缩、解压与 SHA-256 校验。
+/// 1. 手机连接（Phone Link）全部 AES-256-GCM 加解密与 JSON 编解码；
+/// 2. Computer Use 桌面截屏与同步归档的大体积 Base64 编解码；
+/// 3. .lumenflow v2.0 对话/角色卡 ZIP 压缩、解压与 SHA-256 校验。
 ///
-/// 使用 `TransferableTypedData` 传输大字节数组，避免跨 Isolate 二次拷贝。
+/// 使用 TransferableTypedData 传输大字节数组，避免跨 Isolate 二次拷贝。
 class BackgroundComputeWorker {
   BackgroundComputeWorker._();
 
@@ -189,7 +189,7 @@ class BackgroundComputeWorker {
     return _call<String>('base64_encode', <Object?>[transferable]);
   }
 
-  /// 在常驻 Worker Isolate 中打包 `.lumenflow` v2.0 ZIP 归档（含 SHA-256 校验）。
+  /// 在常驻 Worker Isolate 中打包 .lumenflow v2.0 ZIP 归档（含 SHA-256 校验）。
   Future<Uint8List> writeLumenflowArchive(
     LumenflowManifest manifest,
     List<LumenflowArchiveFile> files,
@@ -213,7 +213,7 @@ class BackgroundComputeWorker {
     return transferable.materialize().asUint8List();
   }
 
-  /// 在常驻 Worker Isolate 中解包并校验 `.lumenflow` v2.0 ZIP 归档。
+  /// 在常驻 Worker Isolate 中解包并校验 .lumenflow v2.0 ZIP 归档。
   Future<LumenflowArchive> readLumenflowArchive(List<int> bytes) async {
     final uint8 = bytes is Uint8List ? bytes : Uint8List.fromList(bytes);
     final transferable = TransferableTypedData.fromList(<Uint8List>[uint8]);
@@ -266,7 +266,7 @@ class BackgroundComputeWorker {
   }
 }
 
-/// 常驻 Worker Isolate 入口：复用加密算法实例与密钥缓存，逐条异步处理消息。
+// 常驻 Worker Isolate 入口：复用加密算法实例与密钥缓存，逐条异步处理消息。
 void _workerMain(SendPort hostPort) {
   final receivePort = ReceivePort();
   hostPort.send(receivePort.sendPort);

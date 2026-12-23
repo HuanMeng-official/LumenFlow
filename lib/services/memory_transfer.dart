@@ -70,9 +70,11 @@ ConversationMemory remapImportedMemory(
 
   final mappedBoundary = messageIdMap[oldBoundary];
   if (mappedBoundary == null) {
-    // 分叉/导入只保留了记忆边界之前的消息。此时原摘要、情绪、账本都
-    // 描述的是边界之后（分支里不存在）的事件，不能只清空覆盖边界留着
-    // 它们，否则会在更早的分支里出现“未来记忆”。
+    /*
+     * 分叉/导入只保留了记忆边界之前的消息。此时原摘要、情绪、账本都
+     * 描述的是边界之后（分支里不存在）的事件，不能只清空覆盖边界留着
+     * 它们，否则会在更早的分支里出现“未来记忆”。
+     */
     return ConversationMemory.empty();
   }
 

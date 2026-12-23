@@ -28,7 +28,7 @@ class _ToolCallBuilder {
 /// Streams a Gemini Interactions request with client tools.
 ///
 /// Tool loops use server-side interaction state: after a function call we send
-/// only the matching `function_result` steps plus `previous_interaction_id`.
+/// only the matching function_result steps plus previous_interaction_id.
 class GeminiToolProvider
     implements AIStreamingProvider, ResettableStreamingProvider {
   GeminiToolProvider({
@@ -404,8 +404,10 @@ class GeminiToolProvider
           message: 'Gemini interaction cancelled',
         );
       }
-      // Keep reading until interaction.completed so we can capture the
-      // interaction id even when requires_action is reported early.
+      /*
+       * Keep reading until interaction.completed so we can capture the
+       * interaction id even when requires_action is reported early.
+       */
       return (events: const [], terminal: false, usage: usage, interactionId: detectedInteractionId);
     }
 
@@ -885,10 +887,12 @@ class GeminiToolProvider
       return (input: input, system: system.toString());
     }
 
-    // Subsequent turns only need the new tool results; the interaction state
-    // carries the prior user/model/thought/function_call steps. A user message
-    // appended after the last tool result is new in this turn and must be sent
-    // as well, otherwise it is silently dropped.
+    /*
+     * Subsequent turns only need the new tool results; the interaction state
+     * carries the prior user/model/thought/function_call steps. A user message
+     * appended after the last tool result is new in this turn and must be sent
+     * as well, otherwise it is silently dropped.
+     */
     var lastToolIndex = -1;
     for (var index = 0; index < request.messages.length; index++) {
       if (request.messages[index].role == AIMessageRole.tool) {

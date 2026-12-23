@@ -127,7 +127,7 @@ class AvatarService {
     );
   }
 
-  /// 从 PNG 字节头同步读取尺寸 `(width, height)`；非合法 PNG 返回 null。
+  /// 从 PNG 字节头同步读取尺寸 (width, height)；非合法 PNG 返回 null。
   static (int, int)? readPngDimensions(Uint8List bytes) {
     if (bytes.length < 24) return null;
     for (var i = 0; i < _pngSignature.length; i++) {

@@ -6,19 +6,19 @@ import './token_usage.dart';
 /// 消息数据模型，表示聊天中的一条消息
 ///
 /// 属性说明:
-/// - id: 消息唯一标识符
-/// - content: 消息文本内容
-/// - reasoningContent: AI思考过程内容（可选）
-/// - reasoningDurationMs: AI思考过程耗时（毫秒，可选）
-/// - tokenUsage: AI单轮回复的 Token 用量（可选）
-/// - isUser: 是否为用户发送的消息（true为用户，false为AI）
-/// - timestamp: 消息时间戳
-/// - status: 消息状态（发送中、已发送、错误）
-/// - attachments: 附件列表，支持文件、图片等
+/// 1. id: 消息唯一标识符
+/// 2. content: 消息文本内容
+/// 3. reasoningContent: AI思考过程内容（可选）
+/// 4. reasoningDurationMs: AI思考过程耗时（毫秒，可选）
+/// 5. tokenUsage: AI单轮回复的 Token 用量（可选）
+/// 6. isUser: 是否为用户发送的消息（true为用户，false为AI）
+/// 7. timestamp: 消息时间戳
+/// 8. status: 消息状态（发送中、已发送、错误）
+/// 9. attachments: 附件列表，支持文件、图片等
 ///
 /// 功能:
-/// - toJson/fromJson: 支持JSON序列化和反序列化
-/// - copyWith: 创建消息的副本并修改指定字段
+/// 1. toJson/fromJson: 支持JSON序列化和反序列化
+/// 2. copyWith: 创建消息的副本并修改指定字段
 class Message {
   static const Object _unset = Object();
 
@@ -233,8 +233,8 @@ class MessageToolCall {
   final bool running;
 
   /// 可选的工具可视化截图帧：
-  /// - 优先落盘到 `computer_use_previews/` 并保存轻量本地路径 [previewImagePath]；
-  /// - [previewImageBase64] 用于流式瞬态显示、跨设备同步传输与历史数据向后兼容。
+  /// 1. 优先落盘到 computer_use_previews/ 并保存轻量本地路径 [previewImagePath]；
+  /// 2. [previewImageBase64] 用于流式瞬态显示、跨设备同步传输与历史数据向后兼容。
   final String? previewImageBase64;
   final String? previewImagePath;
   final String? previewMimeType;
@@ -325,10 +325,10 @@ class MessageToolCall {
 /// 消息状态枚举，表示消息的发送状态
 ///
 /// 状态说明:
-/// - sending: 消息正在发送中（适用于AI响应流式输出）
-/// - sent: 消息已成功发送/接收
-/// - error: 消息发送/接收失败
-/// - stopped: 消息生成被用户手动停止
+/// 1. sending: 消息正在发送中（适用于AI响应流式输出）
+/// 2. sent: 消息已成功发送/接收
+/// 3. error: 消息发送/接收失败
+/// 4. stopped: 消息生成被用户手动停止
 enum MessageStatus { sending, sent, error, stopped }
 
 MessageStatus _parseMessageStatus(dynamic raw) {

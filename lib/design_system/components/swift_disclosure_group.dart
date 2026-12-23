@@ -8,7 +8,7 @@ import '../tokens/swift_shape.dart';
 import '../tokens/swift_tokens.dart';
 import 'swift_pressable.dart';
 
-/// SwiftUI `DisclosureGroup` 物理弹簧折叠容器。
+/// SwiftUI DisclosureGroup 物理弹簧折叠容器。
 ///
 /// 适用于 AI 思考过程（Reasoning）与工具调用（Tool Call）卡片：
 /// 展开/收起时同步驱动高度弹簧过渡、内容柔和淡入以及右侧/左侧箭头旋转。

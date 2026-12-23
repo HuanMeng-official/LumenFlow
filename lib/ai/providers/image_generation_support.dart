@@ -15,9 +15,9 @@ import '../transport/http_stream_utils.dart';
 const int _maxGeneratedImageDownloadBytes = 25 * 1024 * 1024;
 const Duration _defaultImageRequestTimeout = Duration(minutes: 4);
 
-/// 识别 OpenAI 及兼容平台的专用生图模型（需调用 `/images/generations` 或 `/images/edits`）。
+/// 识别 OpenAI 及兼容平台的专用生图模型（需调用 /images/generations 或 /images/edits）。
 ///
-/// 自动兼容聚合中转站的供应商前缀（例如 `OAI/gpt-image-1`、`openai/dall-e-3`）。
+/// 自动兼容聚合中转站的供应商前缀（例如 OAI/gpt-image-1、openai/dall-e-3）。
 bool isDedicatedOpenAiImageModel(String model) {
   final base = _extractBaseModelName(model);
   if (base.isEmpty) return false;
@@ -26,13 +26,13 @@ bool isDedicatedOpenAiImageModel(String model) {
   ).hasMatch(base);
 }
 
-/// 识别 Google Imagen 专用生图模型（需调用 `/models/<model>:predict`）。
+/// 识别 Google Imagen 专用生图模型（需调用 /models/{model}:predict）。
 bool isGeminiImagenModel(String model) {
   final base = _extractBaseModelName(model);
   return base.startsWith('imagen-') || base == 'imagen';
 }
 
-/// 识别 Google Gemini 原生多模态生图模型（Interactions API 传入 `response_modalities: ['text', 'image']`）。
+/// 识别 Google Gemini 原生多模态生图模型（Interactions API 传入 response_modalities: ['text', 'image']）。
 bool isGeminiNativeImageModel(String model) {
   final base = _extractBaseModelName(model);
   if (base.isEmpty || isGeminiImagenModel(base)) return false;
@@ -71,7 +71,7 @@ String _extractBaseModelName(String model) {
   return slash >= 0 ? stripped.substring(slash + 1) : stripped;
 }
 
-/// 解析 `data:image/png;base64,...` 形式的内联图片 URI。
+/// 解析 data:image/png;base64,... 形式的内联图片 URI。
 ({String base64Data, String mimeType})? parseImageDataUri(String? raw) {
   if (raw == null || raw.isEmpty) return null;
   final trimmed = raw.trim();
@@ -87,7 +87,7 @@ String _extractBaseModelName(String model) {
   return (base64Data: data, mimeType: mime);
 }
 
-/// 根据 OpenAI `output_format` 字段推断图片 MIME 类型。
+/// 根据 OpenAI output_format 字段推断图片 MIME 类型。
 String mimeTypeFromOutputFormat(String? outputFormat, {String fallback = 'image/png'}) {
   final normalized = (outputFormat ?? '').trim().toLowerCase();
   switch (normalized) {
@@ -127,7 +127,7 @@ String mimeTypeFromOutputFormat(String? outputFormat, {String fallback = 'image/
   return (prompt: '', referenceImages: const <AIMediaPart>[]);
 }
 
-/// OpenAI 及兼容网关的 `/images/generations` 与 `/images/edits` 客户端。
+/// OpenAI 及兼容网关的 /images/generations 与 /images/edits 客户端。
 class OpenAiImagesApiClient {
   OpenAiImagesApiClient({
     http.Client Function()? clientFactory,
@@ -211,8 +211,10 @@ class OpenAiImagesApiClient {
     final uri = resolveImagesUri(request.endpoint, isEdit: useEdit);
     final isGptImage = _isGptImageFamily(request.model);
     final requestedModeration = request.imageModeration?.trim().toLowerCase();
-    // 严格仅对 gpt-image-* 发送 moderation 参数，且仅在明确设置为 'low' 时透传，
-    // 绝不影响 dall-e-*、grok-2-image、flux、kolors、Gemini 等任何其他模型。
+    /*
+     * 严格仅对 gpt-image-* 发送 moderation 参数，且仅在明确设置为 'low' 时透传，
+     * 绝不影响 dall-e-*、grok-2-image、flux、kolors、Gemini 等任何其他模型。
+     */
     final initialModeration =
         (isGptImage && requestedModeration == 'low') ? 'low' : null;
 
@@ -455,7 +457,7 @@ class OpenAiImagesApiClient {
   }
 }
 
-/// Google Gemini Imagen `:predict` 端点客户端（`imagen-3*` / `imagen-4*`）。
+/// Google Gemini Imagen :predict 端点客户端（imagen-3* / imagen-4*）。
 class GeminiImagenApiClient {
   GeminiImagenApiClient({
     http.Client Function()? clientFactory,

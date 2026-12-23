@@ -16,7 +16,7 @@ class NotificationService {
   bool _isInitialized = false;
   Future<void>? _initFuture;
 
-  /// 应用是否在前台
+  // 应用是否在前台
   bool _isAppInForeground = true;
 
   /// 设置应用前台状态
@@ -53,8 +53,10 @@ class NotificationService {
     const initializationSettingsAndroid =
         AndroidInitializationSettings('@mipmap/ic_launcher');
 
-    // iOS / macOS 共用的 Darwin 配置。
-    // 初始化时会向用户请求通知权限（首次启动会弹出系统授权框）。
+    /*
+     * iOS / macOS 共用的 Darwin 配置。
+     * 初始化时会向用户请求通知权限（首次启动会弹出系统授权框）。
+     */
     const initializationSettingsDarwin = DarwinInitializationSettings();
 
     final initializationSettingsWindows = WindowsInitializationSettings(

@@ -9,8 +9,8 @@ class BackgroundTaskLease {
   final Future<void> Function(bool keepNotification) _onRelease;
 
   /// 原生后台保活服务/任务是否成功启动。
-  /// 在 Android 上为 true 且传入了 `useLiveUpdate: true` 时，前台服务已复用
-  /// Live Update 通知通道，无需再额外调用 `startLiveUpdate`。
+  /// 在 Android 上为 true 且传入了 useLiveUpdate: true 时，前台服务已复用
+  /// Live Update 通知通道，无需再额外调用 startLiveUpdate。
   final bool startedNative;
 
   bool _released = false;
@@ -24,12 +24,12 @@ class BackgroundTaskLease {
 
 /// 移动端后台执行保活服务。
 ///
-/// - **Android**：在 AI 流式生成期间启动轻量 `dataSync` 前台服务与 WakeLock，
+/// 1. Android：在 AI 流式生成期间启动轻量 dataSync 前台服务与 WakeLock，
 ///   防止切后台/锁屏后系统冻结进程并切断 TCP socket；在 Android 16+ 且启用
 ///   Live Update 时直接复用同一通知 ID，避免产生重复通知。
-/// - **iOS**：通过 `UIApplication.beginBackgroundTask` 向系统申请后台执行窗口，
+/// 2. iOS：通过 UIApplication.beginBackgroundTask 向系统申请后台执行窗口，
 ///   尽量让进行中的 AI 流式响应在切后台后平滑完成。
-/// - **桌面端**：空实现。
+/// 3. 桌面端：空实现。
 class BackgroundExecutionService {
   static final BackgroundExecutionService _instance =
       BackgroundExecutionService._internal();

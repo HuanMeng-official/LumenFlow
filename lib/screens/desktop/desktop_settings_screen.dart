@@ -39,7 +39,7 @@ class _SettingsNavItem {
 class DesktopSettingsScreen extends StatefulWidget {
   final DesktopSettingsCategory initialCategory;
 
-  /// 是否以内嵌于 `showSwiftModalWindow` 模态窗口的方式展示。
+  /// 是否以内嵌于 showSwiftModalWindow 模态窗口的方式展示。
   final bool inModal;
 
   const DesktopSettingsScreen({
@@ -276,9 +276,11 @@ class _DesktopSettingsScreenState extends State<DesktopSettingsScreen> {
       ),
     );
 
-    // 原生 macOS 系统设置标准分栏结构：
-    // 左侧导航栏承接整窗 Liquid Glass 透底材质；右侧详情页使用纯净实心分组画布，
-    // 避免在一大块透明玻璃上突兀漂浮白色卡片块。
+    /*
+     * 原生 macOS 系统设置标准分栏结构：
+     * 左侧导航栏承接整窗 Liquid Glass 透底材质；右侧详情页使用纯净实心分组画布，
+     * 避免在一大块透明玻璃上突兀漂浮白色卡片块。
+     */
     final body = Row(
       children: [
         if (widget.inModal)

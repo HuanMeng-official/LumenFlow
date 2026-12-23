@@ -2,12 +2,12 @@ import '../contracts/ai_tool.dart';
 
 /// Protocol era negotiated with an MCP server.
 enum McpProtocolEra {
-  /// MCP 2026-07-28+: stateless requests with `server/discover`, per-request
-  /// `_meta`, and `MCP-Protocol-Version` / `Mcp-Method` / `Mcp-Name` headers.
+  /// MCP 2026-07-28+: stateless requests with server/discover, per-request
+  /// _meta, and MCP-Protocol-Version / Mcp-Method / Mcp-Name headers.
   stateless,
 
-  /// MCP 2024-11-05 .. 2025-11-25: stateful `initialize` / `initialized`
-  /// handshake with optional `Mcp-Session-Id` session tracking.
+  /// MCP 2024-11-05 .. 2025-11-25: stateful initialize / initialized
+  /// handshake with optional Mcp-Session-Id session tracking.
   stateful,
 }
 

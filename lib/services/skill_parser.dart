@@ -54,11 +54,11 @@ class ParsedSkillPackage {
   final Map<String, String> metadata;
 }
 
-/// 解析单文件 `SKILL.md` 与标准 ZIP 技能包（兼容 Claude / Cursor / Antigravity 生态）。
+/// 解析单文件 SKILL.md 与标准 ZIP 技能包（兼容 Claude / Cursor / Antigravity 生态）。
 ///
 /// 安全策略：
-/// - 仅保留可读 UTF-8 文本文件，不执行任何脚本；
-/// - ZIP 解包前先校验中央目录，阻断符号链接、路径穿越、非 DEFLATE/STORE 算法及解压炸弹。
+/// 1. 仅保留可读 UTF-8 文本文件，不执行任何脚本；
+/// 2. ZIP 解包前先校验中央目录，阻断符号链接、路径穿越、非 DEFLATE/STORE 算法及解压炸弹。
 class SkillParser {
   const SkillParser._();
 
@@ -77,7 +77,7 @@ class SkillParser {
     'desktop.ini',
   };
 
-  /// 根据文件字节与文件名自动识别单文件 `.md` 或 `.zip` 技能包并解析。
+  /// 根据文件字节与文件名自动识别单文件 .md 或 .zip 技能包并解析。
   static ParsedSkillPackage parseBytes(
     List<int> bytes, {
     required String fileName,
@@ -100,7 +100,7 @@ class SkillParser {
     return parseMarkdownBytes(bytes, fallbackName: _baseNameWithoutExt(fileName));
   }
 
-  /// 解析单个 `SKILL.md`（或其他 `.md`）文件。
+  /// 解析单个 SKILL.md（或其他 .md）文件。
   static ParsedSkillPackage parseMarkdownBytes(
     List<int> bytes, {
     String fallbackName = '',
@@ -126,7 +126,7 @@ class SkillParser {
     );
   }
 
-  /// 解析标准 ZIP 技能包（支持根目录直接含 `SKILL.md` 或外包单层文件夹 `<dir>/SKILL.md`）。
+  /// 解析标准 ZIP 技能包（支持根目录直接含 SKILL.md 或外包单层文件夹 {dir}/SKILL.md）。
   static ParsedSkillPackage parseZipBytes(
     List<int> bytes, {
     String fallbackName = '',
@@ -257,7 +257,7 @@ class SkillParser {
     );
   }
 
-  /// 解析已有 `SKILL.md` 内容并生成规范元数据（用于缺失 `index.json` 时的重建）。
+  /// 解析已有 SKILL.md 内容并生成规范元数据（用于缺失 index.json 时的重建）。
   static ParsedSkillPackage parseExistingMarkdown({
     required String id,
     required String skillMarkdown,
@@ -355,7 +355,7 @@ class SkillParser {
     );
   }
 
-  /// 轻量解析 YAML Frontmatter（支持单行标量、引号字符串与 `|` / `>` 多行块）。
+  // 轻量解析 YAML Frontmatter（支持单行标量、引号字符串与 | / > 多行块）。
   static ({Map<String, String> fields, String body}) _parseFrontmatter(
     String text,
   ) {
@@ -441,7 +441,7 @@ class SkillParser {
       }
 
       if (rawValue.isEmpty) {
-        // 可能是 `metadata:` 嵌套块，向下扫描两层提取常见 author/version。
+        // 可能是 metadata: 嵌套块，向下扫描两层提取常见 author/version。
         i++;
         if (key == 'metadata') {
           while (i < fmLines.length) {

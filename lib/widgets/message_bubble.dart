@@ -49,8 +49,10 @@ class CodeBlockBuilder extends MarkdownElementBuilder {
     TextStyle? preferredStyle,
     TextStyle? parentStyle,
   ) {
-    // 获取代码块内容，并去掉 Markdown 自带的末尾换行，
-    // 否则渲染出来会多一个空行。
+    /*
+     * 获取代码块内容，并去掉 Markdown 自带的末尾换行，
+     * 否则渲染出来会多一个空行。
+     */
     final codeContent = _getElementTextContent(element)
         .replaceAll('\r\n', '\n')
         .replaceAll('\r', '\n')
@@ -122,7 +124,7 @@ class CodeBlockBuilder extends MarkdownElementBuilder {
   }
 }
 
-/// 带有复制按钮的代码块组件
+// 带有复制按钮的代码块组件
 class _CodeBlockWithCopyButton extends StatefulWidget {
   final String codeContent;
   final String language;
@@ -426,10 +428,12 @@ class MessageBubble extends StatefulWidget {
   State<MessageBubble> createState() => _MessageBubbleState();
 }
 
-/// 消息气泡状态，支持缓存机制
-///
-/// 使用 AutomaticKeepAliveClientMixin 确保滚动时 widget 不会被销毁
-/// 避免重复渲染 Markdown 和重新加载用户头像
+/*
+ * 消息气泡状态，支持缓存机制
+ *
+ * 使用 AutomaticKeepAliveClientMixin 确保滚动时 widget 不会被销毁
+ * 避免重复渲染 Markdown 和重新加载用户头像
+ */
 class _MessageBubbleState extends State<MessageBubble>
     with AutomaticKeepAliveClientMixin {
   bool _isReasoningExpanded = false;
@@ -1920,7 +1924,7 @@ class _MessageBubbleState extends State<MessageBubble>
   }
 }
 
-/// 思考区里的一次工具调用，可展开查看参数与结果。
+// 思考区里的一次工具调用，可展开查看参数与结果。
 class _ToolCallView extends StatefulWidget {
   const _ToolCallView({
     super.key,
@@ -1944,7 +1948,7 @@ class _ToolCallViewState extends State<_ToolCallView> {
   bool _expanded = false;
   bool _showFullResult = false;
 
-  /// 为过长的工具结果生成预览片段，避免在消息列表内嵌套纵向滚动容器抢占桌面滚轮。
+  // 为过长的工具结果生成预览片段，避免在消息列表内嵌套纵向滚动容器抢占桌面滚轮。
   ({String text, bool truncated}) _formatResultPreview(String text) {
     final lines = text.split('\n');
     var truncated = false;
@@ -2209,7 +2213,7 @@ class _ToolCallViewState extends State<_ToolCallView> {
   }
 }
 
-/// 消息操作表（移动端长按 / 选中消息菜单）顶部的 Token 用量明细卡片。
+// 消息操作表（移动端长按 / 选中消息菜单）顶部的 Token 用量明细卡片。
 class _TokenUsageSheetHeader extends StatelessWidget {
   const _TokenUsageSheetHeader({required this.usage});
 

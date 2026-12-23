@@ -44,10 +44,10 @@ typedef GrowthTransitionCallback =
     void Function(GrowthEvaluationResult result);
 
 /// 滚动记忆编排：
-/// - 校验现有记忆的覆盖边界和内容指纹；
-/// - 发送前补齐必须覆盖的旧消息；
-/// - 回复完成后后台提前覆盖，减少下一次发送的等待；
-/// - 模型输出异常时保留已有记忆，绝不写入半成品。
+/// 1. 校验现有记忆的覆盖边界和内容指纹；
+/// 2. 发送前补齐必须覆盖的旧消息；
+/// 3. 回复完成后后台提前覆盖，减少下一次发送的等待；
+/// 4. 模型输出异常时保留已有记忆，绝不写入半成品。
 class MemoryService {
   MemoryService({
     required this.store,
@@ -74,8 +74,10 @@ class MemoryService {
   final DateTime Function() _clock;
   final String Function(String prefix) _idGenerator;
 
-  // 静态锁：发送前 ensure 和回复后后台更新可能来自不同 MemoryService 实例，
-  // 必须按会话串行，否则会并发写同一份记忆。
+  /*
+   * 静态锁：发送前 ensure 和回复后后台更新可能来自不同 MemoryService 实例，
+   * 必须按会话串行，否则会并发写同一份记忆。
+   */
   static final Map<String, Future<void>> _locks = {};
   static int _idCounter = 0;
 
@@ -213,8 +215,10 @@ class MemoryService {
       if (growthDue && eligible.length > target) {
         target = eligible.length;
       } else if (required > 0) {
-        // 后台提前覆盖可以吃掉一部分原文窗口做缓冲，但至少留最新一条原文；
-        // 否则最新回复会同时出现在“记忆”和“最近对话”里，浪费 token。
+        /*
+         * 后台提前覆盖可以吃掉一部分原文窗口做缓冲，但至少留最新一条原文；
+         * 否则最新回复会同时出现在“记忆”和“最近对话”里，浪费 token。
+         */
         final maxTarget = eligible.length - 1;
         if (target > maxTarget && maxTarget >= required) {
           target = maxTarget;
@@ -363,7 +367,7 @@ class MemoryService {
         .toList(growable: false);
   }
 
-  /// 返回记忆实际覆盖的消息条数；-1 表示边界缺失或指纹不匹配，需要重建。
+  // 返回记忆实际覆盖的消息条数；-1 表示边界缺失或指纹不匹配，需要重建。
   int _coveredCount(ConversationMemory memory, List<Message> eligible) {
     final boundary = memory.coveredUntilMessageId;
     if (boundary == null) {
@@ -384,7 +388,7 @@ class MemoryService {
     return index + 1;
   }
 
-  /// 重建记忆时清空消息压缩账本；若用户已锁定成长，保留当前锁定的阶段与数值。
+  // 重建记忆时清空消息压缩账本；若用户已锁定成长，保留当前锁定的阶段与数值。
   ConversationMemory _resetForRebuild(ConversationMemory previous) {
     final roleplay = previous.roleplay;
     if (roleplay != null && roleplay.growthLocked) {

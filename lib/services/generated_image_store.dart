@@ -9,12 +9,12 @@ import '../models/attachment.dart';
 import '../utils/path_utils.dart';
 import 'background_compute_worker.dart';
 
-/// 将 AI 模型生成的图片（Base64）在后台 Isolate 解码并落盘到受管 `attachments/` 目录。
+/// 将 AI 模型生成的图片（Base64）在后台 Isolate 解码并落盘到受管 attachments/ 目录。
 ///
 /// 复用标准 [AttachmentType.image] 附件体系，因此自动享有：
-/// - SQLite `attachments` 表持久化（无需额外建表）；
-/// - 删除会话时自动清理未引用图片文件；
-/// - 整库备份/跨设备归档/手机连接自动同步与路径重映射。
+/// 1. SQLite attachments 表持久化（无需额外建表）；
+/// 2. 删除会话时自动清理未引用图片文件；
+/// 3. 整库备份/跨设备归档/手机连接自动同步与路径重映射。
 class GeneratedImageStore {
   GeneratedImageStore._();
 
@@ -27,7 +27,7 @@ class GeneratedImageStore {
     return 'png';
   }
 
-  /// 将 Base64 图片解码并写入受管 `attachments/` 目录，返回可直接挂载到消息上的 [Attachment]。
+  /// 将 Base64 图片解码并写入受管 attachments/ 目录，返回可直接挂载到消息上的 [Attachment]。
   static Future<Attachment?> saveGeneratedImage({
     required String base64Data,
     String mimeType = 'image/png',

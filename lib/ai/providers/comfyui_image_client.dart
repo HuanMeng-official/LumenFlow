@@ -91,7 +91,7 @@ class ComfyUiConfig {
   }
 
   /// 校验用户提供的自定义工作流是否为有效的 ComfyUI API 格式 JSON。
-  /// 返回 `null` 表示合法；非空字符串为错误原因标识。
+  /// 返回 null 表示合法；非空字符串为错误原因标识。
   static String? validateApiWorkflowJson(String raw) {
     final trimmed = raw.trim();
     if (trimmed.isEmpty) return 'empty';
@@ -260,7 +260,7 @@ class ComfyUiImageClient {
     );
   }
 
-  /// 获取 ComfyUI 已安装的 Checkpoint 模型列表（优先 `/models/checkpoints`，兼容回退 `/object_info/CheckpointLoaderSimple`）。
+  /// 获取 ComfyUI 已安装的 Checkpoint 模型列表（优先 /models/checkpoints，兼容回退 /object_info/CheckpointLoaderSimple）。
   Future<List<String>> fetchCheckpoints(
     String baseUrl, {
     Duration timeout = const Duration(seconds: 8),
@@ -321,7 +321,7 @@ class ComfyUiImageClient {
     return const [];
   }
 
-  /// 上传参考图至 ComfyUI `input/` 目录（用于自定义工作流图生图）。
+  /// 上传参考图至 ComfyUI input/ 目录（用于自定义工作流图生图）。
   Future<String> uploadReferenceImage(
     String baseUrl,
     AIMediaPart imagePart,
@@ -648,7 +648,7 @@ class ComfyUiImageClient {
     return rounded < 64 ? 64 : rounded;
   }
 
-  /// 构建最终提交给 ComfyUI `/prompt` 的 API 格式工作流 Map。
+  /// 构建最终提交给 ComfyUI /prompt 的 API 格式工作流 Map。
   static Map<String, dynamic> buildWorkflowPayload({
     required ComfyUiConfig config,
     required String prompt,

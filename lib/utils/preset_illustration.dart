@@ -5,10 +5,10 @@ import 'package:path/path.dart' as path;
 
 import '../models/prompt_preset.dart';
 
-/// 内置角色卡的立绘资源路径（相对 `assets/prompt/`）。
+/// 内置角色卡的立绘资源路径（相对 assets/prompt/）。
 ///
-/// 优先使用预设里显式声明的 `illustration_file`；旧内置数据没有该字段时，
-/// 回退到 `characters/img/illustration/<角色卡文件名>.png`。
+/// 优先使用预设里显式声明的 illustration_file；旧内置数据没有该字段时，
+/// 回退到 characters/img/illustration/<角色卡文件名>.png。
 String? builtInIllustrationAssetPath(PromptPreset preset) {
   final explicit = preset.illustrationFile?.trim();
   if (explicit != null && explicit.isNotEmpty) return explicit;

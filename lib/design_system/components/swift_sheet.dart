@@ -7,7 +7,7 @@ import '../tokens/swift_tokens.dart';
 import 'swift_material_surface.dart';
 import 'swift_pressable.dart';
 
-/// 移动端 Sheet 高度档位（对齐 SwiftUI `.presentationDetents`）
+/// 移动端 Sheet 高度档位（对齐 SwiftUI .presentationDetents）
 enum SwiftSheetDetent {
   /// 约 56% 屏高
   medium(0.56),
@@ -223,8 +223,10 @@ class _SwiftSheetContainerState extends State<_SwiftSheetContainer>
           final minLayoutHeight =
               (screenHeight * widget.detents.first.fraction)
                   .clamp(160.0, screenHeight);
-          // 展开/收起或下拉关闭低于最低档位时保持内部布局高度不变，改为整体向下位移，
-          // 彻底避免高度逼近 0 时内部 Column / Header 出现 RenderFlex overflow。
+          /*
+           * 展开/收起或下拉关闭低于最低档位时保持内部布局高度不变，改为整体向下位移，
+           * 彻底避免高度逼近 0 时内部 Column / Header 出现 RenderFlex overflow。
+           */
           final layoutHeight =
               visibleHeight < minLayoutHeight ? minLayoutHeight : visibleHeight;
           final translateY = (layoutHeight - visibleHeight).clamp(
@@ -281,8 +283,8 @@ class _SwiftSheetContainerState extends State<_SwiftSheetContainer>
 
 /// 桌面端居中 macOS 风格模态 Sheet 窗口（用于设置中心、模型选择、角色检视等）。
 ///
-/// 采用 `SwiftRadius.xl`（28px）超椭圆容器 + `SwiftSpring.smooth` 缩放淡入，
-/// 附带右上角/自定义关闭能力以及 `Esc` 快捷键退出。
+/// 采用 SwiftRadius.xl（28px）超椭圆容器 + SwiftSpring.smooth 缩放淡入，
+/// 附带右上角/自定义关闭能力以及 Esc 快捷键退出。
 Future<T?> showSwiftModalWindow<T>({
   required BuildContext context,
   required WidgetBuilder builder,

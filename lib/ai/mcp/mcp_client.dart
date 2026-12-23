@@ -22,10 +22,10 @@ abstract class McpConnection {
 
 /// Dual-era MCP client over Streamable HTTP JSON-RPC 2.0.
 ///
-/// Prefers the stateless `2026-07-28` protocol (`server/discover`, per-request
-/// `_meta`, `MCP-Protocol-Version` / `Mcp-Method` / `Mcp-Name` headers) and
-/// falls back automatically to stateful `2025-11-25`..`2024-11-05` handshakes
-/// (`initialize` + `notifications/initialized` + `Mcp-Session-Id`).
+/// Prefers the stateless 2026-07-28 protocol (server/discover, per-request
+/// _meta, MCP-Protocol-Version / Mcp-Method / Mcp-Name headers) and
+/// falls back automatically to stateful 2025-11-25..2024-11-05 handshakes
+/// (initialize + notifications/initialized + Mcp-Session-Id).
 class McpClient implements McpConnection {
   McpClient({
     required this.config,
@@ -468,8 +468,10 @@ class McpClient implements McpConnection {
     return null;
   }
 
-  /// Determines whether a failed `server/discover` probe should fall back to
-  /// stateful `initialize`, and if so, which legacy version to request.
+  /*
+   * Determines whether a failed server/discover probe should fall back to
+   * stateful initialize, and if so, which legacy version to request.
+   */
   String? _resolveFallbackVersion(McpException error) {
     if (error.code == _unsupportedProtocolVersionCode) {
       final data = error.data;
@@ -511,7 +513,7 @@ class McpClient implements McpConnection {
     return null;
   }
 
-  /// Retries once after a stateful server reports that the session has expired.
+  // Retries once after a stateful server reports that the session has expired.
   Future<T> _withSessionRetry<T>(Future<T> Function() action) async {
     final wasStateful = _protocolEra == McpProtocolEra.stateful;
     try {

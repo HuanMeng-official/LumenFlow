@@ -7,8 +7,8 @@ import 'shell_environment.dart';
 /// 桌面端 Computer Use（屏幕观察与键鼠控制）运行环境探测结果。
 ///
 /// 安全与平台约束：
-/// - 仅在桌面平台（Windows / macOS / Linux）启用；
-/// - Android / iOS 永远返回 [isSupported] = `false`，绝不暴露工具定义。
+/// 1. 仅在桌面平台（Windows / macOS / Linux）启用；
+/// 2. Android / iOS 永远返回 [isSupported] = false，绝不暴露工具定义。
 class ComputerUseEnvironment {
   const ComputerUseEnvironment({
     required this.platform,
@@ -28,10 +28,10 @@ class ComputerUseEnvironment {
   final String? screenshotExecutable;
   final String? inputExecutable;
 
-  /// Linux Wayland 下可选的原生 Unicode 文本输入工具（如 `wtype`）。
+  /// Linux Wayland 下可选的原生 Unicode 文本输入工具（如 wtype）。
   final String? textInputExecutable;
 
-  /// Linux Wayland 下可选的剪贴板工具（如 `wl-copy`，用于无 `wtype` 时的中文粘贴回退）。
+  /// Linux Wayland 下可选的剪贴板工具（如 wl-copy，用于无 wtype 时的中文粘贴回退）。
   final String? clipboardExecutable;
 
   final String screenshotBackend;

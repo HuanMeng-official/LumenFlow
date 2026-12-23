@@ -5,11 +5,11 @@ import '../../services/skill_service.dart';
 import '../contracts/ai_tool.dart';
 import '../contracts/ai_tool_executor.dart';
 
-/// 供 AI 按需加载已启用技能（`SKILL.md`）及其附带参考文档的内置工具。
+/// 供 AI 按需加载已启用技能（SKILL.md）及其附带参考文档的内置工具。
 ///
 /// 采用渐进式披露模式：
-/// - `builtin__load_skill`：读取指定技能的完整 `SKILL.md` 指令与附带文档列表；
-/// - `builtin__read_skill_resource`：读取该技能目录下的某份只读纯文本文档。
+/// 1. builtin__load_skill：读取指定技能的完整 SKILL.md 指令与附带文档列表；
+/// 2. builtin__read_skill_resource：读取该技能目录下的某份只读纯文本文档。
 class BuiltInSkillTool implements AIToolExecutor {
   BuiltInSkillTool({
     required this.skillService,

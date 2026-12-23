@@ -29,9 +29,9 @@ class ConversationModelSelection {
 
 /// 展示会话级平台/模型选择器。
 ///
-/// - 只有一个可用平台时，桌面端用就地 Popover，移动端用底部 ActionSheet，保持最简；
-/// - 有多个已配置平台时，展示带平台切换胶囊条的紧凑面板，支持跨平台为当前会话绑定模型；
-/// - 若当前会话已有独立绑定，提供「跟随全局默认」一键重置项。
+/// 1. 只有一个可用平台时，桌面端用就地 Popover，移动端用底部 ActionSheet，保持最简；
+/// 2. 有多个已配置平台时，展示带平台切换胶囊条的紧凑面板，支持跨平台为当前会话绑定模型；
+/// 3. 若当前会话已有独立绑定，提供「跟随全局默认」一键重置项。
 Future<ConversationModelSelection?> showConversationModelPicker({
   required BuildContext context,
   BuildContext? anchorContext,

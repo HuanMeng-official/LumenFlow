@@ -27,17 +27,17 @@ class ChatCompletionsProfile {
   final ChatHeadersBuilder? headersBuilder;
   final ChatReasoningReader? reasoningReader;
 
-  /// Whether assistant history must replay `reasoning_content`.
+  /// Whether assistant history must replay reasoning_content.
   final bool replaysReasoningContent;
 
-  /// When true, only replay `reasoning_content` if non-empty (safer for
+  /// When true, only replay reasoning_content if non-empty (safer for
   /// multi-model aggregators / generic OpenAI-compatible servers).
   final bool omitEmptyReasoningReplay;
 
-  /// Some providers reject `tool_choice` while thinking is enabled.
+  /// Some providers reject tool_choice while thinking is enabled.
   final bool supportsToolChoiceWithThinking;
 
-  /// Whether streaming requests can send `stream_options: {include_usage: true}`.
+  /// Whether streaming requests can send stream_options: {include_usage: true}.
   final bool supportsStreamUsageOption;
 
   /// Multimodal capability flags for OpenAI Chat Completions variants.
@@ -116,9 +116,11 @@ Map<String, dynamic> _kimiThinking(AIRequest request) {
 }
 
 double? _kimiTemperature(AIRequest request) {
-  // Kimi K2.5+/K3 models reject custom temperature values with 400
-  // invalid_request_error; omitting temperature lets the server apply the
-  // model's required value.
+  /*
+   * Kimi K2.5+/K3 models reject custom temperature values with 400
+   * invalid_request_error; omitting temperature lets the server apply the
+   * model's required value.
+   */
   if (_isKimiFixedTemperatureModel(request.model)) {
     return null;
   }
@@ -193,8 +195,10 @@ Map<String, dynamic> _siliconFlowThinking(AIRequest request) {
 }
 
 Map<String, dynamic> _otherThinking(AIRequest request) {
-  // Generic OpenAI-compatible gateways often reject non-standard fields in
-  // default mode; only send enable_thinking when the user explicitly opts in.
+  /*
+   * Generic OpenAI-compatible gateways often reject non-standard fields in
+   * default mode; only send enable_thinking when the user explicitly opts in.
+   */
   if (!request.thinkingMode) return const {};
   return const {'enable_thinking': true};
 }

@@ -9,7 +9,7 @@ enum AvatarFrameCategory {
 
 /// 全局内置动态头像框预设。
 ///
-/// 全部采用纯 Flutter `CustomPainter` 矢量绘制，无需额外位图资源，
+/// 全部采用纯 Flutter CustomPainter 矢量绘制，无需额外位图资源，
 /// 在任意尺寸（侧栏、聊天气泡、设置页、个人资料页）均保持清晰锐利。
 enum AvatarFrame {
   none(

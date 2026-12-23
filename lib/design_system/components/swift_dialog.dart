@@ -232,12 +232,12 @@ class SwiftBackButton extends StatelessWidget {
   }
 }
 
-/// 统一的 iOS 26 / macOS 26 悬浮 Liquid Glass 胶囊导航栏（实现 `ObstructingPreferredSizeWidget`）。
+/// 统一的 iOS 26 / macOS 26 悬浮 Liquid Glass 胶囊导航栏（实现 ObstructingPreferredSizeWidget）。
 ///
 /// 相比旧版贴边平铺白条：
-/// - 左侧返回钮、中间标题与右侧操作区各自包裹于真实折射 Liquid Glass 悬浮胶囊中；
-/// - `shouldFullyObstruct` 恒为 `false`，列表与内容可全出血滚至屏幕顶端并从胶囊之间及背后透出折射；
-/// - 始终仅显示纯 `<` 返回图标，不显示冗长上一页文字。
+/// 1. 左侧返回钮、中间标题与右侧操作区各自包裹于真实折射 Liquid Glass 悬浮胶囊中；
+/// 2. shouldFullyObstruct 恒为 false，列表与内容可全出血滚至屏幕顶端并从胶囊之间及背后透出折射；
+/// 3. 始终仅显示纯 < 返回图标，不显示冗长上一页文字。
 class SwiftGlassNavigationBar extends StatelessWidget
     implements ObstructingPreferredSizeWidget {
   final Widget? leading;
@@ -313,8 +313,10 @@ class SwiftGlassNavigationBar extends StatelessWidget
           )
         : null;
 
-    // macOS 26 / iOS 26 液态玻璃规范：实心主操作按钮（保存/确认/导入等）本身即为独立悬浮胶囊，
-    // 外圈不再套一层玻璃边框；纯图标或次级文本操作才包裹于液态玻璃胶囊内。
+    /*
+     * macOS 26 / iOS 26 液态玻璃规范：实心主操作按钮（保存/确认/导入等）本身即为独立悬浮胶囊，
+     * 外圈不再套一层玻璃边框；纯图标或次级文本操作才包裹于液态玻璃胶囊内。
+     */
     final bool shouldWrapTrailing = wrapTrailingInGlass ??
         !(trailing is SwiftButton &&
             ((trailing! as SwiftButton).style == SwiftButtonStyle.filled ||
@@ -393,7 +395,7 @@ class SwiftGlassNavigationBar extends StatelessWidget
 
 /// 统一的 Apple Vibrancy 磨砂半透明导航栏工厂。
 ///
-/// 始终只显示纯 `<` 返回图标（不显示「< 设置」「< 对话记录」等冗长上一页文字）。
+/// 始终只显示纯 < 返回图标（不显示「< 设置」「< 对话记录」等冗长上一页文字）。
 ObstructingPreferredSizeWidget buildSwiftNavigationBar(
   BuildContext context, {
   Widget? leading,
@@ -415,8 +417,8 @@ ObstructingPreferredSizeWidget buildSwiftNavigationBar(
 /// 专为磨砂玻璃弹窗打造的半透明内嵌输入框（对齐 iOS Alert 输入槽视觉）。
 ///
 /// 避免纯白实体输入框贴在毛玻璃上显得突兀：
-/// - 采用半透明微凹槽填充（亮色白玻璃 38% / 暗色黑玻璃 26%）+ 0.5px 细边框；
-/// - 聚焦时平滑过渡为柔和强调色细边，字号与内边距紧凑贴合原生 iOS Alert 比例。
+/// 1. 采用半透明微凹槽填充（亮色白玻璃 38% / 暗色黑玻璃 26%）+ 0.5px 细边框；
+/// 2. 聚焦时平滑过渡为柔和强调色细边，字号与内边距紧凑贴合原生 iOS Alert 比例。
 class SwiftDialogTextField extends StatefulWidget {
   final TextEditingController controller;
   final String? placeholder;
@@ -505,12 +507,12 @@ class SwiftDialogAction {
   });
 }
 
-/// 原生 iOS / SwiftUI `.alert()` 风格磨砂弹窗。
+/// 原生 iOS / SwiftUI .alert() 风格磨砂弹窗。
 ///
 /// 还原苹果原生 Alert 的核心视觉与动效特征：
-/// - 270px 经典宽度（含自定义输入内容时放宽至 296px）、14px 连续超椭圆磨砂材质；
-/// - 正文区与操作区由 0.5px 贯穿发丝线分隔，双按钮由 0.5px 竖线平分、44px 满格纯文字点击反馈；
-/// - iOS 标志性的 `1.10 → 1.0` 弹簧落定入场动画 + `Esc` 快捷关闭。
+/// 1. 270px 经典宽度（含自定义输入内容时放宽至 296px）、14px 连续超椭圆磨砂材质；
+/// 2. 正文区与操作区由 0.5px 贯穿发丝线分隔，双按钮由 0.5px 竖线平分、44px 满格纯文字点击反馈；
+/// 3. iOS 标志性的 1.10 → 1.0 弹簧落定入场动画 + Esc 快捷关闭。
 Future<T?> showSwiftAlertDialog<T>({
   required BuildContext context,
   required String title,
@@ -847,11 +849,11 @@ class SwiftActionSheetAction {
   }) : assert(label != null || child != null);
 }
 
-/// 原生 iOS 风格 Vibrancy 磨砂底部操作表（替代陈旧发灰的 `CupertinoActionSheet`）。
+/// 原生 iOS 风格 Vibrancy 磨砂底部操作表（替代陈旧发灰的 CupertinoActionSheet）。
 ///
-/// 采用与 `showSwiftAlertDialog` 完全一致的 Apple 玻璃光学材质：
-/// - 轻盈 24% 遮罩 + 鲜活度提亮实时毛玻璃 + 镜面高光亮边 + 0.5px 贯穿发丝分割线；
-/// - 独立底部取消玻璃胶囊 + `SwiftSpring.snappy` 底部弹簧滑入 + `Esc` 快捷关闭。
+/// 采用与 showSwiftAlertDialog 完全一致的 Apple 玻璃光学材质：
+/// 1. 轻盈 24% 遮罩 + 鲜活度提亮实时毛玻璃 + 镜面高光亮边 + 0.5px 贯穿发丝分割线；
+/// 2. 独立底部取消玻璃胶囊 + SwiftSpring.snappy 底部弹簧滑入 + Esc 快捷关闭。
 Future<T?> showSwiftActionSheet<T>({
   required BuildContext context,
   String? title,

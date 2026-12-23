@@ -19,7 +19,7 @@ class LumenflowInvalidPassphraseException extends FormatException {
   ]);
 }
 
-/// `.lumenflow` v2.1 外层 `manifest.json` 中的 `encryption` 元数据块。
+/// .lumenflow v2.1 外层 manifest.json 中的 encryption 元数据块。
 class LumenflowEncryptionMetadata {
   const LumenflowEncryptionMetadata({
     required this.algorithm,
@@ -112,7 +112,7 @@ class LumenflowEncryptionMetadata {
   }
 }
 
-/// `.lumenflow` v2.1 口令加解密原语（PBKDF2-HMAC-SHA256 + AES-256-GCM）。
+/// .lumenflow v2.1 口令加解密原语（PBKDF2-HMAC-SHA256 + AES-256-GCM）。
 ///
 /// KDF 派生与 AEAD 加解密均在独立 Isolate 中执行，避免阻塞 Flutter 主线程动画。
 class LumenflowArchiveCrypto {
@@ -181,7 +181,7 @@ class LumenflowArchiveCrypto {
     return (metadata: metadata, ciphertextWithTag: ciphertextWithTag);
   }
 
-  /// 使用用户口令加密内层归档字节，返回 `encryption` 元数据与 `ciphertext || tag`。
+  /// 使用用户口令加密内层归档字节，返回 encryption 元数据与 ciphertext || tag。
   static Future<
     ({LumenflowEncryptionMetadata metadata, Uint8List ciphertextWithTag})
   >
@@ -264,7 +264,7 @@ class LumenflowArchiveCrypto {
     );
   }
 
-  /// 使用用户口令解密 `ciphertext || tag` 并验证 GCM 认证标签与 AAD。
+  /// 使用用户口令解密 ciphertext || tag 并验证 GCM 认证标签与 AAD。
   static Future<Uint8List> decrypt({
     required List<int> ciphertextWithTag,
     required LumenflowEncryptionMetadata metadata,

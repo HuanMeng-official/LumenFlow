@@ -9,17 +9,17 @@ import '../tokens/swift_tokens.dart';
 
 /// 当前是否为默认使用 ANGLE/OpenGLES 后端的桌面平台（Windows / Linux）。
 ///
-/// 这些平台默认采用 `GlassQuality.standard` 以保障毫秒级冷启动，同时支持在外观设置中
-/// 手动开启「高级 3D 液态玻璃折射」升级到 `GlassQuality.premium`。
+/// 这些平台默认采用 GlassQuality.standard 以保障毫秒级冷启动，同时支持在外观设置中
+/// 手动开启「高级 3D 液态玻璃折射」升级到 GlassQuality.premium。
 bool get isDesktopAngleGlassPlatform =>
     !kIsWeb &&
     (defaultTargetPlatform == TargetPlatform.windows ||
         defaultTargetPlatform == TargetPlatform.linux);
 
-/// Windows / Linux 上用户是否主动开启了高级 3D 液态玻璃折射（`GlassQuality.premium`）。
+/// Windows / Linux 上用户是否主动开启了高级 3D 液态玻璃折射（GlassQuality.premium）。
 ///
-/// 冷启动首帧始终以 `false` 渲染以确保秒开不白屏；若用户已保存开启，首帧上屏后会在后台
-/// 预热完多通道着色器再自动置为 `true` 平滑升级。
+/// 冷启动首帧始终以 false 渲染以确保秒开不白屏；若用户已保存开启，首帧上屏后会在后台
+/// 预热完多通道着色器再自动置为 true 平滑升级。
 final ValueNotifier<bool> desktopPremiumGlass = ValueNotifier<bool>(false);
 
 /// 将 [desktopPremiumGlass] 注入整棵组件树，使切换 2D/3D 液态玻璃时无需重建应用根节点。
@@ -39,11 +39,11 @@ class SwiftGlassQualityScope extends InheritedNotifier<ValueNotifier<bool>> {
 
 /// 解析当前平台与作用域允许的最高液态玻璃渲染质量。
 ///
-/// - iOS / macOS / Android（原生 Metal / Vulkan）默认启用 `GlassQuality.premium`；
-/// - Windows / Linux（Impeller ANGLE OpenGLESSDF）默认使用 `GlassQuality.standard`，
-///   当用户通过 [desktopPremiumGlass] 主动开启高级 3D 折射时返回 `GlassQuality.premium`；
-/// - Web 始终限制在 `GlassQuality.standard`；
-/// - 若上层存在 `GlassAdaptiveScope` 且未处于桌面手动高级覆盖模式，则进一步受限于自适应帧率上限。
+/// 1. iOS / macOS / Android（原生 Metal / Vulkan）默认启用 GlassQuality.premium；
+/// 2. Windows / Linux（Impeller ANGLE OpenGLESSDF）默认使用 GlassQuality.standard，
+///   当用户通过 [desktopPremiumGlass] 主动开启高级 3D 折射时返回 GlassQuality.premium；
+/// 3. Web 始终限制在 GlassQuality.standard；
+/// 4. 若上层存在 GlassAdaptiveScope 且未处于桌面手动高级覆盖模式，则进一步受限于自适应帧率上限。
 GlassQuality resolveSwiftGlassQuality(
   BuildContext context, {
   GlassQuality desired = GlassQuality.premium,
@@ -78,7 +78,7 @@ GlassQuality resolveSwiftGlassQuality(
 
 /// 标识当前子树直接承载在半透明 Liquid Glass 表面之上（如侧栏检视器、独立悬浮模态窗等）。
 ///
-/// 在该作用域内，`SwiftCard` 与 `SettingsSection` 自动切换为半透明磨砂玻璃凹槽底色，
+/// 在该作用域内，SwiftCard 与 SettingsSection 自动切换为半透明磨砂玻璃凹槽底色，
 /// 与外层液态玻璃融为一体，避免出现“透明玻璃上突兀贴纯白实心块”的割裂感。
 class SwiftGlassScope extends InheritedWidget {
   final bool enabled;
@@ -117,7 +117,7 @@ class SwiftGlassScope extends InheritedWidget {
       enabled != oldWidget.enabled;
 }
 
-/// 构造 Apple `UIVisualEffectView` 风格的高斯模糊 + 鲜活度（Vibrancy）滤镜。
+/// 构造 Apple UIVisualEffectView 风格的高斯模糊 + 鲜活度（Vibrancy）滤镜。
 ///
 /// 用于全宽贴边条状表面（无倒角玻璃边）的实时磨砂渲染。
 ImageFilter buildSwiftGlassFilter(
@@ -162,7 +162,7 @@ class _SwiftSharedGlassLayerScope extends InheritedWidget {
       tier != oldWidget.tier || showShadow != oldWidget.showShadow;
 }
 
-/// 构造指定材质层级与渲染质量对应的 `LiquidGlassSettings` 光学配方。
+/// 构造指定材质层级与渲染质量对应的 LiquidGlassSettings 光学配方。
 LiquidGlassSettings buildSwiftMaterialGlassSettings({
   required bool isDark,
   required SwiftMaterialTier tier,
@@ -287,9 +287,11 @@ LiquidGlassSettings buildSwiftMaterialGlassSettings({
     return tuned;
   }
 
-  // 真正的 Apple Liquid Glass 光学配方：低雾度高通透 + 球面折射倒角 + Fresnel 镜面高光 + 微色散。
-  // ultraThin / thin 省去昂贵的双通道 frost，仅保留单通道 blur + 3D 球面折射；
-  // regular / elevated / sidebar 响应 GlassAdaptiveScope.frostEnabled 步进降载。
+  /*
+   * 真正的 Apple Liquid Glass 光学配方：低雾度高通透 + 球面折射倒角 + Fresnel 镜面高光 + 微色散。
+   * ultraThin / thin 省去昂贵的双通道 frost，仅保留单通道 blur + 3D 球面折射；
+   * regular / elevated / sidebar 响应 GlassAdaptiveScope.frostEnabled 步进降载。
+   */
   LiquidGlassSettings tuned;
   switch (tier) {
     case SwiftMaterialTier.ultraThin:
@@ -419,7 +421,7 @@ LiquidGlassSettings buildSwiftMaterialGlassSettings({
 /// 共享液态玻璃合批渲染层。
 ///
 /// 将同一区域内多个相邻的 [SwiftMaterialSurface]（例如顶栏的 3 个悬浮胶囊）包裹在
-/// 单个 `AdaptiveLiquidGlassLayer` 中，使它们共享一次背景采样与离屏渲染管线，
+/// 单个 AdaptiveLiquidGlassLayer 中，使它们共享一次背景采样与离屏渲染管线，
 /// 大幅降低移动端高刷屏的 GPU 显存带宽开销。
 class SwiftGlassLayer extends StatelessWidget {
   final Widget child;
@@ -464,12 +466,12 @@ class SwiftGlassLayer extends StatelessWidget {
 
 /// Apple iOS 27 Liquid Glass 半透明材质容器。
 ///
-/// 底层接入 `liquid_glass_widgets` 的真实 Fragment Shader 折射引擎（`AdaptiveGlass`）：
-/// - 在 Impeller 平台（Windows / macOS / iOS / Android）自动启用 `GlassQuality.premium`
+/// 底层接入 liquid_glass_widgets 的真实 Fragment Shader 折射引擎（AdaptiveGlass）：
+/// 1. 在 Impeller 平台（Windows / macOS / iOS / Android）自动启用 GlassQuality.premium
 ///   真实 3D 倒角折射、边缘透镜弯曲与定向镜面高光；
-/// - 处于同层级 [SwiftGlassLayer] 内时自动合批渲染（`useOwnLayer: false`），避免重复采样；
-/// - 在 Skia / Web / 测试环境中无缝降级为轻量着色器或磨砂模糊，零崩溃；
-/// - `radius == 0` 的全宽平条自动走实时 Vibrancy `BackdropFilter` 通道。
+/// 2. 处于同层级 [SwiftGlassLayer] 内时自动合批渲染（useOwnLayer: false），避免重复采样；
+/// 3. 在 Skia / Web / 测试环境中无缝降级为轻量着色器或磨砂模糊，零崩溃；
+/// 4. radius == 0 的全宽平条自动走实时 Vibrancy BackdropFilter 通道。
 class SwiftMaterialSurface extends StatefulWidget {
   final Widget child;
   final SwiftMaterialTier tier;
@@ -507,9 +509,11 @@ class SwiftMaterialSurface extends StatefulWidget {
 }
 
 class _SwiftMaterialSurfaceState extends State<SwiftMaterialSurface> {
-  /// 为子组件树提供稳定身份：当 `AdaptiveGlass` 在 `standard` / `premium` / `minimal`
-  /// 或 `enableBlur` 等渲染分支间切换外层包装类型时，Flutter 会直接 reparent 子树，
-  /// 避免内部的侧栏列表、设置弹窗、输入框等有状态组件被销毁重建（丢失焦点、分页或控制器绑定）。
+  /*
+   * 为子组件树提供稳定身份：当 AdaptiveGlass 在 standard / premium / minimal
+   * 或 enableBlur 等渲染分支间切换外层包装类型时，Flutter 会直接 reparent 子树，
+   * 避免内部的侧栏列表、设置弹窗、输入框等有状态组件被销毁重建（丢失焦点、分页或控制器绑定）。
+   */
   final GlobalKey _contentKey = GlobalKey();
 
   double _resolveScalarRadius(BuildContext context) {
@@ -587,8 +591,10 @@ class _SwiftMaterialSurfaceState extends State<SwiftMaterialSurface> {
           )
         : LiquidRoundedSuperellipse(borderRadius: scalarRadius);
 
-    // 保持子树结构恒定，避免 borderColorOverride 或 padding 在聚焦/失焦等状态切换时
-    // 增删外层包装节点导致内部 CupertinoTextField 等有状态子组件被卸载重建并丢失焦点。
+    /*
+     * 保持子树结构恒定，避免 borderColorOverride 或 padding 在聚焦/失焦等状态切换时
+     * 增删外层包装节点导致内部 CupertinoTextField 等有状态子组件被卸载重建并丢失焦点。
+     */
     final hasCustomBorder =
         widget.borderColorOverride != null && widget.showBorder;
     final Widget content = DecoratedBox(

@@ -148,8 +148,10 @@ class AiGenerationForegroundService : Service() {
                     )
                     serviceActive = true
                     if (!serviceRequested) {
-                        // Stop was requested before onStartCommand ran; stop now
-                        // after satisfying Android's startForeground() contract.
+                        /*
+                         * Stop was requested before onStartCommand ran; stop now
+                         * after satisfying Android's startForeground() contract.
+                         */
                         stopGracefully(pendingKeepNotification)
                         return START_NOT_STICKY
                     }

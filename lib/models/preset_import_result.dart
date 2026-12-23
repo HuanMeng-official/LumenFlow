@@ -28,7 +28,7 @@ class PresetValidationResult {
   /// 规范化换行和首尾空白后的 XML 文本。
   final String content;
 
-  /// 从 `<role_name>` 提取的名称。
+  /// 从 role_name 标签提取的名称。
   final String? extractedName;
 
   /// 规范化内容的 sha256。

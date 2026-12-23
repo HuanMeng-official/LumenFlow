@@ -43,7 +43,7 @@ class _StudioNavItem {
   final String label;
 }
 
-/// 原生液态玻璃角色卡工作室：集成了角色卡、世界书、成长系统、元数据/立绘、草稿、直存预设库与 `.lumenflow` 导出。
+/// 原生液态玻璃角色卡工作室：集成了角色卡、世界书、成长系统、元数据/立绘、草稿、直存预设库与 .lumenflow 导出。
 class CharacterStudioScreen extends StatefulWidget {
   const CharacterStudioScreen({
     super.key,

@@ -160,12 +160,12 @@ typedef _HeapFreeDart = int Function(
   Pointer<Uint8> lpMem,
 );
 
-/// 基于 `dart:ffi` 直连 Win32 (`user32.dll` / `gdi32.dll` / `kernel32.dll`) 的
+/// 基于 dart:ffi 直连 Win32 (user32.dll / gdi32.dll / kernel32.dll) 的
 /// Windows 桌面 Computer Use 驱动。
 ///
 /// 优势：
-/// - 进程内直接调用标准 Win32 API，无需拉起外部脚本进程，无 PowerShell/AMSI 误报；
-/// - 毫秒级截屏与键鼠注入，支持 DPI 感知坐标映射与 Unicode（含中文）文本输入。
+/// 1. 进程内直接调用标准 Win32 API，无需拉起外部脚本进程，无 PowerShell/AMSI 误报；
+/// 2. 毫秒级截屏与键鼠注入，支持 DPI 感知坐标映射与 Unicode（含中文）文本输入。
 class WindowsComputerUseFfi {
   WindowsComputerUseFfi._() {
     _user32 = DynamicLibrary.open('user32.dll');
@@ -639,7 +639,7 @@ class WindowsComputerUseFfi {
     }
   }
 
-  /// 将 32 位 BGRA 屏幕像素等比缩放到 [dstW] × [dstH]，并按 PNG Filter=0 打包为 RGB 扫描行。
+  // 将 32 位 BGRA 屏幕像素等比缩放到 [dstW] × [dstH]，并按 PNG Filter=0 打包为 RGB 扫描行。
   static Uint8List _downsampleBgraToPngScanlines({
     required Uint8List srcBgra,
     required int srcW,

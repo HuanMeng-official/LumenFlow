@@ -45,17 +45,17 @@ class FullBackupRestoreResult {
 
 /// 整库一键备份与恢复服务。
 ///
-/// 打包为口令加密的 `.lumenflow` v2.1（`_type: "full_backup"`）归档，包含：
-/// - `database/conversations.db`：通过 `VACUUM INTO` 生成的一致性 SQLite 快照
+/// 打包为口令加密的 .lumenflow v2.1（_type: "full_backup"）归档，包含：
+/// 1. database/conversations.db：通过 VACUUM INTO 生成的一致性 SQLite 快照
 ///   （全部会话、消息、思考用时、工具调用、会话记忆、角色成长状态与跨对话全局记忆）
-/// - `settings/settings.json`：应用全部配置及已从系统加密存储回填的 API Key 与 MCP 凭据
-/// - `profile/user_profile.json`：用户资料
-/// - `files/{attachments,avatars,backgrounds,user_prompts,character_studio_drafts}/...`：
+/// 2. settings/settings.json：应用全部配置及已从系统加密存储回填的 API Key 与 MCP 凭据
+/// 3. profile/user_profile.json：用户资料
+/// 4. files/{attachments,avatars,backgrounds,user_prompts,character_studio_drafts}/...：
 ///   全部附件、头像、聊天背景、用户自定义角色卡/世界书/成长图与角色卡工作室草稿
 ///
-/// 恢复时先完成 ZIP/SHA-256 校验与 SQLite `PRAGMA integrity_check`，再借助临时回滚快照
+/// 恢复时先完成 ZIP/SHA-256 校验与 SQLite PRAGMA integrity_check，再借助临时回滚快照
 /// 替换本地数据，并自动重映射跨设备绝对路径（附件、头像、聊天背景），同时将全部密钥重新
-/// 存入目标设备的系统级加密存储，不在 `SharedPreferences` 落盘明文。
+/// 存入目标设备的系统级加密存储，不在 SharedPreferences 落盘明文。
 class FullBackupService {
   static const String databaseEntryPath = 'database/conversations.db';
   static const String settingsEntryPath = 'settings/settings.json';
@@ -115,7 +115,7 @@ class FullBackupService {
   final Future<Directory> Function() _appDataDirectoryProvider;
   final Future<void> Function() _onPresetsReload;
 
-  /// 导出完整口令加密的 `.lumenflow` v2.1 整库备份。
+  /// 导出完整口令加密的 .lumenflow v2.1 整库备份。
   Future<FullBackupExportResult> exportFullBackup({
     required String passphrase,
   }) async {
@@ -186,7 +186,7 @@ class FullBackupService {
     );
   }
 
-  /// 从 `.lumenflow` 整库备份恢复全部本地数据（支持 v2.1 加密备份，兼容旧版 v2.0 备份）。
+  /// 从 .lumenflow 整库备份恢复全部本地数据（支持 v2.1 加密备份，兼容旧版 v2.0 备份）。
   Future<FullBackupRestoreResult> importFullBackup(
     List<int> bytes, {
     String? passphrase,

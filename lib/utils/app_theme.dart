@@ -96,7 +96,6 @@ String? appFontFamilyForLocale(Locale? locale) {
 /// Windows 的默认字体不包含中文时，系统可能按字形选择日文字体，
 /// 导致部分中文标题看起来更粗或字形不同。显式指定语言对应的字体，
 /// 可以让同一组文本使用一致的字体。
-
 List<String> cjkFontFallbackForLocale(Locale? locale) {
   switch (locale?.languageCode) {
     case 'ja':
@@ -137,9 +136,9 @@ List<String> cjkFontFallbackForLocale(Locale? locale) {
 
 /// 构建全局 Cupertino 主题，为所有文本样式加上按语言选择的 CJK 回退。
 ///
-/// 只设置 `DefaultTextStyle` 不够：`CupertinoListTile`、`CupertinoTextField`
-/// 等组件会直接用主题里的 `textTheme` 样式覆盖环境样式，因此这里把
-/// `CupertinoTextThemeData` 的每个命名样式都补上回退。
+/// 只设置 DefaultTextStyle 不够：CupertinoListTile、CupertinoTextField
+/// 等组件会直接用主题里的 textTheme 样式覆盖环境样式，因此这里把
+/// CupertinoTextThemeData 的每个命名样式都补上回退。
 /// 全局 Design Tokens（对齐原生 Apple Cupertino HIG 规范）
 abstract final class AppTokens {
   static bool isDark(BuildContext context) =>

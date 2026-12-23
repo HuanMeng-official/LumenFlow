@@ -47,7 +47,7 @@ Future<T> raceWithCancellation<T>(
   return completer.future;
 }
 
-/// 在字节上限、超时与取消信号约束下读取 HTTP 响应体，使用 `allowMalformed: true`
+/// 在字节上限、超时与取消信号约束下读取 HTTP 响应体，使用 allowMalformed: true
 /// 防止非 UTF-8 网关错误页掩盖原始 HTTP 状态码。
 Future<String> readBoundedUtf8Stream(
   Stream<List<int>> stream, {

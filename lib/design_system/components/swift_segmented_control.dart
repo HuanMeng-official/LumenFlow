@@ -18,7 +18,7 @@ class SwiftSegmentItem<T> {
   });
 }
 
-/// iOS 27 Liquid Glass 分段控制器（底层委托至 `liquid_glass_widgets` `GlassSegmentedControl`）。
+/// iOS 27 Liquid Glass 分段控制器（底层委托至 liquid_glass_widgets GlassSegmentedControl）。
 ///
 /// 支持拖拽滑动切换、真实果冻形变物理指示器与按压抬升折射透镜。
 class SwiftSegmentedControl<T> extends StatelessWidget {

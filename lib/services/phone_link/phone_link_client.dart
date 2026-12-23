@@ -85,10 +85,10 @@ class PhoneLinkClient {
   McpApprovalCallback? _remoteMcpApprovalHandler;
   ComputerUseApprovalCallback? _remoteComputerUseApprovalHandler;
 
-  /// 超过 256 KB 的会话增量同步自动改走加密 HTTP 接口，避免大归档阻塞 WebSocket 实时对话通道。
+  // 超过 256 KB 的会话增量同步自动改走加密 HTTP 接口，避免大归档阻塞 WebSocket 实时对话通道。
   static const int _wsSyncInlineThresholdBytes = 256 * 1024;
 
-  /// 远程代理对话最多携带最近 80 条（40 轮）轻量文本历史，剥离截图/工具详情/变体以防止帧过大断连。
+  // 远程代理对话最多携带最近 80 条（40 轮）轻量文本历史，剥离截图/工具详情/变体以防止帧过大断连。
   static const int _maxRemoteHistoryMessages = 80;
 
   PhoneLinkConnectionState get state => _state;
@@ -494,7 +494,7 @@ class PhoneLinkClient {
   }
 
   /// 远程代理对话：将消息发送给电脑端执行（复用电脑模型、桌面 Shell 与 MCP 工具），
-  /// 并以与 `AIService.sendMessageStreaming` 完全一致的事件流格式返回。
+  /// 并以与 AIService.sendMessageStreaming 完全一致的事件流格式返回。
   Stream<Map<String, dynamic>> streamRemoteChat({
     required String message,
     required List<Message> history,
@@ -595,9 +595,11 @@ class PhoneLinkClient {
     return controller.stream;
   }
 
-  /// 精简远程对话历史：仅保留桌面端模型真正需要的文本与角色字段，
-  /// 剔除截图预览、工具调用细节、历史变体与附件，并将窗口限制在最近 80 条消息内，
-  /// 彻底避免长对话时单个 WebSocket 帧膨胀到数 MB 导致断连。
+  /*
+   * 精简远程对话历史：仅保留桌面端模型真正需要的文本与角色字段，
+   * 剔除截图预览、工具调用细节、历史变体与附件，并将窗口限制在最近 80 条消息内，
+   * 彻底避免长对话时单个 WebSocket 帧膨胀到数 MB 导致断连。
+   */
   static List<Map<String, dynamic>> _serializeRemoteHistory(
     List<Message> history,
   ) {
@@ -906,8 +908,10 @@ class PhoneLinkClient {
     _socket = null;
     _setState(PhoneLinkConnectionState.disconnected);
 
-    // 若存在尚未收到首条输出且尚未重试过的远程对话请求（典型场景：长对话静置后半开连接断开），
-    // 自动重连一次并透明重发，避免直接报 “Connection to desktop host closed.”。
+    /*
+     * 若存在尚未收到首条输出且尚未重试过的远程对话请求（典型场景：长对话静置后半开连接断开），
+     * 自动重连一次并透明重发，避免直接报 “Connection to desktop host closed.”。
+     */
     final retryable = <_RemoteChatRun>[];
     final toFail = <_RemoteChatRun>[];
     for (final run in _activeStreams.values.toList()) {

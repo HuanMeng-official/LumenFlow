@@ -3,8 +3,8 @@ import 'roleplay_memory.dart';
 /// 会话记忆的数据模型。
 ///
 /// 记忆分两层：
-/// - 大概的记忆：`summary` + `emotionalState`，允许改写和取舍；
-/// - 明确的记忆：`facts` + `rejected` 账本，只增/改状态，不能整段丢失。
+/// 1. 大概的记忆：summary + emotionalState，允许改写和取舍；
+/// 2. 明确的记忆：facts + rejected 账本，只增/改状态，不能整段丢失。
 class ConversationMemory {
   const ConversationMemory({
     required this.summary,

@@ -41,7 +41,7 @@ abstract final class SwiftRadius {
   static const double xl = 28;
   static const double pill = 999;
 
-  /// 同心圆角法则：`innerRadius = max(minRadius, outerRadius - inset)`
+  /// 同心圆角法则：innerRadius = max(minRadius, outerRadius - inset)
   static double concentric(
     double outerRadius,
     double inset, {
@@ -57,7 +57,7 @@ abstract final class SwiftColors {
   static bool isDark(BuildContext context) =>
       CupertinoTheme.of(context).brightness == Brightness.dark;
 
-  // --- 画布与固体表面 ---
+  // 画布与固体表面
 
   /// 主对话画布底色
   static Color canvas(BuildContext context) =>
@@ -101,7 +101,7 @@ abstract final class SwiftColors {
   static Color sidebarOpaque(BuildContext context) =>
       isDark(context) ? const Color(0xFF16161A) : const Color(0xFFF3F3F6);
 
-  // --- 材质半透明填充与模糊半径 ---
+  // 材质半透明填充与模糊半径
 
   static Color materialFill(BuildContext context, SwiftMaterialTier tier) {
     final dark = isDark(context);
@@ -148,7 +148,7 @@ abstract final class SwiftColors {
     }
   }
 
-  // --- 光学边缘与分割线 ---
+  // 光学边缘与分割线
 
   /// 悬浮表面顶部/外缘镜面高光内描边（亮色模拟玻璃折射亮边，暗色塑造立体层级）
   static Color specularRim(BuildContext context) => isDark(context)
@@ -165,7 +165,7 @@ abstract final class SwiftColors {
       ? const Color(0xFF000000).withValues(alpha: 0.46)
       : const Color(0xFF000000).withValues(alpha: 0.10);
 
-  // --- 交互填充 ---
+  // 交互填充
 
   static Color fill(BuildContext context) => isDark(context)
       ? const Color(0xFFFFFFFF).withValues(alpha: 0.11)
@@ -183,7 +183,7 @@ abstract final class SwiftColors {
       ? const Color(0xFFFFFFFF).withValues(alpha: 0.12)
       : const Color(0xFF000000).withValues(alpha: 0.085);
 
-  // --- 文本层级（暗色模式避免纯白眩光） ---
+  // 文本层级（暗色模式避免纯白眩光）
 
   static Color label(BuildContext context) =>
       isDark(context) ? const Color(0xFFF2F2F7) : const Color(0xFF111113);
@@ -194,7 +194,7 @@ abstract final class SwiftColors {
   static Color labelTertiary(BuildContext context) =>
       isDark(context) ? const Color(0xFF6C6C74) : const Color(0xFF8E8E95);
 
-  // --- 语义强调色 ---
+  // 语义强调色
 
   static Color accent(BuildContext context) =>
       CupertinoDynamicColor.resolve(

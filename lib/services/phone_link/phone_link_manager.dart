@@ -22,9 +22,9 @@ import 'phone_link_models.dart';
 
 /// 局域网手机连接全局协调器（桌面端主机 + 手机端客户端）。
 ///
-/// - 配对凭据（`authToken` 与 X25519 派生的 `sharedSecret`）存入系统加密存储；
-/// - 非敏感元信息（设备 ID、是否开启手机端远程代理执行）存入 `SharedPreferences`；
-/// - 广播 [incomingHandoffStream] 供聊天界面即时弹出「跨设备对话接力」提示。
+/// 1. 配对凭据（authToken 与 X25519 派生的 sharedSecret）存入系统加密存储；
+/// 2. 非敏感元信息（设备 ID、是否开启手机端远程代理执行）存入 SharedPreferences；
+/// 3. 广播 [incomingHandoffStream] 供聊天界面即时弹出「跨设备对话接力」提示。
 class PhoneLinkManager extends ChangeNotifier {
   PhoneLinkManager({
     SecureStorageBackend? secureStorage,
@@ -112,7 +112,7 @@ class PhoneLinkManager extends ChangeNotifier {
     );
   }
 
-  /// 手机端连接状态
+  // 手机端连接状态
   PairedHostConfig? get pairedHost => _pairedHost;
   PhoneLinkConnectionState get connectionState => _connectionState;
   bool get isMobileConnected =>

@@ -6,9 +6,9 @@ import '../tokens/swift_shape.dart';
 import '../tokens/swift_tokens.dart';
 import 'swift_material_surface.dart';
 
-/// 替代生硬 `CupertinoButton` 透明度硬闪的物理按压原语。
+/// 替代生硬 CupertinoButton 透明度硬闪的物理按压原语。
 ///
-/// 按下时触发 `SwiftSpring.snappy` 微缩放 + 柔和底色高亮，
+/// 按下时触发 SwiftSpring.snappy 微缩放 + 柔和底色高亮，
 /// 桌面端附带丝滑 Hover 底色与指针光标，移动端附带可选触觉反馈。
 class SwiftPressable extends StatefulWidget {
   final Widget child;
@@ -107,8 +107,10 @@ class _SwiftPressableState extends State<SwiftPressable>
   void _setPressed(bool value) {
     if (_pressed == value) return;
     _pressed = value;
-    // 组件卸载/失活过程中 TapGestureRecognizer 会触发自发 onTapCancel，
-    // 此时 element 已处于 inactive 状态，禁止再访问 InheritedWidget 或 setState。
+    /*
+     * 组件卸载/失活过程中 TapGestureRecognizer 会触发自发 onTapCancel，
+     * 此时 element 已处于 inactive 状态，禁止再访问 InheritedWidget 或 setState。
+     */
     if (!_active || !mounted) return;
     setState(() {});
     _scaleController.animateSpringTo(

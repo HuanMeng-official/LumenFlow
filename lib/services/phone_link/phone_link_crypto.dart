@@ -7,9 +7,9 @@ import '../background_compute_worker.dart';
 
 /// 局域网手机连接加密与密钥派生工具。
 ///
-/// - 配对阶段：采用 X25519 临时密钥交换 + 6 位配对码作盐的 HKDF-SHA256 派生会话主密钥。
-/// - 通信阶段：所有敏感 JSON 载荷与 WebSocket 帧使用 AES-256-GCM 认证加密。
-/// - 整库同步：通过 HKDF 从共享密钥派生专用同步口令，复用 `.lumenflow` 归档加密传输。
+/// 1. 配对阶段：采用 X25519 临时密钥交换 + 6 位配对码作盐的 HKDF-SHA256 派生会话主密钥。
+/// 2. 通信阶段：所有敏感 JSON 载荷与 WebSocket 帧使用 AES-256-GCM 认证加密。
+/// 3. 整库同步：通过 HKDF 从共享密钥派生专用同步口令，复用 .lumenflow 归档加密传输。
 class PhoneLinkCrypto {
   static final X25519 _x25519 = X25519();
   static final Hkdf _hkdf = Hkdf(
@@ -78,7 +78,7 @@ class PhoneLinkCrypto {
   }
 
   /// 使用 AES-256-GCM 加密 JSON 对象，全程在常驻后台 Worker Isolate 中执行，
-  /// 输出 `{"n": ..., "c": ..., "m": ...}`。
+  /// 输出 {"n": ..., "c": ..., "m": ...}。
   static Future<Map<String, dynamic>> encryptJson(
     Map<String, dynamic> payload,
     String sharedSecretBase64,

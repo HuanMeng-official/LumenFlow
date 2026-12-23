@@ -5,7 +5,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import '../design_system/design_system.dart';
 import '../models/attachment.dart';
 
-/// 输入框上方的待发送附件预览（连续超椭圆卡片 + `SwiftButton` 关闭交互）。
+/// 输入框上方的待发送附件预览（连续超椭圆卡片 + SwiftButton 关闭交互）。
 class AttachmentPreviewChip extends StatelessWidget {
   const AttachmentPreviewChip({
     super.key,

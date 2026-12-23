@@ -22,7 +22,7 @@ import 'world_info_service.dart';
 import '../utils/path_utils.dart';
 import '../utils/preset_illustration.dart';
 
-/// 角色卡 `.lumenflow` 导入前的只读预览信息。
+/// 角色卡 .lumenflow 导入前的只读预览信息。
 class CharacterCardArchivePreview {
   const CharacterCardArchivePreview({
     required this.validation,
@@ -95,7 +95,7 @@ class PromptService {
   final Future<Directory> Function() _appDataDirectoryProvider;
   final Future<String?> Function(File)? _backupOverride;
 
-  /// 当前语言对应的预设文件路径
+  // 当前语言对应的预设文件路径
   String _getPresetsPath(String locale) {
     return 'assets/prompt/presets-$locale.json';
   }
@@ -113,7 +113,7 @@ class PromptService {
     return LinkedHashSet<String>.from(chain).toList(growable: false);
   }
 
-  /// 加载文件内容（支持XML、TXT等文本文件）
+  // 加载文件内容（支持XML、TXT等文本文件）
   Future<String> _loadFileContent(String filePath) async {
     try {
       final fullPath = 'assets/prompt/$filePath';
@@ -137,9 +137,11 @@ class PromptService {
     }
   }
 
-  /// 把角色卡路径中的语言段替换为目标语言。
-  ///
-  /// 例如 characters/zh/NingXi.xml -> characters/en/NingXi.xml。
+  /*
+   * 把角色卡路径中的语言段替换为目标语言。
+   *
+   * 例如 characters/zh/NingXi.xml -> characters/en/NingXi.xml。
+   */
   String _cardPathForLocale(String cardPath, String locale) {
     final normalized = cardPath.replaceAll('\\', '/');
     final segments = normalized.split('/');
@@ -731,7 +733,7 @@ class PromptService {
     return null;
   }
 
-  /// 获取用户预设存储目录
+  // 获取用户预设存储目录
   Future<Directory> _getUserPresetsDirectory() async {
     final appDataDir = await _appDataDirectoryProvider();
     final userPresetsDir = Directory(
@@ -743,7 +745,7 @@ class PromptService {
     return userPresetsDir;
   }
 
-  /// 获取用户预设JSON文件路径
+  // 获取用户预设JSON文件路径
   Future<File> _getUserPresetsFile() async {
     final dir = await _getUserPresetsDirectory();
     return File(path.join(dir.path, 'user_presets.json'));
@@ -874,8 +876,10 @@ class PromptService {
           );
         }
 
-        // 用 copyWith 保留 language/tags/createdAt/updatedAt 等元数据；
-        // 否则任何一次写回都会把这些字段从所有用户预设中抹掉。
+        /*
+         * 用 copyWith 保留 language/tags/createdAt/updatedAt 等元数据；
+         * 否则任何一次写回都会把这些字段从所有用户预设中抹掉。
+         */
         processedPresets.add(
           preset.copyWith(
             systemPrompt: loaded ? fileResult.content : '',
@@ -933,7 +937,7 @@ class PromptService {
     }
   }
 
-  /// 规范化用户预设文件路径。拒绝绝对路径、盘符和 `..`。
+  // 规范化用户预设文件路径。拒绝绝对路径、盘符和 ..。
   String? _sanitizePromptFile(String raw) {
     final normalized = raw.replaceAll('\\', '/').trim();
     if (normalized.isEmpty) return null;
@@ -944,7 +948,7 @@ class PromptService {
     return segments.where((segment) => segment.isNotEmpty).join('/');
   }
 
-  /// 加载用户文件内容（从用户预设目录）
+  // 加载用户文件内容（从用户预设目录）
   Future<_UserFileLoadResult> _loadUserFileContent(String filePath) async {
     final safePath = _sanitizePromptFile(filePath);
     if (safePath == null) {
@@ -969,7 +973,7 @@ class PromptService {
     }
   }
 
-  /// 把用户预设 JSON 复制为带时间戳的备份，只保留最近 3 份。
+  // 把用户预设 JSON 复制为带时间戳的备份，只保留最近 3 份。
   Future<String?> _backupUserPresets(File file) async {
     final override = _backupOverride;
     if (override != null) return override(file);
@@ -1008,7 +1012,7 @@ class PromptService {
     }
   }
 
-  /// 保存用户预设列表到 JSON 文件（schema v2）。
+  // 保存用户预设列表到 JSON 文件（schema v2）。
   Future<void> _saveUserPresets(List<PromptPreset> presets) async {
     final userPresetsFile = await _getUserPresetsFile();
     final jsonString = jsonEncode({
@@ -1303,7 +1307,7 @@ class PromptService {
     );
   }
 
-  /// 解析 v2 角色卡 `.lumenflow` 归档，供原生角色卡工作室直接载入编辑。
+  /// 解析 v2 角色卡 .lumenflow 归档，供原生角色卡工作室直接载入编辑。
   Future<StudioArchiveImportPayload> loadCharacterArchiveForStudio(
     Uint8List bytes, {
     String? fallbackName,
@@ -1339,7 +1343,7 @@ class PromptService {
     );
   }
 
-  /// 从 v2 角色卡 `.lumenflow` 归档导入角色卡。
+  /// 从 v2 角色卡 .lumenflow 归档导入角色卡。
   Future<PromptPreset> importCharacterCardArchive(
     Uint8List bytes, {
     String? name,
@@ -1383,7 +1387,7 @@ class PromptService {
     );
   }
 
-  /// 导出角色卡为 v2 `.lumenflow` 归档。
+  /// 导出角色卡为 v2 .lumenflow 归档。
   Future<List<int>> exportCharacterCardArchive(PromptPreset preset) async {
     final promptFile = preset.promptFile;
     if (promptFile != null && promptFile.toLowerCase().endsWith('.txt')) {
@@ -1616,7 +1620,7 @@ class PromptService {
     );
   }
 
-  /// 直接从工作室内存状态打包 v2 `.lumenflow` 归档（无需先保存到预设库）。
+  /// 直接从工作室内存状态打包 v2 .lumenflow 归档（无需先保存到预设库）。
   Future<List<int>> buildCharacterArchiveBytes({
     required String name,
     required String xml,
@@ -2639,10 +2643,12 @@ class PromptService {
     }
   }
 
-  /// 从JSON文件加载内置预设提示词列表。
-  ///
-  /// 先沿语言回退链找元数据文件，再用同一个语言解析角色卡正文；
-  /// 正文缺失时继续沿链回退，避免文言或小语种界面完全没有内置角色。
+  /*
+   * 从JSON文件加载内置预设提示词列表。
+   *
+   * 先沿语言回退链找元数据文件，再用同一个语言解析角色卡正文；
+   * 正文缺失时继续沿链回退，避免文言或小语种界面完全没有内置角色。
+   */
   Future<PresetLoadResult> _loadBuiltInPresets() async {
     final locale = await _settingsService.getLocale();
     final chain = localeFallbackChain(locale);
@@ -2868,7 +2874,7 @@ String? _optionalTrimmed(Object? value) {
   return trimmed.isEmpty ? null : trimmed;
 }
 
-/// 供原生角色卡工作室直接载入编辑的 `.lumenflow` 解析载荷。
+/// 供原生角色卡工作室直接载入编辑的 .lumenflow 解析载荷。
 class StudioArchiveImportPayload {
   const StudioArchiveImportPayload({
     required this.xml,

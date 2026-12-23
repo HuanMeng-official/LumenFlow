@@ -10,7 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 final RegExp _invalidHostCharsPattern = RegExp(r'[\s*<>"`{}|\\^]');
 
-/// 仅放行允许外部打开的安全协议（防止 AI 输出 `file://`、`javascript:` 等危险链接）。
+/// 仅放行允许外部打开的安全协议（防止 AI 输出 file://、javascript: 等危险链接）。
 Uri? parseSafeExternalUri(String? rawHref) {
   final trimmed = rawHref?.trim() ?? '';
   if (trimmed.isEmpty) return null;
@@ -45,11 +45,11 @@ Future<bool> launchExternalMarkdownLink(String? rawHref) async {
   }
 }
 
-/// 适配中文与加粗/标点混排的 GFM 扩展集。
+/// 适配中文与加粗或标点混排的 GFM 扩展集。
 ///
-/// 替换 `markdown` 默认的 `AutolinkExtensionSyntax`：原版按 ASCII 空白截断，
-/// 遇到 `**https://www.deepseek.com**，对话入口是` 会把 `**` 与后续中文吞进 URL，
-/// 既破坏加粗渲染又导致 `href` 含非法字符无法打开。
+/// 替换 markdown 默认的 AutolinkExtensionSyntax：原版按 ASCII 空白截断，
+/// 遇到被星号加粗包裹的网址后紧接中文标点时，会把星号与后续中文吞进 URL，
+/// 既破坏加粗渲染又导致 href 含非法字符无法打开。
 final md.ExtensionSet cjkSafeMarkdownExtensionSet = md.ExtensionSet(
   md.ExtensionSet.gitHubFlavored.blockSyntaxes,
   List<md.InlineSyntax>.unmodifiable(<md.InlineSyntax>[
@@ -87,9 +87,9 @@ final LinkedHashMap<String, MarkdownMathData> _mathPrepCache =
     LinkedHashMap<String, MarkdownMathData>();
 const int _mathPrepCacheMaxEntries = 96;
 
-/// 把 `$...$` / `$$...$$` 替换成占位符，代码围栏和行内代码里的内容不动。
+/// 把 $...$ / $$...$$ 替换成占位符，代码围栏和行内代码里的内容不动。
 MarkdownMathData prepareMarkdownMath(String markdown) {
-  // 绝大多数消息不含 `$` 公式定界符，直接走 O(1) 零正则快路径。
+  // 绝大多数消息不含 $ 公式定界符，直接走 O(1) 零正则快路径。
   if (!markdown.contains(r'$')) {
     return MarkdownMathData(
       markdown: markdown,
@@ -250,11 +250,11 @@ final RegExp _orderedListPattern = RegExp(r'^\s{0,3}\d+[.)]\s');
 /// 将长 Markdown 按安全块边界拆分为前缀稳定的增量块，供流式输出复用已定稿段落。
 ///
 /// 安全约束：
-/// - 短文本（< 600 字）或包含引用式链接定义 `[id]: url` 时不拆分；
-/// - 绝不在未闭合代码围栏（`` ``` `` / `~~~`）或未闭合 `$$` 公式块内部拆分；
-/// - 绝不在缩进续行或连续有序列表项（`1.` / `2.`）之间拆分，避免编号重置或破坏列表结构；
-/// - 前缀稳定性：每个已提交块仅由其自身及紧随其后的首行决定，末尾继续追加流式文本时
-///   已定稿前缀块的字符串保持完全不变，从而使缓存 Widget 100% 命中（O(1) 刷新）。
+/// 1. 短文本（少于 600 字）或包含引用式链接定义时不拆分；
+/// 2. 绝不在未闭合的代码围栏或未闭合的块级公式内部拆分；
+/// 3. 绝不在缩进续行或连续有序列表项之间拆分，避免编号重置或破坏列表结构；
+/// 4. 前缀稳定性：每个已提交块仅由其自身及紧随其后的首行决定，末尾继续追加流式文本时
+///    已定稿前缀块的字符串保持完全不变，从而使缓存 Widget 100% 命中（O(1) 刷新）。
 List<String> splitMarkdownIntoIncrementalBlocks(
   String markdown, {
   int minChunkChars = 480,
@@ -424,9 +424,9 @@ class MathMarkdownBody extends StatelessWidget {
   /// 是否启用长文本增量分块缓存（流式长回复时已定稿前缀块零重建）。
   final bool incrementalBlocks;
 
-  /// 是否清掉 MarkdownBody 给 `pre` 自动加的背景和内边距。
+  /// 是否清掉 MarkdownBody 给 pre 自动加的背景和内边距。
   ///
-  /// 聊天消息由自定义 `CodeBlockBuilder` 渲染代码块，需要清掉；只读预览
+  /// 聊天消息由自定义 CodeBlockBuilder 渲染代码块，需要清掉；只读预览
   /// 直接使用样式表时则应保留，否则代码块会失去背景。
   final bool clearCodeBlockWrapper;
 
@@ -499,7 +499,7 @@ Widget _buildSingleMarkdownBody({
   );
 }
 
-/// 缓存已定稿的单个 Markdown 块子树：只要文本、样式表与环境未变，跳过 AST 解析与重排。
+// 缓存已定稿的单个 Markdown 块子树：只要文本、样式表与环境未变，跳过 AST 解析与重排。
 class _CachedMarkdownBlock extends StatefulWidget {
   const _CachedMarkdownBlock({
     super.key,
@@ -636,14 +636,16 @@ class _MathElementBuilder extends MarkdownElementBuilder {
   }
 }
 
-/// 兼容中文语境与 Markdown 强调符号的自动链接解析器。
-///
-/// 相比默认 GFM `AutolinkExtensionSyntax`：
-/// 1. 允许紧跟中文字符或全角标点开始（如 `官网是https://...`、`（https://...）`）。
-/// 2. 域名之后仅允许合法端口 `:port` 或以 `/`、`?`、`#` 引导的路径/查询/锚点，
-///    绝不把紧跟域名后的 `**`、中文标点或正文吞入 URL。
-/// 3. 路径段遇 Markdown 定界符（`*`、`` ` ``、`|`、`[`、`]`、`{`、`}`、`<`、`>`、`"`）
-///    或全角/CJK 标点即停止，并剥离末尾多余标点与未配对右括号。
+/*
+ * 兼容中文语境与 Markdown 强调符号的自动链接解析器。
+ *
+ * 相比默认 GFM AutolinkExtensionSyntax：
+ * 1. 允许紧跟中文字符或全角标点开始（如 官网是https://...、（https://...））。
+ * 2. 域名之后仅允许合法端口 :port 或以 /、?、# 引导的路径/查询/锚点，
+ *    绝不把紧跟域名后的 **、中文标点或正文吞入 URL。
+ * 3. 路径段遇 Markdown 定界符（*、  、|、[、]、{、}、<、>、"）
+ *    或全角/CJK 标点即停止，并剥离末尾多余标点与未配对右括号。
+ */
 class _CjkSafeAutolinkSyntax extends md.InlineSyntax {
   static const String _linkPattern =
       r'(?:https?:\/\/|www\.)'
@@ -749,7 +751,7 @@ class _CjkSafeAutolinkSyntax extends md.InlineSyntax {
       return false;
     }
 
-    // 与 GFM 规范一致：邮箱后紧跟 `_` 或 `-` 时不识别为邮箱自动链接。
+    // 与 GFM 规范一致：邮箱后紧跟 _ 或 - 时不识别为邮箱自动链接。
     if (isEmailLink && parser.source.length > startMatch.end) {
       final nextChar = parser.charAt(startMatch.end);
       if (nextChar == 0x5F /* _ */ || nextChar == 0x2D /* - */) {

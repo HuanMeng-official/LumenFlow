@@ -8,11 +8,11 @@ import 'package:path_provider/path_provider.dart';
 /// 导出文件的保存结果。
 ///
 /// [locationType] 取值：
-/// - `download`：桌面/Android 的下载目录
-/// - `external`：Android 外部存储
-/// - `app`：应用文档目录
-/// - `saved`：iOS 系统保存面板中用户选择的位置
-/// - `cancelled`：用户取消了保存
+/// 1. download：桌面/Android 的下载目录
+/// 2. external：Android 外部存储
+/// 3. app：应用文档目录
+/// 4. saved：iOS 系统保存面板中用户选择的位置
+/// 5. cancelled：用户取消了保存
 class SaveExportResult {
   const SaveExportResult({
     required this.filePath,

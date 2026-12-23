@@ -18,10 +18,10 @@ import '../widgets/settings/settings_slider_tile.dart';
 /// 外观设置页面
 ///
 /// 管理外观相关配置：
-/// - 跟随系统主题
-/// - 应用主题颜色（浅色 / 深色分段控件）
-/// - 界面语言
-/// - 聊天背景图片与透明度
+/// 1. 跟随系统主题
+/// 2. 应用主题颜色（浅色 / 深色分段控件）
+/// 3. 界面语言
+/// 4. 聊天背景图片与透明度
 class AppearanceSettingsScreen extends StatefulWidget {
   final bool embedded;
   final String? previousPageTitle;
@@ -97,7 +97,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
     });
   }
 
-  /// 实时保存跟随系统主题设置
+  // 实时保存跟随系统主题设置
   Future<void> _onFollowSystemThemeChanged(bool value) async {
     setState(() {
       _followSystemTheme = value;
@@ -107,7 +107,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
     _updateAppBrightness();
   }
 
-  /// 实时保存应用主题设置
+  // 实时保存应用主题设置
   Future<void> _onAppThemeChanged(String? newValue) async {
     if (newValue == null) return;
 
@@ -119,7 +119,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
     _updateAppBrightness();
   }
 
-  /// 实时保存并应用主题强调色
+  // 实时保存并应用主题强调色
   Future<void> _onAccentColorChanged(AppAccentColor preset) async {
     if (_accentColor == preset && appAccentColor.value == preset) return;
     setState(() {
@@ -150,7 +150,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
     }
   }
 
-  /// 实时保存 Windows / Linux 高级 3D 液态玻璃折射开关
+  // 实时保存 Windows / Linux 高级 3D 液态玻璃折射开关
   Future<void> _onPremiumLiquidGlassChanged(bool value) async {
     setState(() {
       _premiumLiquidGlass = value;
@@ -173,7 +173,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
     }
   }
 
-  /// 实时保存语言设置
+  // 实时保存语言设置
   Future<void> _onLocaleChanged(String? newValue) async {
     if (newValue == null || newValue == _locale) return;
 

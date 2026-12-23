@@ -31,13 +31,13 @@ class AIMediaPart extends AIContentPart {
   final AIMediaType mediaType;
   final String mimeType;
 
-  /// Raw base64 payload without a `data:...;base64,` prefix.
+  /// Raw base64 payload without a data:...;base64, prefix.
   final String base64Data;
 
   /// Optional remote HTTP(S) URL if available.
   final String? url;
 
-  /// Optional original filename (used for PDF `input_file` / fallback notices).
+  /// Optional original filename (used for PDF input_file / fallback notices).
   final String? fileName;
 
   bool get hasHttpUrl {

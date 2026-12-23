@@ -21,10 +21,10 @@ class LocalWebSearchException implements Exception {
   String toString() => message;
 }
 
-/// - `search`: 并发请求用户已启用的搜索引擎（支持 Bing、百度、DuckDuckGo、Yahoo、搜狗、
+/// 1. search: 并发请求用户已启用的搜索引擎（支持 Bing、百度、DuckDuckGo、Yahoo、搜狗、
 ///   Wikipedia 及 Google CSE、Serper、Tavily、Brave、Exa、博查、SearXNG），
 ///   单引擎独立超时熔断，在后台 Isolate 完成解析与 RRF 倒数排名融合。
-/// - `fetch`: 自动跟随 HTTP 30x 重定向（兼容百度中转链）、12 秒硬超时、2 MB 流式体积上限、
+/// 2. fetch: 自动跟随 HTTP 30x 重定向（兼容百度中转链）、12 秒硬超时、2 MB 流式体积上限、
 ///   非网页 Content-Type 拦截、内网/回环 SSRF 阻断，并在后台 Isolate 完成多级正文清洗。
 class LocalWebSearchClient {
   LocalWebSearchClient({
@@ -447,8 +447,10 @@ class LocalWebSearchClient {
         timeout: fetchTimeout,
       );
     } on _RetryableFetchFailure catch (primaryFailure) {
-      // 仅对疑似反爬/桌面 SPA 空壳/403/406/418/429/503 尝试一次移动端 UA 回退，
-      // 绝不重试 SSRF、超体积或非网页二进制文件拦截。
+      /*
+       * 仅对疑似反爬/桌面 SPA 空壳/403/406/418/429/503 尝试一次移动端 UA 回退，
+       * 绝不重试 SSRF、超体积或非网页二进制文件拦截。
+       */
       final retryTimeout = fetchTimeout < defaultMobileRetryTimeout
           ? fetchTimeout
           : defaultMobileRetryTimeout;
@@ -968,7 +970,7 @@ class _RetryableFetchFailure implements Exception {
   final String userMessage;
 }
 
-/// 仅在单次 `fetch` 重定向链内存活的轻量域名隔离 Cookie 容器，不跨请求持久化、不跨域名泄漏。
+// 仅在单次 fetch 重定向链内存活的轻量域名隔离 Cookie 容器，不跨请求持久化、不跨域名泄漏。
 class _RedirectCookieJar {
   final List<_ScopedCookie> _cookies = <_ScopedCookie>[];
 

@@ -43,7 +43,7 @@ class WindowsRawSystemProxy {
   final String bypass;
 }
 
-/// 通过 Win32 `winhttp.dll` 同步读取当前用户的 Windows 系统代理（毫秒内完成，无子进程开销）。
+/// 通过 Win32 winhttp.dll 同步读取当前用户的 Windows 系统代理（毫秒内完成，无子进程开销）。
 class WindowsSystemProxyReader {
   WindowsSystemProxyReader._() {
     _winhttp = DynamicLibrary.open('winhttp.dll');

@@ -5,7 +5,7 @@ import 'conversation_database.dart';
 
 /// 跨普通对话历史检索服务。
 ///
-/// 严格仅检索「其他普通对话」（`prompt_preset_enabled = 0` 且排除当前会话），
+/// 严格仅检索「其他普通对话」（prompt_preset_enabled = 0 且排除当前会话），
 /// 彻底与角色扮演对话隔离，绝不串戏。
 class CrossChatRecallService {
   CrossChatRecallService([ConversationDatabase? database])

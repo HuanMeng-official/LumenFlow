@@ -11,9 +11,9 @@ import '../l10n/app_localizations.dart';
 /// 终端命令执行前的用户确认弹窗。
 ///
 /// 明确展示目标 Shell、工作目录与完整命令内容，支持：
-/// - 「运行」：仅允许本次执行；
-/// - 「本对话允许此工具」：本次及当前对话内放行该工具；
-/// - 「拒绝」：拦截执行。
+/// 1. 「运行」：仅允许本次执行；
+/// 2. 「本对话允许此工具」：本次及当前对话内放行该工具；
+/// 3. 「拒绝」：拦截执行。
 Future<ToolApprovalDecision> showShellApprovalDialog({
   required BuildContext context,
   required ShellCommandRequest request,
@@ -38,7 +38,7 @@ Future<ToolApprovalDecision> showShellApprovalDialog({
 /// 外部 MCP 工具调用前的用户确认弹窗。
 ///
 /// 明确展示来源 MCP 服务器、工具名称、风险标注与格式化参数；
-/// 非破坏性工具支持「本对话允许此工具」，`destructiveHint == true` 的高危工具强制每次确认。
+/// 非破坏性工具支持「本对话允许此工具」，destructiveHint == true 的高危工具强制每次确认。
 Future<ToolApprovalDecision> showMcpToolApprovalDialog({
   required BuildContext context,
   required McpToolApprovalRequest request,
@@ -64,9 +64,9 @@ Future<ToolApprovalDecision> showMcpToolApprovalDialog({
 /// 桌面端 Computer Use（屏幕观察与键鼠控制）执行前的用户确认弹窗。
 ///
 /// 明确展示目标平台、操作类型与参数详情，支持：
-/// - 「仅本次允许」：允许本次操作；
-/// - 「本对话允许此工具」：允许当前对话内连续执行桌面控制，可随时点「停止」中止；
-/// - 「拒绝」：拦截本次操作。
+/// 1. 「仅本次允许」：允许本次操作；
+/// 2. 「本对话允许此工具」：允许当前对话内连续执行桌面控制，可随时点「停止」中止；
+/// 3. 「拒绝」：拦截本次操作。
 Future<ToolApprovalDecision> showComputerUseApprovalDialog({
   required BuildContext context,
   required ComputerUseApprovalRequest request,

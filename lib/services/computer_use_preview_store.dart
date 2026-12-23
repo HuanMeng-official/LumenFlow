@@ -13,11 +13,11 @@ import 'background_compute_worker.dart';
 /// 管理 Computer Use 桌面截屏预览的受管磁盘存储。
 ///
 /// 设计目标：
-/// - 截屏字节按内容 SHA-256 去重落盘到 `<appDataDir>/computer_use_previews/`，
-///   SQLite 的 `messages.tool_calls` JSON 仅保存轻量本地路径 `previewImagePath`，
+/// 1. 截屏字节按内容 SHA-256 去重落盘到应用数据目录下的 computer_use_previews/，
+///   SQLite 的 messages.tool_calls JSON 仅保存轻量本地路径 previewImagePath，
 ///   彻底避免单条消息膨胀到数 MB Base64 拖慢加载、反序列化与内存占用；
-/// - 大图 Base64 编解码走常驻后台 [BackgroundComputeWorker]，不阻塞 UI 线程；
-/// - 跨设备归档/手机连接导出时自动回填内联 `previewImageBase64` 并剥离宿主本地路径，
+/// 2. 大图 Base64 编解码走常驻后台 [BackgroundComputeWorker]，不阻塞 UI 线程；
+/// 3. 跨设备归档/手机连接导出时自动回填内联 previewImageBase64 并剥离宿主本地路径，
 ///   对端导入时再自动落盘到对端本地目录。
 class ComputerUsePreviewStore {
   ComputerUsePreviewStore._();
@@ -63,7 +63,7 @@ class ComputerUsePreviewStore {
     }
   }
 
-  /// 将单条消息中仍内联 `previewImageBase64` 的工具调用外置到磁盘，并清空内联 Base64。
+  /// 将单条消息中仍内联 previewImageBase64 的工具调用外置到磁盘，并清空内联 Base64。
   static Future<Message> externalizeMessage(Message message) async {
     if (message.toolCalls.isEmpty) return message;
     final hasInline = message.toolCalls.any(
@@ -124,7 +124,7 @@ class ComputerUsePreviewStore {
         : conversation;
   }
 
-  /// 为跨设备同步/归档导出准备会话：将本地 `previewImagePath` 转为内联 Base64 并剥离本机路径。
+  /// 为跨设备同步/归档导出准备会话：将本地 previewImagePath 转为内联 Base64 并剥离本机路径。
   static Future<Conversation> inlineConversationForExport(
     Conversation conversation,
   ) async {

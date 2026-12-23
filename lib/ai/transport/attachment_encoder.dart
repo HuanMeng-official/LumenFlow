@@ -21,7 +21,7 @@ class EncodedUserMessage {
   /// Structured multimodal parts (empty if pure text).
   final List<AIContentPart> parts;
 
-  /// Non-null when text attachments were routed to `builtin__read_attachment`.
+  /// Non-null when text attachments were routed to builtin__read_attachment.
   final AttachmentToolContext? textToolContext;
 }
 

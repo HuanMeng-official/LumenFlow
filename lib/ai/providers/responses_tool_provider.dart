@@ -40,8 +40,8 @@ class ResponsesToolProfile {
 
   final String id;
 
-  /// OpenAI/OpenRouter/LM Studio use top-level `instructions`.
-  /// Grok expects system messages inside `input` instead.
+  /// OpenAI/OpenRouter/LM Studio use top-level instructions.
+  /// Grok expects system messages inside input instead.
   final bool useInstructions;
 
   final Map<String, dynamic> Function(AIRequest request)? reasoningBuilder;
@@ -74,7 +74,7 @@ class ResponsesToolProfiles {
 
   static final ResponsesToolProfile grok = ResponsesToolProfile(
     id: 'grok',
-    // Grok accepts system/user/assistant in any order inside `input`.
+    // Grok accepts system/user/assistant in any order inside input.
     useInstructions: false,
     extraBodyBuilder: (request) => {
       'reasoning_effort': request.thinkingMode ? 'high' : 'low',
@@ -149,9 +149,11 @@ class ResponsesToolProvider
   final Duration retryBaseDelay;
   final int maxRetries;
 
-  /// Encrypted reasoning items captured from the previous turn, keyed by the
-  /// first `call_id` of the tool calls they preceded, so multi-turn tool loops
-  /// (xAI Grok-4 / OpenAI) replay them unchanged.
+  /*
+   * Encrypted reasoning items captured from the previous turn, keyed by the
+   * first call_id of the tool calls they preceded, so multi-turn tool loops
+   * (xAI Grok-4 / OpenAI) replay them unchanged.
+   */
   final Map<String, List<Map<String, dynamic>>> _reasoningByFirstCallId = {};
 
   @override
@@ -538,9 +540,11 @@ class ResponsesToolProvider
 
     if (outputIndex != null) {
       final existingKey = indexToKey[outputIndex];
-      // Only an int placeholder (created before the item id was known) may be
-      // migrated. A different string key means this index belongs to another
-      // item in this event stream.
+      /*
+       * Only an int placeholder (created before the item id was known) may be
+       * migrated. A different string key means this index belongs to another
+       * item in this event stream.
+       */
       if (existingKey is int &&
           existingKey != key &&
           builders.containsKey(existingKey)) {

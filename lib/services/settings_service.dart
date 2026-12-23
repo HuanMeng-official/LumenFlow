@@ -175,10 +175,10 @@ class SettingsService {
     _lastCleanMcpRaw = null;
   }
 
-  /// 将旧版本保存在 `SharedPreferences` 中的明文凭据（平台 API Key、旧版 API Key、
+  /// 将旧版本保存在 SharedPreferences 中的明文凭据（平台 API Key、旧版 API Key、
   /// 联网搜索 API Key 与 MCP 请求头）迁移至系统级加密存储，并在加密写入成功后清除明文。
   ///
-  /// 幂等且崩溃安全：若加密存储写入失败，不会清理 `SharedPreferences` 原值，避免密钥丢失。
+  /// 幂等且崩溃安全：若加密存储写入失败，不会清理 SharedPreferences 原值，避免密钥丢失。
   Future<void> migrateCredentialsIfNeeded() {
     if (_credentialStoreOverride != null) {
       return _performCredentialMigration(_credentialStoreOverride);
@@ -539,8 +539,10 @@ class SettingsService {
     if (normalizedPlatformId.isNotEmpty) {
       final target = await getPlatformById(normalizedPlatformId);
       if (target == null || !isPlatformUsable(target)) {
-        // 绑定的平台已被删除，或跨设备导入/接力后当前设备未配置该平台：
-        // 安全回退到当前设备的全局默认平台及其默认模型，避免输入框被禁用或发送失败。
+        /*
+         * 绑定的平台已被删除，或跨设备导入/接力后当前设备未配置该平台：
+         * 安全回退到当前设备的全局默认平台及其默认模型，避免输入框被禁用或发送失败。
+         */
         return getActivePlatformConfig();
       }
       final resolvedModel = normalizedModel.isNotEmpty
@@ -638,9 +640,11 @@ class SettingsService {
     }
     final active = selected;
 
-    // Legacy keys are a fallback only before a platform list is materialized.
-    // Once it exists, the active platform is authoritative: clearing or
-    // deleting a key must not resurrect an old legacy credential.
+    /*
+     * Legacy keys are a fallback only before a platform list is materialized.
+     * Once it exists, the active platform is authoritative: clearing or
+     * deleting a key must not resurrect an old legacy credential.
+     */
     if (!prefs.containsKey(_platformsKey)) {
       return ActivePlatformConfig(
         platform: active,
@@ -730,7 +734,7 @@ class SettingsService {
     autoExpandThinkingNotifier.value = enabled;
   }
 
-  /// GPT Image 系列生图审核力度（`'auto'` 或 `'low'`），仅对 `gpt-image-*` 生效。
+  /// GPT Image 系列生图审核力度（'auto' 或 'low'），仅对 gpt-image-* 生效。
   Future<String> getImageModeration() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = (prefs.getString(_imageModerationKey) ?? defaultImageModeration)
@@ -1214,7 +1218,7 @@ class SettingsService {
     return settings;
   }
 
-  /// 导出所有设置为口令加密的 v2.1 `.lumenflow` ZIP 归档。
+  /// 导出所有设置为口令加密的 v2.1 .lumenflow ZIP 归档。
   Future<List<int>> exportSettingsArchive({
     required String passphrase,
   }) async {
@@ -1419,7 +1423,7 @@ class SettingsService {
     _invalidateActiveConfig();
   }
 
-  /// 从 `.lumenflow` 归档导入设置（支持 v2.1 口令加密归档，并兼容旧版 v2.0 归档）。
+  /// 从 .lumenflow 归档导入设置（支持 v2.1 口令加密归档，并兼容旧版 v2.0 归档）。
   Future<void> importSettingsArchive(
     List<int> bytes, {
     String? passphrase,
@@ -1792,7 +1796,7 @@ class SettingsService {
     }
   }
 
-  /// 获取默认平台列表
+  // 获取默认平台列表
   List<AIPlatform> _getDefaultPlatforms() {
     return [
       AIPlatform.createDefaultPlatform('openai'),

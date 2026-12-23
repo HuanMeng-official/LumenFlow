@@ -63,12 +63,12 @@ import 'message_search_screen.dart';
 /// 主聊天界面，用户与AI进行交互的核心屏幕
 ///
 /// 功能特性:
-/// - 显示对话消息列表
-/// - 处理用户输入和文件附件
-/// - 调用AI服务获取响应
-/// - 管理对话历史记录
-/// - 支持流式输出显示
-/// - 提供设置和对话管理功能
+/// 1. 显示对话消息列表
+/// 2. 处理用户输入和文件附件
+/// 3. 调用AI服务获取响应
+/// 4. 管理对话历史记录
+/// 5. 支持流式输出显示
+/// 6. 提供设置和对话管理功能
 ///
 /// 设计模式:
 /// 使用StatefulWidget管理本地状态，包括消息列表、加载状态、当前对话等
@@ -107,19 +107,21 @@ class ChatScreen extends StatefulWidget {
   State<ChatScreen> createState() => _ChatScreenState();
 }
 
-/// ChatScreen的状态类，管理界面的所有状态和业务逻辑
-///
-/// 状态变量:
-/// - _messages: 当前对话的消息列表
-/// - _isLoading: 是否正在加载AI响应
-/// - _isConfigured: 应用是否已完成配置（API密钥等）
-/// - _currentConversation: 当前对话对象
-/// - _currentTitle: 当前对话标题
-///
-/// 服务实例:
-/// - _aiService: AI服务，处理与AI模型的通信
-/// - _conversationService: 对话服务，管理对话的CRUD操作
-/// - _settingsService: 设置服务，读取应用配置
+/*
+ * ChatScreen的状态类，管理界面的所有状态和业务逻辑
+ *
+ * 状态变量:
+ * 1. _messages: 当前对话的消息列表
+ * 2. _isLoading: 是否正在加载AI响应
+ * 3. _isConfigured: 应用是否已完成配置（API密钥等）
+ * 4. _currentConversation: 当前对话对象
+ * 5. _currentTitle: 当前对话标题
+ *
+ * 服务实例:
+ * 1. _aiService: AI服务，处理与AI模型的通信
+ * 2. _conversationService: 对话服务，管理对话的CRUD操作
+ * 3. _settingsService: 设置服务，读取应用配置
+ */
 class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   final List<Message> _messages = [];
   final ScrollController _scrollController = ScrollController();
@@ -220,8 +222,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       refreshConfiguration: () => unawaited(_checkConfiguration()),
     );
 
-    // 根据用户距底部的实际距离维护贴底状态，避免鼠标滚轮瞬间结束
-    // isScrollingNotifier 后仍被自动滚底强行拉回底部。
+    /*
+     * 根据用户距底部的实际距离维护贴底状态，避免鼠标滚轮瞬间结束
+     * isScrollingNotifier 后仍被自动滚底强行拉回底部。
+     */
     _scrollListener = () {
       if (!_scrollController.hasClients) return;
       final position = _scrollController.position;
@@ -251,13 +255,15 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     };
     _scrollController.addListener(_scrollListener!);
 
-    /// 初始化状态
-    /// 1. 检查API配置是否完成
-    /// 2. 加载指定会话、最近使用的对话或进入空状态
+    /*
+     * 初始化状态
+     * 1. 检查API配置是否完成
+     * 2. 加载指定会话、最近使用的对话或进入空状态
+     */
     _initializeApp();
   }
 
-  /// 初始化应用：检查配置并加载当前对话
+  // 初始化应用：检查配置并加载当前对话
   Future<void> _initializeApp() async {
     final startupToken = _conversationSessionToken;
     await _checkConfiguration();
@@ -287,14 +293,14 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
   }
 
-  /// 预设仓库（导入、删除、语言切换）更新后刷新角色胶囊和选择列表。
+  // 预设仓库（导入、删除、语言切换）更新后刷新角色胶囊和选择列表。
   void _onPresetsChanged() {
     if (mounted) {
       setState(() {});
     }
   }
 
-  /// 用户资料（头像、头像框、用户名）修改后实时同步聊天气泡头像。
+  // 用户资料（头像、头像框、用户名）修改后实时同步聊天气泡头像。
   void _onUserProfileChanged() {
     final updated = UserService.profileNotifier.value;
     if (!mounted || updated == null) return;
@@ -303,7 +309,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     });
   }
 
-  /// 默认展开思考过程偏好修改后实时同步当前会话气泡。
+  // 默认展开思考过程偏好修改后实时同步当前会话气泡。
   void _onAutoExpandThinkingChanged() {
     final next = SettingsService.autoExpandThinkingNotifier.value;
     if (!mounted || _autoExpandThinking == next) return;
@@ -384,7 +390,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
   }
 
-  /// 向上滑动触顶时按页懒加载更早的历史消息，并保持当前可视锚点不跳动。
+  // 向上滑动触顶时按页懒加载更早的历史消息，并保持当前可视锚点不跳动。
   Future<void> _loadOlderMessages() async {
     final conversationId = _currentConversation?.id;
     if (conversationId == null ||
@@ -468,7 +474,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
   }
 
-  /// 在需要全量消息（如会话内搜索跳转）时一次性补齐尚未分页加载的更早历史消息。
+  // 在需要全量消息（如会话内搜索跳转）时一次性补齐尚未分页加载的更早历史消息。
   Future<void> _ensureAllMessagesLoaded() async {
     final conversationId = _currentConversation?.id;
     if (conversationId == null || !_hasMoreOlderMessages) return;
@@ -616,11 +622,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     unawaited(_presetRepository.ensureLoaded());
   }
 
-  /// 检查应用配置状态
-  ///
-  /// 调用设置服务检查API密钥等必要配置是否已设置
-  /// 更新_isConfigured状态变量，控制界面显示和交互
-  /// 同时预加载用户头像，避免每个消息气泡重复加载
+  /*
+   * 检查应用配置状态
+   *
+   * 调用设置服务检查API密钥等必要配置是否已设置
+   * 更新_isConfigured状态变量，控制界面显示和交互
+   * 同时预加载用户头像，避免每个消息气泡重复加载
+   */
   Future<void> _checkConfiguration() async {
     final liveUpdateEnabled = await _settingsService.getLiveUpdateEnabled();
     final memoryCompressionEnabled = await _settingsService
@@ -671,10 +679,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
   }
 
-  /// 设置当前对话（统一的对话加载入口）
-  ///
-  /// 根据对话ID从数据库加载完整对话（包含消息），更新界面状态
-  /// 这是所有对话切换操作的唯一入口点
+  /*
+   * 设置当前对话（统一的对话加载入口）
+   *
+   * 根据对话ID从数据库加载完整对话（包含消息），更新界面状态
+   * 这是所有对话切换操作的唯一入口点
+   */
   Future<void> _setCurrentConversation(
     String conversationId, {
     bool forceReload = false,
@@ -794,10 +804,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _scrollToBottom(force: true);
   }
 
-  /// 创建新的对话
-  ///
-  /// 调用对话服务创建新的对话对象
-  /// 重置消息列表和对话标题，更新状态
+  /*
+   * 创建新的对话
+   *
+   * 调用对话服务创建新的对话对象
+   * 重置消息列表和对话标题，更新状态
+   */
   Future<void> _createNewConversation({
     bool preserveDraftModelBinding = false,
   }) async {
@@ -840,9 +852,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     widget.onConversationChanged?.call(conversation.id);
   }
 
-  /// 将右侧聊天界面清空为空白待发状态（不向数据库写入新记录）。
-  ///
-  /// 用于删除当前对话前中止流式生成并重置界面，防止旧消息滞留或向已删会话回写。
+  /*
+   * 将右侧聊天界面清空为空白待发状态（不向数据库写入新记录）。
+   *
+   * 用于删除当前对话前中止流式生成并重置界面，防止旧消息滞留或向已删会话回写。
+   */
   Future<void> _clearToEmptyConversation({String? onlyIfId}) async {
     if (onlyIfId != null && _currentConversation?.id != onlyIfId) {
       return;
@@ -878,10 +892,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     widget.onConversationChanged?.call(null);
   }
 
-  /// 保存当前对话
-  ///
-  /// 将当前消息列表和更新时间保存到对话对象中
-  /// 调用对话服务更新数据库中的对话记录
+  /*
+   * 保存当前对话
+   *
+   * 将当前消息列表和更新时间保存到对话对象中
+   * 调用对话服务更新数据库中的对话记录
+   */
   Future<void> _saveCurrentConversation() async {
     if (_currentConversation != null) {
       List<Message> messagesToPersist = List<Message>.from(_messages);
@@ -916,7 +932,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
   }
 
-  /// 流式输出期间的局部气泡刷新（不触发整页 setState，避免每 100ms 重建顶栏/底栏液态玻璃与全部历史气泡）
+  // 流式输出期间的局部气泡刷新（不触发整页 setState，避免每 100ms 重建顶栏/底栏液态玻璃与全部历史气泡）
   void _scheduleStreamingBubbleUpdate(Message message) {
     final index = _findMessageIndexById(message.id);
     if (index != -1) {
@@ -951,7 +967,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
   }
 
-  /// 结束流式输出并同步最终消息与页面状态
+  // 结束流式输出并同步最终消息与页面状态
   void _finishStreamingUpdate(Message message, {required bool isCurrent}) {
     _streamingNotifyTimer?.cancel();
     _streamingNotifyTimer = null;
@@ -975,10 +991,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     });
   }
 
-  /// 批量setState（流式输出期间使用）
-  ///
-  /// 使用定时器合并多个setState调用，减少UI重绘次数
-  /// 每100ms最多触发一次setState，提高流式输出时的流畅度
+  /*
+   * 批量setState（流式输出期间使用）
+   *
+   * 使用定时器合并多个setState调用，减少UI重绘次数
+   * 每100ms最多触发一次setState，提高流式输出时的流畅度
+   */
   void _batchedSetState(VoidCallback fn) {
     fn(); // 先执行函数更新数据
     if (!_pendingStateUpdate) {
@@ -992,10 +1010,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
   }
 
-  /// 滚动消息列表到底部
-  ///
-  /// 仅当用户当前处于贴底跟随状态（或显式 `force: true`）时触发，
-  /// 用户用鼠标滚轮或拖拽向上浏览历史时不会再强行弹回底部。
+  /*
+   * 滚动消息列表到底部
+   *
+   * 仅当用户当前处于贴底跟随状态（或显式 force: true）时触发，
+   * 用户用鼠标滚轮或拖拽向上浏览历史时不会再强行弹回底部。
+   */
   void _scrollToBottom({bool force = false}) {
     if (force) {
       _autoScrollToBottom = true;
@@ -1009,8 +1029,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       final target = _scrollController.position.maxScrollExtent;
       if ((target - _scrollController.position.pixels).abs() < 1.0) return;
 
-      // 流式输出自动贴底改用单帧轻量 jumpTo，避免每 50~125ms 反复起停 260ms 动画 Ticker 引起抖动；
-      // 用户主动点击回底、发送消息或切换会话（force: true）仍保留平滑过渡动画。
+      /*
+       * 流式输出自动贴底改用单帧轻量 jumpTo，避免每 50~125ms 反复起停 260ms 动画 Ticker 引起抖动；
+       * 用户主动点击回底、发送消息或切换会话（force: true）仍保留平滑过渡动画。
+       */
       if ((!force && _isGenerating) || SwiftMotion.reduced(context)) {
         _scrollGeneration++;
         _isProgrammaticScroll = true;
@@ -1069,8 +1091,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
   }
 
-  /// 搜索页返回后定位到目标消息。ListView 是懒构建的，先按索引估算滚动，
-  /// 等目标气泡进入构建范围后再用 ensureVisible 精确对齐。
+  /*
+   * 搜索页返回后定位到目标消息。ListView 是懒构建的，先按索引估算滚动，
+   * 等目标气泡进入构建范围后再用 ensureVisible 精确对齐。
+   */
   Future<void> _scrollToMessage(String messageId) async {
     final index = _messages.indexWhere((message) => message.id == messageId);
     if (index == -1) return;
@@ -1101,8 +1125,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         continue;
       }
 
-      // Find the messages that ListView has actually built, then move toward
-      // the target instead of repeatedly jumping to the same estimate.
+      /*
+       * Find the messages that ListView has actually built, then move toward
+       * the target instead of repeatedly jumping to the same estimate.
+       */
       var firstBuilt = -1;
       var lastBuilt = -1;
       for (var i = 0; i < _messages.length; i++) {
@@ -1133,23 +1159,29 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
   }
 
-  /// 处理用户选择的附件
-  ///
-  /// 参数:
-  ///   attachments - 用户选择的附件列表
-  /// 说明:
-  ///   附件已由ChatInput组件管理，此处无需处理
+  /*
+   * 处理用户选择的附件
+   *
+   * 参数:
+   *   attachments - 用户选择的附件列表
+   * 说明:
+   *   附件已由ChatInput组件管理，此处无需处理
+   */
   Future<void> _handleAttachmentsSelected(List<Attachment> attachments) async {
-    // 附件已由ChatInput组件管理，此处无需处理
-    // 保留此方法以保持回调兼容性
+    /*
+     * 附件已由ChatInput组件管理，此处无需处理
+     * 保留此方法以保持回调兼容性
+     */
   }
 
-  /// 处理思考模式开关变化
-  ///
-  /// 参数:
-  ///   enabled - 思考模式是否启用
-  /// 说明:
-  ///   思考模式属于当前会话，切换会话时各自恢复。
+  /*
+   * 处理思考模式开关变化
+   *
+   * 参数:
+   *   enabled - 思考模式是否启用
+   * 说明:
+   *   思考模式属于当前会话，切换会话时各自恢复。
+   */
   void _handleThinkingModeChanged(bool enabled) {
     setState(() {
       _thinkingMode = enabled;
@@ -1157,7 +1189,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _saveConversationPreferences();
   }
 
-  /// 处理预设提示词模式开关变化
+  // 处理预设提示词模式开关变化
   void _handlePromptPresetEnabledChanged(bool enabled) {
     setState(() {
       _promptPresetEnabled = enabled;
@@ -1170,7 +1202,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _saveConversationPreferences();
   }
 
-  /// 处理预设选择变化
+  // 处理预设选择变化
   void _handlePresetSelected(String presetId) {
     setState(() {
       _currentPresetId = presetId;
@@ -1268,7 +1300,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
   }
 
-  /// 激活当前角色卡世界书，并按 position 拆分注入块。
+  // 激活当前角色卡世界书，并按 position 拆分注入块。
   WorldInfoInjection _buildWorldInfoInjection(
     String currentContent,
     List<Message> history, {
@@ -1298,8 +1330,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         )
         .toList(growable: false);
 
-    // 只有历史最后一条就是当前用户消息时才跳过追加；不能只在更早的消息里
-    // 找到相同文本，否则连续发送相同内容会少算一条扫描消息。
+    /*
+     * 只有历史最后一条就是当前用户消息时才跳过追加；不能只在更早的消息里
+     * 找到相同文本，否则连续发送相同内容会少算一条扫描消息。
+     */
     final currentAlreadyInHistory =
         eligible.isNotEmpty &&
         eligible.last.isUser &&
@@ -1315,20 +1349,20 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     return WorldInfoService.buildInjection(activation);
   }
 
-  /// 当前会话已启用角色模式，但预设不存在或角色卡文件不可用。
+  // 当前会话已启用角色模式，但预设不存在或角色卡文件不可用。
   bool get _isCurrentPresetUnavailable {
     if (!_promptPresetEnabled || _currentPresetId.isEmpty) return false;
     final preset = _findPresetById(_currentPresetId);
     return preset == null || preset.isBroken;
   }
 
-  /// 发送前确认：关闭不可用的角色模式继续发送，或取消。
+  // 发送前确认：关闭不可用的角色模式继续发送，或取消。
   Future<bool> _confirmDisableUnavailablePreset() {
     final l10n = AppLocalizations.of(context)!;
     return showPresetUnavailableDialog(context, l10n);
   }
 
-  /// 将思考模式与角色预设写回当前会话。
+  // 将思考模式与角色预设写回当前会话。
   void _saveConversationPreferences() {
     final conversation = _currentConversation;
     if (conversation == null) return;
@@ -1349,9 +1383,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     );
   }
 
-  /// 自动生成对话标题
-  ///
-  /// 在对话达到指定轮次后，调用AI生成更准确的标题
+  /*
+   * 自动生成对话标题
+   *
+   * 在对话达到指定轮次后，调用AI生成更准确的标题
+   */
   Future<void> _generateAutoTitle({
     String? platformId,
     String? model,
@@ -1409,7 +1445,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
   }
 
-  /// 发送前补齐记忆，返回注入 system prompt 的 `<memory>` 块。
+  // 发送前补齐记忆，返回注入 system prompt 的 <memory> 块。
   Future<String> _ensureMemoryBlock({
     required String conversationId,
     required List<Message> history,
@@ -1461,7 +1497,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
   }
 
-  /// 回复完成后在后台提前整理记忆，正常情况不会阻塞下一次发送。
+  // 回复完成后在后台提前整理记忆，正常情况不会阻塞下一次发送。
   Future<void> _updateMemoryInBackground({
     required String conversationId,
     required List<Message> messages,
@@ -1542,7 +1578,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     return null;
   }
 
-  /// 对话模型调用 remember_note 时，立即把便签追加到当前会话。
+  // 对话模型调用 remember_note 时，立即把便签追加到当前会话。
   Future<void> _recordMemoryNote({
     required String conversationId,
     required String? sourceMessageId,
@@ -1561,20 +1597,22 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     await _conversationService.appendMemoryNote(note);
   }
 
-  /// 发送消息到AI模型并处理响应
-  ///
-  /// 参数:
-  ///   content - 用户输入的文本内容
-  ///   attachments - 附件列表（可选）
-  /// 流程:
-  ///   1. 验证输入（非空文本或附件）
-  ///   2. 检查应用配置状态
-  ///   3. 创建用户消息对象并添加到消息列表
-  ///   4. 如果是第一条消息，生成对话标题
-  ///   5. 调用AI服务的流式接口获取响应
-  ///   6. 实时更新AI消息内容（流式输出）
-  ///   7. 处理完成和错误状态
-  ///   8. 保存对话到本地存储
+  /*
+   * 发送消息到AI模型并处理响应
+   *
+   * 参数:
+   *   content - 用户输入的文本内容
+   *   attachments - 附件列表（可选）
+   * 流程:
+   *   1. 验证输入（非空文本或附件）
+   *   2. 检查应用配置状态
+   *   3. 创建用户消息对象并添加到消息列表
+   *   4. 如果是第一条消息，生成对话标题
+   *   5. 调用AI服务的流式接口获取响应
+   *   6. 实时更新AI消息内容（流式输出）
+   *   7. 处理完成和错误状态
+   *   8. 保存对话到本地存储
+   */
   Future<void> _sendMessage(
     String content, {
     List<Attachment> attachments = const [],
@@ -1823,8 +1861,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final history =
         historyOverride ?? ChatSendController.buildHistory(historySource);
 
-    // 发送前补齐记忆：旧消息即将滑出原文窗口时，宁可多等一会儿，也不能
-    // 让模型在“没有前情”的状态下回答。
+    /*
+     * 发送前补齐记忆：旧消息即将滑出原文窗口时，宁可多等一会儿，也不能
+     * 让模型在“没有前情”的状态下回答。
+     */
     var memoryBlock = '';
     final memoryEnabled = await _settingsService.getMemoryCompressionEnabled();
     final historyEnabled = await _settingsService.getEnableHistory();
@@ -1909,8 +1949,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       );
     }
 
-    // 跨对话全局记忆与跨对话历史检索严格仅在「普通对话」模式下启用，
-    // 角色扮演模式下彻底隔离，不注入、不读写、不检索，也不提供开启开关。
+    /*
+     * 跨对话全局记忆与跨对话历史检索严格仅在「普通对话」模式下启用，
+     * 角色扮演模式下彻底隔离，不注入、不读写、不检索，也不提供开启开关。
+     */
     final globalMemoryEnabled =
         !roleplayMode && await _settingsService.getGlobalMemoryEnabled();
     var globalMemoryBlock = '';
@@ -2194,7 +2236,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
   }
 
-  /// 停止AI生成
+  // 停止AI生成
   void _stopGenerating() {
     final controller = _sendController;
     if (controller != null && controller.isActive) {
@@ -2202,7 +2244,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
   }
 
-  /// 通过消息ID查找消息索引
+  // 通过消息ID查找消息索引
   int _findMessageIndexById(String messageId) {
     for (int i = 0; i < _messages.length; i++) {
       if (_messages[i].id == messageId) return i;
@@ -2210,7 +2252,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     return -1;
   }
 
-  /// 编辑用户消息
+  // 编辑用户消息
   Future<void> _editUserMessage(Message message) async {
     final l10n = AppLocalizations.of(context)!;
     final textController = TextEditingController(text: message.content);
@@ -2256,7 +2298,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
   }
 
-  /// 重新提交消息（编辑后或原样重新提交）
+  // 重新提交消息（编辑后或原样重新提交）
   Future<void> _resubmitMessage(Message message, String newContent) async {
     // 停止当前正在进行的生成并等待持久化完成，避免旧流回写覆盖截断状态
     if (_sendController != null) {
@@ -2292,7 +2334,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     );
   }
 
-  /// 重新生成AI响应
+  // 重新生成AI响应
   Future<void> _regenerateAiResponse(Message message) async {
     final l10n = AppLocalizations.of(context)!;
 
@@ -2388,7 +2430,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     );
   }
 
-  /// 从当前回复末尾继续生成。
+  // 从当前回复末尾继续生成。
   Future<void> _continueGeneration(Message message) async {
     if (_isGenerating || message.isUser) return;
 
@@ -2439,7 +2481,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     );
   }
 
-  /// 切换 AI 回复版本。
+  // 切换 AI 回复版本。
   Future<void> _switchMessageVariant(Message message, int index) async {
     if (index < 0 || index >= message.variants.length) return;
     final messageIndex = _findMessageIndexById(message.id);
@@ -2467,7 +2509,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
   }
 
-  /// 删除单条消息。
+  // 删除单条消息。
   Future<void> _deleteMessage(Message message) async {
     final l10n = AppLocalizations.of(context)!;
     final confirmed = await showSwiftAlertDialog<bool>(
@@ -2500,7 +2542,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     await _saveCurrentConversation();
   }
 
-  /// 从指定消息处分叉出新会话。
+  // 从指定消息处分叉出新会话。
   Future<void> _forkConversation(Message message) async {
     final conversation = _currentConversation;
     if (conversation == null || _isGenerating) return;
@@ -2516,10 +2558,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     await _setCurrentConversation(fork.id);
   }
 
-  /// 显示配置提示对话框
-  ///
-  /// 当用户尝试发送消息但应用未配置API密钥时显示
-  /// 提供选项：取消或跳转到设置界面
+  /*
+   * 显示配置提示对话框
+   *
+   * 当用户尝试发送消息但应用未配置API密钥时显示
+   * 提供选项：取消或跳转到设置界面
+   */
   void _showConfigurationDialog() {
     final l10n = AppLocalizations.of(context)!;
     showSwiftAlertDialog<void>(
@@ -2543,10 +2587,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     );
   }
 
-  /// 打开设置界面
-  ///
-  /// 使用CupertinoPageRoute导航到SettingsScreen
-  /// 返回后重新检查配置状态
+  /*
+   * 打开设置界面
+   *
+   * 使用CupertinoPageRoute导航到SettingsScreen
+   * 返回后重新检查配置状态
+   */
   Future<void> _openSettings() async {
     final openSettings = widget.onOpenSettings;
     if (openSettings != null) {
@@ -2562,10 +2608,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     await _loadBackgroundSettings();
   }
 
-  /// 打开对话列表界面
-  ///
-  /// 导航到ConversationListScreen并传递回调函数
-  /// 当用户选择对话时，接收对话ID并加载对应的对话数据
+  /*
+   * 打开对话列表界面
+   *
+   * 导航到ConversationListScreen并传递回调函数
+   * 当用户选择对话时，接收对话ID并加载对应的对话数据
+   */
   Future<void> _openConversationList() async {
     await Navigator.push(
       context,
@@ -2591,9 +2639,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     );
   }
 
-  /// 清除当前对话的所有消息
-  ///
-  /// 显示确认对话框，用户确认后清空消息列表并保存对话
+  /*
+   * 清除当前对话的所有消息
+   *
+   * 显示确认对话框，用户确认后清空消息列表并保存对话
+   */
   Future<void> _clearCurrentConversation() async {
     final l10n = AppLocalizations.of(context)!;
     final confirmed = await showSwiftAlertDialog<bool>(
@@ -2647,8 +2697,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         ? _findPresetById(_currentPresetId)
         : null;
 
-    /// 构建聊天界面布局
-    /// 包含：背景层、可透底滚入顶栏与输入胶囊背后的消息列表、以及悬浮磨砂输入区。
+    /*
+     * 构建聊天界面布局
+     * 包含：背景层、可透底滚入顶栏与输入胶囊背后的消息列表、以及悬浮磨砂输入区。
+     */
     final chatBody = Builder(
       builder: (innerContext) {
         final isDark = SwiftColors.isDark(innerContext);
@@ -2686,8 +2738,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 ),
               ),
 
-            // 背景层（使用 Image.opacity 避免 Opacity 触发全屏离屏 saveLayer，
-            // 并按视口物理宽度限制解码尺寸，避免高分辨率壁纸占用过量显存与模糊采样开销）
+            /*
+             * 背景层（使用 Image.opacity 避免 Opacity 触发全屏离屏 saveLayer，
+             * 并按视口物理宽度限制解码尺寸，避免高分辨率壁纸占用过量显存与模糊采样开销）
+             */
             if (_backgroundImagePath.isNotEmpty)
               Positioned.fill(
                 child: RepaintBoundary(
@@ -2707,8 +2761,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 ),
               ),
 
-            // 消息列表层（铺满全高，自然滚入顶栏与悬浮输入胶囊背后呈现毛玻璃模糊；
-            // RepaintBoundary 将滚动与流式重绘与外层悬浮液态玻璃隔离）
+            /*
+             * 消息列表层（铺满全高，自然滚入顶栏与悬浮输入胶囊背后呈现毛玻璃模糊；
+             * RepaintBoundary 将滚动与流式重绘与外层悬浮液态玻璃隔离）
+             */
             Positioned.fill(
               child: RepaintBoundary(
                 child: _messages.isEmpty
@@ -2808,8 +2864,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               ),
             ),
 
-            // 顶部极薄边缘渐隐（仅覆盖顶边 22px，既防止文字在顶边硬切，
-            // 又保留完整色彩进入悬浮液态玻璃胶囊发生清晰折射）
+            /*
+             * 顶部极薄边缘渐隐（仅覆盖顶边 22px，既防止文字在顶边硬切，
+             * 又保留完整色彩进入悬浮液态玻璃胶囊发生清晰折射）
+             */
             if (_backgroundImagePath.isEmpty)
               Positioned(
                 top: 0,
@@ -3773,9 +3831,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     );
   }
 
-  /// 构建空状态界面
-  ///
-  /// 当消息列表为空时显示，包含图标和提示文本
+  /*
+   * 构建空状态界面
+   *
+   * 当消息列表为空时显示，包含图标和提示文本
+   */
   Widget _buildEmptyState() {
     final l10n = AppLocalizations.of(context)!;
     final cjkFallback = cjkFontFallbackForLocale(
@@ -3845,7 +3905,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     await _loadBackgroundSettings();
   }
 
-  /// 解析当前会话生效的平台与模型配置（优先会话绑定，缺省或已删除时回退全局默认）。
+  // 解析当前会话生效的平台与模型配置（优先会话绑定，缺省或已删除时回退全局默认）。
   Future<void> _loadCurrentModel() async {
     final config = await _settingsService.resolvePlatformConfig(
       platformId: _boundPlatformId,
@@ -3860,7 +3920,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     });
   }
 
-  /// 加载聊天背景设置
+  // 加载聊天背景设置
   Future<void> _loadBackgroundSettings() async {
     final backgroundImagePath = await _settingsService.getBackgroundImagePath();
     final backgroundImageOpacity = await _settingsService
@@ -3880,7 +3940,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     return SettingsService.isPlatformUsable(platform);
   }
 
-  /// 显示会话级模型选择器（支持跨已配置平台切换，只绑定当前会话，不修改全局默认）
+  // 显示会话级模型选择器（支持跨已配置平台切换，只绑定当前会话，不修改全局默认）
   Future<void> _showModelSelector({BuildContext? anchorContext}) async {
     final globalDefaultConfig = await _settingsService
         .getActivePlatformConfig();
@@ -3957,7 +4017,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
   }
 
-  /// 将模型与平台绑定写入当前会话，不改动全局默认设置。
+  // 将模型与平台绑定写入当前会话，不改动全局默认设置。
   Future<void> _applyConversationModelBinding({
     required String platformId,
     required String model,
@@ -3986,7 +4046,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     await _loadCurrentModel();
   }
 
-  /// 显示更多选项菜单（宽屏使用右上就地 Popover，移动端使用 ActionSheet）
+  // 显示更多选项菜单（宽屏使用右上就地 Popover，移动端使用 ActionSheet）
   void _showMoreOptions({BuildContext? anchorContext}) {
     final l10n = AppLocalizations.of(context)!;
 

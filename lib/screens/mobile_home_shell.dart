@@ -17,7 +17,7 @@ import 'settings_screen.dart';
 
 /// 移动端三栏底部 Tab 根外壳（对话 · 角色 · 设置）。
 ///
-/// 采用半透明磨砂 `SwiftTabBar` + `SwiftSpring.bouncy` 图标轻弹与触觉反馈，
+/// 采用半透明磨砂 SwiftTabBar + SwiftSpring.bouncy 图标轻弹与触觉反馈，
 /// 列表滚动可自然透出底栏下方；进入聊天线程后推入根导航栈自动隐藏底部 Tab 栏。
 class MobileHomeShell extends StatefulWidget {
   const MobileHomeShell({super.key, this.conversationService});
@@ -207,10 +207,12 @@ class _MobileHomeShellState extends State<MobileHomeShell>
     required bool active,
     required Widget child,
   }) {
-    // 使用 Visibility(maintainSize: true) 替代 Offstage/IndexedStack，
-    // 隐藏 Tab 跳过绘制与交互但保持正常布局，避免子页内 SelectableRegion 触发未布局断言。
-    // 必须绑定稳定 Key：否则按 0 -> 2 -> 1 顺序懒挂载时，Flutter 会按位置把 Tab 2 的
-    // CupertinoTabView(NavigatorState) 错复用到新插入的 Tab 1，导致选中「角色预设」却显示「设置」。
+    /*
+     * 使用 Visibility(maintainSize: true) 替代 Offstage/IndexedStack，
+     * 隐藏 Tab 跳过绘制与交互但保持正常布局，避免子页内 SelectableRegion 触发未布局断言。
+     * 必须绑定稳定 Key：否则按 0 -> 2 -> 1 顺序懒挂载时，Flutter 会按位置把 Tab 2 的
+     * CupertinoTabView(NavigatorState) 错复用到新插入的 Tab 1，导致选中「角色预设」却显示「设置」。
+     */
     return Positioned.fill(
       key: key,
       child: IgnorePointer(

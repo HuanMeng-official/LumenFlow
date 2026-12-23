@@ -63,7 +63,7 @@ const Map<String, String> kLumenFlowFts5Triggers = <String, String>{
 String _normalizeSqlForCompare(String sql) =>
     sql.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
 
-/// 校验 `sqlite_master` 中的触发器是否严格匹配 LumenFlow 内置 FTS5 同步触发器定义。
+/// 校验 sqlite_master 中的触发器是否严格匹配 LumenFlow 内置 FTS5 同步触发器定义。
 bool isAllowedLumenFlowFts5Trigger(String name, String? sql) {
   final expectedBody = kLumenFlowFts5Triggers[name];
   if (expectedBody == null || sql == null || sql.trim().isEmpty) return false;
@@ -77,12 +77,12 @@ bool isAllowedLumenFlowFts5Trigger(String name, String? sql) {
   return actual == expectedFull;
 }
 
-/// 独占持有 `sqlite3.Database` 句柄的后台数据库 Worker Isolate 入口。
+/// 独占持有 sqlite3.Database 句柄的后台数据库 Worker Isolate 入口。
 ///
 /// 严格遵守三条底层不变量：
-/// 1. 单一归属：原生 `sqlite3.Database` 仅在本 Isolate 内打开、读写、checkpoint 与关闭，绝不跨 Isolate 共享句柄；
-/// 2. 零并发锁冲突：单一 Isolate + 单一 `ReceivePort` FIFO 串行调度，主线程不再直接打开数据库文件，杜绝 `database is locked`；
-/// 3. 批量事务化：所有多语句/批量写入均包裹在 `BEGIN IMMEDIATE TRANSACTION ... COMMIT`（失败回滚）与预编译语句中。
+/// 1. 单一归属：原生 sqlite3.Database 仅在本 Isolate 内打开、读写、checkpoint 与关闭，绝不跨 Isolate 共享句柄；
+/// 2. 零并发锁冲突：单一 Isolate + 单一 ReceivePort FIFO 串行调度，主线程不再直接打开数据库文件，杜绝 database is locked；
+/// 3. 批量事务化：所有多语句/批量写入均包裹在 BEGIN IMMEDIATE TRANSACTION ... COMMIT（失败回滚）与预编译语句中。
 void conversationDbWorkerMain(SendPort hostPort) {
   final receivePort = ReceivePort();
   hostPort.send(receivePort.sendPort);
@@ -435,8 +435,10 @@ class _ConversationDbEngine {
         rethrow;
       }
 
-      // 独立检查/构建 FTS5 全文检索索引：如底层平台 SQLite 未编译 FTS5/trigram，
-      // 仅记录 _fts5Enabled = false 并无缝回退 LIKE/instr，绝不阻塞数据库打开。
+      /*
+       * 独立检查/构建 FTS5 全文检索索引：如底层平台 SQLite 未编译 FTS5/trigram，
+       * 仅记录 _fts5Enabled = false 并无缝回退 LIKE/instr，绝不阻塞数据库打开。
+       */
       _ensureFts5Support(db);
 
       final migratedRows = db.select(
@@ -599,7 +601,7 @@ class _ConversationDbEngine {
     }
   }
 
-  /// 返回是否需要从旧版全局 SharedPreferences 回填 v1 -> v2 会话偏好。
+  // 返回是否需要从旧版全局 SharedPreferences 回填 v1 -> v2 会话偏好。
   bool _migrateSchema(Database db) {
     final currentVersion =
         db.select('PRAGMA user_version').first.values.first as int;
@@ -814,7 +816,7 @@ class _ConversationDbEngine {
     );
   }
 
-  /// 初始化外部内容 FTS5（trigram 分词，支持中英文子串毫秒级检索）与自动同步触发器。
+  // 初始化外部内容 FTS5（trigram 分词，支持中英文子串毫秒级检索）与自动同步触发器。
   void _ensureFts5Support(Database db) {
     try {
       final existingTables = db
@@ -928,8 +930,10 @@ class _ConversationDbEngine {
     final trimmed = query.trim();
     if (trimmed.isEmpty) return _getConversations();
 
-    // FTS5 trigram 支持 3 个及以上 Unicode 码点的中英文子串索引检索；
-    // 1~2 字极短查询或无 FTS5 环境自动无缝回退到 instr(lower(...))。
+    /*
+     * FTS5 trigram 支持 3 个及以上 Unicode 码点的中英文子串索引检索；
+     * 1~2 字极短查询或无 FTS5 环境自动无缝回退到 instr(lower(...))。
+     */
     if (_fts5Enabled && trimmed.runes.length >= 3) {
       final ftsPhrase = '"${trimmed.replaceAll('"', '""')}"';
       try {
@@ -1001,8 +1005,10 @@ class _ConversationDbEngine {
         .toList();
   }
 
-  /// 按时间倒序分页读取会话消息（命中 `idx_messages_conversation_timestamp` 复合索引），
-  /// 仅加载当前页消息对应的附件，并以正序（旧 -> 新）返回。
+  /*
+   * 按时间倒序分页读取会话消息（命中 idx_messages_conversation_timestamp 复合索引），
+   * 仅加载当前页消息对应的附件，并以正序（旧 -> 新）返回。
+   */
   Map<String, Object?>? _getConversationPage({
     required String id,
     required int limit,

@@ -16,18 +16,18 @@ class SystemProxyConfig {
 
   static const SystemProxyConfig direct = SystemProxyConfig();
 
-  /// HTTP 代理（`host:port` 格式，无 scheme 前缀；空表示未配置）。
+  /// HTTP 代理（host:port 格式，无 scheme 前缀；空表示未配置）。
   final String httpProxy;
 
-  /// HTTPS 代理（`host:port` 格式，无 scheme 前缀；空表示未配置）。
+  /// HTTPS 代理（host:port 格式，无 scheme 前缀；空表示未配置）。
   final String httpsProxy;
 
-  /// 绕过代理规则列表（支持 `<local>`、`*.domain`、`.domain`、IP 通配符及 CIDR）。
+  /// 绕过代理规则列表（支持本地短主机名规则、*.domain、.domain、IP 通配符及 CIDR）。
   final List<String> bypassRules;
 
   bool get isDirect => httpProxy.isEmpty && httpsProxy.isEmpty;
 
-  /// 为指定 [uri] 生成 `dart:io` `HttpClient.findProxy` 所需的 PAC 风格指令。
+  /// 为指定 [uri] 生成 dart:io HttpClient.findProxy 所需的 PAC 风格指令。
   String findProxyForUri(Uri uri) {
     if (isDirect) return 'DIRECT';
 
@@ -53,7 +53,7 @@ class SystemProxyConfig {
     return 'PROXY $selected';
   }
 
-  /// 从标准环境变量（`HTTP_PROXY` / `HTTPS_PROXY` / `ALL_PROXY` / `NO_PROXY`）解析代理配置。
+  /// 从标准环境变量（HTTP_PROXY / HTTPS_PROXY / ALL_PROXY / NO_PROXY）解析代理配置。
   factory SystemProxyConfig.fromEnvironment([Map<String, String>? env]) {
     final map = env ?? Platform.environment;
     String readEnv(String upper) {
@@ -83,9 +83,9 @@ class SystemProxyConfig {
   /// 解析 Windows WinINET/WinHTTP 代理字符串。
   ///
   /// 常见格式：
-  /// - `127.0.0.1:7890`
-  /// - `http://127.0.0.1:7890`
-  /// - `http=127.0.0.1:7890;https=127.0.0.1:7890;socks=127.0.0.1:7891`
+  /// 1. 127.0.0.1:7890
+  /// 2. http://127.0.0.1:7890
+  /// 3. http=127.0.0.1:7890;https=127.0.0.1:7890;socks=127.0.0.1:7891
   factory SystemProxyConfig.fromWindowsProxyStrings({
     required String proxy,
     String bypass = '',
@@ -110,7 +110,7 @@ class SystemProxyConfig {
         } else if (proto == 'https') {
           httpsProxy = normalizeHttpProxyEndpoint(value);
         }
-        // `dart:io` HttpClient.findProxy 仅支持 HTTP CONNECT (`PROXY host:port`)，忽略纯 socks/ftp 条目。
+        // dart:io HttpClient.findProxy 仅支持 HTTP CONNECT (PROXY host:port)，忽略纯 socks/ftp 条目。
       } else {
         final normalized = normalizeHttpProxyEndpoint(segment);
         if (normalized.isNotEmpty && fallbackProxy.isEmpty) {
@@ -132,7 +132,7 @@ class SystemProxyConfig {
     );
   }
 
-  /// 解析 macOS `scutil --proxy` 输出。
+  /// 解析 macOS scutil --proxy 输出。
   factory SystemProxyConfig.fromMacScutilOutput(String output) {
     if (output.trim().isEmpty) return direct;
 
@@ -213,7 +213,7 @@ class SystemProxyConfig {
     );
   }
 
-  /// 规范化 HTTP/HTTPS 代理地址为 `host:port`（兼容 IPv6 `[::1]:7890`；忽略 `socks*://`）。
+  /// 规范化 HTTP/HTTPS 代理地址为 host:port（兼容 IPv6 [::1]:7890；忽略 socks*://）。
   static String normalizeHttpProxyEndpoint(String raw) {
     var trimmed = raw.trim();
     if (trimmed.isEmpty) return '';
@@ -365,7 +365,7 @@ class SystemProxyConfig {
     return false;
   }
 
-  /// 匹配 IPv4 CIDR（支持完整 `192.168.0.0/16` 与 macOS 简写 `169.254/16`）。
+  // 匹配 IPv4 CIDR（支持完整 192.168.0.0/16 与 macOS 简写 169.254/16）。
   static bool? _matchesIpv4Cidr(String host, String cidrRule) {
     final parts = cidrRule.split('/');
     if (parts.length != 2) return null;
@@ -423,7 +423,7 @@ class SystemProxyService {
   Future<void>? _inFlightRefresh;
   bool _installed = false;
 
-  /// 当前缓存的系统代理配置快照。
+  // 当前缓存的系统代理配置快照。
   SystemProxyConfig get currentConfig => _cachedConfig;
 
   /// 安装全局 [HttpOverrides]，并立即初始化一次代理配置。
@@ -437,7 +437,7 @@ class SystemProxyService {
     }
   }
 
-  /// `HttpClient.findProxy` 同步回调（永不阻塞 UI 线程）。
+  /// HttpClient.findProxy 同步回调（永不阻塞 UI 线程）。
   String findProxy(Uri uri) {
     final now = DateTime.now();
     if (Platform.isWindows) {
@@ -454,7 +454,7 @@ class SystemProxyService {
     return _cachedConfig.findProxyForUri(uri);
   }
 
-  /// 同步快速路径：Windows 直接经由 WinHTTP FFI 微秒级读取，其余平台先读环境变量。
+  // 同步快速路径：Windows 直接经由 WinHTTP FFI 微秒级读取，其余平台先读环境变量。
   void _refreshSyncFastPath() {
     if (Platform.isWindows) {
       final raw = WindowsSystemProxyReader.readCurrentUserProxy();
@@ -625,7 +625,7 @@ class SystemProxyService {
     return trimmed;
   }
 
-  /// 解析 GNOME `gsettings` 字符串数组输出，如 `['localhost', '127.0.0.0/8']`。
+  /// 解析 GNOME gsettings 字符串数组输出，如 ['localhost', '127.0.0.0/8']。
   static List<String> parseGSettingsStringList(String raw) {
     final trimmed = raw.trim();
     if (trimmed.isEmpty || trimmed == '@as []' || trimmed == '[]') {

@@ -21,7 +21,7 @@ class CharacterArchiveFiles {
   final List<int>? avatar;
   final List<int>? illustration;
 
-  /// 阶段专属图片（键为 `character/stages/<stage_id>/avatar.png` 或相对路径）。
+  /// 阶段专属图片（键为 character/stages/{stage_id}/avatar.png 或相对路径）。
   final Map<String, List<int>> stageFiles;
 
   /// 将角色卡文件转为归档条目列表，供对话归档与独立角色卡归档复用。
@@ -96,7 +96,7 @@ class CharacterArchiveFiles {
   }
 }
 
-/// 对话 `.lumenflow` 归档的纯构建/解析层。
+/// 对话 .lumenflow 归档的纯构建/解析层。
 class ConversationArchivePayload {
   const ConversationArchivePayload({
     required this.conversation,

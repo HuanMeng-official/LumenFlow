@@ -14,8 +14,8 @@ import '../models/active_platform_config.dart';
 import '../models/message.dart';
 
 /// Unified execution bridge between [AIService] and the four protocol providers
-/// (`ChatCompletionsToolProvider`, `ResponsesToolProvider`,
-/// `ClaudeToolProvider`, `GeminiToolProvider`).
+/// (ChatCompletionsToolProvider, ResponsesToolProvider,
+/// ClaudeToolProvider, GeminiToolProvider).
 ///
 /// Handles both multimodal turns and multi-step tool calling, and wires stream
 /// cancellation directly into [CancellationToken] so stopping a response
@@ -175,7 +175,7 @@ class ToolChatService {
   }
 
   /// Runs a single-turn (tool-free or tool-capable) request and collects the
-  /// aggregated `reasoningContent` and `content`.
+  /// aggregated reasoningContent and content.
   Future<Map<String, dynamic>> runToCompletion({
     required ActivePlatformConfig config,
     required String message,

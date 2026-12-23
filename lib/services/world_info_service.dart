@@ -4,7 +4,7 @@ import '../models/message.dart';
 import '../models/world_info.dart';
 import '../utils/token_estimator.dart';
 
-/// 任何非 ASCII 关键词都按子串处理；单词边界对 CJK 与非 BMP 字符不可靠。
+// 任何非 ASCII 关键词都按子串处理；单词边界对 CJK 与非 BMP 字符不可靠。
 final RegExp _cjkPattern = RegExp(r'[^\x00-\x7F]');
 
 enum WorldInfoSkipReason {
@@ -145,7 +145,7 @@ class WorldInfoService {
 
   /// 校验单条世界书在指定成长上下文中是否已解锁。
   ///
-  /// 返回 `null` 表示已解锁可参与匹配；否则返回锁定原因。
+  /// 返回 null 表示已解锁可参与匹配；否则返回锁定原因。
   static WorldInfoSkipReason? checkUnlock(
     WorldInfoEntry entry,
     WorldInfoGrowthContext? growthContext,
@@ -194,10 +194,10 @@ class WorldInfoService {
 
   /// 激活世界书。
   ///
-  /// [scanText] 是常规扫描窗口（当前消息 + 最近 `scan_depth` 条）的合并文本，
+  /// [scanText] 是常规扫描窗口（当前消息 + 最近 scan_depth 条）的合并文本，
   /// 决定直接命中。[scanMessages] 是用于 sticky/cooldown 的逐条窗口，通常
-  /// 比 [scanText] 更长；不传时退化为 `[scanText]`。
-  /// 按世界书的 `scan_depth` 扫描，并在命中数不足 `min_activations` 时
+  /// 比 [scanText] 更长；不传时退化为 [scanText]。
+  /// 按世界书的 scan_depth 扫描，并在命中数不足 min_activations 时
   /// 逐步扩大回看窗口。
   static WorldInfoActivation activateWithExpansion(
     WorldInfo info,

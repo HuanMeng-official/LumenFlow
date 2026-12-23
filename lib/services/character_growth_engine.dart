@@ -274,7 +274,7 @@ class CharacterGrowthEngine {
     return GrowthEvaluationResult(memory: updated);
   }
 
-  /// 生成注入到对话模型系统提示词中的 `<character_growth>` 阶段增量块。
+  /// 生成注入到对话模型系统提示词中的 character_growth 阶段增量块。
   ///
   /// 只附加当前阶段的行为叠加层与刚发生跃迁时的 1~2 轮过渡指引，不修改原始人设。
   static String buildStagePromptBlock(

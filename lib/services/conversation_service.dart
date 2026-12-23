@@ -58,16 +58,16 @@ class ConversationSyncChange {
 /// 提供对话的创建、读取、更新、删除等完整功能
 ///
 /// 性能优化:
-/// - 单例模式，确保缓存全局共享
-/// - 内存缓存对话列表，减少磁盘IO
-/// - 异步操作队列防止并发冲突
-/// - 延迟加载消息，只在需要时加载
+/// 1. 单例模式，确保缓存全局共享
+/// 2. 内存缓存对话列表，减少磁盘IO
+/// 3. 异步操作队列防止并发冲突
+/// 4. 延迟加载消息，只在需要时加载
 ///
 /// 设计特点:
-/// - 自动按更新时间排序（最近更新的对话在前）
-/// - 维护当前对话ID，支持快速切换
-/// - 线程安全的异步操作
-/// - 支持从 SharedPreferences 自动迁移数据
+/// 1. 自动按更新时间排序（最近更新的对话在前）
+/// 2. 维护当前对话ID，支持快速切换
+/// 3. 线程安全的异步操作
+/// 4. 支持从 SharedPreferences 自动迁移数据
 class ConversationService {
   // 单例实例
   static final ConversationService _instance = ConversationService._internal();
@@ -91,7 +91,7 @@ class ConversationService {
     );
   }
 
-  /// 数据库实例
+  // 数据库实例
   final ConversationDatabase _db;
   final PromptService _promptService;
 
@@ -108,14 +108,14 @@ class ConversationService {
     return (regular, bold);
   }
 
-  /// 内存缓存（由于是单例，实例变量也是全局共享的）
+  // 内存缓存（由于是单例，实例变量也是全局共享的）
   List<Conversation>? _cachedConversations;
   bool _isCacheDirty = false;
 
-  /// 完整消息体 LRU 缓存上限，避免长时间切换会话导致内存持续增长。
+  // 完整消息体 LRU 缓存上限，避免长时间切换会话导致内存持续增长。
   static const int _maxLoadedConversations = 8;
 
-  /// 内存缓存已加载消息的对话ID（按最近访问顺序排列，队首最旧）
+  // 内存缓存已加载消息的对话ID（按最近访问顺序排列，队首最旧）
   final LinkedHashSet<String> _loadedConversationIds = LinkedHashSet<String>();
 
   final StreamController<ConversationSyncChange> _syncChangeController =
@@ -170,7 +170,7 @@ class ConversationService {
     }
   }
 
-  /// 置顶会话始终排在未置顶会话之前；同组内按更新时间倒序。
+  // 置顶会话始终排在未置顶会话之前；同组内按更新时间倒序。
   void _sortConversations(List<Conversation> conversations) {
     conversations.sort((a, b) {
       if (a.isPinned != b.isPinned) return a.isPinned ? -1 : 1;
@@ -422,7 +422,7 @@ class ConversationService {
     }
   }
 
-  /// 只更新已经完全加载到内存的对话，避免把消息半成品写回列表缓存。
+  // 只更新已经完全加载到内存的对话，避免把消息半成品写回列表缓存。
   void _applyMessageToCache(String conversationId, Message message) {
     final conversations = _cachedConversations;
     if (conversations == null) return;
@@ -609,7 +609,7 @@ class ConversationService {
             .toString();
   }
 
-  /// 构建导出快照。内置预设只写 id；用户预设携带正文，便于跨设备恢复。
+  // 构建导出快照。内置预设只写 id；用户预设携带正文，便于跨设备恢复。
   Future<Map<String, dynamic>?> _buildPresetSnapshot(
     Conversation conversation,
     bool includePresetSnapshot,
@@ -674,7 +674,7 @@ class ConversationService {
     return json;
   }
 
-  /// 导出 v2 对话 `.lumenflow` 归档。
+  /// 导出 v2 对话 .lumenflow 归档。
   Future<List<int>> exportConversationArchive(
     String conversationId,
     AppLocalizations l10n, {
@@ -930,7 +930,7 @@ class ConversationService {
     return fork;
   }
 
-  /// 导入 v2 `.lumenflow` 对话归档。
+  /// 导入 v2 .lumenflow 对话归档。
   Future<Conversation> importConversationArchive({
     required List<int> bytes,
     required AppLocalizations l10n,
@@ -957,8 +957,8 @@ class ConversationService {
     );
   }
 
-  /// 跨设备无缝流转：按原会话 ID 与原消息 ID 原地合并/更新 `.lumenflow` 对话归档，
-  /// 不产生重复的 `imported_*` 副本，并保留本机已配置的模型绑定。
+  /// 跨设备无缝流转：按原会话 ID 与原消息 ID 原地合并/更新 .lumenflow 对话归档，
+  /// 不产生重复的 imported_* 副本，并保留本机已配置的模型绑定。
   Future<({Conversation conversation, bool applied})>
   upsertSyncedConversationArchive({
     required List<int> bytes,
@@ -1486,8 +1486,10 @@ class ConversationService {
         await ComputerUsePreviewStore.externalizeConversation(conversation);
     await _db.importConversation(externalizedConversation);
 
-    // 记忆跟着对话走：消息 ID 已重新生成，需要重映射边界和来源 ID，
-    // 并按新 ID 重算指纹，否则下一次发送会误判记忆失效。
+    /*
+     * 记忆跟着对话走：消息 ID 已重新生成，需要重映射边界和来源 ID，
+     * 并按新 ID 重算指纹，否则下一次发送会误判记忆失效。
+     */
     final rawMemory = rawMap['memory'];
     if (rawMemory is Map) {
       try {
@@ -1507,8 +1509,10 @@ class ConversationService {
       }
     }
 
-    // 主动便签也要跟着对话走：保留待合并便签，重映射来源消息并重新生成 ID，
-    // 避免不同导入会话之间主键冲突。
+    /*
+     * 主动便签也要跟着对话走：保留待合并便签，重映射来源消息并重新生成 ID，
+     * 避免不同导入会话之间主键冲突。
+     */
     final rawNotes = rawMap['memory_notes'];
     if (rawNotes is List) {
       var noteIndex = 0;
@@ -1868,8 +1872,10 @@ class ConversationService {
     return pdf.save();
   }
 
-  /// 收集对话中的所有附件文件路径
-  /// 返回Map<原始文件路径, 附件对象>
+  /*
+   * 收集对话中的所有附件文件路径
+   * 返回Map<原始文件路径, 附件对象>
+   */
   Future<Map<String, Attachment>> _collectAttachmentFiles(
     Conversation conversation,
   ) async {
@@ -1910,7 +1916,7 @@ class ConversationService {
       throw Exception(l10n.exportConversationNotFound);
     }
 
-    // `.lumenflow` 是独立归档格式，不能走普通 ZIP 分支。
+    // .lumenflow 是独立归档格式，不能走普通 ZIP 分支。
     if (format == 'lumenflow') {
       return exportConversationArchive(
         conversationId,
@@ -1941,7 +1947,7 @@ class ConversationService {
     }
   }
 
-  /// 导出对话为ZIP文件（包含对话文件和附件）
+  // 导出对话为ZIP文件（包含对话文件和附件）
   Future<List<int>> _exportConversationToZip(
     Conversation conversation,
     String format,
@@ -2028,7 +2034,7 @@ class ConversationService {
     return zipBytes;
   }
 
-  /// 构建PDF中的附件部件
+  // 构建PDF中的附件部件
   pw.Widget _buildAttachmentsWidget(
     List<Attachment> attachments,
     Map<String, Attachment> attachmentFiles,
@@ -2248,7 +2254,7 @@ class ConversationService {
     );
   }
 
-  /// 构建文件信息部件（通用）
+  // 构建文件信息部件（通用）
   pw.Widget _buildFileInfoWidget(
     Attachment attachment,
     AppLocalizations l10n,
@@ -2273,7 +2279,7 @@ class ConversationService {
     );
   }
 
-  /// 导出对话为PDF（嵌入附件）
+  // 导出对话为PDF（嵌入附件）
   Future<List<int>> _exportConversationToPdfWithAttachments(
     Conversation conversation,
     Map<String, Attachment> attachmentFiles,

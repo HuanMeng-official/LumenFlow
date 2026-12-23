@@ -15,9 +15,9 @@ String formatTokenCount(int count) {
 
 /// 解析某条消息用于 UI 展示的 Token 用量。
 ///
-/// - 流式生成中的消息（[MessageStatus.sending]）返回 `null`，避免中途跳动或显示 0。
-/// - AI 消息优先返回服务端报告的精确 [Message.tokenUsage]。
-/// - 用户消息或未返回 `usage` 的历史/兼容 AI 消息，回退为本地估算并标记 `isEstimated: true`。
+/// 1. 流式生成中的消息（[MessageStatus.sending]）返回 null，避免中途跳动或显示 0。
+/// 2. AI 消息优先返回服务端报告的精确 [Message.tokenUsage]。
+/// 3. 用户消息或未返回 usage 的历史/兼容 AI 消息，回退为本地估算并标记 isEstimated: true。
 TokenUsage? resolveDisplayTokenUsage(Message message) {
   if (message.status == MessageStatus.sending) return null;
 
@@ -56,7 +56,7 @@ String formatCompactTokenUsage(AppLocalizations l10n, TokenUsage usage) {
   return buffer.toString();
 }
 
-/// 返回可选细分项（缓存命中 / 思考 Token），均不存在时返回 `null`。
+/// 返回可选细分项（缓存命中 / 思考 Token），均不存在时返回 null。
 String? formatTokenUsageSubdetails(AppLocalizations l10n, TokenUsage usage) {
   if (usage.isEstimated) return null;
   final parts = <String>[];

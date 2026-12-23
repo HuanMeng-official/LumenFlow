@@ -126,7 +126,7 @@ class _ChatInputState extends State<ChatInput> {
     }
   }
 
-  /// 显示预设提示词选择菜单
+  // 显示预设提示词选择菜单
   void _showPresetMenu({BuildContext? anchorContext}) {
     if (!widget.enabled || widget.presets.isEmpty) return;
 
@@ -290,7 +290,7 @@ class _ChatInputState extends State<ChatInput> {
     );
   }
 
-  /// 根据预设ID获取预设名称
+  // 根据预设ID获取预设名称
   String _getPresetName(String presetId) {
     final l10n = AppLocalizations.of(context)!;
     final preset = widget.presets.firstWhere(

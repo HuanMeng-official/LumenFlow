@@ -2,7 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../../design_system/design_system.dart';
 
-/// 设置页面开关组件（采用 `SwiftToggle` 按压拉伸物理弹簧开关 + 整行悬停与点击交互）。
+/// 设置页面开关组件（采用 SwiftToggle 按压拉伸物理弹簧开关 + 整行悬停与点击交互）。
 class SettingsSwitchTile extends StatelessWidget {
   final String title;
   final bool value;

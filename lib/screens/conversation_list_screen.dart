@@ -229,8 +229,10 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
       } else {
         throw FormatException(l10n.conversationImportInvalid);
       }
-      // 会话快照可能在导入时创建/重映射了角色预设，刷新共享仓库，
-      // 否则聊天页会继续显示“角色不可用”。
+      /*
+       * 会话快照可能在导入时创建/重映射了角色预设，刷新共享仓库，
+       * 否则聊天页会继续显示“角色不可用”。
+       */
       await PresetRepository.instance.ensureLoaded(force: true);
       await _loadConversations();
 

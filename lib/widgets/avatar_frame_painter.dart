@@ -8,9 +8,9 @@ import '../models/avatar_frame.dart';
 
 /// 为任意圆形头像叠加纯 Flutter 矢量动态头像框。
 ///
-/// - `frame == AvatarFrame.none` 时零额外开销，直接返回原始子组件；
-/// - 启用动画时仅通过 `RepaintBoundary` 重绘边框画布，不重建内部头像图片；
-/// - 自动尊重系统「减弱动态效果」无障碍设置（静态定格在最佳相位）。
+/// 1. frame == AvatarFrame.none 时零额外开销，直接返回原始子组件；
+/// 2. 启用动画时仅通过 RepaintBoundary 重绘边框画布，不重建内部头像图片；
+/// 3. 自动尊重系统「减弱动态效果」无障碍设置（静态定格在最佳相位）。
 class AvatarFrameDecoration extends StatefulWidget {
   final AvatarFrame frame;
   final double size;
@@ -110,8 +110,10 @@ class _AvatarFrameDecorationState extends State<AvatarFrameDecoration>
     final isDark = SwiftColors.isDark(context);
     final accent = SwiftColors.accent(context);
     final size = widget.size;
-    // 头像内缩留出精致的环状边框与微隙，外层总尺寸仍精确保持 size × size，
-    // 装饰耳/蝴蝶/花瓣通过 clipBehavior: Clip.none 自然探出少许，不破坏任何行布局。
+    /*
+     * 头像内缩留出精致的环状边框与微隙，外层总尺寸仍精确保持 size × size，
+     * 装饰耳/蝴蝶/花瓣通过 clipBehavior: Clip.none 自然探出少许，不破坏任何行布局。
+     */
     final ringThickness = (size * 0.088).clamp(2.0, 5.2);
     final innerGap = (size * 0.036).clamp(0.8, 2.2);
     final innerSize = math.max(12.0, size - 2 * (ringThickness + innerGap));

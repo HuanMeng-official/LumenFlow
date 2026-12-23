@@ -1,6 +1,6 @@
 /// 记忆覆盖策略的纯计算部分。
 ///
-/// 下游 provider 只保留最近 `historyRounds * 2` 条原文消息。记忆必须覆盖
+/// 下游 provider 只保留最近 historyRounds * 2 条原文消息。记忆必须覆盖
 /// 所有即将滑出这个窗口的消息，否则上下文会出现空洞。
 class MemoryPolicy {
   MemoryPolicy._();

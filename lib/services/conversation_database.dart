@@ -29,22 +29,22 @@ class ConversationPageResult {
 /// 数据库管理类，通过单一归属的后台 DB Worker Isolate 使用 sqlite3 实现对话数据与记忆持久化。
 ///
 /// 数据库结构：
-/// - `conversations`：对话元数据和对话级设置（思考模式、预设角色、置顶、绑定平台与模型）。
-/// - `messages`：消息正文、思考内容、多版本回复、工具调用记录与 Token 用量。
-/// - `attachments`：消息附件（文件、图片等）。
-/// - `conversation_memory`：长会话的滚动记忆、情绪快照、角色扮演状态与记忆账本。
-/// - `conversation_memory_notes`：模型主动写入、等待合并的记忆便签。
-/// - `global_memories`：仅在普通对话生效的跨对话全局记忆。
-/// - `settings`：应用级键值数据，例如当前对话 ID 和迁移标记。
+/// 1. conversations：对话元数据和对话级设置（思考模式、预设角色、置顶、绑定平台与模型）。
+/// 2. messages：消息正文、思考内容、多版本回复、工具调用记录与 Token 用量。
+/// 3. attachments：消息附件（文件、图片等）。
+/// 4. conversation_memory：长会话的滚动记忆、情绪快照、角色扮演状态与记忆账本。
+/// 5. conversation_memory_notes：模型主动写入、等待合并的记忆便签。
+/// 6. global_memories：仅在普通对话生效的跨对话全局记忆。
+/// 7. settings：应用级键值数据，例如当前对话 ID 和迁移标记。
 ///
 /// 并发与持久性保障：
-/// - 单一连接归属：原生 `sqlite3.Database` 句柄仅在专属后台 Worker Isolate 内打开、读写、checkpoint
+/// 1. 单一连接归属：原生 sqlite3.Database 句柄仅在专属后台 Worker Isolate 内打开、读写、checkpoint
 ///   与关闭，绝不跨 Isolate 共享数据库连接对象。
-/// - 零并发写锁冲突：主线程不再直接打开数据库文件，所有读写与维护操作全部通过单一 Worker Isolate
-///   的 FIFO 消息队列串行执行，并配合 `WAL` 与 `busy_timeout = 5000`，彻底避免 `database is locked`。
-/// - 批量事务化：所有多语句和批量写入均在 Worker 内包裹于 `BEGIN IMMEDIATE TRANSACTION ... COMMIT`
+/// 2. 零并发写锁冲突：主线程不再直接打开数据库文件，所有读写与维护操作全部通过单一 Worker Isolate
+///   的 FIFO 消息队列串行执行，并配合 WAL 与 busy_timeout = 5000，彻底避免 database is locked。
+/// 3. 批量事务化：所有多语句和批量写入均在 Worker 内包裹于 BEGIN IMMEDIATE TRANSACTION ... COMMIT
 ///   （失败回滚）并使用预编译语句，避免逐条 fsync。
-/// - 记忆表刻意不使用外键级联，避免 `INSERT OR REPLACE` 对话时误删记忆。
+/// 4. 记忆表刻意不使用外键级联，避免 INSERT OR REPLACE 对话时误删记忆。
 class ConversationDatabase {
   // 单例实例
   static final ConversationDatabase _instance =
@@ -81,21 +81,21 @@ class ConversationDatabase {
 
   /// 当前数据库结构版本。
   ///
-  /// - v1：初始结构，包含 `conversations`、`messages`、`attachments` 和
-  ///   `settings` 表。
-  /// - v2：对话级设置（思考模式、预设角色开关与 ID、置顶），以及消息的
-  ///   多版本字段（`variants`、`active_variant_index`）。
-  /// - v3：新增 `conversation_memory`，用于长会话的滚动记忆。
-  /// - v4：新增 `conversation_memory_notes`，用于模型主动写入、等待合并的
+  /// 1. v1：初始结构，包含 conversations、messages、attachments 和
+  ///   settings 表。
+  /// 2. v2：对话级设置（思考模式、预设角色开关与 ID、置顶），以及消息的
+  ///   多版本字段（variants、active_variant_index）。
+  /// 3. v3：新增 conversation_memory，用于长会话的滚动记忆。
+  /// 4. v4：新增 conversation_memory_notes，用于模型主动写入、等待合并的
   ///   记忆便签。
-  /// - v5：`conversation_memory` 新增 `roleplay_state`，保存角色扮演的
+  /// 5. v5：conversation_memory 新增 roleplay_state，保存角色扮演的
   ///   结构化状态。
-  /// - v6：`messages` 新增 `tool_calls`，保存每轮回复的工具调用与结果。
-  /// - v7：新增 `global_memories`，保存仅在普通对话生效的跨对话全局记忆。
-  /// - v8：`messages` 新增 `reasoning_duration_ms`，保存每轮思考耗时（毫秒）。
-  /// - v9：`messages` 新增 `token_usage`，保存每轮回复的 Token 用量 JSON。
-  /// - v10：`conversations` 新增 `platform_id` 与 `model`，支持按会话绑定平台和模型。
-  /// - v11：`messages` 新增 `(conversation_id, timestamp)` 复合索引，并建立外部内容
+  /// 6. v6：messages 新增 tool_calls，保存每轮回复的工具调用与结果。
+  /// 7. v7：新增 global_memories，保存仅在普通对话生效的跨对话全局记忆。
+  /// 8. v8：messages 新增 reasoning_duration_ms，保存每轮思考耗时（毫秒）。
+  /// 9. v9：messages 新增 token_usage，保存每轮回复的 Token 用量 JSON。
+  /// 10. v10：conversations 新增 platform_id 与 model，支持按会话绑定平台和模型。
+  /// 11. v11：messages 新增 (conversation_id, timestamp) 复合索引，并建立外部内容
   ///   FTS5（trigram 分词）全文检索虚拟表及自动同步触发器。
   static const int schemaVersion = 11;
 
@@ -121,7 +121,7 @@ class ConversationDatabase {
   List<MessageToolCall>? _lastStreamingToolCalls;
   int _lastStreamingAttachmentCount = -1;
 
-  /// 成功初始化的次数，用于验证并发初始化只执行一次。
+  // 成功初始化的次数，用于验证并发初始化只执行一次。
   @visibleForTesting
   int get debugInitCount => _debugInitCount;
 
@@ -180,7 +180,7 @@ class ConversationDatabase {
     }
   }
 
-  /// 等待维护窗口结束并确保后台 DB Worker 已初始化就绪，然后发送一次 RPC。
+  // 等待维护窗口结束并确保后台 DB Worker 已初始化就绪，然后发送一次 RPC。
   Future<T> _invoke<T>(
     String op, [
     List<Object?> args = const <Object?>[],
@@ -304,7 +304,7 @@ class ConversationDatabase {
     }
   }
 
-  /// 优雅关闭后台 DB Worker：等待 FIFO 队列清空 -> WAL checkpoint -> `db.close()` -> 释放文件句柄。
+  // 优雅关闭后台 DB Worker：等待 FIFO 队列清空 -> WAL checkpoint -> db.close() -> 释放文件句柄。
   Future<void> _shutdownWorker() async {
     _isReady = false;
     _clearStreamingFastPath();
@@ -368,7 +368,7 @@ class ConversationDatabase {
     });
   }
 
-  /// 单飞初始化：并发调用共享同一个 Future，结束后清除以便失败重试。
+  // 单飞初始化：并发调用共享同一个 Future，结束后清除以便失败重试。
   Future<void> _ensureInitialized() {
     final existing = _initFuture;
     if (existing != null) return existing;
@@ -390,7 +390,7 @@ class ConversationDatabase {
     return future;
   }
 
-  /// 初始化数据库：平台路径与 SharedPreferences 在主 Isolate 读取，SQLite 建表与迁移在 DB Worker 执行。
+  // 初始化数据库：平台路径与 SharedPreferences 在主 Isolate 读取，SQLite 建表与迁移在 DB Worker 执行。
   Future<void> _init() async {
     if (_isReady && _workerSendPort != null) return;
 
@@ -445,7 +445,7 @@ class ConversationDatabase {
     }
   }
 
-  /// 获取异步锁，确保写操作与维护操作按顺序执行。
+  // 获取异步锁，确保写操作与维护操作按顺序执行。
   Future<T> _synchronized<T>(Future<T> Function() action) async {
     while (_writeLock != null) {
       await _writeLock!.future;
@@ -499,7 +499,7 @@ class ConversationDatabase {
     return _invoke<Conversation?>('get_conversation_by_id', <Object?>[id]);
   }
 
-  /// 分页加载指定对话的最新或更早一页消息（命中 `(conversation_id, timestamp)` 复合索引）。
+  /// 分页加载指定对话的最新或更早一页消息（命中 (conversation_id, timestamp) 复合索引）。
   Future<ConversationPageResult?> getConversationPage(
     String id, {
     int limit = 50,
@@ -627,7 +627,7 @@ class ConversationDatabase {
 
   /// 更新一条消息及其附件；消息不存在时抛出 [StateError]。
   ///
-  /// 流式输出期间若 `toolCalls`、`variants` 与附件数量未变化，走轻量文本快路径，
+  /// 流式输出期间若 toolCalls、variants 与附件数量未变化，走轻量文本快路径，
   /// 避免在每轮流式落盘时把数 MB 的截图 Base64 跨 Isolate 拷贝和重复 JSON 编码。
   Future<void> updateMessage(Message message) {
     return _synchronized(() async {
@@ -768,7 +768,7 @@ class ConversationDatabase {
 
   /// 判断附件文件是否仍被任意会话引用。
   ///
-  /// 历史记录可能混用 `/` 和 `\`，因此逐条用 path.equals 归一化比较，
+  /// 历史记录可能混用 / 和 \，因此逐条用 path.equals 归一化比较，
   /// 而不是依赖 SQLite 的精确字符串匹配。
   Future<bool> isAttachmentPathReferenced(String filePath) {
     return _invoke<bool>(
@@ -870,7 +870,7 @@ class ConversationDatabase {
     return _databasePath ?? await PathUtils.getDatabasePath();
   }
 
-  /// 使用 `VACUUM INTO` 在后台 Worker 内导出一致性单文件 SQLite 快照（无需关闭数据库连接，零拷贝传回字节）。
+  /// 使用 VACUUM INTO 在后台 Worker 内导出一致性单文件 SQLite 快照（无需关闭数据库连接，零拷贝传回字节）。
   Future<List<int>> exportSnapshotBytes() {
     return _synchronized(() async {
       final transferable = await _invoke<TransferableTypedData>(
@@ -880,7 +880,7 @@ class ConversationDatabase {
     });
   }
 
-  /// 整库恢复后，将 `attachments.file_path` 中来自源设备的绝对路径重映射为当前设备的附件目录路径。
+  /// 整库恢复后，将 attachments.file_path 中来自源设备的绝对路径重映射为当前设备的附件目录路径。
   Future<int> remapAttachmentPaths(String targetAttachmentsDirPath) {
     return _synchronized(() async {
       return _invoke<int>(
@@ -890,7 +890,7 @@ class ConversationDatabase {
     });
   }
 
-  /// 整库恢复后，将 `messages.tool_calls` 中 Computer Use 截屏路径重映射为当前设备的受管目录路径。
+  /// 整库恢复后，将 messages.tool_calls 中 Computer Use 截屏路径重映射为当前设备的受管目录路径。
   Future<int> remapComputerUsePreviewPaths(String targetPreviewsDirPath) {
     return _synchronized(() async {
       return _invoke<int>(

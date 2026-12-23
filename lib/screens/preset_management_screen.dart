@@ -14,9 +14,9 @@ import '../widgets/preset_detail_view.dart';
 
 /// 预设管理与角色画廊界面。
 ///
-/// - 移动端主壳（`sidebarOnly == false`）展示 2 列立绘角色画廊，
-///   点击卡片通过原生 Push 导航进入全屏 `PresetDetailPage`。
-/// - 桌面端左侧栏（`sidebarOnly == true`）展示紧凑角色列表，配合主舞台 `PresetDetailView` 组成双栏工作室。
+/// 1. 移动端主壳（sidebarOnly == false）展示 2 列立绘角色画廊，
+///   点击卡片通过原生 Push 导航进入全屏 PresetDetailPage。
+/// 2. 桌面端左侧栏（sidebarOnly == true）展示紧凑角色列表，配合主舞台 PresetDetailView 组成双栏工作室。
 class PresetManagementScreen extends StatefulWidget {
   const PresetManagementScreen({
     super.key,
@@ -777,7 +777,7 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
   }
 }
 
-/// 移动端立绘风 2 列角色画廊卡片。
+// 移动端立绘风 2 列角色画廊卡片。
 class _PortraitPresetCard extends StatelessWidget {
   const _PortraitPresetCard({
     required this.preset,

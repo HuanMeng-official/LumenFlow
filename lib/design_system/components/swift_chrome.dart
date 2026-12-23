@@ -18,11 +18,11 @@ class SwiftTabItem {
   });
 }
 
-/// iOS 27 Liquid Glass 悬浮毛玻璃底部标签栏（底层委托至 `liquid_glass_widgets` `GlassTabBar.bottom`）。
+/// iOS 27 Liquid Glass 悬浮毛玻璃底部标签栏（底层委托至 liquid_glass_widgets GlassTabBar.bottom）。
 ///
 /// 具备苹果原生 iOS 27 完整物理与光学特性：
-/// - 真实 Fragment Shader 边缘折射、定向镜面高光与悬浮玻璃胶囊；
-/// - 选中项配备可拖拽、带果冻形变与放大透镜效果的物理指示器（`IndicatorJelly` + `IndicatorLens`）。
+/// 1. 真实 Fragment Shader 边缘折射、定向镜面高光与悬浮玻璃胶囊；
+/// 2. 选中项配备可拖拽、带果冻形变与放大透镜效果的物理指示器（IndicatorJelly + IndicatorLens）。
 class SwiftTabBar extends StatelessWidget {
   final List<SwiftTabItem> items;
   final int currentIndex;
@@ -68,10 +68,10 @@ class SwiftTabBar extends StatelessWidget {
   }
 }
 
-/// 滚动边缘感知的磨砂顶栏（对齐 SwiftUI `.scrollEdgeEffect`）。
+/// 滚动边缘感知的磨砂顶栏（对齐 SwiftUI .scrollEdgeEffect）。
 ///
-/// 当 `scrolledUnder == false` 时，背景克制通透且隐藏底部分割线；
-/// 当列表内容滚入顶栏下方（`scrolledUnder == true`）时，平滑浮现磨砂材质与 `0.5px` 发丝线。
+/// 当 scrolledUnder == false 时，背景克制通透且隐藏底部分割线；
+/// 当列表内容滚入顶栏下方（scrolledUnder == true）时，平滑浮现磨砂材质与 0.5px 发丝线。
 class SwiftNavigationBar extends StatelessWidget {
   final Widget? leading;
   final Widget? title;

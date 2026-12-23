@@ -23,8 +23,8 @@ class _ToolCallBuilder {
   String name = '';
   final StringBuffer arguments = StringBuffer();
 
-  /// True once an `input_json_delta` has been applied. A non-empty `input` on
-  /// `content_block_start` is a complete JSON object; if deltas follow, they
+  /// True once an input_json_delta has been applied. A non-empty input on
+  /// content_block_start is a complete JSON object; if deltas follow, they
   /// replace it instead of being appended to it.
   bool streamingArguments = false;
 }
@@ -106,11 +106,13 @@ class ClaudeToolProvider
   final int maxRetries;
   final String anthropicVersion;
 
-  /// Raw assistant content blocks from the previous response. Thinking blocks
-  /// carry signatures and must be sent back unchanged during tool use.
-  /// Preserves signed `thinking` / `redacted_thinking` blocks keyed by the
-  /// first tool_use id of each assistant turn so retries and multi-round tool
-  /// loops replay them unchanged.
+  /*
+   * Raw assistant content blocks from the previous response. Thinking blocks
+   * carry signatures and must be sent back unchanged during tool use.
+   * Preserves signed thinking / redacted_thinking blocks keyed by the
+   * first tool_use id of each assistant turn so retries and multi-round tool
+   * loops replay them unchanged.
+   */
   final Map<String, List<Map<String, dynamic>>> _assistantBlocksByFirstCallId =
       {};
 
@@ -450,8 +452,10 @@ class ClaudeToolProvider
                 _ToolCallBuilder.new,
               );
               if (!builder.streamingArguments) {
-                // Drop a complete `input` object from content_block_start;
-                // appending deltas to it would produce invalid JSON.
+                /*
+                 * Drop a complete input object from content_block_start;
+                 * appending deltas to it would produce invalid JSON.
+                 */
                 builder.arguments.clear();
                 builder.streamingArguments = true;
               }
@@ -829,8 +833,10 @@ class ClaudeToolProvider
       }
     }
 
-    // Anthropic Messages API requires the conversation to begin with a `user`
-    // turn; drop any orphaned leading assistant turns.
+    /*
+     * Anthropic Messages API requires the conversation to begin with a user
+     * turn; drop any orphaned leading assistant turns.
+     */
     while (messages.isNotEmpty && messages.first['role'] != 'user') {
       messages.removeAt(0);
     }
@@ -838,9 +844,11 @@ class ClaudeToolProvider
     return (messages: messages, system: system.toString());
   }
 
-  /// Appends [blocks] under [role], merging into the previous message when it
-  /// shares the same role so Anthropic's strict alternating-roles rule is
-  /// always satisfied (e.g. with `at_depth` world info or skipped error turns).
+  /*
+   * Appends [blocks] under [role], merging into the previous message when it
+   * shares the same role so Anthropic's strict alternating-roles rule is
+   * always satisfied (e.g. with at_depth world info or skipped error turns).
+   */
   void _appendClaudeMessage(
     List<Map<String, dynamic>> messages, {
     required String role,

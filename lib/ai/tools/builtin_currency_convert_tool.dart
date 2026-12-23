@@ -66,7 +66,7 @@ class _NetworkRateTable {
 
   final String effectiveDate;
 
-  /// 键为 `FROM->TO`（全大写，对应 `transCur->baseCur`），值为 `1 transCur = rateData baseCur`。
+  /// 键为 FROM->TO（全大写，对应 transCur->baseCur），值为 1 transCur = rateData baseCur。
   final Map<String, double> ratesByPair;
 
   final String sourceLabel;
@@ -76,16 +76,16 @@ class _NetworkRateTable {
 /// 聚合UnionPay、Visa 与 Mastercard 每日汇率的内置货币换算工具。
 ///
 /// 数据源（按顺序自动兜底回退）：
-/// - `https://cdn.jsdelivr.net/gh/cary17/daily-exchange-rates@data/latest/{unionpay,visa,mastercard}.json`
-/// - `https://fastly.jsdelivr.net/gh/cary17/daily-exchange-rates@data/latest/{unionpay,visa,mastercard}.json`
-/// - `https://gcore.jsdelivr.net/gh/cary17/daily-exchange-rates@data/latest/{unionpay,visa,mastercard}.json`
-/// - `https://cdn.jsdmirror.com/gh/cary17/daily-exchange-rates@data/latest/{unionpay,visa,mastercard}.json`
-/// - `https://raw.githubusercontent.com/cary17/daily-exchange-rates/data/latest/{unionpay,visa,mastercard}.json`
+/// 1. https://cdn.jsdelivr.net/gh/cary17/daily-exchange-rates@data/latest/{unionpay,visa,mastercard}.json
+/// 2. https://fastly.jsdelivr.net/gh/cary17/daily-exchange-rates@data/latest/{unionpay,visa,mastercard}.json
+/// 3. https://gcore.jsdelivr.net/gh/cary17/daily-exchange-rates@data/latest/{unionpay,visa,mastercard}.json
+/// 4. https://cdn.jsdmirror.com/gh/cary17/daily-exchange-rates@data/latest/{unionpay,visa,mastercard}.json
+/// 5. https://raw.githubusercontent.com/cary17/daily-exchange-rates/data/latest/{unionpay,visa,mastercard}.json
 ///
 /// 特点：
-/// - 默认并发查询三大卡组织并聚合返回对比报价，也支持按 `network` 指定单个卡组织；
-/// - 单一卡组织缺币种或请求失败时自动降级，不影响其他卡组织正常返回；
-/// - 按卡组织独立缓存整日汇率表（默认 1 小时 TTL），连续换算任意币种对零重复请求。
+/// 1. 默认并发查询三大卡组织并聚合返回对比报价，也支持按 network 指定单个卡组织；
+/// 2. 单一卡组织缺币种或请求失败时自动降级，不影响其他卡组织正常返回；
+/// 3. 按卡组织独立缓存整日汇率表（默认 1 小时 TTL），连续换算任意币种对零重复请求。
 class BuiltInCurrencyConvertTool implements AIToolExecutor {
   BuiltInCurrencyConvertTool({
     this.enabled = true,
@@ -400,7 +400,7 @@ class BuiltInCurrencyConvertTool implements AIToolExecutor {
     }
   }
 
-  /// 将输入币种名称或缩写归一化为 3 位大写 ISO 4217 代码，非法格式返回 `null`。
+  /// 将输入币种名称或缩写归一化为 3 位大写 ISO 4217 代码，非法格式返回 null。
   static String? normalizeCurrencyCode(String raw) {
     final trimmed = raw.trim();
     if (trimmed.isEmpty) return null;
@@ -412,7 +412,7 @@ class BuiltInCurrencyConvertTool implements AIToolExecutor {
     return candidate;
   }
 
-  /// 解析 `network` 参数，默认返回全部三个卡组织（UnionPay / Visa / Mastercard）。
+  /// 解析 network 参数，默认返回全部三个卡组织（UnionPay / Visa / Mastercard）。
   static List<CardRateNetwork>? parseNetworkParam(String? raw) {
     if (raw == null || raw.trim().isEmpty) {
       return CardRateNetwork.values;

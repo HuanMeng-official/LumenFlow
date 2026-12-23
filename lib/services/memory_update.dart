@@ -497,8 +497,10 @@ class MemoryUpdateApplier {
     return '${value.substring(0, maxChars - 1)}…';
   }
 
-  /// 归一化后的近似匹配：短文本是长文本的子串即视为同一条。
-  /// 用于防止模型把已废止的约定换一种稍长的说法重新加回来。
+  /*
+   * 归一化后的近似匹配：短文本是长文本的子串即视为同一条。
+   * 用于防止模型把已废止的约定换一种稍长的说法重新加回来。
+   */
   static bool _looksSame(String a, String b) {
     if (a == b) return true;
     final shorter = a.length <= b.length ? a : b;

@@ -2,8 +2,8 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 
 /// Apple 连续曲率超椭圆（Squircle）形状封装。
 ///
-/// 基于 Flutter 原生 `RoundedSuperellipseBorder` 与 `ClipRSuperellipse`，
-/// 替代生硬的圆弧 `BorderRadius.circular`。
+/// 基于 Flutter 原生 RoundedSuperellipseBorder 与 ClipRSuperellipse，
+/// 替代生硬的圆弧 BorderRadius.circular。
 abstract final class SwiftShape {
   /// 构造统一半径的超椭圆边框形状。
   static RoundedSuperellipseBorder squircle(
@@ -35,7 +35,7 @@ abstract final class SwiftShape {
     );
   }
 
-  /// 构造带超椭圆形状的 `ShapeDecoration`。
+  /// 构造带超椭圆形状的 ShapeDecoration。
   static ShapeDecoration decoration({
     required double radius,
     Color? color,

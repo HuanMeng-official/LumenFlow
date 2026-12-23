@@ -5,10 +5,10 @@ import 'package:flutter/services.dart';
 /// Android 16+ Live Update 服务
 ///
 /// 用于展示实时进度更新的通知（Promoted Ongoing / ProgressStyle），支持：
-/// - 实时显示 AI 思考与输出内容
-/// - 进度追踪、状态栏实时胶囊短文本（shortCriticalText）
-/// - 原生与 Dart 双重节流，避免触发系统通知限流
-/// - 系统实时更新权限检测与设置页跳转
+/// 1. 实时显示 AI 思考与输出内容
+/// 2. 进度追踪、状态栏实时胶囊短文本（shortCriticalText）
+/// 3. 原生与 Dart 双重节流，避免触发系统通知限流
+/// 4. 系统实时更新权限检测与设置页跳转
 class LiveUpdateService {
   static final LiveUpdateService _instance = LiveUpdateService._internal();
   factory LiveUpdateService() => _instance;
@@ -47,7 +47,7 @@ class LiveUpdateService {
     _isInitialized = true;
   }
 
-  /// 检查当前系统是否支持 Android 16+ Live Update
+  // 检查当前系统是否支持 Android 16+ Live Update
   bool get isAvailable => _isAvailable;
 
   /// 检查应用是否已获得 Android 16+ 实时更新（Promoted Notifications）权限

@@ -60,9 +60,9 @@ typedef McpApprovalCallback = Future<ToolApprovalDecision> Function(
 /// 为 [McpToolManager] 叠加统一人工权限确认门的执行器。
 ///
 /// 安全约束：
-/// - 所有外部 MCP 工具默认先经过用户确认再调用远程/本地 MCP 服务器。
-/// - 非破坏性工具支持「本对话允许此工具」，权限严格隔离在当前对话与单个工具内。
-/// - `destructiveHint == true` 的破坏性工具始终强制每次确认，不写入会话白名单。
+/// 1. 所有外部 MCP 工具默认先经过用户确认再调用远程/本地 MCP 服务器。
+/// 2. 非破坏性工具支持「本对话允许此工具」，权限严格隔离在当前对话与单个工具内。
+/// 3. destructiveHint == true 的破坏性工具始终强制每次确认，不写入会话白名单。
 class GuardedMcpToolExecutor implements AIToolExecutor {
   GuardedMcpToolExecutor({
     required this.manager,

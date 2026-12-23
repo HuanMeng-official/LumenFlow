@@ -5,7 +5,7 @@ import '../tokens/swift_tokens.dart';
 import 'swift_material_surface.dart';
 import 'swift_pressable.dart';
 
-/// 交互控件通用晶透 Liquid Glass 光学配方（与 `SwiftMaterialSurface` 一脉相承，通透无乳白塑料感）。
+/// 交互控件通用晶透 Liquid Glass 光学配方（与 SwiftMaterialSurface 一脉相承，通透无乳白塑料感）。
 LiquidGlassSettings swiftControlGlassSettings(
   BuildContext context, {
   bool elevated = false,
@@ -70,7 +70,7 @@ LiquidGlassSettings swiftControlGlassSettings(
   );
 }
 
-/// iOS 27 Liquid Glass 物理弹簧开关（底层委托至 `liquid_glass_widgets` `GlassSwitch`）。
+/// iOS 27 Liquid Glass 物理弹簧开关（底层委托至 liquid_glass_widgets GlassSwitch）。
 ///
 /// 还原苹果原生 iOS 27 开关按压抬升放大透镜与果冻弹性跳转手感。
 class SwiftToggle extends StatelessWidget {
@@ -105,7 +105,7 @@ class SwiftToggle extends StatelessWidget {
   }
 }
 
-/// iOS 27 Liquid Glass 物理交互滑块（底层委托至 `liquid_glass_widgets` `GlassSlider`）。
+/// iOS 27 Liquid Glass 物理交互滑块（底层委托至 liquid_glass_widgets GlassSlider）。
 ///
 /// 拖拽时浮起晶透液态玻璃透镜拇指，带果冻弹性与分段轻震动反馈。
 class SwiftSlider extends StatelessWidget {
@@ -147,7 +147,7 @@ class SwiftSlider extends StatelessWidget {
   }
 }
 
-/// iOS 26/27 Liquid Glass 搜索栏（底层使用 `SwiftMaterialSurface` 真着色器折射胶囊，
+/// iOS 26/27 Liquid Glass 搜索栏（底层使用 SwiftMaterialSurface 真着色器折射胶囊，
 /// 克制细边聚焦高亮，避免刺眼蓝色外发光光晕）。
 class SwiftSearchBar extends StatefulWidget {
   final TextEditingController? controller;
@@ -343,7 +343,7 @@ class _SwiftSearchBarState extends State<SwiftSearchBar> {
   }
 }
 
-/// iOS 26/27 Liquid Glass 文本输入框（基于 `SwiftMaterialSurface` 真折射玻璃容器 +
+/// iOS 26/27 Liquid Glass 文本输入框（基于 SwiftMaterialSurface 真折射玻璃容器 +
 /// 清晰未聚焦凹槽对比度 + 克制 1.15px 聚焦细边，彻底告别夸张发光光晕与白底隐身）。
 class SwiftTextField extends StatefulWidget {
   final TextEditingController? controller;
@@ -462,8 +462,10 @@ class _SwiftTextFieldState extends State<SwiftTextField> {
       alpha: isDark ? 0.70 : 0.58,
     );
 
-    // 表单输入框采用零离屏开销的连续曲率超椭圆凹槽，避免页面中十余个输入框各自创建
-    // 独立 BackdropFilter / 3D 折射层导致移动端滚动与打字掉帧。
+    /*
+     * 表单输入框采用零离屏开销的连续曲率超椭圆凹槽，避免页面中十余个输入框各自创建
+     * 独立 BackdropFilter / 3D 折射层导致移动端滚动与打字掉帧。
+     */
     final borderRadius = BorderRadius.circular(widget.radius);
     return DecoratedBox(
       decoration: ShapeDecoration(
@@ -532,7 +534,7 @@ class _SwiftTextFieldState extends State<SwiftTextField> {
   }
 }
 
-/// iOS 26/27 Liquid Glass 环形加载指示器（底层委托至 `liquid_glass_widgets` `GlassProgressIndicator`）。
+/// iOS 26/27 Liquid Glass 环形加载指示器（底层委托至 liquid_glass_widgets GlassProgressIndicator）。
 class SwiftLoadingIndicator extends StatelessWidget {
   final double size;
   final double strokeWidth;
@@ -562,7 +564,7 @@ class SwiftLoadingIndicator extends StatelessWidget {
   }
 }
 
-/// iOS 26/27 Liquid Glass 日期滚轮选择器（底层委托至 `liquid_glass_widgets` `GlassDatePicker.wheel`）。
+/// iOS 26/27 Liquid Glass 日期滚轮选择器（底层委托至 liquid_glass_widgets GlassDatePicker.wheel）。
 class SwiftDatePicker extends StatelessWidget {
   final DateTime initialDateTime;
   final DateTime? minimumDate;

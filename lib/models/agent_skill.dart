@@ -1,4 +1,4 @@
-/// 用户导入的 AI 技能（兼容 Agent Skills / `SKILL.md` 规范）。
+/// 用户导入的 AI 技能（兼容 Agent Skills / SKILL.md 规范）。
 class AgentSkill {
   const AgentSkill({
     required this.id,
@@ -10,10 +10,10 @@ class AgentSkill {
     this.metadata = const {},
   });
 
-  /// 目录安全标识符（仅含 `[a-z0-9_-]`），对应 `skills/<id>/`。
+  /// 目录安全标识符（仅含小写字母、数字、下划线与连字符），对应 skills/{id}/。
   final String id;
 
-  /// 技能展示与调用名称（来自 `SKILL.md` 的 frontmatter `name`）。
+  /// 技能展示与调用名称（来自 SKILL.md 的 frontmatter name）。
   final String name;
 
   /// 技能简述，用于在系统提示词中向 AI 展示触发场景（渐进式披露）。
@@ -25,10 +25,10 @@ class AgentSkill {
   /// 导入或最近更新时间（UTC）。
   final DateTime importedAt;
 
-  /// 除 `SKILL.md` 外附带的可读参考文档相对路径（统一 `/` 分隔）。
+  /// 除 SKILL.md 外附带的可读参考文档相对路径（统一 / 分隔）。
   final List<String> resourcePaths;
 
-  /// 可选附加元信息（如 `author`、`version`、`license`）。
+  /// 可选附加元信息（如 author、version、license）。
   final Map<String, String> metadata;
 
   AgentSkill copyWith({

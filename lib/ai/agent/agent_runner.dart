@@ -39,9 +39,11 @@ class AgentRunner {
   final Set<String> silentSideEffectTools;
 
   Stream<AIStreamEvent> run(AIRequest request) async* {
-    // Provider instances keep tool-loop state (Claude thinking blocks, Gemini
-    // interaction ids); reset it so a reused instance cannot leak a previous
-    // conversation into this run.
+    /*
+     * Provider instances keep tool-loop state (Claude thinking blocks, Gemini
+     * interaction ids); reset it so a reused instance cannot leak a previous
+     * conversation into this run.
+     */
     final resettable = provider;
     if (resettable is ResettableStreamingProvider) {
       resettable.resetState();
@@ -97,8 +99,10 @@ class AgentRunner {
           }
           break;
         } catch (error) {
-          // 兼容不支持视觉输入的纯文本对话模型：若刚向对话模型回传了生图结果且上游以
-          // 400/413/422 或 unsupported 拒收图片，则自动剥离图片并告知模型不得臆测画面后重试。
+          /*
+           * 兼容不支持视觉输入的纯文本对话模型：若刚向对话模型回传了生图结果且上游以
+           * 400/413/422 或 unsupported 拒收图片，则自动剥离图片并告知模型不得臆测画面后重试。
+           */
           if (!emittedAnyEventInThisRound &&
               hasAttachedGeneratedImageParts &&
               _isImageInputRejectionError(error)) {
@@ -168,8 +172,10 @@ class AgentRunner {
               );
             }
           }
-          // UI 侧已通过 AIGeneratedImageEvent 渲染大图，AIToolResultEvent 保持轻量避免工具卡片重复展示；
-          // 模型上下文侧回传生成的图片（最多 2 张），让对话模型基于真实画面准确描述或继续调整。
+          /*
+           * UI 侧已通过 AIGeneratedImageEvent 渲染大图，AIToolResultEvent 保持轻量避免工具卡片重复展示；
+           * 模型上下文侧回传生成的图片（最多 2 张），让对话模型基于真实画面准确描述或继续调整。
+           */
           final lightResult = AIToolResult(
             toolCallId: result.toolCallId,
             name: result.name,
@@ -219,10 +225,12 @@ class AgentRunner {
 
       if (isLastIteration) {
         request.cancellationToken?.throwIfCancelled();
-        // Give the model one tool-free turn to summarize the tool results
-        // instead of failing the whole request at the iteration limit.
-        // 在最后一条 tool 结果中明确告知工具调用轮次已达上限，避免 DeepSeek 等
-        // 模型在 tools 被清空后仍输出原始 <｜DSML｜...> 工具调用标记。
+        /*
+         * Give the model one tool-free turn to summarize the tool results
+         * instead of failing the whole request at the iteration limit.
+         * 在最后一条 tool 结果中明确告知工具调用轮次已达上限，避免 DeepSeek 等
+         * 模型在 tools 被清空后仍输出原始 <｜DSML｜...> 工具调用标记。
+         */
         final finalMessages = List<AIMessage>.from(messages);
         if (finalMessages.isNotEmpty &&
             finalMessages.last.role == AIMessageRole.tool) {

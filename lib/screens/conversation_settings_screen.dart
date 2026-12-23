@@ -15,8 +15,8 @@ import 'global_memory_screen.dart';
 /// 对话设置页面
 ///
 /// 管理对话相关配置：
-/// - 对话历史记录
-/// - 对话标题自动生成
+/// 1. 对话历史记录
+/// 2. 对话标题自动生成
 ///
 /// 设置更改实时保存，无需手动点击保存按钮
 class ConversationSettingsScreen extends StatefulWidget {
@@ -100,7 +100,7 @@ class _ConversationSettingsScreenState
     });
   }
 
-  /// 实时保存历史记录开关状态
+  // 实时保存历史记录开关状态
   Future<void> _onEnableHistoryChanged(bool value) async {
     setState(() {
       _enableHistory = value;
@@ -108,7 +108,7 @@ class _ConversationSettingsScreenState
     await _settingsService.setEnableHistory(value);
   }
 
-  /// 实时保存历史记录轮数
+  // 实时保存历史记录轮数
   Future<void> _onHistoryContextLengthChanged(String value) async {
     final parsed = int.tryParse(value);
     if (parsed != null && parsed >= 1) {
@@ -116,7 +116,7 @@ class _ConversationSettingsScreenState
     }
   }
 
-  /// 实时保存记忆压缩开关。
+  // 实时保存记忆压缩开关。
   Future<void> _onMemoryCompressionChanged(bool value) async {
     setState(() {
       _memoryCompressionEnabled = value;
@@ -124,7 +124,7 @@ class _ConversationSettingsScreenState
     await _settingsService.setMemoryCompressionEnabled(value);
   }
 
-  /// 实时保存跨对话全局记忆开关。
+  // 实时保存跨对话全局记忆开关。
   Future<void> _onGlobalMemoryChanged(bool value) async {
     setState(() {
       _globalMemoryEnabled = value;
@@ -162,7 +162,7 @@ class _ConversationSettingsScreenState
     }
   }
 
-  /// 实时保存默认展开思考过程开关状态
+  // 实时保存默认展开思考过程开关状态
   Future<void> _onAutoExpandThinkingChanged(bool value) async {
     setState(() {
       _autoExpandThinking = value;
@@ -170,7 +170,7 @@ class _ConversationSettingsScreenState
     await _settingsService.setAutoExpandThinking(value);
   }
 
-  /// 实时保存自动标题开关状态
+  // 实时保存自动标题开关状态
   Future<void> _onAutoTitleEnabledChanged(bool value) async {
     setState(() {
       _autoTitleEnabled = value;
@@ -178,7 +178,7 @@ class _ConversationSettingsScreenState
     await _settingsService.setAutoTitleEnabled(value);
   }
 
-  /// 拖动自动标题生成轮数时仅局部刷新滑块，松手后持久化
+  // 拖动自动标题生成轮数时仅局部刷新滑块，松手后持久化
   void _onAutoTitleRoundsChanged(double value) {
     _autoTitleRoundsNotifier.value = value.roundToDouble();
   }

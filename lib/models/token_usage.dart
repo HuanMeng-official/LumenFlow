@@ -1,9 +1,9 @@
 /// 单条消息（或单轮模型回复）的 Token 用量记录。
 ///
-/// - 对于支持返回 `usage` 的服务端，保存精确的输入/输出/总计 Token，以及可选的
-///   缓存命中与思考 Token 细分（[isEstimated] 为 `false`）。
-/// - 对于用户消息或未返回 `usage` 的兼容接口，可通过 [TokenUsage.estimated]
-///   表示本地估算值（[isEstimated] 为 `true`）。
+/// 1. 对于支持返回 usage 的服务端，保存精确的输入/输出/总计 Token，以及可选的
+///   缓存命中与思考 Token 细分（[isEstimated] 为 false）。
+/// 2. 对于用户消息或未返回 usage 的兼容接口，可通过 [TokenUsage.estimated]
+///   表示本地估算值（[isEstimated] 为 true）。
 class TokenUsage {
   final int promptTokens;
   final int completionTokens;
@@ -90,7 +90,7 @@ class TokenUsage {
     );
   }
 
-  /// 解析 OpenAI Chat Completions / Responses / Gemini 等常见协议的 `usage` 对象。
+  /// 解析 OpenAI Chat Completions / Responses / Gemini 等常见协议的 usage 对象。
   static TokenUsage? fromProviderMap(Object? raw) {
     if (raw is! Map) return null;
     final map = raw.cast<String, dynamic>();

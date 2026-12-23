@@ -40,7 +40,7 @@ class ToolCallPresentation {
 
 /// 将工具调用映射为用户友好的本地化名称、图标与精简参数摘要。
 ///
-/// 同时兼容新版 `builtin__*` 名称与历史会话中持久化过的旧无前缀名称。
+/// 同时兼容新版 builtin__* 名称与历史会话中持久化过的旧无前缀名称。
 ToolCallPresentation describeToolCall(
   MessageToolCall call,
   AppLocalizations l10n,

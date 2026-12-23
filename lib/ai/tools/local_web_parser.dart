@@ -23,7 +23,7 @@ class LocalSearchHit {
   final String engine;
   final int rank;
 
-  /// 仅用于去重/降权判断的目标地址提示（如百度 `.c-container[mu]`），不改写对外展示链接。
+  /// 仅用于去重/降权判断的目标地址提示（如百度 .c-container[mu]），不改写对外展示链接。
   final String? hintUrl;
 
   /// 搜索结果卡片展示的来源站点名（如百度结果底部站点标识），用于识别需要登录的平台。
@@ -47,7 +47,7 @@ class ExtractedWebPage {
   final String? failureReason;
 }
 
-/// 纯 Dart、无状态、可直接在后台 `Isolate.run` 执行的网页解析与清洗器。
+/// 纯 Dart、无状态、可直接在后台 Isolate.run 执行的网页解析与清洗器。
 class LocalWebParser {
   const LocalWebParser._();
 
@@ -58,7 +58,7 @@ class LocalWebParser {
   /// 不直接剔除，保证开放站点稳定排在前列，同时在全网仅该平台有结果时仍保留摘要兜底。
   static const double loginWalledWeightMultiplier = 0.25;
 
-  /// 对百度百科等偶发触发前端 JS 质询（如 `__PARIS_CHALLENGE_START__`）站点的轻度降权系数，
+  /// 对百度百科等偶发触发前端 JS 质询（如 __PARIS_CHALLENGE_START__）站点的轻度降权系数，
   /// 让维基百科、官方文档等更稳定可读的开放来源优先排在前面。
   static const double softDemotedWeightMultiplier = 0.6;
   static const int rrfK = 60;
@@ -128,8 +128,10 @@ class LocalWebParser {
     'button',
   };
 
-  /// 仅匹配高度确定的噪声区块词元，避免 `has-sidebar`、`with-header`、`page-banner`
-  /// 等常见外层布局类名误删整页正文。
+  /*
+   * 仅匹配高度确定的噪声区块词元，避免 has-sidebar、with-header、page-banner
+   * 等常见外层布局类名误删整页正文。
+   */
   static const Set<String> _noiseClassTokens = <String>{
     'ad',
     'ads',
@@ -161,7 +163,7 @@ class LocalWebParser {
     'tuiguang',
   };
 
-  /// 若类名/ID 包含这些外层布局或正文语义修饰词，则绝不将其当作噪声节点删除。
+  // 若类名/ID 包含这些外层布局或正文语义修饰词，则绝不将其当作噪声节点删除。
   static const Set<String> _layoutWrapperTokens = <String>{
     'has',
     'with',
@@ -266,7 +268,7 @@ class LocalWebParser {
   static final RegExp _horizontalWhitespacePattern = RegExp(r'[ \t\u00A0\f\v]+');
   static final RegExp _excessiveNewlinePattern = RegExp(r'\n{3,}');
 
-  /// 优先按响应头 `Content-Type` 声明的编码解码，其次探测 HTML `<meta charset>`，
+  /// 优先按响应头 Content-Type 声明的编码解码，其次探测 HTML <meta charset>，
   /// 最终默认使用 UTF-8 容错解码，避免非法字节导致崩溃。
   static String decodeHtmlBytes(
     Uint8List bytes, {
@@ -359,9 +361,9 @@ class LocalWebParser {
     return false;
   }
 
-  /// 解码 Bing 的 `/ck/a` 跳转追踪链接，还原真实目标 URL。
+  /// 解码 Bing 的 /ck/a 跳转追踪链接，还原真实目标 URL。
   ///
-  /// 规则：提取 query 参数 `u`，去掉开头 `a1` 两个字符，补齐 Base64 填充后
+  /// 规则：提取 query 参数 u，去掉开头 a1 两个字符，补齐 Base64 填充后
   /// 进行 URL-Safe Base64 解码。无法解码时原样返回。
   static String decodeBingUrl(String rawUrl) {
     final trimmed = rawUrl.trim();
@@ -401,7 +403,7 @@ class LocalWebParser {
     return trimmed;
   }
 
-  /// 解析 Bing 搜索结果 HTML（`li.b_algo`）。
+  /// 解析 Bing 搜索结果 HTML（li.b_algo）。
   static List<LocalSearchHit> parseBingSearchHtml(String html) {
     if (html.trim().isEmpty) return const [];
     final document = html_parser.parse(html);
@@ -442,7 +444,7 @@ class LocalWebParser {
     return hits;
   }
 
-  /// 解析百度搜索结果 HTML（`.result` / `.c-container`）。
+  /// 解析百度搜索结果 HTML（.result / .c-container）。
   static List<LocalSearchHit> parseBaiduSearchHtml(String html) {
     if (html.trim().isEmpty) return const [];
     final document = html_parser.parse(html);
@@ -512,7 +514,7 @@ class LocalWebParser {
     return hits;
   }
 
-  /// 解码 DuckDuckGo HTML 版跳转链接（`//duckduckgo.com/l/?uddg=...`）。
+  /// 解码 DuckDuckGo HTML 版跳转链接（//duckduckgo.com/l/?uddg=...）。
   static String decodeDuckDuckGoUrl(String rawUrl) {
     final trimmed = rawUrl.trim();
     if (trimmed.isEmpty) return '';
@@ -530,7 +532,7 @@ class LocalWebParser {
     return normalized;
   }
 
-  /// 解析 DuckDuckGo HTML 搜索结果（`https://html.duckduckgo.com/html/`）。
+  /// 解析 DuckDuckGo HTML 搜索结果（https://html.duckduckgo.com/html/）。
   static List<LocalSearchHit> parseDuckDuckGoSearchHtml(String html) {
     if (html.trim().isEmpty) return const [];
     final document = html_parser.parse(html);
@@ -576,7 +578,7 @@ class LocalWebParser {
     return hits;
   }
 
-  /// 解码 Yahoo 搜索重定向链接（`.../RU=https%3A%2F%2F.../RK=...`）。
+  /// 解码 Yahoo 搜索重定向链接（.../RU=https%3A%2F%2F.../RK=...）。
   static String decodeYahooUrl(String rawUrl) {
     final trimmed = rawUrl.trim();
     if (trimmed.isEmpty) return '';
@@ -595,7 +597,7 @@ class LocalWebParser {
     return trimmed;
   }
 
-  /// 解析 Yahoo 网页搜索结果 HTML（`div.algo`）。
+  /// 解析 Yahoo 网页搜索结果 HTML（div.algo）。
   static List<LocalSearchHit> parseYahooSearchHtml(String html) {
     if (html.trim().isEmpty) return const [];
     final document = html_parser.parse(html);
@@ -640,7 +642,7 @@ class LocalWebParser {
     return hits;
   }
 
-  /// 解析搜狗搜索结果 HTML（`.vrwrap` / `.rb`）。
+  /// 解析搜狗搜索结果 HTML（.vrwrap / .rb）。
   static List<LocalSearchHit> parseSogouSearchHtml(String html) {
     if (html.trim().isEmpty) return const [];
     final document = html_parser.parse(html);
@@ -1006,9 +1008,9 @@ class LocalWebParser {
   }
 
   /// 通用多引擎 RRF（倒数排名融合）去重排序：
-  /// - 优先处理直链引擎（[preferDirectUrl] == true），按规范化 URL 与清洗标题建立去重索引；
-  /// - 中转跳转链接引擎（如百度、搜狗）命中相同标题时叠加得分并保留直链；
-  /// - 若多个来源中任一侧识别到登录墙/反爬站点，统一收敛至更严格的降权系数。
+  /// 1. 优先处理直链引擎（[preferDirectUrl] == true），按规范化 URL 与清洗标题建立去重索引；
+  /// 2. 中转跳转链接引擎（如百度、搜狗）命中相同标题时叠加得分并保留直链；
+  /// 3. 若多个来源中任一侧识别到登录墙/反爬站点，统一收敛至更严格的降权系数。
   static List<LocalSearchHit> fuseMultiEngineSearchResults({
     required List<
       ({List<LocalSearchHit> hits, double weight, bool preferDirectUrl})
@@ -1107,7 +1109,7 @@ class LocalWebParser {
     return buffer.toString().trimRight();
   }
 
-  /// 检测百度/普通 HTML 中的客户端跳转链接（用于 `web_fetch` 自动跟随中转页）。
+  /// 检测百度/普通 HTML 中的客户端跳转链接（用于 web_fetch 自动跟随中转页）。
   static String? extractClientRedirectUrl(String html, String baseUrl) {
     if (html.isEmpty || html.length > 262144) return null;
 
@@ -1140,9 +1142,9 @@ class LocalWebParser {
   }
 
   /// 网页正文清洗（多级容错）：
-  /// 1. 预先提取 `<title>`、JSON-LD、内联 SPA 状态（`__NEXT_DATA__`/`__NUXT__`/`__INITIAL_STATE__`/`__remixContext`）与 Meta/OG 摘要；
+  /// 1. 预先提取 <title>、JSON-LD、内联 SPA 状态（__NEXT_DATA__/__NUXT__/__INITIAL_STATE__/__remixContext）与 Meta/OG 摘要；
   /// 2. 安全剔除噪声节点（保护主语义祖先、外层布局容器及正文占比 >60% 的大容器）；
-  /// 3. 按 `article` → `main` → `[role="main"]` → 常见正文容器 → `body` 抽取正文；
+  /// 3. 按 article → main → [role="main"] → 常见正文容器 → body 抽取正文；
   /// 4. 若严格模式内容不足，自动回退温和模式（仅删脚本/样式等硬噪声），再回退 JSON-LD / 内联 SPA 状态 / Meta 摘要。
   static ExtractedWebPage extractWebPageContent(
     String html, {
@@ -1491,8 +1493,10 @@ class LocalWebParser {
     return candidates;
   }
 
-  /// 从 Next.js (`#__NEXT_DATA__`)、Nuxt (`#__NUXT_DATA__`/`window.__NUXT__`)、
-  /// Remix (`window.__remixContext`) 及 `window.__INITIAL_STATE__` 等内联水合 JSON 中抢救正文。
+  /*
+   * 从 Next.js (#__NEXT_DATA__)、Nuxt (#__NUXT_DATA__/window.__NUXT__)、
+   * Remix (window.__remixContext) 及 window.__INITIAL_STATE__ 等内联水合 JSON 中抢救正文。
+   */
   static String _extractEmbeddedStateContent(
     List<({String text, bool isJsonTag})> candidates,
   ) {
@@ -1530,7 +1534,7 @@ class LocalWebParser {
         if (inPreferredKey) {
           collectSegment(node, preferred: true);
         } else if (depth <= 3) {
-          // Nuxt 3 `#__NUXT_DATA__` 等扁平数组格式没有对象键名，放宽顶层数组字符串兜底
+          // Nuxt 3 #__NUXT_DATA__ 等扁平数组格式没有对象键名，放宽顶层数组字符串兜底
           collectSegment(node, preferred: false);
         }
         return;
@@ -1590,8 +1594,10 @@ class LocalWebParser {
     }
   }
 
-  /// 从 `window.__INITIAL_STATE__ = {...};` 或 `window.__INITIAL_STATE__ = JSON.parse("...");`
-  /// 中安全截取首个括号配对完整的 JSON 值并解码。
+  /*
+   * 从 window.__INITIAL_STATE__ = {...}; 或 window.__INITIAL_STATE__ = JSON.parse("...");
+   * 中安全截取首个括号配对完整的 JSON 值并解码。
+   */
   static Object? _extractAssignedJsonValue(String script) {
     for (final match in _embeddedStateAssignmentPattern.allMatches(script)) {
       var index = match.end;

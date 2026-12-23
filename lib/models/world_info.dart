@@ -516,8 +516,8 @@ int? _optionalInt(Map<String, dynamic> json, String key) {
 }
 
 /// 检测可能导致灾难性回溯（ReDoS）的高危正则构造：
-/// - 反向引用（`\1`..`\9`、`\k<...>`）
-/// - 嵌套量词（含 `+`/`*`/`{m,}` 的分组外部再次施加重复量词）
+/// 1. 反向引用（\1..\9、\k<...>）
+/// 2. 嵌套量词（含 +/*/{m,} 的分组外部再次施加重复量词）
 bool isUnsafeWorldInfoRegex(String pattern) {
   var inCharClass = false;
   var escaped = false;

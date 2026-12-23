@@ -45,9 +45,9 @@ class ImageGenerationTarget {
 ///
 /// 路由优先级：
 /// 1. 用户在「工具管理」中显式指定的 ComfyUI 或生图平台与模型；
-/// 2. 当前对话平台的 `availableModels` 中匹配到的生图模型（完美支持 `Other` 中转站与带 `OAI/` 前缀的模型）；
-/// 3. 当前对话平台为官方 `openai` / `gemini` / `grok` 时的默认生图模型兜底；
-/// 4. 跨平台兜底：扫描其余已启用且已配置的平台（优先已有生图模型列表，其次 `openai` / `gemini` / `grok`）。
+/// 2. 当前对话平台的 availableModels 中匹配到的生图模型（完美支持 Other 中转站与带 OAI/ 前缀的模型）；
+/// 3. 当前对话平台为官方 openai / gemini / grok 时的默认生图模型兜底；
+/// 4. 跨平台兜底：扫描其余已启用且已配置的平台（优先已有生图模型列表，其次 openai / gemini / grok）。
 ImageGenerationTarget? resolveImageGenerationTarget({
   required ActivePlatformConfig activeConfig,
   required List<AIPlatform> allPlatforms,
@@ -188,7 +188,7 @@ String? _defaultImageModelForPlatformType(String apiType) {
   }
 }
 
-/// 在平台的 `availableModels` 中按质量与同源性优先挑选最佳生图模型。
+// 在平台的 availableModels 中按质量与同源性优先挑选最佳生图模型。
 String? _pickBestImageModel(
   List<String> availableModels, {
   String activeChatModel = '',
@@ -200,7 +200,7 @@ String? _pickBestImageModel(
       .toList(growable: false);
   if (candidates.isEmpty) return null;
 
-  // 若当前对话模型带中转前缀（如 `OAI/gpt-6.3-astra`），同前缀生图模型获得额外加分。
+  // 若当前对话模型带中转前缀（如 OAI/gpt-6.3-astra），同前缀生图模型获得额外加分。
   final activeTrimmed = activeChatModel.trim().toLowerCase();
   final activeSlash = activeTrimmed.lastIndexOf('/');
   final activePrefix = activeSlash > 0

@@ -64,7 +64,7 @@ class ComputerUsePreviewFrame {
     return (pointerY! / imageHeight).clamp(0.0, 1.0);
   }
 
-  /// 从一条消息的 `toolCalls` 列表中提取全部含桌面截屏预览的帧。
+  /// 从一条消息的 toolCalls 列表中提取全部含桌面截屏预览的帧。
   static List<ComputerUsePreviewFrame> extractFromToolCalls(
     List<MessageToolCall> toolCalls,
   ) {
@@ -939,10 +939,12 @@ class _StepPager extends StatelessWidget {
   }
 }
 
-/// 液态玻璃风格的 Computer Use 展开预览视图。
-///
-/// - 桌面宽屏嵌入 `showSwiftModalWindow` 液态玻璃悬浮窗，带弹簧动效与键盘左右键/Esc 快捷操作；
-/// - 移动端窄屏采用大气底纹 + 悬浮液态玻璃胶囊顶栏/底栏，与全应用视觉体系完全统一。
+/*
+ * 液态玻璃风格的 Computer Use 展开预览视图。
+ *
+ * 1. 桌面宽屏嵌入 showSwiftModalWindow 液态玻璃悬浮窗，带弹簧动效与键盘左右键/Esc 快捷操作；
+ * 2. 移动端窄屏采用大气底纹 + 悬浮液态玻璃胶囊顶栏/底栏，与全应用视觉体系完全统一。
+ */
 class _ComputerUseExpandedViewer extends StatefulWidget {
   const _ComputerUseExpandedViewer({
     required this.frames,

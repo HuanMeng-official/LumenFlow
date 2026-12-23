@@ -67,8 +67,10 @@ object SnackbarNotificationManager {
         appContext = appCtx
         notificationManager = manager
 
-        // Android 16+ Live Updates require channel importance > IMPORTANCE_MIN.
-        // Keep IMPORTANCE_DEFAULT while disabling sound/vibration so updates stay non-intrusive.
+        /*
+         * Android 16+ Live Updates require channel importance > IMPORTANCE_MIN.
+         * Keep IMPORTANCE_DEFAULT while disabling sound/vibration so updates stay non-intrusive.
+         */
         val channel = NotificationChannel(
             CHANNEL_ID,
             CHANNEL_NAME,
@@ -213,7 +215,7 @@ object SnackbarNotificationManager {
 
     /**
      * Synchronously marks a Live Update session as active before the foreground
-     * service's `onStartCommand` finishes posting its initial notification,
+     * service's onStartCommand finishes posting its initial notification,
      * preventing early streaming chunks from being dropped.
      */
     @RequiresApi(Build.VERSION_CODES.BAKLAVA)
@@ -238,7 +240,7 @@ object SnackbarNotificationManager {
 
     /**
      * Prepares notification state and returns a Notification suitable for
-     * [AiGenerationForegroundService] to pass into `startForeground()`.
+     * [AiGenerationForegroundService] to pass into startForeground().
      * On Android 16+ with [useLiveUpdate] enabled, this returns the full
      * promoted Live Update ProgressStyle notification sharing [NOTIFICATION_ID]
      * so there is never a duplicate notification.

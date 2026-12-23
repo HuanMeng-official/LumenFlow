@@ -13,8 +13,8 @@ import 'image_generation_support.dart';
 const int _maxRelayImageBytes = 25 * 1024 * 1024;
 const Duration _relayImageDownloadTimeout = Duration(seconds: 30);
 
-/// 识别常见中转站（New-API / One-API / OpenRouter 等）通过 `/chat/completions` 或
-/// `/responses` 在 Markdown 正文中吐图的生图模型名。
+/// 识别常见中转站（New-API / One-API / OpenRouter 等）通过 /chat/completions 或
+/// /responses 在 Markdown 正文中吐图的生图模型名。
 bool isRelayChatImageModel(String model) {
   final lower = model.trim().toLowerCase();
   if (lower.isEmpty) return false;
@@ -118,12 +118,13 @@ bool _isHostAllowedForImageDownload(Uri imageUri, String requestEndpoint) {
   return true;
 }
 
-/// 包装上游流式事件，拦截中转站吐在 Markdown 正文中的图片：
-/// 1. `![alt](data:image/...;base64,...)`：流式边收边缓冲，彻底避免几十万字 Base64 垃圾文本刷屏，
-///    收完立即转为 [AIGeneratedImageEvent]；
-/// 2. `![alt](https://...)`：在非代码块区域内，对生图模型或明确图片直链安全下载并校验栅格魔数
+/// 包装上游流式事件，拦截中转站文本流中夹带的 Markdown 图像。
+///
+/// 1. 内联 Base64 Data URI 图像：流式边收边缓冲，避免大段 Base64 文本刷屏，
+///    收完后直接转为 [AIGeneratedImageEvent]。
+/// 2. 远程 HTTPS 图像链接：在非代码块区域内，对图像模型或明确图片直链安全下载并校验栅格魔数
 ///    （PNG/JPEG/WebP/GIF），成功后转为本地 [AIGeneratedImageEvent]，失败或非栅格图（如 SVG 徽章）
-///    原样保留 Markdown 文本不丢内容。
+///    原样保留文本不丢失内容。
 Stream<AIStreamEvent> interceptRelayMarkdownImages(
   Stream<AIStreamEvent> source, {
   required String model,
@@ -277,9 +278,10 @@ class _RemoteImageSegment extends _ExtractedSegment {
   final String rawMarkdown;
 }
 
-/// 零延迟普通文本透传 + 有状态 Markdown 图片流式提取器。
-///
-/// 自动追踪代码围栏（`` ``` `` / `~~~`）与行内反引号，绝不误伤示例代码里的 Markdown 图片语法。
+/*
+ * 零延迟普通文本透传与有状态 Markdown 图片流式提取器。
+ * 自动追踪反引号或波浪线代码围栏与行内代码段，不误伤示例代码里的图片语法。
+ */
 class _MarkdownImageStreamBuffer {
   _MarkdownImageStreamBuffer({
     required this.allowRemoteUrlsWithoutExtension,
@@ -328,7 +330,7 @@ class _MarkdownImageStreamBuffer {
     while (i < text.length) {
       // 1. 追踪行首代码围栏开关
       if (_atLineStart && !_inInlineCode) {
-        // 如果剩余尾部只有 1~2 个 ` 或 ~ 且未结束，等下一片确认是不是 ``` 围栏
+        // 若剩余尾部仅有 1 至 2 个围栏起始字符且未结束，等待下一片段确认是否为完整围栏。
         final remain = text.length - i;
         if (!isFinal && remain < 4) {
           final tail = text.substring(i);
@@ -402,7 +404,7 @@ class _MarkdownImageStreamBuffer {
         continue;
       }
 
-      // 3. 检测潜在 Markdown 图片前缀 `![`
+      // 3. 检测潜在 Markdown 图片前缀 ![
       if (ch == 0x21 /* ! */) {
         if (i + 1 >= text.length) {
           if (!isFinal) break;
@@ -445,7 +447,7 @@ class _MarkdownImageStreamBuffer {
     int start, {
     required bool isFinal,
   }) {
-    // 查找 alt 闭合 `]`（Markdown 图片 alt 不应跨行且一般很短）。
+    // 查找 alt 闭合 ]（Markdown 图片 alt 不应跨行且一般很短）。
     final closeBracket = text.indexOf(']', start + 2);
     if (closeBracket == -1) {
       final nl = text.indexOf('\n', start + 2);
@@ -455,7 +457,7 @@ class _MarkdownImageStreamBuffer {
       return (needMoreData: true, segment: null, endIndex: start);
     }
 
-    // 紧随 `]` 之后必须是 `(`。
+    // 紧随 ] 之后必须是 (。
     if (closeBracket + 1 >= text.length) {
       if (!isFinal) {
         return (needMoreData: true, segment: null, endIndex: start);
@@ -473,7 +475,7 @@ class _MarkdownImageStreamBuffer {
     );
     final lowerPrefix = urlPrefix.toLowerCase();
 
-    // 只有明显可能是 `data:image/` 或 `http(s)://` 时才继续缓冲等待闭合 `)`。
+    // 只有明显可能是 data:image/ 或 http(s):// 时才继续缓冲等待闭合 )。
     final couldBeDataUri =
         'data:image/'.startsWith(lowerPrefix) ||
         lowerPrefix.startsWith('data:image/');
@@ -524,7 +526,7 @@ class _MarkdownImageStreamBuffer {
       return (needMoreData: false, segment: null, endIndex: start);
     }
 
-    // 支持带可选 Markdown 标题的链接，如 ![img](https://cdn.example.com/a.png "title")。
+    // 支持带可选标题的 Markdown 图像链接语法。
     final target = rawTarget.split(RegExp(r'\s+')).first.trim();
     final uri = Uri.tryParse(target);
     if (uri != null &&

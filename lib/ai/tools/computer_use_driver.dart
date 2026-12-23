@@ -167,12 +167,12 @@ abstract class ComputerUseDriver {
 
 /// 基于各桌面操作系统原生接口实现的 Computer Use 驱动。
 ///
-/// - **Windows**：通过 `dart:ffi` 直连系统原生 `user32.dll` / `gdi32.dll` (`SetProcessDPIAware` /
-///   `SendInput` / `SetCursorPos` / `mouse_event` / `GetForegroundWindow` / `BitBlt` + `GetDIBits`)，
+/// 1. Windows：通过 dart:ffi 直连系统原生 user32.dll / gdi32.dll (SetProcessDPIAware /
+///   SendInput / SetCursorPos / mouse_event / GetForegroundWindow / BitBlt + GetDIBits)，
 ///   进程内零外部脚本、毫秒级响应且无 PowerShell/AMSI 误报。
-/// - **macOS**：通过 `/usr/sbin/screencapture` + `/usr/bin/sips` 截屏，通过 JXA CoreGraphics
-///   (`CGEvent`) 注入键鼠事件，并采用 `NSPasteboard` 保存/粘贴/还原机制完整支持中文与全部 Unicode 输入。
-/// - **Linux**：完整支持 X11（`xdotool` + `scrot`/`import`）与 Wayland（`ydotool` + `wtype`/`wl-copy` + `grim`）。
+/// 2. macOS：通过 /usr/sbin/screencapture + /usr/bin/sips 截屏，通过 JXA CoreGraphics
+///   (CGEvent) 注入键鼠事件，并采用 NSPasteboard 保存/粘贴/还原机制完整支持中文与全部 Unicode 输入。
+/// 3. Linux：完整支持 X11（xdotool + scrot/import）与 Wayland（ydotool + wtype/wl-copy + grim）。
 class ProcessComputerUseDriver implements ComputerUseDriver {
   ProcessComputerUseDriver({
     required this.environment,
@@ -182,7 +182,7 @@ class ProcessComputerUseDriver implements ComputerUseDriver {
   final ComputerUseEnvironment environment;
   final Duration actionTimeout;
 
-  /// 最近一次在 Linux 下观测到的真实屏幕分辨率（供无 `xdotool` 的 Wayland 坐标映射复用）。
+  // 最近一次在 Linux 下观测到的真实屏幕分辨率（供无 xdotool 的 Wayland 坐标映射复用）。
   int? _lastLinuxScreenWidth;
   int? _lastLinuxScreenHeight;
 
@@ -560,9 +560,11 @@ class ProcessComputerUseDriver implements ComputerUseDriver {
     required int Function(int) mapY,
     CancellationToken? cancellationToken,
   }) async {
-    // 1. 文本输入：Wayland 优先用 `wtype`（原生完整支持中文/CJK/Emoji），
-    //    若未安装 `wtype` 且包含非 ASCII 字符并有 `wl-copy`，则走剪贴板粘贴（Ctrl+V），
-    //    最后回退到 `ydotool type`。
+    /*
+     * 1. 文本输入：Wayland 优先用 wtype（原生完整支持中文/CJK/Emoji），
+     *    若未安装 wtype 且包含非 ASCII 字符并有 wl-copy，则走剪贴板粘贴（Ctrl+V），
+     *    最后回退到 ydotool type。
+     */
     if (action.type == ComputerUseActionType.typeText) {
       final text = action.text ?? '';
       if (environment.textInputExecutable != null &&
@@ -625,7 +627,7 @@ class ProcessComputerUseDriver implements ComputerUseDriver {
       }
     }
 
-    // 2. 其余全部鼠标/滚轮/按键/组合键及 ASCII 文本输入走 `ydotool`（evdev uinput）。
+    // 2. 其余全部鼠标/滚轮/按键/组合键及 ASCII 文本输入走 ydotool（evdev uinput）。
     final commands = buildYdotoolCommands(action, mapX, mapY);
     for (final args in commands) {
       final res = await _runHelperProcess(
@@ -640,7 +642,7 @@ class ProcessComputerUseDriver implements ComputerUseDriver {
     return null;
   }
 
-  /// 构建 Linux Wayland `ydotool` 子命令序列（纯函数，便于单元测试）。
+  /// 构建 Linux Wayland ydotool 子命令序列（纯函数，便于单元测试）。
   @visibleForTesting
   static List<List<String>> buildYdotoolCommands(
     ComputerUseAction action,
@@ -789,7 +791,7 @@ class ProcessComputerUseDriver implements ComputerUseDriver {
     }
   }
 
-  /// Linux `input-event-codes.h` 标准 evdev 键码映射（供 Wayland `ydotool key` 使用）。
+  /// Linux input-event-codes.h 标准 evdev 键码映射（供 Wayland ydotool key 使用）。
   @visibleForTesting
   static int? resolveLinuxEvdevKeyCode(String raw) {
     final k = raw.trim().toLowerCase();
@@ -1324,11 +1326,13 @@ class ProcessComputerUseDriver implements ComputerUseDriver {
     }
   }
 
-  /// macOS JXA CoreGraphics + AppKit 键鼠输入与前台窗口探测脚本（仅在 macOS 执行）。
-  ///
-  /// - 文本输入：中文 / Unicode / 多行文本使用 `NSPasteboard` 备份 → `Cmd+V` 粘贴 → 还原剪贴板，
-  ///   在所有 macOS 原生应用与浏览器中稳定输入中文、日文、韩文与 Emoji。
-  /// - 前台应用名：通过 `NSWorkspace.sharedWorkspace.frontmostApplication.localizedName` 返回。
+  /*
+   * macOS JXA CoreGraphics + AppKit 键鼠输入与前台窗口探测脚本（仅在 macOS 执行）。
+   *
+   * 1. 文本输入：中文 / Unicode / 多行文本使用 NSPasteboard 备份 → Cmd+V 粘贴 → 还原剪贴板，
+   *   在所有 macOS 原生应用与浏览器中稳定输入中文、日文、韩文与 Emoji。
+   * 2. 前台应用名：通过 NSWorkspace.sharedWorkspace.frontmostApplication.localizedName 返回。
+   */
   @visibleForTesting
   static const String macOsJxaInputScript = _macOsJxaInputScript;
 

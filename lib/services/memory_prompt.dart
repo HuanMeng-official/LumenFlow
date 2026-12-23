@@ -7,7 +7,7 @@ import '../models/message.dart';
 import 'character_growth_engine.dart';
 import 'memory_policy.dart';
 
-/// 生成注入到 system prompt 末尾的 `<memory>` 块。
+/// 生成注入到 system prompt 末尾的 memory 块。
 ///
 /// 只放当前生效的信息；已废止/已否决的维护细节只进入更新模型的输入。
 String formatMemoryBlock(
@@ -367,8 +367,10 @@ String _noteLine(MemoryNote note) {
   return '- ${parts.join(' | ')}';
 }
 
-/// 控制传给维护模型的账本大小。旧条目被截断也不会丢：程序侧的去重和
-/// 复活保护仍会对照完整账本，模型看不到的部分不会被重新加回来。
+/*
+ * 控制传给维护模型的账本大小。旧条目被截断也不会丢：程序侧的去重和
+ * 复活保护仍会对照完整账本，模型看不到的部分不会被重新加回来。
+ */
 Map<String, dynamic> _memoryForUpdate(ConversationMemory memory) {
   const maxEntries = 60;
   final facts = memory.facts.length <= maxEntries

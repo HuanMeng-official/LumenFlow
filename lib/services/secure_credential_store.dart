@@ -38,12 +38,12 @@ class InMemorySecureStorageBackend implements SecureStorageBackend {
   }
 }
 
-/// 基于 `flutter_secure_storage` 的系统级加密存储后端：
-/// - Android：Android Keystore（RSA OAEP + AES-GCM）
-/// - iOS：Keychain（`first_unlock_this_device`，兼容后台流式生成）
-/// - macOS：登录钥匙串（关闭 `usesDataProtectionKeychain`，兼容无描述文件的 ad-hoc DMG）
-/// - Windows：DPAPI
-/// - Linux：libsecret
+/// 基于 flutter_secure_storage 的系统级加密存储后端：
+/// 1. Android：Android Keystore（RSA OAEP + AES-GCM）
+/// 2. iOS：Keychain（first_unlock_this_device，兼容后台流式生成）
+/// 3. macOS：登录钥匙串（关闭 usesDataProtectionKeychain，兼容无描述文件的 ad-hoc DMG）
+/// 4. Windows：DPAPI
+/// 5. Linux：libsecret
 class FlutterSecureStorageBackend implements SecureStorageBackend {
   FlutterSecureStorageBackend({FlutterSecureStorage? storage})
     : _storage = storage ?? _createDefaultStorage(),
@@ -249,7 +249,7 @@ class SecureCredentialStore {
     return SecureCredentialStore._(backend);
   }
 
-  /// 在测试中替换默认单例后端，传入 `null` 恢复默认系统实现。
+  /// 在测试中替换默认单例后端，传入 null 恢复默认系统实现。
   @visibleForTesting
   static void setTestingBackend(SecureStorageBackend? backend) {
     _instance = SecureCredentialStore._(

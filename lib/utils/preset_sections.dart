@@ -14,8 +14,8 @@ class PresetSection {
 
 /// 把角色卡正文拆成按标签分组的只读段落。
 ///
-/// `<meta>` / `<mate>` 保存的是角色名、身份和核心哲学，已在预设摘要中展示，
-/// 这里不再重复。解析失败或非 `<system_instruction>` 内容按纯文本回退。
+/// meta / mate 标签保存的是角色名、身份和核心哲学，已在预设摘要中展示，
+/// 这里不再重复。解析失败或非 system_instruction 内容按纯文本回退。
 List<PresetSection> parsePresetSections(String content) {
   final trimmed = content.trim();
   if (trimmed.isEmpty) return const [];

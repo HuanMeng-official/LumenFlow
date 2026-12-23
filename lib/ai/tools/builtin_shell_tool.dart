@@ -48,8 +48,8 @@ typedef ShellProcessKiller = Future<void> Function(
 ///
 /// 安全约束：
 /// 1. 仅在桌面平台（Windows / macOS / Linux）且探测到受支持 Shell 时暴露工具定义。
-/// 2. Windows 仅允许 PowerShell 7+ (`pwsh`) 与 Git Bash (`git_bash`)。
-/// 3. 每次执行前必须经过 [requestApproval] 获得用户明确允许，再通过 `Process.start` 启动。
+/// 2. Windows 仅允许 PowerShell 7+ (pwsh) 与 Git Bash (git_bash)。
+/// 3. 每次执行前必须经过 [requestApproval] 获得用户明确允许，再通过 Process.start 启动。
 /// 4. 绑定 [CancellationToken]、执行超时上限与输出字节截断，防止僵死进程或内存溢出。
 class BuiltInShellTool implements AIToolExecutor {
   BuiltInShellTool({

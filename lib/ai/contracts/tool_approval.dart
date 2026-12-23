@@ -12,7 +12,7 @@ enum ToolApprovalDecision {
 
 /// 按对话维度维护的内存级工具放行白名单。
 ///
-/// 仅在应用当前运行期且限定在对应 `conversationId` 内生效；
+/// 仅在应用当前运行期且限定在对应 conversationId 内生效；
 /// 切换新对话、清空或删除对话时不会跨会话泄漏权限。
 class ConversationToolApprovalMemory {
   final Map<String, Set<String>> _allowedByConversation =
