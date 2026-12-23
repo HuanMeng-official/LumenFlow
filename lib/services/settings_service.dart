@@ -6,6 +6,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../ai/mcp/mcp_models.dart';
+import '../ai/tools/web_search_config.dart';
 import '../models/active_platform_config.dart';
 import '../models/ai_platform.dart';
 import '../utils/app_theme.dart';
@@ -70,6 +71,7 @@ class SettingsService {
   static const String _builtinUserProfileKey = 'builtin_user_profile_enabled';
   static const String _builtinWebSearchKey = 'builtin_web_search_enabled';
   static const String _builtinWebSearchApiKeyKey = 'builtin_web_search_api_key';
+  static const String _webSearchConfigKey = 'web_search_config';
   static const String _builtinShellKey = 'builtin_shell_enabled';
   static const String _builtinComputerUseKey =
       'builtin_computer_use_enabled';
@@ -1021,6 +1023,40 @@ class SettingsService {
     }
   }
 
+  /// 读取网页搜索多引擎配置（API Key 来自加密存储，其余元数据来自 SharedPreferences）。
+  Future<WebSearchConfig> getWebSearchConfig() async {
+    await migrateCredentialsIfNeeded();
+    final prefs = await SharedPreferences.getInstance();
+    final vault = await _credentialStore.load();
+    return WebSearchConfig.fromJsonString(
+      prefs.getString(_webSearchConfigKey),
+      secureApiKeys: vault.webSearchEngineApiKeys,
+    );
+  }
+
+  /// 保存网页搜索多引擎配置（API Key 写入系统级加密存储，SharedPreferences 仅保存脱敏元数据）。
+  Future<void> saveWebSearchConfig(WebSearchConfig config) async {
+    await migrateCredentialsIfNeeded();
+    final prefs = await SharedPreferences.getInstance();
+    final nextKeys = <String, String>{};
+    for (final entry in config.apiKeys.entries) {
+      final id = entry.key.trim().toLowerCase();
+      final value = entry.value.trim();
+      if (id.isNotEmpty && value.isNotEmpty) {
+        nextKeys[id] = value;
+      }
+    }
+    await _credentialStore.update(
+      (current) => current.copyWith(
+        webSearchEngineApiKeys: Map<String, String>.unmodifiable(nextKeys),
+      ),
+    );
+    await prefs.setString(
+      _webSearchConfigKey,
+      config.toJsonString(includeSecrets: false),
+    );
+  }
+
   /// 导出所有设置为JSON格式的Map
   /// 返回包含所有设置键值对的Map
   Future<Map<String, dynamic>> exportSettingsToJson() async {
@@ -1115,6 +1151,13 @@ class SettingsService {
     settings[_builtinWebSearchApiKeyKey] = vault.webSearchApiKey.isNotEmpty
         ? vault.webSearchApiKey
         : defaultBuiltinWebSearchApiKey;
+    final webSearchConfig = WebSearchConfig.fromJsonString(
+      prefs.getString(_webSearchConfigKey),
+      secureApiKeys: vault.webSearchEngineApiKeys,
+    );
+    settings[_webSearchConfigKey] = webSearchConfig.toJsonString(
+      includeSecrets: true,
+    );
     settings[_backgroundImagePathKey] =
         prefs.getString(_backgroundImagePathKey) ?? defaultBackgroundImagePath;
     settings[_backgroundImageOpacityKey] =
@@ -1284,6 +1327,19 @@ class SettingsService {
       await setBuiltinWebSearchApiKey(
         settings[_builtinWebSearchApiKeyKey] as String,
       );
+    }
+    if (settings.containsKey(_webSearchConfigKey) &&
+        settings[_webSearchConfigKey] != null &&
+        canWrite(_webSearchConfigKey)) {
+      final rawConfig = settings[_webSearchConfigKey];
+      final parsed = rawConfig is String
+          ? WebSearchConfig.fromJsonString(rawConfig)
+          : rawConfig is Map
+          ? WebSearchConfig.fromJson(rawConfig.cast<String, dynamic>())
+          : null;
+      if (parsed != null) {
+        await saveWebSearchConfig(parsed);
+      }
     }
     await setBoolIfValid(_builtinUnitConvertKey);
     await setBoolIfValid(_builtinCurrencyConvertKey);

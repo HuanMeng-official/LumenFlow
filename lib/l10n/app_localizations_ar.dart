@@ -1966,7 +1966,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get builtinWebSearch => 'البحث في الويب وجلب الصفحات';
 
   @override
-  String get builtinWebSearchDesc => 'البحث عبر Bing وBaidu واستخراج النص الصافي لصفحات الويب';
+  String get builtinWebSearchDesc => 'البحث في الويب عبر محركات البحث المُعدّة واستخراج المحتوى الرئيسي للصفحات';
 
   @override
   String get studioCreateCharacterCard => 'بطاقة شخصية جديدة';
@@ -3372,4 +3372,79 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get imageGenerationModelPlaceholder => 'اتركه فارغًا للاختيار التلقائي أو أدخل اسم النموذج';
+
+  @override
+  String get webSearchSettingsTitle => 'إعدادات البحث في الويب';
+
+  @override
+  String get webSearchDirectEnginesSection => 'محركات البحث المباشرة';
+
+  @override
+  String get webSearchApiEnginesSection => 'واجهات البحث والمثيلات المخصّصة';
+
+  @override
+  String get webSearchApiKeyLabel => 'مفتاح API';
+
+  @override
+  String get webSearchApiKeyPlaceholder => 'أدخل مفتاح API';
+
+  @override
+  String get webSearchGoogleCxLabel => 'معرّف محرك البحث';
+
+  @override
+  String get webSearchGoogleCxPlaceholder => 'أدخل معرّف محرك البحث المخصّص';
+
+  @override
+  String get webSearchSearxngUrlLabel => 'عنوان المثيل';
+
+  @override
+  String get webSearchSearxngUrlPlaceholder => 'https://searx.example.com';
+
+  @override
+  String get webSearchEngineConfigured => 'مُعدّ';
+
+  @override
+  String get webSearchEngineNeedsConfig => 'يتطلب الإعداد';
+
+  @override
+  String get webSearchAtLeastOneEngine => 'يرجى تفعيل محرك بحث واحد متاح على الأقل.';
+
+  @override
+  String get webSearchEngineBingDesc => 'بحث عالمي ومتعدد اللغات في الويب';
+
+  @override
+  String get webSearchEngineBaiduDesc => 'بحث في الويب يركّز على المحتوى الصيني';
+
+  @override
+  String get webSearchEngineDuckDuckGoDesc => 'بحث عالمي في الويب يراعي الخصوصية';
+
+  @override
+  String get webSearchEngineYahooDesc => 'بحث دولي عام في الويب';
+
+  @override
+  String get webSearchEngineSogouDesc => 'بحث في صفحات الويب والأخبار الصينية';
+
+  @override
+  String get webSearchEngineWikipediaDesc => 'مقالات موسوعية ومعارف مرجعية';
+
+  @override
+  String get webSearchEngineGoogleCseDesc => 'واجهة Google الرسمية للبحث المخصّص';
+
+  @override
+  String get webSearchEngineSerperDesc => 'واجهة نتائج بحث Google الفورية';
+
+  @override
+  String get webSearchEngineTavilyDesc => 'واجهة بحث مخصّصة للبحث والاستعلام';
+
+  @override
+  String get webSearchEngineBraveDesc => 'واجهة بحث تراعي الخصوصية بفهرس مستقل';
+
+  @override
+  String get webSearchEngineExaDesc => 'واجهة بحث دلالي للوثائق التقنية والأبحاث';
+
+  @override
+  String get webSearchEngineBochaDesc => 'واجهة بحث محسّنة للمحتوى الصيني';
+
+  @override
+  String get webSearchEngineSearxngDesc => 'الاتصال بمثيل SearXNG مستضاف ذاتياً أو مخصّص';
 }

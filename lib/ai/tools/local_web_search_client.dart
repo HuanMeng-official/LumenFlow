@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:typed_data';
@@ -8,6 +9,7 @@ import 'package:http/io_client.dart';
 
 import 'extra_root_ca_certs.dart';
 import 'local_web_parser.dart';
+import 'web_search_config.dart';
 
 /// 本地联网搜索与网页正文抓取异常。
 class LocalWebSearchException implements Exception {
@@ -19,14 +21,17 @@ class LocalWebSearchException implements Exception {
   String toString() => message;
 }
 
-/// - `search`: 并发请求 Bing（cn.bing.com）与百度（www.baidu.com），单引擎 4 秒硬超时熔断，
-///   在后台 Isolate 完成 DOM 解析、Bing 追踪链本地 Base64 解码与 RRF 倒数排名融合。
-/// - `fetch`: 自动跟随 HTTP 30x 重定向（兼容百度中转链）、8 秒硬超时、2 MB 流式体积上限、
-///   非网页 Content-Type 拦截、内网/回环 SSRF 阻断，并在后台 Isolate 完成四步法正文清洗。
+/// - `search`: 并发请求用户已启用的搜索引擎（支持 Bing、百度、DuckDuckGo、Yahoo、搜狗、
+///   Wikipedia 及 Google CSE、Serper、Tavily、Brave、Exa、博查、SearXNG），
+///   单引擎独立超时熔断，在后台 Isolate 完成解析与 RRF 倒数排名融合。
+/// - `fetch`: 自动跟随 HTTP 30x 重定向（兼容百度中转链）、12 秒硬超时、2 MB 流式体积上限、
+///   非网页 Content-Type 拦截、内网/回环 SSRF 阻断，并在后台 Isolate 完成多级正文清洗。
 class LocalWebSearchClient {
   LocalWebSearchClient({
     http.Client? client,
+    this.config = WebSearchConfig.defaults,
     this.searchTimeout = defaultSearchTimeout,
+    this.apiSearchTimeout = defaultApiSearchTimeout,
     this.fetchTimeout = defaultFetchTimeout,
     this.maxFetchBytes = defaultMaxFetchBytes,
     this.maxRedirects = defaultMaxRedirects,
@@ -41,6 +46,7 @@ class LocalWebSearchClient {
   }
 
   static const Duration defaultSearchTimeout = Duration(seconds: 4);
+  static const Duration defaultApiSearchTimeout = Duration(seconds: 8);
   static const Duration defaultFetchTimeout = Duration(seconds: 12);
   static const Duration defaultMobileRetryTimeout = Duration(seconds: 6);
   static const int defaultMaxFetchBytes = 2 * 1024 * 1024;
@@ -102,14 +108,21 @@ class LocalWebSearchClient {
 
   final http.Client _client;
   final bool _ownsClient;
+  final WebSearchConfig config;
   final Duration searchTimeout;
+  final Duration apiSearchTimeout;
   final Duration fetchTimeout;
   final int maxFetchBytes;
   final int maxRedirects;
   final int maxFetchChars;
   final bool useIsolate;
 
-  /// 聚合 Bing 与百度搜索结果，返回结构化条目及精简纯文本。
+  static const String _wikipediaUserAgent =
+      'LumenFlow/1.0 (https://github.com/HuanMeng-official/LumenFlow)';
+
+  static final RegExp _cjkPattern = RegExp(r'[\u4E00-\u9FFF]');
+
+  /// 并发聚合所有已启用的搜索引擎结果，返回结构化条目及精简纯文本。
   Future<({List<LocalSearchHit> hits, String formattedText})> search({
     required String query,
     int count = defaultSearchCount,
@@ -122,43 +135,298 @@ class LocalWebSearchClient {
       throw const LocalWebSearchException('搜索关键词不能超过 128 个字符。');
     }
 
+    final activeEngines = config.effectiveEnabledEngines;
+    if (activeEngines.isEmpty) {
+      throw const LocalWebSearchException(
+        '未启用可用的搜索引擎，请在工具管理中的网页搜索设置里配置并启用至少一个搜索引擎。',
+      );
+    }
+
     final clampedCount = count.clamp(1, LocalWebParser.maxResultsLimit);
-    final bingUri = Uri.https('cn.bing.com', '/search', <String, String>{
-      'q': trimmedQuery,
-      'setlang': 'zh-hans',
-    });
-    final baiduUri = Uri.https('www.baidu.com', '/s', <String, String>{
-      'wd': trimmedQuery,
-    });
+    final rawPayloads = await Future.wait<RawSearchEnginePayload?>(
+      activeEngines.map(
+        (engine) => _fetchSingleEngine(
+          engine: engine,
+          query: trimmedQuery,
+          count: clampedCount,
+        ),
+      ),
+    );
 
-    final results = await Future.wait<({Uint8List? bytes, String? contentType})>([
-      _fetchSearchEngineRaw(bingUri),
-      _fetchSearchEngineRaw(baiduUri),
-    ]);
-
-    final bingRaw = results[0];
-    final baiduRaw = results[1];
-    if (bingRaw.bytes == null && baiduRaw.bytes == null) {
+    final payloads = rawPayloads.whereType<RawSearchEnginePayload>().toList(
+      growable: false,
+    );
+    if (payloads.isEmpty) {
       throw const LocalWebSearchException(
         '搜索请求失败或超时，请稍后重试或换个关键词。',
       );
     }
 
     if (useIsolate) {
-      return _runSearchInIsolate(
-        bingBytes: bingRaw.bytes,
-        bingContentType: bingRaw.contentType,
-        baiduBytes: baiduRaw.bytes,
-        baiduContentType: baiduRaw.contentType,
+      return _runMultiEngineSearchInIsolate(
+        payloads: payloads,
         maxResults: clampedCount,
       );
     }
-    return parseAndFuseSearchInIsolate(
-      bingBytes: bingRaw.bytes,
-      bingContentType: bingRaw.contentType,
-      baiduBytes: baiduRaw.bytes,
-      baiduContentType: baiduRaw.contentType,
+    return parseAndFuseMultiEngineSearchInIsolate(
+      payloads: payloads,
       maxResults: clampedCount,
+    );
+  }
+
+  Future<RawSearchEnginePayload?> _fetchSingleEngine({
+    required WebSearchEngineType engine,
+    required String query,
+    required int count,
+  }) async {
+    try {
+      switch (engine) {
+        case WebSearchEngineType.bing:
+          final uri = Uri.https('cn.bing.com', '/search', <String, String>{
+            'q': query,
+            'setlang': 'zh-hans',
+          });
+          return await _fetchDirectHtmlEngine(engine, uri);
+        case WebSearchEngineType.baidu:
+          final uri = Uri.https('www.baidu.com', '/s', <String, String>{
+            'wd': query,
+          });
+          return await _fetchDirectHtmlEngine(engine, uri);
+        case WebSearchEngineType.duckduckgo:
+          final uri = Uri.https('html.duckduckgo.com', '/html/', <String, String>{
+            'q': query,
+          });
+          return await _fetchDirectHtmlEngine(engine, uri);
+        case WebSearchEngineType.yahoo:
+          final uri = Uri.https('search.yahoo.com', '/search', <String, String>{
+            'p': query,
+          });
+          return await _fetchDirectHtmlEngine(engine, uri);
+        case WebSearchEngineType.sogou:
+          final uri = Uri.https('www.sogou.com', '/web', <String, String>{
+            'query': query,
+          });
+          return await _fetchDirectHtmlEngine(engine, uri);
+        case WebSearchEngineType.wikipedia:
+          final lang = _cjkPattern.hasMatch(query) ? 'zh' : 'en';
+          final uri = Uri.https('$lang.wikipedia.org', '/w/api.php', <String, String>{
+            'action': 'query',
+            'list': 'search',
+            'srsearch': query,
+            'srlimit': '$count',
+            'utf8': '1',
+            'format': 'json',
+          });
+          final fetched = await _sendBoundedRequest(
+            'GET',
+            uri,
+            headers: const <String, String>{
+              'User-Agent': _wikipediaUserAgent,
+              'Accept': 'application/json',
+            },
+            timeout: searchTimeout,
+            maxBytes: defaultMaxSearchHtmlBytes,
+            followRedirects: true,
+          );
+          if (fetched.statusCode != 200) return null;
+          return RawSearchEnginePayload(
+            engineId: engine.id,
+            weight: engine.weight,
+            preferDirectUrl: engine.preferDirectUrl,
+            bytes: fetched.bytes,
+            contentType: fetched.contentType,
+            extra: lang,
+          );
+        case WebSearchEngineType.googleCse:
+          final apiKey = config.apiKeyFor(engine);
+          final cx = config.googleCseCx.trim();
+          if (apiKey.isEmpty || cx.isEmpty) return null;
+          final uri = Uri.https(
+            'www.googleapis.com',
+            '/customsearch/v1',
+            <String, String>{
+              'key': apiKey,
+              'cx': cx,
+              'q': query,
+              'num': '${count.clamp(1, 10)}',
+            },
+          );
+          return await _fetchApiEngine(
+            engine,
+            method: 'GET',
+            uri: uri,
+            headers: const <String, String>{'Accept': 'application/json'},
+          );
+        case WebSearchEngineType.serper:
+          final apiKey = config.apiKeyFor(engine);
+          if (apiKey.isEmpty) return null;
+          return await _fetchApiEngine(
+            engine,
+            method: 'POST',
+            uri: Uri.https('google.serper.dev', '/search'),
+            headers: <String, String>{
+              'X-API-KEY': apiKey,
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+            },
+            bodyBytes: utf8.encode(
+              jsonEncode(<String, Object>{'q': query, 'num': count}),
+            ),
+          );
+        case WebSearchEngineType.tavily:
+          final apiKey = config.apiKeyFor(engine);
+          if (apiKey.isEmpty) return null;
+          return await _fetchApiEngine(
+            engine,
+            method: 'POST',
+            uri: Uri.https('api.tavily.com', '/search'),
+            headers: const <String, String>{
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+            },
+            bodyBytes: utf8.encode(
+              jsonEncode(<String, Object>{
+                'api_key': apiKey,
+                'query': query,
+                'max_results': count,
+                'search_depth': 'basic',
+              }),
+            ),
+          );
+        case WebSearchEngineType.brave:
+          final apiKey = config.apiKeyFor(engine);
+          if (apiKey.isEmpty) return null;
+          final uri = Uri.https(
+            'api.search.brave.com',
+            '/res/v1/web/search',
+            <String, String>{'q': query, 'count': '$count'},
+          );
+          return await _fetchApiEngine(
+            engine,
+            method: 'GET',
+            uri: uri,
+            headers: <String, String>{
+              'X-Subscription-Token': apiKey,
+              'Accept': 'application/json',
+              'Accept-Encoding': 'gzip',
+            },
+          );
+        case WebSearchEngineType.exa:
+          final apiKey = config.apiKeyFor(engine);
+          if (apiKey.isEmpty) return null;
+          return await _fetchApiEngine(
+            engine,
+            method: 'POST',
+            uri: Uri.https('api.exa.ai', '/search'),
+            headers: <String, String>{
+              'x-api-key': apiKey,
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+            },
+            bodyBytes: utf8.encode(
+              jsonEncode(<String, Object>{
+                'query': query,
+                'numResults': count,
+                'contents': const <String, Object>{'highlights': true},
+              }),
+            ),
+          );
+        case WebSearchEngineType.bocha:
+          final apiKey = config.apiKeyFor(engine);
+          if (apiKey.isEmpty) return null;
+          return await _fetchApiEngine(
+            engine,
+            method: 'POST',
+            uri: Uri.https('api.bochaai.com', '/v1/web-search'),
+            headers: <String, String>{
+              'Authorization': 'Bearer $apiKey',
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+            },
+            bodyBytes: utf8.encode(
+              jsonEncode(<String, Object>{
+                'query': query,
+                'count': count,
+                'summary': true,
+              }),
+            ),
+          );
+        case WebSearchEngineType.searxng:
+          final baseRaw = config.searxngBaseUrl.trim();
+          if (!WebSearchConfig.isValidSearxngBaseUrl(baseRaw)) return null;
+          final baseUri = Uri.parse(baseRaw);
+          final normalizedPath = baseUri.path.endsWith('/search')
+              ? baseUri.path
+              : '${baseUri.path.replaceAll(RegExp(r'/+$'), '')}/search';
+          final uri = baseUri.replace(
+            path: normalizedPath,
+            queryParameters: <String, String>{
+              ...baseUri.queryParameters,
+              'q': query,
+              'format': 'json',
+            },
+          );
+          return await _fetchApiEngine(
+            engine,
+            method: 'GET',
+            uri: uri,
+            headers: const <String, String>{
+              'Accept': 'application/json',
+              'User-Agent': desktopChromeUserAgent,
+            },
+          );
+      }
+    } catch (_) {
+      // 任一搜索引擎超时、报错或被拦截时直接返回空，绝不阻塞其余引擎。
+      return null;
+    }
+  }
+
+  Future<RawSearchEnginePayload?> _fetchDirectHtmlEngine(
+    WebSearchEngineType engine,
+    Uri uri,
+  ) async {
+    final fetched = await _sendBoundedRequest(
+      'GET',
+      uri,
+      headers: defaultHeaders,
+      timeout: searchTimeout,
+      maxBytes: defaultMaxSearchHtmlBytes,
+      followRedirects: true,
+    );
+    if (fetched.statusCode != 200) return null;
+    return RawSearchEnginePayload(
+      engineId: engine.id,
+      weight: engine.weight,
+      preferDirectUrl: engine.preferDirectUrl,
+      bytes: fetched.bytes,
+      contentType: fetched.contentType,
+    );
+  }
+
+  Future<RawSearchEnginePayload?> _fetchApiEngine(
+    WebSearchEngineType engine, {
+    required String method,
+    required Uri uri,
+    required Map<String, String> headers,
+    List<int>? bodyBytes,
+  }) async {
+    final fetched = await _sendBoundedRequest(
+      method,
+      uri,
+      headers: headers,
+      bodyBytes: bodyBytes,
+      timeout: apiSearchTimeout,
+      maxBytes: defaultMaxSearchHtmlBytes,
+      followRedirects: true,
+    );
+    if (fetched.statusCode < 200 || fetched.statusCode >= 300) return null;
+    return RawSearchEnginePayload(
+      engineId: engine.id,
+      weight: engine.weight,
+      preferDirectUrl: engine.preferDirectUrl,
+      bytes: fetched.bytes,
+      contentType: fetched.contentType,
     );
   }
 
@@ -352,26 +620,6 @@ class LocalWebSearchClient {
     return false;
   }
 
-  Future<({Uint8List? bytes, String? contentType})> _fetchSearchEngineRaw(
-    Uri uri,
-  ) async {
-    try {
-      final fetched = await _sendBoundedGet(
-        uri,
-        timeout: searchTimeout,
-        maxBytes: defaultMaxSearchHtmlBytes,
-        followRedirects: true,
-      );
-      if (fetched.statusCode != 200) {
-        return (bytes: null, contentType: null);
-      }
-      return (bytes: fetched.bytes, contentType: fetched.contentType);
-    } catch (_) {
-      // 任一搜索引擎超时、报错或被拦截时直接返回空，绝不阻塞另一方。
-      return (bytes: null, contentType: null);
-    }
-  }
-
   Future<({Uint8List bytes, String? contentType, String finalUrl})>
   _fetchPageWithRedirects(
     Uri initialUri, {
@@ -499,11 +747,44 @@ class LocalWebSearchClient {
     required int maxBytes,
     required bool followRedirects,
     bool enforceWebContentType = false,
+  }) {
+    return _sendBoundedRequest(
+      'GET',
+      uri,
+      headers: headers,
+      timeout: timeout,
+      maxBytes: maxBytes,
+      followRedirects: followRedirects,
+      enforceWebContentType: enforceWebContentType,
+    );
+  }
+
+  Future<
+    ({
+      int statusCode,
+      Uint8List bytes,
+      String? contentType,
+      String? locationHeader,
+      String? setCookieHeader,
+    })
+  >
+  _sendBoundedRequest(
+    String method,
+    Uri uri, {
+    Map<String, String> headers = defaultHeaders,
+    List<int>? bodyBytes,
+    required Duration timeout,
+    required int maxBytes,
+    required bool followRedirects,
+    bool enforceWebContentType = false,
   }) async {
-    final request = http.Request('GET', uri)
+    final request = http.Request(method, uri)
       ..followRedirects = followRedirects
       ..maxRedirects = maxRedirects;
     request.headers.addAll(headers);
+    if (bodyBytes != null) {
+      request.bodyBytes = bodyBytes;
+    }
 
     final http.StreamedResponse streamed;
     try {
@@ -646,19 +927,13 @@ class LocalWebSearchClient {
   }
 
   static Future<({List<LocalSearchHit> hits, String formattedText})>
-  _runSearchInIsolate({
-    required Uint8List? bingBytes,
-    required String? bingContentType,
-    required Uint8List? baiduBytes,
-    required String? baiduContentType,
+  _runMultiEngineSearchInIsolate({
+    required List<RawSearchEnginePayload> payloads,
     required int maxResults,
   }) {
     return Isolate.run(
-      () => parseAndFuseSearchInIsolate(
-        bingBytes: bingBytes,
-        bingContentType: bingContentType,
-        baiduBytes: baiduBytes,
-        baiduContentType: baiduContentType,
+      () => parseAndFuseMultiEngineSearchInIsolate(
+        payloads: payloads,
         maxResults: maxResults,
       ),
     );

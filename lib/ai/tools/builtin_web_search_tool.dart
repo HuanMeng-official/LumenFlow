@@ -8,8 +8,9 @@ export 'local_web_parser.dart'
     show ExtractedWebPage, LocalSearchHit, LocalWebParser;
 export 'local_web_search_client.dart'
     show LocalWebSearchClient, LocalWebSearchException;
+export 'web_search_config.dart' show WebSearchConfig, WebSearchEngineType;
 
-/// 内置本地联网搜索工具（纯 Dart 并发聚合 Bing + 百度 + RRF 融合，无需 API Key）。
+/// 内置本地联网搜索工具（支持可配置多搜索引擎并发检索与 RRF 融合）。
 class BuiltInWebSearchTool implements AIToolExecutor {
   BuiltInWebSearchTool({
     this.enabled = true,
@@ -31,7 +32,7 @@ class BuiltInWebSearchTool implements AIToolExecutor {
   static const AIToolDefinition definition = AIToolDefinition(
     name: toolName,
     description:
-        'Search the live web locally by aggregating Bing and Baidu with RRF '
+        'Search the live web across configured search engines with RRF '
         'ranking. Returns compact plain-text ranked results (title, URL, and '
         'snippet). Use builtin__web_fetch afterwards to read the full text of '
         'a specific result URL.',

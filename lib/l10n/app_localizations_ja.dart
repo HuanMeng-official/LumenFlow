@@ -1966,7 +1966,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get builtinWebSearch => 'Web 検索と取得';
 
   @override
-  String get builtinWebSearchDesc => 'Bing と Baidu の検索結果を集約し、Web ページの本文を取得します';
+  String get builtinWebSearchDesc => '設定済みの検索エンジンでウェブを検索し、本文を抽出します';
 
   @override
   String get studioCreateCharacterCard => '新規キャラクターカード';
@@ -3372,4 +3372,79 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get imageGenerationModelPlaceholder => '空欄の場合は自動選択、またはモデル名を入力';
+
+  @override
+  String get webSearchSettingsTitle => 'ウェブ検索設定';
+
+  @override
+  String get webSearchDirectEnginesSection => '直接検索エンジン';
+
+  @override
+  String get webSearchApiEnginesSection => '検索 API とカスタムインスタンス';
+
+  @override
+  String get webSearchApiKeyLabel => 'API キー';
+
+  @override
+  String get webSearchApiKeyPlaceholder => 'API キーを入力';
+
+  @override
+  String get webSearchGoogleCxLabel => '検索エンジン ID';
+
+  @override
+  String get webSearchGoogleCxPlaceholder => 'カスタム検索エンジン ID を入力';
+
+  @override
+  String get webSearchSearxngUrlLabel => 'インスタンス URL';
+
+  @override
+  String get webSearchSearxngUrlPlaceholder => 'https://searx.example.com';
+
+  @override
+  String get webSearchEngineConfigured => '設定済み';
+
+  @override
+  String get webSearchEngineNeedsConfig => '要設定';
+
+  @override
+  String get webSearchAtLeastOneEngine => '利用可能な検索エンジンを少なくとも 1 つ有効にしてください。';
+
+  @override
+  String get webSearchEngineBingDesc => '世界および多言語のウェブ検索';
+
+  @override
+  String get webSearchEngineBaiduDesc => '中国語ウェブ情報に特化した検索';
+
+  @override
+  String get webSearchEngineDuckDuckGoDesc => 'プライバシー重視のグローバル検索';
+
+  @override
+  String get webSearchEngineYahooDesc => '総合的な国際ウェブ検索';
+
+  @override
+  String get webSearchEngineSogouDesc => '中国語ウェブおよびニュース検索';
+
+  @override
+  String get webSearchEngineWikipediaDesc => '百科事典および公開知識の検索';
+
+  @override
+  String get webSearchEngineGoogleCseDesc => 'Google 公式カスタム検索 API';
+
+  @override
+  String get webSearchEngineSerperDesc => 'リアルタイムの Google 検索結果 API';
+
+  @override
+  String get webSearchEngineTavilyDesc => '調査・質疑応答向け検索 API';
+
+  @override
+  String get webSearchEngineBraveDesc => '独自インデックスのプライバシー検索 API';
+
+  @override
+  String get webSearchEngineExaDesc => '技術資料・セマンティック検索向け API';
+
+  @override
+  String get webSearchEngineBochaDesc => '中国語コンテンツ向け検索 API';
+
+  @override
+  String get webSearchEngineSearxngDesc => 'セルフホストまたは指定の SearXNG インスタンスに接続';
 }

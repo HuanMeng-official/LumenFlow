@@ -1966,7 +1966,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get builtinWebSearch => '웹 검색 및 가져오기';
 
   @override
-  String get builtinWebSearchDesc => 'Bing 및 바이두 검색 결과를 통합하고 웹페이지 본문을 추출합니다';
+  String get builtinWebSearchDesc => '설정한 검색 엔진으로 웹 정보를 검색하고 본문을 추출합니다';
 
   @override
   String get studioCreateCharacterCard => '새 캐릭터 카드';
@@ -3372,4 +3372,79 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get imageGenerationModelPlaceholder => '비워 두면 자동 선택되며, 모델명을 직접 입력할 수 있습니다';
+
+  @override
+  String get webSearchSettingsTitle => '웹 검색 설정';
+
+  @override
+  String get webSearchDirectEnginesSection => '직접 검색 엔진';
+
+  @override
+  String get webSearchApiEnginesSection => '검색 API 및 사용자 지정 인스턴스';
+
+  @override
+  String get webSearchApiKeyLabel => 'API 키';
+
+  @override
+  String get webSearchApiKeyPlaceholder => 'API 키 입력';
+
+  @override
+  String get webSearchGoogleCxLabel => '검색 엔진 ID';
+
+  @override
+  String get webSearchGoogleCxPlaceholder => '맞춤 검색 엔진 ID 입력';
+
+  @override
+  String get webSearchSearxngUrlLabel => '인스턴스 주소';
+
+  @override
+  String get webSearchSearxngUrlPlaceholder => 'https://searx.example.com';
+
+  @override
+  String get webSearchEngineConfigured => '설정됨';
+
+  @override
+  String get webSearchEngineNeedsConfig => '설정 필요';
+
+  @override
+  String get webSearchAtLeastOneEngine => '사용 가능한 검색 엔진을 하나 이상 활성화해 주세요.';
+
+  @override
+  String get webSearchEngineBingDesc => '글로벌 및 다국어 웹 검색';
+
+  @override
+  String get webSearchEngineBaiduDesc => '중국어 웹 정보 중심 검색';
+
+  @override
+  String get webSearchEngineDuckDuckGoDesc => '개인정보 보호 중심의 글로벌 웹 검색';
+
+  @override
+  String get webSearchEngineYahooDesc => '국제 종합 웹 검색';
+
+  @override
+  String get webSearchEngineSogouDesc => '중국어 웹 및 뉴스 검색';
+
+  @override
+  String get webSearchEngineWikipediaDesc => '백과사전 문서 및 공개 지식 검색';
+
+  @override
+  String get webSearchEngineGoogleCseDesc => 'Google 공식 맞춤 검색 API';
+
+  @override
+  String get webSearchEngineSerperDesc => '실시간 Google 검색 결과 API';
+
+  @override
+  String get webSearchEngineTavilyDesc => '리서치 및 질의응답용 검색 API';
+
+  @override
+  String get webSearchEngineBraveDesc => '독립 색인 기반 개인정보 보호 검색 API';
+
+  @override
+  String get webSearchEngineExaDesc => '기술 문서 및 의미 검색용 API';
+
+  @override
+  String get webSearchEngineBochaDesc => '중국어 콘텐츠에 최적화된 검색 API';
+
+  @override
+  String get webSearchEngineSearxngDesc => '자체 호스팅 또는 지정된 SearXNG 인스턴스에 연결';
 }

@@ -3743,7 +3743,7 @@ abstract class AppLocalizations {
   /// No description provided for @builtinWebSearchDesc.
   ///
   /// In en, this message translates to:
-  /// **'Search via Bing and Baidu and extract clean webpage text'**
+  /// **'Search the web using configured search engines and extract clean webpage content'**
   String get builtinWebSearchDesc;
 
   /// No description provided for @studioCreateCharacterCard.
@@ -6427,6 +6427,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Leave blank for automatic selection, or enter a model ID'**
   String get imageGenerationModelPlaceholder;
+
+  /// No description provided for @webSearchSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Web Search Settings'**
+  String get webSearchSettingsTitle;
+
+  /// No description provided for @webSearchDirectEnginesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct Search Engines'**
+  String get webSearchDirectEnginesSection;
+
+  /// No description provided for @webSearchApiEnginesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Search APIs & Custom Instances'**
+  String get webSearchApiEnginesSection;
+
+  /// No description provided for @webSearchApiKeyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'API Key'**
+  String get webSearchApiKeyLabel;
+
+  /// No description provided for @webSearchApiKeyPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter API key'**
+  String get webSearchApiKeyPlaceholder;
+
+  /// No description provided for @webSearchGoogleCxLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Engine ID'**
+  String get webSearchGoogleCxLabel;
+
+  /// No description provided for @webSearchGoogleCxPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter Custom Search Engine ID'**
+  String get webSearchGoogleCxPlaceholder;
+
+  /// No description provided for @webSearchSearxngUrlLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Instance URL'**
+  String get webSearchSearxngUrlLabel;
+
+  /// No description provided for @webSearchSearxngUrlPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'https://searx.example.com'**
+  String get webSearchSearxngUrlPlaceholder;
+
+  /// No description provided for @webSearchEngineConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Configured'**
+  String get webSearchEngineConfigured;
+
+  /// No description provided for @webSearchEngineNeedsConfig.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup required'**
+  String get webSearchEngineNeedsConfig;
+
+  /// No description provided for @webSearchAtLeastOneEngine.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enable at least one available search engine.'**
+  String get webSearchAtLeastOneEngine;
+
+  /// No description provided for @webSearchEngineBingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Global and multilingual web search'**
+  String get webSearchEngineBingDesc;
+
+  /// No description provided for @webSearchEngineBaiduDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Chinese-focused web search'**
+  String get webSearchEngineBaiduDesc;
+
+  /// No description provided for @webSearchEngineDuckDuckGoDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy-focused global web search'**
+  String get webSearchEngineDuckDuckGoDesc;
+
+  /// No description provided for @webSearchEngineYahooDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'General international web search'**
+  String get webSearchEngineYahooDesc;
+
+  /// No description provided for @webSearchEngineSogouDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Chinese web and news search'**
+  String get webSearchEngineSogouDesc;
+
+  /// No description provided for @webSearchEngineWikipediaDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Encyclopedia articles and reference knowledge'**
+  String get webSearchEngineWikipediaDesc;
+
+  /// No description provided for @webSearchEngineGoogleCseDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Official Google Custom Search API'**
+  String get webSearchEngineGoogleCseDesc;
+
+  /// No description provided for @webSearchEngineSerperDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Real-time Google search results API'**
+  String get webSearchEngineSerperDesc;
+
+  /// No description provided for @webSearchEngineTavilyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Search API designed for research and Q&A'**
+  String get webSearchEngineTavilyDesc;
+
+  /// No description provided for @webSearchEngineBraveDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Independent privacy-focused search API'**
+  String get webSearchEngineBraveDesc;
+
+  /// No description provided for @webSearchEngineExaDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Semantic search API for technical and research content'**
+  String get webSearchEngineExaDesc;
+
+  /// No description provided for @webSearchEngineBochaDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Search API optimized for Chinese content'**
+  String get webSearchEngineBochaDesc;
+
+  /// No description provided for @webSearchEngineSearxngDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to a self-hosted or custom SearXNG instance'**
+  String get webSearchEngineSearxngDesc;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

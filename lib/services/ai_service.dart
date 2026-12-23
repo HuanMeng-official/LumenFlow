@@ -685,7 +685,8 @@ class AIService {
         final imageGenEnabled = await _settingsService
             .getBuiltinImageGenerationEnabled();
         if (webSearchEnabled) {
-          webSearchClient = LocalWebSearchClient();
+          final webSearchConfig = await _settingsService.getWebSearchConfig();
+          webSearchClient = LocalWebSearchClient(config: webSearchConfig);
         }
 
         ImageGenerationTarget? imageGenTarget;

@@ -512,6 +512,412 @@ class LocalWebParser {
     return hits;
   }
 
+  /// 解码 DuckDuckGo HTML 版跳转链接（`//duckduckgo.com/l/?uddg=...`）。
+  static String decodeDuckDuckGoUrl(String rawUrl) {
+    final trimmed = rawUrl.trim();
+    if (trimmed.isEmpty) return '';
+    final normalized = trimmed.startsWith('//') ? 'https:$trimmed' : trimmed;
+    final uri = Uri.tryParse(normalized);
+    if (uri == null) return normalized;
+    if (uri.host.toLowerCase().contains('duckduckgo.com') &&
+        uri.path.startsWith('/l')) {
+      final uddg = uri.queryParameters['uddg'];
+      if (uddg != null && uddg.isNotEmpty) {
+        final decoded = uddg.trim();
+        if (_isHttpUrl(decoded)) return decoded;
+      }
+    }
+    return normalized;
+  }
+
+  /// 解析 DuckDuckGo HTML 搜索结果（`https://html.duckduckgo.com/html/`）。
+  static List<LocalSearchHit> parseDuckDuckGoSearchHtml(String html) {
+    if (html.trim().isEmpty) return const [];
+    final document = html_parser.parse(html);
+    final items = document.querySelectorAll('.result, .results_links');
+    if (items.isEmpty) return const [];
+
+    final hits = <LocalSearchHit>[];
+    final seenUrls = <String>{};
+    var rank = 0;
+    for (final item in items) {
+      final classes = item.classes;
+      if (classes.contains('result--ad') || classes.contains('ad')) continue;
+      final anchor =
+          item.querySelector('a.result__a') ??
+          item.querySelector('.result__title a') ??
+          item.querySelector('h2 a');
+      if (anchor == null) continue;
+
+      final title = _cleanInlineText(anchor.text);
+      final rawHref = (anchor.attributes['href'] ?? '').trim();
+      if (title.isEmpty || rawHref.isEmpty) continue;
+
+      final resolvedHref = _resolveHref(rawHref, 'https://html.duckduckgo.com');
+      final decodedUrl = decodeDuckDuckGoUrl(resolvedHref);
+      if (!_isHttpUrl(decodedUrl) || !seenUrls.add(decodedUrl)) continue;
+
+      final snippetElement =
+          item.querySelector('.result__snippet') ??
+          item.querySelector('a.result__snippet');
+      final snippet = _cleanInlineText(snippetElement?.text ?? '');
+
+      rank++;
+      hits.add(
+        LocalSearchHit(
+          title: title,
+          url: decodedUrl,
+          snippet: snippet,
+          engine: 'duckduckgo',
+          rank: rank,
+        ),
+      );
+    }
+    return hits;
+  }
+
+  /// 解码 Yahoo 搜索重定向链接（`.../RU=https%3A%2F%2F.../RK=...`）。
+  static String decodeYahooUrl(String rawUrl) {
+    final trimmed = rawUrl.trim();
+    if (trimmed.isEmpty) return '';
+    final match = RegExp(r'/RU=([^/]+)/RK=').firstMatch(trimmed);
+    if (match != null) {
+      final encoded = match.group(1) ?? '';
+      if (encoded.isNotEmpty) {
+        try {
+          final decoded = Uri.decodeComponent(encoded).trim();
+          if (_isHttpUrl(decoded)) return decoded;
+        } catch (_) {
+          // 解码失败回退原链接。
+        }
+      }
+    }
+    return trimmed;
+  }
+
+  /// 解析 Yahoo 网页搜索结果 HTML（`div.algo`）。
+  static List<LocalSearchHit> parseYahooSearchHtml(String html) {
+    if (html.trim().isEmpty) return const [];
+    final document = html_parser.parse(html);
+    final items = document.querySelectorAll('div.algo, div.dd.algo, li div.algo');
+    if (items.isEmpty) return const [];
+
+    final hits = <LocalSearchHit>[];
+    final seenUrls = <String>{};
+    var rank = 0;
+    for (final item in items) {
+      final anchor =
+          item.querySelector('h3.title a') ??
+          item.querySelector('h3 a') ??
+          item.querySelector('a.ac-algo');
+      if (anchor == null) continue;
+
+      final title = _cleanInlineText(anchor.text);
+      final rawHref = (anchor.attributes['href'] ?? '').trim();
+      if (title.isEmpty || rawHref.isEmpty) continue;
+
+      final resolvedHref = _resolveHref(rawHref, 'https://search.yahoo.com');
+      final decodedUrl = decodeYahooUrl(resolvedHref);
+      if (!_isHttpUrl(decodedUrl) || !seenUrls.add(decodedUrl)) continue;
+
+      final snippetElement =
+          item.querySelector('.compText p') ??
+          item.querySelector('.compText') ??
+          item.querySelector('p');
+      final snippet = _cleanInlineText(snippetElement?.text ?? '');
+
+      rank++;
+      hits.add(
+        LocalSearchHit(
+          title: title,
+          url: decodedUrl,
+          snippet: snippet,
+          engine: 'yahoo',
+          rank: rank,
+        ),
+      );
+    }
+    return hits;
+  }
+
+  /// 解析搜狗搜索结果 HTML（`.vrwrap` / `.rb`）。
+  static List<LocalSearchHit> parseSogouSearchHtml(String html) {
+    if (html.trim().isEmpty) return const [];
+    final document = html_parser.parse(html);
+    final candidates = document.querySelectorAll('.vrwrap, .rb');
+    if (candidates.isEmpty) return const [];
+
+    final hits = <LocalSearchHit>[];
+    final seenUrls = <String>{};
+    var rank = 0;
+    for (final container in candidates) {
+      if (container.attributes.containsKey('data-ad') ||
+          container.classes.contains('ad')) {
+        continue;
+      }
+      final anchor =
+          container.querySelector('h3.vr-title a') ??
+          container.querySelector('h3.pt a') ??
+          container.querySelector('h3 a');
+      if (anchor == null) continue;
+
+      final title = _cleanInlineText(anchor.text);
+      final rawHref = (anchor.attributes['href'] ?? '').trim();
+      if (title.isEmpty || rawHref.isEmpty) continue;
+
+      final resolvedHref = _resolveHref(rawHref, 'https://www.sogou.com');
+      if (!_isHttpUrl(resolvedHref) || !seenUrls.add(resolvedHref)) continue;
+
+      final snippetElement =
+          container.querySelector('.space-txt') ??
+          container.querySelector('.star-wiki') ??
+          container.querySelector('.ft') ??
+          container.querySelector('p');
+      final snippet = _cleanInlineText(snippetElement?.text ?? '');
+
+      rank++;
+      hits.add(
+        LocalSearchHit(
+          title: title,
+          url: resolvedHref,
+          snippet: snippet,
+          engine: 'sogou',
+          rank: rank,
+        ),
+      );
+    }
+    return hits;
+  }
+
+  /// 解析 Wikipedia Action Search API JSON。
+  static List<LocalSearchHit> parseWikipediaSearchJson(
+    String jsonBody, {
+    String lang = 'zh',
+  }) {
+    final decoded = _tryDecodeJsonMap(jsonBody);
+    final query = decoded?['query'];
+    if (query is! Map) return const [];
+    final items = query['search'];
+    if (items is! List) return const [];
+
+    final host = lang == 'en' ? 'en.wikipedia.org' : 'zh.wikipedia.org';
+    final hits = <LocalSearchHit>[];
+    var rank = 0;
+    for (final item in items) {
+      if (item is! Map) continue;
+      final title = _cleanInlineText(item['title']?.toString() ?? '');
+      if (title.isEmpty) continue;
+      final slug = Uri.encodeComponent(title.replaceAll(' ', '_'));
+      final url = 'https://$host/wiki/$slug';
+      final rawSnippet = item['snippet']?.toString() ?? '';
+      final snippet = _stripHtmlTags(rawSnippet);
+
+      rank++;
+      hits.add(
+        LocalSearchHit(
+          title: title,
+          url: url,
+          snippet: snippet,
+          engine: 'wikipedia',
+          rank: rank,
+        ),
+      );
+    }
+    return hits;
+  }
+
+  /// 解析 Google Custom Search JSON API 响应。
+  static List<LocalSearchHit> parseGoogleCseJson(String jsonBody) {
+    final decoded = _tryDecodeJsonMap(jsonBody);
+    final items = decoded?['items'];
+    if (items is! List) return const [];
+    return _parseJsonHitList(
+      items,
+      engine: 'google_cse',
+      titleKeys: const ['title'],
+      urlKeys: const ['link', 'url'],
+      snippetKeys: const ['snippet'],
+    );
+  }
+
+  /// 解析 Serper (Google) API 响应。
+  static List<LocalSearchHit> parseSerperJson(String jsonBody) {
+    final decoded = _tryDecodeJsonMap(jsonBody);
+    final items = decoded?['organic'];
+    if (items is! List) return const [];
+    return _parseJsonHitList(
+      items,
+      engine: 'serper',
+      titleKeys: const ['title'],
+      urlKeys: const ['link', 'url'],
+      snippetKeys: const ['snippet'],
+    );
+  }
+
+  /// 解析 Tavily Search API 响应。
+  static List<LocalSearchHit> parseTavilyJson(String jsonBody) {
+    final decoded = _tryDecodeJsonMap(jsonBody);
+    final items = decoded?['results'];
+    if (items is! List) return const [];
+    return _parseJsonHitList(
+      items,
+      engine: 'tavily',
+      titleKeys: const ['title'],
+      urlKeys: const ['url'],
+      snippetKeys: const ['content', 'snippet'],
+    );
+  }
+
+  /// 解析 Brave Search API 响应。
+  static List<LocalSearchHit> parseBraveSearchJson(String jsonBody) {
+    final decoded = _tryDecodeJsonMap(jsonBody);
+    final web = decoded?['web'];
+    final items = web is Map ? web['results'] : null;
+    if (items is! List) return const [];
+    return _parseJsonHitList(
+      items,
+      engine: 'brave',
+      titleKeys: const ['title'],
+      urlKeys: const ['url'],
+      snippetKeys: const ['description', 'snippet'],
+    );
+  }
+
+  /// 解析 Exa Search API 响应。
+  static List<LocalSearchHit> parseExaJson(String jsonBody) {
+    final decoded = _tryDecodeJsonMap(jsonBody);
+    final items = decoded?['results'];
+    if (items is! List) return const [];
+    final hits = <LocalSearchHit>[];
+    var rank = 0;
+    for (final item in items) {
+      if (item is! Map) continue;
+      final url = (item['url']?.toString() ?? '').trim();
+      if (!_isHttpUrl(url)) continue;
+      final rawTitle = _cleanInlineText(item['title']?.toString() ?? '');
+      final title = rawTitle.isNotEmpty ? rawTitle : url;
+      var snippet = '';
+      final highlights = item['highlights'];
+      if (highlights is List && highlights.isNotEmpty) {
+        snippet = _cleanInlineText(
+          highlights.map((e) => e?.toString() ?? '').join(' ... '),
+        );
+      }
+      if (snippet.isEmpty) {
+        snippet = _cleanInlineText(
+          item['summary']?.toString() ?? item['text']?.toString() ?? '',
+        );
+      }
+      if (snippet.length > 320) {
+        snippet = '${snippet.substring(0, 320)}…';
+      }
+      rank++;
+      hits.add(
+        LocalSearchHit(
+          title: title,
+          url: url,
+          snippet: snippet,
+          engine: 'exa',
+          rank: rank,
+        ),
+      );
+    }
+    return hits;
+  }
+
+  /// 解析博查（Bocha）Web Search API 响应。
+  static List<LocalSearchHit> parseBochaJson(String jsonBody) {
+    final decoded = _tryDecodeJsonMap(jsonBody);
+    final data = decoded?['data'];
+    final webPages = data is Map ? data['webPages'] : decoded?['webPages'];
+    final items = webPages is Map ? webPages['value'] : null;
+    if (items is! List) return const [];
+    return _parseJsonHitList(
+      items,
+      engine: 'bocha',
+      titleKeys: const ['name', 'title'],
+      urlKeys: const ['url'],
+      snippetKeys: const ['summary', 'snippet'],
+    );
+  }
+
+  /// 解析 SearXNG JSON API 响应。
+  static List<LocalSearchHit> parseSearxngJson(String jsonBody) {
+    final decoded = _tryDecodeJsonMap(jsonBody);
+    final items = decoded?['results'];
+    if (items is! List) return const [];
+    return _parseJsonHitList(
+      items,
+      engine: 'searxng',
+      titleKeys: const ['title'],
+      urlKeys: const ['url'],
+      snippetKeys: const ['content', 'snippet'],
+    );
+  }
+
+  static Map<String, dynamic>? _tryDecodeJsonMap(String jsonBody) {
+    if (jsonBody.trim().isEmpty) return null;
+    try {
+      final decoded = jsonDecode(jsonBody);
+      if (decoded is Map) {
+        return decoded.cast<String, dynamic>();
+      }
+    } catch (_) {
+      // 忽略无效 JSON。
+    }
+    return null;
+  }
+
+  static List<LocalSearchHit> _parseJsonHitList(
+    List<dynamic> items, {
+    required String engine,
+    required List<String> titleKeys,
+    required List<String> urlKeys,
+    required List<String> snippetKeys,
+  }) {
+    final hits = <LocalSearchHit>[];
+    final seenUrls = <String>{};
+    var rank = 0;
+    for (final item in items) {
+      if (item is! Map) continue;
+      String pick(List<String> keys) {
+        for (final key in keys) {
+          final val = item[key]?.toString().trim() ?? '';
+          if (val.isNotEmpty) return val;
+        }
+        return '';
+      }
+
+      final url = pick(urlKeys);
+      final title = _cleanInlineText(pick(titleKeys));
+      if (title.isEmpty || !_isHttpUrl(url) || !seenUrls.add(url)) continue;
+      var snippet = _stripHtmlTags(pick(snippetKeys));
+      if (snippet.length > 320) {
+        snippet = '${snippet.substring(0, 320)}…';
+      }
+      rank++;
+      hits.add(
+        LocalSearchHit(
+          title: title,
+          url: url,
+          snippet: snippet,
+          engine: engine,
+          rank: rank,
+        ),
+      );
+    }
+    return hits;
+  }
+
+  static String _stripHtmlTags(String raw) {
+    if (raw.isEmpty) return '';
+    if (!raw.contains('<') && !raw.contains('&')) {
+      return _cleanInlineText(raw);
+    }
+    final fragment = html_parser.parseFragment(raw);
+    return _cleanInlineText(fragment.text ?? raw);
+  }
+
   /// 判断某条搜索结果是否属于需要登录才能查看正文的强封闭平台。
   static bool isLoginWalledHit(LocalSearchHit hit) {
     if (_isLoginWalledUrl(hit.url) || _isLoginWalledUrl(hit.hintUrl)) {
@@ -585,83 +991,82 @@ class LocalWebParser {
   }
 
   /// 使用 RRF（倒数排名融合）去重并合并 Bing（权重 1.2）与百度（权重 0.8）结果。
-  ///
-  /// - Bing 使用还原后的真实 URL（去除末尾斜杠）作为去重键；
-  /// - 百度使用清洗后的标题（小写、去空格与标点）作为去重键；
-  /// - 若两家命中同一条，得分叠加并优先保留 Bing 的真实直链；
-  /// - 对知乎、小红书、微信公众号、抖音、快手等需要登录的平台乘以降权系数，
-  ///   并对偶发反爬质询的百度百科轻度降权，让可直接抓取的开放站点优先排在前列。
   static List<LocalSearchHit> fuseSearchResults({
     required List<LocalSearchHit> bingHits,
     required List<LocalSearchHit> baiduHits,
+    int maxResults = defaultMaxResults,
+  }) {
+    return fuseMultiEngineSearchResults(
+      sources: [
+        (hits: bingHits, weight: bingWeight, preferDirectUrl: true),
+        (hits: baiduHits, weight: baiduWeight, preferDirectUrl: false),
+      ],
+      maxResults: maxResults,
+    );
+  }
+
+  /// 通用多引擎 RRF（倒数排名融合）去重排序：
+  /// - 优先处理直链引擎（[preferDirectUrl] == true），按规范化 URL 与清洗标题建立去重索引；
+  /// - 中转跳转链接引擎（如百度、搜狗）命中相同标题时叠加得分并保留直链；
+  /// - 若多个来源中任一侧识别到登录墙/反爬站点，统一收敛至更严格的降权系数。
+  static List<LocalSearchHit> fuseMultiEngineSearchResults({
+    required List<
+      ({List<LocalSearchHit> hits, double weight, bool preferDirectUrl})
+    >
+    sources,
     int maxResults = defaultMaxResults,
   }) {
     final entries = <_FusedEntry>[];
     final byUrlKey = <String, _FusedEntry>{};
     final byTitleKey = <String, _FusedEntry>{};
 
-    for (final hit in bingHits) {
-      final urlKey = normalizeUrlDedupKey(hit.url);
-      final titleKey = normalizeTitleDedupKey(hit.title);
-      final multiplier = domainWeightMultiplier(hit);
-      final score = (bingWeight * multiplier) / (rrfK + hit.rank);
+    // 先处理直链来源，再处理中转跳转来源，确保同条结果优先保留真实目标 URL。
+    final orderedSources = [
+      ...sources.where((s) => s.preferDirectUrl),
+      ...sources.where((s) => !s.preferDirectUrl),
+    ];
 
-      final existing =
-          byUrlKey[urlKey] ?? (titleKey.isNotEmpty ? byTitleKey[titleKey] : null);
-      if (existing != null) {
-        existing.score += score;
-        if (existing.snippet.isEmpty && hit.snippet.isNotEmpty) {
-          existing.snippet = hit.snippet;
+    for (final source in orderedSources) {
+      for (final hit in source.hits) {
+        final urlKey = source.preferDirectUrl
+            ? normalizeUrlDedupKey(hit.url)
+            : (hit.hintUrl != null ? normalizeUrlDedupKey(hit.hintUrl!) : '');
+        final titleKey = normalizeTitleDedupKey(hit.title);
+        if (!source.preferDirectUrl && titleKey.isEmpty && urlKey.isEmpty) {
+          continue;
         }
-        continue;
+        final hitMultiplier = domainWeightMultiplier(hit);
+
+        final existing =
+            (urlKey.isNotEmpty ? byUrlKey[urlKey] : null) ??
+            (titleKey.isNotEmpty ? byTitleKey[titleKey] : null);
+        if (existing != null) {
+          if (hitMultiplier < existing.weightMultiplier) {
+            existing.score *= hitMultiplier / existing.weightMultiplier;
+            existing.weightMultiplier = hitMultiplier;
+          }
+          existing.score +=
+              (source.weight * existing.weightMultiplier) / (rrfK + hit.rank);
+          if (existing.snippet.isEmpty && hit.snippet.isNotEmpty) {
+            existing.snippet = hit.snippet;
+          }
+          continue;
+        }
+
+        final score = (source.weight * hitMultiplier) / (rrfK + hit.rank);
+        final entry = _FusedEntry(
+          title: hit.title,
+          url: hit.url,
+          snippet: hit.snippet,
+          engine: hit.engine,
+          score: score,
+          firstOrder: entries.length,
+          weightMultiplier: hitMultiplier,
+        );
+        entries.add(entry);
+        if (urlKey.isNotEmpty) byUrlKey[urlKey] = entry;
+        if (titleKey.isNotEmpty) byTitleKey[titleKey] = entry;
       }
-
-      final entry = _FusedEntry(
-        title: hit.title,
-        url: hit.url,
-        snippet: hit.snippet,
-        engine: 'bing',
-        score: score,
-        firstOrder: entries.length,
-        weightMultiplier: multiplier,
-      );
-      entries.add(entry);
-      if (urlKey.isNotEmpty) byUrlKey[urlKey] = entry;
-      if (titleKey.isNotEmpty) byTitleKey[titleKey] = entry;
-    }
-
-    for (final hit in baiduHits) {
-      final titleKey = normalizeTitleDedupKey(hit.title);
-      if (titleKey.isEmpty) continue;
-      final hitMultiplier = domainWeightMultiplier(hit);
-
-      final existing = byTitleKey[titleKey];
-      if (existing != null) {
-        // 两家命中同一条：叠加 RRF 得分并优先保留 Bing 真实直链；若任一侧命中更严格降权则同步收敛。
-        if (hitMultiplier < existing.weightMultiplier) {
-          existing.score *= hitMultiplier / existing.weightMultiplier;
-          existing.weightMultiplier = hitMultiplier;
-        }
-        existing.score +=
-            (baiduWeight * existing.weightMultiplier) / (rrfK + hit.rank);
-        if (existing.snippet.isEmpty && hit.snippet.isNotEmpty) {
-          existing.snippet = hit.snippet;
-        }
-        continue;
-      }
-
-      final score = (baiduWeight * hitMultiplier) / (rrfK + hit.rank);
-      final entry = _FusedEntry(
-        title: hit.title,
-        url: hit.url,
-        snippet: hit.snippet,
-        engine: 'baidu',
-        score: score,
-        firstOrder: entries.length,
-        weightMultiplier: hitMultiplier,
-      );
-      entries.add(entry);
-      byTitleKey[titleKey] = entry;
     }
 
     entries.sort((a, b) {
@@ -1529,6 +1934,121 @@ class _FusedEntry {
   double score;
   final int firstOrder;
   double weightMultiplier;
+}
+
+/// 单引擎原始搜索响应载荷（可安全跨 Isolate 传递）。
+class RawSearchEnginePayload {
+  const RawSearchEnginePayload({
+    required this.engineId,
+    required this.weight,
+    required this.preferDirectUrl,
+    required this.bytes,
+    this.contentType,
+    this.extra,
+  });
+
+  final String engineId;
+  final double weight;
+  final bool preferDirectUrl;
+  final Uint8List bytes;
+  final String? contentType;
+  final String? extra;
+}
+
+/// 顶层 Isolate 入口：并发解析多引擎原始响应并执行 RRF 融合。
+({List<LocalSearchHit> hits, String formattedText})
+parseAndFuseMultiEngineSearchInIsolate({
+  required List<RawSearchEnginePayload> payloads,
+  required int maxResults,
+}) {
+  final sources =
+      <({List<LocalSearchHit> hits, double weight, bool preferDirectUrl})>[];
+  for (final payload in payloads) {
+    final hits = _decodeAndParseEnginePayload(payload);
+    if (hits.isNotEmpty) {
+      sources.add((
+        hits: hits,
+        weight: payload.weight,
+        preferDirectUrl: payload.preferDirectUrl,
+      ));
+    }
+  }
+  final fused = LocalWebParser.fuseMultiEngineSearchResults(
+    sources: sources,
+    maxResults: maxResults,
+  );
+  return (
+    hits: fused,
+    formattedText: LocalWebParser.formatSearchResultsPlainText(fused),
+  );
+}
+
+List<LocalSearchHit> _decodeAndParseEnginePayload(
+  RawSearchEnginePayload payload,
+) {
+  switch (payload.engineId) {
+    case 'bing':
+      return _decodeAndParseBing(payload.bytes, payload.contentType);
+    case 'baidu':
+      return _decodeAndParseBaidu(payload.bytes, payload.contentType);
+    case 'duckduckgo':
+      final html = LocalWebParser.decodeHtmlBytes(
+        payload.bytes,
+        contentTypeHeader: payload.contentType,
+      );
+      return LocalWebParser.parseDuckDuckGoSearchHtml(html);
+    case 'yahoo':
+      final html = LocalWebParser.decodeHtmlBytes(
+        payload.bytes,
+        contentTypeHeader: payload.contentType,
+      );
+      return LocalWebParser.parseYahooSearchHtml(html);
+    case 'sogou':
+      final html = LocalWebParser.decodeHtmlBytes(
+        payload.bytes,
+        contentTypeHeader: payload.contentType,
+      );
+      if (html.contains('antispider') || html.contains('验证码')) {
+        return const [];
+      }
+      return LocalWebParser.parseSogouSearchHtml(html);
+    case 'wikipedia':
+      final jsonText = utf8.decode(payload.bytes, allowMalformed: true);
+      return LocalWebParser.parseWikipediaSearchJson(
+        jsonText,
+        lang: payload.extra ?? 'zh',
+      );
+    case 'google_cse':
+      return LocalWebParser.parseGoogleCseJson(
+        utf8.decode(payload.bytes, allowMalformed: true),
+      );
+    case 'serper':
+      return LocalWebParser.parseSerperJson(
+        utf8.decode(payload.bytes, allowMalformed: true),
+      );
+    case 'tavily':
+      return LocalWebParser.parseTavilyJson(
+        utf8.decode(payload.bytes, allowMalformed: true),
+      );
+    case 'brave':
+      return LocalWebParser.parseBraveSearchJson(
+        utf8.decode(payload.bytes, allowMalformed: true),
+      );
+    case 'exa':
+      return LocalWebParser.parseExaJson(
+        utf8.decode(payload.bytes, allowMalformed: true),
+      );
+    case 'bocha':
+      return LocalWebParser.parseBochaJson(
+        utf8.decode(payload.bytes, allowMalformed: true),
+      );
+    case 'searxng':
+      return LocalWebParser.parseSearxngJson(
+        utf8.decode(payload.bytes, allowMalformed: true),
+      );
+    default:
+      return const [];
+  }
 }
 
 /// 顶层 Isolate 入口：并发解析 Bing 与百度 HTML 并执行 RRF 融合。

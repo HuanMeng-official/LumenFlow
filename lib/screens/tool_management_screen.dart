@@ -9,6 +9,7 @@ import '../ai/providers/ai_provider_factory.dart';
 import '../ai/providers/image_generation_support.dart';
 import '../ai/tools/computer_use_environment.dart';
 import '../ai/tools/shell_environment.dart';
+import '../ai/tools/web_search_config.dart';
 import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../models/agent_skill.dart';
@@ -23,6 +24,7 @@ import '../utils/platform_utils.dart';
 import '../widgets/settings/settings_page_scaffold.dart';
 import '../widgets/settings/settings_section.dart';
 import '../widgets/settings/settings_switch_tile.dart';
+import '../widgets/settings/web_search_config_sheet.dart';
 
 /// 工具与 MCP 管理页面（含自动记忆工具、7 项内置工具与结构化 MCP 服务器表单）。
 class ToolManagementScreen extends StatefulWidget {
@@ -60,6 +62,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
       SettingsService.defaultBuiltinLunarCalendarEnabled;
   bool _builtinUserProfile = SettingsService.defaultBuiltinUserProfileEnabled;
   bool _builtinWebSearch = SettingsService.defaultBuiltinWebSearchEnabled;
+  WebSearchConfig _webSearchConfig = WebSearchConfig.defaults;
   bool _builtinImageGeneration =
       SettingsService.defaultBuiltinImageGenerationEnabled;
   String _imageGenerationPlatformId =
@@ -130,6 +133,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
         await _settingsService.getBuiltinUserProfileEnabled();
     final builtinWebSearch =
         await _settingsService.getBuiltinWebSearchEnabled();
+    final webSearchConfig = await _settingsService.getWebSearchConfig();
     final builtinImageGeneration =
         await _settingsService.getBuiltinImageGenerationEnabled();
     final imageGenPlatformId =
@@ -154,6 +158,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
       _builtinLunarCalendar = builtinLunarCalendar;
       _builtinUserProfile = builtinUserProfile;
       _builtinWebSearch = builtinWebSearch;
+      _webSearchConfig = webSearchConfig;
       _builtinImageGeneration = builtinImageGeneration;
       _imageGenerationPlatformId = imageGenPlatformId;
       _imageGenerationModel = imageGenModel;
@@ -478,6 +483,16 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
 
   bool get _platformSupportsTools =>
       AIProviderFactory.supportsTools(_activePlatformType);
+
+  Future<void> _openWebSearchConfigPicker(BuildContext context) async {
+    final result = await showWebSearchConfigPicker(
+      context,
+      initialConfig: _webSearchConfig,
+    );
+    if (result == null || !mounted) return;
+    setState(() => _webSearchConfig = result);
+    await _settingsService.saveWebSearchConfig(result);
+  }
 
   Future<void> _openImageGenerationTargetPicker(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
@@ -1063,6 +1078,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
                 title: l10n.builtinWebSearch,
                 value: _builtinWebSearch,
                 subtitle: l10n.builtinWebSearchDesc,
+                onSettingsPressed: () => _openWebSearchConfigPicker(context),
                 onChanged: (v) async {
                   setState(() => _builtinWebSearch = v);
                   await _settingsService.setBuiltinWebSearchEnabled(v);

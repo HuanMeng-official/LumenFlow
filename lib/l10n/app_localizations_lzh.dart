@@ -1966,7 +1966,7 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get builtinWebSearch => '網頁檢索與擷取';
 
   @override
-  String get builtinWebSearchDesc => '於本地彙集 Bing 與百度檢索並擷取網頁正文';
+  String get builtinWebSearchDesc => '依所設檢索之器查閱網海資訊並擷取正文';
 
   @override
   String get studioCreateCharacterCard => '新製名帖';
@@ -3372,4 +3372,79 @@ class AppLocalizationsLzh extends AppLocalizations {
 
   @override
   String get imageGenerationModelPlaceholder => '留空則自動擇用，或自填模型名號';
+
+  @override
+  String get webSearchSettingsTitle => '網頁檢索設置';
+
+  @override
+  String get webSearchDirectEnginesSection => '直連檢索之器';
+
+  @override
+  String get webSearchApiEnginesSection => '檢索介面與自定實例';
+
+  @override
+  String get webSearchApiKeyLabel => '介面密鑰';
+
+  @override
+  String get webSearchApiKeyPlaceholder => '請入介面密鑰';
+
+  @override
+  String get webSearchGoogleCxLabel => '檢索器編號';
+
+  @override
+  String get webSearchGoogleCxPlaceholder => '請入自定檢索器編號';
+
+  @override
+  String get webSearchSearxngUrlLabel => '實例網址';
+
+  @override
+  String get webSearchSearxngUrlPlaceholder => 'https://searx.example.com';
+
+  @override
+  String get webSearchEngineConfigured => '已設';
+
+  @override
+  String get webSearchEngineNeedsConfig => '待設';
+
+  @override
+  String get webSearchAtLeastOneEngine => '請至少啟用一可用之檢索器。';
+
+  @override
+  String get webSearchEngineBingDesc => '兼攝寰宇與漢文網頁';
+
+  @override
+  String get webSearchEngineBaiduDesc => '專注漢文網頁與本土資訊';
+
+  @override
+  String get webSearchEngineDuckDuckGoDesc => '重隱私之寰宇網頁檢索';
+
+  @override
+  String get webSearchEngineYahooDesc => '寰宇綜合網頁檢索';
+
+  @override
+  String get webSearchEngineSogouDesc => '漢文網頁與時訊檢索';
+
+  @override
+  String get webSearchEngineWikipediaDesc => '百科條目與公眾典籍檢索';
+
+  @override
+  String get webSearchEngineGoogleCseDesc => 'Google 官製自定檢索介面';
+
+  @override
+  String get webSearchEngineSerperDesc => '獲取 Google 即時檢索結果';
+
+  @override
+  String get webSearchEngineTavilyDesc => '適於問答與研析之檢索介面';
+
+  @override
+  String get webSearchEngineBraveDesc => '獨立索引且重隱私之檢索介面';
+
+  @override
+  String get webSearchEngineExaDesc => '適於技術文獻與語義檢索之介面';
+
+  @override
+  String get webSearchEngineBochaDesc => '適於漢文語境之檢索介面';
+
+  @override
+  String get webSearchEngineSearxngDesc => '接續自建或指定之 SearXNG 實例';
 }

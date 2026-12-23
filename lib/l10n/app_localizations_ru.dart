@@ -1966,7 +1966,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get builtinWebSearch => 'Веб-поиск и чтение страниц';
 
   @override
-  String get builtinWebSearchDesc => 'Поиск через Bing и Baidu с извлечением очищенного текста веб-страниц';
+  String get builtinWebSearchDesc => 'Выполняет поиск в сети через настроенные поисковые системы и извлекает основной текст страниц';
 
   @override
   String get studioCreateCharacterCard => 'Новая карточка персонажа';
@@ -3372,4 +3372,79 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get imageGenerationModelPlaceholder => 'Оставьте пустым для автовыбора или введите имя модели';
+
+  @override
+  String get webSearchSettingsTitle => 'Настройки веб-поиска';
+
+  @override
+  String get webSearchDirectEnginesSection => 'Прямые поисковые системы';
+
+  @override
+  String get webSearchApiEnginesSection => 'Поисковые API и собственные инстансы';
+
+  @override
+  String get webSearchApiKeyLabel => 'Ключ API';
+
+  @override
+  String get webSearchApiKeyPlaceholder => 'Введите ключ API';
+
+  @override
+  String get webSearchGoogleCxLabel => 'Идентификатор поисковой системы';
+
+  @override
+  String get webSearchGoogleCxPlaceholder => 'Введите идентификатор пользовательской поисковой системы';
+
+  @override
+  String get webSearchSearxngUrlLabel => 'Адрес инстанса';
+
+  @override
+  String get webSearchSearxngUrlPlaceholder => 'https://searx.example.com';
+
+  @override
+  String get webSearchEngineConfigured => 'Настроено';
+
+  @override
+  String get webSearchEngineNeedsConfig => 'Требуется настройка';
+
+  @override
+  String get webSearchAtLeastOneEngine => 'Включите хотя бы одну доступную поисковую систему.';
+
+  @override
+  String get webSearchEngineBingDesc => 'Глобальный и многоязычный веб-поиск';
+
+  @override
+  String get webSearchEngineBaiduDesc => 'Веб-поиск с приоритетом контента на китайском языке';
+
+  @override
+  String get webSearchEngineDuckDuckGoDesc => 'Глобальный веб-поиск с защитой конфиденциальности';
+
+  @override
+  String get webSearchEngineYahooDesc => 'Международный универсальный веб-поиск';
+
+  @override
+  String get webSearchEngineSogouDesc => 'Поиск по китайским веб-страницам и новостям';
+
+  @override
+  String get webSearchEngineWikipediaDesc => 'Энциклопедические статьи и справочные материалы';
+
+  @override
+  String get webSearchEngineGoogleCseDesc => 'Официальный API Google Custom Search';
+
+  @override
+  String get webSearchEngineSerperDesc => 'API результатов поиска Google в реальном времени';
+
+  @override
+  String get webSearchEngineTavilyDesc => 'Поисковый API для исследований и ответов на вопросы';
+
+  @override
+  String get webSearchEngineBraveDesc => 'Приватный поисковый API с собственным индексом';
+
+  @override
+  String get webSearchEngineExaDesc => 'Семантический поисковый API для технической документации и исследований';
+
+  @override
+  String get webSearchEngineBochaDesc => 'Поисковый API для контента на китайском языке';
+
+  @override
+  String get webSearchEngineSearxngDesc => 'Подключение к собственному или выбранному инстансу SearXNG';
 }

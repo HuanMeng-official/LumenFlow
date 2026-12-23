@@ -1966,7 +1966,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get builtinWebSearch => 'Web Search & Fetch';
 
   @override
-  String get builtinWebSearchDesc => 'Search via Bing and Baidu and extract clean webpage text';
+  String get builtinWebSearchDesc => 'Search the web using configured search engines and extract clean webpage content';
 
   @override
   String get studioCreateCharacterCard => 'New Character Card';
@@ -3372,4 +3372,79 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get imageGenerationModelPlaceholder => 'Leave blank for automatic selection, or enter a model ID';
+
+  @override
+  String get webSearchSettingsTitle => 'Web Search Settings';
+
+  @override
+  String get webSearchDirectEnginesSection => 'Direct Search Engines';
+
+  @override
+  String get webSearchApiEnginesSection => 'Search APIs & Custom Instances';
+
+  @override
+  String get webSearchApiKeyLabel => 'API Key';
+
+  @override
+  String get webSearchApiKeyPlaceholder => 'Enter API key';
+
+  @override
+  String get webSearchGoogleCxLabel => 'Search Engine ID';
+
+  @override
+  String get webSearchGoogleCxPlaceholder => 'Enter Custom Search Engine ID';
+
+  @override
+  String get webSearchSearxngUrlLabel => 'Instance URL';
+
+  @override
+  String get webSearchSearxngUrlPlaceholder => 'https://searx.example.com';
+
+  @override
+  String get webSearchEngineConfigured => 'Configured';
+
+  @override
+  String get webSearchEngineNeedsConfig => 'Setup required';
+
+  @override
+  String get webSearchAtLeastOneEngine => 'Please enable at least one available search engine.';
+
+  @override
+  String get webSearchEngineBingDesc => 'Global and multilingual web search';
+
+  @override
+  String get webSearchEngineBaiduDesc => 'Chinese-focused web search';
+
+  @override
+  String get webSearchEngineDuckDuckGoDesc => 'Privacy-focused global web search';
+
+  @override
+  String get webSearchEngineYahooDesc => 'General international web search';
+
+  @override
+  String get webSearchEngineSogouDesc => 'Chinese web and news search';
+
+  @override
+  String get webSearchEngineWikipediaDesc => 'Encyclopedia articles and reference knowledge';
+
+  @override
+  String get webSearchEngineGoogleCseDesc => 'Official Google Custom Search API';
+
+  @override
+  String get webSearchEngineSerperDesc => 'Real-time Google search results API';
+
+  @override
+  String get webSearchEngineTavilyDesc => 'Search API designed for research and Q&A';
+
+  @override
+  String get webSearchEngineBraveDesc => 'Independent privacy-focused search API';
+
+  @override
+  String get webSearchEngineExaDesc => 'Semantic search API for technical and research content';
+
+  @override
+  String get webSearchEngineBochaDesc => 'Search API optimized for Chinese content';
+
+  @override
+  String get webSearchEngineSearxngDesc => 'Connect to a self-hosted or custom SearXNG instance';
 }

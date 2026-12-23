@@ -124,12 +124,14 @@ class CredentialVault {
 
   final String legacyApiKey;
   final String webSearchApiKey;
+  final Map<String, String> webSearchEngineApiKeys;
   final Map<String, String> platformApiKeys;
   final Map<String, Map<String, String>> mcpHeaders;
 
   const CredentialVault({
     this.legacyApiKey = '',
     this.webSearchApiKey = '',
+    this.webSearchEngineApiKeys = const {},
     this.platformApiKeys = const {},
     this.mcpHeaders = const {},
   });
@@ -139,18 +141,22 @@ class CredentialVault {
   bool get isEmpty =>
       legacyApiKey.isEmpty &&
       webSearchApiKey.isEmpty &&
+      webSearchEngineApiKeys.isEmpty &&
       platformApiKeys.isEmpty &&
       mcpHeaders.isEmpty;
 
   CredentialVault copyWith({
     String? legacyApiKey,
     String? webSearchApiKey,
+    Map<String, String>? webSearchEngineApiKeys,
     Map<String, String>? platformApiKeys,
     Map<String, Map<String, String>>? mcpHeaders,
   }) {
     return CredentialVault(
       legacyApiKey: legacyApiKey ?? this.legacyApiKey,
       webSearchApiKey: webSearchApiKey ?? this.webSearchApiKey,
+      webSearchEngineApiKeys:
+          webSearchEngineApiKeys ?? this.webSearchEngineApiKeys,
       platformApiKeys: platformApiKeys ?? this.platformApiKeys,
       mcpHeaders: mcpHeaders ?? this.mcpHeaders,
     );
@@ -161,12 +167,26 @@ class CredentialVault {
       'v': currentVersion,
       if (legacyApiKey.isNotEmpty) 'legacyApiKey': legacyApiKey,
       if (webSearchApiKey.isNotEmpty) 'webSearchApiKey': webSearchApiKey,
+      if (webSearchEngineApiKeys.isNotEmpty)
+        'webSearchEngineApiKeys': webSearchEngineApiKeys,
       if (platformApiKeys.isNotEmpty) 'platformApiKeys': platformApiKeys,
       if (mcpHeaders.isNotEmpty) 'mcpHeaders': mcpHeaders,
     };
   }
 
   factory CredentialVault.fromJson(Map<String, dynamic> json) {
+    final webSearchEngineApiKeys = <String, String>{};
+    final rawEngineKeys = json['webSearchEngineApiKeys'];
+    if (rawEngineKeys is Map) {
+      for (final entry in rawEngineKeys.entries) {
+        final key = entry.key.toString().trim().toLowerCase();
+        final value = entry.value?.toString().trim() ?? '';
+        if (key.isNotEmpty && value.isNotEmpty) {
+          webSearchEngineApiKeys[key] = value;
+        }
+      }
+    }
+
     final platformApiKeys = <String, String>{};
     final rawPlatforms = json['platformApiKeys'];
     if (rawPlatforms is Map) {
@@ -203,6 +223,9 @@ class CredentialVault {
     return CredentialVault(
       legacyApiKey: json['legacyApiKey']?.toString() ?? '',
       webSearchApiKey: json['webSearchApiKey']?.toString() ?? '',
+      webSearchEngineApiKeys: Map<String, String>.unmodifiable(
+        webSearchEngineApiKeys,
+      ),
       platformApiKeys: Map<String, String>.unmodifiable(platformApiKeys),
       mcpHeaders: Map<String, Map<String, String>>.unmodifiable(mcpHeaders),
     );

@@ -1966,7 +1966,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get builtinWebSearch => '网页搜索与抓取';
 
   @override
-  String get builtinWebSearchDesc => '聚合 Bing 与百度搜索结果并直接提取网页正文';
+  String get builtinWebSearchDesc => '通过已配置的搜索引擎检索网页信息并提取页面正文';
 
   @override
   String get studioCreateCharacterCard => '新建角色卡';
@@ -3372,4 +3372,79 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get imageGenerationModelPlaceholder => '留空则自动匹配，或输入指定模型名称';
+
+  @override
+  String get webSearchSettingsTitle => '网页搜索设置';
+
+  @override
+  String get webSearchDirectEnginesSection => '直连搜索引擎';
+
+  @override
+  String get webSearchApiEnginesSection => '搜索接口与自定义实例';
+
+  @override
+  String get webSearchApiKeyLabel => 'API 密钥';
+
+  @override
+  String get webSearchApiKeyPlaceholder => '请输入 API 密钥';
+
+  @override
+  String get webSearchGoogleCxLabel => '搜索引擎 ID';
+
+  @override
+  String get webSearchGoogleCxPlaceholder => '请输入自定义搜索引擎 ID';
+
+  @override
+  String get webSearchSearxngUrlLabel => '实例地址';
+
+  @override
+  String get webSearchSearxngUrlPlaceholder => 'https://searx.example.com';
+
+  @override
+  String get webSearchEngineConfigured => '已配置';
+
+  @override
+  String get webSearchEngineNeedsConfig => '需配置';
+
+  @override
+  String get webSearchAtLeastOneEngine => '请至少启用一个可用的搜索引擎。';
+
+  @override
+  String get webSearchEngineBingDesc => '覆盖全球与中文网页内容';
+
+  @override
+  String get webSearchEngineBaiduDesc => '侧重中文网页与本土信息检索';
+
+  @override
+  String get webSearchEngineDuckDuckGoDesc => '注重隐私的全球网页检索';
+
+  @override
+  String get webSearchEngineYahooDesc => '国际综合网页检索';
+
+  @override
+  String get webSearchEngineSogouDesc => '中文网页与资讯检索';
+
+  @override
+  String get webSearchEngineWikipediaDesc => '百科词条与公开知识检索';
+
+  @override
+  String get webSearchEngineGoogleCseDesc => 'Google 官方自定义搜索接口';
+
+  @override
+  String get webSearchEngineSerperDesc => '获取 Google 实时搜索结果';
+
+  @override
+  String get webSearchEngineTavilyDesc => '面向问答与研究场景的搜索接口';
+
+  @override
+  String get webSearchEngineBraveDesc => '独立索引的隐私搜索接口';
+
+  @override
+  String get webSearchEngineExaDesc => '面向技术文档与语义检索的搜索接口';
+
+  @override
+  String get webSearchEngineBochaDesc => '面向中文场景的搜索接口';
+
+  @override
+  String get webSearchEngineSearxngDesc => '连接自建或指定的 SearXNG 实例';
 }
