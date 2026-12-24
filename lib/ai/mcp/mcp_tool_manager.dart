@@ -1,5 +1,7 @@
+import '../contracts/ai_error.dart';
 import '../contracts/ai_tool.dart';
 import '../contracts/ai_tool_executor.dart';
+import '../contracts/cancellation_token.dart';
 import 'mcp_client.dart';
 import 'mcp_models.dart';
 
@@ -31,7 +33,7 @@ class McpToolInvocationInfo {
 }
 
 /// Merges tools from multiple MCP servers and routes executions by prefix.
-class McpToolManager implements AIToolExecutor {
+class McpToolManager implements CancellableToolExecutor {
   McpToolManager({
     required this._servers,
     required this._connectionFactory,
@@ -139,7 +141,17 @@ class McpToolManager implements AIToolExecutor {
   }
 
   @override
-  Future<AIToolResult> execute(AIToolCall call) async {
+  Future<AIToolResult> execute(AIToolCall call) {
+    return executeCancellable(call);
+  }
+
+  @override
+  Future<AIToolResult> executeCancellable(
+    AIToolCall call, {
+    CancellationToken? cancellationToken,
+  }) async {
+    cancellationToken?.throwIfCancelled();
+
     final serverId = _serverByPrefixedName[call.name];
     if (serverId == null) {
       return AIToolResult(
@@ -163,12 +175,26 @@ class McpToolManager implements AIToolExecutor {
     final originalName = _toolsByPrefixedName[call.name]?.name ?? call.name;
 
     try {
-      final result = await connection.callTool(originalName, call.arguments);
+      final result = await connection.callTool(
+        originalName,
+        call.arguments,
+        cancellationToken: cancellationToken,
+      );
       return AIToolResult(
         toolCallId: call.id,
         name: call.name,
         content: result.content,
         isError: result.isError,
+      );
+    } on AIError catch (error) {
+      if (error.type == AIErrorType.cancelled) {
+        rethrow;
+      }
+      return AIToolResult(
+        toolCallId: call.id,
+        name: call.name,
+        content: error.toString(),
+        isError: true,
       );
     } catch (error) {
       return AIToolResult(

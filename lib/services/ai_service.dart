@@ -39,6 +39,7 @@ import '../ai/tools/computer_use_driver.dart';
 import '../ai/tools/computer_use_environment.dart';
 import '../ai/tools/shell_environment.dart';
 import '../ai/transport/attachment_encoder.dart';
+import '../ai/transport/http_stream_utils.dart';
 import '../l10n/app_localizations.dart';
 import '../models/active_platform_config.dart';
 import '../models/agent_skill.dart';
@@ -656,7 +657,10 @@ class AIService {
           yield {'type': 'tool_status', 'message': '正在发现 MCP 工具...'};
         }
 
-        final manager = await _loadToolManager();
+        final manager = await raceWithCancellation(
+          _loadToolManager(),
+          effectiveCancelToken,
+        );
         if (manager != null && manager.errors.isNotEmpty) {
           yield {
             'type': 'tool_status',

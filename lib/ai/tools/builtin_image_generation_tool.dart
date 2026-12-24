@@ -256,7 +256,7 @@ String? _pickBestImageModel(
 
 /// 内置自动路由生图工具：让任意对话模型（如 GPT-6 / Gemini 4 / Claude / DeepSeek）
 /// 在用户要求画图或修图时自动调用后端生图模型并将图片直接展示给用户。
-class BuiltInImageGenerationTool implements AIToolExecutor {
+class BuiltInImageGenerationTool implements CancellableToolExecutor {
   BuiltInImageGenerationTool({
     required this.target,
     this.referenceImages = const [],
@@ -320,6 +320,14 @@ class BuiltInImageGenerationTool implements AIToolExecutor {
   List<AIToolDefinition> get tools => [definition];
 
   bool canHandle(String name) => name == toolName;
+
+  @override
+  Future<AIToolResult> executeCancellable(
+    AIToolCall call, {
+    CancellationToken? cancellationToken,
+  }) {
+    return execute(call, cancellationToken: cancellationToken);
+  }
 
   @override
   Future<AIToolResult> execute(

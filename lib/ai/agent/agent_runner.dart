@@ -345,7 +345,12 @@ class AgentRunner {
     CancellationToken? token,
   ) {
     token?.throwIfCancelled();
-    final future = executor.execute(call);
+    final future = executor is CancellableToolExecutor
+        ? (executor as CancellableToolExecutor).executeCancellable(
+            call,
+            cancellationToken: token,
+          )
+        : executor.execute(call);
     if (token == null) return future;
     return Future.any<AIToolResult>([
       future,

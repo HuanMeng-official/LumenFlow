@@ -5,6 +5,7 @@ import '../contracts/ai_tool.dart';
 import '../contracts/ai_tool_executor.dart';
 import '../contracts/cancellation_token.dart';
 import '../contracts/tool_approval.dart';
+import '../transport/http_stream_utils.dart';
 import 'mcp_tool_manager.dart';
 
 /// 待用户确认的外部 MCP 工具调用请求。
@@ -63,7 +64,7 @@ typedef McpApprovalCallback = Future<ToolApprovalDecision> Function(
 /// 1. 所有外部 MCP 工具默认先经过用户确认再调用远程/本地 MCP 服务器。
 /// 2. 非破坏性工具支持「本对话允许此工具」，权限严格隔离在当前对话与单个工具内。
 /// 3. destructiveHint == true 的破坏性工具始终强制每次确认，不写入会话白名单。
-class GuardedMcpToolExecutor implements AIToolExecutor {
+class GuardedMcpToolExecutor implements CancellableToolExecutor {
   GuardedMcpToolExecutor({
     required this.manager,
     required this.requestApproval,
@@ -82,12 +83,24 @@ class GuardedMcpToolExecutor implements AIToolExecutor {
   List<AIToolDefinition> get tools => manager.tools;
 
   @override
-  Future<AIToolResult> execute(AIToolCall call) async {
-    cancellationToken?.throwIfCancelled();
+  Future<AIToolResult> execute(AIToolCall call) {
+    return executeCancellable(call, cancellationToken: cancellationToken);
+  }
+
+  @override
+  Future<AIToolResult> executeCancellable(
+    AIToolCall call, {
+    CancellationToken? cancellationToken,
+  }) async {
+    final effectiveToken = cancellationToken ?? this.cancellationToken;
+    effectiveToken?.throwIfCancelled();
 
     final info = manager.describeTool(call.name);
     if (info == null) {
-      return manager.execute(call);
+      return manager.executeCancellable(
+        call,
+        cancellationToken: effectiveToken,
+      );
     }
 
     final request = McpToolApprovalRequest(
@@ -110,7 +123,10 @@ class GuardedMcpToolExecutor implements AIToolExecutor {
     if (!alreadyAllowed) {
       final ToolApprovalDecision decision;
       try {
-        decision = await requestApproval(request);
+        decision = await raceWithCancellation(
+          requestApproval(request),
+          effectiveToken,
+        );
       } catch (e) {
         if (e is AIError && e.type == AIErrorType.cancelled) {
           rethrow;
@@ -123,7 +139,7 @@ class GuardedMcpToolExecutor implements AIToolExecutor {
         );
       }
 
-      cancellationToken?.throwIfCancelled();
+      effectiveToken?.throwIfCancelled();
 
       if (decision == ToolApprovalDecision.deny) {
         return AIToolResult(
@@ -141,6 +157,9 @@ class GuardedMcpToolExecutor implements AIToolExecutor {
       }
     }
 
-    return manager.execute(call);
+    return manager.executeCancellable(
+      call,
+      cancellationToken: effectiveToken,
+    );
   }
 }

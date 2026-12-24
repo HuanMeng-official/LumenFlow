@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 
 import '../contracts/ai_error.dart';
 import '../contracts/ai_tool.dart';
+import '../contracts/cancellation_token.dart';
 import '../transport/http_stream_utils.dart';
 import '../transport/sse_decoder.dart';
 import 'mcp_models.dart';
@@ -14,8 +15,9 @@ abstract class McpConnection {
 
   Future<AIToolResult> callTool(
     String name,
-    Map<String, dynamic> arguments,
-  );
+    Map<String, dynamic> arguments, {
+    CancellationToken? cancellationToken,
+  });
 
   Future<void> close();
 }
@@ -69,6 +71,8 @@ class McpClient implements McpConnection {
   static const int _invalidParamsCode = -32602;
   static const int _maxToolListPages = 50;
   static const Duration _closeRequestTimeout = Duration(seconds: 3);
+  static const Duration _cancelNotificationTimeout = Duration(seconds: 3);
+  static const Duration _closeDrainTimeout = Duration(milliseconds: 500);
 
   int _nextId = 1;
   String? _sessionId;
@@ -79,6 +83,8 @@ class McpClient implements McpConnection {
   String? _serverInstructions;
   bool _initialized = false;
   Future<void>? _initializationFuture;
+  final CancellationToken _closeToken = CancellationToken();
+  final Set<Future<void>> _pendingCancelNotifications = <Future<void>>{};
 
   String? get protocolVersion => _protocolVersion;
   McpProtocolEra? get protocolEra => _protocolEra;
@@ -165,9 +171,12 @@ class McpClient implements McpConnection {
   @override
   Future<AIToolResult> callTool(
     String name,
-    Map<String, dynamic> arguments,
-  ) async {
-    await _ensureInitialized();
+    Map<String, dynamic> arguments, {
+    CancellationToken? cancellationToken,
+  }) async {
+    _throwIfClosedOrCancelled(cancellationToken);
+    await raceWithCancellation(_ensureInitialized(), cancellationToken);
+    _throwIfClosedOrCancelled(cancellationToken);
 
     final result = await _withSessionRetry(
       () => _request(
@@ -177,7 +186,9 @@ class McpClient implements McpConnection {
           'arguments': arguments,
         },
         targetName: name,
+        cancellationToken: cancellationToken,
       ),
+      cancellationToken: cancellationToken,
     );
 
     return AIToolResult(
@@ -514,11 +525,18 @@ class McpClient implements McpConnection {
   }
 
   // Retries once after a stateful server reports that the session has expired.
-  Future<T> _withSessionRetry<T>(Future<T> Function() action) async {
+  Future<T> _withSessionRetry<T>(
+    Future<T> Function() action, {
+    CancellationToken? cancellationToken,
+  }) async {
     final wasStateful = _protocolEra == McpProtocolEra.stateful;
     try {
       return await action();
+    } on AIError catch (error) {
+      if (error.type == AIErrorType.cancelled) rethrow;
+      rethrow;
     } on McpException catch (error) {
+      _throwIfClosedOrCancelled(cancellationToken);
       final status = error.httpStatus ?? error.code;
       if (!wasStateful || status != 404) {
         rethrow;
@@ -528,7 +546,8 @@ class McpClient implements McpConnection {
           _protocolEra == McpProtocolEra.stateful) {
         _resetState();
       }
-      await _ensureInitialized();
+      await raceWithCancellation(_ensureInitialized(), cancellationToken);
+      _throwIfClosedOrCancelled(cancellationToken);
       return action();
     }
   }
@@ -565,7 +584,10 @@ class McpClient implements McpConnection {
     bool captureSession = false,
     bool? statelessOverride,
     String? protocolVersionOverride,
+    CancellationToken? cancellationToken,
   }) async {
+    _throwIfClosedOrCancelled(cancellationToken);
+
     final isStateless =
         statelessOverride ?? (_protocolEra == McpProtocolEra.stateless);
     final effectiveVersion = protocolVersionOverride ?? _protocolVersion;
@@ -577,19 +599,51 @@ class McpClient implements McpConnection {
         : params;
 
     final id = _nextId++;
-    final response = await _post(
-      {
-        'jsonrpc': '2.0',
-        'id': id,
-        'method': method,
-        'params': effectiveParams,
-      },
-      method: method,
-      targetName: targetName,
-      captureSession: captureSession,
-      stateless: isStateless,
-      protocolVersionOverride: protocolVersionOverride,
-    );
+    final canSendCancelNotification =
+        method != 'initialize' && method != 'server/discover';
+    var cancellationNotified = false;
+
+    void notifyCancelledOnce(String reason) {
+      if (!canSendCancelNotification || cancellationNotified) return;
+      cancellationNotified = true;
+      _dispatchCancellationNotification(
+        requestId: id,
+        reason: reason,
+        isStateless: isStateless,
+        protocolVersion: effectiveVersion,
+        sessionId: _sessionId,
+      );
+    }
+
+    final combinedToken = _combineTokens(cancellationToken);
+    final removeCancelListener = combinedToken.addListener(() {
+      final reason = _closeToken.isCancelled
+          ? 'Client closed'
+          : 'User cancelled the request';
+      notifyCancelledOnce(reason);
+    });
+
+    final dynamic response;
+    try {
+      response = await _post(
+        {
+          'jsonrpc': '2.0',
+          'id': id,
+          'method': method,
+          'params': effectiveParams,
+        },
+        method: method,
+        targetName: targetName,
+        captureSession: captureSession,
+        stateless: isStateless,
+        protocolVersionOverride: protocolVersionOverride,
+        cancellationToken: combinedToken,
+        onTimeout: () => notifyCancelledOnce('Request timed out'),
+      );
+    } finally {
+      removeCancelListener();
+      combinedToken.dispose();
+    }
 
     if (response is! Map) {
       throw const McpException('Invalid JSON-RPC response');
@@ -605,6 +659,94 @@ class McpClient implements McpConnection {
     return result is Map
         ? result.cast<String, dynamic>()
         : <String, dynamic>{};
+  }
+
+  void _throwIfClosedOrCancelled(CancellationToken? cancellationToken) {
+    if (_closeToken.isCancelled || (cancellationToken?.isCancelled ?? false)) {
+      throw const AIError(
+        type: AIErrorType.cancelled,
+        message: 'Request cancelled',
+      );
+    }
+  }
+
+  _LinkedCancellationToken _combineTokens(CancellationToken? requestToken) {
+    return _LinkedCancellationToken(
+      primary: requestToken,
+      secondary: _closeToken,
+    );
+  }
+
+  void _dispatchCancellationNotification({
+    required int requestId,
+    required String reason,
+    required bool isStateless,
+    required String? protocolVersion,
+    required String? sessionId,
+  }) {
+    final params = <String, dynamic>{
+      'requestId': requestId,
+      'reason': reason,
+    };
+    final effectiveParams = isStateless
+        ? _withStatelessMeta(
+            params,
+            protocolVersion ?? latestProtocolVersion,
+          )
+        : params;
+    final payload = <String, dynamic>{
+      'jsonrpc': '2.0',
+      'method': 'notifications/cancelled',
+      'params': effectiveParams,
+    };
+
+    late final Future<void> task;
+    task = _sendCancellationNotificationBestEffort(
+      payload: payload,
+      isStateless: isStateless,
+      protocolVersion: protocolVersion,
+      sessionId: sessionId,
+    ).whenComplete(() {
+      _pendingCancelNotifications.remove(task);
+    });
+    _pendingCancelNotifications.add(task);
+    unawaited(task);
+  }
+
+  Future<void> _sendCancellationNotificationBestEffort({
+    required Map<String, dynamic> payload,
+    required bool isStateless,
+    required String? protocolVersion,
+    required String? sessionId,
+  }) async {
+    try {
+      final request = http.Request('POST', _parseServerUri())
+        ..followRedirects = false;
+      final headers = <String, String>{
+        'Content-Type': 'application/json',
+        'Accept': 'application/json, text/event-stream',
+        ...config.headers,
+      };
+      if (protocolVersion != null && protocolVersion.isNotEmpty) {
+        headers['MCP-Protocol-Version'] = protocolVersion;
+      }
+      if (isStateless) {
+        headers['Mcp-Method'] = 'notifications/cancelled';
+      } else if (sessionId != null && sessionId.isNotEmpty) {
+        headers['mcp-session-id'] = sessionId;
+      }
+      request.headers.addAll(headers);
+      request.body = jsonEncode(payload);
+
+      final notifyTimeout = timeout < _cancelNotificationTimeout
+          ? timeout
+          : _cancelNotificationTimeout;
+      final response = await _client.send(request).timeout(notifyTimeout);
+      final subscription = response.stream.listen(null);
+      await subscription.cancel();
+    } catch (_) {
+      // 取消通知属于 best-effort，不阻断上层取消流程。
+    }
   }
 
   Map<String, dynamic> _withStatelessMeta(
@@ -661,9 +803,31 @@ class McpClient implements McpConnection {
     bool acceptEmpty = false,
     bool stateless = false,
     String? protocolVersionOverride,
+    CancellationToken? cancellationToken,
+    void Function()? onTimeout,
   }) async {
-    final request = http.Request('POST', _parseServerUri())
-      ..followRedirects = false;
+    cancellationToken?.throwIfCancelled();
+
+    final abortCompleter = Completer<void>();
+    var abortedByTimeout = false;
+    void triggerAbort({bool byTimeout = false}) {
+      if (byTimeout) {
+        abortedByTimeout = true;
+      }
+      if (!abortCompleter.isCompleted) {
+        abortCompleter.complete();
+      }
+    }
+
+    final removeAbortListener = cancellationToken?.addListener(
+      () => triggerAbort(),
+    );
+
+    final request = http.AbortableRequest(
+      'POST',
+      _parseServerUri(),
+      abortTrigger: abortCompleter.future,
+    )..followRedirects = false;
     request.headers.addAll(
       _buildHeaders(
         method: method,
@@ -674,49 +838,121 @@ class McpClient implements McpConnection {
     );
     request.body = jsonEncode(payload);
 
-    final response = await _withTimeout(_client.send(request));
-
-    if (captureSession) {
-      final session = response.headers['mcp-session-id'] ??
-          response.headers['Mcp-Session-Id'];
-      if (session != null && session.isNotEmpty) {
-        _sessionId = session;
+    try {
+      final sendFuture = _client.send(request);
+      final http.StreamedResponse response;
+      try {
+        response = await raceWithCancellation(
+          _withTimeout(
+            sendFuture,
+            onTimeout: () {
+              triggerAbort(byTimeout: true);
+              onTimeout?.call();
+            },
+          ),
+          cancellationToken,
+        );
+      } on http.RequestAbortedException {
+        if (abortedByTimeout) {
+          throw const McpException('MCP request timed out');
+        }
+        throw const AIError(
+          type: AIErrorType.cancelled,
+          message: 'Request cancelled',
+        );
+      } catch (error) {
+        // 若响应在取消或超时后才延迟返回，立即释放底层流防止连接泄漏。
+        unawaited(
+          sendFuture.then((lateResp) async {
+            try {
+              await lateResp.stream.listen(null).cancel();
+            } catch (_) {}
+          }, onError: (Object _) {}),
+        );
+        rethrow;
       }
-    }
 
-    if (response.statusCode < 200 || response.statusCode >= 300) {
+      if (captureSession) {
+        final session = response.headers['mcp-session-id'] ??
+            response.headers['Mcp-Session-Id'];
+        if (session != null && session.isNotEmpty) {
+          _sessionId = session;
+        }
+      }
+
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        final body = await _readBoundedBody(
+          response.stream,
+          maxBytes: defaultMaxErrorBodyBytes,
+          cancellationToken: cancellationToken,
+          onTimeout: () {
+            triggerAbort(byTimeout: true);
+            onTimeout?.call();
+          },
+        );
+        throw _buildHttpError(response.statusCode, body);
+      }
+
+      final contentType = response.headers['content-type'] ?? '';
+
+      if (acceptEmpty) {
+        if (contentType.contains('text/event-stream')) {
+          final subscription = response.stream.listen(null);
+          await subscription.cancel();
+        } else {
+          await raceWithCancellation(
+            _withTimeout(
+              response.stream.drain<void>(),
+              onTimeout: () {
+                triggerAbort(byTimeout: true);
+                onTimeout?.call();
+              },
+            ),
+            cancellationToken,
+          );
+        }
+        return null;
+      }
+
+      if (contentType.contains('text/event-stream')) {
+        return await _readSseResponse(
+          response.stream,
+          id: payload['id'],
+          cancellationToken: cancellationToken,
+          onTimeout: () {
+            triggerAbort(byTimeout: true);
+            onTimeout?.call();
+          },
+        );
+      }
+
       final body = await _readBoundedBody(
         response.stream,
-        maxBytes: defaultMaxErrorBodyBytes,
+        cancellationToken: cancellationToken,
+        onTimeout: () {
+          triggerAbort(byTimeout: true);
+          onTimeout?.call();
+        },
       );
-      throw _buildHttpError(response.statusCode, body);
-    }
-
-    final contentType = response.headers['content-type'] ?? '';
-
-    if (acceptEmpty) {
-      if (contentType.contains('text/event-stream')) {
-        final subscription = response.stream.listen(null);
-        await subscription.cancel();
-      } else {
-        await _withTimeout(response.stream.drain<void>());
+      if (body.trim().isEmpty) {
+        throw const McpException('Empty response');
       }
-      return null;
-    }
 
-    if (contentType.contains('text/event-stream')) {
-      return _readSseResponse(response.stream, id: payload['id']);
-    }
-
-    final body = await _readBoundedBody(response.stream);
-    if (body.trim().isEmpty) {
-      throw const McpException('Empty response');
-    }
-
-    try {
-      return jsonDecode(body);
-    } on FormatException catch (error) {
-      throw McpException('Invalid JSON: ${error.message}');
+      try {
+        return jsonDecode(body);
+      } on FormatException catch (error) {
+        throw McpException('Invalid JSON: ${error.message}');
+      }
+    } on http.RequestAbortedException {
+      if (abortedByTimeout) {
+        throw const McpException('MCP request timed out');
+      }
+      throw const AIError(
+        type: AIErrorType.cancelled,
+        message: 'Request cancelled',
+      );
+    } finally {
+      removeAbortListener?.call();
     }
   }
 
@@ -749,16 +985,21 @@ class McpClient implements McpConnection {
   Future<String> _readBoundedBody(
     Stream<List<int>> stream, {
     int maxBytes = defaultMaxHttpBodyBytes,
+    CancellationToken? cancellationToken,
+    void Function()? onTimeout,
   }) async {
     try {
       return await readBoundedUtf8Stream(
         stream,
         timeout: timeout,
+        token: cancellationToken,
         maxBytes: maxBytes,
       );
     } on TimeoutException {
+      onTimeout?.call();
       throw const McpException('MCP request timed out');
     } on AIError catch (error) {
+      if (error.type == AIErrorType.cancelled) rethrow;
       throw McpException(error.message);
     }
   }
@@ -766,6 +1007,8 @@ class McpClient implements McpConnection {
   Future<Map<String, dynamic>> _readSseResponse(
     Stream<List<int>> stream, {
     required Object? id,
+    CancellationToken? cancellationToken,
+    void Function()? onTimeout,
   }) async {
     final decoder = SseDecoder();
     final deadline = DateTime.now().add(timeout);
@@ -783,11 +1026,16 @@ class McpClient implements McpConnection {
     );
     try {
       while (true) {
+        cancellationToken?.throwIfCancelled();
         final remaining = deadline.difference(DateTime.now());
         if (remaining <= Duration.zero) {
+          onTimeout?.call();
           throw const McpException('MCP request timed out');
         }
-        final hasNext = await iterator.moveNext().timeout(remaining);
+        final hasNext = await raceWithCancellation(
+          iterator.moveNext().timeout(remaining),
+          cancellationToken,
+        );
         if (!hasNext) break;
 
         for (final event in decoder.add(iterator.current)) {
@@ -800,7 +1048,11 @@ class McpClient implements McpConnection {
         }
       }
     } on TimeoutException {
+      onTimeout?.call();
       throw const McpException('MCP request timed out');
+    } on AIError catch (error) {
+      if (error.type == AIErrorType.cancelled) rethrow;
+      throw McpException(error.message);
     } on FormatException catch (error) {
       throw McpException('Invalid SSE stream: ${error.message}');
     } finally {
@@ -848,10 +1100,14 @@ class McpClient implements McpConnection {
     return headers;
   }
 
-  Future<T> _withTimeout<T>(Future<T> future) async {
+  Future<T> _withTimeout<T>(
+    Future<T> future, {
+    void Function()? onTimeout,
+  }) async {
     try {
       return await future.timeout(timeout);
     } on TimeoutException {
+      onTimeout?.call();
       throw const McpException('MCP request timed out');
     }
   }
@@ -888,6 +1144,18 @@ class McpClient implements McpConnection {
     final sessionId = _sessionId;
     final protocolVersion = _protocolVersion;
 
+    // 先触发客户端级取消，使所有在途工具调用发出 notifications/cancelled 并中止 HTTP 流。
+    _closeToken.cancel();
+    if (_pendingCancelNotifications.isNotEmpty) {
+      try {
+        await Future.wait(
+          List<Future<void>>.of(_pendingCancelNotifications),
+        ).timeout(_closeDrainTimeout);
+      } catch (_) {
+        // 取消通知等待超时时不阻塞关闭。
+      }
+    }
+
     _resetState();
     _initializationFuture = null;
 
@@ -898,5 +1166,29 @@ class McpClient implements McpConnection {
     if (_ownsClient) {
       _client.close();
     }
+  }
+}
+
+/*
+ * 将单次请求取消令牌与客户端关闭令牌合并为一个可释放的派生令牌，
+ * 避免在长期存活的客户端关闭令牌上残留单次请求监听器。
+ */
+class _LinkedCancellationToken extends CancellationToken {
+  _LinkedCancellationToken({
+    CancellationToken? primary,
+    required CancellationToken secondary,
+  }) {
+    _removePrimary = primary?.addListener(cancel);
+    _removeSecondary = secondary.addListener(cancel);
+  }
+
+  void Function()? _removePrimary;
+  void Function()? _removeSecondary;
+
+  void dispose() {
+    _removePrimary?.call();
+    _removePrimary = null;
+    _removeSecondary?.call();
+    _removeSecondary = null;
   }
 }
