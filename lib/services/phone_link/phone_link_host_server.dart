@@ -874,11 +874,12 @@ class PhoneLinkHostServer {
     final requestId = payload['requestId']?.toString() ?? '';
     if (requestId.isEmpty) return;
 
-    final cancelToken = CancellationToken();
-    final previous = _activeRemoteRuns[requestId];
-    if (previous != null) {
-      previous.token.cancel();
+    // 同一 requestId 已在执行中时直接忽略重复启动请求，既不取消旧任务也不启动第二个并发任务。
+    if (_activeRemoteRuns.containsKey(requestId)) {
+      return;
     }
+
+    final cancelToken = CancellationToken();
     _activeRemoteRuns[requestId] = _ActiveRemoteRun(
       deviceId: device.deviceId,
       socket: socket,
