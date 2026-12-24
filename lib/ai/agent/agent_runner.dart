@@ -9,9 +9,11 @@ import '../contracts/ai_stream_event.dart';
 import '../contracts/ai_tool.dart';
 import '../contracts/ai_tool_executor.dart';
 import '../providers/chat_completions_tool_provider.dart';
+import '../tools/builtin_computer_use_tool.dart';
 import '../tools/builtin_global_memory_tool.dart';
 import '../tools/builtin_image_generation_tool.dart';
 import '../tools/builtin_memory_note_tool.dart';
+import '../tools/builtin_shell_tool.dart';
 
 /// Alternates model calls and tool executions until the model produces a
 /// final answer or the iteration budget is exhausted.
@@ -21,7 +23,9 @@ class AgentRunner {
     required this.executor,
     this.maxIterations = 5,
     this.maxToolCallsPerRound = 16,
+    this.maxConcurrentToolCalls = 5,
     this.silentSideEffectTools = defaultSilentSideEffectTools,
+    this.serialOnlyTools = defaultSerialOnlyTools,
   });
 
   /// 纯写入型静默记忆工具：当模型在同一轮已向用户输出回复正文，且本轮调用的
@@ -32,11 +36,19 @@ class AgentRunner {
     MemoryNoteTool.toolName,
   };
 
+  /// 涉及本地进程、鼠标键盘或屏幕焦点的工具，同轮存在时保持串行执行以避免状态竞争与弹窗冲突。
+  static const Set<String> defaultSerialOnlyTools = <String>{
+    BuiltInShellTool.toolName,
+    BuiltInComputerUseTool.toolName,
+  };
+
   final AIStreamingProvider provider;
   final AIToolExecutor executor;
   final int maxIterations;
   final int maxToolCallsPerRound;
+  final int maxConcurrentToolCalls;
   final Set<String> silentSideEffectTools;
+  final Set<String> serialOnlyTools;
 
   Stream<AIStreamEvent> run(AIRequest request) async* {
     /*
@@ -127,36 +139,13 @@ class AgentRunner {
         ),
       );
 
-      final executedResults = <AIToolResult>[];
+      final executedResults = await _executeToolBatch(
+        toolCalls,
+        request.cancellationToken,
+      );
       for (var index = 0; index < toolCalls.length; index++) {
         final call = toolCalls[index];
-        request.cancellationToken?.throwIfCancelled();
-        AIToolResult result;
-        if (index >= maxToolCallsPerRound) {
-          result = AIToolResult(
-            toolCallId: call.id,
-            name: call.name,
-            content:
-                'Tool call skipped: exceeded per-round limit of $maxToolCallsPerRound calls.',
-            isError: true,
-          );
-        } else {
-          try {
-            result = await _executeTool(call, request.cancellationToken);
-          } catch (error) {
-            if (error is AIError && error.type == AIErrorType.cancelled) {
-              rethrow;
-            }
-            result = AIToolResult(
-              toolCallId: call.id,
-              name: call.name,
-              content: error.toString(),
-              isError: true,
-            );
-          }
-        }
-
-        executedResults.add(result);
+        final result = executedResults[index];
         if (result.name == BuiltInImageGenerationTool.toolName &&
             !result.isError &&
             result.parts.isNotEmpty) {
@@ -338,6 +327,103 @@ class AgentRunner {
         isError: msg.isError,
       );
     }
+  }
+
+  Future<List<AIToolResult>> _executeToolBatch(
+    List<AIToolCall> toolCalls,
+    CancellationToken? token,
+  ) async {
+    token?.throwIfCancelled();
+
+    final results = List<AIToolResult?>.filled(toolCalls.length, null);
+    final runnableIndices = <int>[];
+    for (var i = 0; i < toolCalls.length; i++) {
+      if (i >= maxToolCallsPerRound) {
+        final call = toolCalls[i];
+        results[i] = AIToolResult(
+          toolCallId: call.id,
+          name: call.name,
+          content:
+              'Tool call skipped: exceeded per-round limit of $maxToolCallsPerRound calls.',
+          isError: true,
+        );
+      } else {
+        runnableIndices.add(i);
+      }
+    }
+
+    final hasSerialOnlyTool = runnableIndices.any(
+      (i) => serialOnlyTools.contains(toolCalls[i].name),
+    );
+    final concurrency = maxConcurrentToolCalls < 1 ? 1 : maxConcurrentToolCalls;
+    final runSequentially =
+        concurrency == 1 || runnableIndices.length <= 1 || hasSerialOnlyTool;
+
+    Future<AIToolResult> runOne(AIToolCall call) async {
+      token?.throwIfCancelled();
+      try {
+        return await _executeTool(call, token);
+      } catch (error) {
+        if (error is AIError && error.type == AIErrorType.cancelled) {
+          rethrow;
+        }
+        return AIToolResult(
+          toolCallId: call.id,
+          name: call.name,
+          content: error.toString(),
+          isError: true,
+        );
+      }
+    }
+
+    if (runSequentially) {
+      for (final index in runnableIndices) {
+        results[index] = await runOne(toolCalls[index]);
+      }
+    } else {
+      final workerCount = runnableIndices.length < concurrency
+          ? runnableIndices.length
+          : concurrency;
+      var cursor = 0;
+      AIError? cancelledError;
+
+      Future<void> worker() async {
+        while (cancelledError == null) {
+          if (token?.isCancelled ?? false) {
+            cancelledError = const AIError(
+              type: AIErrorType.cancelled,
+              message: 'Request cancelled',
+            );
+            return;
+          }
+          if (cursor >= runnableIndices.length) return;
+          final index = runnableIndices[cursor++];
+          try {
+            results[index] = await runOne(toolCalls[index]);
+          } on AIError catch (error) {
+            if (error.type == AIErrorType.cancelled) {
+              cancelledError ??= error;
+              return;
+            }
+            results[index] = AIToolResult(
+              toolCallId: toolCalls[index].id,
+              name: toolCalls[index].name,
+              content: error.toString(),
+              isError: true,
+            );
+          }
+        }
+      }
+
+      await Future.wait(
+        List<Future<void>>.generate(workerCount, (_) => worker()),
+      );
+      if (cancelledError != null) {
+        throw cancelledError!;
+      }
+    }
+
+    return [for (final item in results) item!];
   }
 
   Future<AIToolResult> _executeTool(

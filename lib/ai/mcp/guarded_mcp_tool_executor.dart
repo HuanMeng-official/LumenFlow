@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import '../contracts/ai_error.dart';
@@ -78,6 +79,31 @@ class GuardedMcpToolExecutor implements CancellableToolExecutor {
   final ConversationToolApprovalMemory? approvalMemory;
   final String? conversationId;
   final CancellationToken? cancellationToken;
+  Future<void> _approvalTail = Future<void>.value();
+
+  Future<ToolApprovalDecision> _requestApprovalSerialized(
+    McpToolApprovalRequest request,
+    CancellationToken? effectiveToken,
+  ) {
+    final prev = _approvalTail;
+    final completer = Completer<ToolApprovalDecision>();
+
+    Future<void> run() async {
+      try {
+        effectiveToken?.throwIfCancelled();
+        final decision = await raceWithCancellation(
+          requestApproval(request),
+          effectiveToken,
+        );
+        completer.complete(decision);
+      } catch (error, stackTrace) {
+        completer.completeError(error, stackTrace);
+      }
+    }
+
+    _approvalTail = prev.catchError((Object _) {}).then((_) => run());
+    return completer.future;
+  }
 
   @override
   List<AIToolDefinition> get tools => manager.tools;
@@ -123,10 +149,7 @@ class GuardedMcpToolExecutor implements CancellableToolExecutor {
     if (!alreadyAllowed) {
       final ToolApprovalDecision decision;
       try {
-        decision = await raceWithCancellation(
-          requestApproval(request),
-          effectiveToken,
-        );
+        decision = await _requestApprovalSerialized(request, effectiveToken);
       } catch (e) {
         if (e is AIError && e.type == AIErrorType.cancelled) {
           rethrow;
