@@ -1,18 +1,10 @@
 ![LumenFlow](./img/cover.png)
 
-<div align="center">
-
-# 流光
-
-**基于 Flutter 的本地优先 AI 对话与角色扮演客户端**
-
 [English Version](../README.md) | [中文版本](./README.zh_CN.md)
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.50+-02569B?logo=flutter&logoColor=white)
 ![Platforms](https://img.shields.io/badge/Android%20%7C%20iOS%20%7C%20Windows%20%7C%20Linux%20%7C%20macOS-555)
 ![License](https://img.shields.io/badge/License-MIT-green)
-
-</div>
 
 ## 亮点
 
