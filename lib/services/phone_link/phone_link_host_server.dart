@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import '../../ai/contracts/ai_error.dart';
 import '../../ai/contracts/cancellation_token.dart';
 import '../../ai/contracts/tool_approval.dart';
 import '../../ai/mcp/guarded_mcp_tool_executor.dart';
@@ -87,7 +88,7 @@ class PhoneLinkHostServer {
 
   final Map<String, PairedClientDevice> _devicesById = {};
   final Map<String, WebSocket> _socketsByDeviceId = {};
-  final Map<String, CancellationToken> _activeRemoteRuns = {};
+  final Map<String, _ActiveRemoteRun> _activeRemoteRuns = {};
   final Map<String, Completer<ToolApprovalDecision>> _pendingApprovals = {};
   final ConversationToolApprovalMemory _remoteApprovalMemory =
       ConversationToolApprovalMemory();
@@ -134,14 +135,19 @@ class PhoneLinkHostServer {
   }
 
   Future<void> stop() async {
-    for (final token in _activeRemoteRuns.values) {
-      token.cancel();
+    for (final run in _activeRemoteRuns.values) {
+      run.token.cancel();
     }
     _activeRemoteRuns.clear();
 
     for (final completer in _pendingApprovals.values) {
       if (!completer.isCompleted) {
-        completer.complete(ToolApprovalDecision.deny);
+        completer.completeError(
+          const AIError(
+            type: AIErrorType.cancelled,
+            message: 'Request cancelled',
+          ),
+        );
       }
     }
     _pendingApprovals.clear();
@@ -162,6 +168,7 @@ class PhoneLinkHostServer {
 
   Future<void> revokeDevice(String deviceId) async {
     _devicesById.remove(deviceId);
+    _cancelDeviceRunsAndApprovals(deviceId);
     final ws = _socketsByDeviceId.remove(deviceId);
     if (ws != null) {
       try {
@@ -672,16 +679,44 @@ class PhoneLinkHostServer {
   }
 
   void _handleSocketClosed(String deviceId, WebSocket socket) {
-    if (identical(_socketsByDeviceId[deviceId], socket)) {
+    final wasActive = identical(_socketsByDeviceId[deviceId], socket);
+    if (wasActive) {
       _socketsByDeviceId.remove(deviceId);
       onConnectedDevicesChanged?.call(connectedDeviceIds);
     }
-    // 手机断开时取消挂起的审批等待，避免阻塞电脑端工具线程。
+    /*
+     * 仅在断开的是当前活跃连接时取消该设备的在途远程任务与挂起审批，
+     * 避免重连替换旧 socket 时误杀新连接上的会话，同时杜绝断线后僵尸任务继续运行。
+     */
+    if (wasActive) {
+      _cancelDeviceRunsAndApprovals(deviceId, onlyForSocket: socket);
+    }
+  }
+
+  void _cancelDeviceRunsAndApprovals(
+    String deviceId, {
+    WebSocket? onlyForSocket,
+  }) {
+    for (final entry in _activeRemoteRuns.entries.toList()) {
+      final run = entry.value;
+      if (run.deviceId != deviceId) continue;
+      if (onlyForSocket != null && !identical(run.socket, onlyForSocket)) {
+        continue;
+      }
+      _activeRemoteRuns.remove(entry.key);
+      run.token.cancel();
+    }
+
     for (final entry in _pendingApprovals.entries.toList()) {
       if (entry.key.startsWith('$deviceId:')) {
         final completer = _pendingApprovals.remove(entry.key);
         if (completer != null && !completer.isCompleted) {
-          completer.complete(ToolApprovalDecision.deny);
+          completer.completeError(
+            const AIError(
+              type: AIErrorType.cancelled,
+              message: 'Request cancelled',
+            ),
+          );
         }
       }
     }
@@ -715,7 +750,11 @@ class PhoneLinkHostServer {
           return;
         case 'remote_chat_cancel':
           final requestId = message['requestId']?.toString() ?? '';
-          _activeRemoteRuns.remove(requestId)?.cancel();
+          final active = _activeRemoteRuns[requestId];
+          if (active != null && active.deviceId == device.deviceId) {
+            _activeRemoteRuns.remove(requestId);
+            active.token.cancel();
+          }
           return;
         case 'remote_chat_start':
           unawaited(_runRemoteChat(socket, device, message));
@@ -836,7 +875,15 @@ class PhoneLinkHostServer {
     if (requestId.isEmpty) return;
 
     final cancelToken = CancellationToken();
-    _activeRemoteRuns[requestId] = cancelToken;
+    final previous = _activeRemoteRuns[requestId];
+    if (previous != null) {
+      previous.token.cancel();
+    }
+    _activeRemoteRuns[requestId] = _ActiveRemoteRun(
+      deviceId: device.deviceId,
+      socket: socket,
+      token: cancelToken,
+    );
 
     final messageText = payload['message']?.toString() ?? '';
     final conversationId =
@@ -867,7 +914,7 @@ class PhoneLinkHostServer {
     Future<ToolApprovalDecision> requestRemoteApproval(
       Map<String, dynamic> approvalPayload,
     ) async {
-      if (cancelToken.isCancelled) return ToolApprovalDecision.deny;
+      cancelToken.throwIfCancelled();
       final approvalId = PhoneLinkCrypto.generateRandomToken(byteLength: 12);
       final key = '${device.deviceId}:$approvalId';
       final completer = Completer<ToolApprovalDecision>();
@@ -876,7 +923,12 @@ class PhoneLinkHostServer {
       final removeCancel = cancelToken.addListener(() {
         final pending = _pendingApprovals.remove(key);
         if (pending != null && !pending.isCompleted) {
-          pending.complete(ToolApprovalDecision.deny);
+          pending.completeError(
+            const AIError(
+              type: AIErrorType.cancelled,
+              message: 'Request cancelled',
+            ),
+          );
         }
       });
 
@@ -1081,7 +1133,9 @@ class PhoneLinkHostServer {
       if (sub != null) {
         unawaited(sub.cancel().catchError((Object _) {}));
       }
-      _activeRemoteRuns.remove(requestId);
+      if (identical(_activeRemoteRuns[requestId]?.token, cancelToken)) {
+        _activeRemoteRuns.remove(requestId);
+      }
     }
   }
 
@@ -1149,4 +1203,16 @@ class PhoneLinkHostServer {
       ..write(jsonEncode(body));
     await response.close();
   }
+}
+
+class _ActiveRemoteRun {
+  const _ActiveRemoteRun({
+    required this.deviceId,
+    required this.socket,
+    required this.token,
+  });
+
+  final String deviceId;
+  final WebSocket socket;
+  final CancellationToken token;
 }

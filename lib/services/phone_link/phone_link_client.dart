@@ -263,6 +263,25 @@ class PhoneLinkClient {
   }
 
   Future<void> disconnect() async {
+    // 主动断开前向电脑端发送在途远程对话的取消通知，避免等待 TCP 超时。
+    if (isConnected && _activeStreams.isNotEmpty) {
+      final activeIds = _activeStreams.keys.toList(growable: false);
+      for (final requestId in activeIds) {
+        final run = _activeStreams[requestId];
+        if (run != null) {
+          run.cancelled = true;
+        }
+        unawaited(
+          _sendEncryptedWs(<String, dynamic>{
+            'type': 'remote_chat_cancel',
+            'requestId': requestId,
+          }),
+        );
+      }
+      try {
+        await _wsSendQueue.timeout(const Duration(milliseconds: 300));
+      } catch (_) {}
+    }
     await _closeSocketOnly(failActiveStreams: true);
     _setState(PhoneLinkConnectionState.disconnected);
   }
@@ -538,32 +557,29 @@ class PhoneLinkClient {
       requestId: requestId,
       controller: controller,
       startPayload: startPayload,
+      cancellationToken: cancellationToken,
     );
 
+    void handleCancelled() {
+      if (run.cancelled) return;
+      run.cancelled = true;
+      final wasActive = _activeStreams.remove(requestId) != null;
+      if (wasActive) {
+        unawaited(sendCancel());
+      }
+      if (!controller.isClosed) {
+        unawaited(controller.close());
+      }
+    }
+
     controller.onListen = () async {
-      if (!isConnected) {
-        try {
-          await connect(_hostConfig, true);
-        } catch (e) {
-          if (!controller.isClosed) {
-            controller.addError(e);
-            await controller.close();
-          }
-          return;
-        }
+      if (run.cancelled || (cancellationToken?.isCancelled ?? false)) {
+        handleCancelled();
+        return;
       }
 
-      _activeStreams[requestId] = run;
-
       if (cancellationToken != null) {
-        removeCancelListener = cancellationToken.addListener(() {
-          run.cancelled = true;
-          unawaited(sendCancel());
-          _activeStreams.remove(requestId);
-          if (!controller.isClosed) {
-            unawaited(controller.close());
-          }
-        });
+        removeCancelListener = cancellationToken.addListener(handleCancelled);
         unawaited(
           controller.done.whenComplete(() {
             removeCancelListener?.call();
@@ -572,12 +588,34 @@ class PhoneLinkClient {
         );
       }
 
+      if (!isConnected) {
+        try {
+          await connect(_hostConfig, true);
+        } catch (e) {
+          removeCancelListener?.call();
+          removeCancelListener = null;
+          if (!controller.isClosed && !run.cancelled) {
+            controller.addError(e);
+            await controller.close();
+          }
+          return;
+        }
+      }
+
+      if (run.cancelled || (cancellationToken?.isCancelled ?? false)) {
+        handleCancelled();
+        return;
+      }
+
+      _activeStreams[requestId] = run;
+
       try {
         await _sendEncryptedWs(startPayload);
       } catch (e) {
         _activeStreams.remove(requestId);
         removeCancelListener?.call();
-        if (!controller.isClosed) {
+        removeCancelListener = null;
+        if (!controller.isClosed && !run.cancelled) {
           controller.addError(e);
           await controller.close();
         }
@@ -585,9 +623,11 @@ class PhoneLinkClient {
     };
 
     controller.onCancel = () async {
+      final wasActive = _activeStreams.remove(requestId) != null;
       run.cancelled = true;
       removeCancelListener?.call();
-      if (_activeStreams.remove(requestId) != null) {
+      removeCancelListener = null;
+      if (wasActive) {
         await sendCancel();
       }
     };
@@ -695,8 +735,19 @@ class PhoneLinkClient {
 
   Future<void> _handleApprovalRequest(Map<String, dynamic> message) async {
     final approvalId = message['approvalId']?.toString() ?? '';
+    final requestId = message['requestId']?.toString() ?? '';
     final kind = message['kind']?.toString() ?? '';
     if (approvalId.isEmpty) return;
+
+    // 若对应的远程对话已取消或结束，忽略延迟到达的审批请求，避免弹出无效弹窗。
+    if (requestId.isNotEmpty) {
+      final activeRun = _activeStreams[requestId];
+      if (activeRun == null ||
+          activeRun.cancelled ||
+          (activeRun.cancellationToken?.isCancelled ?? false)) {
+        return;
+      }
+    }
 
     var decision = ToolApprovalDecision.deny;
     try {
@@ -753,6 +804,15 @@ class PhoneLinkClient {
       }
     } catch (_) {
       decision = ToolApprovalDecision.deny;
+    }
+
+    if (requestId.isNotEmpty) {
+      final activeRun = _activeStreams[requestId];
+      if (activeRun == null ||
+          activeRun.cancelled ||
+          (activeRun.cancellationToken?.isCancelled ?? false)) {
+        return;
+      }
     }
 
     await _sendEncryptedWs(<String, dynamic>{
@@ -946,7 +1006,12 @@ class PhoneLinkClient {
           });
       await reconnect;
       for (final run in runs) {
-        if (run.cancelled || run.controller.isClosed) continue;
+        if (run.cancelled ||
+            (run.cancellationToken?.isCancelled ?? false) ||
+            run.controller.isClosed) {
+          _activeStreams.remove(run.requestId);
+          continue;
+        }
         if (!_activeStreams.containsKey(run.requestId)) continue;
         await _sendEncryptedWs(run.startPayload);
       }
@@ -1019,11 +1084,13 @@ class _RemoteChatRun {
     required this.requestId,
     required this.controller,
     required this.startPayload,
+    this.cancellationToken,
   });
 
   final String requestId;
   final StreamController<Map<String, dynamic>> controller;
   final Map<String, dynamic> startPayload;
+  final CancellationToken? cancellationToken;
   bool receivedAnyEvent = false;
   bool hasRetried = false;
   bool cancelled = false;
