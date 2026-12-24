@@ -45,7 +45,7 @@ The following behaviors—including attempts, threats, or encouragement of them�
 
 Not every disagreement violates this Code, and healthy technical debate is encouraged. When a potential violation occurs, please report it promptly through:
 
-- [Email](huanmeng0106@gmail.com)
+- [Email](mailto:huanmeng0106@gmail.com)
 
 Maintainers acting as community moderators review reports carefully and aim to respond promptly. They investigate incidents by examining relevant messages, logs, and context, keeping decisions as transparent as possible while protecting the reporter's safety and privacy. Enforcement actions are handled privately with the people involved; a public summary is only shared when mutually agreed upon or necessary for community safety.
 
@@ -110,7 +110,7 @@ This Code of Conduct is adapted for LumenFlow from [Contributor Covenant, versio
 
 并非所有技术分歧都构成违规，我们鼓励理性讨论。当你遇到或目睹潜在的违规事件时，请及时通过以下渠道向维护者报告：
 
-- [联系邮箱](huanmeng0106@gmail.com)
+- [联系邮箱](mailto:huanmeng0106@gmail.com)
 
 担任社区管理员的维护者会认真对待每一份报告，并尽力及时回应。调查过程会核查相关消息、记录与上下文，在优先保障举报人安全与隐私的前提下尽量保持透明。处置决定原则上与当事各方私下沟通；仅在各方达成一致或为维护社区安全确有必要时，才会向社区发布说明。
 
