@@ -260,6 +260,65 @@ class ComfyUiImageClient {
     );
   }
 
+  static const int _maxMetadataResponseBytes = 4 * 1024 * 1024;
+  static final RegExp _safePromptIdPattern = RegExp(r'^[A-Za-z0-9._-]{1,128}$');
+
+  Future<({int statusCode, Uint8List bytes, Map<String, String> headers})>
+  _sendBounded({
+    required String method,
+    required Uri uri,
+    Map<String, String> headers = const {},
+    List<int>? bodyBytes,
+    required Duration timeout,
+    required int maxBytes,
+  }) async {
+    final req = http.Request(method, uri)..followRedirects = false;
+    req.headers.addAll(headers);
+    if (bodyBytes != null) {
+      req.bodyBytes = bodyBytes;
+    }
+    final deadline = DateTime.now().add(timeout);
+    final streamed = await _client.send(req).timeout(timeout);
+    final declared = streamed.contentLength;
+    if (declared != null && declared > maxBytes) {
+      unawaited(streamed.stream.drain<void>().catchError((Object _) {}));
+      throw const AIError(
+        type: AIErrorType.invalidResponse,
+        message: 'ComfyUI response exceeds size limit.',
+      );
+    }
+    final builder = BytesBuilder(copy: false);
+    final iterator = StreamIterator<List<int>>(streamed.stream);
+    try {
+      while (true) {
+        final remaining = deadline.difference(DateTime.now());
+        if (remaining <= Duration.zero) {
+          throw const AIError(
+            type: AIErrorType.timeout,
+            message: 'ComfyUI response timed out.',
+          );
+        }
+        final hasNext = await iterator.moveNext().timeout(remaining);
+        if (!hasNext) break;
+        final chunk = iterator.current;
+        if (builder.length + chunk.length > maxBytes) {
+          throw const AIError(
+            type: AIErrorType.invalidResponse,
+            message: 'ComfyUI response exceeds size limit.',
+          );
+        }
+        builder.add(chunk);
+      }
+    } finally {
+      unawaited(iterator.cancel().catchError((Object _) {}));
+    }
+    return (
+      statusCode: streamed.statusCode,
+      bytes: builder.takeBytes(),
+      headers: streamed.headers,
+    );
+  }
+
   /// 获取 ComfyUI 已安装的 Checkpoint 模型列表（优先 /models/checkpoints，兼容回退 /object_info/CheckpointLoaderSimple）。
   Future<List<String>> fetchCheckpoints(
     String baseUrl, {
@@ -275,9 +334,14 @@ class ComfyUiImageClient {
     // 1. 新版 ComfyUI 端点：GET /models/checkpoints
     try {
       final uri = _resolveEndpoint(baseUrl, '/models/checkpoints');
-      final response = await _client.get(uri).timeout(timeout);
+      final response = await _sendBounded(
+        method: 'GET',
+        uri: uri,
+        timeout: timeout,
+        maxBytes: _maxMetadataResponseBytes,
+      );
       if (response.statusCode == 200) {
-        final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+        final decoded = jsonDecode(utf8.decode(response.bytes));
         if (decoded is List) {
           final models = decoded
               .map((e) => e?.toString().trim() ?? '')
@@ -295,7 +359,12 @@ class ComfyUiImageClient {
       baseUrl,
       '/object_info/CheckpointLoaderSimple',
     );
-    final response = await _client.get(infoUri).timeout(timeout);
+    final response = await _sendBounded(
+      method: 'GET',
+      uri: infoUri,
+      timeout: timeout,
+      maxBytes: _maxMetadataResponseBytes,
+    );
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw AIError(
         type: AIErrorType.network,
@@ -305,7 +374,7 @@ class ComfyUiImageClient {
       );
     }
 
-    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    final decoded = jsonDecode(utf8.decode(response.bytes));
     if (decoded is Map) {
       final loader = decoded['CheckpointLoaderSimple'];
       final input = loader is Map ? loader['input'] : null;
@@ -333,6 +402,7 @@ class ComfyUiImageClient {
         'lumenflow_ref_${DateTime.now().millisecondsSinceEpoch}.$ext';
 
     final request = http.MultipartRequest('POST', uri)
+      ..followRedirects = false
       ..fields['overwrite'] = 'true'
       ..files.add(
         http.MultipartFile.fromBytes(
@@ -343,10 +413,36 @@ class ComfyUiImageClient {
         ),
       );
 
+    final deadline = DateTime.now().add(const Duration(seconds: 30));
     final streamed = await _client.send(request).timeout(
       const Duration(seconds: 30),
     );
-    final body = await streamed.stream.bytesToString();
+    final uploadBuilder = BytesBuilder(copy: false);
+    final uploadIter = StreamIterator<List<int>>(streamed.stream);
+    try {
+      while (true) {
+        final remaining = deadline.difference(DateTime.now());
+        if (remaining <= Duration.zero) {
+          throw const AIError(
+            type: AIErrorType.timeout,
+            message: 'ComfyUI image upload timed out.',
+          );
+        }
+        final hasNext = await uploadIter.moveNext().timeout(remaining);
+        if (!hasNext) break;
+        final chunk = uploadIter.current;
+        if (uploadBuilder.length + chunk.length > _maxMetadataResponseBytes) {
+          throw const AIError(
+            type: AIErrorType.invalidResponse,
+            message: 'ComfyUI upload response exceeds size limit.',
+          );
+        }
+        uploadBuilder.add(chunk);
+      }
+    } finally {
+      unawaited(uploadIter.cancel().catchError((Object _) {}));
+    }
+    final body = utf8.decode(uploadBuilder.takeBytes(), allowMalformed: true);
     if (streamed.statusCode < 200 || streamed.statusCode >= 300) {
       throw AIError(
         type: AIErrorType.network,
@@ -421,18 +517,21 @@ class ComfyUiImageClient {
         'lumenflow_${DateTime.now().millisecondsSinceEpoch}_${_random.nextInt(1 << 20)}';
 
     final promptUri = _resolveEndpoint(config.baseUrl, '/prompt');
-    final submitResp = await _client
-        .post(
-          promptUri,
-          headers: const {'Content-Type': 'application/json'},
-          body: jsonEncode(<String, Object>{
-            'prompt': workflow,
-            'client_id': clientId,
-          }),
-        )
-        .timeout(const Duration(seconds: 30));
+    final submitResp = await _sendBounded(
+      method: 'POST',
+      uri: promptUri,
+      headers: const {'Content-Type': 'application/json'},
+      bodyBytes: utf8.encode(
+        jsonEncode(<String, Object>{
+          'prompt': workflow,
+          'client_id': clientId,
+        }),
+      ),
+      timeout: const Duration(seconds: 30),
+      maxBytes: _maxMetadataResponseBytes,
+    );
 
-    final submitText = utf8.decode(submitResp.bodyBytes, allowMalformed: true);
+    final submitText = utf8.decode(submitResp.bytes, allowMalformed: true);
     if (submitResp.statusCode < 200 || submitResp.statusCode >= 300) {
       throw AIError(
         type: AIErrorType.server,
@@ -458,10 +557,10 @@ class ComfyUiImageClient {
     }
 
     final promptId = submitJson['prompt_id']?.toString().trim() ?? '';
-    if (promptId.isEmpty) {
+    if (promptId.isEmpty || !_safePromptIdPattern.hasMatch(promptId)) {
       throw const AIError(
         type: AIErrorType.invalidResponse,
-        message: 'ComfyUI did not return a prompt_id.',
+        message: 'ComfyUI returned an invalid prompt_id.',
       );
     }
 
@@ -507,13 +606,16 @@ class ComfyUiImageClient {
             'type': ref.type,
           },
         );
-        final imgResp = await _client
-            .get(viewUri)
-            .timeout(const Duration(seconds: 60));
+        final imgResp = await _sendBounded(
+          method: 'GET',
+          uri: viewUri,
+          timeout: const Duration(seconds: 60),
+          maxBytes: _maxDownloadedImageBytes,
+        );
         if (imgResp.statusCode < 200 || imgResp.statusCode >= 300) {
           continue;
         }
-        final bytes = imgResp.bodyBytes;
+        final bytes = imgResp.bytes;
         if (bytes.isEmpty || bytes.length > _maxDownloadedImageBytes) {
           continue;
         }
@@ -543,7 +645,10 @@ class ComfyUiImageClient {
     CancellationToken? cancellationToken,
   }) async {
     final deadline = DateTime.now().add(generationTimeout);
-    final historyUri = _resolveEndpoint(baseUrl, '/history/$promptId');
+    final historyUri = _resolveEndpoint(
+      baseUrl,
+      '/history/${Uri.encodeComponent(promptId)}',
+    );
 
     while (true) {
       cancellationToken?.throwIfCancelled();
@@ -555,12 +660,15 @@ class ComfyUiImageClient {
       }
 
       try {
-        final resp = await _client
-            .get(historyUri)
-            .timeout(const Duration(seconds: 10));
+        final resp = await _sendBounded(
+          method: 'GET',
+          uri: historyUri,
+          timeout: const Duration(seconds: 10),
+          maxBytes: _maxMetadataResponseBytes,
+        );
         if (resp.statusCode == 200) {
           final decoded = jsonDecode(
-            utf8.decode(resp.bodyBytes, allowMalformed: true),
+            utf8.decode(resp.bytes, allowMalformed: true),
           );
           if (decoded is Map && decoded[promptId] is Map) {
             final entry = (decoded[promptId] as Map).cast<String, dynamic>();

@@ -1115,7 +1115,7 @@ class LocalWebParser {
 
     // 1. 百度 link?url 等返回的 JS 重定向（location.replace / location.href）
     final jsMatch = RegExp(
-      r'''(?:window|self|top)?\.?location(?:\.href)?\s*(?:\.replace\(\s*|=\s*)["'](https?://[^"'<>\\s]+)["']''',
+      r'''(?:window|self|top)?\.?location(?:\.href)?\s*(?:\.replace\(\s*|=\s*)["'](https?://[^"'<>\s]+)["']''',
       caseSensitive: false,
     ).firstMatch(html);
     if (jsMatch != null) {
@@ -1776,7 +1776,16 @@ class LocalWebParser {
 
     final safeMax = maxChars.clamp(1000, 12000);
     if (text.length > safeMax) {
-      final clipped = text.substring(0, safeMax).trimRight();
+      var clipEnd = safeMax;
+      if (clipEnd > 0 &&
+          clipEnd < text.length &&
+          text.codeUnitAt(clipEnd - 1) >= 0xD800 &&
+          text.codeUnitAt(clipEnd - 1) <= 0xDBFF &&
+          text.codeUnitAt(clipEnd) >= 0xDC00 &&
+          text.codeUnitAt(clipEnd) <= 0xDFFF) {
+        clipEnd--;
+      }
+      final clipped = text.substring(0, clipEnd).trimRight();
       return ExtractedWebPage(
         title: title,
         content: '$clipped\n\n[内容过长已截断]',

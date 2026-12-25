@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -11,6 +12,8 @@ import '../contracts/ai_message.dart';
 import '../contracts/ai_request.dart';
 import '../contracts/ai_stream_event.dart';
 import '../transport/http_stream_utils.dart';
+import '../transport/ssrf_guard.dart';
+import 'markdown_image_stream_extractor.dart' show detectRasterImageMimeType;
 
 const int _maxGeneratedImageDownloadBytes = 25 * 1024 * 1024;
 const Duration _defaultImageRequestTimeout = Duration(minutes: 4);
@@ -359,6 +362,7 @@ class OpenAiImagesApiClient {
             client,
             url,
             request.cancellationToken,
+            endpointHost: Uri.tryParse(request.endpoint.trim())?.host,
           );
           if (downloaded != null) {
             emittedAny = true;
@@ -419,41 +423,98 @@ class OpenAiImagesApiClient {
   Future<({String base64Data, String mimeType})?> _downloadImageUrl(
     http.Client client,
     String rawUrl,
-    dynamic token,
-  ) async {
-    final uri = Uri.tryParse(rawUrl);
-    if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https')) {
+    dynamic token, {
+    String? endpointHost,
+  }) async {
+    var currentUri = Uri.tryParse(rawUrl.trim());
+    if (currentUri == null ||
+        (currentUri.scheme != 'http' && currentUri.scheme != 'https')) {
       return null;
     }
-    final req = http.Request('GET', uri)..followRedirects = true;
-    final resp = await raceWithCancellation(
-      client.send(req).timeout(timeout),
-      token,
-    );
+
+    const maxRedirects = 5;
+    final deadline = DateTime.now().add(timeout);
+    http.StreamedResponse? resp;
+
+    for (var hop = 0; hop <= maxRedirects; hop++) {
+      final allowed = await SsrfGuard.isUriAllowed(
+        currentUri!,
+        allowedHost: endpointHost,
+      );
+      if (!allowed) {
+        return null;
+      }
+      final remaining = deadline.difference(DateTime.now());
+      if (remaining <= Duration.zero) {
+        throw const AIError(
+          type: AIErrorType.timeout,
+          message: 'Generated image download timed out',
+        );
+      }
+
+      final req = http.Request('GET', currentUri)..followRedirects = false;
+      final candidate = await raceWithCancellation(
+        client.send(req).timeout(remaining),
+        token,
+      );
+      if (candidate.statusCode == 301 ||
+          candidate.statusCode == 302 ||
+          candidate.statusCode == 303 ||
+          candidate.statusCode == 307 ||
+          candidate.statusCode == 308) {
+        final location = candidate.headers['location']?.trim() ?? '';
+        drainAndIgnore(candidate.stream);
+        if (location.isEmpty || hop == maxRedirects) return null;
+        final nextUri = currentUri.resolve(location);
+        if (nextUri.scheme != 'http' && nextUri.scheme != 'https') return null;
+        currentUri = nextUri;
+        continue;
+      }
+      resp = candidate;
+      break;
+    }
+
+    if (resp == null) return null;
     if (resp.statusCode != 200) {
       drainAndIgnore(resp.stream);
       return null;
     }
-    final bytes = <int>[];
-    await for (final chunk in resp.stream.timeout(timeout)) {
-      if (bytes.length + chunk.length > _maxGeneratedImageDownloadBytes) {
-        throw const AIError(
-          type: AIErrorType.invalidResponse,
-          message: 'Generated image exceeds 25 MB limit',
+
+    final bytesBuilder = BytesBuilder(copy: false);
+    final iterator = StreamIterator<List<int>>(resp.stream);
+    try {
+      while (true) {
+        final remaining = deadline.difference(DateTime.now());
+        if (remaining <= Duration.zero) {
+          throw const AIError(
+            type: AIErrorType.timeout,
+            message: 'Generated image download timed out',
+          );
+        }
+        final hasNext = await raceWithCancellation(
+          iterator.moveNext().timeout(remaining),
+          token,
         );
+        if (!hasNext) break;
+        final chunk = iterator.current;
+        if (bytesBuilder.length + chunk.length > _maxGeneratedImageDownloadBytes) {
+          throw const AIError(
+            type: AIErrorType.invalidResponse,
+            message: 'Generated image exceeds 25 MB limit',
+          );
+        }
+        bytesBuilder.add(chunk);
       }
-      bytes.addAll(chunk);
+    } finally {
+      unawaited(iterator.cancel().catchError((Object _) {}));
     }
+
+    final bytes = bytesBuilder.takeBytes();
     if (bytes.isEmpty) return null;
-    final rawContentType = (resp.headers['content-type'] ?? 'image/png')
-        .split(';')
-        .first
-        .trim()
-        .toLowerCase();
-    final mime = rawContentType.startsWith('image/')
-        ? rawContentType
-        : 'image/png';
-    return (base64Data: base64Encode(bytes), mimeType: mime);
+    // 严格校验栅格图片魔数，防止中转站返回 HTML/JSON 内网响应被伪装为 image/png 落盘。
+    final detectedMime = detectRasterImageMimeType(bytes);
+    if (detectedMime == null) return null;
+    return (base64Data: base64Encode(bytes), mimeType: detectedMime);
   }
 }
 

@@ -288,8 +288,48 @@ class SystemProxyConfig {
       // Unique local fc00::/7 or unspecified ::
       if ((raw[0] & 0xFE) == 0xFC) return true;
       if (raw.every((byte) => byte == 0)) return true;
+      // IPv4-mapped IPv6 ::ffff:a.b.c.d
+      final isV4Mapped =
+          raw.take(10).every((byte) => byte == 0) &&
+          raw[10] == 0xFF &&
+          raw[11] == 0xFF;
+      if (isV4Mapped) {
+        final a = raw[12];
+        final b = raw[13];
+        if (a == 0 || a == 10 || a == 127) return true;
+        if (a == 169 && b == 254) return true;
+        if (a == 172 && b >= 16 && b <= 31) return true;
+        if (a == 192 && b == 168) return true;
+      }
     }
     return false;
+  }
+
+  /// 线性时间通配符匹配（仅支持 `*` 匹配任意长度子串），避免正则多 `*` 回溯导致的 ReDoS。
+  static bool _matchesGlobLinear(String pattern, String input) {
+    var pIdx = 0;
+    var sIdx = 0;
+    var starIdx = -1;
+    var matchIdx = 0;
+
+    while (sIdx < input.length) {
+      if (pIdx < pattern.length && pattern.codeUnitAt(pIdx) == input.codeUnitAt(sIdx)) {
+        pIdx++;
+        sIdx++;
+      } else if (pIdx < pattern.length && pattern.codeUnitAt(pIdx) == 0x2A /* * */) {
+        starIdx = pIdx++;
+        matchIdx = sIdx;
+      } else if (starIdx != -1) {
+        pIdx = starIdx + 1;
+        sIdx = ++matchIdx;
+      } else {
+        return false;
+      }
+    }
+    while (pIdx < pattern.length && pattern.codeUnitAt(pIdx) == 0x2A /* * */) {
+      pIdx++;
+    }
+    return pIdx == pattern.length;
   }
 
   /// 检查目标主机/端口是否命中系统绕过规则。
@@ -330,10 +370,21 @@ class SystemProxyConfig {
         pattern = pattern.substring(0, slashIdx);
       }
 
-      // 处理可选端口后缀（排除裸 IPv6 地址）
+      // 处理带方括号的 IPv6 规则（支持 `[::1]` 与 `[2001:db8::1]:8080`）或普通 host:port
       int? rulePort;
-      if (!pattern.startsWith('[') &&
-          pattern.indexOf(':') == pattern.lastIndexOf(':') &&
+      if (pattern.startsWith('[')) {
+        final closeBracket = pattern.indexOf(']');
+        if (closeBracket > 1) {
+          final afterBracket = pattern.substring(closeBracket + 1);
+          if (afterBracket.startsWith(':')) {
+            final parsedPort = int.tryParse(afterBracket.substring(1));
+            if (parsedPort != null) {
+              rulePort = parsedPort;
+            }
+          }
+          pattern = pattern.substring(1, closeBracket);
+        }
+      } else if (pattern.indexOf(':') == pattern.lastIndexOf(':') &&
           pattern.contains(':')) {
         final colonIdx = pattern.lastIndexOf(':');
         final parsedPort = int.tryParse(pattern.substring(colonIdx + 1));
@@ -353,8 +404,7 @@ class SystemProxyConfig {
       }
 
       if (pattern.contains('*')) {
-        final escaped = RegExp.escape(pattern).replaceAll(r'\*', '.*');
-        if (RegExp('^$escaped\$').hasMatch(host)) return true;
+        if (_matchesGlobLinear(pattern, host)) return true;
         continue;
       }
 

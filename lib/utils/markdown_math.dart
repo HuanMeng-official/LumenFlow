@@ -8,6 +8,9 @@ import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:markdown/markdown.dart' as md;
 import 'package:url_launcher/url_launcher.dart';
 
+import '../ai/providers/markdown_image_stream_extractor.dart'
+    show detectRasterImageMimeType;
+
 final RegExp _invalidHostCharsPattern = RegExp(r'[\s*<>"`{}|\\^]');
 
 /// 仅放行允许外部打开的安全协议（防止 AI 输出 file://、javascript: 等危险链接）。
@@ -476,6 +479,63 @@ class MathMarkdownBody extends StatelessWidget {
   }
 }
 
+const int _maxInlineMarkdownDataImageBytes = 4 * 1024 * 1024;
+
+Widget _buildSafeMarkdownImage(Uri uri, String? title, String? rawAlt) {
+  final scheme = uri.scheme.toLowerCase();
+  final alt = (rawAlt ?? title ?? '').trim();
+
+  // 1. 内联 data:image/*（仅放行合法栅格图且严格限制体积，杜绝 OOM 与 SVG/文本伪装）。
+  if (scheme == 'data') {
+    final data = uri.data;
+    if (data != null && data.mimeType.toLowerCase().startsWith('image/')) {
+      try {
+        final bytes = data.contentAsBytes();
+        if (bytes.isNotEmpty &&
+            bytes.length <= _maxInlineMarkdownDataImageBytes &&
+            detectRasterImageMimeType(bytes) != null) {
+          return Image.memory(
+            bytes,
+            fit: BoxFit.contain,
+            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+          );
+        }
+      } catch (_) {}
+    }
+    return const SizedBox.shrink();
+  }
+
+  // 2. 远程 http(s) 图片：禁止零点击自动发起 Image.network（阻断提示词注入数据外泄与盲 SSRF），
+  //    改为可点击外链占位，由用户显式点击后再经 parseSafeExternalUri 打开。
+  if (scheme == 'http' || scheme == 'https') {
+    final safeUri = parseSafeExternalUri(uri.toString());
+    if (safeUri == null) return const SizedBox.shrink();
+    final label = alt.isNotEmpty ? '$alt (${safeUri.host})' : safeUri.host;
+    return GestureDetector(
+      onTap: () => unawaited(launchExternalMarkdownLink(safeUri.toString())),
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: const Color(0x14888888),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: const Color(0x33888888), width: 0.75),
+        ),
+        child: Text(
+          '[$label]',
+          style: const TextStyle(
+            fontSize: 13,
+            decoration: TextDecoration.underline,
+          ),
+        ),
+      ),
+    );
+  }
+
+  // 3. 严禁自动加载 file://、resource:、smb:// 或任意本地路径，防止本地图片读取与 Windows UNC NTLM 泄露。
+  return const SizedBox.shrink();
+}
+
 Widget _buildSingleMarkdownBody({
   required String data,
   required Map<String, MarkdownElementBuilder> builders,
@@ -490,6 +550,7 @@ Widget _buildSingleMarkdownBody({
     inlineSyntaxes: hasMath ? mathInlineSyntaxes(math) : const [],
     blockSyntaxes: hasMath ? mathBlockSyntaxes(math) : const [],
     builders: hasMath ? {...builders, ...mathMarkdownBuilders()} : builders,
+    imageBuilder: _buildSafeMarkdownImage,
     styleSheet: effectiveStyleSheet,
     onTapLink:
         onTapLink ??

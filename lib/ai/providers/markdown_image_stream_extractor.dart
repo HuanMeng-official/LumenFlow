@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
@@ -8,10 +7,12 @@ import 'package:http/http.dart' as http;
 import '../contracts/ai_stream_event.dart';
 import '../contracts/cancellation_token.dart';
 import '../transport/http_stream_utils.dart';
+import '../transport/ssrf_guard.dart';
 import 'image_generation_support.dart';
 
 const int _maxRelayImageBytes = 25 * 1024 * 1024;
 const Duration _relayImageDownloadTimeout = Duration(seconds: 30);
+const int _maxRelayImageRedirects = 5;
 
 /// 识别常见中转站（New-API / One-API / OpenRouter 等）通过 /chat/completions 或
 /// /responses 在 Markdown 正文中吐图的生图模型名。
@@ -81,50 +82,21 @@ bool _looksLikeImageUrl(Uri uri) {
       path.endsWith('.gif');
 }
 
-bool _isPrivateOrLocalAddress(InternetAddress addr) {
-  if (addr.isLoopback || addr.isLinkLocal || addr.isMulticast) return true;
-  if (addr.type == InternetAddressType.IPv4) {
-    final b = addr.rawAddress;
-    if (b[0] == 10) return true;
-    if (b[0] == 127) return true;
-    if (b[0] == 172 && b[1] >= 16 && b[1] <= 31) return true;
-    if (b[0] == 192 && b[1] == 168) return true;
-    if (b[0] == 169 && b[1] == 254) return true;
-    if (b[0] == 0) return true;
-  } else if (addr.type == InternetAddressType.IPv6) {
-    final b = addr.rawAddress;
-    // fc00::/7 Unique Local Address
-    if ((b[0] & 0xFE) == 0xFC) return true;
-  }
-  return false;
-}
-
-bool _isHostAllowedForImageDownload(Uri imageUri, String requestEndpoint) {
-  final host = imageUri.host.trim().toLowerCase();
-  if (host.isEmpty) return false;
+Future<bool> _isHostAllowedForImageDownload(
+  Uri imageUri,
+  String requestEndpoint,
+) {
   final endpointUri = Uri.tryParse(requestEndpoint.trim());
-  final endpointHost = endpointUri?.host.trim().toLowerCase() ?? '';
-  // 允许与用户所配中转站同主机的本地/内网地址（如自建 New-API / ComfyUI），拦截无关内网 SSRF。
-  if (endpointHost.isNotEmpty && host == endpointHost) {
-    return true;
-  }
-  if (host == 'localhost' || host.endsWith('.local')) {
-    return false;
-  }
-  final parsedIp = InternetAddress.tryParse(host);
-  if (parsedIp != null && _isPrivateOrLocalAddress(parsedIp)) {
-    return false;
-  }
-  return true;
+  final endpointHost = endpointUri?.host.trim();
+  return SsrfGuard.isUriAllowed(imageUri, allowedHost: endpointHost);
 }
 
 /// 包装上游流式事件，拦截中转站文本流中夹带的 Markdown 图像。
 ///
 /// 1. 内联 Base64 Data URI 图像：流式边收边缓冲，避免大段 Base64 文本刷屏，
 ///    收完后直接转为 [AIGeneratedImageEvent]。
-/// 2. 远程 HTTPS 图像链接：在非代码块区域内，对图像模型或明确图片直链安全下载并校验栅格魔数
-///    （PNG/JPEG/WebP/GIF），成功后转为本地 [AIGeneratedImageEvent]，失败或非栅格图（如 SVG 徽章）
-///    原样保留文本不丢失内容。
+/// 2. 远程 HTTPS 图像链接：仅在生图模型或与当前 API 端点同主机的地址下自动下载并校验栅格魔数
+///    （PNG/JPEG/WebP/GIF），避免普通对话模型被间接提示词注入诱导静默外发请求。
 Stream<AIStreamEvent> interceptRelayMarkdownImages(
   Stream<AIStreamEvent> source, {
   required String model,
@@ -132,8 +104,14 @@ Stream<AIStreamEvent> interceptRelayMarkdownImages(
   required http.Client Function() clientFactory,
   CancellationToken? cancellationToken,
 }) async* {
+  final isRelayImageModel = isRelayChatImageModel(model);
+  final endpointHost = SsrfGuard.normalizeHost(
+    Uri.tryParse(endpoint.trim())?.host ?? '',
+  );
   final extractor = _MarkdownImageStreamBuffer(
-    allowRemoteUrlsWithoutExtension: isRelayChatImageModel(model),
+    allowRemoteUrlsWithoutExtension: isRelayImageModel,
+    allowThirdPartyRemoteUrls: isRelayImageModel,
+    allowedRemoteHost: endpointHost,
   );
 
   Future<List<AIStreamEvent>> resolveSegments(
@@ -199,22 +177,47 @@ Future<({String base64Data, String mimeType})?> _downloadRelayImage({
   required http.Client Function() clientFactory,
   CancellationToken? cancellationToken,
 }) async {
-  final uri = Uri.tryParse(url.trim());
-  if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https')) {
-    return null;
-  }
-  if (!_isHostAllowedForImageDownload(uri, requestEndpoint)) {
+  var currentUri = Uri.tryParse(url.trim());
+  if (currentUri == null ||
+      (currentUri.scheme != 'http' && currentUri.scheme != 'https')) {
     return null;
   }
 
+  final deadline = DateTime.now().add(_relayImageDownloadTimeout);
   final client = clientFactory();
   final removeCancel = cancellationToken?.addListener(client.close);
   try {
-    final req = http.Request('GET', uri)..followRedirects = true;
-    final resp = await raceWithCancellation(
-      client.send(req).timeout(_relayImageDownloadTimeout),
-      cancellationToken,
-    );
+    http.StreamedResponse? resp;
+    for (var hop = 0; hop <= _maxRelayImageRedirects; hop++) {
+      if (!await _isHostAllowedForImageDownload(currentUri!, requestEndpoint)) {
+        return null;
+      }
+      final remaining = deadline.difference(DateTime.now());
+      if (remaining <= Duration.zero) return null;
+
+      final req = http.Request('GET', currentUri)..followRedirects = false;
+      final candidate = await raceWithCancellation(
+        client.send(req).timeout(remaining),
+        cancellationToken,
+      );
+      if (candidate.statusCode == 301 ||
+          candidate.statusCode == 302 ||
+          candidate.statusCode == 303 ||
+          candidate.statusCode == 307 ||
+          candidate.statusCode == 308) {
+        final location = candidate.headers['location']?.trim() ?? '';
+        drainAndIgnore(candidate.stream);
+        if (location.isEmpty || hop == _maxRelayImageRedirects) return null;
+        final nextUri = currentUri.resolve(location);
+        if (nextUri.scheme != 'http' && nextUri.scheme != 'https') return null;
+        currentUri = nextUri;
+        continue;
+      }
+      resp = candidate;
+      break;
+    }
+
+    if (resp == null) return null;
     if (resp.statusCode != 200) {
       drainAndIgnore(resp.stream);
       return null;
@@ -233,12 +236,26 @@ Future<({String base64Data, String mimeType})?> _downloadRelayImage({
     }
 
     final bytesBuilder = BytesBuilder(copy: false);
-    await for (final chunk in resp.stream.timeout(_relayImageDownloadTimeout)) {
-      if (bytesBuilder.length + chunk.length > _maxRelayImageBytes) {
-        return null;
+    final iterator = StreamIterator<List<int>>(resp.stream);
+    try {
+      while (true) {
+        final remaining = deadline.difference(DateTime.now());
+        if (remaining <= Duration.zero) return null;
+        final hasNext = await raceWithCancellation(
+          iterator.moveNext().timeout(remaining),
+          cancellationToken,
+        );
+        if (!hasNext) break;
+        final chunk = iterator.current;
+        if (bytesBuilder.length + chunk.length > _maxRelayImageBytes) {
+          return null;
+        }
+        bytesBuilder.add(chunk);
       }
-      bytesBuilder.add(chunk);
+    } finally {
+      unawaited(iterator.cancel().catchError((Object _) {}));
     }
+
     final bytes = bytesBuilder.takeBytes();
     final detectedMime = detectRasterImageMimeType(bytes);
     if (detectedMime == null) return null;
@@ -285,9 +302,13 @@ class _RemoteImageSegment extends _ExtractedSegment {
 class _MarkdownImageStreamBuffer {
   _MarkdownImageStreamBuffer({
     required this.allowRemoteUrlsWithoutExtension,
+    required this.allowThirdPartyRemoteUrls,
+    required this.allowedRemoteHost,
   });
 
   final bool allowRemoteUrlsWithoutExtension;
+  final bool allowThirdPartyRemoteUrls;
+  final String allowedRemoteHost;
 
   final StringBuffer _pending = StringBuffer();
   bool _inFencedCode = false;
@@ -529,9 +550,16 @@ class _MarkdownImageStreamBuffer {
     // 支持带可选标题的 Markdown 图像链接语法。
     final target = rawTarget.split(RegExp(r'\s+')).first.trim();
     final uri = Uri.tryParse(target);
+    final normalizedHost = uri == null
+        ? ''
+        : SsrfGuard.normalizeHost(uri.host);
+    final hostEligible =
+        allowThirdPartyRemoteUrls ||
+        (allowedRemoteHost.isNotEmpty && normalizedHost == allowedRemoteHost);
     if (uri != null &&
         (uri.scheme == 'http' || uri.scheme == 'https') &&
-        uri.host.isNotEmpty &&
+        normalizedHost.isNotEmpty &&
+        hostEligible &&
         (allowRemoteUrlsWithoutExtension || _looksLikeImageUrl(uri))) {
       return (
         needMoreData: false,

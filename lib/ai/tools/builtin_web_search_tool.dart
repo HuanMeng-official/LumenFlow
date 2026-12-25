@@ -2,6 +2,7 @@ import 'package:http/http.dart' as http;
 
 import '../contracts/ai_tool.dart';
 import '../contracts/ai_tool_executor.dart';
+import '../contracts/cancellation_token.dart';
 import 'local_web_search_client.dart';
 
 export 'local_web_parser.dart'
@@ -11,7 +12,7 @@ export 'local_web_search_client.dart'
 export 'web_search_config.dart' show WebSearchConfig, WebSearchEngineType;
 
 /// 内置本地联网搜索工具（支持可配置多搜索引擎并发检索与 RRF 融合）。
-class BuiltInWebSearchTool implements AIToolExecutor {
+class BuiltInWebSearchTool implements CancellableToolExecutor {
   BuiltInWebSearchTool({
     this.enabled = true,
     http.Client? client,
@@ -61,7 +62,16 @@ class BuiltInWebSearchTool implements AIToolExecutor {
   List<AIToolDefinition> get tools => enabled ? const [definition] : const [];
 
   @override
-  Future<AIToolResult> execute(AIToolCall call) async {
+  Future<AIToolResult> execute(AIToolCall call) {
+    return executeCancellable(call);
+  }
+
+  @override
+  Future<AIToolResult> executeCancellable(
+    AIToolCall call, {
+    CancellationToken? cancellationToken,
+  }) async {
+    cancellationToken?.throwIfCancelled();
     final query = call.arguments['query']?.toString() ?? '';
     final rawCount = call.arguments['count'];
     final count = (rawCount is num && rawCount.isFinite)
@@ -70,7 +80,11 @@ class BuiltInWebSearchTool implements AIToolExecutor {
               LocalWebSearchClient.defaultSearchCount);
 
     try {
-      final result = await _client.search(query: query, count: count);
+      final result = await _client.search(
+        query: query,
+        count: count,
+        cancellationToken: cancellationToken,
+      );
       return AIToolResult(
         toolCallId: call.id,
         name: call.name,
@@ -88,7 +102,7 @@ class BuiltInWebSearchTool implements AIToolExecutor {
 }
 
 /// 内置本地网页正文抓取工具（纯 Dart 抓取 + 自动重定向 + 四步法清洗，无需 API Key）。
-class BuiltInWebFetchTool implements AIToolExecutor {
+class BuiltInWebFetchTool implements CancellableToolExecutor {
   BuiltInWebFetchTool({
     this.enabled = true,
     http.Client? client,
@@ -134,10 +148,22 @@ class BuiltInWebFetchTool implements AIToolExecutor {
   List<AIToolDefinition> get tools => enabled ? const [definition] : const [];
 
   @override
-  Future<AIToolResult> execute(AIToolCall call) async {
+  Future<AIToolResult> execute(AIToolCall call) {
+    return executeCancellable(call);
+  }
+
+  @override
+  Future<AIToolResult> executeCancellable(
+    AIToolCall call, {
+    CancellationToken? cancellationToken,
+  }) async {
+    cancellationToken?.throwIfCancelled();
     final url = call.arguments['url']?.toString() ?? '';
     try {
-      final result = await _client.fetch(url: url);
+      final result = await _client.fetch(
+        url: url,
+        cancellationToken: cancellationToken,
+      );
       final buffer = StringBuffer();
       if (result.title.isNotEmpty) {
         buffer.writeln('标题: ${result.title}');

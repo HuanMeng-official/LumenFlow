@@ -7,6 +7,9 @@ import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
 
+import '../contracts/cancellation_token.dart';
+import '../transport/http_stream_utils.dart';
+import '../transport/ssrf_guard.dart';
 import 'extra_root_ca_certs.dart';
 import 'local_web_parser.dart';
 import 'web_search_config.dart';
@@ -126,7 +129,9 @@ class LocalWebSearchClient {
   Future<({List<LocalSearchHit> hits, String formattedText})> search({
     required String query,
     int count = defaultSearchCount,
+    CancellationToken? cancellationToken,
   }) async {
+    cancellationToken?.throwIfCancelled();
     final trimmedQuery = query.trim();
     if (trimmedQuery.isEmpty) {
       throw const LocalWebSearchException('搜索关键词不能为空。');
@@ -149,9 +154,11 @@ class LocalWebSearchClient {
           engine: engine,
           query: trimmedQuery,
           count: clampedCount,
+          cancellationToken: cancellationToken,
         ),
       ),
     );
+    cancellationToken?.throwIfCancelled();
 
     final payloads = rawPayloads.whereType<RawSearchEnginePayload>().toList(
       growable: false,
@@ -178,8 +185,10 @@ class LocalWebSearchClient {
     required WebSearchEngineType engine,
     required String query,
     required int count,
+    CancellationToken? cancellationToken,
   }) async {
     try {
+      cancellationToken?.throwIfCancelled();
       switch (engine) {
         case WebSearchEngineType.bing:
           final uri = Uri.https('cn.bing.com', '/search', <String, String>{
@@ -217,7 +226,7 @@ class LocalWebSearchClient {
             'utf8': '1',
             'format': 'json',
           });
-          final fetched = await _sendBoundedRequest(
+          final fetched = await _sendBoundedRequestWithSafeRedirects(
             'GET',
             uri,
             headers: const <String, String>{
@@ -226,7 +235,7 @@ class LocalWebSearchClient {
             },
             timeout: searchTimeout,
             maxBytes: defaultMaxSearchHtmlBytes,
-            followRedirects: true,
+            cancellationToken: cancellationToken,
           );
           if (fetched.statusCode != 200) return null;
           return RawSearchEnginePayload(
@@ -384,15 +393,16 @@ class LocalWebSearchClient {
 
   Future<RawSearchEnginePayload?> _fetchDirectHtmlEngine(
     WebSearchEngineType engine,
-    Uri uri,
-  ) async {
-    final fetched = await _sendBoundedRequest(
+    Uri uri, {
+    CancellationToken? cancellationToken,
+  }) async {
+    final fetched = await _sendBoundedRequestWithSafeRedirects(
       'GET',
       uri,
       headers: defaultHeaders,
       timeout: searchTimeout,
       maxBytes: defaultMaxSearchHtmlBytes,
-      followRedirects: true,
+      cancellationToken: cancellationToken,
     );
     if (fetched.statusCode != 200) return null;
     return RawSearchEnginePayload(
@@ -410,15 +420,20 @@ class LocalWebSearchClient {
     required Uri uri,
     required Map<String, String> headers,
     List<int>? bodyBytes,
+    CancellationToken? cancellationToken,
   }) async {
-    final fetched = await _sendBoundedRequest(
+    final allowedHost = engine == WebSearchEngineType.searxng
+        ? uri.host
+        : null;
+    final fetched = await _sendBoundedRequestWithSafeRedirects(
       method,
       uri,
       headers: headers,
       bodyBytes: bodyBytes,
       timeout: apiSearchTimeout,
       maxBytes: defaultMaxSearchHtmlBytes,
-      followRedirects: true,
+      allowedHost: allowedHost,
+      cancellationToken: cancellationToken,
     );
     if (fetched.statusCode < 200 || fetched.statusCode >= 300) return null;
     return RawSearchEnginePayload(
@@ -430,9 +445,113 @@ class LocalWebSearchClient {
     );
   }
 
+  static const Set<String> _sensitiveRedirectHeaders = <String>{
+    'authorization',
+    'x-api-key',
+    'x-subscription-token',
+    'x-goog-api-key',
+    'cookie',
+  };
+
+  Future<
+    ({
+      int statusCode,
+      Uint8List bytes,
+      String? contentType,
+      String? locationHeader,
+      String? setCookieHeader,
+    })
+  >
+  _sendBoundedRequestWithSafeRedirects(
+    String method,
+    Uri initialUri, {
+    Map<String, String> headers = defaultHeaders,
+    List<int>? bodyBytes,
+    required Duration timeout,
+    required int maxBytes,
+    String? allowedHost,
+    CancellationToken? cancellationToken,
+  }) async {
+    var currentUri = initialUri;
+    var currentMethod = method;
+    var currentBody = bodyBytes;
+    var currentHeaders = Map<String, String>.from(headers);
+    final deadline = DateTime.now().add(timeout);
+
+    for (var hop = 0; hop <= maxRedirects; hop++) {
+      cancellationToken?.throwIfCancelled();
+      final allowed = await SsrfGuard.isUriAllowed(
+        currentUri,
+        allowedHost: allowedHost,
+      );
+      if (!allowed) {
+        throw LocalWebSearchException(
+          'Refusing to fetch private or local network address: ${currentUri.host}.',
+        );
+      }
+      final remaining = deadline.difference(DateTime.now());
+      if (remaining <= Duration.zero) {
+        throw const LocalWebSearchException('网页读取超时，请尝试其他搜索结果链接。');
+      }
+
+      final resp = await _sendBoundedRequest(
+        currentMethod,
+        currentUri,
+        headers: currentHeaders,
+        bodyBytes: currentBody,
+        timeout: remaining,
+        maxBytes: maxBytes,
+        followRedirects: false,
+        cancellationToken: cancellationToken,
+      );
+      final status = resp.statusCode;
+      if (status == 301 ||
+          status == 302 ||
+          status == 303 ||
+          status == 307 ||
+          status == 308) {
+        final location = resp.locationHeader?.trim() ?? '';
+        if (location.isEmpty || hop == maxRedirects) {
+          return resp;
+        }
+        final nextUri = currentUri.resolve(location);
+        if (nextUri.scheme != 'http' && nextUri.scheme != 'https') {
+          throw LocalWebSearchException(
+            'Refusing unsafe redirect scheme: ${nextUri.scheme}.',
+          );
+        }
+        // 跨源重定向时剥离敏感认证请求头，防止 API Key 泄露给第三方重定向目标。
+        final sameOrigin =
+            nextUri.scheme == currentUri.scheme &&
+            nextUri.host.toLowerCase() == currentUri.host.toLowerCase() &&
+            nextUri.port == currentUri.port;
+        if (!sameOrigin) {
+          currentHeaders.removeWhere(
+            (key, _) => _sensitiveRedirectHeaders.contains(key.toLowerCase()),
+          );
+        }
+        if (status == 303 ||
+            ((status == 301 || status == 302) &&
+                currentMethod.toUpperCase() == 'POST')) {
+          currentMethod = 'GET';
+          currentBody = null;
+        }
+        currentUri = nextUri;
+        continue;
+      }
+      return resp;
+    }
+
+    throw const LocalWebSearchException('网页重定向次数过多，无法读取。');
+  }
+
   /// 读取单个网页正文（自动跟随重定向与会话 Cookie、12s 超时、2MB 上限、非网页拦截、多级清洗与移动端回退）。
   Future<({String finalUrl, String title, String content, bool truncated})>
-  fetch({required String url}) async {
+  fetch({
+    required String url,
+    CancellationToken? cancellationToken,
+  }) async {
+    cancellationToken?.throwIfCancelled();
     final trimmedUrl = url.trim();
     final validationError = validateFetchUrl(trimmedUrl);
     if (validationError != null) {
@@ -440,13 +559,21 @@ class LocalWebSearchClient {
     }
 
     final initialUri = Uri.parse(trimmedUrl);
+    if (!await SsrfGuard.isUriAllowed(initialUri)) {
+      throw LocalWebSearchException(
+        'Refusing to fetch private or local network address: ${initialUri.host}.',
+      );
+    }
+
     try {
       return await _fetchAndExtractOnce(
         initialUri,
         headers: defaultHeaders,
         timeout: fetchTimeout,
+        cancellationToken: cancellationToken,
       );
     } on _RetryableFetchFailure catch (primaryFailure) {
+      cancellationToken?.throwIfCancelled();
       /*
        * 仅对疑似反爬/桌面 SPA 空壳/403/406/418/429/503 尝试一次移动端 UA 回退，
        * 绝不重试 SSRF、超体积或非网页二进制文件拦截。
@@ -459,6 +586,7 @@ class LocalWebSearchClient {
           initialUri,
           headers: mobileFallbackHeaders,
           timeout: retryTimeout,
+          cancellationToken: cancellationToken,
         );
       } on _RetryableFetchFailure {
         throw LocalWebSearchException(primaryFailure.userMessage);
@@ -473,6 +601,7 @@ class LocalWebSearchClient {
     Uri initialUri, {
     required Map<String, String> headers,
     required Duration timeout,
+    CancellationToken? cancellationToken,
   }) async {
     final deadline = DateTime.now().add(timeout);
     final cookieJar = _RedirectCookieJar();
@@ -481,6 +610,7 @@ class LocalWebSearchClient {
       baseHeaders: headers,
       deadline: deadline,
       cookieJar: cookieJar,
+      cancellationToken: cancellationToken,
     );
     final contentType = fetched.contentType;
     if (!_isSupportedWebContentType(contentType)) {
@@ -522,6 +652,7 @@ class LocalWebSearchClient {
           deadline: deadline,
           cookieJar: cookieJar,
           initialReferer: _originReferer(Uri.tryParse(finalUrl)),
+          cancellationToken: cancellationToken,
         );
         if (!_isSupportedWebContentType(followed.contentType)) {
           break;
@@ -591,35 +722,7 @@ class LocalWebSearchClient {
   }
 
   static bool _isPrivateOrLocalHost(String rawHost) {
-    final host = rawHost.trim().toLowerCase();
-    if (host.isEmpty) return true;
-    if (host == 'localhost' ||
-        host == 'ip6-localhost' ||
-        host.endsWith('.localhost') ||
-        host.endsWith('.local') ||
-        host.endsWith('.internal')) {
-      return true;
-    }
-
-    final ip = InternetAddress.tryParse(host);
-    if (ip == null) return false;
-
-    if (ip.isLoopback || ip.isLinkLocal || ip.isMulticast) return true;
-    final raw = ip.rawAddress;
-    if (ip.type == InternetAddressType.IPv4 && raw.length == 4) {
-      final a = raw[0];
-      final b = raw[1];
-      if (a == 0 || a == 10 || a == 127) return true;
-      if (a == 169 && b == 254) return true;
-      if (a == 172 && b >= 16 && b <= 31) return true;
-      if (a == 192 && b == 168) return true;
-      if (a == 100 && b >= 64 && b <= 127) return true; // CGNAT
-    } else if (ip.type == InternetAddressType.IPv6 && raw.length == 16) {
-      // Unique local fc00::/7 or unspecified ::
-      if ((raw[0] & 0xFE) == 0xFC) return true;
-      if (raw.every((byte) => byte == 0)) return true;
-    }
-    return false;
+    return SsrfGuard.isPrivateOrLocalHostLiteral(rawHost);
   }
 
   Future<({Uint8List bytes, String? contentType, String finalUrl})>
@@ -629,11 +732,18 @@ class LocalWebSearchClient {
     required DateTime deadline,
     required _RedirectCookieJar cookieJar,
     String? initialReferer,
+    CancellationToken? cancellationToken,
   }) async {
     var currentUri = initialUri;
     var currentReferer = initialReferer;
 
     for (var hop = 0; hop <= maxRedirects; hop++) {
+      cancellationToken?.throwIfCancelled();
+      if (!await SsrfGuard.isUriAllowed(currentUri)) {
+        throw LocalWebSearchException(
+          'Refusing to fetch private or local network address: ${currentUri.host}.',
+        );
+      }
       final remaining = deadline.difference(DateTime.now());
       if (remaining <= Duration.zero) {
         throw const LocalWebSearchException('网页读取超时，请尝试其他搜索结果链接。');
@@ -661,6 +771,7 @@ class LocalWebSearchClient {
         maxBytes: maxFetchBytes,
         followRedirects: false,
         enforceWebContentType: true,
+        cancellationToken: cancellationToken,
       );
 
       cookieJar.storeFromHeader(currentUri, response.setCookieHeader);
@@ -749,6 +860,7 @@ class LocalWebSearchClient {
     required int maxBytes,
     required bool followRedirects,
     bool enforceWebContentType = false,
+    CancellationToken? cancellationToken,
   }) {
     return _sendBoundedRequest(
       'GET',
@@ -758,6 +870,7 @@ class LocalWebSearchClient {
       maxBytes: maxBytes,
       followRedirects: followRedirects,
       enforceWebContentType: enforceWebContentType,
+      cancellationToken: cancellationToken,
     );
   }
 
@@ -779,8 +892,23 @@ class LocalWebSearchClient {
     required int maxBytes,
     required bool followRedirects,
     bool enforceWebContentType = false,
+    CancellationToken? cancellationToken,
   }) async {
-    final request = http.Request(method, uri)
+    cancellationToken?.throwIfCancelled();
+    final deadline = DateTime.now().add(timeout);
+    final abortCompleter = Completer<void>();
+    void abortRequest() {
+      if (!abortCompleter.isCompleted) {
+        abortCompleter.complete();
+      }
+    }
+
+    final removeCancel = cancellationToken?.addListener(abortRequest);
+    final request = http.AbortableRequest(
+      method,
+      uri,
+      abortTrigger: abortCompleter.future,
+    )
       ..followRedirects = followRedirects
       ..maxRedirects = maxRedirects;
     request.headers.addAll(headers);
@@ -790,107 +918,140 @@ class LocalWebSearchClient {
 
     final http.StreamedResponse streamed;
     try {
-      streamed = await _client.send(request).timeout(timeout);
+      final sendFuture = _client.send(request);
+      streamed = await raceWithCancellation(
+        sendFuture.timeout(
+          timeout,
+          onTimeout: () {
+            abortRequest();
+            unawaited(
+              sendFuture
+                  .then((lateResp) => _drainOrCancelQuietly(lateResp.stream))
+                  .catchError((Object _) {}),
+            );
+            throw TimeoutException('HTTP headers timed out');
+          },
+        ),
+        cancellationToken,
+      );
     } on TimeoutException {
+      removeCancel?.call();
       throw const LocalWebSearchException('网页读取超时，请尝试其他搜索结果链接。');
     } catch (error) {
+      removeCancel?.call();
+      if (cancellationToken?.isCancelled ?? false) {
+        rethrow;
+      }
       throw LocalWebSearchException('网络请求失败：$error');
     }
 
-    final status = streamed.statusCode;
-    final contentType = streamed.headers['content-type'];
-    final location = streamed.headers['location'];
-    final setCookie = streamed.headers['set-cookie'];
+    try {
+      final status = streamed.statusCode;
+      final contentType = streamed.headers['content-type'];
+      final location = streamed.headers['location'];
+      final setCookie = streamed.headers['set-cookie'];
 
-    // 重定向响应无需读取响应体，直接取消流
-    if (!followRedirects &&
-        (status == 301 ||
-            status == 302 ||
-            status == 303 ||
-            status == 307 ||
-            status == 308)) {
-      await _drainOrCancelQuietly(streamed.stream);
+      // 重定向响应无需读取响应体，直接取消流
+      if (!followRedirects &&
+          (status == 301 ||
+              status == 302 ||
+              status == 303 ||
+              status == 307 ||
+              status == 308)) {
+        await _drainOrCancelQuietly(streamed.stream);
+        return (
+          statusCode: status,
+          bytes: Uint8List(0),
+          contentType: contentType,
+          locationHeader: location,
+          setCookieHeader: setCookie,
+        );
+      }
+
+      if (enforceWebContentType &&
+          status >= 200 &&
+          status < 300 &&
+          !_isSupportedWebContentType(contentType)) {
+        await _drainOrCancelQuietly(streamed.stream);
+        throw LocalWebSearchException(
+          '不支持的非网页文件${contentType != null && contentType.isNotEmpty ? '（$contentType）' : ''}。',
+        );
+      }
+
+      final declaredLength = streamed.contentLength;
+      if (declaredLength != null && declaredLength > maxBytes) {
+        await _drainOrCancelQuietly(streamed.stream);
+        throw LocalWebSearchException(
+          '网页体积超过 ${maxBytes ~/ (1024 * 1024)} MB 限制，已中止读取。',
+        );
+      }
+
+      final builder = BytesBuilder(copy: false);
+      final remainingForBody = deadline.difference(DateTime.now());
+      if (remainingForBody <= Duration.zero) {
+        await _drainOrCancelQuietly(streamed.stream);
+        throw const LocalWebSearchException('网页读取超时，请尝试其他搜索结果链接。');
+      }
+
+      final completer = Completer<Uint8List>();
+      late StreamSubscription<List<int>> sub;
+
+      sub = streamed.stream.listen(
+        (chunk) {
+          if (completer.isCompleted) return;
+          if (DateTime.now().isAfter(deadline)) {
+            unawaited(sub.cancel());
+            completer.completeError(
+              const LocalWebSearchException('网页读取超时，请尝试其他搜索结果链接。'),
+            );
+            return;
+          }
+          if (builder.length + chunk.length > maxBytes) {
+            unawaited(sub.cancel());
+            completer.completeError(
+              LocalWebSearchException(
+                '网页体积超过 ${maxBytes ~/ (1024 * 1024)} MB 限制，已中止读取。',
+              ),
+            );
+            return;
+          }
+          builder.add(chunk);
+        },
+        onError: (Object error, StackTrace stackTrace) {
+          if (!completer.isCompleted) {
+            completer.completeError(LocalWebSearchException('网络读取失败：$error'));
+          }
+        },
+        onDone: () {
+          if (!completer.isCompleted) {
+            completer.complete(builder.takeBytes());
+          }
+        },
+        cancelOnError: true,
+      );
+
+      final bytes = await raceWithCancellation(
+        completer.future.timeout(
+          remainingForBody,
+          onTimeout: () {
+            abortRequest();
+            unawaited(sub.cancel());
+            throw const LocalWebSearchException('网页读取超时，请尝试其他搜索结果链接。');
+          },
+        ),
+        cancellationToken,
+      );
+
       return (
         statusCode: status,
-        bytes: Uint8List(0),
+        bytes: bytes,
         contentType: contentType,
         locationHeader: location,
         setCookieHeader: setCookie,
       );
+    } finally {
+      removeCancel?.call();
     }
-
-    if (enforceWebContentType &&
-        status >= 200 &&
-        status < 300 &&
-        !_isSupportedWebContentType(contentType)) {
-      await _drainOrCancelQuietly(streamed.stream);
-      throw LocalWebSearchException(
-        '不支持的非网页文件${contentType != null && contentType.isNotEmpty ? '（$contentType）' : ''}。',
-      );
-    }
-
-    final declaredLength = streamed.contentLength;
-    if (declaredLength != null && declaredLength > maxBytes) {
-      await _drainOrCancelQuietly(streamed.stream);
-      throw LocalWebSearchException(
-        '网页体积超过 ${maxBytes ~/ (1024 * 1024)} MB 限制，已中止读取。',
-      );
-    }
-
-    final builder = BytesBuilder(copy: false);
-    final deadline = DateTime.now().add(timeout);
-    final completer = Completer<Uint8List>();
-    late StreamSubscription<List<int>> sub;
-
-    sub = streamed.stream.listen(
-      (chunk) {
-        if (completer.isCompleted) return;
-        if (DateTime.now().isAfter(deadline)) {
-          unawaited(sub.cancel());
-          completer.completeError(
-            const LocalWebSearchException('网页读取超时，请尝试其他搜索结果链接。'),
-          );
-          return;
-        }
-        if (builder.length + chunk.length > maxBytes) {
-          unawaited(sub.cancel());
-          completer.completeError(
-            LocalWebSearchException(
-              '网页体积超过 ${maxBytes ~/ (1024 * 1024)} MB 限制，已中止读取。',
-            ),
-          );
-          return;
-        }
-        builder.add(chunk);
-      },
-      onError: (Object error, StackTrace stackTrace) {
-        if (!completer.isCompleted) {
-          completer.completeError(LocalWebSearchException('网络读取失败：$error'));
-        }
-      },
-      onDone: () {
-        if (!completer.isCompleted) {
-          completer.complete(builder.takeBytes());
-        }
-      },
-      cancelOnError: true,
-    );
-
-    final bytes = await completer.future.timeout(
-      timeout,
-      onTimeout: () {
-        unawaited(sub.cancel());
-        throw const LocalWebSearchException('网页读取超时，请尝试其他搜索结果链接。');
-      },
-    );
-
-    return (
-      statusCode: status,
-      bytes: bytes,
-      contentType: contentType,
-      locationHeader: location,
-      setCookieHeader: setCookie,
-    );
   }
 
   static Future<void> _drainOrCancelQuietly(http.ByteStream stream) async {
@@ -995,27 +1156,43 @@ class _RedirectCookieJar {
 
       var domain = sourceHost;
       var hostOnly = true;
+      var secure = false;
+      var cookiePath = '/';
       for (var i = 1; i < parts.length; i++) {
         final attr = parts[i].trim();
+        if (attr.isEmpty) continue;
         final attrEq = attr.indexOf('=');
-        if (attrEq <= 0) continue;
+        if (attrEq <= 0) {
+          if (attr.toLowerCase() == 'secure') {
+            secure = true;
+          }
+          continue;
+        }
         final attrKey = attr.substring(0, attrEq).trim().toLowerCase();
+        final attrVal = attr.substring(attrEq + 1).trim();
         if (attrKey == 'domain') {
-          final rawDomain = attr.substring(attrEq + 1).trim().toLowerCase();
-          final normalized = rawDomain.startsWith('.')
-              ? rawDomain.substring(1)
-              : rawDomain;
+          final normalized = attrVal.toLowerCase().startsWith('.')
+              ? attrVal.toLowerCase().substring(1)
+              : attrVal.toLowerCase();
+          // 拒绝公共多级后缀（如 .co.uk / .com.cn）及单级 TLD，防止跨站 Cookie 泄露。
           if (normalized.isNotEmpty &&
               normalized.contains('.') &&
+              !_commonMultiLabelPublicSuffixes.contains(normalized) &&
               (sourceHost == normalized || sourceHost.endsWith('.$normalized'))) {
             domain = normalized;
             hostOnly = false;
           }
+        } else if (attrKey == 'path' && attrVal.startsWith('/')) {
+          cookiePath = attrVal;
         }
       }
 
       _cookies.removeWhere(
-        (c) => c.name == name && c.domain == domain && c.hostOnly == hostOnly,
+        (c) =>
+            c.name == name &&
+            c.domain == domain &&
+            c.hostOnly == hostOnly &&
+            c.path == cookiePath,
       );
       _cookies.add(
         _ScopedCookie(
@@ -1023,6 +1200,8 @@ class _RedirectCookieJar {
           value: value,
           domain: domain,
           hostOnly: hostOnly,
+          secure: secure,
+          path: cookiePath,
         ),
       );
       if (_cookies.length > 32) {
@@ -1031,15 +1210,45 @@ class _RedirectCookieJar {
     }
   }
 
+  static const Set<String> _commonMultiLabelPublicSuffixes = <String>{
+    'co.uk',
+    'org.uk',
+    'gov.uk',
+    'ac.uk',
+    'com.cn',
+    'net.cn',
+    'org.cn',
+    'gov.cn',
+    'edu.cn',
+    'com.hk',
+    'com.tw',
+    'co.jp',
+    'ne.jp',
+    'or.jp',
+    'com.au',
+    'com.sg',
+    'co.kr',
+    'com.br',
+  };
+
   String? headerFor(Uri uri) {
     if (_cookies.isEmpty) return null;
     final host = uri.host.toLowerCase();
+    final isHttps = uri.scheme.toLowerCase() == 'https';
+    final reqPath = uri.path.isEmpty ? '/' : uri.path;
     final matched = <String>[];
     for (final cookie in _cookies) {
+      if (cookie.secure && !isHttps) continue;
       final matchesHost = cookie.hostOnly
           ? host == cookie.domain
           : (host == cookie.domain || host.endsWith('.${cookie.domain}'));
-      if (matchesHost) {
+      if (!matchesHost) continue;
+      final matchesPath =
+          reqPath == cookie.path ||
+          (cookie.path.endsWith('/')
+              ? reqPath.startsWith(cookie.path)
+              : reqPath.startsWith('${cookie.path}/'));
+      if (matchesPath) {
         matched.add('${cookie.name}=${cookie.value}');
       }
     }
@@ -1053,10 +1262,14 @@ class _ScopedCookie {
     required this.value,
     required this.domain,
     required this.hostOnly,
+    required this.secure,
+    required this.path,
   });
 
   final String name;
   final String value;
   final String domain;
   final bool hostOnly;
+  final bool secure;
+  final String path;
 }
