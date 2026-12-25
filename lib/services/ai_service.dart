@@ -14,7 +14,7 @@ import '../ai/mcp/mcp_client.dart';
 import '../ai/mcp/mcp_models.dart';
 import '../ai/mcp/mcp_tool_manager.dart';
 import '../ai/providers/ai_provider_factory.dart';
-import '../ai/providers/image_generation_support.dart';
+import '../ai/providers/image_generation_client.dart';
 import '../ai/tools/attachment_tool_context.dart';
 import '../ai/tools/builtin_calculator_tool.dart';
 import '../ai/tools/builtin_cross_chat_recall_tool.dart';

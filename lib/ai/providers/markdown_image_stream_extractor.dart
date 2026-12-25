@@ -8,7 +8,7 @@ import '../contracts/ai_stream_event.dart';
 import '../contracts/cancellation_token.dart';
 import '../transport/http_stream_utils.dart';
 import '../transport/ssrf_guard.dart';
-import 'image_generation_support.dart';
+import 'image_generation_client.dart';
 
 const int _maxRelayImageBytes = 25 * 1024 * 1024;
 const Duration _relayImageDownloadTimeout = Duration(seconds: 30);

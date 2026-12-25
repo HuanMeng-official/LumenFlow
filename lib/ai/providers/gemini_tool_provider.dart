@@ -16,7 +16,7 @@ import '../transport/http_stream_utils.dart';
 import '../transport/sse_decoder.dart';
 import 'chat_completions_tool_provider.dart'
     show AIStreamingProvider, ResettableStreamingProvider;
-import 'image_generation_support.dart';
+import 'image_generation_client.dart';
 
 class _ToolCallBuilder {
   String? id;

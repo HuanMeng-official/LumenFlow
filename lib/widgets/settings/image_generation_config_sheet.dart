@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 
-import '../../ai/providers/image_generation_support.dart';
+import '../../ai/providers/image_generation_client.dart';
 import '../../ai/tools/builtin_image_generation_tool.dart';
 import '../../design_system/design_system.dart';
 import '../../l10n/app_localizations.dart';

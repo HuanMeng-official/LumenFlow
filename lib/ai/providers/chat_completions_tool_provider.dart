@@ -15,7 +15,7 @@ import '../contracts/cancellation_token.dart';
 import '../transport/http_stream_utils.dart';
 import '../transport/sse_decoder.dart';
 import 'chat_completions_profile.dart';
-import 'image_generation_support.dart';
+import 'image_generation_client.dart';
 import 'markdown_image_stream_extractor.dart';
 
 abstract class AIStreamingProvider {

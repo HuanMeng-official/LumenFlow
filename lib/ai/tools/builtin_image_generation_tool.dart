@@ -12,7 +12,7 @@ import '../contracts/cancellation_token.dart';
 import '../providers/ai_provider_factory.dart';
 import '../providers/chat_completions_tool_provider.dart' show AIStreamingProvider;
 import '../providers/comfyui_image_client.dart';
-import '../providers/image_generation_support.dart';
+import '../providers/image_generation_client.dart';
 
 export '../providers/comfyui_image_client.dart'
     show ComfyUiConfig, ComfyUiImageClient, ComfyUiWorkflowMode;
