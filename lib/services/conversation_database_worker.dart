@@ -244,25 +244,38 @@ class _ConversationDbEngine {
         _updateConversation(args[0] as Conversation);
         return null;
       case 'update_conversation_pinned':
-        _openDb.execute(
-          'UPDATE conversations SET is_pinned = ? WHERE id = ?',
-          [(args[1] as bool) ? 1 : 0, args[0] as String],
-        );
+        {
+          final nowMs = DateTime.now().millisecondsSinceEpoch;
+          _openDb.execute(
+            '''
+            UPDATE conversations
+            SET is_pinned = ?, updated_at = CASE WHEN updated_at >= ? THEN updated_at + 1 ELSE ? END
+            WHERE id = ?
+            ''',
+            [(args[1] as bool) ? 1 : 0, nowMs, nowMs, args[0] as String],
+          );
+        }
         return null;
       case 'update_conversation_preferences':
-        _openDb.execute(
-          '''
-          UPDATE conversations
-          SET thinking_mode = ?, prompt_preset_enabled = ?, prompt_preset_id = ?
-          WHERE id = ?
-          ''',
-          [
-            (args[1] as bool) ? 1 : 0,
-            (args[2] as bool) ? 1 : 0,
-            args[3] as String,
-            args[0] as String,
-          ],
-        );
+        {
+          final nowMs = DateTime.now().millisecondsSinceEpoch;
+          _openDb.execute(
+            '''
+            UPDATE conversations
+            SET thinking_mode = ?, prompt_preset_enabled = ?, prompt_preset_id = ?,
+                updated_at = CASE WHEN updated_at >= ? THEN updated_at + 1 ELSE ? END
+            WHERE id = ?
+            ''',
+            [
+              (args[1] as bool) ? 1 : 0,
+              (args[2] as bool) ? 1 : 0,
+              args[3] as String,
+              nowMs,
+              nowMs,
+              args[0] as String,
+            ],
+          );
+        }
         return null;
       case 'update_conversation_model':
         _openDb.execute(
@@ -303,9 +316,37 @@ class _ConversationDbEngine {
         );
         return null;
       case 'delete_conversation_memory':
-        _openDb.execute(
-          'DELETE FROM conversation_memory WHERE conversation_id = ?',
-          [args[0] as String],
+        {
+          final convId = args[0] as String;
+          final touchUpdatedAt = args.length > 1 ? (args[1] as bool) : true;
+          final hadRow = _openDb.select(
+            'SELECT 1 FROM conversation_memory WHERE conversation_id = ?',
+            [convId],
+          ).isNotEmpty;
+          _openDb.execute(
+            'DELETE FROM conversation_memory WHERE conversation_id = ?',
+            [convId],
+          );
+          if (touchUpdatedAt && hadRow) {
+            final nowMs = DateTime.now().millisecondsSinceEpoch;
+            _openDb.execute(
+              '''
+              UPDATE conversations
+              SET updated_at = CASE WHEN updated_at >= ? THEN updated_at + 1 ELSE ? END
+              WHERE id = ?
+              ''',
+              [nowMs, nowMs, convId],
+            );
+          }
+        }
+        return null;
+      case 'get_deleted_tombstones':
+        return _readDeletedTombstones(_openDb);
+      case 'record_deleted_tombstone':
+        _recordDeletedTombstone(
+          _openDb,
+          args[0] as String,
+          args[1] as int,
         );
         return null;
       case 'append_memory_note':
@@ -1272,6 +1313,7 @@ class _ConversationDbEngine {
       platformId,
       model,
     ]);
+    _clearDeletedTombstone(_openDb, id);
 
     return Conversation(
       id: id,
@@ -1311,6 +1353,7 @@ class _ConversationDbEngine {
         conversation.platformId,
         conversation.model,
       ]);
+      _clearDeletedTombstone(db, conversation.id);
 
       final msgStmt = db.prepare('''
         INSERT INTO messages (
@@ -1382,6 +1425,7 @@ class _ConversationDbEngine {
         conversation.platformId,
         conversation.model,
       ]);
+      _clearDeletedTombstone(db, conversation.id);
 
       final msgStmt = db.prepare('''
         INSERT OR REPLACE INTO messages (
@@ -1414,6 +1458,7 @@ class _ConversationDbEngine {
         msgStmt.close();
       }
 
+      _clearDeletedTombstone(db, conversation.id);
       db.execute('COMMIT');
     } catch (_) {
       _tryRollback(db);
@@ -1564,10 +1609,83 @@ class _ConversationDbEngine {
         conversationId,
       ]);
       db.execute('DELETE FROM conversations WHERE id = ?', [conversationId]);
+      _recordDeletedTombstone(
+        db,
+        conversationId,
+        DateTime.now().millisecondsSinceEpoch,
+      );
       db.execute('COMMIT');
     } catch (_) {
       _tryRollback(db);
       rethrow;
+    }
+  }
+
+  static const String _deletedTombstonesKey = 'deleted_conversation_tombstones';
+  static const int _maxDeletedTombstones = 500;
+  static const int _tombstoneTtlMs = 30 * 24 * 60 * 60 * 1000;
+
+  Map<String, int> _readDeletedTombstones(Database db) {
+    final rows = db.select(
+      'SELECT value FROM settings WHERE key = ?',
+      [_deletedTombstonesKey],
+    );
+    if (rows.isEmpty) return <String, int>{};
+    final raw = rows.first['value'] as String?;
+    if (raw == null || raw.isEmpty) return <String, int>{};
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return <String, int>{};
+      final cutoff = DateTime.now().millisecondsSinceEpoch - _tombstoneTtlMs;
+      final result = <String, int>{};
+      for (final entry in decoded.entries) {
+        final key = entry.key?.toString() ?? '';
+        final value = entry.value;
+        if (key.isEmpty || value is! num) continue;
+        final ts = value.toInt();
+        if (ts >= cutoff) {
+          result[key] = ts;
+        }
+      }
+      return result;
+    } catch (_) {
+      return <String, int>{};
+    }
+  }
+
+  void _writeDeletedTombstones(Database db, Map<String, int> tombstones) {
+    var trimmed = tombstones;
+    if (trimmed.length > _maxDeletedTombstones) {
+      final entries = trimmed.entries.toList()
+        ..sort((a, b) => b.value.compareTo(a.value));
+      trimmed = Map<String, int>.fromEntries(
+        entries.take(_maxDeletedTombstones),
+      );
+    }
+    db.execute(
+      'INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)',
+      [_deletedTombstonesKey, jsonEncode(trimmed)],
+    );
+  }
+
+  void _recordDeletedTombstone(
+    Database db,
+    String conversationId,
+    int deletedAtMs,
+  ) {
+    if (conversationId.isEmpty) return;
+    final tombstones = _readDeletedTombstones(db);
+    final existing = tombstones[conversationId];
+    if (existing != null && existing >= deletedAtMs) return;
+    tombstones[conversationId] = deletedAtMs;
+    _writeDeletedTombstones(db, tombstones);
+  }
+
+  void _clearDeletedTombstone(Database db, String conversationId) {
+    if (conversationId.isEmpty) return;
+    final tombstones = _readDeletedTombstones(db);
+    if (tombstones.remove(conversationId) != null) {
+      _writeDeletedTombstones(db, tombstones);
     }
   }
 

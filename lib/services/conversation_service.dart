@@ -148,6 +148,16 @@ class ConversationService {
   Future<List<({String id, int updatedAtMs, int messageCount})>>
   getConversationSyncManifest() => _db.getConversationSyncManifest();
 
+  /// 读取跨设备删除墓碑（conversationId -> deletedAtMs），防止离线删除在重连后复活。
+  Future<Map<String, int>> getDeletedConversationTombstones() =>
+      _db.getDeletedConversationTombstones();
+
+  /// 记录跨设备删除墓碑。
+  Future<void> recordDeletedConversationTombstone(
+    String conversationId,
+    int deletedAtMs,
+  ) => _db.recordDeletedConversationTombstone(conversationId, deletedAtMs);
+
   void _markConversationLoaded(String id) {
     _loadedConversationIds.remove(id);
     _loadedConversationIds.add(id);
@@ -395,10 +405,16 @@ class ConversationService {
         (conversation) => conversation.id == conversationId,
       );
       if (index != -1) {
-        conversations[index] = conversations[index].copyWith(
+        final now = DateTime.now();
+        final prev = conversations[index];
+        final nextUpdated = prev.updatedAt.isBefore(now)
+            ? now
+            : prev.updatedAt.add(const Duration(milliseconds: 1));
+        conversations[index] = prev.copyWith(
           thinkingMode: thinkingMode,
           promptPresetEnabled: promptPresetEnabled,
           promptPresetId: promptPresetId,
+          updatedAt: nextUpdated,
         );
       }
     }
@@ -444,8 +460,14 @@ class ConversationService {
         (conversation) => conversation.id == conversationId,
       );
       if (index != -1) {
-        conversations[index] = conversations[index].copyWith(
+        final now = DateTime.now();
+        final prev = conversations[index];
+        final nextUpdated = prev.updatedAt.isBefore(now)
+            ? now
+            : prev.updatedAt.add(const Duration(milliseconds: 1));
+        conversations[index] = prev.copyWith(
           isPinned: isPinned,
+          updatedAt: nextUpdated,
         );
         _sortConversations(conversations);
       }
@@ -642,8 +664,23 @@ class ConversationService {
   ) => _db.saveConversationMemory(conversationId, memory);
 
   /// 删除会话记忆。
-  Future<void> deleteConversationMemory(String conversationId) =>
-      _db.deleteConversationMemory(conversationId);
+  Future<void> deleteConversationMemory(String conversationId) async {
+    await _db.deleteConversationMemory(conversationId);
+    _cacheMutationGeneration++;
+    final conversations = _cachedConversations;
+    if (conversations != null) {
+      final index = conversations.indexWhere((c) => c.id == conversationId);
+      if (index != -1) {
+        final now = DateTime.now();
+        final prev = conversations[index];
+        final nextUpdated = prev.updatedAt.isBefore(now)
+            ? now
+            : prev.updatedAt.add(const Duration(milliseconds: 1));
+        conversations[index] = prev.copyWith(updatedAt: nextUpdated);
+      }
+    }
+    _emitSyncChange(ConversationSyncChangeType.upsert, conversationId);
+  }
 
   /// 追加一条对话模型主动记录的记忆便签。
   Future<void> appendMemoryNote(MemoryNote note) => _db.appendMemoryNote(note);

@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:path/path.dart' as p;
+
 import '../../ai/contracts/ai_error.dart';
 import '../../ai/contracts/cancellation_token.dart';
 import '../../ai/contracts/tool_approval.dart';
@@ -23,6 +25,7 @@ import '../conversation_service.dart';
 import '../full_backup_service.dart';
 import '../preset_repository.dart';
 import '../settings_service.dart';
+import '../world_info_service.dart';
 import 'phone_link_crypto.dart';
 import 'phone_link_models.dart';
 
@@ -95,7 +98,12 @@ class PhoneLinkHostServer {
   static const int _maxHandoffBodyBytes = 64 * 1024 * 1024;
   static const int _maxBackupBodyBytes = 512 * 1024 * 1024;
   static const int _maxWsFrameChars = 64 * 1024 * 1024;
+  static const int _wsSyncInlineThresholdBytes = 256 * 1024;
+  static const int _maxRemoteAttachments = 10;
+  static const int _maxRemoteSingleAttachmentBytes = 8 * 1024 * 1024;
+  static const int _maxRemoteTotalAttachmentBytes = 12 * 1024 * 1024;
   static const Duration _bodyReadTimeout = Duration(seconds: 30);
+  static const Duration _backupBodyReadTimeout = Duration(minutes: 2);
   static const Duration _pairingLockoutDuration = Duration(minutes: 2);
   static const Duration _pendingHandshakeTtl = Duration(seconds: 30);
   static const int _maxPendingHandshakes = 4;
@@ -335,20 +343,33 @@ class PhoneLinkHostServer {
       l10n,
       includeCharacter: true,
     );
-    final archiveBase64 = await BackgroundComputeWorker.instance.encodeBase64(
-      archiveBytes is Uint8List
-          ? archiveBytes
-          : Uint8List.fromList(archiveBytes),
-    );
-    final payload = <String, dynamic>{
-      'type': openPrompt ? 'handoff_push' : 'conv_upsert',
-      'conversationId': conv.id,
-      'fromDeviceName': hostName,
-      'title': conv.title,
-      'updatedAtMs': conv.updatedAt.millisecondsSinceEpoch,
-      'openPrompt': openPrompt,
-      'archiveBase64': archiveBase64,
-    };
+    final Map<String, dynamic> payload;
+    if (archiveBytes.length > _wsSyncInlineThresholdBytes) {
+      // 超出内联阈值的会话改发轻量引用帧，由手机端通过加密 HTTP 接口拉取，避免阻塞实时 WS。
+      payload = <String, dynamic>{
+        'type': 'conv_upsert_ref',
+        'conversationId': conv.id,
+        'fromDeviceName': hostName,
+        'title': conv.title,
+        'updatedAtMs': conv.updatedAt.millisecondsSinceEpoch,
+        'openPrompt': openPrompt,
+      };
+    } else {
+      final archiveBase64 = await BackgroundComputeWorker.instance.encodeBase64(
+        archiveBytes is Uint8List
+            ? archiveBytes
+            : Uint8List.fromList(archiveBytes),
+      );
+      payload = <String, dynamic>{
+        'type': openPrompt ? 'handoff_push' : 'conv_upsert',
+        'conversationId': conv.id,
+        'fromDeviceName': hostName,
+        'title': conv.title,
+        'updatedAtMs': conv.updatedAt.millisecondsSinceEpoch,
+        'openPrompt': openPrompt,
+        'archiveBase64': archiveBase64,
+      };
+    }
 
     var sent = 0;
     for (final entry in _socketsByDeviceId.entries.toList()) {
@@ -369,6 +390,8 @@ class PhoneLinkHostServer {
     if (!_isAutoSyncEnabled) return;
     try {
       final manifest = await _conversationService.getConversationSyncManifest();
+      final tombstones = await _conversationService
+          .getDeletedConversationTombstones();
       final items = manifest
           .where((entry) => entry.messageCount > 0)
           .map(
@@ -379,9 +402,18 @@ class PhoneLinkHostServer {
             },
           )
           .toList(growable: false);
+      final deletedItems = tombstones.entries
+          .map(
+            (entry) => <String, dynamic>{
+              'id': entry.key,
+              'deletedAtMs': entry.value,
+            },
+          )
+          .toList(growable: false);
       await _sendEncryptedWs(socket, device, <String, dynamic>{
         'type': 'sync_manifest',
         'conversations': items,
+        if (deletedItems.isNotEmpty) 'deletedConversations': deletedItems,
       });
     } catch (_) {}
   }
@@ -408,11 +440,74 @@ class PhoneLinkHostServer {
       }
     }
 
+    final peerDeletedById = <String, int>{};
+    final rawDeleted = message['deletedConversations'];
+    if (rawDeleted is List) {
+      for (final item in rawDeleted) {
+        if (item is! Map) continue;
+        final id = item['id']?.toString() ?? '';
+        final deletedAtMs = item['deletedAtMs'];
+        if (id.isEmpty || deletedAtMs is! num) continue;
+        peerDeletedById[id] = deletedAtMs.toInt();
+      }
+    }
+
     final localManifest = await _conversationService
         .getConversationSyncManifest();
+    final localById = <String, ({int updatedAtMs, int messageCount})>{
+      for (final local in localManifest)
+        local.id: (
+          updatedAtMs: local.updatedAtMs,
+          messageCount: local.messageCount,
+        ),
+    };
+
+    final deletedLocally = <String>{};
+    for (final entry in peerDeletedById.entries) {
+      final local = localById[entry.key];
+      if (local != null && entry.value >= local.updatedAtMs) {
+        try {
+          await _conversationService.runWithoutSyncBroadcast(
+            () => _conversationService.deleteConversation(entry.key),
+          );
+          await _conversationService.recordDeletedConversationTombstone(
+            entry.key,
+            entry.value,
+          );
+          for (final mem in _remoteApprovalMemoryByDevice.values) {
+            mem.clearConversation(entry.key);
+          }
+          deletedLocally.add(entry.key);
+          _conversationService.clearCache();
+          onLiveConversationUpdate?.call(
+            PhoneLinkLiveUpdateEvent(
+              type: PhoneLinkLiveUpdateType.delete,
+              conversationId: entry.key,
+              fromDeviceName: device.deviceName,
+              receivedAt: DateTime.now(),
+            ),
+          );
+          if (_socketsByDeviceId.length > 1) {
+            unawaited(
+              broadcastConversationDelete(
+                entry.key,
+                excludeDeviceId: device.deviceId,
+              ),
+            );
+          }
+        } catch (_) {}
+      }
+    }
+
     final l10n = _resolveL10n();
     for (final local in localManifest) {
-      if (local.messageCount <= 0) continue;
+      if (local.messageCount <= 0 || deletedLocally.contains(local.id)) {
+        continue;
+      }
+      final peerDeletedAt = peerDeletedById[local.id];
+      if (peerDeletedAt != null && peerDeletedAt >= local.updatedAtMs) {
+        continue;
+      }
       final peer = peerById[local.id];
       final localIsNewer =
           peer == null ||
@@ -550,6 +645,10 @@ class PhoneLinkHostServer {
       }
       if (method == 'POST' && path == '/api/v1/sync/backup') {
         await _handleSyncUpload(request, device);
+        return;
+      }
+      if (method == 'GET' && path == '/api/v1/conversations') {
+        await _handleConversationDownload(request, device);
         return;
       }
       if (method == 'POST' && path == '/api/v1/handoff') {
@@ -935,6 +1034,61 @@ class PhoneLinkHostServer {
     await request.response.close();
   }
 
+  Future<void> _handleConversationDownload(
+    HttpRequest request,
+    PairedClientDevice device,
+  ) async {
+    final conversationId = request.uri.queryParameters['id']?.trim() ?? '';
+    if (conversationId.isEmpty) {
+      await _writeJson(
+        request.response,
+        HttpStatus.badRequest,
+        {'error': 'Missing conversation id'},
+      );
+      return;
+    }
+    final conv = await _conversationService.getConversationById(conversationId);
+    if (conv == null) {
+      await _writeJson(
+        request.response,
+        HttpStatus.notFound,
+        {'error': 'Conversation not found'},
+      );
+      return;
+    }
+    final reqNonce = request.headers.value('x-lumenflow-nonce') ?? '';
+    final l10n = _resolveL10n();
+    final archiveBytes = await _conversationService.exportConversationArchive(
+      conversationId,
+      l10n,
+      includeCharacter: true,
+    );
+    final archiveBase64 = await BackgroundComputeWorker.instance.encodeBase64(
+      archiveBytes is Uint8List
+          ? archiveBytes
+          : Uint8List.fromList(archiveBytes),
+    );
+    final envelope = await PhoneLinkCrypto.encryptJson(
+      <String, dynamic>{
+        'conversationId': conv.id,
+        'fromDeviceName': hostName,
+        'title': conv.title,
+        'updatedAtMs': conv.updatedAt.millisecondsSinceEpoch,
+        'archiveBase64': archiveBase64,
+        '_reqNonce': reqNonce,
+        '_ts': DateTime.now().millisecondsSinceEpoch,
+        '_nonce': PhoneLinkCrypto.generateRandomToken(byteLength: 12),
+      },
+      device.sharedSecretBase64,
+      aad: PhoneLinkCrypto.buildFrameAad(
+        direction: 's2c',
+        endpoint: '/api/v1/conversations',
+        deviceId: device.deviceId,
+      ),
+    );
+    await _writeJson(request.response, HttpStatus.ok, envelope);
+  }
+
   Future<void> _handleSyncUpload(
     HttpRequest request,
     PairedClientDevice device,
@@ -942,6 +1096,7 @@ class PhoneLinkHostServer {
     final bytes = await _readBinaryBody(
       request,
       maxBytes: _maxBackupBodyBytes,
+      timeout: _backupBodyReadTimeout,
     );
     final reqNonce = request.headers.value('x-lumenflow-nonce') ?? '';
     final passphrase = await PhoneLinkCrypto.deriveBackupPassphrase(
@@ -1074,6 +1229,8 @@ class PhoneLinkHostServer {
     onConnectedDevicesChanged?.call(connectedDeviceIds);
 
     if (previous != null && previous != socket) {
+      // 重连替换旧 socket 时立即取消旧连接上遗留的远程任务与审批，杜绝僵尸任务并允许新连接无缝重试。
+      _cancelDeviceRunsAndApprovals(device.deviceId, onlyForSocket: previous);
       unawaited(previous.close().catchError((Object _) {}));
     }
 
@@ -1352,6 +1509,96 @@ class PhoneLinkHostServer {
       }
     }
 
+    final atDepthWorldInfo = <WorldInfoDepthBlock>[];
+    final rawAtDepth = payload['atDepthWorldInfo'];
+    if (rawAtDepth is List) {
+      for (final item in rawAtDepth) {
+        if (item is! Map) continue;
+        final depth = item['depth'];
+        final text = (item['text'] ?? item['content'])?.toString() ?? '';
+        if (depth is num && text.isNotEmpty) {
+          atDepthWorldInfo.add(
+            WorldInfoDepthBlock(depth: depth.toInt(), text: text),
+          );
+        }
+      }
+    }
+
+    Directory? tempAttachmentDir;
+    final remoteAttachments = <Attachment>[];
+    final rawAttachments = payload['attachments'];
+    if (rawAttachments is List && rawAttachments.isNotEmpty) {
+      var totalBytes = 0;
+      for (final item in rawAttachments) {
+        if (remoteAttachments.length >= _maxRemoteAttachments) break;
+        if (item is! Map) continue;
+        final map = item.cast<String, dynamic>();
+        final id = map['id']?.toString() ?? '';
+        final rawFileName = map['fileName']?.toString() ?? 'attachment';
+        final baseName = p.basename(rawFileName.replaceAll('\\', '/'));
+        final safeName = (baseName.isEmpty || baseName == '.' || baseName == '..')
+            ? 'attachment'
+            : baseName;
+        final diskFileName = safeName.replaceAll(
+          RegExp(r'[^a-zA-Z0-9._-]'),
+          '_',
+        );
+        final typeIndex = map['type'] is num ? (map['type'] as num).toInt() : 0;
+        final attType =
+            (typeIndex >= 0 && typeIndex < AttachmentType.values.length)
+            ? AttachmentType.values[typeIndex]
+            : AttachmentType.other;
+        final mimeType = map['mimeType']?.toString();
+        final url = map['url']?.toString();
+        final dataBase64 = map['dataBase64']?.toString();
+        DateTime createdAt;
+        try {
+          createdAt = DateTime.parse(map['createdAt']?.toString() ?? '');
+        } catch (_) {
+          createdAt = DateTime.now();
+        }
+        String? materializedPath;
+        int fileSize = map['fileSize'] is num
+            ? (map['fileSize'] as num).toInt()
+            : 0;
+        if (dataBase64 != null && dataBase64.isNotEmpty) {
+          try {
+            final bytes = await BackgroundComputeWorker.instance.decodeBase64(
+              dataBase64,
+            );
+            if (bytes.isNotEmpty &&
+                bytes.length <= _maxRemoteSingleAttachmentBytes &&
+                totalBytes + bytes.length <= _maxRemoteTotalAttachmentBytes) {
+              tempAttachmentDir ??= await Directory.systemTemp.createTemp(
+                'lf_remote_att_',
+              );
+              final fileName = '${remoteAttachments.length}_$diskFileName';
+              final target = File(p.join(tempAttachmentDir.path, fileName));
+              await target.writeAsBytes(bytes, flush: false);
+              materializedPath = target.path;
+              fileSize = bytes.length;
+              totalBytes += bytes.length;
+            }
+          } catch (_) {}
+        }
+        if (materializedPath == null && (url == null || url.isEmpty)) {
+          continue;
+        }
+        remoteAttachments.add(
+          Attachment(
+            id: id.isEmpty ? 'att_${remoteAttachments.length}' : id,
+            fileName: safeName.isEmpty ? 'attachment' : safeName,
+            filePath: materializedPath,
+            url: url,
+            type: attType,
+            fileSize: fileSize,
+            mimeType: mimeType,
+            createdAt: createdAt,
+          ),
+        );
+      }
+    }
+
     final l10n = _resolveL10n();
     WebSocket activeSocket() => _socketsByDeviceId[device.deviceId] ?? socket;
 
@@ -1478,12 +1725,13 @@ class PhoneLinkHostServer {
           .sendMessageStreaming(
             messageText,
             history,
-            attachments: const <Attachment>[],
+            attachments: remoteAttachments,
             thinkingMode: thinkingMode,
             presetSystemPrompt: presetSystemPrompt,
             worldInfoBlock: worldInfoBlock,
             beforePresetWorldInfoBlock: beforePresetWorldInfoBlock,
             afterPresetWorldInfoBlock: afterPresetWorldInfoBlock,
+            atDepthWorldInfo: atDepthWorldInfo,
             globalMemoryBlock: globalMemoryBlock,
             memoryBlock: memoryBlock,
             shellEnvironment: shellEnvironmentOverride,
@@ -1582,6 +1830,13 @@ class PhoneLinkHostServer {
       }
       if (identical(_activeRemoteRuns[runKey]?.token, cancelToken)) {
         _activeRemoteRuns.remove(runKey);
+      }
+      if (tempAttachmentDir != null) {
+        unawaited(
+          tempAttachmentDir.delete(recursive: true).catchError((Object _) {
+            return tempAttachmentDir!;
+          }),
+        );
       }
     }
   }
@@ -1683,15 +1938,19 @@ class PhoneLinkHostServer {
   static Future<Uint8List> _readBinaryBody(
     HttpRequest request, {
     required int maxBytes,
+    Duration timeout = _bodyReadTimeout,
   }) async {
     final declaredLength = request.contentLength;
     if (declaredLength > maxBytes) {
       throw const _PayloadTooLargeException();
     }
     final builder = BytesBuilder(copy: false);
-    final deadline = DateTime.now().add(_bodyReadTimeout);
+    final deadline = DateTime.now().add(timeout);
+    final chunkIdleTimeout = timeout < _bodyReadTimeout
+        ? timeout
+        : _bodyReadTimeout;
     await for (final chunk in request.timeout(
-      _bodyReadTimeout,
+      chunkIdleTimeout,
       onTimeout: (sink) => sink.addError(const _BodyTimeoutException()),
     )) {
       if (DateTime.now().isAfter(deadline)) {

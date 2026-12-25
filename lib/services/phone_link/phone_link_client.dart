@@ -15,12 +15,14 @@ import '../../ai/tools/shell_environment.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/app_localizations_en.dart';
 import '../../l10n/app_localizations_zh.dart';
+import '../../models/attachment.dart';
 import '../../models/message.dart';
 import '../background_compute_worker.dart';
 import '../conversation_service.dart';
 import '../full_backup_service.dart';
 import '../preset_repository.dart';
 import '../settings_service.dart';
+import '../world_info_service.dart';
 import 'phone_link_crypto.dart';
 import 'phone_link_models.dart';
 
@@ -79,6 +81,7 @@ class PhoneLinkClient {
   PhoneLinkConnectionState _state = PhoneLinkConnectionState.disconnected;
 
   final Map<String, _RemoteChatRun> _activeStreams = {};
+  final Set<String> _deferredSyncUpsertIds = <String>{};
   Future<void> _wsSendQueue = Future<void>.value();
   Future<void>? _inFlightConnect;
   Future<void>? _inFlightReconnect;
@@ -94,6 +97,9 @@ class PhoneLinkClient {
 
   // 远程代理对话最多携带最近 80 条（40 轮）轻量文本历史，剥离截图/工具详情/变体以防止帧过大断连。
   static const int _maxRemoteHistoryMessages = 80;
+  static const int _maxRemoteAttachments = 10;
+  static const int _maxRemoteSingleAttachmentBytes = 8 * 1024 * 1024;
+  static const int _maxRemoteTotalAttachmentBytes = 12 * 1024 * 1024;
 
   PhoneLinkConnectionState get state => _state;
   PairedHostConfig? get hostConfig => _hostConfig;
@@ -579,8 +585,11 @@ class PhoneLinkClient {
     AppLocalizations? l10n,
   }) async {
     if (!isConnected || !_isAutoSyncEnabled) return;
-    // 若当前存在进行中的远程对话流，推迟同步，避免大归档与流式输出争抢同一 WebSocket。
-    if (_activeStreams.isNotEmpty) return;
+    // 若当前存在进行中的远程对话流，入队推迟到流结束后补发，避免大归档争抢同一 WebSocket 且不丢更新。
+    if (_activeStreams.isNotEmpty) {
+      _deferredSyncUpsertIds.add(conversationId);
+      return;
+    }
     final conv = await _conversationService.getConversationById(conversationId);
     if (conv == null ||
         conv.messages.isEmpty ||
@@ -667,11 +676,27 @@ class PhoneLinkClient {
     });
   }
 
+  void _flushDeferredSyncUpserts() {
+    if (_activeStreams.isNotEmpty ||
+        _deferredSyncUpsertIds.isEmpty ||
+        !isConnected ||
+        !_isAutoSyncEnabled) {
+      return;
+    }
+    final pendingIds = List<String>.from(_deferredSyncUpsertIds);
+    _deferredSyncUpsertIds.clear();
+    for (final id in pendingIds) {
+      unawaited(pushConversationSyncUpsert(id).catchError((Object _) {}));
+    }
+  }
+
   /// 主动向电脑端发送本地会话同步清单，触发双向增量对齐。
   Future<void> sendSyncManifest() async {
     if (!isConnected || !_isAutoSyncEnabled) return;
     try {
       final manifest = await _conversationService.getConversationSyncManifest();
+      final tombstones = await _conversationService
+          .getDeletedConversationTombstones();
       final items = manifest
           .where((entry) => entry.messageCount > 0)
           .map(
@@ -682,9 +707,18 @@ class PhoneLinkClient {
             },
           )
           .toList(growable: false);
+      final deletedItems = tombstones.entries
+          .map(
+            (entry) => <String, dynamic>{
+              'id': entry.key,
+              'deletedAtMs': entry.value,
+            },
+          )
+          .toList(growable: false);
       await _sendEncryptedWs(<String, dynamic>{
         'type': 'sync_manifest',
         'conversations': items,
+        if (deletedItems.isNotEmpty) 'deletedConversations': deletedItems,
       });
     } catch (_) {}
   }
@@ -694,12 +728,14 @@ class PhoneLinkClient {
   Stream<Map<String, dynamic>> streamRemoteChat({
     required String message,
     required List<Message> history,
+    List<Attachment> attachments = const [],
     required String conversationId,
     bool thinkingMode = false,
     String presetSystemPrompt = '',
     String worldInfoBlock = '',
     String beforePresetWorldInfoBlock = '',
     String afterPresetWorldInfoBlock = '',
+    List<WorldInfoDepthBlock> atDepthWorldInfo = const [],
     String globalMemoryBlock = '',
     String memoryBlock = '',
     CancellationToken? cancellationToken,
@@ -726,6 +762,15 @@ class PhoneLinkClient {
       'worldInfoBlock': worldInfoBlock,
       'beforePresetWorldInfoBlock': beforePresetWorldInfoBlock,
       'afterPresetWorldInfoBlock': afterPresetWorldInfoBlock,
+      if (atDepthWorldInfo.isNotEmpty)
+        'atDepthWorldInfo': atDepthWorldInfo
+            .map(
+              (entry) => <String, dynamic>{
+                'depth': entry.depth,
+                'text': entry.text,
+              },
+            )
+            .toList(growable: false),
       'globalMemoryBlock': globalMemoryBlock,
       'memoryBlock': memoryBlock,
     };
@@ -743,6 +788,7 @@ class PhoneLinkClient {
       final wasActive = _activeStreams.remove(requestId) != null;
       if (wasActive) {
         unawaited(sendCancel());
+        _flushDeferredSyncUpserts();
       }
       if (!controller.isClosed) {
         unawaited(controller.close());
@@ -763,6 +809,20 @@ class PhoneLinkClient {
             removeCancelListener = null;
           }),
         );
+      }
+
+      if (attachments.isNotEmpty) {
+        final serializedAttachments = await _serializeRemoteAttachments(
+          attachments,
+        );
+        if (serializedAttachments.isNotEmpty) {
+          startPayload['attachments'] = serializedAttachments;
+        }
+      }
+
+      if (run.cancelled || (cancellationToken?.isCancelled ?? false)) {
+        handleCancelled();
+        return;
       }
 
       if (!isConnected) {
@@ -806,10 +866,54 @@ class PhoneLinkClient {
       removeCancelListener = null;
       if (wasActive) {
         await sendCancel();
+        _flushDeferredSyncUpserts();
       }
     };
 
     return controller.stream;
+  }
+
+  static Future<List<Map<String, dynamic>>> _serializeRemoteAttachments(
+    List<Attachment> attachments,
+  ) async {
+    final result = <Map<String, dynamic>>[];
+    var totalBytes = 0;
+    for (final att in attachments) {
+      if (result.length >= _maxRemoteAttachments) break;
+      String? dataBase64;
+      final filePath = att.filePath;
+      if (filePath != null && filePath.isNotEmpty) {
+        try {
+          final file = File(filePath);
+          if (await file.exists()) {
+            final length = await file.length();
+            if (length > 0 &&
+                length <= _maxRemoteSingleAttachmentBytes &&
+                totalBytes + length <= _maxRemoteTotalAttachmentBytes) {
+              final bytes = await file.readAsBytes();
+              totalBytes += bytes.length;
+              dataBase64 = await BackgroundComputeWorker.instance.encodeBase64(
+                bytes,
+              );
+            }
+          }
+        } catch (_) {}
+      }
+      if (dataBase64 == null && (att.url == null || att.url!.isEmpty)) {
+        continue;
+      }
+      result.add(<String, dynamic>{
+        'id': att.id,
+        'fileName': att.fileName,
+        'type': att.type.index,
+        'fileSize': att.fileSize,
+        'mimeType': ?att.mimeType,
+        'url': ?att.url,
+        'dataBase64': ?dataBase64,
+        'createdAt': att.createdAt.toIso8601String(),
+      });
+    }
+    return result;
   }
 
   /*
@@ -891,6 +995,7 @@ class PhoneLinkClient {
             // 不阻塞 receiveQueue 等待下游 cancel/finalize，立即关闭流让 ChatSendController 触发 onDone。
             unawaited(run.controller.close());
           }
+          _flushDeferredSyncUpserts();
           return;
         case 'remote_chat_error':
           final requestId = message['requestId']?.toString() ?? '';
@@ -900,6 +1005,7 @@ class PhoneLinkClient {
             run.controller.addError(PhoneLinkException(err));
             unawaited(run.controller.close());
           }
+          _flushDeferredSyncUpserts();
           return;
         case 'approval_request':
           unawaited(_handleApprovalRequest(message));
@@ -912,6 +1018,9 @@ class PhoneLinkClient {
             message,
             forceOpenPrompt: message['openPrompt'] == true,
           );
+          return;
+        case 'conv_upsert_ref':
+          await _handleIncomingConvUpsertRef(message);
           return;
         case 'conv_delete':
           await _handleIncomingConvDelete(message);
@@ -1034,11 +1143,64 @@ class PhoneLinkClient {
       }
     }
 
+    final peerDeletedById = <String, int>{};
+    final rawDeleted = message['deletedConversations'];
+    if (rawDeleted is List) {
+      for (final item in rawDeleted) {
+        if (item is! Map) continue;
+        final id = item['id']?.toString() ?? '';
+        final deletedAtMs = item['deletedAtMs'];
+        if (id.isEmpty || deletedAtMs is! num) continue;
+        peerDeletedById[id] = deletedAtMs.toInt();
+      }
+    }
+
     final localManifest = await _conversationService
         .getConversationSyncManifest();
+    final localById = <String, ({int updatedAtMs, int messageCount})>{
+      for (final local in localManifest)
+        local.id: (
+          updatedAtMs: local.updatedAtMs,
+          messageCount: local.messageCount,
+        ),
+    };
+
+    // 先处理对端的离线删除墓碑，避免已删除会话在重连后被旧副本复活。
+    final deletedLocally = <String>{};
+    for (final entry in peerDeletedById.entries) {
+      final local = localById[entry.key];
+      if (local != null && entry.value >= local.updatedAtMs) {
+        try {
+          await _conversationService.runWithoutSyncBroadcast(
+            () => _conversationService.deleteConversation(entry.key),
+          );
+          await _conversationService.recordDeletedConversationTombstone(
+            entry.key,
+            entry.value,
+          );
+          deletedLocally.add(entry.key);
+          _conversationService.clearCache();
+          onLiveConversationUpdate?.call(
+            PhoneLinkLiveUpdateEvent(
+              type: PhoneLinkLiveUpdateType.delete,
+              conversationId: entry.key,
+              fromDeviceName: _hostConfig?.hostName ?? 'Desktop',
+              receivedAt: DateTime.now(),
+            ),
+          );
+        } catch (_) {}
+      }
+    }
+
     final l10n = _resolveL10n();
     for (final local in localManifest) {
-      if (local.messageCount <= 0) continue;
+      if (local.messageCount <= 0 || deletedLocally.contains(local.id)) {
+        continue;
+      }
+      final peerDeletedAt = peerDeletedById[local.id];
+      if (peerDeletedAt != null && peerDeletedAt >= local.updatedAtMs) {
+        continue;
+      }
       final peer = peerById[local.id];
       final localIsNewer =
           peer == null ||
@@ -1049,6 +1211,57 @@ class PhoneLinkClient {
       try {
         await pushConversationSyncUpsert(local.id, l10n: l10n);
       } catch (_) {}
+    }
+  }
+
+  Future<void> _handleIncomingConvUpsertRef(
+    Map<String, dynamic> message,
+  ) async {
+    final openPrompt = message['openPrompt'] == true;
+    if (!openPrompt && !_isAutoSyncEnabled) return;
+    final conversationId = message['conversationId']?.toString() ?? '';
+    final config = _hostConfig;
+    if (conversationId.isEmpty || config == null) return;
+    try {
+      final headers = await _authHeaders(
+        config,
+        method: 'GET',
+        path: '/api/v1/conversations',
+      );
+      final reqNonce = headers['x-lumenflow-nonce'] ?? '';
+      final uri = config
+          .httpUri('/api/v1/conversations')
+          .replace(queryParameters: <String, String>{'id': conversationId});
+      final resp = await _httpClient
+          .get(uri, headers: headers)
+          .timeout(const Duration(seconds: 45));
+      if (resp.statusCode != HttpStatus.ok) return;
+      final decoded = jsonDecode(resp.body);
+      if (decoded is! Map) return;
+      final payload = await PhoneLinkCrypto.decryptJson(
+        decoded.cast<String, dynamic>(),
+        config.sharedSecretBase64,
+        aad: PhoneLinkCrypto.buildFrameAad(
+          direction: 's2c',
+          endpoint: '/api/v1/conversations',
+          deviceId: config.deviceId,
+        ),
+      );
+      if ((payload['_reqNonce']?.toString() ?? '') != reqNonce ||
+          (payload['conversationId']?.toString() ?? '') != conversationId) {
+        return;
+      }
+      await _handleIncomingConvUpsert(
+        <String, dynamic>{
+          ...payload,
+          'fromDeviceName':
+              message['fromDeviceName'] ?? payload['fromDeviceName'],
+          'openPrompt': openPrompt,
+        },
+        forceOpenPrompt: openPrompt,
+      );
+    } catch (_) {
+      // Ignore failed HTTP pull; manifest catch-up will retry on next reconnect.
     }
   }
 

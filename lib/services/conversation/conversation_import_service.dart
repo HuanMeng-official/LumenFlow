@@ -258,8 +258,16 @@ class ConversationImportService {
           );
           if (!memory.isEmpty || memory.coveredUntilMessageId != null) {
             await _db.saveConversationMemory(merged.id, memory);
+          } else {
+            await _db.deleteConversationMemory(
+              merged.id,
+              touchUpdatedAt: false,
+            );
           }
         } catch (_) {}
+      } else {
+        // 对端已清空或移除会话记忆时，同步清理本机陈旧记忆（不篡改对端时间戳）。
+        await _db.deleteConversationMemory(merged.id, touchUpdatedAt: false);
       }
 
       final rawNotes = rawMap['memory_notes'];

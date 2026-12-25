@@ -484,6 +484,25 @@ class ConversationDatabase {
         .toList(growable: false);
   }
 
+  /// 读取已删除会话的跨设备同步墓碑（conversationId -> deletedAtMs）。
+  Future<Map<String, int>> getDeletedConversationTombstones() async {
+    final raw = await _invoke<Map<Object?, Object?>>('get_deleted_tombstones');
+    return raw.map((k, v) => MapEntry(k as String, (v as num).toInt()));
+  }
+
+  /// 记录已删除会话墓碑（用于跨设备同步防复活）。
+  Future<void> recordDeletedConversationTombstone(
+    String conversationId,
+    int deletedAtMs,
+  ) {
+    return _synchronized(() async {
+      await _invoke<void>('record_deleted_tombstone', <Object?>[
+        conversationId,
+        deletedAtMs,
+      ]);
+    });
+  }
+
   /// 按标题、消息正文或思考内容搜索对话。
   Future<List<Conversation>> searchConversations(String query) async {
     final trimmed = query.trim();
@@ -701,11 +720,14 @@ class ConversationDatabase {
   }
 
   /// 删除会话记忆，不影响会话本身。
-  Future<void> deleteConversationMemory(String conversationId) {
+  Future<void> deleteConversationMemory(
+    String conversationId, {
+    bool touchUpdatedAt = true,
+  }) {
     return _synchronized(() async {
       await _invoke<void>(
         'delete_conversation_memory',
-        <Object?>[conversationId],
+        <Object?>[conversationId, touchUpdatedAt],
       );
     });
   }
