@@ -25,15 +25,17 @@ class SsrfGuard {
     caseSensitive: false,
   );
 
-  /// 标准化主机名：去首尾空白、去 IPv6 方括号、去尾点并转小写。
+  /// 标准化主机名：去首尾空白、去 IPv6 方括号、仅对 IPv6 字面量剥离 `%zone`、去尾点并转小写。
   static String normalizeHost(String rawHost) {
     var host = rawHost.trim().toLowerCase();
     if (host.startsWith('[') && host.endsWith(']')) {
       host = host.substring(1, host.length - 1);
     }
-    final zoneIdx = host.indexOf('%');
-    if (zoneIdx >= 0) {
-      host = host.substring(0, zoneIdx);
+    if (host.contains(':')) {
+      final zoneIdx = host.indexOf('%');
+      if (zoneIdx >= 0) {
+        host = host.substring(0, zoneIdx);
+      }
     }
     while (host.endsWith('.')) {
       host = host.substring(0, host.length - 1);
@@ -119,6 +121,8 @@ class SsrfGuard {
   static bool isPrivateOrLocalHostLiteral(String rawHost) {
     final host = normalizeHost(rawHost);
     if (host.isEmpty) return true;
+    // 非 IPv6 主机名不允许包含百分号编码或空 DNS 标签（`..`）。
+    if (host.contains('%') || host.contains('..')) return true;
     if (host == 'localhost' ||
         host == 'ip6-localhost' ||
         host == 'ip6-loopback' ||
@@ -215,8 +219,8 @@ class SsrfGuard {
             );
           }
           final host = normalizeHost(uri.host);
-          if (host.isEmpty) {
-            throw const SocketException('Empty host in URI');
+          if (host.isEmpty || host.contains('%') || host.contains('..')) {
+            throw SocketException('Invalid host in URI: ${uri.host}');
           }
           final isSecure = scheme == 'https';
           final port = effectivePort(uri);
@@ -467,7 +471,7 @@ class SsrfGuard {
     if (uri.scheme != 'http' && uri.scheme != 'https') return false;
     if (uri.userInfo.isNotEmpty) return false;
     final host = normalizeHost(uri.host);
-    if (host.isEmpty) return false;
+    if (host.isEmpty || host.contains('%') || host.contains('..')) return false;
 
     if (allowedOrigin != null && isSameOrigin(uri, allowedOrigin)) {
       return true;
