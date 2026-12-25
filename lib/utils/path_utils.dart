@@ -221,6 +221,18 @@ class PathUtils {
     return skillsDir.path;
   }
 
+  /// 获取本地语音模型（sherpa-onnx ASR/TTS/VAD）受管目录路径。
+  ///
+  /// 刻意不纳入整库备份（FullBackupService），避免数百 MB 模型文件撑爆 .lumenflow 归档。
+  static Future<String> getVoiceModelsDirPath() async {
+    final appDir = await getAppDataDirectory();
+    final modelsDir = Directory('${appDir.path}/voice_models');
+    if (!await modelsDir.exists()) {
+      await modelsDir.create(recursive: true);
+    }
+    return modelsDir.path;
+  }
+
   /// 迁移旧数据到新位置（如果需要）
   ///
   /// 检查旧的应用文档目录中是否存在数据文件，如果存在且新位置不存在，

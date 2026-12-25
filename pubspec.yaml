@@ -41,6 +41,7 @@ dependencies:
   html: ^0.15.8
   qr_flutter: ^4.1.0
   mobile_scanner: ^7.5.1
+  sherpa_onnx: ^2.0.4
 
 dev_dependencies:
   flutter_test:
