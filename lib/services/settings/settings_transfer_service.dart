@@ -245,14 +245,22 @@ class SettingsTransferService {
         settings[SettingsKeys.comfyUiConfig] != null &&
         canWrite(SettingsKeys.comfyUiConfig)) {
       final rawComfy = settings[SettingsKeys.comfyUiConfig];
-      final parsed = rawComfy is String
-          ? ComfyUiConfig.fromJsonString(rawComfy)
-          : rawComfy is Map
-          ? ComfyUiConfig.fromJson(rawComfy.cast<String, dynamic>())
-          : null;
+      ComfyUiConfig? parsed;
+      try {
+        parsed = rawComfy is String
+            ? ComfyUiConfig.fromJsonString(rawComfy)
+            : rawComfy is Map
+            ? ComfyUiConfig.fromJson(rawComfy.cast<String, dynamic>())
+            : null;
+      } catch (_) {
+        parsed = null;
+      }
       if (parsed != null) {
         await saveComfyUiConfig(parsed);
       }
+    } else if (clearMissingCollections &&
+        settings[SettingsKeys.comfyUiConfig] == null) {
+      await prefs.remove(SettingsKeys.comfyUiConfig);
     }
 
     if (settings[SettingsKeys.builtinWebSearchApiKey] is String &&
@@ -271,11 +279,16 @@ class SettingsTransferService {
             (!prefs.containsKey(SettingsKeys.webSearchConfig) &&
                 existingVault.webSearchEngineApiKeys.isEmpty))) {
       final rawConfig = settings[SettingsKeys.webSearchConfig];
-      final parsed = rawConfig is String
-          ? WebSearchConfig.fromJsonString(rawConfig)
-          : rawConfig is Map
-          ? WebSearchConfig.fromJson(rawConfig.cast<String, dynamic>())
-          : null;
+      WebSearchConfig? parsed;
+      try {
+        parsed = rawConfig is String
+            ? WebSearchConfig.fromJsonString(rawConfig)
+            : rawConfig is Map
+            ? WebSearchConfig.fromJson(rawConfig.cast<String, dynamic>())
+            : null;
+      } catch (_) {
+        parsed = null;
+      }
       if (parsed != null) {
         await saveWebSearchConfig(parsed);
       }
