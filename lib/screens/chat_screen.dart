@@ -430,71 +430,65 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     int? initialReasoningDurationMs,
     TokenUsage? initialTokenUsage,
   }) async {
-    final preparingToken = _session.sessionToken;
-    if (!_session.tryBeginPreparingSend()) return;
-    try {
-      final l10n = AppLocalizations.of(context)!;
-      await _sendPipeline.execute(
-        request: ChatSendRequest(
-          content: content,
-          attachments: attachments,
-          skipUserMessage: skipUserMessage,
-          targetAiMessage: targetAiMessage,
-          historyOverride: historyOverride,
-          initialAnswer: initialAnswer,
-          initialReasoning: initialReasoning,
-          initialReasoningDurationMs: initialReasoningDurationMs,
-          initialTokenUsage: initialTokenUsage,
+    final l10n = AppLocalizations.of(context)!;
+    await _sendPipeline.execute(
+      request: ChatSendRequest(
+        content: content,
+        attachments: attachments,
+        skipUserMessage: skipUserMessage,
+        targetAiMessage: targetAiMessage,
+        historyOverride: historyOverride,
+        initialAnswer: initialAnswer,
+        initialReasoning: initialReasoning,
+        initialReasoningDurationMs: initialReasoningDurationMs,
+        initialTokenUsage: initialTokenUsage,
+      ),
+      session: _session,
+      ui: ChatSendUiDelegate(
+        isMounted: () => mounted,
+        onShowConfigurationDialog: _showConfigurationDialog,
+        onConfirmDisableUnavailablePreset: () => showPresetUnavailableDialog(
+          context,
+          AppLocalizations.of(context)!,
         ),
-        session: _session,
-        ui: ChatSendUiDelegate(
-          isMounted: () => mounted,
-          onShowConfigurationDialog: _showConfigurationDialog,
-          onConfirmDisableUnavailablePreset: () => showPresetUnavailableDialog(
-            context,
-            AppLocalizations.of(context)!,
-          ),
-          onScrollToBottom: _scrollToBottom,
-          onBeginStreamingUi: _scrollStream.beginStreaming,
-          onScheduleStreamingUpdate: (message) {
-            _scrollStream.scheduleStreamingBubbleUpdate(
-              message: message,
-              onUpdateMessageInList: _session.updateMessageInListSilently,
-              isMounted: () => mounted,
-              onFallbackSetState: () => setState(() {}),
-              isGenerating: () => _session.isGenerating,
-              isReducedMotion: () => mounted && SwiftMotion.reduced(context),
-            );
-          },
-          onFinishStreamingUi: (message, {required bool isCurrent}) {
-            _scrollStream.finishStreamingUpdate(message.id, isMounted: mounted);
-            if (!mounted) return;
-            _session.finishStreamingMessage(message, isCurrent: isCurrent);
-          },
-          onRequestShellApproval: (request, cancellationToken) =>
-              showShellApprovalDialog(
-                context: context,
-                request: request,
-                cancellationToken: cancellationToken,
-              ),
-          onRequestMcpApproval: (request, cancellationToken) =>
-              showMcpToolApprovalDialog(
-                context: context,
-                request: request,
-                cancellationToken: cancellationToken,
-              ),
-          onRequestComputerUseApproval: (request, cancellationToken) =>
-              showComputerUseApprovalDialog(
-                context: context,
-                request: request,
-                cancellationToken: cancellationToken,
-              ),
-        ),
-        l10n: l10n,
-      );
-    } finally {
-      _session.endPreparingSend(preparingToken);
-    }
+        onScrollToBottom: _scrollToBottom,
+        onBeginStreamingUi: _scrollStream.beginStreaming,
+        onScheduleStreamingUpdate: (message) {
+          _scrollStream.scheduleStreamingBubbleUpdate(
+            message: message,
+            onUpdateMessageInList: _session.updateMessageInListSilently,
+            isMounted: () => mounted,
+            onFallbackSetState: () => setState(() {}),
+            isGenerating: () => _session.isGenerating,
+            isReducedMotion: () => mounted && SwiftMotion.reduced(context),
+          );
+        },
+        onFinishStreamingUi: (message, {required bool isCurrent}) {
+          _scrollStream.finishStreamingUpdate(message.id, isMounted: mounted);
+          if (!mounted) return;
+          _session.finishStreamingMessage(message, isCurrent: isCurrent);
+        },
+        onRequestShellApproval: (request, cancellationToken) =>
+            showShellApprovalDialog(
+              context: context,
+              request: request,
+              cancellationToken: cancellationToken,
+            ),
+        onRequestMcpApproval: (request, cancellationToken) =>
+            showMcpToolApprovalDialog(
+              context: context,
+              request: request,
+              cancellationToken: cancellationToken,
+            ),
+        onRequestComputerUseApproval: (request, cancellationToken) =>
+            showComputerUseApprovalDialog(
+              context: context,
+              request: request,
+              cancellationToken: cancellationToken,
+            ),
+      ),
+      l10n: l10n,
+    );
   }
 
   Future<void> _editUserMessage(Message message) async {
@@ -642,6 +636,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   Future<void> _forkConversation(Message message) async {
     final conversation = _session.currentConversation;
     if (conversation == null || _session.isGenerating) return;
+    final actionToken = _session.sessionToken;
     final index = _session.findMessageIndexById(message.id);
     if (index == -1) return;
 
@@ -653,6 +648,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       title: '${_session.currentTitle} · ${l10n.forkConversation}',
     );
     if (!mounted) return;
+    if (actionToken != _session.sessionToken) {
+      widget.onConversationListChanged?.call();
+      return;
+    }
     await _openConversation(fork.id);
   }
 
@@ -750,8 +749,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   Future<void> _openMessageSearch() async {
     final l10n = AppLocalizations.of(context)!;
+    final actionToken = _session.sessionToken;
     await _session.ensureAllMessagesLoaded();
-    if (!mounted) return;
+    if (!mounted || actionToken != _session.sessionToken) return;
     final snapshot = List<Message>.from(_session.messages);
     final String? messageId;
     if (useWideLayout(MediaQuery.sizeOf(context))) {
@@ -771,7 +771,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       );
     }
 
-    if (messageId != null && mounted) {
+    if (messageId != null && mounted && actionToken == _session.sessionToken) {
       await _scrollStream.scrollToMessage(
         messageId,
         _session.messages,
@@ -800,6 +800,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _showModelSelector({BuildContext? anchorContext}) async {
+    final actionToken = _session.sessionToken;
     final selection = await pickConversationModelBinding(
       context: context,
       settingsService: _settingsService,
@@ -807,7 +808,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       boundModel: _session.boundModel,
       anchorContext: anchorContext,
     );
-    if (selection == null || !mounted) return;
+    if (selection == null || !mounted || actionToken != _session.sessionToken) {
+      return;
+    }
     await _session.applyModelBinding(
       platformId: selection.followGlobal ? '' : selection.platformId,
       model: selection.followGlobal ? '' : selection.model,

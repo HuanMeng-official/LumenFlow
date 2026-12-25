@@ -133,6 +133,28 @@ class ChatSendPipeline {
     required ChatSendUiDelegate ui,
     required AppLocalizations l10n,
   }) async {
+    var preparingToken = session.tryBeginPreparingSend();
+    if (preparingToken == null) return;
+    try {
+      await _executeLocked(
+        request: request,
+        session: session,
+        ui: ui,
+        l10n: l10n,
+        onPreparingTokenUpdated: (next) => preparingToken = next,
+      );
+    } finally {
+      session.endPreparingSend(preparingToken!);
+    }
+  }
+
+  Future<void> _executeLocked({
+    required ChatSendRequest request,
+    required ChatSessionController session,
+    required ChatSendUiDelegate ui,
+    required AppLocalizations l10n,
+    required void Function(int nextToken) onPreparingTokenUpdated,
+  }) async {
     if (request.content.trim().isEmpty && request.attachments.isEmpty) return;
 
     if (!session.isConfigured &&
@@ -149,10 +171,23 @@ class ChatSendPipeline {
     }
 
     if (session.currentConversation == null) {
+      final tokenBeforeCreate = session.sessionToken;
       await session.createNewConversation(
         defaultTitle: l10n.newConversation,
         preserveDraftModelBinding: true,
+        carryPreparingLockFromToken: tokenBeforeCreate,
       );
+      if (!ui.isMounted() ||
+          session.isDisposed ||
+          session.currentConversation == null) {
+        return;
+      }
+      // 仅当本次新建未被并发的会话切换打断（token 恰好前进 1）时继续沿用新令牌。
+      if (session.sessionToken == tokenBeforeCreate + 1) {
+        onPreparingTokenUpdated(session.sessionToken);
+      } else {
+        return;
+      }
     }
     if (!ui.isMounted() ||
         session.isDisposed ||
@@ -340,6 +375,10 @@ class ChatSendPipeline {
       },
       onComplete: (message) async {
         final isCurrent = isCurrentController();
+        session.clearSendRuntimeHandlesIfCurrent(
+          controller: controllerRef,
+          cancellationToken: shellCancellationToken,
+        );
         ui.onFinishStreamingUi(message, isCurrent: isCurrent);
         if (isCurrent) {
           await bgGuard.complete(message, l10n);
@@ -405,6 +444,10 @@ class ChatSendPipeline {
       },
       onError: (message) async {
         final isCurrent = isCurrentController();
+        session.clearSendRuntimeHandlesIfCurrent(
+          controller: controllerRef,
+          cancellationToken: shellCancellationToken,
+        );
         ui.onFinishStreamingUi(message, isCurrent: isCurrent);
         if (isCurrent) {
           await bgGuard.abort();
@@ -415,6 +458,10 @@ class ChatSendPipeline {
       onStopped: (message) async {
         shellCancellationToken.cancel();
         final isCurrent = isCurrentController();
+        session.clearSendRuntimeHandlesIfCurrent(
+          controller: controllerRef,
+          cancellationToken: shellCancellationToken,
+        );
         ui.onFinishStreamingUi(message, isCurrent: isCurrent);
         if (isCurrent) {
           await bgGuard.abort();
@@ -428,6 +475,9 @@ class ChatSendPipeline {
     );
 
     if (!isStillActiveSession()) {
+      session.clearSendRuntimeHandlesIfCurrent(
+        cancellationToken: shellCancellationToken,
+      );
       await bgGuard.abort();
       return;
     }
@@ -443,6 +493,10 @@ class ChatSendPipeline {
       shellCancellationToken.cancel();
       await controller.dispose();
       final isCurrent = isCurrentController();
+      session.clearSendRuntimeHandlesIfCurrent(
+        controller: controllerRef,
+        cancellationToken: shellCancellationToken,
+      );
       if (isCurrent) {
         await bgGuard.abort();
       } else {

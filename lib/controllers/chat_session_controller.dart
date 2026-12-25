@@ -133,12 +133,23 @@ class ChatSessionController extends ChangeNotifier {
   // 发送状态变更钩子（供 ChatSendPipeline 与页面调用）
   // ===========================================================================
 
-  bool tryBeginPreparingSend() {
+  int? tryBeginPreparingSend() {
     final token = sessionToken;
-    if (preparingSessionToken == token) return false;
+    if (preparingSessionToken == token) return null;
     preparingSessionToken = token;
     _safeNotify();
-    return true;
+    return token;
+  }
+
+  /// 发送首条消息自动新建草稿会话后，将防重入准备锁平滑迁移至新的代际令牌，
+  /// 避免 `createNewConversation` 递增 `sessionToken` 导致准备锁提前失效引发并发重发。
+  int carryPreparingSendToCurrentToken(int previousToken) {
+    final nextToken = sessionToken;
+    if (preparingSessionToken == previousToken) {
+      preparingSessionToken = nextToken;
+      _safeNotify();
+    }
+    return nextToken;
   }
 
   void endPreparingSend(int token) {
@@ -449,6 +460,19 @@ class ChatSessionController extends ChangeNotifier {
   // 生成停止与会话生命周期
   // ===========================================================================
 
+  void clearSendRuntimeHandlesIfCurrent({
+    ChatSendController? controller,
+    CancellationToken? cancellationToken,
+  }) {
+    if (controller != null && identical(activeSendController, controller)) {
+      activeSendController = null;
+    }
+    if (cancellationToken != null &&
+        identical(activeCancellationToken, cancellationToken)) {
+      activeCancellationToken = null;
+    }
+  }
+
   Future<void> stopActiveGenerationForReset() async {
     final cancelToken = activeCancellationToken;
     activeCancellationToken = null;
@@ -544,6 +568,7 @@ class ChatSessionController extends ChangeNotifier {
         final complete = await conversationService.getConversationById(
           conversationId,
         );
+        if (_disposed || loadToken != sessionToken) return false;
         if (complete != null) {
           final fullCleanup = ChatMessageActionHelper.cleanInterruptedMessages(
             complete.messages,
@@ -585,6 +610,8 @@ class ChatSessionController extends ChangeNotifier {
       return false;
     }
     final conv = page.conversation;
+    final modelBindingChanged =
+        boundPlatformId != conv.platformId || boundModel != conv.model;
     currentConversation = conv;
     messages
       ..clear()
@@ -596,16 +623,26 @@ class ChatSessionController extends ChangeNotifier {
     thinkingMode = conv.thinkingMode;
     promptPresetEnabled = conv.promptPresetEnabled;
     currentPresetId = conv.promptPresetId;
+    boundPlatformId = conv.platformId;
+    boundModel = conv.model;
     _safeNotify();
     unawaited(refreshMemory(conv.id));
+    if (modelBindingChanged) {
+      unawaited(loadCurrentModel());
+    }
     return true;
   }
 
   Future<void> createNewConversation({
     required String defaultTitle,
     bool preserveDraftModelBinding = false,
+    int? carryPreparingLockFromToken,
   }) async {
     final createToken = ++sessionToken;
+    if (carryPreparingLockFromToken != null &&
+        preparingSessionToken == carryPreparingLockFromToken) {
+      preparingSessionToken = createToken;
+    }
     await stopActiveGenerationForReset();
     if (_disposed || createToken != sessionToken) return;
 
@@ -679,12 +716,14 @@ class ChatSessionController extends ChangeNotifier {
   }
 
   Future<void> clearCurrentConversationMessages() async {
-    sessionToken++;
+    final clearToken = ++sessionToken;
     await stopActiveGenerationForReset();
-    if (_disposed) return;
+    if (_disposed || clearToken != sessionToken) return;
 
     final conversationId = currentConversation?.id;
     messages.clear();
+    hasMoreOlderMessages = false;
+    isLoadingOlderMessages = false;
     onClearMessageKeys?.call();
     onResetScrollToBottomButton?.call();
     currentMemory = null;
@@ -697,6 +736,7 @@ class ChatSessionController extends ChangeNotifier {
 
     if (conversationId != null) {
       await conversationService.deleteConversationMemory(conversationId);
+      if (_disposed || clearToken != sessionToken) return;
     }
     await saveCurrentConversation();
   }

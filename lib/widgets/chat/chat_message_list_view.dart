@@ -39,6 +39,7 @@ class ChatBackgroundLayer extends StatelessWidget {
                   .clamp(640, 2560),
           gaplessPlayback: true,
           opacity: AlwaysStoppedAnimation<double>(backgroundImageOpacity),
+          errorBuilder: (_, _, _) => const SizedBox.shrink(),
         ),
       );
     }
