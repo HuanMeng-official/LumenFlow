@@ -6733,6 +6733,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please provide a valid ComfyUI API-format workflow JSON.'**
   String get comfyUiWorkflowInvalidJson;
+
+  /// No description provided for @richMediaPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get richMediaPreview;
+
+  /// No description provided for @richMediaSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get richMediaSource;
+
+  /// No description provided for @richMediaFullscreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Fullscreen'**
+  String get richMediaFullscreen;
+
+  /// No description provided for @richMediaMermaidFlowchart.
+  ///
+  /// In en, this message translates to:
+  /// **'Mermaid Flowchart'**
+  String get richMediaMermaidFlowchart;
+
+  /// No description provided for @richMediaMermaidSequence.
+  ///
+  /// In en, this message translates to:
+  /// **'Mermaid Sequence'**
+  String get richMediaMermaidSequence;
+
+  /// No description provided for @richMediaSvgDiagram.
+  ///
+  /// In en, this message translates to:
+  /// **'SVG Graphic'**
+  String get richMediaSvgDiagram;
+
+  /// No description provided for @richMediaCanvasLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light canvas'**
+  String get richMediaCanvasLight;
+
+  /// No description provided for @richMediaCanvasDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark canvas'**
+  String get richMediaCanvasDark;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

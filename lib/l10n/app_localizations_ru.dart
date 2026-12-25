@@ -3529,4 +3529,28 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get comfyUiWorkflowInvalidJson => 'Укажите корректный JSON рабочего процесса ComfyUI в формате API.';
+
+  @override
+  String get richMediaPreview => 'Просмотр';
+
+  @override
+  String get richMediaSource => 'Код';
+
+  @override
+  String get richMediaFullscreen => 'На весь экран';
+
+  @override
+  String get richMediaMermaidFlowchart => 'Блок-схема Mermaid';
+
+  @override
+  String get richMediaMermaidSequence => 'Диаграмма последовательности Mermaid';
+
+  @override
+  String get richMediaSvgDiagram => 'Графика SVG';
+
+  @override
+  String get richMediaCanvasLight => 'Светлый фон';
+
+  @override
+  String get richMediaCanvasDark => 'Тёмный фон';
 }

@@ -1820,5 +1820,13 @@
         "type": "String"
       }
     }
-  }
+  },
+  "richMediaPreview": "Просмотр",
+  "richMediaSource": "Код",
+  "richMediaFullscreen": "На весь экран",
+  "richMediaMermaidFlowchart": "Блок-схема Mermaid",
+  "richMediaMermaidSequence": "Диаграмма последовательности Mermaid",
+  "richMediaSvgDiagram": "Графика SVG",
+  "richMediaCanvasLight": "Светлый фон",
+  "richMediaCanvasDark": "Тёмный фон"
 }

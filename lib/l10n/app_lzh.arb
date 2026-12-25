@@ -1711,5 +1711,13 @@
         "type": "String"
       }
     }
-  }
+  },
+  "richMediaPreview": "覽圖",
+  "richMediaSource": "原碼",
+  "richMediaFullscreen": "全屏",
+  "richMediaMermaidFlowchart": "Mermaid 流程圖",
+  "richMediaMermaidSequence": "Mermaid 時序圖",
+  "richMediaSvgDiagram": "SVG 矢量圖",
+  "richMediaCanvasLight": "素箋",
+  "richMediaCanvasDark": "玄箋"
 }

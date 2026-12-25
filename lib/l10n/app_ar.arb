@@ -1820,5 +1820,13 @@
         "type": "String"
       }
     }
-  }
+  },
+  "richMediaPreview": "معاينة",
+  "richMediaSource": "المصدر",
+  "richMediaFullscreen": "ملء الشاشة",
+  "richMediaMermaidFlowchart": "مخطط انسيابي Mermaid",
+  "richMediaMermaidSequence": "مخطط تسلسل Mermaid",
+  "richMediaSvgDiagram": "رسم SVG",
+  "richMediaCanvasLight": "خلفية فاتحة",
+  "richMediaCanvasDark": "خلفية داكنة"
 }

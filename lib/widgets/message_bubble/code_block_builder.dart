@@ -13,6 +13,8 @@ import '../../utils/app_theme.dart';
 import '../../utils/code_download.dart';
 import '../../utils/code_highlight_theme.dart';
 import '../../utils/file_save_utils.dart';
+import '../../utils/svg_sanitizer.dart';
+import 'rich_media_block.dart';
 
 /// 自定义代码块构建器，用于在代码块右上角添加复制与下载按钮。
 class CodeBlockBuilder extends MarkdownElementBuilder {
@@ -40,6 +42,24 @@ class CodeBlockBuilder extends MarkdownElementBuilder {
         .replaceAll('\r', '\n')
         .replaceFirst(RegExp(r'\n+$'), '');
     final language = _getLanguage(element);
+
+    if (language == 'mermaid') {
+      return RichMediaCodeBlock(
+        kind: RichMediaKind.mermaid,
+        codeContent: codeContent,
+        language: language,
+        brightness: brightness,
+      );
+    }
+    if (language == 'svg' ||
+        (language == 'xml' && SvgSanitizer.looksLikeSvgCode(codeContent))) {
+      return RichMediaCodeBlock(
+        kind: RichMediaKind.svg,
+        codeContent: codeContent,
+        language: 'svg',
+        brightness: brightness,
+      );
+    }
 
     return _CodeBlockWithCopyButton(
       codeContent: codeContent,
@@ -93,11 +113,43 @@ class CodeBlockBuilder extends MarkdownElementBuilder {
       'c#': 'cs',
       'objc': 'objectivec',
       'md': 'markdown',
+      'mmd': 'mermaid',
       'txt': 'plaintext',
       'text': 'plaintext',
     };
     final normalized = language.toLowerCase();
     return aliases[normalized] ?? normalized;
+  }
+}
+
+/// 独立 `<svg>...</svg>` 裸块渲染构建器，复用富媒体卡片（支持预览/源码/明暗画布/全屏/下载）。
+class SvgBlockBuilder extends MarkdownElementBuilder {
+  final BuildContext context;
+  final Brightness brightness;
+
+  SvgBlockBuilder(this.context, this.brightness);
+
+  @override
+  bool isBlockElement() => true;
+
+  @override
+  Widget? visitElementAfterWithContext(
+    BuildContext context,
+    dynamic element,
+    TextStyle? preferredStyle,
+    TextStyle? parentStyle,
+  ) {
+    final rawSvg = (element.textContent as String?)?.trim() ?? '';
+    if (rawSvg.isEmpty) return null;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: RichMediaCodeBlock(
+        kind: RichMediaKind.svg,
+        codeContent: rawSvg,
+        language: 'svg',
+        brightness: brightness,
+      ),
+    );
   }
 }
 
@@ -306,43 +358,45 @@ class _CodeBlockWithCopyButtonState extends State<_CodeBlockWithCopyButton> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // 顶部工具条：左侧语言名，右侧复制/下载，避免遮住单行代码。
-            Container(
-              padding: const EdgeInsets.fromLTRB(14, 4, 6, 4),
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: SwiftColors.hairline(context),
-                    width: 0.5,
-                  ),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Text(
-                    widget.language == 'plaintext' ? 'text' : widget.language,
-                    style: SwiftTypography.caption(
-                      context,
-                      color: SwiftColors.labelSecondary(context),
-                      tabularFigures: false,
+            // 顶部工具条：左侧语言名，右侧复制/下载，使用 SelectionContainer.disabled 防止被选区拦截。
+            SelectionContainer.disabled(
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(14, 4, 6, 4),
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(
+                      color: SwiftColors.hairline(context),
+                      width: 0.5,
                     ),
                   ),
-                  const Spacer(),
-                  _buildAction(
-                    icon: _isCopied
-                        ? CupertinoIcons.checkmark_alt
-                        : CupertinoIcons.doc_on_clipboard,
-                    label: _isCopied ? l10n.copied : l10n.copyCode,
-                    onTap: _copyCodeToClipboard,
-                    color: _isCopied ? SwiftColors.green(context) : null,
-                  ),
-                  const SizedBox(width: 2),
-                  _buildAction(
-                    icon: CupertinoIcons.arrow_down_to_line,
-                    label: l10n.downloadCode,
-                    onTap: _downloadCode,
-                  ),
-                ],
+                ),
+                child: Row(
+                  children: [
+                    Text(
+                      widget.language == 'plaintext' ? 'text' : widget.language,
+                      style: SwiftTypography.caption(
+                        context,
+                        color: SwiftColors.labelSecondary(context),
+                        tabularFigures: false,
+                      ),
+                    ),
+                    const Spacer(),
+                    _buildAction(
+                      icon: _isCopied
+                          ? CupertinoIcons.checkmark_alt
+                          : CupertinoIcons.doc_on_clipboard,
+                      label: _isCopied ? l10n.copied : l10n.copyCode,
+                      onTap: _copyCodeToClipboard,
+                      color: _isCopied ? SwiftColors.green(context) : null,
+                    ),
+                    const SizedBox(width: 2),
+                    _buildAction(
+                      icon: CupertinoIcons.arrow_down_to_line,
+                      label: l10n.downloadCode,
+                      onTap: _downloadCode,
+                    ),
+                  ],
+                ),
               ),
             ),
             Padding(

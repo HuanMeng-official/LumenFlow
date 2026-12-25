@@ -41,6 +41,9 @@ String codeFileExtension(String language) {
     'sql': 'sql',
     'markdown': 'md',
     'md': 'md',
+    'mermaid': 'mmd',
+    'mmd': 'mmd',
+    'svg': 'svg',
     'xml': 'xml',
   };
   return extensions[language.trim().toLowerCase()] ?? 'txt';

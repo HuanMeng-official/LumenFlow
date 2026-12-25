@@ -1820,5 +1820,13 @@
         "type": "String"
       }
     }
-  }
+  },
+  "richMediaPreview": "Prévia",
+  "richMediaSource": "Código",
+  "richMediaFullscreen": "Tela cheia",
+  "richMediaMermaidFlowchart": "Fluxograma Mermaid",
+  "richMediaMermaidSequence": "Diagrama de sequência Mermaid",
+  "richMediaSvgDiagram": "Gráfico SVG",
+  "richMediaCanvasLight": "Fundo claro",
+  "richMediaCanvasDark": "Fundo escuro"
 }

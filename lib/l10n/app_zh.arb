@@ -1790,5 +1790,13 @@
         "type": "String"
       }
     }
-  }
+  },
+  "richMediaPreview": "预览",
+  "richMediaSource": "源码",
+  "richMediaFullscreen": "全屏",
+  "richMediaMermaidFlowchart": "Mermaid 流程图",
+  "richMediaMermaidSequence": "Mermaid 时序图",
+  "richMediaSvgDiagram": "SVG 矢量图",
+  "richMediaCanvasLight": "浅色画布",
+  "richMediaCanvasDark": "深色画布"
 }

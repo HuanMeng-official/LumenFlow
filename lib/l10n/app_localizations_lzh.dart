@@ -3529,4 +3529,28 @@ class AppLocalizationsLzh extends AppLocalizations {
 
   @override
   String get comfyUiWorkflowInvalidJson => '請入有效之 ComfyUI API 格式流程 JSON。';
+
+  @override
+  String get richMediaPreview => '覽圖';
+
+  @override
+  String get richMediaSource => '原碼';
+
+  @override
+  String get richMediaFullscreen => '全屏';
+
+  @override
+  String get richMediaMermaidFlowchart => 'Mermaid 流程圖';
+
+  @override
+  String get richMediaMermaidSequence => 'Mermaid 時序圖';
+
+  @override
+  String get richMediaSvgDiagram => 'SVG 矢量圖';
+
+  @override
+  String get richMediaCanvasLight => '素箋';
+
+  @override
+  String get richMediaCanvasDark => '玄箋';
 }

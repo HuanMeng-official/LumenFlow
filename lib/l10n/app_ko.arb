@@ -1711,5 +1711,13 @@
         "type": "String"
       }
     }
-  }
+  },
+  "richMediaPreview": "미리보기",
+  "richMediaSource": "소스",
+  "richMediaFullscreen": "전체 화면",
+  "richMediaMermaidFlowchart": "Mermaid 순서도",
+  "richMediaMermaidSequence": "Mermaid 시퀀스 다이어그램",
+  "richMediaSvgDiagram": "SVG 그래픽",
+  "richMediaCanvasLight": "밝은 캔버스",
+  "richMediaCanvasDark": "어두운 캔버스"
 }

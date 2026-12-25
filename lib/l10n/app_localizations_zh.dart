@@ -3529,4 +3529,28 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get comfyUiWorkflowInvalidJson => '请输入有效的 ComfyUI API 格式工作流 JSON。';
+
+  @override
+  String get richMediaPreview => '预览';
+
+  @override
+  String get richMediaSource => '源码';
+
+  @override
+  String get richMediaFullscreen => '全屏';
+
+  @override
+  String get richMediaMermaidFlowchart => 'Mermaid 流程图';
+
+  @override
+  String get richMediaMermaidSequence => 'Mermaid 时序图';
+
+  @override
+  String get richMediaSvgDiagram => 'SVG 矢量图';
+
+  @override
+  String get richMediaCanvasLight => '浅色画布';
+
+  @override
+  String get richMediaCanvasDark => '深色画布';
 }

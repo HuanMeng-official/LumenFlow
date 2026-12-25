@@ -1820,5 +1820,13 @@
         "type": "String"
       }
     }
-  }
+  },
+  "richMediaPreview": "Preview",
+  "richMediaSource": "Source",
+  "richMediaFullscreen": "Fullscreen",
+  "richMediaMermaidFlowchart": "Mermaid Flowchart",
+  "richMediaMermaidSequence": "Mermaid Sequence",
+  "richMediaSvgDiagram": "SVG Graphic",
+  "richMediaCanvasLight": "Light canvas",
+  "richMediaCanvasDark": "Dark canvas"
 }

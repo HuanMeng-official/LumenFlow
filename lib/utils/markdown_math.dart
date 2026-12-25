@@ -5,11 +5,13 @@ import 'dart:convert';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:markdown/markdown.dart' as md;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../ai/providers/markdown_image_stream_extractor.dart'
     show detectRasterImageMimeType;
+import 'svg_sanitizer.dart';
 
 final RegExp _invalidHostCharsPattern = RegExp(r'[\s*<>"`{}|\\^]');
 
@@ -390,6 +392,7 @@ List<String> splitMarkdownIntoIncrementalBlocks(
   String? activeFenceChar;
   var activeFenceLen = 0;
   var inMathBlock = false;
+  var inSvgBlock = false;
   var justClosedFence = false;
   var lastNonBlankWasOrderedList = false;
 
@@ -432,15 +435,27 @@ List<String> splitMarkdownIntoIncrementalBlocks(
     }
 
     // 追踪独立或未闭合的 $$ 公式块。
-    if (trimmed.contains(r'$$')) {
+    if (!inSvgBlock && trimmed.contains(r'$$')) {
       final count = _countUnescapedDoubleDollar(trimmed);
       if (count.isOdd) {
         inMathBlock = !inMathBlock;
       }
     }
 
+    // 追踪独立的多行 <svg ...>...</svg> 块，防止内部空行将其截断。
+    if (!inMathBlock) {
+      final lowerTrimmed = trimmed.toLowerCase();
+      if (!inSvgBlock && _svgBlockStartPattern.hasMatch(trimmed)) {
+        if (!lowerTrimmed.contains('</svg>')) {
+          inSvgBlock = true;
+        }
+      } else if (inSvgBlock && lowerTrimmed.contains('</svg>')) {
+        inSvgBlock = false;
+      }
+    }
+
     if (trimmed.isEmpty) {
-      if (inMathBlock) {
+      if (inMathBlock || inSvgBlock) {
         if (buffer.isNotEmpty) buffer.write('\n');
         buffer.write(line);
         continue;
@@ -618,10 +633,27 @@ Widget _buildSafeMarkdownImage(Uri uri, String? title, String? rawAlt) {
   final scheme = uri.scheme.toLowerCase();
   final alt = (rawAlt ?? title ?? '').trim();
 
-  // 1. 内联 data:image/*（仅放行合法栅格图且严格限制体积，杜绝 OOM 与 SVG/文本伪装）。
+  // 1. 内联 data:image/*（放行合法栅格图与经 SvgSanitizer 清洗的 SVG，严格限制体积防 OOM/XSS）。
   if (scheme == 'data') {
     final data = uri.data;
-    if (data != null && data.mimeType.toLowerCase().startsWith('image/')) {
+    final mime = data?.mimeType.toLowerCase() ?? '';
+    if (data != null && mime == 'image/svg+xml') {
+      const maxEncodedSvgChars = (SvgSanitizer.maxSvgBytes * 4) ~/ 3 + 256;
+      if (data.contentText.length <= maxEncodedSvgChars) {
+        try {
+          final bytes = data.contentAsBytes();
+          if (bytes.isNotEmpty && bytes.length <= SvgSanitizer.maxSvgBytes) {
+            final rawSvg = utf8.decode(bytes, allowMalformed: true);
+            final sanitized = SvgSanitizer.sanitize(rawSvg);
+            if (sanitized != null) {
+              return _buildSanitizedSvgWidget(sanitized);
+            }
+          }
+        } catch (_) {}
+      }
+      return const SizedBox.shrink();
+    }
+    if (data != null && mime.startsWith('image/')) {
       // 解码前先校验原始编码长度，避免对超大 data URI 做无效内存分配。
       const maxEncodedChars = (_maxInlineMarkdownDataImageBytes * 4) ~/ 3 + 256;
       if (data.contentText.length <= maxEncodedChars) {
@@ -673,6 +705,34 @@ Widget _buildSafeMarkdownImage(Uri uri, String? title, String? rawAlt) {
   return const SizedBox.shrink();
 }
 
+Widget _buildSanitizedSvgWidget(SanitizedSvgData sanitized) {
+  final targetW = (sanitized.width ?? 280.0).clamp(48.0, 360.0);
+  final targetH = sanitized.height != null
+      ? sanitized.height!.clamp(48.0, 320.0)
+      : (sanitized.aspectRatio != null
+            ? (targetW / sanitized.aspectRatio!).clamp(48.0, 320.0)
+            : 200.0);
+  return Container(
+    margin: const EdgeInsets.symmetric(vertical: 6),
+    padding: const EdgeInsets.all(10),
+    decoration: BoxDecoration(
+      color: const Color(0xFFFAFBFD),
+      borderRadius: BorderRadius.circular(10),
+      border: Border.all(color: const Color(0x1F000000), width: 0.6),
+    ),
+    child: SizedBox(
+      width: targetW,
+      height: targetH,
+      child: SvgPicture.string(sanitized.svg, fit: BoxFit.contain),
+    ),
+  );
+}
+
+final RegExp _svgBlockStartPattern = RegExp(
+  r'^\s*(?:<\?xml[^?]*\?>\s*)?<svg(?:\s|>|/)',
+  caseSensitive: false,
+);
+
 Widget _buildSingleMarkdownBody({
   required String data,
   required Map<String, MarkdownElementBuilder> builders,
@@ -681,12 +741,24 @@ Widget _buildSingleMarkdownBody({
 }) {
   final math = prepareMarkdownMath(data);
   final hasMath = math.inlineMath.isNotEmpty || math.blockMath.isNotEmpty;
+  final hasRawSvg = data.contains('<svg') || data.contains('<SVG');
+
+  final blockSyntaxes = <md.BlockSyntax>[
+    if (hasMath) ...mathBlockSyntaxes(math),
+    if (hasRawSvg) _SvgBlockSyntax(),
+  ];
+  final effectiveBuilders = <String, MarkdownElementBuilder>{
+    if (hasRawSvg) 'svgblock': _SvgBlockBuilder(),
+    ...builders,
+    if (hasMath) ...mathMarkdownBuilders(),
+  };
+
   return MarkdownBody(
     data: math.markdown,
     extensionSet: cjkSafeMarkdownExtensionSet,
     inlineSyntaxes: hasMath ? mathInlineSyntaxes(math) : const [],
-    blockSyntaxes: hasMath ? mathBlockSyntaxes(math) : const [],
-    builders: hasMath ? {...builders, ...mathMarkdownBuilders()} : builders,
+    blockSyntaxes: blockSyntaxes,
+    builders: effectiveBuilders,
     imageBuilder: _buildSafeMarkdownImage,
     styleSheet: effectiveStyleSheet,
     onTapLink:
@@ -842,6 +914,52 @@ class _MathElementBuilder extends MarkdownElementBuilder {
         child: math,
       ),
     );
+  }
+}
+
+class _SvgBlockSyntax extends md.BlockSyntax {
+  @override
+  RegExp get pattern => _svgBlockStartPattern;
+
+  @override
+  md.Node? parse(md.BlockParser parser) {
+    final buffer = StringBuffer();
+    var foundClose = false;
+    while (!parser.isDone) {
+      final line = parser.current.content;
+      if (buffer.isNotEmpty) buffer.write('\n');
+      buffer.write(line);
+      parser.advance();
+      if (line.toLowerCase().contains('</svg>')) {
+        foundClose = true;
+        break;
+      }
+      if (buffer.length > SvgSanitizer.maxSvgBytes) {
+        break;
+      }
+    }
+    if (!foundClose) {
+      return md.Element.text('p', buffer.toString());
+    }
+    return md.Element.text('svgblock', buffer.toString());
+  }
+}
+
+class _SvgBlockBuilder extends MarkdownElementBuilder {
+  @override
+  bool isBlockElement() => true;
+
+  @override
+  Widget? visitElementAfterWithContext(
+    BuildContext context,
+    dynamic element,
+    TextStyle? preferredStyle,
+    TextStyle? parentStyle,
+  ) {
+    final rawSvg = (element.textContent as String?)?.trim() ?? '';
+    final sanitized = SvgSanitizer.sanitize(rawSvg);
+    if (sanitized == null) return null;
+    return _buildSanitizedSvgWidget(sanitized);
   }
 }
 

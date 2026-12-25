@@ -1711,5 +1711,13 @@
         "type": "String"
       }
     }
-  }
+  },
+  "richMediaPreview": "プレビュー",
+  "richMediaSource": "ソース",
+  "richMediaFullscreen": "全画面",
+  "richMediaMermaidFlowchart": "Mermaid フローチャート",
+  "richMediaMermaidSequence": "Mermaid シーケンス図",
+  "richMediaSvgDiagram": "SVG グラフィック",
+  "richMediaCanvasLight": "明るい背景",
+  "richMediaCanvasDark": "暗い背景"
 }

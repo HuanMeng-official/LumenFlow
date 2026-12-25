@@ -3529,4 +3529,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get comfyUiWorkflowInvalidJson => 'يرجى إدخال ملف JSON صالح لسير عمل ComfyUI بتنسيق API.';
+
+  @override
+  String get richMediaPreview => 'معاينة';
+
+  @override
+  String get richMediaSource => 'المصدر';
+
+  @override
+  String get richMediaFullscreen => 'ملء الشاشة';
+
+  @override
+  String get richMediaMermaidFlowchart => 'مخطط انسيابي Mermaid';
+
+  @override
+  String get richMediaMermaidSequence => 'مخطط تسلسل Mermaid';
+
+  @override
+  String get richMediaSvgDiagram => 'رسم SVG';
+
+  @override
+  String get richMediaCanvasLight => 'خلفية فاتحة';
+
+  @override
+  String get richMediaCanvasDark => 'خلفية داكنة';
 }

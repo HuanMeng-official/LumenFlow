@@ -3529,4 +3529,28 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get comfyUiWorkflowInvalidJson => '有効な ComfyUI API 形式のワークフロー JSON を入力してください。';
+
+  @override
+  String get richMediaPreview => 'プレビュー';
+
+  @override
+  String get richMediaSource => 'ソース';
+
+  @override
+  String get richMediaFullscreen => '全画面';
+
+  @override
+  String get richMediaMermaidFlowchart => 'Mermaid フローチャート';
+
+  @override
+  String get richMediaMermaidSequence => 'Mermaid シーケンス図';
+
+  @override
+  String get richMediaSvgDiagram => 'SVG グラフィック';
+
+  @override
+  String get richMediaCanvasLight => '明るい背景';
+
+  @override
+  String get richMediaCanvasDark => '暗い背景';
 }

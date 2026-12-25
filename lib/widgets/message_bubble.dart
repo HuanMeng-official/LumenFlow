@@ -23,7 +23,8 @@ import 'message_bubble/message_markdown_styles.dart';
 import 'message_bubble/tool_call_view.dart';
 import 'preset_avatar.dart';
 
-export 'message_bubble/code_block_builder.dart' show CodeBlockBuilder;
+export 'message_bubble/code_block_builder.dart'
+    show CodeBlockBuilder, SvgBlockBuilder;
 
 class MessageBubble extends StatefulWidget {
   final Message message;
@@ -308,6 +309,7 @@ class _MessageBubbleState extends State<MessageBubble>
                     data: widget.message.reasoningContent!,
                     builders: {
                       'pre': CodeBlockBuilder(context, brightness),
+                      'svgblock': SvgBlockBuilder(context, brightness),
                     },
                     styleSheet: buildReasoningMarkdownStyleSheet(
                       context: context,
@@ -551,6 +553,10 @@ class _MessageBubbleState extends State<MessageBubble>
                                         data: widget.message.content,
                                         builders: {
                                           'pre': CodeBlockBuilder(
+                                            context,
+                                            brightness,
+                                          ),
+                                          'svgblock': SvgBlockBuilder(
                                             context,
                                             brightness,
                                           ),

@@ -3529,4 +3529,28 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get comfyUiWorkflowInvalidJson => 'Proporcione un JSON de flujo de trabajo de ComfyUI en formato API válido.';
+
+  @override
+  String get richMediaPreview => 'Vista previa';
+
+  @override
+  String get richMediaSource => 'Código';
+
+  @override
+  String get richMediaFullscreen => 'Pantalla completa';
+
+  @override
+  String get richMediaMermaidFlowchart => 'Diagrama de flujo Mermaid';
+
+  @override
+  String get richMediaMermaidSequence => 'Diagrama de secuencia Mermaid';
+
+  @override
+  String get richMediaSvgDiagram => 'Gráfico SVG';
+
+  @override
+  String get richMediaCanvasLight => 'Fondo claro';
+
+  @override
+  String get richMediaCanvasDark => 'Fondo oscuro';
 }

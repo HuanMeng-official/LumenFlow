@@ -3529,4 +3529,28 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get comfyUiWorkflowInvalidJson => '유효한 ComfyUI API 형식 워크플로 JSON을 입력해 주세요.';
+
+  @override
+  String get richMediaPreview => '미리보기';
+
+  @override
+  String get richMediaSource => '소스';
+
+  @override
+  String get richMediaFullscreen => '전체 화면';
+
+  @override
+  String get richMediaMermaidFlowchart => 'Mermaid 순서도';
+
+  @override
+  String get richMediaMermaidSequence => 'Mermaid 시퀀스 다이어그램';
+
+  @override
+  String get richMediaSvgDiagram => 'SVG 그래픽';
+
+  @override
+  String get richMediaCanvasLight => '밝은 캔버스';
+
+  @override
+  String get richMediaCanvasDark => '어두운 캔버스';
 }
