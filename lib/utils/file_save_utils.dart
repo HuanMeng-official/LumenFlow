@@ -51,12 +51,23 @@ Future<SaveExportResult> saveExportBytes({
     );
   }
 
-  Directory? targetDir = await getDownloadsDirectory();
+  Directory? targetDir;
   String locationType = 'download';
+  try {
+    targetDir = await getDownloadsDirectory();
+  } catch (_) {
+    targetDir = null;
+  }
 
-  if (targetDir == null) {
-    targetDir = await getExternalStorageDirectory();
-    locationType = 'external';
+  if (targetDir == null && Platform.isAndroid) {
+    try {
+      targetDir = await getExternalStorageDirectory();
+      if (targetDir != null) {
+        locationType = 'external';
+      }
+    } catch (_) {
+      targetDir = null;
+    }
   }
 
   if (targetDir == null) {

@@ -184,9 +184,7 @@ MarkdownStyleSheet buildMessageMarkdownStyleSheet({
     tableBorder: _markdownTableBorder(brightness),
     blockquoteDecoration: BoxDecoration(
       color: isUser
-          ? (isDark
-                ? CupertinoColors.systemGrey6.darkColor
-                : CupertinoColors.systemGrey6.color)
+          ? CupertinoColors.white.withValues(alpha: 0.16)
           : (isDark
                 ? CupertinoColors.systemGrey5.darkColor
                 : CupertinoColors.systemGrey5.color),
@@ -194,7 +192,7 @@ MarkdownStyleSheet buildMessageMarkdownStyleSheet({
       border: Border(
         left: BorderSide(
           color: isUser
-              ? SwiftColors.accent(context)
+              ? CupertinoColors.white.withValues(alpha: 0.65)
               : CupertinoColors.systemGrey,
           width: 4,
         ),

@@ -652,8 +652,12 @@ class _SwiftAlertOverlayState extends State<_SwiftAlertOverlay>
       child: Focus(
         autofocus: true,
         child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: AnimatedPadding(
+            duration: const Duration(milliseconds: 160),
+            curve: Curves.easeOut,
+            padding:
+                const EdgeInsets.symmetric(horizontal: 24, vertical: 16) +
+                MediaQuery.viewInsetsOf(context),
             child: AnimatedBuilder(
               animation: Listenable.merge([
                 _springController,
@@ -678,7 +682,14 @@ class _SwiftAlertOverlayState extends State<_SwiftAlertOverlay>
                 );
               },
               child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: alertWidth),
+                constraints: BoxConstraints(
+                  maxWidth: alertWidth,
+                  maxHeight:
+                      (MediaQuery.sizeOf(context).height -
+                              MediaQuery.viewInsetsOf(context).vertical -
+                              32)
+                          .clamp(160.0, double.infinity),
+                ),
                 child: SwiftMaterialSurface(
                   tier: SwiftMaterialTier.elevated,
                   radius: 32,
@@ -689,40 +700,44 @@ class _SwiftAlertOverlayState extends State<_SwiftAlertOverlay>
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                widget.title,
-                                textAlign: TextAlign.start,
-                                style:
-                                    SwiftTypography.headline(context).copyWith(
-                                  fontSize: 17.5,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: -0.25,
-                                  height: 1.28,
-                                ),
-                              ),
-                              if (widget.message != null &&
-                                  widget.message!.isNotEmpty) ...[
-                                const SizedBox(height: 6),
+                        Flexible(
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
                                 Text(
-                                  widget.message!,
+                                  widget.title,
                                   textAlign: TextAlign.start,
-                                  style: SwiftTypography.subheadline(
-                                    context,
-                                    color: SwiftColors.labelSecondary(context),
-                                  ).copyWith(fontSize: 14, height: 1.42),
+                                  style: SwiftTypography.headline(context)
+                                      .copyWith(
+                                        fontSize: 17.5,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: -0.25,
+                                        height: 1.28,
+                                      ),
                                 ),
+                                if (widget.message != null &&
+                                    widget.message!.isNotEmpty) ...[
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    widget.message!,
+                                    textAlign: TextAlign.start,
+                                    style: SwiftTypography.subheadline(
+                                      context,
+                                      color: SwiftColors.labelSecondary(
+                                        context,
+                                      ),
+                                    ).copyWith(fontSize: 14, height: 1.42),
+                                  ),
+                                ],
+                                if (widget.content != null) ...[
+                                  const SizedBox(height: 14),
+                                  widget.content!,
+                                ],
                               ],
-                              if (widget.content != null) ...[
-                                const SizedBox(height: 14),
-                                widget.content!,
-                              ],
-                            ],
+                            ),
                           ),
                         ),
                         if (orderedActions.isNotEmpty)

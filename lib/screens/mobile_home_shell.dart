@@ -9,7 +9,6 @@ import '../services/conversation_service.dart';
 import '../services/full_backup_service.dart';
 import '../services/phone_link/phone_link_manager.dart';
 import '../services/phone_link/phone_link_models.dart';
-import '../widgets/shell_approval_dialog.dart';
 import 'chat_screen.dart';
 import 'conversation_list_screen.dart';
 import 'preset_management_screen.dart';
@@ -71,22 +70,6 @@ class _MobileHomeShellState extends State<MobileHomeShell>
       _conversationService.clearCache();
       _refreshConversations();
     });
-    if (!manager.isDesktop) {
-      manager.registerMobileApprovalHandlers(
-        onShellApproval: (request) => showShellApprovalDialog(
-          context: Navigator.of(context, rootNavigator: true).context,
-          request: request,
-        ),
-        onMcpApproval: (request) => showMcpToolApprovalDialog(
-          context: Navigator.of(context, rootNavigator: true).context,
-          request: request,
-        ),
-        onComputerUseApproval: (request) => showComputerUseApprovalDialog(
-          context: Navigator.of(context, rootNavigator: true).context,
-          request: request,
-        ),
-      );
-    }
   }
 
   Future<void> _onIncomingHandoff(PhoneLinkHandoffEvent event) async {
@@ -170,6 +153,7 @@ class _MobileHomeShellState extends State<MobileHomeShell>
 
   Future<void> _startChatWithPreset(PromptPreset preset) async {
     if (_isPushingChat) return;
+    final generation = ++_chatPushGeneration;
     _isPushingChat = true;
     try {
       final l10n = AppLocalizations.of(context)!;
@@ -180,7 +164,7 @@ class _MobileHomeShellState extends State<MobileHomeShell>
         promptPresetEnabled: true,
         promptPresetId: preset.id,
       );
-      if (!mounted) return;
+      if (!mounted || _chatPushGeneration != generation) return;
       _refreshConversations();
       setState(() {
         _mountedTabs.add(0);
@@ -198,7 +182,9 @@ class _MobileHomeShellState extends State<MobileHomeShell>
       );
       _refreshConversations();
     } finally {
-      _isPushingChat = false;
+      if (_chatPushGeneration == generation) {
+        _isPushingChat = false;
+      }
     }
   }
 

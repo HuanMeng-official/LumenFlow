@@ -308,8 +308,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (event.type == PhoneLinkLiveUpdateType.delete) {
       if (widget.embedded) {
         await _clearToEmptyConversation(onlyIfId: event.conversationId);
-      } else if (Navigator.of(context).canPop()) {
-        Navigator.of(context).pop();
+      } else {
+        // 仅移除当前 ChatScreen 自身路由，避免误弹顶层弹窗或子设置页。
+        final route = ModalRoute.of(context);
+        if (route != null && route.isActive && !route.isFirst) {
+          Navigator.of(context).removeRoute(route);
+        }
       }
       return;
     }
@@ -706,8 +710,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       context,
       CupertinoPageRoute(builder: (context) => const SettingsScreen()),
     );
+    if (!mounted) return;
     await _checkConfiguration();
+    if (!mounted) return;
     await _session.loadCurrentModel();
+    if (!mounted) return;
     await _loadBackgroundSettings();
   }
 
@@ -720,6 +727,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     await Navigator.of(context, rootNavigator: true).push(
       CupertinoPageRoute(builder: (_) => const AppearanceSettingsScreen()),
     );
+    if (!mounted) return;
     await _loadBackgroundSettings();
   }
 

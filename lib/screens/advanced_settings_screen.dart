@@ -275,13 +275,12 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
   Future<void> _exportFullBackup() async {
     if (_isExportingFullBackup || _isRestoringFullBackup) return;
     final l10n = AppLocalizations.of(context)!;
-    final passphrase = await _promptSetBackupPassphrase(l10n);
-    if (passphrase == null || !mounted) return;
-
     setState(() {
       _isExportingFullBackup = true;
     });
     try {
+      final passphrase = await _promptSetBackupPassphrase(l10n);
+      if (passphrase == null || !mounted) return;
       final backup = await _fullBackupService.exportFullBackup(
         passphrase: passphrase,
       );
@@ -358,6 +357,9 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
 
   Future<void> _importFullBackup() async {
     if (_isExportingFullBackup || _isRestoringFullBackup) return;
+    setState(() {
+      _isRestoringFullBackup = true;
+    });
     try {
       final result = await pickImportFile(
         allowedExtensions: const ['lumenflow'],
@@ -408,9 +410,6 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
           if (passphrase == null || !mounted) return;
         }
 
-        setState(() {
-          _isRestoringFullBackup = true;
-        });
         try {
           final summary = await _fullBackupService.importFullBackup(
             bytes,
@@ -439,12 +438,6 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
         } on LumenflowInvalidPassphraseException {
           if (!manifest.isEncrypted) rethrow;
           passphraseError = l10n.lumenflowInvalidPassphrase;
-        } finally {
-          if (mounted) {
-            setState(() {
-              _isRestoringFullBackup = false;
-            });
-          }
         }
       }
     } catch (e) {
@@ -463,19 +456,24 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
           ],
         );
       }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isRestoringFullBackup = false;
+        });
+      }
     }
   }
 
   Future<void> _exportSettings() async {
     if (_isSettingsArchiveBusy) return;
     final l10n = AppLocalizations.of(context)!;
-    final passphrase = await _promptSetBackupPassphrase(l10n);
-    if (passphrase == null || !mounted) return;
-
     setState(() {
       _isSettingsArchiveBusy = true;
     });
     try {
+      final passphrase = await _promptSetBackupPassphrase(l10n);
+      if (passphrase == null || !mounted) return;
       final bytes = await _settingsService.exportSettingsArchive(
         passphrase: passphrase,
       );
@@ -549,6 +547,9 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
 
   Future<void> _importSettings() async {
     if (_isSettingsArchiveBusy) return;
+    setState(() {
+      _isSettingsArchiveBusy = true;
+    });
     try {
       final result = await pickImportFile(
         allowedExtensions: const ['lumenflow'],
@@ -599,14 +600,12 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
             if (passphrase == null || !mounted) return;
           }
 
-          setState(() {
-            _isSettingsArchiveBusy = true;
-          });
           try {
             await _settingsService.importSettingsArchive(
               bytes,
               passphrase: passphrase,
             );
+            await _loadSettings();
 
             if (mounted) {
               showSwiftAlertDialog<void>(
@@ -626,12 +625,6 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
           } on LumenflowInvalidPassphraseException {
             if (!manifest.isEncrypted) rethrow;
             passphraseError = l10n.lumenflowInvalidPassphrase;
-          } finally {
-            if (mounted) {
-              setState(() {
-                _isSettingsArchiveBusy = false;
-              });
-            }
           }
         }
       }
@@ -650,6 +643,12 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
             ),
           ],
         );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSettingsArchiveBusy = false;
+        });
       }
     }
   }

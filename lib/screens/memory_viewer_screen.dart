@@ -360,17 +360,21 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
     );
   }
 
-  Future<void> _saveRoleplayGrowth(RoleplayMemory nextRoleplay) async {
+  Future<void> _saveRoleplayGrowth(
+    RoleplayMemory nextRoleplay, {
+    required String targetConversationId,
+  }) async {
+    if (!mounted || widget.conversationId != targetConversationId) return;
     final base = _memory ?? ConversationMemory.empty();
     final updated = base.copyWith(
       roleplay: nextRoleplay,
       updatedAt: DateTime.now(),
     );
     await _conversationService.saveConversationMemory(
-      widget.conversationId,
+      targetConversationId,
       updated,
     );
-    if (!mounted) return;
+    if (!mounted || widget.conversationId != targetConversationId) return;
     setState(() {
       _memory = updated;
     });
@@ -384,11 +388,13 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
     RoleplayMemory currentRoleplay, {
     BuildContext? anchorContext,
   }) async {
+    final targetConversationId = widget.conversationId;
     final currentStage = CharacterGrowthEngine.currentStage(
       config,
       currentRoleplay,
     );
     void selectStage(GrowthStage stage) {
+      if (!mounted || widget.conversationId != targetConversationId) return;
       if (stage.id == currentStage.id) return;
       final next = CharacterGrowthEngine.applyManualStageSwitch(
         config: config,
@@ -398,7 +404,7 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
         nextMilestoneId: () =>
             'ms_manual_${DateTime.now().microsecondsSinceEpoch}_${_milestoneCounter++}',
       );
-      _saveRoleplayGrowth(next);
+      _saveRoleplayGrowth(next, targetConversationId: targetConversationId);
     }
 
     if (anchorContext != null &&
@@ -448,6 +454,7 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
     CharacterGrowthConfig config,
     RoleplayMemory currentRoleplay,
   ) async {
+    final targetConversationId = widget.conversationId;
     final confirmed = await showSwiftAlertDialog<bool>(
       context: context,
       title: l10n.growthResetTitle,
@@ -464,9 +471,16 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
         ),
       ],
     );
-    if (confirmed != true) return;
+    if (confirmed != true ||
+        !mounted ||
+        widget.conversationId != targetConversationId) {
+      return;
+    }
     final reset = CharacterGrowthEngine.resetGrowth(config, currentRoleplay);
-    await _saveRoleplayGrowth(reset);
+    await _saveRoleplayGrowth(
+      reset,
+      targetConversationId: targetConversationId,
+    );
   }
 
   Widget _buildRoleplay(
@@ -1256,7 +1270,10 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
                     roleplay,
                     value,
                   );
-                  _saveRoleplayGrowth(next);
+                  _saveRoleplayGrowth(
+                    next,
+                    targetConversationId: widget.conversationId,
+                  );
                 },
               ),
             ],

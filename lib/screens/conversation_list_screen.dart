@@ -140,9 +140,9 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
   }
 
   void _onSearchChanged(String value) {
-    _searchTimer?.cancel();
     final query = value.trim();
     if (query == _searchQuery) return;
+    _searchTimer?.cancel();
 
     setState(() {
       _searchQuery = query;
@@ -157,22 +157,29 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
   }
 
   Future<void> _createNewConversation() async {
-    final l10n = AppLocalizations.of(context)!;
-    final conversation = await _conversationService.createNewConversation(
-      title: l10n.newConversation,
-    );
-    if (!mounted) return;
-    setState(() {
-      _conversations.insert(0, conversation);
-      _currentConversationId = conversation.id;
-    });
-    // 只传递对话 ID，由 ChatScreen 负责加载完整对话
-    widget.onConversationSelected(conversation.id);
-    if (!widget.embedded &&
-        !widget.isRootTab &&
-        mounted &&
-        Navigator.of(context).canPop()) {
-      Navigator.pop(context);
+    if (_isSelecting) return;
+    _isSelecting = true;
+    try {
+      final l10n = AppLocalizations.of(context)!;
+      final conversation = await _conversationService.createNewConversation(
+        title: l10n.newConversation,
+      );
+      if (!mounted) return;
+      setState(() {
+        _conversations.insert(0, conversation);
+        _currentConversationId = conversation.id;
+      });
+      // 只传递对话 ID，由 ChatScreen 负责加载完整对话
+      widget.onConversationSelected(conversation.id);
+      if (!widget.embedded &&
+          !widget.isRootTab &&
+          mounted &&
+          (ModalRoute.of(context)?.isCurrent ?? false) &&
+          Navigator.of(context).canPop()) {
+        Navigator.pop(context);
+      }
+    } finally {
+      _isSelecting = false;
     }
   }
 
@@ -321,6 +328,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
     await _conversationService.deleteConversation(conversation.id);
     if (!mounted) return;
     await _loadConversations();
+    if (!mounted) return;
     if (wasCurrent) {
       // 删库完成后再通知宿主切换到剩余最近对话，或保持右侧空白态。
       widget.onConversationSelected(null);

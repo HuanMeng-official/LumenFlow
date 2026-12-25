@@ -43,7 +43,71 @@ class SwiftSegmentedControl<T> extends StatelessWidget {
     final idx = selected == null
         ? -1
         : items.indexWhere((item) => item.value == selected);
-    final selectedIndex = idx < 0 ? 0 : idx;
+
+    // 未选择任何项（selected == null）时直接渲染中性未选中胶囊，避免被强行映射到索引 0
+    // 导致第 0 项看似已选中且点击无响应。
+    if (idx < 0) {
+      final isDark = SwiftColors.isDark(context);
+      final effectiveRadius = radius >= 900 ? height / 2 : radius;
+      return SizedBox(
+        height: height,
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: isDark
+                ? const Color(0x22FFFFFF)
+                : const Color(0x120F172A),
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(effectiveRadius),
+              side: BorderSide(
+                color: isDark
+                    ? const Color(0x26FFFFFF)
+                    : const Color(0x1A0F172A),
+                width: 0.5,
+              ),
+            ),
+          ),
+          child: Row(
+            children: [
+              for (final item in items)
+                Expanded(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () {
+                      SwiftHaptics.selection();
+                      onChanged(item.value);
+                    },
+                    child: Center(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (item.icon != null) ...[
+                            Icon(
+                              item.icon,
+                              size: 14,
+                              color: SwiftColors.labelSecondary(context),
+                            ),
+                            const SizedBox(width: 4),
+                          ],
+                          Text(
+                            item.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: SwiftTypography.subheadline(
+                              context,
+                              color: SwiftColors.labelSecondary(context),
+                              weight: FontWeight.w500,
+                            ).copyWith(fontSize: 13),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+    }
 
     return GlassSegmentedControl(
       segments: [
@@ -53,7 +117,7 @@ class SwiftSegmentedControl<T> extends StatelessWidget {
             label: item.label,
           ),
       ],
-      selectedIndex: selectedIndex,
+      selectedIndex: idx,
       onSegmentSelected: (newIndex) {
         if (newIndex >= 0 && newIndex < items.length) {
           final target = items[newIndex].value;

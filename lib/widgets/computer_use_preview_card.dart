@@ -238,6 +238,7 @@ class _ComputerUsePreviewCardState extends State<ComputerUsePreviewCard> {
     super.initState();
     _selectedIndex = widget.frames.isEmpty ? 0 : widget.frames.length - 1;
     _pageController = PageController(initialPage: _selectedIndex);
+    _ensurePreviewsDirResolved();
     _prefetchAround(_selectedIndex);
   }
 
@@ -255,7 +256,7 @@ class _ComputerUsePreviewCardState extends State<ComputerUsePreviewCard> {
       return;
     }
     var targetIndex = _selectedIndex;
-    if (_followLatest || widget.frames.length != oldWidget.frames.length) {
+    if (_followLatest) {
       targetIndex = widget.frames.length - 1;
     } else if (_selectedIndex >= widget.frames.length) {
       targetIndex = widget.frames.length - 1;
@@ -680,14 +681,24 @@ class _ComputerUsePreviewCardState extends State<ComputerUsePreviewCard> {
                             ),
                           )
                         else if (frame.hasDiskFile || displayBytes != null) ...[
-                          GestureDetector(
-                            behavior: HitTestBehavior.translucent,
-                            onTap: () => _openExpandedViewer(context),
-                            child: _buildPreviewImage(
-                              frame,
-                              cacheWidth: previewCacheWidth,
-                              fallbackBytes: displayBytes,
-                            )!,
+                          Builder(
+                            builder: (context) {
+                              final singleImage = _buildPreviewImage(
+                                frame,
+                                cacheWidth: previewCacheWidth,
+                                fallbackBytes: displayBytes,
+                              );
+                              if (singleImage == null) {
+                                return const Center(
+                                  child: SwiftLoadingIndicator(size: 18),
+                                );
+                              }
+                              return GestureDetector(
+                                behavior: HitTestBehavior.translucent,
+                                onTap: () => _openExpandedViewer(context),
+                                child: singleImage,
+                              );
+                            },
                           ),
                           if (frame.normalizedPointerX != null &&
                               frame.normalizedPointerY != null)

@@ -1362,10 +1362,15 @@ class _StageEditorPageState extends State<_StageEditorPage> {
         if (i != index) _transitions[i].id,
     };
 
+    var nextSeq = _transitions.length + 1;
+    while (forbiddenTransitionIds.contains('${selfId}_to_$nextSeq')) {
+      nextSeq++;
+    }
+
     final saved = await _showTransitionEditor(
       context,
       transition: existing,
-      defaultId: '${selfId}_to_${_transitions.length + 1}',
+      defaultId: '${selfId}_to_$nextSeq',
       targetStages: targetStages,
       forbiddenIds: forbiddenTransitionIds,
       validMetricIds: widget.validMetricIds,

@@ -1154,6 +1154,7 @@ class _SkillDetailModalState extends State<_SkillDetailModal> {
   String _content = '';
   bool _loading = true;
   String? _loadError;
+  int _loadGeneration = 0;
 
   @override
   void initState() {
@@ -1162,6 +1163,7 @@ class _SkillDetailModalState extends State<_SkillDetailModal> {
   }
 
   Future<void> _loadContent(String? resourcePath) async {
+    final generation = ++_loadGeneration;
     setState(() {
       _selectedResource = resourcePath;
       _loading = true;
@@ -1174,13 +1176,13 @@ class _SkillDetailModalState extends State<_SkillDetailModal> {
               widget.skill,
               resourcePath,
             );
-      if (!mounted) return;
+      if (!mounted || _loadGeneration != generation) return;
       setState(() {
         _content = text;
         _loading = false;
       });
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted || _loadGeneration != generation) return;
       setState(() {
         _loadError = error.toString();
         _loading = false;

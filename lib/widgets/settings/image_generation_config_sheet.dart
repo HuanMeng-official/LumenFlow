@@ -375,9 +375,11 @@ class _ImageGenerationConfigContentState
       autocorrect: false,
       enableSuggestions: false,
       onChanged: (_) {
-        if (_validationError != null) {
-          setState(() => _validationError = null);
-        }
+        setState(() {
+          if (_validationError != null) {
+            _validationError = null;
+          }
+        });
       },
       style: SwiftTypography.body(context).copyWith(fontSize: 14),
       placeholderStyle: SwiftTypography.body(

@@ -74,8 +74,11 @@ class SettingsSection extends StatelessWidget {
                   ),
                   child: SwiftSquircleClip(
                     radius: SwiftRadius.md,
-                    child: Column(
-                      children: _addDividers(context, children),
+                    child: Padding(
+                      padding: padding ?? EdgeInsets.zero,
+                      child: Column(
+                        children: _addDividers(context, children),
+                      ),
                     ),
                   ),
                 ),

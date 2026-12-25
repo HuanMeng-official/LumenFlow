@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -40,6 +41,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   String? _gender;
   DateTime? _birthday;
   bool _isLoading = true;
+  Timer? _usernameSaveDebounce;
 
   @override
   void initState() {
@@ -49,6 +51,15 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
 
   @override
   void dispose() {
+    if (_usernameSaveDebounce?.isActive ?? false) {
+      _usernameSaveDebounce?.cancel();
+      final latest = _userProfile;
+      if (latest != null) {
+        unawaited(_userService.saveUserProfile(latest));
+      }
+    } else {
+      _usernameSaveDebounce?.cancel();
+    }
     _usernameController.dispose();
     super.dispose();
   }
@@ -65,37 +76,51 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     });
   }
 
-  Future<void> _onUsernameChanged() async {
-    if (_userProfile == null || _usernameController.text.trim().isEmpty) return;
+  void _onUsernameChanged() {
+    final current = _userProfile;
     final newUsername = _usernameController.text.trim();
-    if (newUsername == _userProfile!.username) return;
+    if (current == null || newUsername.isEmpty || newUsername == current.username) {
+      return;
+    }
 
-    final updated = _userProfile!.copyWith(username: newUsername);
-    await _userService.saveUserProfile(updated);
-    if (!mounted) return;
-    setState(() => _userProfile = updated);
+    // 同步更新内存快照，避免紧随其后的性别/生日/头像框保存覆盖刚输入的昵称。
+    final updated = current.copyWith(username: newUsername);
+    _userProfile = updated;
+    _usernameSaveDebounce?.cancel();
+    _usernameSaveDebounce = Timer(const Duration(milliseconds: 250), () {
+      _usernameSaveDebounce = null;
+      final latest = _userProfile;
+      if (latest == null) return;
+      unawaited(_userService.saveUserProfile(latest));
+    });
   }
 
   Future<void> _onGenderChanged(String? newValue) async {
     if (newValue == null || newValue == _gender) return;
-    setState(() => _gender = newValue);
-    if (_userProfile == null) return;
-
-    final updated = _userProfile!.copyWith(gender: newValue);
+    _usernameSaveDebounce?.cancel();
+    _usernameSaveDebounce = null;
+    final current = _userProfile;
+    final updated = current?.copyWith(gender: newValue);
+    setState(() {
+      _gender = newValue;
+      if (updated != null) _userProfile = updated;
+    });
+    if (updated == null) return;
     await _userService.saveUserProfile(updated);
-    if (!mounted) return;
-    setState(() => _userProfile = updated);
   }
 
   Future<void> _onBirthdayChanged(DateTime? newDate) async {
     if (newDate == _birthday) return;
-    setState(() => _birthday = newDate);
-    if (_userProfile == null) return;
-
-    final updated = _userProfile!.copyWith(birthday: newDate);
+    _usernameSaveDebounce?.cancel();
+    _usernameSaveDebounce = null;
+    final current = _userProfile;
+    final updated = current?.copyWith(birthday: newDate);
+    setState(() {
+      _birthday = newDate;
+      if (updated != null) _userProfile = updated;
+    });
+    if (updated == null) return;
     await _userService.saveUserProfile(updated);
-    if (!mounted) return;
-    setState(() => _userProfile = updated);
   }
 
   Future<void> _showBirthdayPicker() async {

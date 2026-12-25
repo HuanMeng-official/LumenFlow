@@ -411,7 +411,7 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
   }
 
   Future<void> _saveToLibrary() async {
-    if (_isSaving) return;
+    if (_isLoading || _isSaving) return;
     final l10n = AppLocalizations.of(context)!;
     final content = _effectiveContent.trim();
     if ((!_rawMode && _fields.isEmpty) || content.isEmpty) {
@@ -1593,7 +1593,7 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
                   style: SwiftButtonStyle.tinted,
                   radius: SwiftRadius.pill,
                   padding: const EdgeInsets.symmetric(vertical: 8),
-                  onPressed: _openDraftsSheet,
+                  onPressed: (_isLoading || _isSaving) ? null : _openDraftsSheet,
                 ),
                 const SizedBox(height: 8),
                 SwiftButton(
@@ -1602,7 +1602,7 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
                   style: SwiftButtonStyle.filled,
                   radius: SwiftRadius.pill,
                   padding: const EdgeInsets.symmetric(vertical: 9),
-                  onPressed: _isSaving ? null : _saveToLibrary,
+                  onPressed: (_isLoading || _isSaving) ? null : _saveToLibrary,
                   child: _isSaving
                       ? const SwiftLoadingIndicator(
                           size: 16,
@@ -1735,7 +1735,7 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
                   tintColor: SwiftColors.accent(context),
                   radius: SwiftRadius.pill,
                   padding: const EdgeInsets.all(7),
-                  onPressed: _openDraftsSheet,
+                  onPressed: (_isLoading || _isSaving) ? null : _openDraftsSheet,
                 ),
               ),
             ),
@@ -1747,7 +1747,7 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
             style: SwiftButtonStyle.filled,
             radius: SwiftRadius.pill,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            onPressed: _isSaving ? null : _saveToLibrary,
+            onPressed: (_isLoading || _isSaving) ? null : _saveToLibrary,
             child: _isSaving
                 ? const SwiftLoadingIndicator(
                     size: 16,

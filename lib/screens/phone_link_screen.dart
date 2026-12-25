@@ -188,20 +188,21 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
   }
 
   Future<void> _syncPullFromHost() async {
+    if (_isBusy) return;
     final l10n = AppLocalizations.of(context)!;
-    final confirmed = await _confirmAction(
-      title: l10n.phoneLinkSyncPullTitle,
-      message: l10n.phoneLinkSyncPullConfirm,
-      confirmLabel: l10n.confirm,
-      isDestructive: true,
-    );
-    if (!confirmed || !mounted) return;
-
     setState(() {
       _isBusy = true;
       _statusError = null;
     });
     try {
+      final confirmed = await _confirmAction(
+        title: l10n.phoneLinkSyncPullTitle,
+        message: l10n.phoneLinkSyncPullConfirm,
+        confirmLabel: l10n.confirm,
+        isDestructive: true,
+      );
+      if (!confirmed || !mounted) return;
+
       final restored = await _manager.syncPullFromHost();
       if (!mounted) return;
       await _showNotice(
@@ -223,20 +224,21 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
   }
 
   Future<void> _syncPushToHost() async {
+    if (_isBusy) return;
     final l10n = AppLocalizations.of(context)!;
-    final confirmed = await _confirmAction(
-      title: l10n.phoneLinkSyncPushTitle,
-      message: l10n.phoneLinkSyncPushConfirm,
-      confirmLabel: l10n.confirm,
-      isDestructive: true,
-    );
-    if (!confirmed || !mounted) return;
-
     setState(() {
       _isBusy = true;
       _statusError = null;
     });
     try {
+      final confirmed = await _confirmAction(
+        title: l10n.phoneLinkSyncPushTitle,
+        message: l10n.phoneLinkSyncPushConfirm,
+        confirmLabel: l10n.confirm,
+        isDestructive: true,
+      );
+      if (!confirmed || !mounted) return;
+
       final exported = await _manager.syncPushToHost();
       if (!mounted) return;
       await _showNotice(

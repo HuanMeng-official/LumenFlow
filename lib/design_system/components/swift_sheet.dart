@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 
@@ -173,7 +175,17 @@ class _SwiftSheetContainerState extends State<_SwiftSheetContainer>
         (projected < lowest * 0.65 || vyFraction < -1.8)) {
       _dismissing = true;
       SwiftHaptics.selection();
-      Navigator.of(context).maybePop();
+      unawaited(() async {
+        final popped = await Navigator.of(context).maybePop();
+        if (!popped && mounted) {
+          _dismissing = false;
+          _fractionController.animateSpringTo(
+            lowest,
+            spring: SwiftSpring.interactive,
+            reducedMotion: SwiftMotion.reduced(context),
+          );
+        }
+      }());
       return;
     }
 
@@ -220,9 +232,10 @@ class _SwiftSheetContainerState extends State<_SwiftSheetContainer>
               : _fractionController.value;
           final visibleHeight =
               (screenHeight * fraction).clamp(0.0, screenHeight);
+          final minLower = screenHeight < 160.0 ? screenHeight : 160.0;
           final minLayoutHeight =
               (screenHeight * widget.detents.first.fraction)
-                  .clamp(160.0, screenHeight);
+                  .clamp(minLower, screenHeight);
           /*
            * 展开/收起或下拉关闭低于最低档位时保持内部布局高度不变，改为整体向下位移，
            * 彻底避免高度逼近 0 时内部 Column / Header 出现 RenderFlex overflow。
@@ -412,8 +425,10 @@ class _SwiftModalWindowOverlayState extends State<_SwiftModalWindowOverlay>
   @override
   Widget build(BuildContext context) {
     final screen = MediaQuery.sizeOf(context);
-    final width = (screen.width - 64).clamp(360.0, widget.maxWidth);
-    final height = (screen.height - 64).clamp(320.0, widget.maxHeight);
+    final minW = widget.maxWidth < 360.0 ? widget.maxWidth : 360.0;
+    final minH = widget.maxHeight < 320.0 ? widget.maxHeight : 320.0;
+    final width = (screen.width - 64).clamp(minW, widget.maxWidth);
+    final height = (screen.height - 64).clamp(minH, widget.maxHeight);
 
     return CallbackShortcuts(
       bindings: {

@@ -479,7 +479,7 @@ class _SwiftTextFieldState extends State<SwiftTextField> {
         ),
       ),
       child: Row(
-        crossAxisAlignment: (widget.maxLines ?? 1) > 1
+        crossAxisAlignment: (widget.maxLines == null || widget.maxLines! > 1)
             ? CrossAxisAlignment.start
             : CrossAxisAlignment.center,
         children: [
@@ -497,7 +497,7 @@ class _SwiftTextFieldState extends State<SwiftTextField> {
               keyboardType: widget.keyboardType,
               textInputAction: widget.textInputAction,
               minLines: widget.obscureText ? 1 : widget.minLines,
-              maxLines: widget.obscureText ? 1 : (widget.maxLines ?? 1),
+              maxLines: widget.obscureText ? 1 : widget.maxLines,
               enabled: widget.enabled,
               readOnly: widget.readOnly,
               autofocus: widget.autofocus,

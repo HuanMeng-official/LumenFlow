@@ -68,6 +68,7 @@ class _ChatInputState extends State<ChatInput> {
   @override
   void initState() {
     super.initState();
+    _canSend = widget.isGenerating;
     _controller.addListener(_onTextChanged);
     _focusNode.addListener(_onFocusChanged);
   }

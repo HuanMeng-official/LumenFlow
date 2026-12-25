@@ -43,6 +43,7 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
   bool _obscureApiKey = true;
   bool _isAddingPlatform = false;
   bool _isRefreshingModels = false;
+  bool _isCreatingPlatform = false;
   String _newPlatformType = 'openai';
 
   late final TextEditingController _nameController;
@@ -108,7 +109,7 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
     super.dispose();
   }
 
-  Future<void> _loadData() async {
+  Future<void> _loadData({bool syncControllers = true}) async {
     await _settingsService.migrateLegacySettings();
     final platforms = await _settingsService.getPlatforms();
     final currentId = await _settingsService.getCurrentPlatformId();
@@ -129,7 +130,9 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
       _temperatureNotifier.value = temperature;
       _maxTokensController.text = maxTokens.toString();
       _systemPromptController.text = systemPrompt;
-      _syncSelectedControllers();
+      if (syncControllers) {
+        _syncSelectedControllers();
+      }
       _isLoading = false;
     });
   }
@@ -195,14 +198,17 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
 
   void _schedulePlatformSave() {
     _saveDebounce?.cancel();
-    final targetPlatform = _selectedPlatform;
-    if (targetPlatform == null) return;
+    final targetId = _selectedPlatform?.id;
+    if (targetId == null) return;
     _saveDebounce = Timer(const Duration(milliseconds: 250), () {
       _saveDebounce = null;
-      if (!mounted || _selectedPlatform?.id != targetPlatform.id) return;
-      final updated = targetPlatform.copyWith(
+      if (!mounted || _selectedPlatform?.id != targetId) return;
+      // 触发时从最新的 _platforms 读取当前快照，避免覆盖刚完成的模型列表/默认模型变更。
+      final latestPlatform = _selectedPlatform;
+      if (latestPlatform == null || latestPlatform.id != targetId) return;
+      final updated = latestPlatform.copyWith(
         name: _nameController.text.trim().isEmpty
-            ? targetPlatform.name
+            ? latestPlatform.name
             : _nameController.text.trim(),
         endpoint: _endpointController.text.trim(),
         apiKey: _apiKeyController.text.trim(),
@@ -212,6 +218,7 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
   }
 
   Future<void> _setActivePlatform(AIPlatform platform) async {
+    _flushPendingPlatformSave();
     await _settingsService.setCurrentPlatformId(platform.id);
     if (!mounted) return;
     setState(() {
@@ -220,6 +227,7 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
   }
 
   Future<void> _setDefaultModel(AIPlatform platform, String model) async {
+    _flushPendingPlatformSave();
     final updatedList = platform.availableModels.contains(model)
         ? platform.availableModels
         : [...platform.availableModels, model];
@@ -235,6 +243,7 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
   }
 
   Future<void> _addCustomModel(AIPlatform platform) async {
+    _flushPendingPlatformSave();
     final modelId = _customModelController.text.trim();
     if (modelId.isEmpty) return;
     _customModelController.clear();
@@ -253,6 +262,7 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
   }
 
   Future<void> _removeModel(AIPlatform platform, String model) async {
+    _flushPendingPlatformSave();
     final updated =
         platform.availableModels.where((m) => m != model).toList();
     final newDefault = platform.defaultModel == model
@@ -270,6 +280,8 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
   }
 
   Future<void> _refreshModels(AIPlatform platform) async {
+    _saveDebounce?.cancel();
+    _saveDebounce = null;
     final l10n = AppLocalizations.of(context)!;
     if (platform.apiKey.trim().isEmpty && _apiKeyController.text.trim().isEmpty) {
       _showNotice(l10n.error, l10n.configureApiKeyFirst);
@@ -277,6 +289,9 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
     }
 
     final livePlatform = platform.copyWith(
+      name: _nameController.text.trim().isEmpty
+          ? platform.name
+          : _nameController.text.trim(),
       endpoint: _endpointController.text.trim(),
       apiKey: _apiKeyController.text.trim(),
     );
@@ -298,7 +313,9 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
       if (livePlatform.id == _currentPlatformId && newDefault.isNotEmpty) {
         await _settingsService.setModel(newDefault);
       }
-      await _loadData();
+      // 若用户在等待刷新期间已切换至其他平台，禁止覆写其正在编辑的输入框控制器。
+      final stillSelected = _selectedPlatformId == livePlatform.id;
+      await _loadData(syncControllers: stillSelected);
       if (mounted) _showNotice(l10n.refreshModels, l10n.modelsRefreshed);
     } catch (e) {
       if (mounted) {
@@ -310,36 +327,44 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
   }
 
   Future<void> _createNewPlatform() async {
+    if (_isCreatingPlatform) return;
     final name = _newNameController.text.trim();
     final endpoint = _newEndpointController.text.trim();
     if (name.isEmpty || endpoint.isEmpty) return;
 
-    final defaults = AIPlatform.createDefaultPlatform(_newPlatformType);
-    final created = AIPlatform(
-      id: '${_newPlatformType}_${DateTime.now().millisecondsSinceEpoch}',
-      name: name,
-      type: _newPlatformType,
-      endpoint: endpoint,
-      apiKey: _newApiKeyController.text.trim(),
-      availableModels: defaults.availableModels,
-      defaultModel: defaults.defaultModel,
-      enabled: true,
-      icon: _newPlatformType,
-    );
-    await _settingsService.savePlatform(created);
-    await _settingsService.setCurrentPlatformId(created.id);
-    if (!mounted) return;
-    _newNameController.clear();
-    _newEndpointController.clear();
-    _newApiKeyController.clear();
-    setState(() {
-      _selectedPlatformId = created.id;
-      _isAddingPlatform = false;
-    });
-    await _loadData();
+    setState(() => _isCreatingPlatform = true);
+    try {
+      final defaults = AIPlatform.createDefaultPlatform(_newPlatformType);
+      final created = AIPlatform(
+        id: '${_newPlatformType}_${DateTime.now().millisecondsSinceEpoch}',
+        name: name,
+        type: _newPlatformType,
+        endpoint: endpoint,
+        apiKey: _newApiKeyController.text.trim(),
+        availableModels: defaults.availableModels,
+        defaultModel: defaults.defaultModel,
+        enabled: true,
+        icon: _newPlatformType,
+      );
+      await _settingsService.savePlatform(created);
+      await _settingsService.setCurrentPlatformId(created.id);
+      if (!mounted) return;
+      _newNameController.clear();
+      _newEndpointController.clear();
+      _newApiKeyController.clear();
+      setState(() {
+        _selectedPlatformId = created.id;
+        _isAddingPlatform = false;
+      });
+      await _loadData();
+    } finally {
+      if (mounted) setState(() => _isCreatingPlatform = false);
+    }
   }
 
   Future<void> _deletePlatform(AIPlatform platform) async {
+    _saveDebounce?.cancel();
+    _saveDebounce = null;
     final l10n = AppLocalizations.of(context)!;
     final confirmed = await showSwiftAlertDialog<bool>(
       context: context,
