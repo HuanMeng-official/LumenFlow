@@ -324,7 +324,9 @@ class BuiltInDateMathTool implements AIToolExecutor {
       final expectedYear = int.parse(datePrefixMatch.group(1)!);
       final expectedMonth = int.parse(datePrefixMatch.group(2)!);
       final expectedDay = int.parse(datePrefixMatch.group(3)!);
-      final check = hasExplicitZone ? DateTime.parse(datePrefixMatch.group(0)!.trim()) : parsed;
+      final check = hasExplicitZone
+          ? DateTime.utc(expectedYear, expectedMonth, expectedDay)
+          : parsed;
       if (check.year != expectedYear ||
           check.month != expectedMonth ||
           check.day != expectedDay) {

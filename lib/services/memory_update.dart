@@ -456,7 +456,9 @@ class MemoryUpdateApplier {
           ? (update.intimacy ?? base.intimacy)
           : base.intimacy,
       previousIntimacy: growthConfig == null
-          ? (update.intimacy != null ? base.intimacy : base.previousIntimacy)
+          ? (update.intimacy != null && update.intimacy != base.intimacy
+                ? base.intimacy
+                : base.previousIntimacy)
           : base.previousIntimacy,
       intimacyNote: _resolveNarrative(update.intimacyNote, base.intimacyNote),
       unresolved: _resolveNarrative(update.unresolved, base.unresolved),

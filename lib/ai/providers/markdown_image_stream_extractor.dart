@@ -452,9 +452,9 @@ class _MarkdownImageStreamBuffer {
     while (i < text.length) {
       // 1. 追踪行首代码围栏开关
       if (_atLineStart && !_inInlineCode) {
-        // 若剩余尾部仅有 1 至 2 个围栏起始字符且未结束，等待下一片段确认是否为完整围栏。
+        // 若剩余尾部仅有至多 3 个缩进空格加 1 至 2 个围栏字符（最长 5 字符），等待下一片段确认。
         final remain = text.length - i;
-        if (!isFinal && remain < 4) {
+        if (!isFinal && remain <= 5) {
           final tail = text.substring(i);
           if (_partialFenceTailPattern.hasMatch(tail)) {
             break;
@@ -683,10 +683,10 @@ class _MarkdownImageStreamBuffer {
           endIndex: start,
         );
       }
-      // http URL 不可能包含换行符；若遇到空白/换行说明不是合法图片链接，立刻放行。
+      // http URL 允许可选 Markdown 标题（空格后跟引号标题），但不可包含换行符；超长或换行立刻放行。
       if (couldBeHttpUrl && !couldBeDataUri) {
         final tail = text.substring(urlStart);
-        if (tail.contains('\n') || tail.contains(' ') || tail.length > 4096) {
+        if (tail.contains('\n') || tail.length > 4096) {
           return (
             needMoreData: false,
             enterDataUriBuffer: false,

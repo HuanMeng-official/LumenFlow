@@ -819,12 +819,13 @@ class ProcessComputerUseDriver implements ComputerUseDriver {
           ['key', '$code:1', '$code:0'],
         ];
       case ComputerUseActionType.hotkey:
-        final codes = <int>[
-          for (final k in action.keys)
-            if (resolveLinuxEvdevKeyCode(k) != null)
-              resolveLinuxEvdevKeyCode(k)!,
-        ];
-        if (codes.isEmpty) return const [];
+        if (action.keys.isEmpty) return const [];
+        final codes = <int>[];
+        for (final k in action.keys) {
+          final code = resolveLinuxEvdevKeyCode(k);
+          if (code == null) return const [];
+          codes.add(code);
+        }
         return [
           [
             'key',
@@ -857,7 +858,11 @@ class ProcessComputerUseDriver implements ComputerUseDriver {
       '9': 10,
       '0': 11,
       '-': 12,
+      'minus': 12,
       '=': 13,
+      'equal': 13,
+      '+': 78,
+      'plus': 78,
       'backspace': 14,
       'tab': 15,
       'q': 16,
@@ -1157,12 +1162,14 @@ class ProcessComputerUseDriver implements ComputerUseDriver {
         final key = _normalizeX11Key(action.key ?? 'Return');
         return key.isEmpty ? const [] : ['key', '--', key];
       case ComputerUseActionType.hotkey:
-        final parts = action.keys
-            .map(_normalizeX11Key)
-            .where((k) => k.isNotEmpty)
-            .toList(growable: false);
-        final combo = parts.join('+');
-        return combo.isEmpty ? const [] : ['key', '--', combo];
+        if (action.keys.isEmpty) return const [];
+        final parts = <String>[];
+        for (final k in action.keys) {
+          final normalized = _normalizeX11Key(k);
+          if (normalized.isEmpty) return const [];
+          parts.add(normalized);
+        }
+        return ['key', '--', parts.join('+')];
       case ComputerUseActionType.screenshot:
       case ComputerUseActionType.cursorPosition:
       case ComputerUseActionType.wait:
@@ -1219,6 +1226,15 @@ class ProcessComputerUseDriver implements ComputerUseDriver {
       case 'pagedown':
       case 'page_down':
         return 'Next';
+      case '+':
+      case 'plus':
+        return 'plus';
+      case '-':
+      case 'minus':
+        return 'minus';
+      case '=':
+      case 'equal':
+        return 'equal';
       default:
         final trimmed = raw.trim();
         // 严格白名单校验 X11 keysym，阻断 `--delay=`/`--window=` 等选项注入。
@@ -1574,8 +1590,10 @@ if (act === 'mouse_move') {
   }
   if (keyCodes[mainKey] != null) {
     postKeyCode(keyCodes[mainKey], cgFlags);
-  } else if (mainKey) {
+  } else if (mainKey && mainKey.length === 1) {
     se.keystroke(mainKey, mods.length ? { using: mods } : {});
+  } else {
+    throw new Error('Unsupported macOS key in ' + act + ': ' + keys.join('+'));
   }
 }
 

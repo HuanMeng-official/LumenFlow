@@ -16,7 +16,10 @@ import '../contracts/cancellation_token.dart';
 import '../transport/http_stream_utils.dart';
 import '../transport/sse_decoder.dart';
 import 'chat_completions_tool_provider.dart'
-    show AIStreamingProvider, ResettableStreamingProvider;
+    show
+        AIStreamingProvider,
+        ResettableStreamingProvider,
+        ToolChoiceNoneRequiresToolsProvider;
 
 class _ToolCallBuilder {
   String? id;
@@ -87,7 +90,10 @@ class _ClaudeUsageAccumulator {
 
 /// Streams an Anthropic Messages request with client tools.
 class ClaudeToolProvider
-    implements AIStreamingProvider, ResettableStreamingProvider {
+    implements
+        AIStreamingProvider,
+        ResettableStreamingProvider,
+        ToolChoiceNoneRequiresToolsProvider {
   static const String defaultAnthropicVersion = '2026-10-21';
 
   ClaudeToolProvider({

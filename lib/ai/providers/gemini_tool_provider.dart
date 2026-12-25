@@ -15,7 +15,10 @@ import '../contracts/cancellation_token.dart';
 import '../transport/http_stream_utils.dart';
 import '../transport/sse_decoder.dart';
 import 'chat_completions_tool_provider.dart'
-    show AIStreamingProvider, ResettableStreamingProvider;
+    show
+        AIStreamingProvider,
+        ResettableStreamingProvider,
+        ToolChoiceNoneRequiresToolsProvider;
 import 'image_generation_client.dart';
 
 class _ToolCallBuilder {
@@ -30,7 +33,10 @@ class _ToolCallBuilder {
 /// Tool loops use server-side interaction state: after a function call we send
 /// only the matching function_result steps plus previous_interaction_id.
 class GeminiToolProvider
-    implements AIStreamingProvider, ResettableStreamingProvider {
+    implements
+        AIStreamingProvider,
+        ResettableStreamingProvider,
+        ToolChoiceNoneRequiresToolsProvider {
   GeminiToolProvider({
     http.Client Function()? clientFactory,
     this.connectionTimeout = const Duration(seconds: 30),
@@ -816,7 +822,7 @@ class GeminiToolProvider
       'model': _normalizeModel(request.model),
       'input': built.input,
       'stream': true,
-      'store': includeTools,
+      'store': includeTools || _previousInteractionId != null,
       if (isNativeImageModel) 'response_modalities': const ['text', 'image'],
       if (built.system.isNotEmpty) 'system_instruction': built.system,
       'generation_config': {

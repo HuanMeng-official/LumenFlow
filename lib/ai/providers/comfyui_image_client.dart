@@ -9,6 +9,7 @@ import '../contracts/ai_content_part.dart';
 import '../contracts/ai_error.dart';
 import '../contracts/ai_stream_event.dart';
 import '../contracts/cancellation_token.dart';
+import '../transport/http_stream_utils.dart';
 
 /// ComfyUI 工作流模式。
 enum ComfyUiWorkflowMode {
@@ -236,13 +237,18 @@ class ComfyUiImageClient {
   final Duration pollInterval;
   final Duration generationTimeout;
   final Random _random;
+  Future<void>? _pendingInterrupt;
 
   static const int _maxDownloadedImageBytes = 30 * 1024 * 1024;
 
   void close() {
-    if (_ownsClient) {
-      _client.close();
+    if (!_ownsClient) return;
+    final pending = _pendingInterrupt;
+    if (pending != null) {
+      unawaited(pending.whenComplete(_client.close));
+      return;
     }
+    _client.close();
   }
 
   static Uri _resolveEndpoint(
@@ -574,24 +580,31 @@ class ComfyUiImageClient {
       );
     }
 
-    // 取消时主动调用 ComfyUI /interrupt 停止当前渲染任务（禁止跟随重定向）。
+    // 取消时主动调用 ComfyUI /interrupt 停止当前渲染任务；
+    // 记录 _pendingInterrupt，确保 close() 在 /interrupt 完成后再关闭主客户端，避免中途被截断。
     var interrupted = false;
     void triggerInterrupt() {
       if (interrupted) return;
       interrupted = true;
+      final interruptFuture = () async {
+        try {
+          final req = http.Request(
+            'POST',
+            _resolveEndpoint(config.baseUrl, '/interrupt'),
+          )..followRedirects = false;
+          final resp = await _client
+              .send(req)
+              .timeout(const Duration(seconds: 3));
+          await resp.stream.listen((_) {}, onError: (_) {}).cancel();
+        } catch (_) {}
+      }();
+      _pendingInterrupt = interruptFuture;
       unawaited(
-        () async {
-          try {
-            final req = http.Request(
-              'POST',
-              _resolveEndpoint(config.baseUrl, '/interrupt'),
-            )..followRedirects = false;
-            final resp = await _client
-                .send(req)
-                .timeout(const Duration(seconds: 3));
-            await resp.stream.listen((_) {}, onError: (_) {}).cancel();
-          } catch (_) {}
-        }(),
+        interruptFuture.whenComplete(() {
+          if (identical(_pendingInterrupt, interruptFuture)) {
+            _pendingInterrupt = null;
+          }
+        }),
       );
     }
 
@@ -721,7 +734,10 @@ class ComfyUiImageClient {
         // 瞬时轮询网络抖动忽略并继续重试直至超时或取消。
       }
 
-      await Future<void>.delayed(pollInterval);
+      await raceWithCancellation(
+        Future<void>.delayed(pollInterval),
+        cancellationToken,
+      );
     }
   }
 

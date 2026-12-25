@@ -110,6 +110,9 @@ class AgentRunner {
               yield event;
             }
           }
+          // 一旦对话模型成功接收并完成了本轮流式响应，说明模型支持视觉输入，
+          // 重置标记避免后续轮次因其他 400/413/422 错误误触发剥离图片重试。
+          hasAttachedGeneratedImageParts = false;
           break;
         } catch (error) {
           /*
@@ -237,9 +240,11 @@ class AgentRunner {
         var emittedAnswerInFinal = false;
         var emittedAnyFinalEvent = false;
         while (true) {
+          final keepToolsForNone =
+              provider is ToolChoiceNoneRequiresToolsProvider;
           final finalRequest = request.copyWith(
             messages: finalMessages,
-            tools: const [],
+            tools: keepToolsForNone ? tools : const [],
             toolChoice: AIToolChoice.none,
           );
           try {
@@ -262,7 +267,10 @@ class AgentRunner {
                 yield event;
               }
             }
-            break;
+            // 一旦对话模型成功接收并完成了本轮流式响应，说明模型支持视觉输入，
+          // 重置标记避免后续轮次因其他 400/413/422 错误误触发剥离图片重试。
+          hasAttachedGeneratedImageParts = false;
+          break;
           } catch (error) {
             if (!emittedAnyFinalEvent &&
                 hasAttachedGeneratedImageParts &&

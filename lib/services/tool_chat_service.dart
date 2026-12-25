@@ -132,6 +132,7 @@ class ToolChatService {
             }
           },
           onError: (Object error, StackTrace stackTrace) {
+            streamFinished = true;
             if (!controller.isClosed) {
               controller.addError(error, stackTrace);
             }

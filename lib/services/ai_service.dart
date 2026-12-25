@@ -504,9 +504,11 @@ class AIService {
       memoryBlock: memoryBlock,
     );
     final addTimeToPrompt = await _settingsService.getAddTimeToPrompt();
-    final effectiveHistory = injectWorldInfoAtDepth(
-      chatHistory,
-      atDepthWorldInfo,
+    final preparedHistory = _prepareHistoryWithAtDepthWorldInfo(
+      chatHistory: chatHistory,
+      enableHistory: enableHistory,
+      historyContextLength: historyContextLength,
+      atDepthWorldInfo: atDepthWorldInfo,
       notice: l10n.worldInfoInjectionNotice,
     );
 
@@ -526,13 +528,13 @@ class AIService {
         config: config,
         message: encoded.text,
         userParts: encoded.parts,
-        history: effectiveHistory,
+        history: preparedHistory.history,
         systemPrompt: systemPrompt,
         temperature: temperature,
         maxTokens: maxTokens,
         thinkingMode: thinkingMode,
-        enableHistory: enableHistory,
-        historyContextLength: historyContextLength,
+        enableHistory: preparedHistory.enableHistory,
+        historyContextLength: preparedHistory.historyContextLength,
       );
     } catch (e) {
       throw _handleError(e, l10n);
@@ -639,9 +641,11 @@ class AIService {
       crossChatRecallEnabled: crossChatRecallHandler != null,
     );
     final addTimeToPrompt = await _settingsService.getAddTimeToPrompt();
-    final effectiveHistory = injectWorldInfoAtDepth(
-      chatHistory,
-      atDepthWorldInfo,
+    final preparedHistory = _prepareHistoryWithAtDepthWorldInfo(
+      chatHistory: chatHistory,
+      enableHistory: enableHistory,
+      historyContextLength: historyContextLength,
+      atDepthWorldInfo: atDepthWorldInfo,
       notice: l10n.worldInfoInjectionNotice,
     );
 
@@ -784,13 +788,13 @@ class AIService {
         config: config,
         message: finalText,
         userParts: finalParts,
-        history: effectiveHistory,
+        history: preparedHistory.history,
         systemPrompt: systemPrompt,
         temperature: temperature,
         maxTokens: maxTokens,
         thinkingMode: thinkingMode,
-        enableHistory: enableHistory,
-        historyContextLength: historyContextLength,
+        enableHistory: preparedHistory.enableHistory,
+        historyContextLength: preparedHistory.historyContextLength,
         imageModeration: imageModeration,
         cancellationToken: effectiveCancelToken,
       )) {
@@ -860,6 +864,57 @@ class AIService {
     }
   }
 
+  // 在 historyContextLength 截断之后再注入 at_depth 世界书，既不挤占真实历史窗口，
+  // 也能在关闭历史上下文时正常注入世界书条目，同时保持 ToolChatService.run 签名不变。
+  static ({
+    List<Message> history,
+    bool enableHistory,
+    int historyContextLength,
+  })
+  _prepareHistoryWithAtDepthWorldInfo({
+    required List<Message> chatHistory,
+    required bool enableHistory,
+    required int historyContextLength,
+    required List<WorldInfoDepthBlock> atDepthWorldInfo,
+    required String notice,
+  }) {
+    if (atDepthWorldInfo.isEmpty) {
+      return (
+        history: chatHistory,
+        enableHistory: enableHistory,
+        historyContextLength: historyContextLength,
+      );
+    }
+
+    var recent = const <Message>[];
+    if (enableHistory) {
+      final filtered = chatHistory
+          .where(
+            (msg) =>
+                msg.status != MessageStatus.error &&
+                msg.content.trim().isNotEmpty,
+          )
+          .toList();
+      final maxMessages = historyContextLength * 2;
+      recent = maxMessages <= 0
+          ? const <Message>[]
+          : filtered.length > maxMessages
+          ? filtered.sublist(filtered.length - maxMessages)
+          : filtered;
+    }
+
+    final injected = injectWorldInfoAtDepth(
+      recent,
+      atDepthWorldInfo,
+      notice: notice,
+    );
+    return (
+      history: injected,
+      enableHistory: injected.isNotEmpty,
+      historyContextLength: injected.length,
+    );
+  }
+
   // 统一错误处理：将底层协议异常与网络错误转换为本地化提示。
   Exception _handleError(dynamic e, AppLocalizations l10n) {
     if (e is AIError) {
@@ -879,9 +934,13 @@ class AIService {
             ),
           );
         case AIErrorType.invalidResponse:
+          if (e.statusCode != null) {
+            return Exception(l10n.providerApiError(e.message, e.statusCode!));
+          }
+          final detail = e.message.trim();
           return Exception(
-            e.statusCode != null
-                ? l10n.providerApiError(e.message, e.statusCode!)
+            detail.isNotEmpty
+                ? '${l10n.providerInvalidResponseFormat}: $detail'
                 : l10n.providerInvalidResponseFormat,
           );
         case AIErrorType.unsupported:

@@ -28,6 +28,12 @@ abstract class ResettableStreamingProvider implements AIStreamingProvider {
   void resetState();
 }
 
+/// Marker interface for providers that require `tools` definitions to remain
+/// present alongside `tool_choice: none` whenever tool history exists in
+/// `messages` (e.g., Anthropic Messages API and Gemini Interactions API).
+abstract class ToolChoiceNoneRequiresToolsProvider
+    implements AIStreamingProvider {}
+
 class _ToolCallBuilder {
   String? id;
   String name = '';

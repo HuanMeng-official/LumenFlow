@@ -925,7 +925,7 @@ class McpClient implements McpConnection {
         throw _buildHttpError(response.statusCode, body);
       }
 
-      final contentType = response.headers['content-type'] ?? '';
+      final contentType = (response.headers['content-type'] ?? '').toLowerCase();
 
       if (acceptEmpty) {
         if (contentType.contains('text/event-stream')) {

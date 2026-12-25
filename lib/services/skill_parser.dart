@@ -361,11 +361,10 @@ class SkillParser {
     String text,
   ) {
     final trimmedStart = text.startsWith('\uFEFF') ? text.substring(1) : text;
-    if (!trimmedStart.startsWith('---\n') && trimmedStart != '---') {
+    final lines = trimmedStart.split('\n');
+    if (lines.isEmpty || lines.first.trim() != '---') {
       return (fields: const {}, body: trimmedStart);
     }
-
-    final lines = trimmedStart.split('\n');
     var endIndex = -1;
     for (var i = 1; i < lines.length; i++) {
       final trimmed = lines[i].trim();
@@ -485,10 +484,16 @@ class SkillParser {
           (value.startsWith("'") && value.endsWith("'"))) {
         final inner = value.substring(1, value.length - 1);
         if (value.startsWith('"')) {
-          return inner
-              .replaceAll(r'\"', '"')
-              .replaceAll(r'\n', '\n')
-              .replaceAll(r'\\', r'\');
+          return inner.replaceAllMapped(
+            RegExp(r'\\(["\\nt])'),
+            (match) => switch (match.group(1)) {
+              '"' => '"',
+              r'\' => r'\',
+              'n' => '\n',
+              't' => '\t',
+              _ => match.group(0)!,
+            },
+          );
         }
         return inner.replaceAll("''", "'");
       }

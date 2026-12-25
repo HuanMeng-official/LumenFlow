@@ -278,23 +278,33 @@ class WorldInfoService {
           _findMatchedKey(entry, entry.secondaryKeys, scanText) == null;
 
       final timing = _scanEntryTiming(entry, messages);
-      final stickyActive =
-          timing.lastMatchIndex != null &&
+      // 仅当由历史轮次触发并仍处于粘性窗口内时才视为粘性延续：
+      // - 当前轮未命中但距上次命中 <= sticky
+      // - 或当前轮再次命中但仍在上一轮激活的 sticky 窗口内（previousDistanceFromEnd <= sticky）
+      // 避免 sticky 窗口早已过期后，在 cooldown 冷却期内重新命中关键词却绕过冷却。
+      final stickyFromPriorTurn =
           entry.sticky > 0 &&
-          timing.distanceFromEnd <= entry.sticky;
+          ((timing.lastMatchIndex != null &&
+                  timing.distanceFromEnd > 0 &&
+                  timing.distanceFromEnd <= entry.sticky) ||
+              (timing.distanceFromEnd == 0 &&
+                  timing.previousDistanceFromEnd != null &&
+                  timing.previousDistanceFromEnd! <= entry.sticky));
 
-      if (directPrimary == null && !stickyActive) {
+      if (directPrimary == null && !stickyFromPriorTurn) {
         reasons[entry.id] = timing.hadPrimaryBeforeSecondary
             ? WorldInfoSkipReason.missingSecondaryKey
             : WorldInfoSkipReason.noPrimaryKey;
         continue;
       }
-      if (directPrimary != null && directSecondaryMissing && !stickyActive) {
+      if (directPrimary != null &&
+          directSecondaryMissing &&
+          !stickyFromPriorTurn) {
         reasons[entry.id] = WorldInfoSkipReason.missingSecondaryKey;
         continue;
       }
 
-      if (!stickyActive &&
+      if (!stickyFromPriorTurn &&
           _isCoolingDown(
             entry,
             timing,
