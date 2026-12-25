@@ -173,7 +173,9 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
     });
     try {
       await _manager.pairManually(host: host, port: port, code: code);
-      _codeController.clear();
+      if (mounted) {
+        _codeController.clear();
+      }
     } catch (e) {
       if (mounted) {
         setState(() => _statusError = e.toString());
@@ -193,7 +195,7 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
       confirmLabel: l10n.confirm,
       isDestructive: true,
     );
-    if (!confirmed) return;
+    if (!confirmed || !mounted) return;
 
     setState(() {
       _isBusy = true;
@@ -228,7 +230,7 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
       confirmLabel: l10n.confirm,
       isDestructive: true,
     );
-    if (!confirmed) return;
+    if (!confirmed || !mounted) return;
 
     setState(() {
       _isBusy = true;

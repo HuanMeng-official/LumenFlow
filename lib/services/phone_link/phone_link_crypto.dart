@@ -26,7 +26,7 @@ class PhoneLinkCrypto {
   static final Hmac _hmacSha256 = Hmac.sha256();
   static final Random _secureRandom = Random.secure();
 
-  static const int _pairingProofPbkdf2Iterations = 60000;
+  static const int _pairingProofPbkdf2Iterations = 120000;
   static const int x25519KeyLength = 32;
 
   static String generatePairingCode() {
@@ -324,9 +324,11 @@ class PhoneLinkReplayGuard {
 
   bool acceptNonce(String nonceKey, int timestampMs) {
     if (!isTimestampFresh(timestampMs)) return false;
-    _pruneExpired();
+    final now = DateTime.now().millisecondsSinceEpoch;
+    _pruneExpired(now);
     if (_seen.containsKey(nonceKey)) return false;
-    _seen[nonceKey] = timestampMs;
+    // 记录本地接收时间（单调非降），避免客户端时钟偏前导致过期条目被队头阻塞清理。
+    _seen[nonceKey] = now;
     while (_seen.length > maxEntries) {
       _seen.remove(_seen.keys.first);
     }
@@ -335,9 +337,8 @@ class PhoneLinkReplayGuard {
 
   void clear() => _seen.clear();
 
-  void _pruneExpired() {
-    final cutoff =
-        DateTime.now().millisecondsSinceEpoch - maxClockSkew.inMilliseconds;
+  void _pruneExpired(int nowMs) {
+    final cutoff = nowMs - maxClockSkew.inMilliseconds * 2;
     while (_seen.isNotEmpty) {
       final firstKey = _seen.keys.first;
       if (_seen[firstKey]! < cutoff) {

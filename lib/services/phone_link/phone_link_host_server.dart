@@ -89,6 +89,7 @@ class PhoneLinkHostServer {
   DateTime _pairingExpiresAt = DateTime.fromMillisecondsSinceEpoch(0);
   DateTime _pairingLockoutUntil = DateTime.fromMillisecondsSinceEpoch(0);
   int _failedPairAttempts = 0;
+  bool _pairingInProgress = false;
 
   static const int _maxPairBodyBytes = 16 * 1024;
   static const int _maxHandoffBodyBytes = 64 * 1024 * 1024;
@@ -514,9 +515,15 @@ class PhoneLinkHostServer {
         return;
       }
       if (method == 'GET' && path == '/api/v1/status') {
+        final reqNonce = request.headers.value('x-lumenflow-nonce') ?? '';
         final caps = await buildCapabilities();
         final envelope = await PhoneLinkCrypto.encryptJson(
-          caps.toJson(),
+          <String, dynamic>{
+            ...caps.toJson(),
+            '_reqNonce': reqNonce,
+            '_ts': DateTime.now().millisecondsSinceEpoch,
+            '_nonce': PhoneLinkCrypto.generateRandomToken(byteLength: 12),
+          },
           device.sharedSecretBase64,
           aad: PhoneLinkCrypto.buildFrameAad(
             direction: 's2c',
@@ -621,6 +628,24 @@ class PhoneLinkHostServer {
   }
 
   Future<void> _handlePair(HttpRequest request) async {
+    // 严格串行化配对校验，阻止并发请求在 PBKDF2 完成前绕过 5 次失败锁定或派生无界 Isolate 耗尽资源。
+    if (_pairingInProgress) {
+      await _writeJson(
+        request.response,
+        HttpStatus.tooManyRequests,
+        {'error': 'Pairing attempt already in progress'},
+      );
+      return;
+    }
+    _pairingInProgress = true;
+    try {
+      await _handlePairSerialized(request);
+    } finally {
+      _pairingInProgress = false;
+    }
+  }
+
+  Future<void> _handlePairSerialized(HttpRequest request) async {
     final body = await _readJsonBody(request, maxBytes: _maxPairBodyBytes);
     final deviceId = (body['deviceId']?.toString() ?? '').trim();
     final deviceName = (body['deviceName']?.toString() ?? 'Mobile').trim();
@@ -780,9 +805,10 @@ class PhoneLinkHostServer {
     HttpRequest request,
     PairedClientDevice device,
   ) async {
+    final reqNonce = request.headers.value('x-lumenflow-nonce') ?? '';
     final passphrase = await PhoneLinkCrypto.deriveBackupPassphrase(
       device.sharedSecretBase64,
-      purpose: 'download',
+      purpose: reqNonce.isNotEmpty ? 'download:$reqNonce' : 'download',
     );
     final exported = await _fullBackupService.exportFullBackup(
       passphrase: passphrase,
@@ -804,9 +830,10 @@ class PhoneLinkHostServer {
       request,
       maxBytes: _maxBackupBodyBytes,
     );
+    final reqNonce = request.headers.value('x-lumenflow-nonce') ?? '';
     final passphrase = await PhoneLinkCrypto.deriveBackupPassphrase(
       device.sharedSecretBase64,
-      purpose: 'upload',
+      purpose: reqNonce.isNotEmpty ? 'upload:$reqNonce' : 'upload',
     );
     final restored = await _fullBackupService.importFullBackup(
       bytes,

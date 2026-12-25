@@ -387,6 +387,7 @@ class PhoneLinkClient {
       method: 'GET',
       path: '/api/v1/status',
     );
+    final sentNonce = headers['x-lumenflow-nonce'] ?? '';
     final resp = await _httpClient
         .get(config.httpUri('/api/v1/status'), headers: headers)
         .timeout(const Duration(seconds: 8));
@@ -406,6 +407,19 @@ class PhoneLinkClient {
         deviceId: config.deviceId,
       ),
     );
+    final respReqNonce = map['_reqNonce']?.toString() ?? '';
+    final tsRaw = map['_ts'];
+    final respNonce = map['_nonce']?.toString() ?? '';
+    if (sentNonce.isEmpty ||
+        !PhoneLinkCrypto.constantTimeEquals(respReqNonce, sentNonce) ||
+        tsRaw is! num ||
+        respNonce.length < 8 ||
+        !_envelopeReplayGuard.acceptNonce(
+          '${config.deviceId}:status:$respNonce',
+          tsRaw.toInt(),
+        )) {
+      throw const PhoneLinkException('Replayed or invalid host status response.');
+    }
     return PhoneLinkHostCapabilities.fromJson(map);
   }
 
@@ -417,6 +431,7 @@ class PhoneLinkClient {
       method: 'GET',
       path: '/api/v1/sync/backup',
     );
+    final reqNonce = headers['x-lumenflow-nonce'] ?? '';
     final resp = await _httpClient
         .get(config.httpUri('/api/v1/sync/backup'), headers: headers)
         .timeout(const Duration(minutes: 2));
@@ -428,7 +443,7 @@ class PhoneLinkClient {
     }
     final passphrase = await PhoneLinkCrypto.deriveBackupPassphrase(
       config.sharedSecretBase64,
-      purpose: 'download',
+      purpose: reqNonce.isNotEmpty ? 'download:$reqNonce' : 'download',
     );
     return _fullBackupService.importFullBackup(
       resp.bodyBytes,
@@ -440,17 +455,18 @@ class PhoneLinkClient {
   /// 将手机本地整库加密打包推送到电脑端并还原。
   Future<FullBackupExportResult> pushFullSyncToHost() async {
     final config = _requireConfig();
-    final passphrase = await PhoneLinkCrypto.deriveBackupPassphrase(
-      config.sharedSecretBase64,
-      purpose: 'upload',
-    );
-    final exported = await _fullBackupService.exportFullBackup(
-      passphrase: passphrase,
-    );
     final headers = await _authHeaders(
       config,
       method: 'POST',
       path: '/api/v1/sync/backup',
+    );
+    final reqNonce = headers['x-lumenflow-nonce'] ?? '';
+    final passphrase = await PhoneLinkCrypto.deriveBackupPassphrase(
+      config.sharedSecretBase64,
+      purpose: reqNonce.isNotEmpty ? 'upload:$reqNonce' : 'upload',
+    );
+    final exported = await _fullBackupService.exportFullBackup(
+      passphrase: passphrase,
     );
     final resp = await _httpClient
         .post(
