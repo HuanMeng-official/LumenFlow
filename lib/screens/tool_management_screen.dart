@@ -167,7 +167,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
       _gptImageLowModeration = imageModeration == 'low';
       _comfyUiConfig = comfyUiConfig;
       _configuredPlatforms = allPlatforms
-          .where((p) => p.isConfigured)
+          .where(SettingsService.isPlatformUsable)
           .toList(growable: false);
       _builtinShell = builtinShell;
       _builtinComputerUse = builtinComputerUse;

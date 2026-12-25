@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/painting.dart' show PaintingBinding;
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
 
@@ -458,12 +459,14 @@ class FullBackupService {
             } catch (_) {}
           }
           _conversationService.clearCache();
+          _evictFlutterImageCache();
         }
         rethrow;
       }
 
-      // 清空内存缓存并刷新角色预设库（importSettingsFromJson 已自动刷新活跃平台配置缓存）。
+      // 清空内存缓存与 Flutter 图像缓存，避免恢复同名头像/背景文件后继续命中旧纹理。
       _conversationService.clearCache();
+      _evictFlutterImageCache();
       try {
         await _onPresetsReload();
       } catch (_) {
@@ -481,6 +484,15 @@ class FullBackupService {
       if (await rollbackDir.exists()) {
         await rollbackDir.delete(recursive: true);
       }
+    }
+  }
+
+  void _evictFlutterImageCache() {
+    try {
+      PaintingBinding.instance.imageCache.clear();
+      PaintingBinding.instance.imageCache.clearLiveImages();
+    } catch (_) {
+      // 纯 Dart 单测环境未初始化 WidgetsBinding 时安全跳过。
     }
   }
 

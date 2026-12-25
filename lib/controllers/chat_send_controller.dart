@@ -78,6 +78,7 @@ class ChatSendController {
   final List<Attachment> _attachments;
   List<Attachment> _attachmentsSnapshot;
   final List<Future<void>> _pendingImageSaves = <Future<void>>[];
+  final Set<String> _prunedPreviewPaths = <String>{};
   int _receivedImages = 0;
   TokenUsage? _tokenUsage;
 
@@ -406,6 +407,16 @@ class ChatSendController {
         // Final persistence is best-effort; the UI callback still runs.
       }
 
+      if (_prunedPreviewPaths.isNotEmpty) {
+        final pruned = List<String>.from(_prunedPreviewPaths);
+        _prunedPreviewPaths.clear();
+        unawaited(
+          _conversationService
+              .cleanupUnreferencedPreviews(pruned)
+              .catchError((Object _) {}),
+        );
+      }
+
       if (!_disposed) {
         await callback(externalizedMessage);
       }
@@ -426,7 +437,15 @@ class ChatSendController {
       base64Data: base64Data,
       mimeType: mimeType,
     );
-    if (savedPath == null || _disposed || _finalized) return;
+    if (savedPath == null) return;
+    if (_disposed || _finalized) {
+      unawaited(
+        _conversationService
+            .cleanupUnreferencedPreviews(<String>[savedPath])
+            .catchError((Object _) {}),
+      );
+      return;
+    }
 
     var idx = callId.isEmpty
         ? -1
@@ -434,9 +453,15 @@ class ChatSendController {
     if (idx == -1 && fallbackIndex >= 0 && fallbackIndex < _toolCalls.length) {
       idx = fallbackIndex;
     }
-    if (idx == -1) return;
+    if (idx == -1) {
+      _prunedPreviewPaths.add(savedPath);
+      return;
+    }
     final current = _toolCalls[idx];
-    if (current.previewImageBase64 != base64Data) return;
+    if (current.previewImageBase64 != base64Data) {
+      _prunedPreviewPaths.add(savedPath);
+      return;
+    }
 
     _toolCalls[idx] = current.copyWith(
       previewImagePath: savedPath,
@@ -451,6 +476,10 @@ class ChatSendController {
       if (!_toolCalls[i].hasPreviewImage) continue;
       retained++;
       if (retained > _maxRetainedPreviewFrames) {
+        final existingPath = _toolCalls[i].previewImagePath;
+        if (existingPath != null && existingPath.isNotEmpty) {
+          _prunedPreviewPaths.add(existingPath);
+        }
         _toolCalls[i] = _toolCalls[i].copyWith(clearPreviewImage: true);
       }
     }

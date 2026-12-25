@@ -58,13 +58,16 @@ class SettingsPlatformStore {
     return completer.future;
   }
 
-  /// 判断平台在当前设备上是否可用（已配置 API Key，或为无需密钥的本地/自定义端点）。
+  /// 判断平台在当前设备上是否可用（已配置 API Key，或为已填写有效端点的无需密钥本地/自定义端点）。
   static bool isPlatformUsable(AIPlatform platform) {
     if (platform.isConfigured) return true;
-    if (platform.type == 'lmstudio') return true;
-    if (platform.type == 'other' &&
-        platform.endpoint.trim().isNotEmpty &&
-        !platform.endpoint.contains('YOUR_LLM_ADDRESS')) {
+    final endpoint = platform.endpoint.trim();
+    if (endpoint.isEmpty) return false;
+    if (platform.type == 'lmstudio' &&
+        !endpoint.contains('YOUR_LM-STUDIO_ADDRESS')) {
+      return true;
+    }
+    if (platform.type == 'other' && !endpoint.contains('YOUR_LLM_ADDRESS')) {
       return true;
     }
     return false;
@@ -175,7 +178,7 @@ class SettingsPlatformStore {
       }
     }
     if (selected == null) {
-      final configured = platforms.where((platform) => platform.isConfigured);
+      final configured = platforms.where(isPlatformUsable);
       selected = configured.isNotEmpty
           ? configured.first
           : (platforms.isNotEmpty
@@ -418,7 +421,7 @@ class SettingsPlatformStore {
         final remainingPlatforms = await getPlatforms();
         if (remainingPlatforms.isNotEmpty) {
           final next = remainingPlatforms.firstWhere(
-            (platform) => platform.isConfigured,
+            isPlatformUsable,
             orElse: () => remainingPlatforms.first,
           );
           await setCurrentPlatformId(next.id);
@@ -478,11 +481,12 @@ class SettingsPlatformStore {
 
   Future<bool> hasConfiguredPlatform() async {
     final platforms = await getPlatforms();
-    return platforms.any((p) => p.isConfigured);
+    return platforms.any(isPlatformUsable);
   }
 
   Future<bool> isConfigured() async {
-    return (await getActivePlatformConfig()).isConfigured;
+    final active = await getActivePlatformConfig();
+    return active.isConfigured || isPlatformUsable(active.platform);
   }
 
   /// 迁移旧版本单端点配置到多平台配置（仅在尚无任何已配置平台时执行，受平台写锁保护）。

@@ -376,26 +376,40 @@ class PromptService {
       }
 
       if (needsMigration && !hasInvalidEntries) {
-        final backupName = await _mediaStore.backupUserPresets(userPresetsFile);
-        if (backupName == null) {
-          issues.add(
-            const PresetLoadIssue(
-              type: PresetIssueType.userMigrationBackupFailed,
-              message: 'backup failed; migration skipped',
-            ),
-          );
-        } else {
-          try {
-            await _mediaStore.saveUserPresets(presets);
-          } catch (error) {
+        await PresetMediaStore.runSerializedMutation(() async {
+          final liveFile = await _mediaStore.getUserPresetsFile();
+          if (!await liveFile.exists()) return;
+          final liveRaw = await liveFile.readAsString();
+          final liveDecoded = jsonDecode(liveRaw);
+          final stillNeedsMigration =
+              liveDecoded is List ||
+              (liveDecoded is Map &&
+                  liveDecoded['presets'] is List &&
+                  (liveDecoded['schema_version'] is! int ||
+                      (liveDecoded['schema_version'] as int) < 2));
+          if (!stillNeedsMigration) return;
+
+          final backupName = await _mediaStore.backupUserPresets(liveFile);
+          if (backupName == null) {
             issues.add(
-              PresetLoadIssue(
-                type: PresetIssueType.userJsonWriteFailed,
-                message: error.toString(),
+              const PresetLoadIssue(
+                type: PresetIssueType.userMigrationBackupFailed,
+                message: 'backup failed; migration skipped',
               ),
             );
+          } else {
+            try {
+              await _mediaStore.saveUserPresets(presets);
+            } catch (error) {
+              issues.add(
+                PresetLoadIssue(
+                  type: PresetIssueType.userJsonWriteFailed,
+                  message: error.toString(),
+                ),
+              );
+            }
           }
-        }
+        });
       }
 
       return PresetLoadResult(presets: processedPresets, issues: issues);
@@ -546,15 +560,17 @@ class PromptService {
     return presets.isNotEmpty ? presets.first : null;
   }
 
-  /// 查找内容哈希相同的预设。旧预设没有 content_hash 时按当前正文计算。
+  /// 查找内容哈希相同的预设。旧预设没有 content_hash 时按正文 + 世界书 + 成长配置联合计算。
   Future<PromptPreset?> findPresetByContentHash(String contentHash) async {
     final presets = (await loadPresets()).presets;
     for (final preset in presets) {
       final hash =
           preset.contentHash ??
-          sha256
-              .convert(utf8.encode(normalizePresetContent(preset.systemPrompt)))
-              .toString();
+          PresetValidationHelper.combinedContentHash(
+            normalizePresetContent(preset.systemPrompt),
+            preset.worldInfo,
+            preset.growthConfig,
+          );
       if (hash == contentHash) return preset;
     }
     return null;
@@ -888,6 +904,7 @@ class PromptService {
       description: description ?? '用户导入的预设',
       author: author ?? '用户',
       version: version ?? 'v1.0',
+      systemPrompt: validation.content,
       promptFile: fileName,
       icon: icon ?? 'person.fill',
       worldInfoFile: worldInfoFileName,
@@ -969,6 +986,7 @@ class PromptService {
       description: '',
       author: author ?? '',
       version: version ?? 'v1.0',
+      systemPrompt: normalized,
       promptFile: fileName,
       icon: 'person.fill',
       isUserPreset: true,
@@ -1279,6 +1297,7 @@ class PromptService {
       description: source.description,
       author: source.author,
       version: source.version,
+      systemPrompt: content,
       promptFile: fileName,
       icon: source.icon,
       worldInfoFile: worldInfoFileName,

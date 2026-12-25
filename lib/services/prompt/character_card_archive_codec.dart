@@ -247,19 +247,6 @@ class CharacterCardArchiveCodec {
       }
     }
 
-    final combinedHash = PresetValidationHelper.combinedContentHash(
-      validation.content,
-      worldInfo,
-      growthConfig,
-    );
-    validation = PresetValidationResult(
-      errors: validation.errors,
-      warnings: validation.warnings,
-      content: validation.content,
-      extractedName: validation.extractedName,
-      contentHash: combinedHash,
-    );
-
     Uint8List? avatarBytes;
     var avatarInvalid = false;
     final avatar = archive.files['character/avatar.png'];
@@ -359,6 +346,19 @@ class CharacterCardArchiveCodec {
       }
       growthConfig = growthConfig.copyWith(stages: updatedStages);
     }
+
+    final combinedHash = PresetValidationHelper.combinedContentHash(
+      validation.content,
+      worldInfo,
+      growthConfig,
+    );
+    validation = PresetValidationResult(
+      errors: validation.errors,
+      warnings: validation.warnings,
+      content: validation.content,
+      extractedName: validation.extractedName,
+      contentHash: combinedHash,
+    );
 
     return ParsedCharacterArchive(
       validation: validation,

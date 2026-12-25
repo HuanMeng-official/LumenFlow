@@ -30,6 +30,7 @@ class PresetMediaStore {
   final Future<String?> Function(File)? backupOverride;
 
   static Future<void> _userPresetsLockTail = Future<void>.value();
+  static final Object _mutationZoneKey = Object();
   static int _tmpFileCounter = 0;
   static int _lastGeneratedIdMicros = 0;
 
@@ -44,12 +45,20 @@ class PresetMediaStore {
   }
 
   /// 串行化 `user_presets.json` 的读改写，防止并发导入/保存/删除互相覆盖。
+  /// 支持同一异步调用链内的可重入调用，避免嵌套触发迁移时死锁。
   static Future<T> runSerializedMutation<T>(Future<T> Function() action) {
+    if (Zone.current[_mutationZoneKey] == true) {
+      return action();
+    }
     final completer = Completer<T>();
     final prev = _userPresetsLockTail;
     _userPresetsLockTail = prev.catchError((Object _) {}).then((_) async {
       try {
-        completer.complete(await action());
+        final result = await runZoned(
+          action,
+          zoneValues: <Object, Object>{_mutationZoneKey: true},
+        );
+        completer.complete(result);
       } catch (error, stackTrace) {
         completer.completeError(error, stackTrace);
       }
@@ -382,7 +391,7 @@ class PresetMediaStore {
     );
     try {
       await tmpFile.writeAsString(jsonString, flush: true);
-      await tmpFile.rename(userPresetsFile.path);
+      await _renameWithRetry(tmpFile, userPresetsFile.path);
     } catch (_) {
       try {
         if (await tmpFile.exists()) {
@@ -390,6 +399,21 @@ class PresetMediaStore {
         }
       } catch (_) {}
       rethrow;
+    }
+  }
+
+  Future<void> _renameWithRetry(File tmpFile, String targetPath) async {
+    const delaysMs = <int>[25, 60, 120];
+    for (var attempt = 0; ; attempt++) {
+      try {
+        await tmpFile.rename(targetPath);
+        return;
+      } on FileSystemException {
+        if (!Platform.isWindows || attempt >= delaysMs.length) {
+          rethrow;
+        }
+        await Future<void>.delayed(Duration(milliseconds: delaysMs[attempt]));
+      }
     }
   }
 

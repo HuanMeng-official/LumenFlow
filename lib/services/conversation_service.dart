@@ -104,6 +104,7 @@ class ConversationService {
   // 内存缓存（由于是单例，实例变量也是全局共享的）
   List<Conversation>? _cachedConversations;
   bool _isCacheDirty = false;
+  int _cacheMutationGeneration = 0;
 
   // 完整消息体 LRU 缓存上限，避免长时间切换会话导致内存持续增长。
   static const int _maxLoadedConversations = 8;
@@ -164,6 +165,7 @@ class ConversationService {
   }
 
   void _upsertLoadedConversationInCache(Conversation conversation) {
+    _cacheMutationGeneration++;
     final cached = _cachedConversations;
     if (cached != null) {
       final index = cached.indexWhere((c) => c.id == conversation.id);
@@ -200,8 +202,17 @@ class ConversationService {
       return List.from(_cachedConversations!);
     }
 
+    final mutationGen = _cacheMutationGeneration;
     final conversations = await _db.getConversations();
     _sortConversations(conversations);
+
+    // 若加载期间发生了并发写操作，不以陈旧快照覆盖新缓存，留待下次刷新重新对齐。
+    if (mutationGen != _cacheMutationGeneration) {
+      _isCacheDirty = true;
+      return _cachedConversations != null
+          ? List.from(_cachedConversations!)
+          : List.from(conversations);
+    }
 
     _cachedConversations = conversations;
     // The list entries are metadata stubs, not fully loaded conversations.
@@ -236,6 +247,7 @@ class ConversationService {
 
   /// 清除缓存（用于测试或强制重新加载）
   void clearCache() {
+    _cacheMutationGeneration++;
     _cachedConversations = null;
     _isCacheDirty = true;
     _loadedConversationIds.clear();
@@ -316,6 +328,7 @@ class ConversationService {
 
     await setCurrentConversationId(conversation.id);
 
+    _cacheMutationGeneration++;
     final cached = _cachedConversations;
     if (cached != null) {
       cached.insert(0, conversation);
@@ -328,8 +341,14 @@ class ConversationService {
 
   /// 更新对话
   Future<void> updateConversation(Conversation conversation) async {
+    final previous = await _db.getConversationById(conversation.id);
     await _db.updateConversation(conversation);
 
+    if (previous != null) {
+      await _cleanupRemovedMedia(previous, conversation);
+    }
+
+    _cacheMutationGeneration++;
     if (_cachedConversations != null) {
       final index = _cachedConversations!.indexWhere(
         (c) => c.id == conversation.id,
@@ -369,6 +388,7 @@ class ConversationService {
       promptPresetId: promptPresetId,
     );
 
+    _cacheMutationGeneration++;
     final conversations = _cachedConversations;
     if (conversations != null) {
       final index = conversations.indexWhere(
@@ -397,6 +417,7 @@ class ConversationService {
       model: model,
     );
 
+    _cacheMutationGeneration++;
     final conversations = _cachedConversations;
     if (conversations == null) return;
     final index = conversations.indexWhere(
@@ -416,6 +437,7 @@ class ConversationService {
   ) async {
     await _db.updateConversationPinned(conversationId, isPinned);
 
+    _cacheMutationGeneration++;
     final conversations = _cachedConversations;
     if (conversations != null) {
       final index = conversations.indexWhere(
@@ -451,6 +473,7 @@ class ConversationService {
 
   // 只更新已经完全加载到内存的对话，避免把消息半成品写回列表缓存。
   void _applyMessageToCache(String conversationId, Message message) {
+    _cacheMutationGeneration++;
     final conversations = _cachedConversations;
     if (conversations == null) return;
 
@@ -533,6 +556,7 @@ class ConversationService {
       }
     }
 
+    _cacheMutationGeneration++;
     _cachedConversations?.removeWhere((c) => c.id == conversationId);
     _loadedConversationIds.remove(conversationId);
 
@@ -541,6 +565,70 @@ class ConversationService {
       await _db.clearCurrentConversationId();
     }
     _emitSyncChange(ConversationSyncChangeType.delete, conversationId);
+  }
+
+  /// 清理不再被数据库引用的受管 Computer Use 预览截屏文件。
+  Future<void> cleanupUnreferencedPreviews(Iterable<String> candidatePaths) {
+    return ComputerUsePreviewStore.deleteUnreferencedPreviews(
+      candidatePaths,
+      _db.isComputerUsePreviewPathReferenced,
+    );
+  }
+
+  Future<void> _cleanupRemovedMedia(
+    Conversation previous,
+    Conversation next,
+  ) async {
+    Set<String> collectAttachmentPaths(Conversation conv) {
+      final result = <String>{};
+      for (final message in conv.messages) {
+        for (final attachment in message.attachments) {
+          final filePath = attachment.filePath;
+          if (filePath != null && filePath.isNotEmpty) {
+            result.add(filePath);
+          }
+        }
+        for (final variant in message.variants) {
+          for (final attachment in variant.attachments) {
+            final filePath = attachment.filePath;
+            if (filePath != null && filePath.isNotEmpty) {
+              result.add(filePath);
+            }
+          }
+        }
+      }
+      return result;
+    }
+
+    final removedAttachmentPaths = collectAttachmentPaths(
+      previous,
+    ).difference(collectAttachmentPaths(next));
+    if (removedAttachmentPaths.isNotEmpty) {
+      final fileService = FileService();
+      final attachmentsDir = await PathUtils.getAttachmentsDirPath();
+      for (final attachmentPath in removedAttachmentPaths) {
+        try {
+          if (!await PathUtils.isPathWithinDirectory(
+            attachmentPath,
+            attachmentsDir,
+          )) {
+            continue;
+          }
+          if (!await _db.isAttachmentPathReferenced(attachmentPath)) {
+            await fileService.deleteAttachment(attachmentPath);
+          }
+        } catch (error) {
+          debugPrint('Could not delete removed attachment: $error');
+        }
+      }
+    }
+
+    final removedPreviewPaths = ComputerUsePreviewStore.collectPreviewPaths(
+      previous,
+    ).difference(ComputerUsePreviewStore.collectPreviewPaths(next));
+    if (removedPreviewPaths.isNotEmpty) {
+      await cleanupUnreferencedPreviews(removedPreviewPaths);
+    }
   }
 
   /// 读取会话记忆；不存在时返回 null。
@@ -607,6 +695,7 @@ class ConversationService {
   ) async {
     await _db.updateConversationTitle(conversationId, title);
 
+    _cacheMutationGeneration++;
     if (_cachedConversations != null) {
       final index = _cachedConversations!.indexWhere(
         (c) => c.id == conversationId,

@@ -1171,7 +1171,7 @@ class _ConversationDbEngine {
              token_usage
       FROM messages
       WHERE conversation_id = ?
-      ORDER BY timestamp ASC
+      ORDER BY timestamp ASC, id ASC
     ''', [id]);
 
     final attachmentsByMessage = <String, List<Attachment>>{};
