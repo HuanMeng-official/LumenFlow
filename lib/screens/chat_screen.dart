@@ -182,9 +182,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   // AI生成控制相关变量
   ChatSendController? _sendController; // 当前流式发送的编排器
+  CancellationToken? _activeCancellationToken; // 当前发送/工具调用的取消令牌
   String? _memoryStatus; // 当前记忆整理状态
   bool _isGenerating = false; // 是否正在生成AI回复
-  bool _isPreparingSend = false; // 防止记忆整理期间重复发送
+  int? _preparingSessionToken; // 按会话代际令牌防重入，切换会话后自动解除旧锁
+  bool get _isPreparingSend =>
+      _preparingSessionToken == _conversationSessionToken;
   int _memoryNoteCounter = 0; // 主动记忆便签的本地序号
 
   // 对话加载控制
@@ -567,6 +570,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (lease != null) {
       unawaited(lease.release(keepNotification: false));
     }
+    final cancelToken = _activeCancellationToken;
+    _activeCancellationToken = null;
+    cancelToken?.cancel();
     final controller = _sendController;
     if (controller != null) {
       if (Platform.isAndroid && _liveUpdateService.isAvailable) {
@@ -656,14 +662,23 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _stopActiveGenerationForReset() async {
+    final cancelToken = _activeCancellationToken;
+    _activeCancellationToken = null;
+    cancelToken?.cancel();
+
     final activeController = _sendController;
-    _sendController = null;
     if (activeController != null) {
       if (activeController.isActive) {
         await activeController.stop();
       } else {
         await activeController.dispose();
       }
+      if (identical(_sendController, activeController)) {
+        _sendController = null;
+      }
+    }
+    if (Platform.isAndroid && _liveUpdateService.isAvailable) {
+      await _liveUpdateService.stopLiveUpdate();
     }
     final lease = _activeBackgroundLease;
     _activeBackgroundLease = null;
@@ -1624,8 +1639,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     int? initialReasoningDurationMs,
     TokenUsage? initialTokenUsage,
   }) async {
-    if (_isPreparingSend) return;
-    _isPreparingSend = true;
+    final preparingToken = _conversationSessionToken;
+    if (_preparingSessionToken == preparingToken) return;
+    _preparingSessionToken = preparingToken;
     try {
       await _sendMessageInternal(
         content,
@@ -1639,7 +1655,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         initialTokenUsage: initialTokenUsage,
       );
     } finally {
-      _isPreparingSend = false;
+      if (_preparingSessionToken == preparingToken) {
+        _preparingSessionToken = null;
+      }
     }
   }
 
@@ -1988,6 +2006,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
 
     final shellCancellationToken = CancellationToken();
+    _activeCancellationToken = shellCancellationToken;
     ChatSendController? controllerRef;
     final controller = ChatSendController(
       conversationService: _conversationService,
@@ -2213,8 +2232,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     try {
       await controller.start();
     } catch (e) {
+      shellCancellationToken.cancel();
       await controller.dispose();
-      if (liveUpdateActive) {
+      final isCurrent = identical(_sendController, controllerRef);
+      if (isCurrent && liveUpdateActive) {
         liveUpdateActive = false;
         await _liveUpdateService.stopLiveUpdate();
       }
@@ -2228,11 +2249,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         timestamp: aiMessage.timestamp,
         status: MessageStatus.error,
       );
-      _finishStreamingUpdate(
-        errorMessage,
-        isCurrent: identical(_sendController, controllerRef),
-      );
-      await _saveCurrentConversation();
+      _finishStreamingUpdate(errorMessage, isCurrent: isCurrent);
+      if (mounted && sessionToken == _conversationSessionToken && isCurrent) {
+        await _saveCurrentConversation();
+      }
     }
   }
 

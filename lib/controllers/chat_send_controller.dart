@@ -58,9 +58,9 @@ class ChatSendController {
   final Message _initialMessage;
   final Stream<Map<String, dynamic>> Function() _openStream;
   final void Function(Message message) _onUpdate;
-  final void Function(Message message) _onComplete;
-  final void Function(Message message) _onError;
-  final void Function(Message message) _onStopped;
+  final FutureOr<void> Function(Message message) _onComplete;
+  final FutureOr<void> Function(Message message) _onError;
+  final FutureOr<void> Function(Message message) _onStopped;
   final void Function(Map<String, dynamic> event)? onToolEvent;
   final String Function(Object error) _errorContentBuilder;
   final String _emptyResponseContent;
@@ -121,11 +121,19 @@ class ChatSendController {
     if (_started || _finalized) return;
     _started = true;
 
-    if (_appendInitialMessage) {
-      await _conversationService.appendMessage(
+    if (_appendInitialMessage && !_finalized) {
+      final appendFuture = _conversationService.appendMessage(
         _conversationId,
         _initialMessage,
       );
+      _inFlightPersist = appendFuture;
+      try {
+        await appendFuture;
+      } finally {
+        if (identical(_inFlightPersist, appendFuture)) {
+          _inFlightPersist = null;
+        }
+      }
     }
 
     if (_finalized) return;
@@ -353,7 +361,7 @@ class ChatSendController {
 
   Future<void> _finalize(
     Message message,
-    void Function(Message message) callback,
+    FutureOr<void> Function(Message message) callback,
   ) {
     if (_finalized) {
       return _finalizeFuture ?? Future<void>.value();
@@ -399,7 +407,7 @@ class ChatSendController {
       }
 
       if (!_disposed) {
-        callback(externalizedMessage);
+        await callback(externalizedMessage);
       }
     }();
     _finalizeFuture = future;

@@ -1145,9 +1145,7 @@ class ClaudeToolProvider
       // Keep the raw body as the message.
     }
 
-    if (message.isEmpty) {
-      message = 'HTTP $statusCode';
-    }
+    message = sanitizeHttpErrorMessage(message, statusCode: statusCode);
 
     AIErrorType type;
     if (statusCode == 401 || statusCode == 403) {

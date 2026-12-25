@@ -36,7 +36,7 @@ Future<SaveExportResult> saveExportBytes({
   required List<int> bytes,
 }) async {
   final safeFileName = _sanitizeExportFileName(fileName);
-  if (Platform.isIOS) {
+  if (Platform.isIOS || Platform.isMacOS) {
     final uri = await FilePicker.saveFile(
       fileName: safeFileName,
       bytes: Uint8List.fromList(bytes),

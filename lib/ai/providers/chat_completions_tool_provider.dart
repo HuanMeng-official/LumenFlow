@@ -423,7 +423,8 @@ class ChatCompletionsToolProvider implements AIStreamingProvider {
       return (events: const [], terminal: false, usage: usage);
     }
 
-    final terminal = choice['finish_reason'] != null;
+    final finishReason = choice['finish_reason'];
+    final terminal = finishReason is String && finishReason.isNotEmpty;
     final delta = choice['delta'];
     if (delta is! Map) {
       return (events: const [], terminal: terminal, usage: usage);
@@ -851,9 +852,7 @@ class ChatCompletionsToolProvider implements AIStreamingProvider {
       // Keep the raw body as the message.
     }
 
-    if (message.isEmpty) {
-      message = 'HTTP $statusCode';
-    }
+    message = sanitizeHttpErrorMessage(message, statusCode: statusCode);
 
     AIErrorType type;
     if (statusCode == 401 || statusCode == 403) {

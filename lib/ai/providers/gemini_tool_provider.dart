@@ -665,8 +665,8 @@ class GeminiToolProvider
     }
 
     if (outputs is List) {
-      for (final text in _extractTexts(outputs)) {
-        if (answer.isEmpty) {
+      if (answer.isEmpty) {
+        for (final text in _extractTexts(outputs)) {
           answer.write(text);
         }
       }
@@ -1198,9 +1198,7 @@ class GeminiToolProvider
       // Keep the raw body as the message.
     }
 
-    if (message.isEmpty) {
-      message = 'HTTP $statusCode';
-    }
+    message = sanitizeHttpErrorMessage(message, statusCode: statusCode);
 
     AIErrorType type;
     if (statusCode == 401 || statusCode == 403) {
