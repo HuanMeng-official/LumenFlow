@@ -540,6 +540,7 @@ class ChatSendController {
         tokenUsage: _tokenUsage,
         timestamp: _initialMessage.timestamp,
         status: status,
+        attachments: _attachmentsSnapshot,
         toolCalls: toolCalls,
       );
       variants = updated;

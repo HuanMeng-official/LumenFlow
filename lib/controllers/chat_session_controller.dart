@@ -63,6 +63,9 @@ class ChatSessionController extends ChangeNotifier {
   bool isGenerating = false;
   bool hasMoreOlderMessages = false;
   bool isLoadingOlderMessages = false;
+  DateTime? _pageBoundaryTimestamp;
+  String? _pageBoundaryMessageId;
+  final Set<String> _deletedMessageIdsSinceLoad = <String>{};
   bool thinkingMode = false;
   bool liveUpdateEnabled = true;
   bool promptPresetEnabled = false;
@@ -520,8 +523,7 @@ class ChatSessionController extends ChangeNotifier {
     }
 
     final loadToken = ++sessionToken;
-    if (activeSendController != null &&
-        currentConversation?.id != conversationId) {
+    if (activeSendController != null) {
       await stopActiveGenerationForReset();
     }
     if (_disposed || loadToken != sessionToken) return false;
@@ -544,6 +546,9 @@ class ChatSessionController extends ChangeNotifier {
       ..addAll(cleanup.processedMessages);
     hasMoreOlderMessages = page.hasMoreOlder;
     isLoadingOlderMessages = false;
+    _deletedMessageIdsSinceLoad.clear();
+    _pageBoundaryTimestamp = messages.isEmpty ? null : messages.first.timestamp;
+    _pageBoundaryMessageId = messages.isEmpty ? null : messages.first.id;
     onClearMessageKeys?.call();
     currentTitle = fullConversation.title;
     thinkingMode = fullConversation.thinkingMode;
@@ -551,7 +556,19 @@ class ChatSessionController extends ChangeNotifier {
     currentPresetId = fullConversation.promptPresetId;
     boundPlatformId = fullConversation.platformId;
     boundModel = fullConversation.model;
-    autoTitleGenerated = false;
+    // 若对话已有超过一页历史，或当前标题与首条用户消息截断的默认标题不同，
+    // 说明用户已手动重命名或此前已生成过标题，重开后不再被自动标题覆盖。
+    final firstUserMessage = messages.cast<Message?>().firstWhere(
+      (m) => m != null && m.isUser,
+      orElse: () => null,
+    );
+    final expectedDefaultTitle = firstUserMessage == null
+        ? null
+        : Conversation.generateTitle(firstUserMessage.content);
+    autoTitleGenerated =
+        page.hasMoreOlder ||
+        (expectedDefaultTitle != null &&
+            fullConversation.title != expectedDefaultTitle);
     currentMemory = null;
     stageTransitionBanner = null;
     isGenerating = false;
@@ -618,6 +635,9 @@ class ChatSessionController extends ChangeNotifier {
       ..addAll(conv.messages);
     hasMoreOlderMessages = page.hasMoreOlder;
     isLoadingOlderMessages = false;
+    _deletedMessageIdsSinceLoad.clear();
+    _pageBoundaryTimestamp = messages.isEmpty ? null : messages.first.timestamp;
+    _pageBoundaryMessageId = messages.isEmpty ? null : messages.first.id;
     onClearMessageKeys?.call();
     currentTitle = conv.title;
     thinkingMode = conv.thinkingMode;
@@ -648,6 +668,11 @@ class ChatSessionController extends ChangeNotifier {
 
     final conversation = await conversationService.createNewConversation(
       title: defaultTitle,
+      thinkingMode: preserveDraftModelBinding ? thinkingMode : false,
+      promptPresetEnabled: preserveDraftModelBinding
+          ? promptPresetEnabled
+          : false,
+      promptPresetId: preserveDraftModelBinding ? currentPresetId : '',
       platformId: preserveDraftModelBinding ? boundPlatformId : '',
       model: preserveDraftModelBinding ? boundModel : '',
     );
@@ -657,6 +682,9 @@ class ChatSessionController extends ChangeNotifier {
     messages.clear();
     hasMoreOlderMessages = false;
     isLoadingOlderMessages = false;
+    _deletedMessageIdsSinceLoad.clear();
+    _pageBoundaryTimestamp = null;
+    _pageBoundaryMessageId = null;
     onClearMessageKeys?.call();
     onResetScrollToBottomButton?.call();
     currentTitle = conversation.title;
@@ -693,6 +721,9 @@ class ChatSessionController extends ChangeNotifier {
     messages.clear();
     hasMoreOlderMessages = false;
     isLoadingOlderMessages = false;
+    _deletedMessageIdsSinceLoad.clear();
+    _pageBoundaryTimestamp = null;
+    _pageBoundaryMessageId = null;
     onClearMessageKeys?.call();
     onResetScrollToBottomButton?.call();
     currentTitle = defaultTitle;
@@ -724,6 +755,9 @@ class ChatSessionController extends ChangeNotifier {
     messages.clear();
     hasMoreOlderMessages = false;
     isLoadingOlderMessages = false;
+    _deletedMessageIdsSinceLoad.clear();
+    _pageBoundaryTimestamp = null;
+    _pageBoundaryMessageId = null;
     onClearMessageKeys?.call();
     onResetScrollToBottomButton?.call();
     currentMemory = null;
@@ -747,35 +781,45 @@ class ChatSessionController extends ChangeNotifier {
     final saveToken = sessionToken;
     final localMessages = List<Message>.from(messages);
     final hasMoreOlder = hasMoreOlderMessages;
+    final boundaryTime = _pageBoundaryTimestamp;
+    final boundaryId = _pageBoundaryMessageId;
+    final deletedIds = Set<String>.from(_deletedMessageIdsSinceLoad);
+
+    // 始终拉取数据库最新元数据（如外部列表页刚修改的置顶状态/标题），避免消息级保存将其覆写回滚。
+    final full = await conversationService.getConversationById(conversation.id);
+    if (_disposed || saveToken != sessionToken) return;
 
     var messagesToPersist = localMessages;
-    if (hasMoreOlder) {
-      final full = await conversationService.getConversationById(
-        conversation.id,
-      );
-      if (_disposed || saveToken != sessionToken) return;
-      if (full != null && full.messages.isNotEmpty) {
-        final oldestLoadedTime = localMessages.isEmpty
-            ? null
-            : localMessages.first.timestamp;
-        final loadedIds = localMessages.map((m) => m.id).toSet();
-        final olderPrefix = full.messages.where((m) {
-          if (loadedIds.contains(m.id)) return false;
-          return oldestLoadedTime == null ||
-              m.timestamp.isBefore(oldestLoadedTime) ||
-              m.timestamp.isAtSameMomentAs(oldestLoadedTime);
-        });
-        messagesToPersist = <Message>[...olderPrefix, ...localMessages];
-      }
+    if (hasMoreOlder && full != null && full.messages.isNotEmpty) {
+      final loadedIds = localMessages.map((m) => m.id).toSet();
+      final olderPrefix = full.messages.where((m) {
+        if (loadedIds.contains(m.id) || deletedIds.contains(m.id)) {
+          return false;
+        }
+        if (boundaryTime == null) return false;
+        if (m.timestamp.isBefore(boundaryTime)) return true;
+        if (m.timestamp.isAtSameMomentAs(boundaryTime) && boundaryId != null) {
+          return m.id.compareTo(boundaryId) < 0;
+        }
+        return false;
+      });
+      messagesToPersist = <Message>[...olderPrefix, ...localMessages];
     }
 
-    final updatedConversation = conversation.copyWith(
+    final baseConversation = full ?? conversation;
+    final updatedConversation = baseConversation.copyWith(
       messages: messagesToPersist,
       updatedAt: DateTime.now(),
+      thinkingMode: thinkingMode,
+      promptPresetEnabled: promptPresetEnabled,
+      promptPresetId: currentPresetId,
+      platformId: boundPlatformId,
+      model: boundModel,
     );
     await conversationService.updateConversation(updatedConversation);
     if (_disposed || saveToken != sessionToken) return;
     currentConversation = updatedConversation;
+    currentTitle = updatedConversation.title;
     _safeNotify();
     onConversationListChanged?.call();
   }
@@ -783,14 +827,18 @@ class ChatSessionController extends ChangeNotifier {
   /// 分页加载更早的历史消息；若实际插入了旧消息返回 true。
   Future<bool> loadOlderMessages() async {
     final conversationId = currentConversation?.id;
+    final cursorTimestamp =
+        _pageBoundaryTimestamp ??
+        (messages.isEmpty ? null : messages.first.timestamp);
+    final cursorId =
+        _pageBoundaryMessageId ?? (messages.isEmpty ? null : messages.first.id);
     if (conversationId == null ||
         !hasMoreOlderMessages ||
         isLoadingOlderMessages ||
-        messages.isEmpty) {
+        cursorTimestamp == null) {
       return false;
     }
     final token = sessionToken;
-    final oldest = messages.first;
     isLoadingOlderMessages = true;
     _safeNotify();
 
@@ -798,8 +846,8 @@ class ChatSessionController extends ChangeNotifier {
       final page = await conversationService.getConversationPage(
         conversationId,
         limit: olderMessagePageSize,
-        beforeTimestamp: oldest.timestamp,
-        beforeMessageId: oldest.id,
+        beforeTimestamp: cursorTimestamp,
+        beforeMessageId: cursorId,
       );
       if (_disposed ||
           token != sessionToken ||
@@ -815,11 +863,17 @@ class ChatSessionController extends ChangeNotifier {
 
       final existingIds = messages.map((m) => m.id).toSet();
       final older = page.conversation.messages
-          .where((m) => !existingIds.contains(m.id))
+          .where(
+            (m) =>
+                !existingIds.contains(m.id) &&
+                !_deletedMessageIdsSinceLoad.contains(m.id),
+          )
           .toList(growable: false);
 
       if (older.isNotEmpty) {
         messages.insertAll(0, older);
+        _pageBoundaryTimestamp = older.first.timestamp;
+        _pageBoundaryMessageId = older.first.id;
       }
       hasMoreOlderMessages = page.hasMoreOlder && older.isNotEmpty;
       isLoadingOlderMessages = false;
@@ -847,7 +901,9 @@ class ChatSessionController extends ChangeNotifier {
     }
     final loadedById = <String, Message>{for (final m in messages) m.id: m};
     final merged = <Message>[
-      for (final m in full.messages) loadedById[m.id] ?? m,
+      for (final m in full.messages)
+        if (!_deletedMessageIdsSinceLoad.contains(m.id))
+          loadedById[m.id] ?? m,
     ];
     final fullIds = full.messages.map((m) => m.id).toSet();
     for (final m in messages) {
@@ -858,6 +914,8 @@ class ChatSessionController extends ChangeNotifier {
       ..addAll(merged);
     hasMoreOlderMessages = false;
     isLoadingOlderMessages = false;
+    _pageBoundaryTimestamp = messages.isEmpty ? null : messages.first.timestamp;
+    _pageBoundaryMessageId = messages.isEmpty ? null : messages.first.id;
     _safeNotify();
   }
 
@@ -900,6 +958,7 @@ class ChatSessionController extends ChangeNotifier {
   }
 
   Future<void> deleteMessageById(String messageId) async {
+    _deletedMessageIdsSinceLoad.add(messageId);
     messages.removeWhere((item) => item.id == messageId);
     onRemoveMessageKeys?.call([messageId]);
     isGenerating = false;

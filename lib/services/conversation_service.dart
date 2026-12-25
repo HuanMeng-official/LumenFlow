@@ -282,6 +282,7 @@ class ConversationService {
   /// 创建新对话
   Future<Conversation> createNewConversation({
     String? title,
+    bool thinkingMode = false,
     bool promptPresetEnabled = false,
     String promptPresetId = '',
     String platformId = '',
@@ -294,6 +295,7 @@ class ConversationService {
       createdAt: now,
       updatedAt: now,
       messages: [],
+      thinkingMode: thinkingMode,
       promptPresetEnabled: promptPresetEnabled,
       promptPresetId: promptPresetId,
       platformId: platformId,

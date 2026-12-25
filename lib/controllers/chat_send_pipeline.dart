@@ -289,6 +289,8 @@ class ChatSendPipeline {
       sendPlatformId: sendPlatformId,
       sendModel: sendModel,
       presetSystemPrompt: presetSystemPrompt,
+      currentUserMessageId: userMessage?.id,
+      currentAiMessageId: aiMessage.id,
     );
 
     if (!isStillActiveSession()) {
@@ -561,10 +563,14 @@ class ChatSendPipeline {
           shortCriticalText: l10n.liveUpdateThinkingShort,
         );
         if (!isStillActiveSession()) {
-          if (liveUpdateActive) {
+          final stillOwnsLease = identical(
+            session.activeBackgroundLease,
+            backgroundLease,
+          );
+          if (liveUpdateActive && stillOwnsLease) {
             await liveUpdateService.stopLiveUpdate();
           }
-          if (identical(session.activeBackgroundLease, backgroundLease)) {
+          if (stillOwnsLease) {
             session.activeBackgroundLease = null;
           }
           await backgroundLease.release(keepNotification: false);
@@ -590,19 +596,34 @@ class ChatSendPipeline {
     required String sendPlatformId,
     required String sendModel,
     required String presetSystemPrompt,
+    required String? currentUserMessageId,
+    required String currentAiMessageId,
   }) async {
     List<Message> historySource = List<Message>.from(session.messages);
+    var loadedFromFullDb = false;
     if (request.historyOverride == null && session.hasMoreOlderMessages) {
       final full = await conversationService.getConversationById(
         conversationId,
       );
       if (full != null && full.messages.isNotEmpty) {
         historySource = full.messages;
+        loadedFromFullDb = true;
       }
     }
-    final history =
-        request.historyOverride ??
-        ChatSendController.buildHistory(historySource);
+    // 分页长对话从 SQLite 拉取的 full.messages 尚未包含内存中新建的 aiMessage 占位；
+    // 按 ID 精准排除当前 userMessage 与 aiMessage，避免 buildHistory(length - 2) 误切上一条 AI 回复。
+    final List<Message> history;
+    if (request.historyOverride != null) {
+      history = request.historyOverride!;
+    } else if (loadedFromFullDb) {
+      history = historySource
+          .where(
+            (m) => m.id != currentUserMessageId && m.id != currentAiMessageId,
+          )
+          .toList(growable: false);
+    } else {
+      history = ChatSendController.buildHistory(historySource);
+    }
 
     var memoryBlock = '';
     final memoryEnabled = await settingsService.getMemoryCompressionEnabled();
@@ -852,9 +873,13 @@ class _ChatBackgroundGuard {
   }
 
   Future<void> abort() async {
+    final stillOwnsLease = identical(session.activeBackgroundLease, lease);
     if (_liveUpdateActive) {
       _liveUpdateActive = false;
-      await liveUpdateService.stopLiveUpdate();
+      // 仅当当前任务仍持有活跃后台租约时才停止 Live Update，避免误杀已切换新会话的通知。
+      if (stillOwnsLease) {
+        await liveUpdateService.stopLiveUpdate();
+      }
     }
     await releaseLeaseOnly(keepNotification: false);
   }

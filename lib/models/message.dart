@@ -152,6 +152,7 @@ class MessageVariant {
   final TokenUsage? tokenUsage;
   final DateTime timestamp;
   final MessageStatus status;
+  final List<Attachment> attachments;
   final List<MessageToolCall> toolCalls;
 
   const MessageVariant({
@@ -161,24 +162,30 @@ class MessageVariant {
     this.tokenUsage,
     required this.timestamp,
     required this.status,
+    this.attachments = const [],
     this.toolCalls = const [],
   });
 
   MessageVariant copyWith({
+    String? content,
+    MessageStatus? status,
+    List<Attachment>? attachments,
     List<MessageToolCall>? toolCalls,
   }) {
     return MessageVariant(
-      content: content,
+      content: content ?? this.content,
       reasoningContent: reasoningContent,
       reasoningDurationMs: reasoningDurationMs,
       tokenUsage: tokenUsage,
       timestamp: timestamp,
-      status: status,
+      status: status ?? this.status,
+      attachments: attachments ?? this.attachments,
       toolCalls: toolCalls ?? this.toolCalls,
     );
   }
 
   factory MessageVariant.fromJson(Map<String, dynamic> json) {
+    final rawAttachments = json['attachments'] as List? ?? const [];
     final rawToolCalls = json['toolCalls'] as List? ?? const [];
     return MessageVariant(
       content: json['content'] as String? ?? '',
@@ -189,6 +196,13 @@ class MessageVariant {
       tokenUsage: TokenUsage.fromJson(json['tokenUsage']),
       timestamp: DateTime.parse(json['timestamp'] as String),
       status: _parseMessageStatus(json['status']),
+      attachments: rawAttachments
+          .map(
+            (value) => Attachment.fromJson(
+              (value as Map).cast<String, dynamic>(),
+            ),
+          )
+          .toList(),
       toolCalls: rawToolCalls
           .map(
             (value) => MessageToolCall.fromJson(
@@ -209,6 +223,8 @@ class MessageVariant {
         'tokenUsage': tokenUsage!.toJson(),
       'timestamp': timestamp.toIso8601String(),
       'status': status.index,
+      if (attachments.isNotEmpty)
+        'attachments': attachments.map((a) => a.toJson()).toList(),
       'toolCalls': toolCalls.map((call) => call.toJson()).toList(),
     };
   }

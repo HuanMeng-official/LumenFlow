@@ -33,12 +33,50 @@ class ChatMessageActionHelper {
     for (final message in messages) {
       if (!message.isUser && message.status == MessageStatus.sending) {
         if (message.content.isEmpty && message.attachments.isEmpty) {
+          // 若是「重新生成」中断且仍有其他历史变体，仅移除空变体并回退到上一个已完成变体，
+          // 绝不把整条 AI 消息与全部历史变体一起删掉。
+          if (message.variants.length > 1) {
+            final remaining = message.variants
+                .where(
+                  (v) =>
+                      !(v.status == MessageStatus.sending &&
+                          v.content.isEmpty &&
+                          v.attachments.isEmpty),
+                )
+                .toList(growable: false);
+            if (remaining.isNotEmpty) {
+              final restored = applyVariantSelection(
+                message.copyWith(variants: remaining),
+                remaining.length - 1,
+              );
+              if (restored != null) {
+                processedMessages.add(restored);
+                interruptedUpdates.add(restored);
+                continue;
+              }
+            }
+          }
           removedEmptySending = true;
           continue;
         }
+        final fixedContent = '${message.content}\n\n[$interruptedLabel]';
+        var fixedVariants = message.variants;
+        if (fixedVariants.isNotEmpty) {
+          final updatedVariants = List<MessageVariant>.from(fixedVariants);
+          final idx = message.activeVariantIndex.clamp(
+            0,
+            updatedVariants.length - 1,
+          );
+          updatedVariants[idx] = updatedVariants[idx].copyWith(
+            content: fixedContent,
+            status: MessageStatus.error,
+          );
+          fixedVariants = updatedVariants;
+        }
         final fixed = message.copyWith(
           status: MessageStatus.error,
-          content: '${message.content}\n\n[$interruptedLabel]',
+          content: fixedContent,
+          variants: fixedVariants,
         );
         processedMessages.add(fixed);
         interruptedUpdates.add(fixed);
@@ -65,6 +103,7 @@ class ChatMessageActionHelper {
               tokenUsage: target.tokenUsage,
               timestamp: target.timestamp,
               status: target.status,
+              attachments: target.attachments,
               toolCalls: target.toolCalls,
             ),
           ];
@@ -75,6 +114,7 @@ class ChatMessageActionHelper {
       tokenUsage: null,
       timestamp: DateTime.now(),
       status: MessageStatus.sending,
+      attachments: const [],
     );
     return target.copyWith(
       content: '',
@@ -83,6 +123,7 @@ class ChatMessageActionHelper {
       tokenUsage: null,
       timestamp: newVariant.timestamp,
       status: MessageStatus.sending,
+      attachments: const [],
       variants: [...variants, newVariant],
       activeVariantIndex: variants.length,
       toolCalls: const [],
@@ -101,6 +142,7 @@ class ChatMessageActionHelper {
               tokenUsage: message.tokenUsage,
               timestamp: message.timestamp,
               status: message.status,
+              attachments: message.attachments,
               toolCalls: message.toolCalls,
             ),
           ];
@@ -117,6 +159,9 @@ class ChatMessageActionHelper {
   static Message? applyVariantSelection(Message message, int index) {
     if (index < 0 || index >= message.variants.length) return null;
     final variant = message.variants[index];
+    final hasPerVariantAttachments = message.variants.any(
+      (v) => v.attachments.isNotEmpty,
+    );
     return message.copyWith(
       content: variant.content,
       reasoningContent: variant.reasoningContent ?? '',
@@ -124,6 +169,9 @@ class ChatMessageActionHelper {
       tokenUsage: variant.tokenUsage,
       timestamp: variant.timestamp,
       status: variant.status,
+      attachments: hasPerVariantAttachments || message.attachments.isEmpty
+          ? variant.attachments
+          : message.attachments,
       activeVariantIndex: index,
       toolCalls: variant.toolCalls,
     );
