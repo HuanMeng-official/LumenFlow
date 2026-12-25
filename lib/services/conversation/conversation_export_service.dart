@@ -93,6 +93,20 @@ class ConversationExportService {
     final exportable =
         await ComputerUsePreviewStore.inlineConversationForExport(conversation);
     final json = exportable.toJson();
+    // 清除导出 JSON 中每条附件的本机绝对路径，避免外发或跨设备归档泄露宿主机目录与用户名。
+    final rawMessages = json['messages'];
+    if (rawMessages is List) {
+      for (final rawMessage in rawMessages) {
+        if (rawMessage is! Map) continue;
+        final rawAttachments = rawMessage['attachments'];
+        if (rawAttachments is! List) continue;
+        for (final rawAttachment in rawAttachments) {
+          if (rawAttachment is Map) {
+            rawAttachment['filePath'] = null;
+          }
+        }
+      }
+    }
     final memory = await _getConversationMemory(conversationId);
     if (memory != null && !memory.isEmpty) {
       json['memory'] = memory.toJson();
@@ -141,23 +155,37 @@ class ConversationExportService {
 
     final attachmentFiles = await _collectAttachmentFiles(conversation);
     final attachments = <String, List<int>>{};
+    final cachedBytesByPath = <String, List<int>>{};
     var attachmentIndex = 1;
-    for (final entry in attachmentFiles.entries) {
-      final file = File(entry.key);
-      if (!await file.exists()) continue;
-      final List<int> bytes;
-      try {
-        bytes = await file.readAsBytes();
-      } on FileSystemException catch (error) {
-        debugPrint('Skipping unreadable attachment in archive export: $error');
-        continue;
+    // 按消息附件出现顺序逐条写入归档，避免同一本地文件被多条消息引用时因去重导致导入丢件。
+    for (final message in conversation.messages) {
+      for (final attachment in message.attachments) {
+        final filePath = attachment.filePath;
+        if (filePath == null || !attachmentFiles.containsKey(filePath)) {
+          continue;
+        }
+        var bytes = cachedBytesByPath[filePath];
+        if (bytes == null) {
+          final file = File(filePath);
+          if (!await file.exists()) continue;
+          try {
+            bytes = await file.readAsBytes();
+          } on FileSystemException catch (error) {
+            debugPrint(
+              'Skipping unreadable attachment in archive export: $error',
+            );
+            continue;
+          }
+          cachedBytesByPath[filePath] = bytes;
+        }
+        final base = ConversationTransferUtils.safeAttachmentName(
+          attachment.fileName,
+          attachmentIndex,
+        );
+        attachments['conversation/attachments/${attachmentIndex}_$base'] =
+            bytes;
+        attachmentIndex++;
       }
-      final base = ConversationTransferUtils.safeAttachmentName(
-        entry.value.fileName,
-        attachmentIndex,
-      );
-      attachments['conversation/attachments/${attachmentIndex}_$base'] = bytes;
-      attachmentIndex++;
     }
 
     CharacterArchiveFiles? character;
@@ -251,9 +279,7 @@ class ConversationExportService {
           '\n${l10n.exportAttachments(message.attachments.length)}',
         );
         for (final attachment in message.attachments) {
-          buffer.writeln(
-            '  - ${attachment.fileName} (${attachment.fileSize}${l10n.exportBytes})',
-          );
+          buffer.writeln('  - ${_formatAttachmentLabel(attachment, l10n)}');
         }
       }
     }
@@ -619,7 +645,7 @@ class ConversationExportService {
           pw.SizedBox(height: 5),
           for (final attachment in attachments)
             pw.Text(
-              '  • ${attachment.fileName} (${attachment.fileSize}${l10n.exportBytes})',
+              '  • ${_formatAttachmentLabel(attachment, l10n)}',
               style: pw.TextStyle(fontSize: 11, color: PdfColors.grey),
             ),
         ],
@@ -658,7 +684,7 @@ class ConversationExportService {
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
                 pw.Text(
-                  '${attachment.fileName} (${attachment.fileSize}${l10n.exportBytes})',
+                  _formatAttachmentLabel(attachment, l10n),
                   style: pw.TextStyle(fontSize: 11, color: PdfColors.grey),
                 ),
                 pw.Text(
@@ -693,7 +719,7 @@ class ConversationExportService {
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
                     pw.Text(
-                      '${attachment.fileName} (${attachment.fileSize}${l10n.exportBytes})',
+                      _formatAttachmentLabel(attachment, l10n),
                       style: pw.TextStyle(fontSize: 11, color: PdfColors.grey),
                     ),
                     pw.SizedBox(height: 4),
@@ -737,7 +763,7 @@ class ConversationExportService {
                     crossAxisAlignment: pw.CrossAxisAlignment.start,
                     children: [
                       pw.Text(
-                        '${attachment.fileName} (${attachment.fileSize}${l10n.exportBytes})',
+                        _formatAttachmentLabel(attachment, l10n),
                         style: pw.TextStyle(
                           fontSize: 11,
                           color: PdfColors.grey,
@@ -819,6 +845,15 @@ class ConversationExportService {
     );
   }
 
+  String _formatAttachmentLabel(
+    Attachment attachment,
+    AppLocalizations l10n,
+  ) {
+    final size = attachment.fileSize;
+    if (size == null) return attachment.fileName;
+    return '${attachment.fileName} ($size${l10n.exportBytes})';
+  }
+
   pw.Widget _buildFileInfoWidget(
     Attachment attachment,
     AppLocalizations l10n,
@@ -830,7 +865,7 @@ class ConversationExportService {
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
           pw.Text(
-            '${attachment.fileName} (${attachment.fileSize}${l10n.exportBytes})',
+            _formatAttachmentLabel(attachment, l10n),
             style: pw.TextStyle(fontSize: 11, color: PdfColors.grey),
           ),
           if (description.isNotEmpty)

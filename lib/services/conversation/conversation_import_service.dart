@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -92,6 +93,9 @@ class ConversationImportService {
       try {
         incoming = Conversation.fromJson(rawMap);
       } catch (_) {
+        throw FormatException(l10n.conversationImportInvalid);
+      }
+      if (incoming.id.trim().isEmpty) {
         throw FormatException(l10n.conversationImportInvalid);
       }
 
@@ -266,7 +270,9 @@ class ConversationImportService {
           if (rawNote is! Map) continue;
           try {
             final note = MemoryNote.fromJson(rawNote.cast<String, dynamic>());
-            if (note.text.trim().isEmpty || existingNoteIds.contains(note.id)) {
+            if (note.id.trim().isEmpty ||
+                note.text.trim().isEmpty ||
+                existingNoteIds.contains(note.id)) {
               continue;
             }
             await _db.appendMemoryNote(
@@ -282,6 +288,7 @@ class ConversationImportService {
                 status: MemoryNoteStatus.pending,
               ),
             );
+            existingNoteIds.add(note.id);
           } catch (_) {}
         }
       }
@@ -514,46 +521,58 @@ class ConversationImportService {
     final rawSnapshot = rawMap['prompt_preset_snapshot'];
     if (rawSnapshot is Map) {
       final snapshot = rawSnapshot.cast<String, dynamic>();
-      final snapshotId = (snapshot['id'] as String?) ?? resolvedPresetId;
+      String? stringField(String key) {
+        final value = snapshot[key];
+        return value is String ? value : null;
+      }
+
+      final snapshotId = stringField('id') ?? resolvedPresetId;
       final targetId = resolvedPresetId.isNotEmpty
           ? resolvedPresetId
           : snapshotId;
-      final snapshotContent =
-          (snapshot['system_prompt'] as String?)?.trim() ?? '';
-      final snapshotHash = snapshot['content_hash'] as String?;
+      final snapshotContent = (stringField('system_prompt') ?? '').trim();
+      final computedSnapshotHash = snapshotContent.isEmpty
+          ? null
+          : sha256
+                .convert(
+                  utf8.encode(
+                    PromptService.normalizePresetContent(snapshotContent),
+                  ),
+                )
+                .toString();
       final local = targetId.isEmpty
           ? null
           : await _promptService.findPresetById(targetId);
 
       if (local == null && snapshotContent.isNotEmpty) {
-        final name = (snapshot['name'] as String?) ?? targetId;
+        final name = stringField('name') ?? targetId;
         final confirmed =
             autoConfirm || (await confirmPresetImport?.call(name) ?? false);
         if (confirmed) {
           final created = await _promptService.importPresetFromSnapshot(
             name: name,
             content: snapshotContent,
-            author: snapshot['author'] as String?,
-            version: snapshot['version'] as String?,
-            contentHash: snapshotHash,
+            author: stringField('author'),
+            version: stringField('version'),
+            contentHash: computedSnapshotHash,
           );
           resolvedPresetId = created.id;
         }
       } else if (local != null &&
-          snapshotHash != null &&
+          computedSnapshotHash != null &&
           snapshotContent.isNotEmpty) {
         final localHash = ConversationTransferUtils.presetContentHash(local);
-        if (localHash != snapshotHash) {
-          final name = (snapshot['name'] as String?) ?? local.name;
+        if (localHash != computedSnapshotHash) {
+          final name = stringField('name') ?? local.name;
           final confirmed =
               autoConfirm || (await confirmPresetImport?.call(name) ?? false);
           if (confirmed) {
             final created = await _promptService.importPresetFromSnapshot(
               name: name,
               content: snapshotContent,
-              author: snapshot['author'] as String?,
-              version: snapshot['version'] as String?,
-              contentHash: snapshotHash,
+              author: stringField('author'),
+              version: stringField('version'),
+              contentHash: computedSnapshotHash,
             );
             resolvedPresetId = created.id;
           }

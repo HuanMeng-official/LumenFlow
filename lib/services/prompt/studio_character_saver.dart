@@ -81,14 +81,30 @@ class StudioCharacterSaver {
       validatedGrowth = CharacterGrowthConfig.fromJson(growthConfig.toJson());
     }
 
-    // 磁盘变更前预规范化全部待写入图片，避免中途抛错导致磁盘半写状态。
+    // 磁盘变更前预规范化全部待写入图片（含主头像、主立绘与阶段图），避免中途抛错导致磁盘半写状态。
+    Uint8List? normalizedAvatarBytes;
+    if (!clearAvatar && avatarBytes != null) {
+      normalizedAvatarBytes = await AvatarService.normalizePng(
+        avatarBytes,
+        maxDimension: 1024,
+        maxBytes: 2 * 1024 * 1024,
+      );
+    }
+
+    Uint8List? normalizedIllustrationBytes;
+    if (!clearIllustration && illustrationBytes != null) {
+      normalizedIllustrationBytes = await AvatarService.normalizeIllustration(
+        illustrationBytes,
+      );
+    }
+
     final normalizedStageAvatars = <String, Uint8List>{};
     final normalizedStageIllustrations = <String, Uint8List>{};
     if (validatedGrowth != null) {
       final activeStageIds = validatedGrowth.stages.map((s) => s.id).toSet();
       for (final entry in stageAvatarBytes.entries) {
         if (!activeStageIds.contains(entry.key) ||
-            !PresetValidationHelper.isSafeStageSlug(entry.key)) {
+            !PresetValidationHelper.isSafePresetId(entry.key)) {
           continue;
         }
         normalizedStageAvatars[entry.key] = await AvatarService.normalizePng(
@@ -97,7 +113,7 @@ class StudioCharacterSaver {
       }
       for (final entry in stageIllustrationBytes.entries) {
         if (!activeStageIds.contains(entry.key) ||
-            !PresetValidationHelper.isSafeStageSlug(entry.key)) {
+            !PresetValidationHelper.isSafePresetId(entry.key)) {
           continue;
         }
         normalizedStageIllustrations[entry.key] =
@@ -163,23 +179,20 @@ class StudioCharacterSaver {
           null,
         );
         avatarFileName = null;
-      } else if (avatarBytes != null) {
-        final stored = await mediaStore.storePresetAvatar(
-          id: id,
-          bytes: avatarBytes,
-          userPresetsDir: userPresetsDir,
-          useCharacterDirectory: true,
+      } else if (normalizedAvatarBytes != null) {
+        final stored = '$id/avatar.png';
+        final dest = await mediaStore.writeUserRelativeBytes(
+          userPresetsDir,
+          stored,
+          normalizedAvatarBytes,
         );
-        if (stored == null) {
-          throw const FormatException('Failed to normalize avatar image');
-        }
         await mediaStore.deleteOldRelativeFile(
           userPresetsDir,
           existing?.avatarFile,
           stored,
         );
         avatarFileName = stored;
-        mediaStore.evictFileImage(path.join(userPresetsDir.path, stored));
+        mediaStore.evictFileImage(dest.path);
       }
 
       String? illustrationFileName = existing?.illustrationFile;
@@ -190,23 +203,20 @@ class StudioCharacterSaver {
           null,
         );
         illustrationFileName = null;
-      } else if (illustrationBytes != null) {
-        final stored = await mediaStore.storePresetIllustration(
-          id: id,
-          bytes: illustrationBytes,
-          userPresetsDir: userPresetsDir,
-          useCharacterDirectory: true,
+      } else if (normalizedIllustrationBytes != null) {
+        final stored = '$id/illustration.png';
+        final dest = await mediaStore.writeUserRelativeBytes(
+          userPresetsDir,
+          stored,
+          normalizedIllustrationBytes,
         );
-        if (stored == null) {
-          throw const FormatException('Failed to normalize illustration image');
-        }
         await mediaStore.deleteOldRelativeFile(
           userPresetsDir,
           existing?.illustrationFile,
           stored,
         );
         illustrationFileName = stored;
-        mediaStore.evictFileImage(path.join(userPresetsDir.path, stored));
+        mediaStore.evictFileImage(dest.path);
       }
 
       // 成长配置与阶段图
@@ -228,10 +238,14 @@ class StudioCharacterSaver {
         final activeStageIds = growthToSave.stages.map((s) => s.id).toSet();
 
         if (await stagesRootDir.exists()) {
-          await for (final entity in stagesRootDir.list()) {
+          await for (final entity in stagesRootDir.list(followLinks: false)) {
             if (entity is! Directory) continue;
             final dirStageId = path.basename(entity.path);
-            if (!activeStageIds.contains(dirStageId)) {
+            if (!activeStageIds.contains(dirStageId) &&
+                await PathUtils.isPathWithinDirectory(
+                  entity.path,
+                  stagesRootDir.path,
+                )) {
               mediaStore.evictFileImage(path.join(entity.path, 'avatar.png'));
               mediaStore.evictFileImage(
                 path.join(entity.path, 'illustration.png'),
@@ -242,24 +256,32 @@ class StudioCharacterSaver {
         }
 
         for (final stageId in clearedStageAvatars) {
-          if (!PresetValidationHelper.isSafeStageSlug(stageId)) continue;
+          if (!PresetValidationHelper.isSafePresetId(stageId)) continue;
           final target = File(
             path.join(userPresetsDir.path, '$id/stages/$stageId/avatar.png'),
           );
-          if (await target.exists()) {
+          if (await PathUtils.isPathWithinDirectory(
+                target.path,
+                stagesRootDir.path,
+              ) &&
+              await target.exists()) {
             mediaStore.evictFileImage(target.path);
             await target.delete();
           }
         }
         for (final stageId in clearedStageIllustrations) {
-          if (!PresetValidationHelper.isSafeStageSlug(stageId)) continue;
+          if (!PresetValidationHelper.isSafePresetId(stageId)) continue;
           final target = File(
             path.join(
               userPresetsDir.path,
               '$id/stages/$stageId/illustration.png',
             ),
           );
-          if (await target.exists()) {
+          if (await PathUtils.isPathWithinDirectory(
+                target.path,
+                stagesRootDir.path,
+              ) &&
+              await target.exists()) {
             mediaStore.evictFileImage(target.path);
             await target.delete();
           }
@@ -287,27 +309,41 @@ class StudioCharacterSaver {
 
         final updatedStages = <GrowthStage>[];
         for (final stage in growthToSave.stages) {
-          final stageDir = Directory(
-            path.join(userPresetsDir.path, '$id/stages/${stage.id}'),
-          );
-          final avatarDisk = File(path.join(stageDir.path, 'avatar.png'));
-          final hasAvatar =
-              stageAvatarPaths.containsKey(stage.id) ||
-              await avatarDisk.exists();
-          if (hasAvatar) {
-            stageAvatarPaths.putIfAbsent(stage.id, () => avatarDisk.path);
-          }
+          var hasAvatar = false;
+          var hasIllustration = false;
+          if (PresetValidationHelper.isSafePresetId(stage.id)) {
+            final stageDir = Directory(
+              path.join(userPresetsDir.path, '$id/stages/${stage.id}'),
+            );
+            if (await PathUtils.isPathWithinDirectory(
+              stageDir.path,
+              stagesRootDir.path,
+            )) {
+              final avatarDisk = File(path.join(stageDir.path, 'avatar.png'));
+              hasAvatar =
+                  stageAvatarPaths.containsKey(stage.id) ||
+                  await avatarDisk.exists();
+              if (hasAvatar) {
+                stageAvatarPaths.putIfAbsent(stage.id, () => avatarDisk.path);
+              }
 
-          final illDisk = File(path.join(stageDir.path, 'illustration.png'));
-          final hasIllustration =
-              stageIllustrationPaths.containsKey(stage.id) ||
-              await illDisk.exists();
-          if (hasIllustration) {
-            stageIllustrationPaths.putIfAbsent(stage.id, () => illDisk.path);
-          }
+              final illDisk = File(
+                path.join(stageDir.path, 'illustration.png'),
+              );
+              hasIllustration =
+                  stageIllustrationPaths.containsKey(stage.id) ||
+                  await illDisk.exists();
+              if (hasIllustration) {
+                stageIllustrationPaths.putIfAbsent(
+                  stage.id,
+                  () => illDisk.path,
+                );
+              }
 
-          if (!hasAvatar && !hasIllustration && await stageDir.exists()) {
-            await stageDir.delete(recursive: true);
+              if (!hasAvatar && !hasIllustration && await stageDir.exists()) {
+                await stageDir.delete(recursive: true);
+              }
+            }
           }
 
           updatedStages.add(
@@ -330,7 +366,10 @@ class StudioCharacterSaver {
           jsonEncode(normalizedGrowth.toJson()),
         );
       } else if (await stagesRootDir.exists()) {
-        await for (final entity in stagesRootDir.list(recursive: true)) {
+        await for (final entity in stagesRootDir.list(
+          recursive: true,
+          followLinks: false,
+        )) {
           if (entity is File) mediaStore.evictFileImage(entity.path);
         }
         await stagesRootDir.delete(recursive: true);

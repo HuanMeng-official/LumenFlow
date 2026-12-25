@@ -178,6 +178,7 @@ class MessageVariantControls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final variants = message.variants;
+    if (variants.isEmpty) return const SizedBox.shrink();
     final rawIndex = message.activeVariantIndex;
     final current = rawIndex < 0
         ? 0

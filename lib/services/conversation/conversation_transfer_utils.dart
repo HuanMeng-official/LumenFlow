@@ -39,8 +39,7 @@ class ConversationTransferUtils {
   }
 
   static String safeAttachmentName(String raw, int index) {
-    final name = sanitizeAttachmentName(raw);
-    return name == 'attachment' ? 'attachment_$index' : name;
+    return sanitizeAttachmentName(raw);
   }
 
   static String? findAttachmentEntry(
@@ -54,6 +53,11 @@ class ConversationTransferUtils {
       final archived = path.posix.basename(name);
       final withoutIndex = archived.replaceFirst(RegExp(r'^\d+_'), '');
       if (withoutIndex == target) return name;
+      // 兼容旧版归档将默认名写为 `<n>_attachment_<n>` 的情况。
+      if (target == 'attachment' &&
+          RegExp(r'^attachment_\d+$').hasMatch(withoutIndex)) {
+        return name;
+      }
     }
     // 匹配失败时宁可让附件缺失，也不要把别的附件错配给这条消息。
     return null;

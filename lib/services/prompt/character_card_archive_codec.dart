@@ -299,8 +299,11 @@ class CharacterCardArchiveCodec {
         final safeStageId = PresetValidationHelper.isSafePresetId(stage.id);
 
         if (safeStageId) {
+          final safeStageAvatarRel = stage.hasAvatarFile
+              ? PresetValidationHelper.sanitizeRelativePath(stage.avatarFile!)
+              : null;
           final avatarCandidates = <String>[
-            if (stage.hasAvatarFile) 'character/${stage.avatarFile!}',
+            if (safeStageAvatarRel != null) 'character/$safeStageAvatarRel',
             'character/stages/${stage.id}/avatar.png',
           ];
           for (final key in avatarCandidates) {
@@ -318,9 +321,13 @@ class CharacterCardArchiveCodec {
             break;
           }
 
+          final safeStageIllRel = stage.hasIllustrationFile
+              ? PresetValidationHelper.sanitizeRelativePath(
+                  stage.illustrationFile!,
+                )
+              : null;
           final illustrationCandidates = <String>[
-            if (stage.hasIllustrationFile)
-              'character/${stage.illustrationFile!}',
+            if (safeStageIllRel != null) 'character/$safeStageIllRel',
             'character/stages/${stage.id}/illustration.png',
           ];
           for (final key in illustrationCandidates) {
@@ -478,9 +485,11 @@ class CharacterCardArchiveCodec {
         Uint8List? stageAvatarBytes;
         Uint8List? stageIllustrationBytes;
         if (PresetValidationHelper.isSafePresetId(stage.id)) {
-          stageAvatarBytes = await mediaStore.readVerifiedUserImageBytes(
-            preset.stageAvatarPaths[stage.id],
-          );
+          stageAvatarBytes = preset.isUserPreset
+              ? await mediaStore.readVerifiedUserImageBytes(
+                  preset.stageAvatarPaths[stage.id],
+                )
+              : null;
           if (stageAvatarBytes == null && preset.isUserPreset) {
             final candidates = <String>[
               if (stage.hasAvatarFile) ...[
@@ -502,9 +511,11 @@ class CharacterCardArchiveCodec {
             stageAvatarBytes = await _loadBuiltInAssetBytes(stage.avatarFile!);
           }
 
-          stageIllustrationBytes = await mediaStore.readVerifiedUserImageBytes(
-            preset.stageIllustrationPaths[stage.id],
-          );
+          stageIllustrationBytes = preset.isUserPreset
+              ? await mediaStore.readVerifiedUserImageBytes(
+                  preset.stageIllustrationPaths[stage.id],
+                )
+              : null;
           if (stageIllustrationBytes == null && preset.isUserPreset) {
             final candidates = <String>[
               if (stage.hasIllustrationFile) ...[
@@ -564,9 +575,9 @@ class CharacterCardArchiveCodec {
       growthConfig = growthConfig.copyWith(stages: normalizedStages);
     }
 
-    var avatarBytes = await mediaStore.readVerifiedUserImageBytes(
-      preset.avatarPath,
-    );
+    var avatarBytes = preset.isUserPreset
+        ? await mediaStore.readVerifiedUserImageBytes(preset.avatarPath)
+        : null;
     if (avatarBytes == null && preset.hasAvatarFile) {
       if (preset.isUserPreset) {
         final resolved = await mediaStore.resolveUserImagePath(
@@ -580,9 +591,9 @@ class CharacterCardArchiveCodec {
       }
     }
 
-    var illustrationBytes = await mediaStore.readVerifiedUserImageBytes(
-      preset.illustrationPath,
-    );
+    var illustrationBytes = preset.isUserPreset
+        ? await mediaStore.readVerifiedUserImageBytes(preset.illustrationPath)
+        : null;
     if (illustrationBytes == null && preset.hasIllustrationFile) {
       if (preset.isUserPreset) {
         final resolved = await mediaStore.resolveUserImagePath(

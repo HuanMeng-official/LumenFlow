@@ -178,6 +178,9 @@ class ConversationService {
     } else {
       _isCacheDirty = true;
     }
+    if (conversation.messages.isNotEmpty) {
+      _emitSyncChange(ConversationSyncChangeType.upsert, conversation.id);
+    }
   }
 
   // 置顶会话始终排在未置顶会话之前；同组内按更新时间倒序。

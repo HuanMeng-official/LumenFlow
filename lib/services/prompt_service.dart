@@ -84,7 +84,7 @@ class PromptService {
 
   String _getPresetsPath(String locale) => 'assets/prompt/presets-$locale.json';
 
-  // 加载内置文本资产（仅允许相对路径，备用直读也受当前工作目录沙盒约束）
+  // 加载内置文本资产（仅允许相对路径，备用直读严格收口至 assets/prompt 目录内）
   Future<String> _loadFileContent(String filePath) async {
     final safePath = PresetValidationHelper.sanitizeRelativePath(filePath);
     if (safePath == null) return '';
@@ -92,7 +92,7 @@ class PromptService {
       return await _assetBundle.loadString('assets/prompt/$safePath');
     } catch (_) {
       try {
-        final baseDir = Directory.current.path;
+        final baseDir = path.join(Directory.current.path, 'assets', 'prompt');
         final directPath = path.join(baseDir, safePath);
         if (!await PathUtils.isPathWithinDirectory(directPath, baseDir)) {
           return '';
@@ -970,7 +970,8 @@ class PromptService {
       promptFile: fileName,
       icon: 'person.fill',
       isUserPreset: true,
-      contentHash: contentHash ?? sha256.convert(normalizedBytes).toString(),
+      // 始终以规范化正文重算 SHA-256，防止外部归档伪造 content_hash 污染去重索引。
+      contentHash: sha256.convert(normalizedBytes).toString(),
       createdAt: now,
       updatedAt: now,
     );
@@ -1079,9 +1080,9 @@ class PromptService {
     await _mediaStore.writeUserRelativeText(userPresetsDir, fileName, content);
 
     String? avatarFileName;
-    final sourceAvatarPath = await _mediaStore.resolveUserImagePath(
-      source.avatarFile,
-    );
+    final sourceAvatarPath = source.isUserPreset
+        ? await _mediaStore.resolveUserImagePath(source.avatarFile)
+        : null;
     if (sourceAvatarPath != null) {
       avatarFileName = '$id.avatar.png';
       await _mediaStore.writeUserRelativeBytes(
@@ -1110,10 +1111,10 @@ class PromptService {
     }
 
     String? illustrationFileName;
-    var sourceIllustrationBytes = await _mediaStore.readVerifiedUserImageBytes(
-      source.illustrationPath,
-    );
-    if (sourceIllustrationBytes == null) {
+    var sourceIllustrationBytes = source.isUserPreset
+        ? await _mediaStore.readVerifiedUserImageBytes(source.illustrationPath)
+        : null;
+    if (sourceIllustrationBytes == null && source.isUserPreset) {
       final resolved = await _mediaStore.resolveUserImagePath(
         source.illustrationFile,
       );

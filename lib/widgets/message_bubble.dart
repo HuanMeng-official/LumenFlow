@@ -163,12 +163,22 @@ class _MessageBubbleState extends State<MessageBubble>
   @override
   void didUpdateWidget(covariant MessageBubble oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final hadReasoningOrTools =
-        (oldWidget.message.reasoningContent?.isNotEmpty ?? false) ||
-        oldWidget.message.toolCalls.isNotEmpty;
     final hasReasoningOrTools =
         (widget.message.reasoningContent?.isNotEmpty ?? false) ||
         widget.message.toolCalls.isNotEmpty;
+
+    if (oldWidget.message.id != widget.message.id) {
+      _userToggledReasoning = false;
+      _cachedToolCallsSource = null;
+      _cachedComputerUseFrames = const <ComputerUsePreviewFrame>[];
+      _isReasoningExpanded = widget.autoExpandThinking && hasReasoningOrTools;
+      updateKeepAlive();
+      return;
+    }
+
+    final hadReasoningOrTools =
+        (oldWidget.message.reasoningContent?.isNotEmpty ?? false) ||
+        oldWidget.message.toolCalls.isNotEmpty;
 
     if (widget.autoExpandThinking && !_userToggledReasoning) {
       if ((!hadReasoningOrTools && hasReasoningOrTools) ||

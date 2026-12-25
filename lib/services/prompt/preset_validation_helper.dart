@@ -27,24 +27,22 @@ abstract final class PresetValidationHelper {
   static const int maxPresetFileBytes = 200 * 1024;
 
   static final RegExp _safePresetIdPattern = RegExp(r'^[A-Za-z0-9_-]{1,128}$');
-  static final RegExp _studioStageSlug = RegExp(r'^[a-z][a-z0-9_]{0,31}$');
   static final RegExp _legacyBackgroundPattern = RegExp(
     r'\s*<worldview_background>([\s\S]*?)</worldview_background>',
   );
 
   static bool isSafePresetId(String id) => _safePresetIdPattern.hasMatch(id);
 
-  static bool isSafeStageSlug(String id) => _studioStageSlug.hasMatch(id);
-
-  /// 规范化相对路径，拒绝绝对路径、Windows 盘符和 `..` 路径穿越段。
+  /// 规范化相对路径，拒绝绝对路径、Windows 盘符、NUL 字节和 `.` / `..` 路径段。
   static String? sanitizeRelativePath(String raw) {
     final normalized = raw.replaceAll('\\', '/').trim();
-    if (normalized.isEmpty) return null;
+    if (normalized.isEmpty || normalized.contains('\u0000')) return null;
     if (path.posix.isAbsolute(normalized)) return null;
     if (RegExp(r'^[A-Za-z]:').hasMatch(normalized)) return null;
     final segments = normalized.split('/');
-    if (segments.contains('..')) return null;
-    return segments.where((segment) => segment.isNotEmpty).join('/');
+    if (segments.contains('..') || segments.contains('.')) return null;
+    final cleaned = segments.where((segment) => segment.isNotEmpty).join('/');
+    return cleaned.isEmpty ? null : cleaned;
   }
 
   /// 规范化角色卡正文：统一换行并去掉首尾空白。

@@ -348,7 +348,10 @@ class PresetMediaStore {
               userPresetsDir.path,
             ) &&
             await presetDir.exists()) {
-          await for (final entity in presetDir.list(recursive: true)) {
+          await for (final entity in presetDir.list(
+            recursive: true,
+            followLinks: false,
+          )) {
             if (entity is File) evictFileImage(entity.path);
           }
           await presetDir.delete(recursive: true);
