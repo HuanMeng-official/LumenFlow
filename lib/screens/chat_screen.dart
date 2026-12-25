@@ -788,7 +788,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         );
         if (complete != null) {
           final cleaned = complete.messages
-              .where((m) => m.isUser || m.status != MessageStatus.sending || m.content.isNotEmpty)
+              .where(
+                (m) =>
+                    m.isUser ||
+                    m.status != MessageStatus.sending ||
+                    m.content.isNotEmpty ||
+                    m.attachments.isNotEmpty,
+              )
               .map(
                 (m) => (!m.isUser && m.status == MessageStatus.sending)
                     ? m.copyWith(
@@ -914,37 +920,42 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
    * 调用对话服务更新数据库中的对话记录
    */
   Future<void> _saveCurrentConversation() async {
-    if (_currentConversation != null) {
-      List<Message> messagesToPersist = List<Message>.from(_messages);
-      if (_hasMoreOlderMessages) {
-        final full = await _conversationService.getConversationById(
-          _currentConversation!.id,
-        );
-        if (full != null && full.messages.isNotEmpty) {
-          final oldestLoadedTime = _messages.isEmpty
-              ? null
-              : _messages.first.timestamp;
-          final loadedIds = _messages.map((m) => m.id).toSet();
-          final olderPrefix = full.messages.where((m) {
-            if (loadedIds.contains(m.id)) return false;
-            return oldestLoadedTime == null ||
-                m.timestamp.isBefore(oldestLoadedTime) ||
-                m.timestamp.isAtSameMomentAs(oldestLoadedTime);
-          });
-          messagesToPersist = <Message>[...olderPrefix, ..._messages];
-        }
-      }
-      final updatedConversation = _currentConversation!.copyWith(
-        messages: messagesToPersist,
-        updatedAt: DateTime.now(),
+    final conversation = _currentConversation;
+    if (conversation == null) return;
+    final saveToken = _conversationSessionToken;
+    final localMessages = List<Message>.from(_messages);
+    final hasMoreOlder = _hasMoreOlderMessages;
+
+    List<Message> messagesToPersist = localMessages;
+    if (hasMoreOlder) {
+      final full = await _conversationService.getConversationById(
+        conversation.id,
       );
-      await _conversationService.updateConversation(updatedConversation);
-      if (!mounted) return;
-      setState(() {
-        _currentConversation = updatedConversation;
-      });
-      widget.onConversationListChanged?.call();
+      if (!mounted || saveToken != _conversationSessionToken) return;
+      if (full != null && full.messages.isNotEmpty) {
+        final oldestLoadedTime = localMessages.isEmpty
+            ? null
+            : localMessages.first.timestamp;
+        final loadedIds = localMessages.map((m) => m.id).toSet();
+        final olderPrefix = full.messages.where((m) {
+          if (loadedIds.contains(m.id)) return false;
+          return oldestLoadedTime == null ||
+              m.timestamp.isBefore(oldestLoadedTime) ||
+              m.timestamp.isAtSameMomentAs(oldestLoadedTime);
+        });
+        messagesToPersist = <Message>[...olderPrefix, ...localMessages];
+      }
     }
+    final updatedConversation = conversation.copyWith(
+      messages: messagesToPersist,
+      updatedAt: DateTime.now(),
+    );
+    await _conversationService.updateConversation(updatedConversation);
+    if (!mounted || saveToken != _conversationSessionToken) return;
+    setState(() {
+      _currentConversation = updatedConversation;
+    });
+    widget.onConversationListChanged?.call();
   }
 
   // 流式输出期间的局部气泡刷新（不触发整页 setState，避免每 100ms 重建顶栏/底栏液态玻璃与全部历史气泡）
@@ -1641,7 +1652,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }) async {
     final preparingToken = _conversationSessionToken;
     if (_preparingSessionToken == preparingToken) return;
-    _preparingSessionToken = preparingToken;
+    if (mounted) {
+      setState(() {
+        _preparingSessionToken = preparingToken;
+      });
+    } else {
+      _preparingSessionToken = preparingToken;
+    }
     try {
       await _sendMessageInternal(
         content,
@@ -1656,7 +1673,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       );
     } finally {
       if (_preparingSessionToken == preparingToken) {
-        _preparingSessionToken = null;
+        if (mounted) {
+          setState(() {
+            _preparingSessionToken = null;
+          });
+        } else {
+          _preparingSessionToken = null;
+        }
       }
     }
   }
@@ -2005,6 +2028,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       );
     }
 
+    if (!mounted || sessionToken != _conversationSessionToken) {
+      return;
+    }
+
     final shellCancellationToken = CancellationToken();
     _activeCancellationToken = shellCancellationToken;
     ChatSendController? controllerRef;
@@ -2171,8 +2198,19 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             platformId: sendPlatformId,
             model: sendModel,
           );
-          // 先同步快照消息；后续 await 期间用户可能切换会话。
-          final memoryMessages = List<Message>.from(_messages);
+          // 若存在未加载的更早分页消息，从数据库读取完整历史再更新记忆，
+          // 防止 MemoryService 指纹失配清空前 N-50 条长期记忆。
+          var memoryMessages = List<Message>.from(_messages);
+          if (_hasMoreOlderMessages) {
+            try {
+              final fullConv = await _conversationService.getConversationById(
+                conversationId,
+              );
+              if (fullConv != null && fullConv.messages.isNotEmpty) {
+                memoryMessages = fullConv.messages;
+              }
+            } catch (_) {}
+          }
           unawaited(
             _updateMemoryInBackground(
               conversationId: conversationId,
@@ -2320,10 +2358,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   // 重新提交消息（编辑后或原样重新提交）
   Future<void> _resubmitMessage(Message message, String newContent) async {
+    final actionToken = _conversationSessionToken;
     // 停止当前正在进行的生成并等待持久化完成，避免旧流回写覆盖截断状态
     if (_sendController != null) {
       await _stopActiveGenerationForReset();
-      if (!mounted) return;
+      if (!mounted || actionToken != _conversationSessionToken) return;
     }
 
     final messageIndex = _findMessageIndexById(message.id);
@@ -2357,6 +2396,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   // 重新生成AI响应
   Future<void> _regenerateAiResponse(Message message) async {
     final l10n = AppLocalizations.of(context)!;
+    final actionToken = _conversationSessionToken;
 
     // 确认对话框
     final confirmed = await showSwiftAlertDialog<bool>(
@@ -2376,14 +2416,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       ],
     );
 
-    if (confirmed != true || !mounted) {
+    if (confirmed != true ||
+        !mounted ||
+        actionToken != _conversationSessionToken) {
       return;
     }
 
     // 停止当前正在进行的生成并等待持久化完成
     if (_sendController != null) {
       await _stopActiveGenerationForReset();
-      if (!mounted) return;
+      if (!mounted || actionToken != _conversationSessionToken) return;
     }
 
     final messageIndex = _findMessageIndexById(message.id);
@@ -2425,12 +2467,29 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       activeVariantIndex: variants.length,
       toolCalls: const [],
     );
-    final history = messageIndex <= 1
+
+    // 若存在未加载旧分页，从完整数据库历史构造 historyOverride，防止截断记忆与上下文。
+    List<Message> history = messageIndex <= 1
         ? <Message>[]
         : List<Message>.from(_messages.sublist(0, messageIndex - 1));
+    final currentConvId = _currentConversation?.id;
+    if (_hasMoreOlderMessages && currentConvId != null) {
+      final full = await _conversationService.getConversationById(
+        currentConvId,
+      );
+      if (!mounted || actionToken != _conversationSessionToken) return;
+      if (full != null) {
+        final fullUserIdx = full.messages.indexWhere(
+          (m) => m.id == userMessage.id,
+        );
+        if (fullUserIdx > 0) {
+          history = List<Message>.from(full.messages.sublist(0, fullUserIdx));
+        }
+      }
+    }
 
     // 保留目标消息并追加新版本，删除它之后的消息并清理过期 GlobalKey。
-    if (!mounted) return;
+    if (!mounted || actionToken != _conversationSessionToken) return;
     setState(() {
       for (var i = messageIndex + 1; i < _messages.length; i++) {
         _messageKeys.remove(_messages[i].id);
@@ -2439,7 +2498,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       _messages[messageIndex] = prepared;
     });
     await _saveCurrentConversation();
-    if (!mounted) return;
+    if (!mounted || actionToken != _conversationSessionToken) return;
 
     await _sendMessage(
       userMessage.content,
@@ -2453,6 +2512,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   // 从当前回复末尾继续生成。
   Future<void> _continueGeneration(Message message) async {
     if (_isGenerating || message.isUser) return;
+    final actionToken = _conversationSessionToken;
 
     final l10n = AppLocalizations.of(context)!;
     final messageIndex = _findMessageIndexById(message.id);
@@ -2485,15 +2545,32 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       _messages[messageIndex] = target;
     });
     await _saveCurrentConversation();
-    if (!mounted) return;
+    if (!mounted || actionToken != _conversationSessionToken) return;
+
+    List<Message> continueHistory = List<Message>.from(
+      _messages.sublist(0, messageIndex + 1),
+    );
+    final currentConvId = _currentConversation?.id;
+    if (_hasMoreOlderMessages && currentConvId != null) {
+      final full = await _conversationService.getConversationById(
+        currentConvId,
+      );
+      if (!mounted || actionToken != _conversationSessionToken) return;
+      if (full != null && full.messages.isNotEmpty) {
+        final fullIdx = full.messages.indexWhere((m) => m.id == target.id);
+        if (fullIdx >= 0) {
+          continueHistory = List<Message>.from(
+            full.messages.sublist(0, fullIdx + 1),
+          );
+        }
+      }
+    }
 
     await _sendMessage(
       l10n.continueGenerationPrompt,
       skipUserMessage: true,
       targetAiMessage: target,
-      historyOverride: List<Message>.from(
-        _messages.sublist(0, messageIndex + 1),
-      ),
+      historyOverride: continueHistory,
       initialAnswer: target.content,
       initialReasoning: target.reasoningContent ?? '',
       initialReasoningDurationMs: target.reasoningDurationMs,
@@ -2532,6 +2609,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   // 删除单条消息。
   Future<void> _deleteMessage(Message message) async {
     final l10n = AppLocalizations.of(context)!;
+    final actionToken = _conversationSessionToken;
     final confirmed = await showSwiftAlertDialog<bool>(
       context: context,
       title: l10n.deleteMessage,
@@ -2548,11 +2626,15 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         ),
       ],
     );
-    if (confirmed != true || !mounted) return;
+    if (confirmed != true ||
+        !mounted ||
+        actionToken != _conversationSessionToken) {
+      return;
+    }
 
     if (_sendController != null) {
       await _stopActiveGenerationForReset();
-      if (!mounted) return;
+      if (!mounted || actionToken != _conversationSessionToken) return;
     }
     setState(() {
       _messages.removeWhere((item) => item.id == message.id);
@@ -2562,7 +2644,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     await _saveCurrentConversation();
   }
 
-  // 从指定消息处分叉出新会话。
+  // 从指定消息处分叉出新会话（按 messageId 在完整历史中精确定位，兼容分页场景）。
   Future<void> _forkConversation(Message message) async {
     final conversation = _currentConversation;
     if (conversation == null || _isGenerating) return;
@@ -2573,6 +2655,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final fork = await _conversationService.forkConversation(
       sourceConversationId: conversation.id,
       messageIndex: index,
+      messageId: message.id,
       title: '$_currentTitle · ${l10n.forkConversation}',
     );
     await _setCurrentConversation(fork.id);
@@ -3210,7 +3293,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                     currentPresetUnavailable: _isCurrentPresetUnavailable,
                     onShowModelSelector: _showModelSelector,
                     currentModelName: _currentModel,
-                    isGenerating: _isGenerating,
+                    isGenerating: _isGenerating || _isPreparingSend,
                   ),
                 ],
               ),
@@ -3927,13 +4010,14 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   // 解析当前会话生效的平台与模型配置（优先会话绑定，缺省或已删除时回退全局默认）。
   Future<void> _loadCurrentModel() async {
+    final loadToken = _conversationSessionToken;
     final config = await _settingsService.resolvePlatformConfig(
       platformId: _boundPlatformId,
       model: _boundModel,
     );
     final configured =
         config.isConfigured || SettingsService.isPlatformUsable(config.platform);
-    if (!mounted) return;
+    if (!mounted || loadToken != _conversationSessionToken) return;
     setState(() {
       _currentModel = config.model;
       _isConfigured = configured;

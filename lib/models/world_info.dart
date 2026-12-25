@@ -528,21 +528,42 @@ bool isUnsafeWorldInfoRegex(String pattern) {
   final groupHasAlternation = <bool>[false];
   var unboundedQuantifierCount = 0;
 
-  bool isUnboundedRepeatQuantifier(int index) {
+  const maxSafeBraceBound = 50;
+
+  ({int min, int? max})? parseBraceQuantifier(int index) {
+    if (index >= pattern.length || pattern.codeUnitAt(index) != 0x7B /* { */) {
+      return null;
+    }
+    final close = pattern.indexOf('}', index + 1);
+    if (close <= index + 1) return null;
+    final body = pattern.substring(index + 1, close);
+    final parts = body.split(',');
+    if (parts.length == 1) {
+      final count = int.tryParse(parts[0].trim());
+      if (count == null || count < 0) return null;
+      return (min: count, max: count);
+    }
+    if (parts.length == 2) {
+      final min = int.tryParse(parts[0].trim());
+      if (min == null || min < 0) return null;
+      final rawMax = parts[1].trim();
+      if (rawMax.isEmpty) return (min: min, max: null);
+      final max = int.tryParse(rawMax);
+      if (max == null || max < min) return null;
+      return (min: min, max: max);
+    }
+    return null;
+  }
+
+  bool isHeavyRepeatQuantifier(int index) {
     if (index >= pattern.length) return false;
     final ch = pattern.codeUnitAt(index);
     if (ch == 0x2B /* + */ || ch == 0x2A /* * */) {
       return true;
     }
-    if (ch == 0x7B /* { */) {
-      final close = pattern.indexOf('}', index + 1);
-      if (close > index + 1) {
-        final body = pattern.substring(index + 1, close);
-        final parts = body.split(',');
-        if (parts.length == 2 && parts[1].trim().isEmpty) {
-          return true;
-        }
-      }
+    final brace = parseBraceQuantifier(index);
+    if (brace != null) {
+      return brace.max == null || (brace.max! - brace.min) >= 2;
     }
     return false;
   }
@@ -553,22 +574,9 @@ bool isUnsafeWorldInfoRegex(String pattern) {
     if (ch == 0x2B /* + */ || ch == 0x2A /* * */) {
       return true;
     }
-    if (ch == 0x7B /* { */) {
-      final close = pattern.indexOf('}', index + 1);
-      if (close > index + 1) {
-        final body = pattern.substring(index + 1, close);
-        final parts = body.split(',');
-        if (parts.length == 1) {
-          final count = int.tryParse(parts[0].trim());
-          return count != null && count > 1;
-        }
-        if (parts.length == 2) {
-          final max = parts[1].trim().isEmpty
-              ? null
-              : int.tryParse(parts[1].trim());
-          return max == null || max > 1;
-        }
-      }
+    final brace = parseBraceQuantifier(index);
+    if (brace != null) {
+      return brace.max == null || brace.max! > 1;
     }
     return false;
   }
@@ -582,6 +590,11 @@ bool isUnsafeWorldInfoRegex(String pattern) {
         return false;
       }
       return true;
+    }
+    final brace = parseBraceQuantifier(index);
+    if (brace != null) {
+      // 覆盖 {0,1} 等任意可变长量词以及所有重复量词，阻断 (a{0,1})+ 绕过嵌套检测。
+      return brace.max == null || brace.max! > 1 || brace.min != brace.max;
     }
     return isRepeatQuantifier(index);
   }
@@ -638,10 +651,17 @@ bool isUnsafeWorldInfoRegex(String pattern) {
       }
       continue;
     }
-    if (isUnboundedRepeatQuantifier(i)) {
+    final brace = parseBraceQuantifier(i);
+    if (brace != null) {
+      if (brace.min > maxSafeBraceBound ||
+          (brace.max != null && brace.max! > maxSafeBraceBound)) {
+        return true;
+      }
+    }
+    if (isHeavyRepeatQuantifier(i)) {
       unboundedQuantifierCount++;
-      // 超过 3 个无界重复量词（如 .*.*.*.*X、a+a+a+a+b）极易触发高次多项式回溯。
-      if (unboundedQuantifierCount > 3) {
+      // 超过 2 个重型重复量词（如 .*.*.*X 或 a{0,50}a{0,50}a{0,50}b）极易触发高次多项式回溯。
+      if (unboundedQuantifierCount > 2) {
         return true;
       }
     }

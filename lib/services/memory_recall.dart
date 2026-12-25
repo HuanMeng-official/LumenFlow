@@ -243,14 +243,29 @@ class MemoryRecallService {
     }
     if (index == -1) index = 0;
 
-    final start = index > 60 ? index - 60 : 0;
-    final end = start + maxChars > text.length ? text.length : start + maxChars;
+    final total = text.length;
+    var start = (index > 60 ? index - 60 : 0).clamp(0, total);
+    if (start > 0 &&
+        start < total &&
+        text.codeUnitAt(start) >= 0xDC00 &&
+        text.codeUnitAt(start) <= 0xDFFF) {
+      start++;
+    }
+    var end = (start + maxChars).clamp(start, total);
+    if (end > start &&
+        end < total &&
+        text.codeUnitAt(end - 1) >= 0xD800 &&
+        text.codeUnitAt(end - 1) <= 0xDBFF &&
+        text.codeUnitAt(end) >= 0xDC00 &&
+        text.codeUnitAt(end) <= 0xDFFF) {
+      end--;
+    }
     final snippet = text
         .substring(start, end)
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
 
-    return '${start > 0 ? '…' : ''}$snippet${end < text.length ? '…' : ''}';
+    return '${start > 0 ? '…' : ''}$snippet${end < total ? '…' : ''}';
   }
 }
 

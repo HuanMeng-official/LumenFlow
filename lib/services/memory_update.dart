@@ -443,10 +443,9 @@ class MemoryUpdateApplier {
     final base = current ?? const RoleplayMemory();
     final merged = base.copyWith(
       mood: _resolveNarrative(update.mood, base.mood),
-      relationshipStage: _resolveNarrative(
-        update.relationshipStage,
-        base.relationshipStage,
-      ),
+      relationshipStage: growthConfig == null
+          ? _resolveNarrative(update.relationshipStage, base.relationshipStage)
+          : base.relationshipStage,
       scene: _resolveNarrative(update.scene, base.scene),
       storyTime: _resolveNarrative(update.storyTime, base.storyTime),
       characterState: _resolveNarrative(

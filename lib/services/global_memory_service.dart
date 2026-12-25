@@ -392,6 +392,10 @@ class GlobalMemoryService {
       deduplicateOnly: false,
     );
 
+    final snapshotUpdatedAt = <String, DateTime>{
+      for (final item in snapshot) item.id: item.updatedAt,
+    };
+
     // 慢速 LLM 网络调用在串行锁外执行，避免阻塞手动编辑与实时工具记忆写入。
     final rawOutput = await client
         .generateMemoryUpdate(
@@ -407,6 +411,7 @@ class GlobalMemoryService {
         rawOutput: rawOutput,
         conversationId: conversationId,
         allowAdd: true,
+        snapshotUpdatedAt: snapshotUpdatedAt,
       );
     });
   }
@@ -424,6 +429,10 @@ class GlobalMemoryService {
         totalAfter: snapshot.length,
       );
     }
+
+    final snapshotUpdatedAt = <String, DateTime>{
+      for (final item in snapshot) item.id: item.updatedAt,
+    };
 
     final userPrompt = _buildConsolidationUserPrompt(
       existing: snapshot,
@@ -445,6 +454,7 @@ class GlobalMemoryService {
         rawOutput: rawOutput,
         conversationId: null,
         allowAdd: false,
+        snapshotUpdatedAt: snapshotUpdatedAt,
       );
     });
   }
@@ -454,6 +464,7 @@ class GlobalMemoryService {
     required String rawOutput,
     required String? conversationId,
     required bool allowAdd,
+    Map<String, DateTime> snapshotUpdatedAt = const <String, DateTime>{},
   }) async {
     final patch = _parsePatch(rawOutput);
     if (patch == null) {
@@ -470,17 +481,30 @@ class GlobalMemoryService {
       for (final item in existing) item.id: item,
     };
 
+    bool wasModifiedSinceSnapshot(GlobalMemoryEntry entry) {
+      final snapTime = snapshotUpdatedAt[entry.id];
+      if (snapTime == null) return true;
+      return entry.updatedAt.isAfter(snapTime);
+    }
+
     var deletedCount = 0;
     for (final id in patch.deleteIds) {
-      if (map.remove(id) != null) {
-        deletedCount++;
+      final current = map[id];
+      if (current == null) continue;
+      if (snapshotUpdatedAt.isNotEmpty && wasModifiedSinceSnapshot(current)) {
+        continue;
       }
+      map.remove(id);
+      deletedCount++;
     }
 
     var updatedCount = 0;
     for (final upd in patch.updates) {
       final current = map[upd.id];
       if (current == null) continue;
+      if (snapshotUpdatedAt.isNotEmpty && wasModifiedSinceSnapshot(current)) {
+        continue;
+      }
       final cleaned = _cleanContent(upd.content);
       if (cleaned.isEmpty) continue;
       if (current.content == cleaned && current.category == upd.category) {
@@ -638,7 +662,7 @@ class GlobalMemoryService {
     } else {
       for (final item in existing) {
         buf.writeln(
-          '- id=${item.id} | category=${item.category.name} | content=${item.content}',
+          '- id=${item.id} | category=${item.category.name} | content=${_escapeConversationTags(item.content)}',
         );
       }
     }

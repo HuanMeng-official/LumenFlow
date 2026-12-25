@@ -788,16 +788,22 @@ class ConversationService {
   }
 
   /// 从指定消息处分叉出一个新会话，源会话保持不变。
+  ///
+  /// 优先按 [messageId] 在完整历史中定位分叉点，避免前端分页切片导致索引偏移。
   Future<Conversation> forkConversation({
     required String sourceConversationId,
     required int messageIndex,
+    String? messageId,
     required String title,
   }) async {
     final source = await getConversationById(sourceConversationId);
     if (source == null || source.messages.isEmpty) {
       throw StateError('Conversation not found');
     }
-    if (messageIndex < 0 || messageIndex >= source.messages.length) {
+    final resolvedIndex = (messageId != null && messageId.isNotEmpty)
+        ? source.messages.indexWhere((m) => m.id == messageId)
+        : messageIndex;
+    if (resolvedIndex < 0 || resolvedIndex >= source.messages.length) {
       throw StateError('Message not found');
     }
 
@@ -806,7 +812,7 @@ class ConversationService {
     final messages = <Message>[];
     final messageIdMap = <String, String>{};
     final fileService = FileService();
-    for (var index = 0; index <= messageIndex; index++) {
+    for (var index = 0; index <= resolvedIndex; index++) {
       final sourceMessage = source.messages[index];
       final messageId = '${forkId}_m$index';
       messageIdMap[sourceMessage.id] = messageId;

@@ -351,7 +351,10 @@ class _ChatInputState extends State<ChatInput> {
       final files = await FilePicker.pickFiles(type: FileType.any);
 
       if (files.isNotEmpty) {
-        int totalSize = 0;
+        int totalSize = _attachments.fold<int>(
+          0,
+          (sum, att) => sum + (att.fileSize ?? 0),
+        );
         final oversizedFiles = <String>[];
 
         for (final platformFile in files) {

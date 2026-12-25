@@ -158,7 +158,7 @@ final RegExp _memoryTagPattern = RegExp(
   caseSensitive: false,
 );
 final RegExp _promptTagPattern = RegExp(
-  r'</?(conversation|current_memory|pending_notes)>',
+  r'</?(conversation|current_memory|pending_notes|roleplay|growth)>',
   caseSensitive: false,
 );
 
