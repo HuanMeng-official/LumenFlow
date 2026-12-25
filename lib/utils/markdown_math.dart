@@ -565,6 +565,7 @@ class MathMarkdownBody extends StatelessWidget {
     this.clearCodeBlockWrapper = true,
     this.onTapLink,
     this.incrementalBlocks = true,
+    this.softLineBreak = true,
   });
 
   final String data;
@@ -574,6 +575,9 @@ class MathMarkdownBody extends StatelessWidget {
 
   /// 是否启用长文本增量分块缓存（流式长回复时已定稿前缀块零重建）。
   final bool incrementalBlocks;
+
+  /// 是否将段落内的单个换行符 `\n` 直接渲染为换行（聊天场景默认开启）。
+  final bool softLineBreak;
 
   /// 是否清掉 MarkdownBody 给 pre 自动加的背景和内边距。
   ///
@@ -607,6 +611,7 @@ class MathMarkdownBody extends StatelessWidget {
               builders: builders,
               styleSheet: effectiveStyleSheet,
               onTapLink: onTapLink,
+              softLineBreak: softLineBreak,
             ),
           );
         }
@@ -623,6 +628,7 @@ class MathMarkdownBody extends StatelessWidget {
       builders: builders,
       effectiveStyleSheet: effectiveStyleSheet,
       onTapLink: onTapLink,
+      softLineBreak: softLineBreak,
     );
   }
 }
@@ -738,6 +744,7 @@ Widget _buildSingleMarkdownBody({
   required Map<String, MarkdownElementBuilder> builders,
   required MarkdownStyleSheet effectiveStyleSheet,
   required MarkdownTapLinkCallback? onTapLink,
+  required bool softLineBreak,
 }) {
   final math = prepareMarkdownMath(data);
   final hasMath = math.inlineMath.isNotEmpty || math.blockMath.isNotEmpty;
@@ -761,6 +768,7 @@ Widget _buildSingleMarkdownBody({
     builders: effectiveBuilders,
     imageBuilder: _buildSafeMarkdownImage,
     styleSheet: effectiveStyleSheet,
+    softLineBreak: softLineBreak,
     onTapLink:
         onTapLink ??
         (text, href, title) {
@@ -777,12 +785,14 @@ class _CachedMarkdownBlock extends StatefulWidget {
     required this.builders,
     required this.styleSheet,
     required this.onTapLink,
+    required this.softLineBreak,
   });
 
   final String data;
   final Map<String, MarkdownElementBuilder> builders;
   final MarkdownStyleSheet styleSheet;
   final MarkdownTapLinkCallback? onTapLink;
+  final bool softLineBreak;
 
   @override
   State<_CachedMarkdownBlock> createState() => _CachedMarkdownBlockState();
@@ -795,6 +805,7 @@ class _CachedMarkdownBlockState extends State<_CachedMarkdownBlock> {
   Locale? _cachedLocale;
   Brightness? _cachedBrightness;
   MarkdownTapLinkCallback? _cachedOnTapLink;
+  bool? _cachedSoftLineBreak;
   int _cachedBuilderKeysHash = 0;
   Widget? _cachedChild;
 
@@ -813,6 +824,7 @@ class _CachedMarkdownBlockState extends State<_CachedMarkdownBlock> {
         _cachedLocale == locale &&
         _cachedBrightness == brightness &&
         _cachedOnTapLink == widget.onTapLink &&
+        _cachedSoftLineBreak == widget.softLineBreak &&
         _cachedBuilderKeysHash == builderKeysHash;
 
     if (canReuse) {
@@ -825,6 +837,7 @@ class _CachedMarkdownBlockState extends State<_CachedMarkdownBlock> {
     _cachedLocale = locale;
     _cachedBrightness = brightness;
     _cachedOnTapLink = widget.onTapLink;
+    _cachedSoftLineBreak = widget.softLineBreak;
     _cachedBuilderKeysHash = builderKeysHash;
 
     return _cachedChild = RepaintBoundary(
@@ -833,6 +846,7 @@ class _CachedMarkdownBlockState extends State<_CachedMarkdownBlock> {
         builders: widget.builders,
         effectiveStyleSheet: widget.styleSheet,
         onTapLink: widget.onTapLink,
+        softLineBreak: widget.softLineBreak,
       ),
     );
   }
