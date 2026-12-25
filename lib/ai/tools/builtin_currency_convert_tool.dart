@@ -9,6 +9,7 @@ import '../contracts/ai_tool.dart';
 import '../contracts/ai_tool_executor.dart';
 import '../contracts/cancellation_token.dart';
 import '../transport/http_stream_utils.dart';
+import '../transport/ssrf_guard.dart';
 
 /// 支持的卡组织汇率源。
 enum CardRateNetwork {
@@ -327,7 +328,7 @@ class BuiltInCurrencyConvertTool implements CancellableToolExecutor {
       );
     }
 
-    final client = _client ?? http.Client();
+    final client = _client ?? SsrfGuard.createPinnedHttpClient();
     final ownsClient = _client == null;
     final removeCancel = ownsClient
         ? cancellationToken?.addListener(client.close)

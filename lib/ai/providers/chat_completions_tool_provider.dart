@@ -43,10 +43,12 @@ class ChatCompletionsToolProvider implements AIStreamingProvider {
     this.streamingTimeout = const Duration(minutes: 5),
     this.retryBaseDelay = const Duration(seconds: 1),
     this.maxRetries = 3,
-  }) : _clientFactory = clientFactory ?? http.Client.new;
+  }) : _clientFactory = clientFactory ?? http.Client.new,
+       _hasCustomClientFactory = clientFactory != null;
 
   final ChatCompletionsProfile profile;
   final http.Client Function() _clientFactory;
+  final bool _hasCustomClientFactory;
   final Duration connectionTimeout;
   final Duration streamingTimeout;
   final Duration retryBaseDelay;
@@ -58,7 +60,7 @@ class ChatCompletionsToolProvider implements AIStreamingProvider {
 
     if (isDedicatedOpenAiImageModel(request.model)) {
       yield* OpenAiImagesApiClient(
-        clientFactory: _clientFactory,
+        clientFactory: _hasCustomClientFactory ? _clientFactory : null,
       ).stream(request, extraHeaders: profile.extraHeaders(request));
       return;
     }
@@ -67,7 +69,7 @@ class ChatCompletionsToolProvider implements AIStreamingProvider {
       _streamChatCompletions(request),
       model: request.model,
       endpoint: request.endpoint,
-      clientFactory: _clientFactory,
+      clientFactory: _hasCustomClientFactory ? _clientFactory : null,
       cancellationToken: request.cancellationToken,
     );
   }

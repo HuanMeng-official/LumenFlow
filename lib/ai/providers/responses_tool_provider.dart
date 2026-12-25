@@ -140,10 +140,12 @@ class ResponsesToolProvider
     this.streamingTimeout = const Duration(minutes: 5),
     this.retryBaseDelay = const Duration(seconds: 1),
     this.maxRetries = 3,
-  }) : _clientFactory = clientFactory ?? http.Client.new;
+  }) : _clientFactory = clientFactory ?? http.Client.new,
+       _hasCustomClientFactory = clientFactory != null;
 
   final ResponsesToolProfile profile;
   final http.Client Function() _clientFactory;
+  final bool _hasCustomClientFactory;
   final Duration connectionTimeout;
   final Duration streamingTimeout;
   final Duration retryBaseDelay;
@@ -167,7 +169,7 @@ class ResponsesToolProvider
 
     if (isDedicatedOpenAiImageModel(request.model)) {
       yield* OpenAiImagesApiClient(
-        clientFactory: _clientFactory,
+        clientFactory: _hasCustomClientFactory ? _clientFactory : null,
       ).stream(request, extraHeaders: profile.extraHeaders);
       return;
     }
@@ -176,7 +178,7 @@ class ResponsesToolProvider
       _streamResponses(request),
       model: request.model,
       endpoint: request.endpoint,
-      clientFactory: _clientFactory,
+      clientFactory: _hasCustomClientFactory ? _clientFactory : null,
       cancellationToken: request.cancellationToken,
     );
   }

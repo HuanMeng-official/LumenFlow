@@ -11,6 +11,7 @@ import '../contracts/ai_error.dart';
 import '../contracts/ai_message.dart';
 import '../contracts/ai_request.dart';
 import '../contracts/ai_stream_event.dart';
+import '../contracts/cancellation_token.dart';
 import '../transport/http_stream_utils.dart';
 import '../transport/ssrf_guard.dart';
 import 'markdown_image_stream_extractor.dart' show detectRasterImageMimeType;
@@ -135,9 +136,11 @@ class OpenAiImagesApiClient {
   OpenAiImagesApiClient({
     http.Client Function()? clientFactory,
     this.timeout = _defaultImageRequestTimeout,
-  }) : _clientFactory = clientFactory ?? http.Client.new;
+  }) : _clientFactory = clientFactory ?? http.Client.new,
+       _hasCustomClientFactory = clientFactory != null;
 
   final http.Client Function() _clientFactory;
+  final bool _hasCustomClientFactory;
   final Duration timeout;
 
   static bool _isGptImageFamily(String model) {
@@ -445,61 +448,26 @@ class OpenAiImagesApiClient {
 
     const maxRedirects = 5;
     final deadline = DateTime.now().add(timeout);
-    http.StreamedResponse? resp;
+    final downloadClient = _hasCustomClientFactory
+        ? client
+        : SsrfGuard.createPinnedHttpClient(
+            allowedOrigin: startedOnEndpointOrigin ? validEndpointOrigin : null,
+          );
+    final ownsDownloadClient = !_hasCustomClientFactory;
+    final removeDownloadCancel = ownsDownloadClient && token is CancellationToken
+        ? token.addListener(downloadClient.close)
+        : null;
+    try {
+      http.StreamedResponse? resp;
 
-    for (var hop = 0; hop <= maxRedirects; hop++) {
-      final allowed = await SsrfGuard.isUriAllowed(
-        currentUri!,
-        allowedOrigin: startedOnEndpointOrigin ? validEndpointOrigin : null,
-      );
-      if (!allowed) {
-        return null;
-      }
-      final remaining = deadline.difference(DateTime.now());
-      if (remaining <= Duration.zero) {
-        throw const AIError(
-          type: AIErrorType.timeout,
-          message: 'Generated image download timed out',
+      for (var hop = 0; hop <= maxRedirects; hop++) {
+        final allowed = await SsrfGuard.isUriAllowed(
+          currentUri!,
+          allowedOrigin: startedOnEndpointOrigin ? validEndpointOrigin : null,
         );
-      }
-
-      final req = http.Request('GET', currentUri)..followRedirects = false;
-      final candidate = await raceWithCancellation(
-        client.send(req).timeout(remaining),
-        token,
-      );
-      if (candidate.statusCode == 301 ||
-          candidate.statusCode == 302 ||
-          candidate.statusCode == 303 ||
-          candidate.statusCode == 307 ||
-          candidate.statusCode == 308) {
-        final location = candidate.headers['location']?.trim() ?? '';
-        drainAndIgnore(candidate.stream);
-        if (location.isEmpty || hop == maxRedirects) return null;
-        final Uri nextUri;
-        try {
-          nextUri = currentUri.resolve(location);
-        } on FormatException {
+        if (!allowed) {
           return null;
         }
-        if (nextUri.scheme != 'http' && nextUri.scheme != 'https') return null;
-        currentUri = nextUri;
-        continue;
-      }
-      resp = candidate;
-      break;
-    }
-
-    if (resp == null) return null;
-    if (resp.statusCode != 200) {
-      drainAndIgnore(resp.stream);
-      return null;
-    }
-
-    final bytesBuilder = BytesBuilder(copy: false);
-    final iterator = StreamIterator<List<int>>(resp.stream);
-    try {
-      while (true) {
         final remaining = deadline.difference(DateTime.now());
         if (remaining <= Duration.zero) {
           throw const AIError(
@@ -507,30 +475,84 @@ class OpenAiImagesApiClient {
             message: 'Generated image download timed out',
           );
         }
-        final hasNext = await raceWithCancellation(
-          iterator.moveNext().timeout(remaining),
+
+        final req = http.Request('GET', currentUri)..followRedirects = false;
+        final candidate = await raceWithCancellation(
+          downloadClient.send(req).timeout(remaining),
           token,
         );
-        if (!hasNext) break;
-        final chunk = iterator.current;
-        if (bytesBuilder.length + chunk.length > _maxGeneratedImageDownloadBytes) {
-          throw const AIError(
-            type: AIErrorType.invalidResponse,
-            message: 'Generated image exceeds 25 MB limit',
-          );
+        if (candidate.statusCode == 301 ||
+            candidate.statusCode == 302 ||
+            candidate.statusCode == 303 ||
+            candidate.statusCode == 307 ||
+            candidate.statusCode == 308) {
+          final location = candidate.headers['location']?.trim() ?? '';
+          drainAndIgnore(candidate.stream);
+          if (location.isEmpty || hop == maxRedirects) return null;
+          final Uri nextUri;
+          try {
+            nextUri = currentUri.resolve(location);
+          } on FormatException {
+            return null;
+          }
+          if (nextUri.scheme != 'http' && nextUri.scheme != 'https') {
+            return null;
+          }
+          currentUri = nextUri;
+          continue;
         }
-        bytesBuilder.add(chunk);
+        resp = candidate;
+        break;
       }
-    } finally {
-      unawaited(iterator.cancel().catchError((Object _) {}));
-    }
 
-    final bytes = bytesBuilder.takeBytes();
-    if (bytes.isEmpty) return null;
-    // 严格校验栅格图片魔数，防止中转站返回 HTML/JSON 内网响应被伪装为 image/png 落盘。
-    final detectedMime = detectRasterImageMimeType(bytes);
-    if (detectedMime == null) return null;
-    return (base64Data: base64Encode(bytes), mimeType: detectedMime);
+      if (resp == null) return null;
+      if (resp.statusCode != 200) {
+        drainAndIgnore(resp.stream);
+        return null;
+      }
+
+      final bytesBuilder = BytesBuilder(copy: false);
+      final iterator = StreamIterator<List<int>>(resp.stream);
+      try {
+        while (true) {
+          final remaining = deadline.difference(DateTime.now());
+          if (remaining <= Duration.zero) {
+            throw const AIError(
+              type: AIErrorType.timeout,
+              message: 'Generated image download timed out',
+            );
+          }
+          final hasNext = await raceWithCancellation(
+            iterator.moveNext().timeout(remaining),
+            token,
+          );
+          if (!hasNext) break;
+          final chunk = iterator.current;
+          if (bytesBuilder.length + chunk.length >
+              _maxGeneratedImageDownloadBytes) {
+            throw const AIError(
+              type: AIErrorType.invalidResponse,
+              message: 'Generated image exceeds 25 MB limit',
+            );
+          }
+          bytesBuilder.add(chunk);
+        }
+      } finally {
+        unawaited(iterator.cancel().catchError((Object _) {}));
+      }
+
+      final bytes = bytesBuilder.takeBytes();
+      if (bytes.isEmpty) return null;
+      // 严格校验栅格图片魔数，防止中转站返回 HTML/JSON 内网响应被伪装为 image/png 落盘。
+      final detectedMime = detectRasterImageMimeType(bytes);
+      if (detectedMime == null) return null;
+      return (base64Data: base64Encode(bytes), mimeType: detectedMime);
+    } finally {
+      removeDownloadCancel?.call();
+      if (ownsDownloadClient) {
+        downloadClient.close();
+      }
+    }
   }
 }
 

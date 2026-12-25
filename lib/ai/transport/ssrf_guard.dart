@@ -1,6 +1,9 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/io_client.dart';
 
 typedef DnsLookupCallback = Future<List<InternetAddress>> Function(String host);
 
@@ -152,42 +155,120 @@ class SsrfGuard {
         effectivePort(a) == effectivePort(b);
   }
 
+  /// 创建默认挂载 DNS Pinning 连接工厂的 [http.Client]（适用于外部图片下载、网页抓取等 SSRF 敏感场景）。
+  static http.Client createPinnedHttpClient({
+    SecurityContext? securityContext,
+    Uri? allowedOrigin,
+    Set<Uri> allowedOrigins = const <Uri>{},
+    Set<String> allowedHosts = const <String>{},
+    DnsLookupCallback? dnsLookup,
+  }) {
+    final ioHttpClient = HttpClient(context: securityContext);
+    configurePinnedConnectionFactory(
+      ioHttpClient,
+      securityContext: securityContext,
+      allowedOrigin: allowedOrigin,
+      allowedOrigins: allowedOrigins,
+      allowedHosts: allowedHosts,
+      dnsLookup: dnsLookup,
+    );
+    return IOClient(ioHttpClient);
+  }
+
   /// 为 [HttpClient] 挂载 DNS Pinning 连接工厂，在建连前单次解析并校验全部目标 IP，
-  /// 直连已校验 IP（同时保留原始域名供 TLS SNI 与证书校验），阻断 DNS Rebinding (TOCTOU)。
+  /// 直连已校验 IP 并在 `https` 直连场景下主动完成 TLS 握手（保留原始域名供 SNI 与证书校验），
+  /// 阻断 DNS Rebinding (TOCTOU) 并支持多 IP / IPv4-IPv6 双栈回退。
   ///
-  /// 若走系统代理（[proxyHost] 非空）则放行代理建连，不误拦本机代理端口。
+  /// 注意：Dart `HttpClient` 一旦设置 `connectionFactory`，直连 `https` 不再自动包 `SecureSocket`，
+  /// 必须由连接工厂自身完成 `SecureSocket.startConnect` / `SecureSocket.secure`；
+  /// 代理场景（[proxyHost] 非空）则由 `HttpClient` 自行走 `CONNECT` 隧道并升级 TLS。
   static void configurePinnedConnectionFactory(
     HttpClient client, {
+    SecurityContext? securityContext,
     Uri? allowedOrigin,
+    Set<Uri> allowedOrigins = const <Uri>{},
     Set<String> allowedHosts = const <String>{},
+    DnsLookupCallback? dnsLookup,
   }) {
     final normalizedAllowedHosts = allowedHosts
         .map(normalizeHost)
         .where((h) => h.isNotEmpty)
         .toSet();
+    final effectiveOrigins = <Uri>[
+      ?allowedOrigin,
+      ...allowedOrigins,
+    ];
+    final lookup = dnsLookup ?? InternetAddress.lookup;
+
     client.connectionFactory =
         (Uri uri, String? proxyHost, int? proxyPort) async {
-          if (proxyHost != null && proxyHost.isNotEmpty) {
-            return Socket.startConnect(proxyHost, proxyPort ?? 80);
+          final scheme = uri.scheme.toLowerCase();
+          // 设置 connectionFactory 后 HttpClient 会跳过内置 scheme 检查，此处必须强制校验。
+          if (scheme != 'http' && scheme != 'https') {
+            throw SocketException(
+              'Unsupported URI scheme in pinned connection: ${uri.scheme}',
+            );
+          }
+          if (uri.userInfo.isNotEmpty) {
+            throw const SocketException(
+              'Refusing URI with embedded userInfo credentials',
+            );
           }
           final host = normalizeHost(uri.host);
-          final port = effectivePort(uri);
-          final originAllowed =
-              allowedOrigin != null && isSameOrigin(uri, allowedOrigin);
-          final hostAllowed = normalizedAllowedHosts.contains(host);
-          if (originAllowed || hostAllowed) {
-            return Socket.startConnect(uri.host, port);
+          if (host.isEmpty) {
+            throw const SocketException('Empty host in URI');
           }
+          final isSecure = scheme == 'https';
+          final port = effectivePort(uri);
+
+          final originAllowed = effectiveOrigins.any(
+            (allowed) => isSameOrigin(uri, allowed),
+          );
+          final hostAllowed = normalizedAllowedHosts.contains(host);
+
+          // 走系统 HTTP 代理时，禁止目标为未豁免的私网/本机字面量，放行代理自身端口建连
+          // （HTTPS 代理隧道由 Dart HttpClient 内部 createProxyTunnel 负责升级 TLS）。
+          if (proxyHost != null && proxyHost.isNotEmpty) {
+            if (!originAllowed &&
+                !hostAllowed &&
+                isPrivateOrLocalHostLiteral(host)) {
+              throw SocketException(
+                'Refusing proxied connection to private or local host: ${uri.host}',
+              );
+            }
+            return Socket.startConnect(proxyHost, proxyPort ?? 80);
+          }
+
+          if (originAllowed || hostAllowed) {
+            final target = InternetAddress.tryParse(host) ?? host;
+            if (isSecure) {
+              return SecureSocket.startConnect(
+                target,
+                port,
+                context: securityContext,
+              );
+            }
+            return Socket.startConnect(target, port);
+          }
+
           if (isPrivateOrLocalHostLiteral(host)) {
             throw SocketException(
               'Refusing to connect to private or local address: ${uri.host}',
             );
           }
+
           final parsedIp = InternetAddress.tryParse(host);
           if (parsedIp != null) {
-            return Socket.startConnect(parsedIp, port);
+            return _connectPinnedAddresses(
+              addresses: <InternetAddress>[parsedIp],
+              port: port,
+              isSecure: isSecure,
+              tlsHost: host,
+              securityContext: securityContext,
+            );
           }
-          final resolved = await InternetAddress.lookup(
+
+          final resolved = await lookup(
             host,
           ).timeout(const Duration(seconds: 3));
           if (resolved.isEmpty) {
@@ -200,8 +281,177 @@ class SsrfGuard {
               );
             }
           }
-          return Socket.startConnect(resolved.first, port);
+          return _connectPinnedAddresses(
+            addresses: resolved,
+            port: port,
+            isSecure: isSecure,
+            tlsHost: host,
+            securityContext: securityContext,
+          );
         };
+  }
+
+  @visibleForTesting
+  static ConnectionTask<Socket> connectPinnedAddressesForTest({
+    required List<InternetAddress> addresses,
+    required int port,
+    required bool isSecure,
+    required String tlsHost,
+    SecurityContext? securityContext,
+    Duration? perAddressFallbackTimeout,
+  }) {
+    return _connectPinnedAddresses(
+      addresses: addresses,
+      port: port,
+      isSecure: isSecure,
+      tlsHost: tlsHost,
+      securityContext: securityContext,
+      perAddressFallbackTimeout:
+          perAddressFallbackTimeout ?? const Duration(seconds: 4),
+    );
+  }
+
+  static ConnectionTask<Socket> _connectPinnedAddresses({
+    required List<InternetAddress> addresses,
+    required int port,
+    required bool isSecure,
+    required String tlsHost,
+    required SecurityContext? securityContext,
+    Duration perAddressFallbackTimeout = const Duration(seconds: 4),
+  }) {
+    var cancelled = false;
+    ConnectionTask<Socket>? activeTcpTask;
+    Socket? rawSocket;
+    final completer = Completer<Socket>();
+
+    void cancelTcpTask(ConnectionTask<Socket> task) {
+      // 取消尚未完成的 ConnectionTask 前必须接管其 socket Future，
+      // 防止取消触发的 SocketException 成为未捕获的异步异常，并回收竞态完成的底层连接。
+      unawaited(
+        task.socket.then((socket) {
+          try {
+            socket.destroy();
+          } catch (_) {}
+        }, onError: (_) {}),
+      );
+      task.cancel();
+    }
+
+    void cancel() {
+      if (cancelled) return;
+      cancelled = true;
+      final task = activeTcpTask;
+      activeTcpTask = null;
+      if (task != null) {
+        cancelTcpTask(task);
+      }
+      final opened = rawSocket;
+      rawSocket = null;
+      if (opened != null) {
+        try {
+          opened.destroy();
+        } catch (_) {}
+      }
+      if (!completer.isCompleted) {
+        completer.completeError(
+          SocketException(
+            'Connection attempt cancelled, host: $tlsHost, port: $port',
+          ),
+        );
+      }
+    }
+
+    // 优先尝试 IPv4 再回退 IPv6，避免在无 IPv6 路由网络下卡死于首个 AAAA 记录。
+    final ordered = <InternetAddress>[
+      for (final a in addresses)
+        if (a.type == InternetAddressType.IPv4) a,
+      for (final a in addresses)
+        if (a.type != InternetAddressType.IPv4) a,
+    ];
+
+    Future<void>(() async {
+      Object? lastError;
+      StackTrace? lastStack;
+
+      for (var i = 0; i < ordered.length; i++) {
+        final addr = ordered[i];
+        if (cancelled) return;
+        try {
+          final task = await Socket.startConnect(addr, port);
+          if (cancelled) {
+            cancelTcpTask(task);
+            return;
+          }
+          activeTcpTask = task;
+          final hasMoreAddresses = i + 1 < ordered.length;
+          final tcp = hasMoreAddresses
+              ? await task.socket.timeout(
+                  perAddressFallbackTimeout,
+                  onTimeout: () {
+                    cancelTcpTask(task);
+                    throw SocketException(
+                      'Connection timed out to ${addr.address}:$port',
+                    );
+                  },
+                )
+              : await task.socket;
+          activeTcpTask = null;
+          if (cancelled) {
+            tcp.destroy();
+            return;
+          }
+          if (!isSecure) {
+            if (!completer.isCompleted) {
+              completer.complete(tcp);
+            } else {
+              tcp.destroy();
+            }
+            return;
+          }
+          rawSocket = tcp;
+          final secure = await SecureSocket.secure(
+            tcp,
+            host: tlsHost,
+            context: securityContext,
+          );
+          rawSocket = null;
+          if (cancelled) {
+            secure.destroy();
+            return;
+          }
+          if (!completer.isCompleted) {
+            completer.complete(secure);
+          } else {
+            secure.destroy();
+          }
+          return;
+        } catch (error, stackTrace) {
+          activeTcpTask = null;
+          final opened = rawSocket;
+          rawSocket = null;
+          if (opened != null) {
+            try {
+              opened.destroy();
+            } catch (_) {}
+          }
+          lastError = error;
+          lastStack = stackTrace;
+          // TLS 证书或握手校验失败时立刻中止，不盲目切 IP 掩盖安全错误。
+          if (error is HandshakeException || error is TlsException) {
+            break;
+          }
+        }
+      }
+
+      if (!completer.isCompleted) {
+        completer.completeError(
+          lastError ?? SocketException('Failed to connect to $tlsHost:$port'),
+          lastStack,
+        );
+      }
+    });
+
+    return ConnectionTask.fromSocket<Socket>(completer.future, cancel);
   }
 
   /// 异步校验 URI 合法性及 DNS 解析后的全部目标 IP（阻断域名解析到内网/回环/元数据地址）。

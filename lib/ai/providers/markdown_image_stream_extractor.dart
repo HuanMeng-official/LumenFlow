@@ -109,7 +109,7 @@ Stream<AIStreamEvent> interceptRelayMarkdownImages(
   Stream<AIStreamEvent> source, {
   required String model,
   required String endpoint,
-  required http.Client Function() clientFactory,
+  http.Client Function()? clientFactory,
   CancellationToken? cancellationToken,
 }) async* {
   final isRelayImageModel = isRelayChatImageModel(model);
@@ -180,7 +180,7 @@ Stream<AIStreamEvent> interceptRelayMarkdownImages(
 Future<({String base64Data, String mimeType})?> _downloadRelayImage({
   required String url,
   required String requestEndpoint,
-  required http.Client Function() clientFactory,
+  http.Client Function()? clientFactory,
   CancellationToken? cancellationToken,
 }) async {
   var currentUri = Uri.tryParse(url.trim());
@@ -196,7 +196,11 @@ Future<({String base64Data, String mimeType})?> _downloadRelayImage({
       SsrfGuard.isSameOrigin(currentUri, endpointOrigin);
 
   final deadline = DateTime.now().add(_relayImageDownloadTimeout);
-  final client = clientFactory();
+  final client =
+      clientFactory?.call() ??
+      SsrfGuard.createPinnedHttpClient(
+        allowedOrigin: startedOnEndpointOrigin ? endpointOrigin : null,
+      );
   final removeCancel = cancellationToken?.addListener(client.close);
   try {
     http.StreamedResponse? resp;

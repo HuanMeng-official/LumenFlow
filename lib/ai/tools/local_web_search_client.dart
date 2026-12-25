@@ -45,7 +45,8 @@ class LocalWebSearchClient {
        _ownsClient = client == null;
 
   static http.Client _createDefaultHttpClient(WebSearchConfig config) {
-    final ioHttpClient = HttpClient(context: buildWebFetchSecurityContext());
+    final securityContext = buildWebFetchSecurityContext();
+    final ioHttpClient = HttpClient(context: securityContext);
     final allowedSearchHosts = <String>{
       'cn.bing.com',
       'www.baidu.com',
@@ -61,12 +62,18 @@ class LocalWebSearchClient {
       'api.exa.ai',
       'api.bochaai.com',
     };
+    final allowedOrigins = <Uri>{};
     final searxUri = Uri.tryParse(config.searxngBaseUrl.trim());
-    if (searxUri != null && searxUri.host.isNotEmpty) {
-      allowedSearchHosts.add(searxUri.host);
+    if (searxUri != null &&
+        (searxUri.scheme == 'http' || searxUri.scheme == 'https') &&
+        searxUri.host.isNotEmpty) {
+      // SearXNG 自建地址严格限定到完整 Origin（协议+主机+端口），防止开放本机/内网其他端口。
+      allowedOrigins.add(searxUri);
     }
     SsrfGuard.configurePinnedConnectionFactory(
       ioHttpClient,
+      securityContext: securityContext,
+      allowedOrigins: allowedOrigins,
       allowedHosts: allowedSearchHosts,
     );
     return IOClient(ioHttpClient);
@@ -478,6 +485,7 @@ class LocalWebSearchClient {
     List<int>? bodyBytes,
     CancellationToken? cancellationToken,
   }) async {
+    final isSearxng = engine == WebSearchEngineType.searxng;
     final fetched = await _sendBoundedRequestWithSafeRedirects(
       method,
       uri,
@@ -485,7 +493,8 @@ class LocalWebSearchClient {
       bodyBytes: bodyBytes,
       timeout: apiSearchTimeout,
       maxBytes: defaultMaxSearchHtmlBytes,
-      allowedHost: uri.host,
+      allowedOrigin: isSearxng ? uri : null,
+      allowedHost: isSearxng ? null : uri.host,
       cancellationToken: cancellationToken,
     );
     if (fetched.statusCode < 200 || fetched.statusCode >= 300) return null;
@@ -522,6 +531,7 @@ class LocalWebSearchClient {
     List<int>? bodyBytes,
     required Duration timeout,
     required int maxBytes,
+    Uri? allowedOrigin,
     String? allowedHost,
     CancellationToken? cancellationToken,
   }) async {
@@ -533,17 +543,11 @@ class LocalWebSearchClient {
 
     for (var hop = 0; hop <= maxRedirects; hop++) {
       cancellationToken?.throwIfCancelled();
-      // 仅在首跳放行配置的搜索引擎初始主机，跨主机重定向全部执行完整 SSRF 校验。
-      final effectiveAllowedHost =
-          (hop == 0 ||
-                  (allowedHost != null &&
-                      SsrfGuard.normalizeHost(currentUri.host) ==
-                          SsrfGuard.normalizeHost(allowedHost)))
-              ? allowedHost
-              : null;
+      // 仅在首跳放行内置搜索引擎初始主机（自建 SearXNG 仅允许同源重定向），跨源/跨主机重定向全部执行完整 SSRF 校验。
       final allowed = await SsrfGuard.isUriAllowed(
         currentUri,
-        allowedHost: hop == 0 ? effectiveAllowedHost : null,
+        allowedOrigin: allowedOrigin,
+        allowedHost: hop == 0 ? allowedHost : null,
       );
       if (!allowed) {
         throw LocalWebSearchException(
