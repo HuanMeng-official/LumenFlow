@@ -1,9 +1,13 @@
+import 'dart:ffi';
+import 'dart:io';
 import 'dart:isolate';
 import 'dart:typed_data';
 
+import 'package:path/path.dart' as p;
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
 
 import 'voice_audio_codec.dart';
+import 'voice_ort_config.dart';
 import 'voice_runtime_models.dart';
 
 /// 专属后台语音推理 Worker Isolate 入口点。
@@ -16,9 +20,15 @@ void sherpaVoiceWorkerEntryPoint(List<Object?> initMessage) {
   final nativeLibraryDir = initMessage.length > 1
       ? initMessage[1] as String?
       : null;
+  final cpuConfigPath = initMessage.length > 2
+      ? initMessage[2] as String?
+      : null;
 
   final commandPort = ReceivePort();
-  final worker = _SherpaVoiceWorker(nativeLibraryDir: nativeLibraryDir);
+  final worker = _SherpaVoiceWorker(
+    nativeLibraryDir: nativeLibraryDir,
+    cpuConfigPath: cpuConfigPath,
+  );
 
   replyPort.send(commandPort.sendPort);
 
@@ -50,9 +60,10 @@ void sherpaVoiceWorkerEntryPoint(List<Object?> initMessage) {
 }
 
 class _SherpaVoiceWorker {
-  _SherpaVoiceWorker({this.nativeLibraryDir});
+  _SherpaVoiceWorker({this.nativeLibraryDir, this.cpuConfigPath});
 
   final String? nativeLibraryDir;
+  final String? cpuConfigPath;
 
   bool _bindingsInitialized = false;
   String? _initError;
@@ -70,6 +81,23 @@ class _SherpaVoiceWorker {
   bool _ensureBindings() {
     if (_bindingsInitialized) return true;
     try {
+      // Windows 系统自带陈旧的 C:\Windows\System32\onnxruntime.dll (1.10.x)，
+      // 在指定 nativeLibraryDir（如测试或非 exe 同目录加载）时先预加载同目录新版
+      // onnxruntime.dll，避免 Windows 加载器错命中 System32 旧版。
+      if (Platform.isWindows &&
+          nativeLibraryDir != null &&
+          nativeLibraryDir!.isNotEmpty) {
+        final providersDll = File(
+          p.join(nativeLibraryDir!, 'onnxruntime_providers_shared.dll'),
+        );
+        if (providersDll.existsSync()) {
+          DynamicLibrary.open(providersDll.path);
+        }
+        final ortDll = File(p.join(nativeLibraryDir!, 'onnxruntime.dll'));
+        if (ortDll.existsSync()) {
+          DynamicLibrary.open(ortDll.path);
+        }
+      }
       sherpa.initBindings(nativeLibraryDir);
       _bindingsInitialized = true;
       _initError = null;
@@ -137,7 +165,11 @@ class _SherpaVoiceWorker {
 
   SherpaRuntimeInfo _buildRuntimeInfo() {
     if (!_bindingsInitialized) {
-      return SherpaRuntimeInfo(isAvailable: false, error: _initError);
+      return SherpaRuntimeInfo(
+        isAvailable: false,
+        cpuConfigPath: cpuConfigPath,
+        error: _initError,
+      );
     }
     var version = '';
     var ortVersion = '';
@@ -157,6 +189,7 @@ class _SherpaVoiceWorker {
       onnxruntimeVersion: ortVersion,
       gitSha1: gitSha1,
       gitDate: gitDate,
+      cpuConfigPath: cpuConfigPath,
       asrModelLoaded: _asr != null,
       ttsModelLoaded: _tts != null,
       vadModelLoaded: _vad != null,
@@ -174,7 +207,13 @@ class _SherpaVoiceWorker {
       throw StateError('Missing ASR model files: ${missing.join(', ')}');
     }
 
-    final next = sherpa.OfflineRecognizer(config.toSherpaConfig());
+    final resolvedProvider = VoiceOrtConfig.resolveProviderString(
+      config.provider,
+      cpuConfigPath: cpuConfigPath,
+    );
+    final next = sherpa.OfflineRecognizer(
+      config.toSherpaConfig(resolvedProvider: resolvedProvider),
+    );
     _unloadAsr();
     _asr = next;
     _asrSampleRate = config.sampleRate;
@@ -245,7 +284,13 @@ class _SherpaVoiceWorker {
       throw StateError('Missing TTS model files: ${missing.join(', ')}');
     }
 
-    final next = sherpa.OfflineTts(config.toSherpaConfig());
+    final resolvedProvider = VoiceOrtConfig.resolveProviderString(
+      config.provider,
+      cpuConfigPath: cpuConfigPath,
+    );
+    final next = sherpa.OfflineTts(
+      config.toSherpaConfig(resolvedProvider: resolvedProvider),
+    );
     _unloadTts();
     _tts = next;
     _ttsSampleRate = next.sampleRate;
@@ -329,8 +374,12 @@ class _SherpaVoiceWorker {
       throw StateError('Missing VAD model files: ${missing.join(', ')}');
     }
 
+    final resolvedProvider = VoiceOrtConfig.resolveProviderString(
+      config.provider,
+      cpuConfigPath: cpuConfigPath,
+    );
     final next = sherpa.VoiceActivityDetector(
-      config: config.toSherpaConfig(),
+      config: config.toSherpaConfig(resolvedProvider: resolvedProvider),
       bufferSizeInSeconds: config.bufferSizeInSeconds,
     );
     _unloadVad();

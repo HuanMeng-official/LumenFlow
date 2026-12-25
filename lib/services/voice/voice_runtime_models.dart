@@ -11,6 +11,7 @@ class SherpaRuntimeInfo {
     this.onnxruntimeVersion = '',
     this.gitSha1 = '',
     this.gitDate = '',
+    this.cpuConfigPath,
     this.error,
     this.asrModelLoaded = false,
     this.ttsModelLoaded = false,
@@ -24,6 +25,7 @@ class SherpaRuntimeInfo {
   final String onnxruntimeVersion;
   final String gitSha1;
   final String gitDate;
+  final String? cpuConfigPath;
   final String? error;
   final bool asrModelLoaded;
   final bool ttsModelLoaded;
@@ -37,6 +39,7 @@ class SherpaRuntimeInfo {
     'onnxruntimeVersion': onnxruntimeVersion,
     'gitSha1': gitSha1,
     'gitDate': gitDate,
+    'cpuConfigPath': cpuConfigPath,
     'error': error,
     'asrModelLoaded': asrModelLoaded,
     'ttsModelLoaded': ttsModelLoaded,
@@ -52,6 +55,7 @@ class SherpaRuntimeInfo {
       onnxruntimeVersion: map['onnxruntimeVersion'] as String? ?? '',
       gitSha1: map['gitSha1'] as String? ?? '',
       gitDate: map['gitDate'] as String? ?? '',
+      cpuConfigPath: map['cpuConfigPath'] as String?,
       error: map['error'] as String?,
       asrModelLoaded: map['asrModelLoaded'] as bool? ?? false,
       ttsModelLoaded: map['ttsModelLoaded'] as bool? ?? false,
@@ -121,8 +125,9 @@ class SherpaAsrModelConfig {
     return missing;
   }
 
-  sherpa.OfflineRecognizerConfig toSherpaConfig() {
+  sherpa.OfflineRecognizerConfig toSherpaConfig({String? resolvedProvider}) {
     final safeThreads = numThreads.clamp(1, 8);
+    final effectiveProvider = resolvedProvider ?? provider;
     final model = switch (type) {
       SherpaAsrModelType.senseVoice => sherpa.OfflineModelConfig(
         senseVoice: sherpa.OfflineSenseVoiceModelConfig(
@@ -132,14 +137,14 @@ class SherpaAsrModelConfig {
         ),
         tokens: tokensPath,
         numThreads: safeThreads,
-        provider: provider,
+        provider: effectiveProvider,
         debug: debug,
       ),
       SherpaAsrModelType.paraformer => sherpa.OfflineModelConfig(
         paraformer: sherpa.OfflineParaformerModelConfig(model: modelPath),
         tokens: tokensPath,
         numThreads: safeThreads,
-        provider: provider,
+        provider: effectiveProvider,
         debug: debug,
       ),
       SherpaAsrModelType.whisper => sherpa.OfflineModelConfig(
@@ -151,7 +156,7 @@ class SherpaAsrModelConfig {
         ),
         tokens: tokensPath,
         numThreads: safeThreads,
-        provider: provider,
+        provider: effectiveProvider,
         debug: debug,
       ),
       SherpaAsrModelType.transducer => sherpa.OfflineModelConfig(
@@ -162,7 +167,7 @@ class SherpaAsrModelConfig {
         ),
         tokens: tokensPath,
         numThreads: safeThreads,
-        provider: provider,
+        provider: effectiveProvider,
         debug: debug,
       ),
     };
@@ -308,8 +313,9 @@ class SherpaTtsModelConfig {
     return missing;
   }
 
-  sherpa.OfflineTtsConfig toSherpaConfig() {
+  sherpa.OfflineTtsConfig toSherpaConfig({String? resolvedProvider}) {
     final safeThreads = numThreads.clamp(1, 8);
+    final effectiveProvider = resolvedProvider ?? provider;
     final model = switch (type) {
       SherpaTtsModelType.kokoro => sherpa.OfflineTtsModelConfig(
         kokoro: sherpa.OfflineTtsKokoroModelConfig(
@@ -320,7 +326,7 @@ class SherpaTtsModelConfig {
           lang: lang,
         ),
         numThreads: safeThreads,
-        provider: provider,
+        provider: effectiveProvider,
         debug: debug,
       ),
       SherpaTtsModelType.matcha => sherpa.OfflineTtsModelConfig(
@@ -331,7 +337,7 @@ class SherpaTtsModelConfig {
           lexicon: lexiconPath,
         ),
         numThreads: safeThreads,
-        provider: provider,
+        provider: effectiveProvider,
         debug: debug,
       ),
       SherpaTtsModelType.vits => sherpa.OfflineTtsModelConfig(
@@ -341,7 +347,7 @@ class SherpaTtsModelConfig {
           lexicon: lexiconPath,
         ),
         numThreads: safeThreads,
-        provider: provider,
+        provider: effectiveProvider,
         debug: debug,
       ),
     };
@@ -428,6 +434,7 @@ class SherpaVadModelConfig {
     this.windowSize = 512,
     this.sampleRate = 16000,
     this.numThreads = 1,
+    this.provider = 'cpu',
     this.bufferSizeInSeconds = 30.0,
     this.debug = false,
   });
@@ -440,6 +447,7 @@ class SherpaVadModelConfig {
   final int windowSize;
   final int sampleRate;
   final int numThreads;
+  final String provider;
   final double bufferSizeInSeconds;
   final bool debug;
 
@@ -450,7 +458,7 @@ class SherpaVadModelConfig {
     return const <String>[];
   }
 
-  sherpa.VadModelConfig toSherpaConfig() {
+  sherpa.VadModelConfig toSherpaConfig({String? resolvedProvider}) {
     return sherpa.VadModelConfig(
       sileroVad: sherpa.SileroVadModelConfig(
         model: modelPath,
@@ -462,6 +470,7 @@ class SherpaVadModelConfig {
       ),
       sampleRate: sampleRate,
       numThreads: numThreads.clamp(1, 4),
+      provider: resolvedProvider ?? provider,
       debug: debug,
     );
   }
@@ -475,6 +484,7 @@ class SherpaVadModelConfig {
     'windowSize': windowSize,
     'sampleRate': sampleRate,
     'numThreads': numThreads,
+    'provider': provider,
     'bufferSizeInSeconds': bufferSizeInSeconds,
     'debug': debug,
   };
@@ -492,6 +502,7 @@ class SherpaVadModelConfig {
       windowSize: map['windowSize'] as int? ?? 512,
       sampleRate: map['sampleRate'] as int? ?? 16000,
       numThreads: map['numThreads'] as int? ?? 1,
+      provider: map['provider'] as String? ?? 'cpu',
       bufferSizeInSeconds:
           (map['bufferSizeInSeconds'] as num?)?.toDouble() ?? 30.0,
       debug: map['debug'] as bool? ?? false,

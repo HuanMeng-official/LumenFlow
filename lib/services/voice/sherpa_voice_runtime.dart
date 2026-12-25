@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import 'sherpa_voice_worker.dart';
 import 'voice_audio_codec.dart';
+import 'voice_ort_config.dart';
 import 'voice_runtime_models.dart';
 
 /// 本地离线语音运行时门面（封装内嵌 `sherpa_onnx` 原生库与常驻后台 Worker Isolate）。
@@ -14,16 +15,20 @@ import 'voice_runtime_models.dart';
 /// 2. 提供运行时健康探测（`probeRuntime`），返回内嵌 `sherpa-onnx` 与 `onnxruntime` 版本号；
 /// 3. 统一管理本地 ASR / TTS / VAD 模型的加载、热切换、卸载与异常崩溃后的自愈重启。
 class SherpaVoiceRuntime {
-  SherpaVoiceRuntime._([this._nativeLibraryDir]);
+  SherpaVoiceRuntime._([this._nativeLibraryDir, this._cpuConfigDirectoryPath]);
 
   static final SherpaVoiceRuntime instance = SherpaVoiceRuntime._();
 
   @visibleForTesting
-  factory SherpaVoiceRuntime.forTesting({String? nativeLibraryDir}) {
-    return SherpaVoiceRuntime._(nativeLibraryDir);
+  factory SherpaVoiceRuntime.forTesting({
+    String? nativeLibraryDir,
+    String? cpuConfigDirectoryPath,
+  }) {
+    return SherpaVoiceRuntime._(nativeLibraryDir, cpuConfigDirectoryPath);
   }
 
   final String? _nativeLibraryDir;
+  final String? _cpuConfigDirectoryPath;
 
   Isolate? _workerIsolate;
   SendPort? _workerSendPort;
@@ -97,10 +102,19 @@ class SherpaVoiceRuntime {
       _resetAfterCrash('Sherpa voice worker exited unexpectedly');
     });
 
+    String? cpuConfigPath;
+    try {
+      cpuConfigPath = await VoiceOrtConfig.ensureCpuConfigFile(
+        directoryPath: _cpuConfigDirectoryPath,
+      );
+    } catch (_) {
+      cpuConfigPath = null;
+    }
+
     try {
       final isolate = await Isolate.spawn<List<Object?>>(
         sherpaVoiceWorkerEntryPoint,
-        <Object?>[receivePort.sendPort, _nativeLibraryDir],
+        <Object?>[receivePort.sendPort, _nativeLibraryDir, cpuConfigPath],
         onExit: exitPort.sendPort,
         debugName: 'LumenFlowSherpaVoiceWorker',
       );
