@@ -517,12 +517,35 @@ int? _optionalInt(Map<String, dynamic> json, String key) {
 
 /// 检测可能导致灾难性回溯（ReDoS）的高危正则构造：
 /// 1. 反向引用（\1..\9、\k<...>）
-/// 2. 嵌套量词（含 +/*/{m,} 的分组外部再次施加重复量词）
+/// 2. 嵌套量词（含 +/*/?/{m,} 的分组外部再次施加重复量词）
+/// 3. 重复分组内出现多分支选择（如 (a|a)+$、(a|aa)+$）
+/// 4. 多个或相邻无界重复量词（如 .*.*.*.*X、a+a+a+b）
 bool isUnsafeWorldInfoRegex(String pattern) {
   var inCharClass = false;
   var escaped = false;
-  // 每个栈帧记录当前括号分组内是否出现了重复量词。
+  // 每个栈帧记录当前括号分组内是否出现了量词或分支选择 |。
   final groupHasQuantifier = <bool>[false];
+  final groupHasAlternation = <bool>[false];
+  var unboundedQuantifierCount = 0;
+
+  bool isUnboundedRepeatQuantifier(int index) {
+    if (index >= pattern.length) return false;
+    final ch = pattern.codeUnitAt(index);
+    if (ch == 0x2B /* + */ || ch == 0x2A /* * */) {
+      return true;
+    }
+    if (ch == 0x7B /* { */) {
+      final close = pattern.indexOf('}', index + 1);
+      if (close > index + 1) {
+        final body = pattern.substring(index + 1, close);
+        final parts = body.split(',');
+        if (parts.length == 2 && parts[1].trim().isEmpty) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
 
   bool isRepeatQuantifier(int index) {
     if (index >= pattern.length) return false;
@@ -548,6 +571,19 @@ bool isUnsafeWorldInfoRegex(String pattern) {
       }
     }
     return false;
+  }
+
+  bool isAnyQuantifier(int index) {
+    if (index >= pattern.length) return false;
+    final ch = pattern.codeUnitAt(index);
+    if (ch == 0x3F /* ? */) {
+      // 排除分组头部 (?: / (?= / (?! / (?<= / (?<! 的 ?
+      if (index > 0 && pattern.codeUnitAt(index - 1) == 0x28 /* ( */) {
+        return false;
+      }
+      return true;
+    }
+    return isRepeatQuantifier(index);
   }
 
   for (var i = 0; i < pattern.length; i++) {
@@ -576,23 +612,40 @@ bool isUnsafeWorldInfoRegex(String pattern) {
       inCharClass = true;
       continue;
     }
+    if (ch == 0x7C /* | */) {
+      groupHasAlternation[groupHasAlternation.length - 1] = true;
+      continue;
+    }
     if (ch == 0x28 /* ( */) {
       groupHasQuantifier.add(false);
+      groupHasAlternation.add(false);
       continue;
     }
     if (ch == 0x29 /* ) */) {
       if (groupHasQuantifier.length > 1) {
         final hadInnerQuantifier = groupHasQuantifier.removeLast();
-        if (hadInnerQuantifier && isRepeatQuantifier(i + 1)) {
+        final hadInnerAlternation = groupHasAlternation.removeLast();
+        if ((hadInnerQuantifier || hadInnerAlternation) &&
+            isRepeatQuantifier(i + 1)) {
           return true;
         }
         if (hadInnerQuantifier) {
           groupHasQuantifier[groupHasQuantifier.length - 1] = true;
         }
+        if (hadInnerAlternation) {
+          groupHasAlternation[groupHasAlternation.length - 1] = true;
+        }
       }
       continue;
     }
-    if (isRepeatQuantifier(i)) {
+    if (isUnboundedRepeatQuantifier(i)) {
+      unboundedQuantifierCount++;
+      // 超过 3 个无界重复量词（如 .*.*.*.*X、a+a+a+a+b）极易触发高次多项式回溯。
+      if (unboundedQuantifierCount > 3) {
+        return true;
+      }
+    }
+    if (isAnyQuantifier(i)) {
       groupHasQuantifier[groupHasQuantifier.length - 1] = true;
     }
   }

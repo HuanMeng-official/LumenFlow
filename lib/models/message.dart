@@ -164,6 +164,20 @@ class MessageVariant {
     this.toolCalls = const [],
   });
 
+  MessageVariant copyWith({
+    List<MessageToolCall>? toolCalls,
+  }) {
+    return MessageVariant(
+      content: content,
+      reasoningContent: reasoningContent,
+      reasoningDurationMs: reasoningDurationMs,
+      tokenUsage: tokenUsage,
+      timestamp: timestamp,
+      status: status,
+      toolCalls: toolCalls ?? this.toolCalls,
+    );
+  }
+
   factory MessageVariant.fromJson(Map<String, dynamic> json) {
     final rawToolCalls = json['toolCalls'] as List? ?? const [];
     return MessageVariant(

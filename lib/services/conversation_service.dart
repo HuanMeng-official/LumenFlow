@@ -1181,8 +1181,12 @@ class ConversationService {
         model: resolvedModel,
       );
 
+      final sanitizedMerged =
+          ComputerUsePreviewStore.stripUntrustedPreviewPaths(merged);
       final externalizedMerged =
-          await ComputerUsePreviewStore.externalizeConversation(merged);
+          await ComputerUsePreviewStore.externalizeConversation(
+            sanitizedMerged,
+          );
       await _db.updateConversation(externalizedMerged);
 
       final rawMemory = rawMap['memory'];
@@ -1227,20 +1231,20 @@ class ConversationService {
 
       final cached = _cachedConversations;
       if (cached != null) {
-        final index = cached.indexWhere((c) => c.id == merged.id);
+        final index = cached.indexWhere((c) => c.id == externalizedMerged.id);
         if (index != -1) {
-          cached[index] = merged;
+          cached[index] = externalizedMerged;
         } else {
-          cached.add(merged);
+          cached.add(externalizedMerged);
         }
-        _markConversationLoaded(merged.id);
+        _markConversationLoaded(externalizedMerged.id);
         _sortConversations(cached);
         _isCacheDirty = false;
       } else {
         _isCacheDirty = true;
       }
 
-      return (conversation: merged, applied: true);
+      return (conversation: externalizedMerged, applied: true);
     });
   }
 
@@ -1482,8 +1486,12 @@ class ConversationService {
       model: imported.model,
     );
 
+    final sanitizedConversation =
+        ComputerUsePreviewStore.stripUntrustedPreviewPaths(conversation);
     final externalizedConversation =
-        await ComputerUsePreviewStore.externalizeConversation(conversation);
+        await ComputerUsePreviewStore.externalizeConversation(
+          sanitizedConversation,
+        );
     await _db.importConversation(externalizedConversation);
 
     /*
@@ -1545,15 +1553,15 @@ class ConversationService {
 
     final cached = _cachedConversations;
     if (cached != null) {
-      cached.add(conversation);
-      _markConversationLoaded(conversation.id);
+      cached.add(externalizedConversation);
+      _markConversationLoaded(externalizedConversation.id);
       _sortConversations(cached);
       _isCacheDirty = false;
     } else {
       _isCacheDirty = true;
     }
 
-    return conversation;
+    return externalizedConversation;
   }
 
   String _characterName(CharacterArchiveFiles character, String fallback) {

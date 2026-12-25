@@ -97,7 +97,8 @@ class ConversationDatabase {
   /// 10. v10：conversations 新增 platform_id 与 model，支持按会话绑定平台和模型。
   /// 11. v11：messages 新增 (conversation_id, timestamp) 复合索引，并建立外部内容
   ///   FTS5（trigram 分词）全文检索虚拟表及自动同步触发器。
-  static const int schemaVersion = 11;
+  /// 12. v12：修复 updateConversation 触发级联删除绕过 FTS5 触发器的问题，并对存量库重建 FTS5 索引。
+  static const int schemaVersion = 12;
 
   // 专属后台 DB Worker Isolate 通信状态（仅此 Facade 持有通道，绝不持有 sqlite3.Database）。
   Isolate? _workerIsolate;

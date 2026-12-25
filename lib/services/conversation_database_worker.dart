@@ -158,10 +158,11 @@ Object rehydrateConversationDbError(Object? payload) {
 }
 
 class _ConversationDbEngine {
-  static const int schemaVersion = 11;
+  static const int schemaVersion = 12;
 
   Database? _db;
   bool _fts5Enabled = false;
+  bool _forceFts5Rebuild = false;
 
   Database get _openDb {
     final db = _db;
@@ -691,6 +692,9 @@ class _ConversationDbEngine {
       );
     }
 
+    if (currentVersion < 12) {
+      _forceFts5Rebuild = true;
+    }
     if (currentVersion < schemaVersion) {
       db.execute('PRAGMA user_version = $schemaVersion');
     }
@@ -826,8 +830,10 @@ class _ConversationDbEngine {
           .map((row) => row['name'] as String)
           .toSet();
       final needsRebuild =
+          _forceFts5Rebuild ||
           !existingTables.contains('conversations_fts') ||
           !existingTables.contains('messages_fts');
+      _forceFts5Rebuild = false;
 
       db.execute('BEGIN IMMEDIATE TRANSACTION');
       try {
@@ -1341,13 +1347,28 @@ class _ConversationDbEngine {
     final db = _openDb;
     db.execute('BEGIN IMMEDIATE TRANSACTION');
     try {
+      // 必须先显式删除旧消息以触发 messages_fts_ad，避免 ON DELETE CASCADE 绕过 FTS5 触发器导致索引损坏。
+      db.execute('DELETE FROM messages WHERE conversation_id = ?', [
+        conversation.id,
+      ]);
+
       db.execute('''
-        INSERT OR REPLACE INTO conversations (
+        INSERT INTO conversations (
           id, title, created_at, updated_at,
           thinking_mode, prompt_preset_enabled, prompt_preset_id, is_pinned,
           platform_id, model
         )
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(id) DO UPDATE SET
+          title = excluded.title,
+          created_at = excluded.created_at,
+          updated_at = excluded.updated_at,
+          thinking_mode = excluded.thinking_mode,
+          prompt_preset_enabled = excluded.prompt_preset_enabled,
+          prompt_preset_id = excluded.prompt_preset_id,
+          is_pinned = excluded.is_pinned,
+          platform_id = excluded.platform_id,
+          model = excluded.model
       ''', [
         conversation.id,
         conversation.title,
@@ -1359,10 +1380,6 @@ class _ConversationDbEngine {
         conversation.isPinned ? 1 : 0,
         conversation.platformId,
         conversation.model,
-      ]);
-
-      db.execute('DELETE FROM messages WHERE conversation_id = ?', [
-        conversation.id,
       ]);
 
       final msgStmt = db.prepare('''

@@ -5,6 +5,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import 'path_utils.dart';
+
 /// 导出文件的保存结果。
 ///
 /// [locationType] 取值：
@@ -33,11 +35,12 @@ Future<SaveExportResult> saveExportBytes({
   required String fileName,
   required List<int> bytes,
 }) async {
+  final safeFileName = _sanitizeExportFileName(fileName);
   if (Platform.isIOS) {
     final uri = await FilePicker.saveFile(
-      fileName: fileName,
+      fileName: safeFileName,
       bytes: Uint8List.fromList(bytes),
-      mimeType: _mimeTypeForFileName(fileName),
+      mimeType: _mimeTypeForFileName(safeFileName),
     );
     if (uri == null) {
       return const SaveExportResult(filePath: '', locationType: 'cancelled');
@@ -65,9 +68,8 @@ Future<SaveExportResult> saveExportBytes({
     await targetDir.create(recursive: true);
   }
 
-  final safeFileName = _sanitizeExportFileName(fileName);
   final targetFile = File(p.join(targetDir.path, safeFileName));
-  if (!p.isWithin(p.normalize(targetDir.path), p.normalize(targetFile.path))) {
+  if (!await PathUtils.isPathWithinDirectory(targetFile.path, targetDir.path)) {
     throw FormatException('Unsafe export file name: $fileName');
   }
   await targetFile.writeAsBytes(bytes, flush: true);
@@ -78,15 +80,36 @@ Future<SaveExportResult> saveExportBytes({
   );
 }
 
+final RegExp _windowsReservedDeviceName = RegExp(
+  r'^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$',
+  caseSensitive: false,
+);
+
 String _sanitizeExportFileName(String rawName) {
   final normalized = rawName.replaceAll('\\', '/');
   var base = p.posix.basename(normalized).trim();
   base = base
-      .replaceAll(RegExp(r'[\\/:*?"<>|\u0000-\u001F]'), '_')
+      .replaceAll(RegExp(r'[\\/:*?"<>|\u0000-\u001F\u007F]'), '_')
       .replaceAll('..', '_')
+      .replaceAll(RegExp(r'[. ]+$'), '')
       .trim();
   if (base.isEmpty || base == '.' || base == '..') {
     return 'lumenflow_export.bin';
+  }
+  final ext = p.posix.extension(base);
+  var stem = p.posix.basenameWithoutExtension(base);
+  if (_windowsReservedDeviceName.hasMatch(stem)) {
+    stem = '_$stem';
+    base = '$stem$ext';
+  }
+  const maxFileNameLength = 200;
+  if (base.length > maxFileNameLength) {
+    final safeExt = ext.length <= 24 ? ext : '';
+    final maxStem = maxFileNameLength - safeExt.length;
+    stem = stem.substring(0, stem.length > maxStem ? maxStem : stem.length);
+    stem = stem.replaceAll(RegExp(r'[. ]+$'), '');
+    if (stem.isEmpty) stem = 'lumenflow_export';
+    base = '$stem$safeExt';
   }
   return base;
 }

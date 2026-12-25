@@ -81,8 +81,11 @@ class FlutterSecureStorageBackend implements SecureStorageBackend {
     try {
       return await _storage.read(key: key);
     } on MissingPluginException {
-      _pluginUnavailable = true;
-      return _missingPluginFallback[key];
+      if (_isFlutterTestEnvironment()) {
+        _pluginUnavailable = true;
+        return _missingPluginFallback[key];
+      }
+      rethrow;
     }
   }
 
@@ -95,8 +98,12 @@ class FlutterSecureStorageBackend implements SecureStorageBackend {
     try {
       await _storage.write(key: key, value: value);
     } on MissingPluginException {
-      _pluginUnavailable = true;
-      _missingPluginFallback[key] = value;
+      if (_isFlutterTestEnvironment()) {
+        _pluginUnavailable = true;
+        _missingPluginFallback[key] = value;
+        return;
+      }
+      rethrow;
     }
   }
 
@@ -109,8 +116,12 @@ class FlutterSecureStorageBackend implements SecureStorageBackend {
     try {
       await _storage.delete(key: key);
     } on MissingPluginException {
-      _pluginUnavailable = true;
-      _missingPluginFallback.remove(key);
+      if (_isFlutterTestEnvironment()) {
+        _pluginUnavailable = true;
+        _missingPluginFallback.remove(key);
+        return;
+      }
+      rethrow;
     }
   }
 }
@@ -259,6 +270,8 @@ class SecureCredentialStore {
 
   final SecureStorageBackend _backend;
   CredentialVault? _cachedVault;
+  int _cacheGeneration = 0;
+  bool _lastBackendDecodeFailed = false;
   Future<void>? _inFlight;
 
   Future<T> _serialized<T>(Future<T> Function() action) {
@@ -293,8 +306,11 @@ class SecureCredentialStore {
     return _serialized(() async {
       final secondCheck = _cachedVault;
       if (secondCheck != null) return secondCheck;
-      final vault = await _readFromBackend();
-      _cachedVault = vault;
+      final gen = _cacheGeneration;
+      final vault = await _readFromBackend(throwOnCorrupt: false);
+      if (gen == _cacheGeneration && !_lastBackendDecodeFailed) {
+        _cachedVault = vault;
+      }
       return vault;
     });
   }
@@ -304,34 +320,49 @@ class SecureCredentialStore {
     CredentialVault Function(CredentialVault current) transform,
   ) {
     return _serialized(() async {
-      final current = _cachedVault ?? await _readFromBackend();
+      final current =
+          _cachedVault ?? await _readFromBackend(throwOnCorrupt: true);
       final next = transform(current);
       if (next.isEmpty) {
         await _backend.delete(vaultStorageKey);
       } else {
         await _backend.write(vaultStorageKey, jsonEncode(next.toJson()));
       }
+      _lastBackendDecodeFailed = false;
       _cachedVault = next;
       return next;
     });
   }
 
   void invalidateCache() {
+    _cacheGeneration++;
     _cachedVault = null;
   }
 
-  Future<CredentialVault> _readFromBackend() async {
+  Future<CredentialVault> _readFromBackend({
+    required bool throwOnCorrupt,
+  }) async {
     final raw = await _backend.read(vaultStorageKey);
     if (raw == null || raw.isEmpty) {
+      _lastBackendDecodeFailed = false;
       return CredentialVault.empty;
     }
     try {
       final decoded = jsonDecode(raw);
       if (decoded is Map) {
+        _lastBackendDecodeFailed = false;
         return CredentialVault.fromJson(decoded.cast<String, dynamic>());
       }
-    } catch (_) {
-      // 损坏密文回退为空，避免阻塞应用启动。
+      _lastBackendDecodeFailed = true;
+      if (throwOnCorrupt) {
+        throw const FormatException('Corrupted credential vault format');
+      }
+    } catch (error) {
+      _lastBackendDecodeFailed = true;
+      if (throwOnCorrupt) {
+        rethrow;
+      }
+      // 读取阶段损坏密文回退为空避免阻塞启动，但拒绝在未知状态下覆写已有密文。
     }
     return CredentialVault.empty;
   }

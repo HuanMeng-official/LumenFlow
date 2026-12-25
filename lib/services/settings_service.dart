@@ -1259,6 +1259,8 @@ class SettingsService {
     bool clearMissingCollections = false,
   }) async {
     final prefs = await SharedPreferences.getInstance();
+    await migrateCredentialsIfNeeded();
+    final existingVault = await _credentialStore.load();
 
     bool canWrite(String key) => overwrite || !prefs.containsKey(key);
 
@@ -1294,7 +1296,8 @@ class SettingsService {
 
     // 只导入存在且类型合法的键值对
     await setStringIfValid(_apiEndpointKey);
-    if (settings[_apiKeyKey] is String && canWrite(_apiKeyKey)) {
+    if (settings[_apiKeyKey] is String &&
+        (overwrite || existingVault.legacyApiKey.isEmpty)) {
       await setApiKey(settings[_apiKeyKey] as String);
     }
     await setStringIfValid(_modelKey);
@@ -1358,7 +1361,7 @@ class SettingsService {
     await setBoolIfValid(_builtinShellKey);
     await setBoolIfValid(_builtinComputerUseKey);
     if (settings[_builtinWebSearchApiKeyKey] is String &&
-        canWrite(_builtinWebSearchApiKeyKey)) {
+        (overwrite || existingVault.webSearchApiKey.isEmpty)) {
       await setBuiltinWebSearchApiKey(
         settings[_builtinWebSearchApiKeyKey] as String,
       );

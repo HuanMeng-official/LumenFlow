@@ -59,9 +59,10 @@ class PathUtils {
     }
   }
 
-  /// 校验 [candidatePath] 是否严格位于 [rootDirPath] 之内且不是符号链接。
+  /// 校验 [candidatePath] 是否严格位于 [rootDirPath] 之内且不经过符号链接逃逸。
   ///
-  /// 同时在目标存在时解析真实符号链接路径，防止通过父目录软链接逃逸。
+  /// 即使目标文件尚未创建，也会向上回溯至最近存在的祖先目录并解析真实路径，
+  /// 防止通过父目录软链接/联接点越界读写。
   static Future<bool> isPathWithinDirectory(
     String candidatePath,
     String rootDirPath,
@@ -75,17 +76,35 @@ class PathUtils {
       return false;
     }
     try {
-      if (await FileSystemEntity.isLink(normalizedCandidate)) {
-        return false;
+      // 检查从候选路径到根目录之间的每一级现有路径均不为符号链接。
+      var probe = normalizedCandidate;
+      while (p.isWithin(normalizedRoot, probe)) {
+        if (await FileSystemEntity.isLink(probe)) {
+          return false;
+        }
+        final parent = p.dirname(probe);
+        if (parent == probe) break;
+        probe = parent;
       }
+
       final rootDir = Directory(normalizedRoot);
-      if (await rootDir.exists() &&
-          await FileSystemEntity.type(normalizedCandidate, followLinks: false) !=
-              FileSystemEntityType.notFound) {
+      if (await rootDir.exists()) {
         final realRoot = await rootDir.resolveSymbolicLinks();
-        final realCandidate =
-            await File(normalizedCandidate).resolveSymbolicLinks();
-        if (!p.isWithin(realRoot, realCandidate)) {
+        var existingAncestor = normalizedCandidate;
+        while (await FileSystemEntity.type(
+              existingAncestor,
+              followLinks: false,
+            ) ==
+            FileSystemEntityType.notFound) {
+          final parent = p.dirname(existingAncestor);
+          if (parent == existingAncestor) return false;
+          existingAncestor = parent;
+        }
+        final realAncestor = await Directory(
+          existingAncestor,
+        ).resolveSymbolicLinks();
+        if (!p.equals(realRoot, realAncestor) &&
+            !p.isWithin(realRoot, realAncestor)) {
           return false;
         }
       }
@@ -109,17 +128,34 @@ class PathUtils {
       return false;
     }
     try {
-      if (FileSystemEntity.isLinkSync(normalizedCandidate)) {
-        return false;
+      var probe = normalizedCandidate;
+      while (p.isWithin(normalizedRoot, probe)) {
+        if (FileSystemEntity.isLinkSync(probe)) {
+          return false;
+        }
+        final parent = p.dirname(probe);
+        if (parent == probe) break;
+        probe = parent;
       }
+
       final rootDir = Directory(normalizedRoot);
-      if (rootDir.existsSync() &&
-          FileSystemEntity.typeSync(normalizedCandidate, followLinks: false) !=
-              FileSystemEntityType.notFound) {
+      if (rootDir.existsSync()) {
         final realRoot = rootDir.resolveSymbolicLinksSync();
-        final realCandidate =
-            File(normalizedCandidate).resolveSymbolicLinksSync();
-        if (!p.isWithin(realRoot, realCandidate)) {
+        var existingAncestor = normalizedCandidate;
+        while (FileSystemEntity.typeSync(
+              existingAncestor,
+              followLinks: false,
+            ) ==
+            FileSystemEntityType.notFound) {
+          final parent = p.dirname(existingAncestor);
+          if (parent == existingAncestor) return false;
+          existingAncestor = parent;
+        }
+        final realAncestor = Directory(
+          existingAncestor,
+        ).resolveSymbolicLinksSync();
+        if (!p.equals(realRoot, realAncestor) &&
+            !p.isWithin(realRoot, realAncestor)) {
           return false;
         }
       }

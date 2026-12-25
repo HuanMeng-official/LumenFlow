@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
@@ -1012,6 +1013,24 @@ class PromptService {
     }
   }
 
+  static Future<void> _userPresetsLockTail = Future<void>.value();
+  static int _tmpFileCounter = 0;
+
+  static Future<T> _serializedUserPresetsMutation<T>(
+    Future<T> Function() action,
+  ) {
+    final completer = Completer<T>();
+    final prev = _userPresetsLockTail;
+    _userPresetsLockTail = prev.catchError((Object _) {}).then((_) async {
+      try {
+        completer.complete(await action());
+      } catch (error, stackTrace) {
+        completer.completeError(error, stackTrace);
+      }
+    });
+    return completer.future;
+  }
+
   // 保存用户预设列表到 JSON 文件（schema v2）。
   Future<void> _saveUserPresets(List<PromptPreset> presets) async {
     final userPresetsFile = await _getUserPresetsFile();
@@ -1027,10 +1046,21 @@ class PromptService {
           )
           .toList(),
     });
-    // 原子写入 user_presets.json，避免写入中断导致索引文件截断损坏。
-    final tmpFile = File('${userPresetsFile.path}.tmp');
-    await tmpFile.writeAsString(jsonString, flush: true);
-    await tmpFile.rename(userPresetsFile.path);
+    // 使用唯一临时文件名原子写入 user_presets.json，避免并发写冲突或写入中断截断索引文件。
+    final tmpFile = File(
+      '${userPresetsFile.path}.${DateTime.now().microsecondsSinceEpoch}_${_tmpFileCounter++}.tmp',
+    );
+    try {
+      await tmpFile.writeAsString(jsonString, flush: true);
+      await tmpFile.rename(userPresetsFile.path);
+    } catch (_) {
+      try {
+        if (await tmpFile.exists()) {
+          await tmpFile.delete();
+        }
+      } catch (_) {}
+      rethrow;
+    }
   }
 
   /// 角色卡文件大小上限（200 KB）。
@@ -1859,11 +1889,13 @@ class PromptService {
       updatedAt: now,
     );
 
-    final currentPresets = List<PromptPreset>.from(
-      (await loadUserPresets()).presets,
-    );
-    currentPresets.add(preset);
-    await _saveUserPresets(currentPresets);
+    await _serializedUserPresetsMutation(() async {
+      final currentPresets = List<PromptPreset>.from(
+        (await loadUserPresets()).presets,
+      );
+      currentPresets.add(preset);
+      await _saveUserPresets(currentPresets);
+    });
 
     return preset;
   }
@@ -1919,25 +1951,29 @@ class PromptService {
       updatedAt: now,
     );
 
-    final currentPresets = List<PromptPreset>.from(
-      (await loadUserPresets()).presets,
-    );
-    currentPresets.add(preset);
-    await _saveUserPresets(currentPresets);
+    await _serializedUserPresetsMutation(() async {
+      final currentPresets = List<PromptPreset>.from(
+        (await loadUserPresets()).presets,
+      );
+      currentPresets.add(preset);
+      await _saveUserPresets(currentPresets);
+    });
     return preset;
   }
 
   /// 更新用户预设的元数据（正文仍由 promptFile 指向的文件提供）。
   Future<void> updateUserPreset(PromptPreset preset) async {
-    final currentPresets = List<PromptPreset>.from(
-      (await loadUserPresets()).presets,
-    );
-    final index = currentPresets.indexWhere((item) => item.id == preset.id);
-    if (index < 0) {
-      throw StateError('Preset not found: ${preset.id}');
-    }
-    currentPresets[index] = preset.copyWith(updatedAt: DateTime.now());
-    await _saveUserPresets(currentPresets);
+    await _serializedUserPresetsMutation(() async {
+      final currentPresets = List<PromptPreset>.from(
+        (await loadUserPresets()).presets,
+      );
+      final index = currentPresets.indexWhere((item) => item.id == preset.id);
+      if (index < 0) {
+        throw StateError('Preset not found: ${preset.id}');
+      }
+      currentPresets[index] = preset.copyWith(updatedAt: DateTime.now());
+      await _saveUserPresets(currentPresets);
+    });
   }
 
   static final RegExp _studioStageSlug = RegExp(r'^[a-z][a-z0-9_]{0,31}$');
@@ -2299,12 +2335,18 @@ class PromptService {
       updatedAt: now,
     );
 
-    if (existingIndex >= 0) {
-      currentPresets[existingIndex] = saved;
-    } else {
-      currentPresets.add(saved);
-    }
-    await _saveUserPresets(currentPresets);
+    await _serializedUserPresetsMutation(() async {
+      final latestPresets = List<PromptPreset>.from(
+        (await loadUserPresets()).presets,
+      );
+      final latestIndex = latestPresets.indexWhere((item) => item.id == saved.id);
+      if (latestIndex >= 0) {
+        latestPresets[latestIndex] = saved;
+      } else {
+        latestPresets.add(saved);
+      }
+      await _saveUserPresets(latestPresets);
+    });
     return saved;
   }
 
@@ -2523,17 +2565,19 @@ class PromptService {
       updatedAt: now,
     );
 
-    final currentPresets = List<PromptPreset>.from(
-      (await loadUserPresets()).presets,
-    );
-    currentPresets.add(preset);
-    await _saveUserPresets(currentPresets);
+    await _serializedUserPresetsMutation(() async {
+      final currentPresets = List<PromptPreset>.from(
+        (await loadUserPresets()).presets,
+      );
+      currentPresets.add(preset);
+      await _saveUserPresets(currentPresets);
+    });
     return preset;
   }
 
   /// 删除用户预设
   Future<void> deleteUserPreset(String id) async {
-    try {
+    await _serializedUserPresetsMutation(() async {
       final currentPresets = List<PromptPreset>.from(
         (await loadUserPresets()).presets,
       );
@@ -2638,9 +2682,7 @@ class PromptService {
       // 从列表中移除
       currentPresets.removeWhere((preset) => preset.id == id);
       await _saveUserPresets(currentPresets);
-    } catch (e) {
-      rethrow;
-    }
+    });
   }
 
   /*
