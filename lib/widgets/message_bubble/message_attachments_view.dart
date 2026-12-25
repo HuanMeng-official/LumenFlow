@@ -294,15 +294,12 @@ class MessageAttachmentCard extends StatelessWidget {
   }
 
   static String _sanitizeExportFileName(String raw) {
-    var name = raw
+    final name = raw
         .replaceAll(RegExp(r'[\\/:*?"<>|]'), '_')
         .replaceAll(RegExp(r'[\u0000-\u001F]'), '')
         .trim();
     if (name.isEmpty || name == '.' || name == '..') {
       return 'image.png';
-    }
-    if (name.length > 120) {
-      name = name.substring(0, 120);
     }
     return name;
   }

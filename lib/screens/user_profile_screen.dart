@@ -114,7 +114,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     _usernameSaveDebounce?.cancel();
     _usernameSaveDebounce = null;
     final current = _userProfile;
-    final updated = current?.copyWith(birthday: newDate);
+    final updated = current?.copyWith(
+      birthday: newDate,
+      clearBirthday: newDate == null,
+    );
     setState(() {
       _birthday = newDate;
       if (updated != null) _userProfile = updated;

@@ -109,7 +109,7 @@ String _sanitizeExportFileName(String rawName) {
   }
   final ext = p.posix.extension(base);
   var stem = p.posix.basenameWithoutExtension(base);
-  if (_windowsReservedDeviceName.hasMatch(stem)) {
+  if (_windowsReservedDeviceName.hasMatch(base.split('.').first)) {
     stem = '_$stem';
     base = '$stem$ext';
   }

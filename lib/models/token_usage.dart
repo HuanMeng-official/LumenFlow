@@ -44,7 +44,7 @@ class TokenUsage {
       totalTokens: total,
       cachedTokens: cached,
       reasoningTokens: reasoning,
-      isEstimated: isEstimated && other.isEstimated,
+      isEstimated: isEstimated || other.isEstimated,
     );
   }
 

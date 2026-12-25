@@ -83,22 +83,29 @@ class GlobalMemoryEntry {
     };
   }
 
+  static DateTime _parseTimestamp(Object? raw, DateTime fallback) {
+    if (raw is num) {
+      return DateTime.fromMillisecondsSinceEpoch(raw.round());
+    }
+    if (raw is String) {
+      final parsed = DateTime.tryParse(raw);
+      if (parsed != null) return parsed;
+      final asInt = int.tryParse(raw);
+      if (asInt != null) return DateTime.fromMillisecondsSinceEpoch(asInt);
+    }
+    return fallback;
+  }
+
   factory GlobalMemoryEntry.fromJson(Map<String, dynamic> json) {
     final now = DateTime.now();
-    final createdMs = json['createdAt'] as int?;
-    final updatedMs = json['updatedAt'] as int?;
     return GlobalMemoryEntry(
       id: (json['id'] as String? ?? '').trim(),
       category: parseGlobalMemoryCategory(json['category']),
       content: (json['content'] as String? ?? '').trim(),
       source: parseGlobalMemorySource(json['source']),
       sourceConversationId: (json['sourceConversationId'] as String?)?.trim(),
-      createdAt: createdMs != null
-          ? DateTime.fromMillisecondsSinceEpoch(createdMs)
-          : now,
-      updatedAt: updatedMs != null
-          ? DateTime.fromMillisecondsSinceEpoch(updatedMs)
-          : now,
+      createdAt: _parseTimestamp(json['createdAt'], now),
+      updatedAt: _parseTimestamp(json['updatedAt'], now),
     );
   }
 }

@@ -130,9 +130,11 @@ class PromptPreset {
     String? illustrationFile,
     bool clearIllustrationFile = false,
     WorldInfo? worldInfo,
+    bool clearWorldInfo = false,
     CharacterGrowthConfig? growthConfig,
     bool clearGrowthConfig = false,
     String? avatarPath,
+    bool clearAvatarPath = false,
     String? illustrationPath,
     bool clearIllustrationPath = false,
     Map<String, String>? stageAvatarPaths,
@@ -146,6 +148,7 @@ class PromptPreset {
     DateTime? updatedAt,
     bool? isBroken,
     String? brokenReason,
+    bool clearBrokenReason = false,
   }) {
     return PromptPreset(
       id: id ?? this.id,
@@ -164,11 +167,11 @@ class PromptPreset {
       illustrationFile: clearIllustrationFile
           ? null
           : (illustrationFile ?? this.illustrationFile),
-      worldInfo: worldInfo ?? this.worldInfo,
+      worldInfo: clearWorldInfo ? null : (worldInfo ?? this.worldInfo),
       growthConfig: clearGrowthConfig
           ? null
           : (growthConfig ?? this.growthConfig),
-      avatarPath: avatarPath ?? this.avatarPath,
+      avatarPath: clearAvatarPath ? null : (avatarPath ?? this.avatarPath),
       illustrationPath: clearIllustrationPath
           ? null
           : (illustrationPath ?? this.illustrationPath),
@@ -182,7 +185,9 @@ class PromptPreset {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       isBroken: isBroken ?? this.isBroken,
-      brokenReason: brokenReason ?? this.brokenReason,
+      brokenReason: clearBrokenReason
+          ? null
+          : (brokenReason ?? this.brokenReason),
     );
   }
 

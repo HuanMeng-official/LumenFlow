@@ -17,7 +17,10 @@ class PresetSection {
 /// meta / mate 标签保存的是角色名、身份和核心哲学，已在预设摘要中展示，
 /// 这里不再重复。解析失败或非 system_instruction 内容按纯文本回退。
 List<PresetSection> parsePresetSections(String content) {
-  final trimmed = content.trim();
+  final withoutBom = content.startsWith('\uFEFF')
+      ? content.substring(1)
+      : content;
+  final trimmed = withoutBom.trim();
   if (trimmed.isEmpty) return const [];
   if (!trimmed.startsWith('<')) {
     return [PresetSection(text: trimmed)];

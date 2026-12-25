@@ -31,15 +31,19 @@ class Attachment {
   }) : createdAt = createdAt ?? DateTime.now();
 
   factory Attachment.fromJson(Map<String, dynamic> json) {
+    final rawCreatedAt = json['createdAt'];
+    final parsedCreatedAt = rawCreatedAt is String
+        ? DateTime.tryParse(rawCreatedAt)
+        : null;
     return Attachment(
-      id: json['id'],
-      fileName: json['fileName'],
-      filePath: json['filePath'],
-      url: json['url'],
+      id: json['id']?.toString() ?? '',
+      fileName: json['fileName']?.toString() ?? '',
+      filePath: json['filePath'] as String?,
+      url: json['url'] as String?,
       type: _parseAttachmentType(json['type']),
-      fileSize: json['fileSize'],
-      mimeType: json['mimeType'],
-      createdAt: DateTime.parse(json['createdAt']),
+      fileSize: (json['fileSize'] as num?)?.toInt(),
+      mimeType: json['mimeType'] as String?,
+      createdAt: parsedCreatedAt ?? DateTime.now(),
     );
   }
 

@@ -104,9 +104,10 @@ class Conversation {
   }
 
   static String generateTitle(String firstMessage) {
-    if (firstMessage.length <= 20) {
+    final runes = firstMessage.runes;
+    if (runes.length <= 20) {
       return firstMessage;
     }
-    return '${firstMessage.substring(0, 20)}...';
+    return '${String.fromCharCodes(runes.take(20))}...';
   }
 }

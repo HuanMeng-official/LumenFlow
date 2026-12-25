@@ -75,22 +75,15 @@ class MarkdownMathData {
   final Map<int, String> blockMath;
 }
 
-final RegExp _fencedCodePattern = RegExp(
-  r'(^```[\s\S]*?^```|^~~~[\s\S]*?^~~~)',
-  multiLine: true,
-);
-final RegExp _blockMathPattern = RegExp(
-  r'(?<!\\)\$\$([\s\S]+?)(?<!\\)\$\$',
-);
 final RegExp _inlineMathPattern = RegExp(
-  r'(?<!\\)\$(?!\$)([^\n$]+?)(?<!\\)\$(?!\$)',
+  r'(?<!\\)\$(?!\$|\s)([^\n$]+?)(?<!\\|\s)\$(?!\$|[0-9])',
 );
 
 final LinkedHashMap<String, MarkdownMathData> _mathPrepCache =
     LinkedHashMap<String, MarkdownMathData>();
 const int _mathPrepCacheMaxEntries = 96;
 
-/// 把 $...$ / $$...$$ 替换成占位符，代码围栏和行内代码里的内容不动。
+/// 把 $...$ / $$...$$ 替换成占位符，代码围栏（含 4 反引号、缩进围栏、流式未闭合围栏）和行内代码里的内容不动。
 MarkdownMathData prepareMarkdownMath(String markdown) {
   // 绝大多数消息不含 $ 公式定界符，直接走 O(1) 零正则快路径。
   if (!markdown.contains(r'$')) {
@@ -110,22 +103,60 @@ MarkdownMathData prepareMarkdownMath(String markdown) {
   final inlineMath = <int, String>{};
   final blockMath = <int, String>{};
   final buffer = StringBuffer();
-  var cursor = 0;
+  final plainSegment = StringBuffer();
 
-  for (final match in _fencedCodePattern.allMatches(markdown)) {
-    buffer.write(
-      _processNonCode(
-        markdown.substring(cursor, match.start),
-        inlineMath,
-        blockMath,
-      ),
-    );
-    buffer.write(match.group(0));
-    cursor = match.end;
+  final lines = markdown.split('\n');
+  String? activeFenceChar;
+  var activeFenceLen = 0;
+
+  void flushPlain() {
+    if (plainSegment.isEmpty) return;
+    buffer.write(_processNonCode(plainSegment.toString(), inlineMath, blockMath));
+    plainSegment.clear();
   }
-  buffer.write(
-    _processNonCode(markdown.substring(cursor), inlineMath, blockMath),
-  );
+
+  for (var i = 0; i < lines.length; i++) {
+    final line = lines[i];
+    final suffix = i + 1 < lines.length ? '\n' : '';
+
+    if (activeFenceChar != null) {
+      buffer.write(line);
+      buffer.write(suffix);
+      final fenceMatch = _fenceOpenPattern.firstMatch(line);
+      if (fenceMatch != null) {
+        final marker = fenceMatch.group(1)!;
+        final rest = line.substring(fenceMatch.end).trim();
+        if (marker[0] == activeFenceChar &&
+            marker.length >= activeFenceLen &&
+            rest.isEmpty) {
+          activeFenceChar = null;
+          activeFenceLen = 0;
+        }
+      }
+      continue;
+    }
+
+    final fenceMatch = _fenceOpenPattern.firstMatch(line);
+    if (fenceMatch != null) {
+      final marker = fenceMatch.group(1)!;
+      // CommonMark：反引号围栏的 info string 中不能再包含反引号（否则只是行内代码）。
+      final infoRest = line.substring(fenceMatch.end);
+      final isBacktickFenceWithTicksInInfo =
+          marker[0] == '`' && infoRest.contains('`');
+      if (!isBacktickFenceWithTicksInInfo) {
+        flushPlain();
+        activeFenceChar = marker[0];
+        activeFenceLen = marker.length;
+        buffer.write(line);
+        buffer.write(suffix);
+        continue;
+      }
+    }
+
+    plainSegment.write(line);
+    plainSegment.write(suffix);
+  }
+  flushPlain();
 
   final prepared = MarkdownMathData(
     markdown: buffer.toString(),
@@ -205,19 +236,89 @@ String _processNonCode(
   return out.toString();
 }
 
+bool _isEscapedAt(String text, int index) {
+  var backslashes = 0;
+  var pos = index - 1;
+  while (pos >= 0 && text.codeUnitAt(pos) == 0x5C /* \ */) {
+    backslashes++;
+    pos--;
+  }
+  return backslashes.isOdd;
+}
+
+String _replaceBlockMath(String text, Map<int, String> blockMath) {
+  if (!text.contains(r'$$')) return text;
+  final out = StringBuffer();
+  var cursor = 0;
+  while (cursor < text.length) {
+    final open = text.indexOf(r'$$', cursor);
+    if (open == -1) {
+      out.write(text.substring(cursor));
+      break;
+    }
+    if (_isEscapedAt(text, open)) {
+      out.write(text.substring(cursor, open + 2));
+      cursor = open + 2;
+      continue;
+    }
+
+    var search = open + 2;
+    var close = -1;
+    while (search < text.length) {
+      final candidate = text.indexOf(r'$$', search);
+      if (candidate == -1) break;
+      // 正确统计前导反斜杠奇偶性，允许矩阵末尾 `\\$$` 正常闭合。
+      if (!_isEscapedAt(text, candidate)) {
+        close = candidate;
+        break;
+      }
+      search = candidate + 2;
+    }
+
+    if (close == -1) {
+      out.write(text.substring(cursor));
+      break;
+    }
+
+    out.write(text.substring(cursor, open));
+    final rawInner = text.substring(open + 2, close);
+    // 检查是否位于引用块（> $$ ...）内，剥离每行前导 `> ` 再交给 KaTeX。
+    final lineStart = text.lastIndexOf('\n', open - 1) + 1;
+    final linePrefix = text.substring(lineStart, open);
+    final quotePrefixMatch = RegExp(r'^(\s*(?:>\s?)+)').firstMatch(linePrefix);
+    final cleanedInner = quotePrefixMatch != null
+        ? rawInner
+              .split('\n')
+              .map((l) => l.replaceFirst(RegExp(r'^\s*(?:>\s?)+'), ''))
+              .join('\n')
+              .trim()
+        : rawInner.trim();
+
+    if (cleanedInner.isEmpty) {
+      out.write(text.substring(open, close + 2));
+    } else {
+      final index = blockMath.length;
+      blockMath[index] = cleanedInner;
+      if (quotePrefixMatch != null) {
+        final qp = quotePrefixMatch.group(1)!;
+        out.write('\n$qp\n$qp@@LFMBLOCK$index@@\n$qp\n');
+      } else {
+        out.write('\n\n@@LFMBLOCK$index@@\n\n');
+      }
+    }
+    cursor = close + 2;
+  }
+  return out.toString();
+}
+
 String _processMath(
   String text,
   Map<int, String> inlineMath,
   Map<int, String> blockMath,
 ) {
-  var result = text.replaceAllMapped(_blockMathPattern, (match) {
-    final tex = match.group(1)!.trim();
-    if (tex.isEmpty) return match.group(0)!;
-    final index = blockMath.length;
-    blockMath[index] = tex;
-    return '\n\n@@LFMBLOCK$index@@\n\n';
-  });
+  var result = _replaceBlockMath(text, blockMath);
   result = result.replaceAllMapped(_inlineMathPattern, (match) {
+    if (_isEscapedAt(result, match.start)) return match.group(0)!;
     final tex = match.group(1)!.trim();
     if (tex.isEmpty) return match.group(0)!;
     final index = inlineMath.length;
@@ -391,12 +492,44 @@ List<String> splitMarkdownIntoIncrementalBlocks(
 int _countUnescapedDoubleDollar(String line) {
   var count = 0;
   var i = 0;
-  while (i + 1 < line.length) {
-    if (line.codeUnitAt(i) == 0x5C /* \ */) {
+  while (i < line.length) {
+    final ch = line.codeUnitAt(i);
+    // 跳过行内反引号代码段（如 `$$`），避免正文中的代码字面量误翻转块级公式状态。
+    if (ch == 0x60 /* ` */) {
+      var runEnd = i;
+      while (runEnd < line.length && line.codeUnitAt(runEnd) == 0x60) {
+        runEnd++;
+      }
+      final tickLen = runEnd - i;
+      var search = runEnd;
+      var closed = false;
+      while (search < line.length) {
+        if (line.codeUnitAt(search) != 0x60) {
+          search++;
+          continue;
+        }
+        var closeEnd = search;
+        while (closeEnd < line.length && line.codeUnitAt(closeEnd) == 0x60) {
+          closeEnd++;
+        }
+        if (closeEnd - search == tickLen) {
+          i = closeEnd;
+          closed = true;
+          break;
+        }
+        search = closeEnd;
+      }
+      if (!closed) {
+        i = runEnd;
+      }
+      continue;
+    }
+    if (ch == 0x5C /* \ */) {
       i += 2;
       continue;
     }
-    if (line.codeUnitAt(i) == 0x24 /* $ */ &&
+    if (ch == 0x24 /* $ */ &&
+        i + 1 < line.length &&
         line.codeUnitAt(i + 1) == 0x24 /* $ */) {
       count++;
       i += 2;
@@ -588,6 +721,8 @@ class _CachedMarkdownBlockState extends State<_CachedMarkdownBlock> {
   MarkdownStyleSheet? _cachedStyleSheet;
   TextStyle? _cachedDefaultTextStyle;
   Locale? _cachedLocale;
+  Brightness? _cachedBrightness;
+  MarkdownTapLinkCallback? _cachedOnTapLink;
   int _cachedBuilderKeysHash = 0;
   Widget? _cachedChild;
 
@@ -595,6 +730,7 @@ class _CachedMarkdownBlockState extends State<_CachedMarkdownBlock> {
   Widget build(BuildContext context) {
     final defaultTextStyle = DefaultTextStyle.of(context).style;
     final locale = Localizations.maybeLocaleOf(context);
+    final brightness = MediaQuery.maybePlatformBrightnessOf(context);
     final builderKeysHash = Object.hashAll(widget.builders.keys);
 
     final canReuse =
@@ -603,6 +739,8 @@ class _CachedMarkdownBlockState extends State<_CachedMarkdownBlock> {
         _cachedStyleSheet == widget.styleSheet &&
         _cachedDefaultTextStyle == defaultTextStyle &&
         _cachedLocale == locale &&
+        _cachedBrightness == brightness &&
+        _cachedOnTapLink == widget.onTapLink &&
         _cachedBuilderKeysHash == builderKeysHash;
 
     if (canReuse) {
@@ -613,6 +751,8 @@ class _CachedMarkdownBlockState extends State<_CachedMarkdownBlock> {
     _cachedStyleSheet = widget.styleSheet;
     _cachedDefaultTextStyle = defaultTextStyle;
     _cachedLocale = locale;
+    _cachedBrightness = brightness;
+    _cachedOnTapLink = widget.onTapLink;
     _cachedBuilderKeysHash = builderKeysHash;
 
     return _cachedChild = RepaintBoundary(
@@ -688,6 +828,10 @@ class _MathElementBuilder extends MarkdownElementBuilder {
       tex,
       mathStyle: block ? MathStyle.display : MathStyle.text,
       textStyle: style,
+      onErrorFallback: (_) => Text(
+        block ? '\$\$$tex\$\$' : '\$$tex\$',
+        style: style,
+      ),
     );
     if (!block) return math;
 

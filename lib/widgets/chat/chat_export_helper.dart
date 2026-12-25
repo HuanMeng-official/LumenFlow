@@ -102,13 +102,13 @@ Future<void> exportChatConversation({
     String fileName;
 
     final sanitizedTitle = conversation.title
-        .replaceAll(RegExp(r'[^\w\s-]', unicode: true), '')
+        .replaceAll(RegExp(r'[^\p{L}\p{N}\s_-]', unicode: true), '')
         .trim()
         .replaceAll(RegExp(r'\s+'), '_');
     final safeTitle = sanitizedTitle.isEmpty
         ? 'conversation'
-        : (sanitizedTitle.length > 60
-              ? sanitizedTitle.substring(0, 60)
+        : (sanitizedTitle.characters.length > 60
+              ? sanitizedTitle.characters.take(60).toString()
               : sanitizedTitle);
     final timestamp = DateTime.now().millisecondsSinceEpoch;
 

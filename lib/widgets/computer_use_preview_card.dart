@@ -161,8 +161,9 @@ class ComputerUsePreviewFrame {
       case 'type_text':
         final rawText = (arguments['text']?.toString() ?? '').trim();
         if (rawText.isEmpty) return l10n.computerUseActionType;
-        final clipped = rawText.length > 28
-            ? '${rawText.substring(0, 28)}…'
+        final chars = rawText.characters;
+        final clipped = chars.length > 28
+            ? '${chars.take(28)}…'
             : rawText;
         return '${l10n.computerUseActionType}「$clipped」';
       case 'key_press':

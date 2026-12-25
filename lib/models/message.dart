@@ -79,7 +79,7 @@ class Message {
     final variants = variantsJson
         .map((v) => MessageVariant.fromJson((v as Map).cast<String, dynamic>()))
         .toList();
-    final rawIndex = json['activeVariantIndex'] as int? ?? 0;
+    final rawIndex = (json['activeVariantIndex'] as num?)?.toInt() ?? 0;
     final activeIndex = variants.isEmpty
         ? 0
         : rawIndex.clamp(0, variants.length - 1);
@@ -96,7 +96,9 @@ class Message {
       isUser: json['isUser'],
       timestamp: DateTime.parse(json['timestamp']),
       status: _parseMessageStatus(json['status']),
-      attachments: attachmentsJson.map((a) => Attachment.fromJson(a)).toList(),
+      attachments: attachmentsJson
+          .map((a) => Attachment.fromJson((a as Map).cast<String, dynamic>()))
+          .toList(),
       variants: variants,
       activeVariantIndex: activeIndex,
       toolCalls: toolCallsJson
@@ -112,7 +114,7 @@ class Message {
   Message copyWith({
     String? id,
     String? content,
-    String? reasoningContent,
+    Object? reasoningContent = _unset,
     Object? reasoningDurationMs = _unset,
     Object? tokenUsage = _unset,
     bool? isUser,
@@ -126,7 +128,9 @@ class Message {
     return Message(
       id: id ?? this.id,
       content: content ?? this.content,
-      reasoningContent: reasoningContent ?? this.reasoningContent,
+      reasoningContent: identical(reasoningContent, _unset)
+          ? this.reasoningContent
+          : reasoningContent as String?,
       reasoningDurationMs: identical(reasoningDurationMs, _unset)
           ? this.reasoningDurationMs
           : reasoningDurationMs as int?,
