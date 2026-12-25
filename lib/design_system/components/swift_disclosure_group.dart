@@ -171,15 +171,18 @@ class _SwiftDisclosureGroupState extends State<SwiftDisclosureGroup>
                   }
                   return ClipRect(
                     child: Align(
-                      alignment: Alignment.topCenter,
+                      alignment: AlignmentDirectional.topStart,
                       heightFactor: t,
                       child: child,
                     ),
                   );
                 },
-                child: Padding(
-                  padding: widget.contentPadding,
-                  child: widget.content ?? widget.contentBuilder!(context),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Padding(
+                    padding: widget.contentPadding,
+                    child: widget.content ?? widget.contentBuilder!(context),
+                  ),
                 ),
               ),
           ],
