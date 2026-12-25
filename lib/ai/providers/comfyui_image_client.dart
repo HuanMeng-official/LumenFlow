@@ -281,7 +281,11 @@ class ComfyUiImageClient {
     final streamed = await _client.send(req).timeout(timeout);
     final declared = streamed.contentLength;
     if (declared != null && declared > maxBytes) {
-      unawaited(streamed.stream.drain<void>().catchError((Object _) {}));
+      unawaited(
+        streamed.stream.listen((_) {}, onError: (_) {}).cancel().catchError(
+          (Object _) {},
+        ),
+      );
       throw const AIError(
         type: AIErrorType.invalidResponse,
         message: 'ComfyUI response exceeds size limit.',
@@ -395,6 +399,12 @@ class ComfyUiImageClient {
     String baseUrl,
     AIMediaPart imagePart,
   ) async {
+    if (!ComfyUiConfig.isValidBaseUrl(baseUrl)) {
+      throw const AIError(
+        type: AIErrorType.unsupported,
+        message: 'Invalid ComfyUI server URL.',
+      );
+    }
     final uri = _resolveEndpoint(baseUrl, '/upload/image');
     final bytes = base64Decode(imagePart.base64Data);
     final ext = _extensionForMime(imagePart.mimeType);
@@ -564,16 +574,24 @@ class ComfyUiImageClient {
       );
     }
 
-    // 取消时主动调用 ComfyUI /interrupt 停止当前渲染任务。
+    // 取消时主动调用 ComfyUI /interrupt 停止当前渲染任务（禁止跟随重定向）。
     var interrupted = false;
     void triggerInterrupt() {
       if (interrupted) return;
       interrupted = true;
       unawaited(
-        _client
-            .post(_resolveEndpoint(config.baseUrl, '/interrupt'))
-            .timeout(const Duration(seconds: 3))
-            .catchError((Object _) => http.Response('', 500)),
+        () async {
+          try {
+            final req = http.Request(
+              'POST',
+              _resolveEndpoint(config.baseUrl, '/interrupt'),
+            )..followRedirects = false;
+            final resp = await _client
+                .send(req)
+                .timeout(const Duration(seconds: 3));
+            await resp.stream.listen((_) {}, onError: (_) {}).cancel();
+          } catch (_) {}
+        }(),
       );
     }
 
@@ -597,6 +615,9 @@ class ComfyUiImageClient {
       final events = <AIGeneratedImageEvent>[];
       for (final ref in imageRefs) {
         cancellationToken?.throwIfCancelled();
+        if (!_isSafeComfyImageRef(ref.filename, ref.subfolder, ref.type)) {
+          continue;
+        }
         final viewUri = _resolveEndpoint(
           config.baseUrl,
           '/view',
@@ -864,32 +885,37 @@ class ComfyUiImageClient {
           replacedDimensions = true;
           return height;
         }
-        var out = node;
-        if (out.contains('{{prompt}}')) {
-          replacedPrompt = true;
-          out = out.replaceAll('{{prompt}}', prompt);
-        }
-        if (out.contains('{{negative_prompt}}')) {
-          replacedNegative = true;
-          out = out.replaceAll('{{negative_prompt}}', negativePrompt);
-        }
-        if (out.contains('{{seed}}')) {
-          replacedSeed = true;
-          out = out.replaceAll('{{seed}}', '$seed');
-        }
-        if (out.contains('{{width}}')) {
-          replacedDimensions = true;
-          out = out.replaceAll('{{width}}', '$width');
-        }
-        if (out.contains('{{height}}')) {
-          replacedDimensions = true;
-          out = out.replaceAll('{{height}}', '$height');
-        }
-        if (uploadedImageName != null && out.contains('{{image}}')) {
-          replacedImage = true;
-          out = out.replaceAll('{{image}}', uploadedImageName);
-        }
-        return out;
+        // 单次扫描替换所有占位符，防止 prompt 中字面量 {{image}} / {{negative_prompt}} 触发链式展开。
+        final placeholderPattern = RegExp(
+          r'\{\{(prompt|negative_prompt|seed|width|height|image)\}\}',
+        );
+        return node.replaceAllMapped(placeholderPattern, (match) {
+          switch (match.group(1)) {
+            case 'prompt':
+              replacedPrompt = true;
+              return prompt;
+            case 'negative_prompt':
+              replacedNegative = true;
+              return negativePrompt;
+            case 'seed':
+              replacedSeed = true;
+              return '$seed';
+            case 'width':
+              replacedDimensions = true;
+              return '$width';
+            case 'height':
+              replacedDimensions = true;
+              return '$height';
+            case 'image':
+              if (uploadedImageName != null) {
+                replacedImage = true;
+                return uploadedImageName;
+              }
+              return match.group(0)!;
+            default:
+              return match.group(0)!;
+          }
+        });
       }
       return node;
     }
@@ -1204,6 +1230,32 @@ class ComfyUiImageClient {
     return http.MediaType('image', 'png');
   }
 
+  static const Set<String> _allowedComfyImageTypes = <String>{
+    'output',
+    'temp',
+    'input',
+  };
+
+  static bool _isSafeComfyImageRef(
+    String filename,
+    String subfolder,
+    String type,
+  ) {
+    if (filename.isEmpty ||
+        filename.contains('..') ||
+        filename.contains('/') ||
+        filename.contains('\\')) {
+      return false;
+    }
+    if (subfolder.contains('..') || subfolder.contains('\\')) {
+      return false;
+    }
+    if (type.isNotEmpty && !_allowedComfyImageTypes.contains(type)) {
+      return false;
+    }
+    return true;
+  }
+
   static String? _detectImageMime(
     Uint8List bytes, {
     String? contentTypeHeader,
@@ -1213,7 +1265,11 @@ class ComfyUiImageClient {
         bytes[0] == 0x89 &&
         bytes[1] == 0x50 &&
         bytes[2] == 0x4E &&
-        bytes[3] == 0x47) {
+        bytes[3] == 0x47 &&
+        bytes[4] == 0x0D &&
+        bytes[5] == 0x0A &&
+        bytes[6] == 0x1A &&
+        bytes[7] == 0x0A) {
       return 'image/png';
     }
     if (bytes.length >= 3 &&
@@ -1236,20 +1292,13 @@ class ComfyUiImageClient {
     if (bytes.length >= 6 &&
         bytes[0] == 0x47 &&
         bytes[1] == 0x49 &&
-        bytes[2] == 0x46) {
+        bytes[2] == 0x46 &&
+        bytes[3] == 0x38 &&
+        (bytes[4] == 0x37 || bytes[4] == 0x39) &&
+        bytes[5] == 0x61) {
       return 'image/gif';
     }
-
-    final headerMime = contentTypeHeader?.split(';').first.trim().toLowerCase();
-    if (headerMime != null && headerMime.startsWith('image/')) {
-      return headerMime;
-    }
-    final lowerName = (filename ?? '').toLowerCase();
-    if (lowerName.endsWith('.png')) return 'image/png';
-    if (lowerName.endsWith('.jpg') || lowerName.endsWith('.jpeg')) {
-      return 'image/jpeg';
-    }
-    if (lowerName.endsWith('.webp')) return 'image/webp';
+    // 严格要求栅格图片魔数匹配，禁止盲信 Content-Type（如 SVG）或文件扩展名。
     return null;
   }
 }

@@ -82,9 +82,11 @@ class BuiltInCalculatorTool implements AIToolExecutor {
   }
 
   static num _normalizeNumber(double value) {
+    if (value == 0.0) return 0;
     const maxSafeInteger = 9007199254740991.0;
     final rounded = value.roundToDouble();
-    if ((value - rounded).abs() < 1e-12 &&
+    if (rounded != 0.0 &&
+        (value - rounded).abs() <= 1e-12 * rounded.abs() &&
         rounded.abs() <= maxSafeInteger) {
       return rounded.toInt();
     }

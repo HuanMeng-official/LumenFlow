@@ -82,21 +82,29 @@ bool _looksLikeImageUrl(Uri uri) {
       path.endsWith('.gif');
 }
 
-Future<bool> _isHostAllowedForImageDownload(
-  Uri imageUri,
-  String requestEndpoint,
-) {
-  final endpointUri = Uri.tryParse(requestEndpoint.trim());
-  final endpointHost = endpointUri?.host.trim();
-  return SsrfGuard.isUriAllowed(imageUri, allowedHost: endpointHost);
+Uri? _parseEndpointOrigin(String requestEndpoint) {
+  final uri = Uri.tryParse(requestEndpoint.trim());
+  if (uri == null ||
+      (uri.scheme != 'http' && uri.scheme != 'https') ||
+      uri.host.isEmpty) {
+    return null;
+  }
+  return uri;
+}
+
+Future<bool> _isOriginAllowedForImageDownload(
+  Uri imageUri, {
+  Uri? allowedOrigin,
+}) {
+  return SsrfGuard.isUriAllowed(imageUri, allowedOrigin: allowedOrigin);
 }
 
 /// 包装上游流式事件，拦截中转站文本流中夹带的 Markdown 图像。
 ///
 /// 1. 内联 Base64 Data URI 图像：流式边收边缓冲，避免大段 Base64 文本刷屏，
 ///    收完后直接转为 [AIGeneratedImageEvent]。
-/// 2. 远程 HTTPS 图像链接：仅在生图模型或与当前 API 端点同主机的地址下自动下载并校验栅格魔数
-///    （PNG/JPEG/WebP/GIF），避免普通对话模型被间接提示词注入诱导静默外发请求。
+/// 2. 远程 HTTPS 图像链接：仅在生图模型或与当前 API 端点同源（同协议/主机/端口）的地址下
+///    自动下载并校验栅格魔数（PNG/JPEG/WebP/GIF），避免普通对话模型被间接提示词注入诱导静默外发或跨端口 SSRF。
 Stream<AIStreamEvent> interceptRelayMarkdownImages(
   Stream<AIStreamEvent> source, {
   required String model,
@@ -105,13 +113,11 @@ Stream<AIStreamEvent> interceptRelayMarkdownImages(
   CancellationToken? cancellationToken,
 }) async* {
   final isRelayImageModel = isRelayChatImageModel(model);
-  final endpointHost = SsrfGuard.normalizeHost(
-    Uri.tryParse(endpoint.trim())?.host ?? '',
-  );
+  final endpointOrigin = _parseEndpointOrigin(endpoint);
   final extractor = _MarkdownImageStreamBuffer(
     allowRemoteUrlsWithoutExtension: isRelayImageModel,
     allowThirdPartyRemoteUrls: isRelayImageModel,
-    allowedRemoteHost: endpointHost,
+    allowedRemoteOrigin: endpointOrigin,
   );
 
   Future<List<AIStreamEvent>> resolveSegments(
@@ -183,13 +189,23 @@ Future<({String base64Data, String mimeType})?> _downloadRelayImage({
     return null;
   }
 
+  final endpointOrigin = _parseEndpointOrigin(requestEndpoint);
+  // 仅当初始链接本身与当前 API 端点同源时才允许同源重定向，禁止外部域名 302 重定向回私网端点。
+  final startedOnEndpointOrigin =
+      endpointOrigin != null &&
+      SsrfGuard.isSameOrigin(currentUri, endpointOrigin);
+
   final deadline = DateTime.now().add(_relayImageDownloadTimeout);
   final client = clientFactory();
   final removeCancel = cancellationToken?.addListener(client.close);
   try {
     http.StreamedResponse? resp;
     for (var hop = 0; hop <= _maxRelayImageRedirects; hop++) {
-      if (!await _isHostAllowedForImageDownload(currentUri!, requestEndpoint)) {
+      final allowed = await _isOriginAllowedForImageDownload(
+        currentUri!,
+        allowedOrigin: startedOnEndpointOrigin ? endpointOrigin : null,
+      );
+      if (!allowed) {
         return null;
       }
       final remaining = deadline.difference(DateTime.now());
@@ -208,7 +224,12 @@ Future<({String base64Data, String mimeType})?> _downloadRelayImage({
         final location = candidate.headers['location']?.trim() ?? '';
         drainAndIgnore(candidate.stream);
         if (location.isEmpty || hop == _maxRelayImageRedirects) return null;
-        final nextUri = currentUri.resolve(location);
+        final Uri nextUri;
+        try {
+          nextUri = currentUri.resolve(location);
+        } on FormatException {
+          return null;
+        }
         if (nextUri.scheme != 'http' && nextUri.scheme != 'https') return null;
         currentUri = nextUri;
         continue;
@@ -303,14 +324,17 @@ class _MarkdownImageStreamBuffer {
   _MarkdownImageStreamBuffer({
     required this.allowRemoteUrlsWithoutExtension,
     required this.allowThirdPartyRemoteUrls,
-    required this.allowedRemoteHost,
+    required this.allowedRemoteOrigin,
   });
 
   final bool allowRemoteUrlsWithoutExtension;
   final bool allowThirdPartyRemoteUrls;
-  final String allowedRemoteHost;
+  final Uri? allowedRemoteOrigin;
 
   final StringBuffer _pending = StringBuffer();
+  final StringBuffer _activeDataUriBuf = StringBuffer();
+  bool _bufferingDataUri = false;
+  int _activeDataUriUrlOffset = 0;
   bool _inFencedCode = false;
   String _fenceChar = '';
   int _fenceLen = 0;
@@ -325,12 +349,85 @@ class _MarkdownImageStreamBuffer {
 
   List<_ExtractedSegment> add(String chunk) {
     if (chunk.isEmpty) return const [];
+    // O(N) 增量路径：正在缓冲大体积 data:image/... 时仅扫描新分片中的闭合 `)`，
+    // 彻底避免每帧对数 MB 缓冲区重复 toString()、重扫与重建造成的 O(N^2) CPU/内存爆炸。
+    if (_bufferingDataUri) {
+      final closeIdx = chunk.indexOf(')');
+      if (closeIdx == -1) {
+        _activeDataUriBuf.write(chunk);
+        if (_activeDataUriBuf.length > _maxPendingImageTokenChars) {
+          final overflowText = _activeDataUriBuf.toString();
+          _activeDataUriBuf.clear();
+          _bufferingDataUri = false;
+          _activeDataUriUrlOffset = 0;
+          _atLineStart = overflowText.endsWith('\n');
+          return <_ExtractedSegment>[_TextSegment(overflowText)];
+        }
+        return const [];
+      }
+      _activeDataUriBuf.write(chunk.substring(0, closeIdx + 1));
+      final rawToken = _activeDataUriBuf.toString();
+      final urlOffset = _activeDataUriUrlOffset;
+      _activeDataUriBuf.clear();
+      _bufferingDataUri = false;
+      _activeDataUriUrlOffset = 0;
+
+      final out = <_ExtractedSegment>[];
+      final rawTarget = rawToken
+          .substring(urlOffset, rawToken.length - 1)
+          .trim();
+      final compactDataUri = rawTarget.replaceAll(RegExp(r'\s+'), '');
+      final parsedDataUri = parseImageDataUri(compactDataUri);
+      if (parsedDataUri != null && _isValidInlineRasterBase64(parsedDataUri.base64Data)) {
+        out.add(
+          _Base64ImageSegment(
+            base64Data: parsedDataUri.base64Data,
+            mimeType: parsedDataUri.mimeType,
+          ),
+        );
+        _atLineStart = false;
+      } else {
+        out.add(_TextSegment(rawToken));
+        _atLineStart = rawToken.endsWith('\n');
+      }
+
+      final remainder = chunk.substring(closeIdx + 1);
+      if (remainder.isNotEmpty) {
+        _pending.write(remainder);
+        out.addAll(_drain(isFinal: false));
+      }
+      return out;
+    }
+
     _pending.write(chunk);
     return _drain(isFinal: false);
   }
 
   List<_ExtractedSegment> flush() {
-    return _drain(isFinal: true);
+    final out = <_ExtractedSegment>[];
+    if (_bufferingDataUri) {
+      final unclosed = _activeDataUriBuf.toString();
+      _activeDataUriBuf.clear();
+      _bufferingDataUri = false;
+      _activeDataUriUrlOffset = 0;
+      if (unclosed.isNotEmpty) {
+        out.add(_TextSegment(unclosed));
+      }
+    }
+    out.addAll(_drain(isFinal: true));
+    return out;
+  }
+
+  static bool _isValidInlineRasterBase64(String base64Data) {
+    final prefixLen = base64Data.length < 32 ? base64Data.length : 32;
+    final alignedLen = prefixLen - (prefixLen % 4);
+    if (alignedLen < 16) return false;
+    try {
+      final headerBytes = base64Decode(base64Data.substring(0, alignedLen));
+      return detectRasterImageMimeType(headerBytes) != null;
+    } catch (_) {
+      return false;
+    }
   }
 
   List<_ExtractedSegment> _drain({required bool isFinal}) {
@@ -436,6 +533,16 @@ class _MarkdownImageStreamBuffer {
         }
         if (text.codeUnitAt(i + 1) == 0x5B /* [ */) {
           final probe = _probeMarkdownImage(text, i, isFinal: isFinal);
+          if (probe.enterDataUriBuffer) {
+            flushPlain();
+            _bufferingDataUri = true;
+            _activeDataUriBuf
+              ..clear()
+              ..write(text.substring(i));
+            _activeDataUriUrlOffset = probe.urlOffset;
+            _pending.clear();
+            return out;
+          }
           if (probe.needMoreData) {
             break;
           }
@@ -462,7 +569,13 @@ class _MarkdownImageStreamBuffer {
     return out;
   }
 
-  ({bool needMoreData, _ExtractedSegment? segment, int endIndex})
+  ({
+    bool needMoreData,
+    bool enterDataUriBuffer,
+    int urlOffset,
+    _ExtractedSegment? segment,
+    int endIndex,
+  })
   _probeMarkdownImage(
     String text,
     int start, {
@@ -473,20 +586,50 @@ class _MarkdownImageStreamBuffer {
     if (closeBracket == -1) {
       final nl = text.indexOf('\n', start + 2);
       if (nl != -1 || text.length - start > 512 || isFinal) {
-        return (needMoreData: false, segment: null, endIndex: start);
+        return (
+          needMoreData: false,
+          enterDataUriBuffer: false,
+          urlOffset: 0,
+          segment: null,
+          endIndex: start,
+        );
       }
-      return (needMoreData: true, segment: null, endIndex: start);
+      return (
+        needMoreData: true,
+        enterDataUriBuffer: false,
+        urlOffset: 0,
+        segment: null,
+        endIndex: start,
+      );
     }
 
     // 紧随 ] 之后必须是 (。
     if (closeBracket + 1 >= text.length) {
       if (!isFinal) {
-        return (needMoreData: true, segment: null, endIndex: start);
+        return (
+          needMoreData: true,
+          enterDataUriBuffer: false,
+          urlOffset: 0,
+          segment: null,
+          endIndex: start,
+        );
       }
-      return (needMoreData: false, segment: null, endIndex: start);
+      return (
+        needMoreData: false,
+        enterDataUriBuffer: false,
+        urlOffset: 0,
+        segment: null,
+        endIndex: start,
+      );
     }
     if (text.codeUnitAt(closeBracket + 1) != 0x28 /* ( */) {
-      return (needMoreData: false, segment: null, endIndex: start);
+      return (
+        needMoreData: false,
+        enterDataUriBuffer: false,
+        urlOffset: 0,
+        segment: null,
+        endIndex: start,
+      );
     }
 
     final urlStart = closeBracket + 2;
@@ -506,37 +649,79 @@ class _MarkdownImageStreamBuffer {
         lowerPrefix.startsWith('https://') ||
         lowerPrefix.startsWith('http://');
     if (!couldBeDataUri && !couldBeHttpUrl) {
-      return (needMoreData: false, segment: null, endIndex: start);
+      return (
+        needMoreData: false,
+        enterDataUriBuffer: false,
+        urlOffset: 0,
+        segment: null,
+        endIndex: start,
+      );
     }
 
     final closeParen = text.indexOf(')', urlStart);
     if (closeParen == -1) {
       final tokenLen = text.length - start;
       if (isFinal || tokenLen > _maxPendingImageTokenChars) {
-        return (needMoreData: false, segment: null, endIndex: start);
+        return (
+          needMoreData: false,
+          enterDataUriBuffer: false,
+          urlOffset: 0,
+          segment: null,
+          endIndex: start,
+        );
+      }
+      if (lowerPrefix.startsWith('data:image/')) {
+        return (
+          needMoreData: true,
+          enterDataUriBuffer: true,
+          urlOffset: urlStart - start,
+          segment: null,
+          endIndex: start,
+        );
       }
       // http URL 不可能包含换行符；若遇到空白/换行说明不是合法图片链接，立刻放行。
       if (couldBeHttpUrl && !couldBeDataUri) {
         final tail = text.substring(urlStart);
         if (tail.contains('\n') || tail.contains(' ') || tail.length > 4096) {
-          return (needMoreData: false, segment: null, endIndex: start);
+          return (
+            needMoreData: false,
+            enterDataUriBuffer: false,
+            urlOffset: 0,
+            segment: null,
+            endIndex: start,
+          );
         }
       }
-      return (needMoreData: true, segment: null, endIndex: start);
+      return (
+        needMoreData: true,
+        enterDataUriBuffer: false,
+        urlOffset: 0,
+        segment: null,
+        endIndex: start,
+      );
     }
 
     final rawMarkdown = text.substring(start, closeParen + 1);
     final rawTarget = text.substring(urlStart, closeParen).trim();
     if (rawTarget.isEmpty) {
-      return (needMoreData: false, segment: null, endIndex: start);
+      return (
+        needMoreData: false,
+        enterDataUriBuffer: false,
+        urlOffset: 0,
+        segment: null,
+        endIndex: start,
+      );
     }
 
     if (rawTarget.toLowerCase().startsWith('data:image/')) {
       final compactDataUri = rawTarget.replaceAll(RegExp(r'\s+'), '');
       final parsedDataUri = parseImageDataUri(compactDataUri);
-      if (parsedDataUri != null) {
+      if (parsedDataUri != null &&
+          _isValidInlineRasterBase64(parsedDataUri.base64Data)) {
         return (
           needMoreData: false,
+          enterDataUriBuffer: false,
+          urlOffset: 0,
           segment: _Base64ImageSegment(
             base64Data: parsedDataUri.base64Data,
             mimeType: parsedDataUri.mimeType,
@@ -544,7 +729,13 @@ class _MarkdownImageStreamBuffer {
           endIndex: closeParen + 1,
         );
       }
-      return (needMoreData: false, segment: null, endIndex: start);
+      return (
+        needMoreData: false,
+        enterDataUriBuffer: false,
+        urlOffset: 0,
+        segment: null,
+        endIndex: start,
+      );
     }
 
     // 支持带可选标题的 Markdown 图像链接语法。
@@ -553,21 +744,31 @@ class _MarkdownImageStreamBuffer {
     final normalizedHost = uri == null
         ? ''
         : SsrfGuard.normalizeHost(uri.host);
-    final hostEligible =
+    final originEligible =
         allowThirdPartyRemoteUrls ||
-        (allowedRemoteHost.isNotEmpty && normalizedHost == allowedRemoteHost);
+        (uri != null &&
+            allowedRemoteOrigin != null &&
+            SsrfGuard.isSameOrigin(uri, allowedRemoteOrigin!));
     if (uri != null &&
         (uri.scheme == 'http' || uri.scheme == 'https') &&
         normalizedHost.isNotEmpty &&
-        hostEligible &&
+        originEligible &&
         (allowRemoteUrlsWithoutExtension || _looksLikeImageUrl(uri))) {
       return (
         needMoreData: false,
+        enterDataUriBuffer: false,
+        urlOffset: 0,
         segment: _RemoteImageSegment(url: target, rawMarkdown: rawMarkdown),
         endIndex: closeParen + 1,
       );
     }
 
-    return (needMoreData: false, segment: null, endIndex: start);
+    return (
+      needMoreData: false,
+      enterDataUriBuffer: false,
+      urlOffset: 0,
+      segment: null,
+      endIndex: start,
+    );
   }
 }

@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
 
+import '../contracts/ai_error.dart';
 import '../contracts/cancellation_token.dart';
 import '../transport/http_stream_utils.dart';
 import '../transport/ssrf_guard.dart';
@@ -40,11 +41,34 @@ class LocalWebSearchClient {
     this.maxRedirects = defaultMaxRedirects,
     this.maxFetchChars = LocalWebParser.defaultMaxContentChars,
     this.useIsolate = true,
-  }) : _client = client ?? _createDefaultHttpClient(),
+  }) : _client = client ?? _createDefaultHttpClient(config),
        _ownsClient = client == null;
 
-  static http.Client _createDefaultHttpClient() {
+  static http.Client _createDefaultHttpClient(WebSearchConfig config) {
     final ioHttpClient = HttpClient(context: buildWebFetchSecurityContext());
+    final allowedSearchHosts = <String>{
+      'cn.bing.com',
+      'www.baidu.com',
+      'html.duckduckgo.com',
+      'search.yahoo.com',
+      'www.sogou.com',
+      'zh.wikipedia.org',
+      'en.wikipedia.org',
+      'www.googleapis.com',
+      'google.serper.dev',
+      'api.tavily.com',
+      'api.search.brave.com',
+      'api.exa.ai',
+      'api.bochaai.com',
+    };
+    final searxUri = Uri.tryParse(config.searxngBaseUrl.trim());
+    if (searxUri != null && searxUri.host.isNotEmpty) {
+      allowedSearchHosts.add(searxUri.host);
+    }
+    SsrfGuard.configurePinnedConnectionFactory(
+      ioHttpClient,
+      allowedHosts: allowedSearchHosts,
+    );
     return IOClient(ioHttpClient);
   }
 
@@ -195,27 +219,47 @@ class LocalWebSearchClient {
             'q': query,
             'setlang': 'zh-hans',
           });
-          return await _fetchDirectHtmlEngine(engine, uri);
+          return await _fetchDirectHtmlEngine(
+            engine,
+            uri,
+            cancellationToken: cancellationToken,
+          );
         case WebSearchEngineType.baidu:
           final uri = Uri.https('www.baidu.com', '/s', <String, String>{
             'wd': query,
           });
-          return await _fetchDirectHtmlEngine(engine, uri);
+          return await _fetchDirectHtmlEngine(
+            engine,
+            uri,
+            cancellationToken: cancellationToken,
+          );
         case WebSearchEngineType.duckduckgo:
           final uri = Uri.https('html.duckduckgo.com', '/html/', <String, String>{
             'q': query,
           });
-          return await _fetchDirectHtmlEngine(engine, uri);
+          return await _fetchDirectHtmlEngine(
+            engine,
+            uri,
+            cancellationToken: cancellationToken,
+          );
         case WebSearchEngineType.yahoo:
           final uri = Uri.https('search.yahoo.com', '/search', <String, String>{
             'p': query,
           });
-          return await _fetchDirectHtmlEngine(engine, uri);
+          return await _fetchDirectHtmlEngine(
+            engine,
+            uri,
+            cancellationToken: cancellationToken,
+          );
         case WebSearchEngineType.sogou:
           final uri = Uri.https('www.sogou.com', '/web', <String, String>{
             'query': query,
           });
-          return await _fetchDirectHtmlEngine(engine, uri);
+          return await _fetchDirectHtmlEngine(
+            engine,
+            uri,
+            cancellationToken: cancellationToken,
+          );
         case WebSearchEngineType.wikipedia:
           final lang = _cjkPattern.hasMatch(query) ? 'zh' : 'en';
           final uri = Uri.https('$lang.wikipedia.org', '/w/api.php', <String, String>{
@@ -266,6 +310,7 @@ class LocalWebSearchClient {
             method: 'GET',
             uri: uri,
             headers: const <String, String>{'Accept': 'application/json'},
+            cancellationToken: cancellationToken,
           );
         case WebSearchEngineType.serper:
           final apiKey = config.apiKeyFor(engine);
@@ -282,6 +327,7 @@ class LocalWebSearchClient {
             bodyBytes: utf8.encode(
               jsonEncode(<String, Object>{'q': query, 'num': count}),
             ),
+            cancellationToken: cancellationToken,
           );
         case WebSearchEngineType.tavily:
           final apiKey = config.apiKeyFor(engine);
@@ -302,6 +348,7 @@ class LocalWebSearchClient {
                 'search_depth': 'basic',
               }),
             ),
+            cancellationToken: cancellationToken,
           );
         case WebSearchEngineType.brave:
           final apiKey = config.apiKeyFor(engine);
@@ -320,6 +367,7 @@ class LocalWebSearchClient {
               'Accept': 'application/json',
               'Accept-Encoding': 'gzip',
             },
+            cancellationToken: cancellationToken,
           );
         case WebSearchEngineType.exa:
           final apiKey = config.apiKeyFor(engine);
@@ -340,6 +388,7 @@ class LocalWebSearchClient {
                 'contents': const <String, Object>{'highlights': true},
               }),
             ),
+            cancellationToken: cancellationToken,
           );
         case WebSearchEngineType.bocha:
           final apiKey = config.apiKeyFor(engine);
@@ -360,6 +409,7 @@ class LocalWebSearchClient {
                 'summary': true,
               }),
             ),
+            cancellationToken: cancellationToken,
           );
         case WebSearchEngineType.searxng:
           final baseRaw = config.searxngBaseUrl.trim();
@@ -384,8 +434,12 @@ class LocalWebSearchClient {
               'Accept': 'application/json',
               'User-Agent': desktopChromeUserAgent,
             },
+            cancellationToken: cancellationToken,
           );
       }
+    } on AIError catch (error) {
+      if (error.type == AIErrorType.cancelled) rethrow;
+      return null;
     } catch (_) {
       // 任一搜索引擎超时、报错或被拦截时直接返回空，绝不阻塞其余引擎。
       return null;
@@ -479,9 +533,17 @@ class LocalWebSearchClient {
 
     for (var hop = 0; hop <= maxRedirects; hop++) {
       cancellationToken?.throwIfCancelled();
+      // 仅在首跳放行配置的搜索引擎初始主机，跨主机重定向全部执行完整 SSRF 校验。
+      final effectiveAllowedHost =
+          (hop == 0 ||
+                  (allowedHost != null &&
+                      SsrfGuard.normalizeHost(currentUri.host) ==
+                          SsrfGuard.normalizeHost(allowedHost)))
+              ? allowedHost
+              : null;
       final allowed = await SsrfGuard.isUriAllowed(
         currentUri,
-        allowedHost: allowedHost,
+        allowedHost: hop == 0 ? effectiveAllowedHost : null,
       );
       if (!allowed) {
         throw LocalWebSearchException(
@@ -513,18 +575,25 @@ class LocalWebSearchClient {
         if (location.isEmpty || hop == maxRedirects) {
           return resp;
         }
-        final nextUri = currentUri.resolve(location);
+        final Uri nextUri;
+        try {
+          nextUri = currentUri.resolve(location);
+        } on FormatException {
+          throw const LocalWebSearchException('目标网页返回了无效的重定向地址。');
+        }
         if (nextUri.scheme != 'http' && nextUri.scheme != 'https') {
           throw LocalWebSearchException(
             'Refusing unsafe redirect scheme: ${nextUri.scheme}.',
           );
         }
-        // 跨源重定向时剥离敏感认证请求头，防止 API Key 泄露给第三方重定向目标。
-        final sameOrigin =
-            nextUri.scheme == currentUri.scheme &&
-            nextUri.host.toLowerCase() == currentUri.host.toLowerCase() &&
-            nextUri.port == currentUri.port;
+        // 跨源重定向时剥离敏感认证请求头；若携带 POST 请求体且为 307/308，拒绝转发以防 Body 内密钥外泄（如 Tavily）。
+        final sameOrigin = SsrfGuard.isSameOrigin(nextUri, currentUri);
         if (!sameOrigin) {
+          if ((status == 307 || status == 308) && currentBody != null) {
+            throw const LocalWebSearchException(
+              'Refusing cross-origin 307/308 redirect with request body.',
+            );
+          }
           currentHeaders.removeWhere(
             (key, _) => _sensitiveRedirectHeaders.contains(key.toLowerCase()),
           );
@@ -622,7 +691,32 @@ class LocalWebSearchClient {
     var targetContentType = contentType;
     var finalUrl = fetched.finalUrl;
 
-    // 针对百度 link?url 等返回 200 HTML 内嵌 JS/Meta 跳转的兜底跟随（最多 2 次）
+    // 仅对已知跳转中转页（如百度 link?url）或正文提取判定不可读的空壳页，才探测客户端 JS/Meta 跳转（最多 2 次），
+    // 防止普通文章页面内的代码示例或评论文本误触发跳转劫持。
+    Future<ExtractedWebPage> runExtract(
+      Uint8List bytes,
+      String? ct,
+    ) {
+      final isPlain = _isPlainTextContentType(ct);
+      if (useIsolate) {
+        return _runExtractInIsolate(
+          bytes: bytes,
+          contentType: ct,
+          isPlainText: isPlain,
+          maxChars: maxFetchChars,
+        );
+      }
+      return Future<ExtractedWebPage>.value(
+        decodeAndExtractWebPageInIsolate(
+          bytes: bytes,
+          contentType: ct,
+          isPlainText: isPlain,
+          maxChars: maxFetchChars,
+        ),
+      );
+    }
+
+    ExtractedWebPage? extracted;
     for (var hop = 0; hop < defaultMaxClientRedirects; hop++) {
       if (_isPlainTextContentType(targetContentType) ||
           targetBytes.length > maxClientRedirectProbeBytes) {
@@ -630,6 +724,19 @@ class LocalWebSearchClient {
       }
       if (deadline.difference(DateTime.now()) <= Duration.zero) {
         break;
+      }
+      final parsedCurrent = Uri.tryParse(finalUrl);
+      final isKnownRedirector =
+          parsedCurrent != null &&
+          ((parsedCurrent.host.toLowerCase().endsWith('baidu.com') &&
+                  parsedCurrent.path.toLowerCase().startsWith('/link')) ||
+              parsedCurrent.host.toLowerCase().endsWith('sogou.com') &&
+                  parsedCurrent.path.toLowerCase().startsWith('/link'));
+      if (!isKnownRedirector) {
+        extracted = await runExtract(targetBytes, targetContentType);
+        if (!extracted.unreadable) {
+          break;
+        }
       }
       final headText = LocalWebParser.decodeHtmlBytes(
         targetBytes,
@@ -659,29 +766,17 @@ class LocalWebSearchClient {
         targetBytes = followed.bytes;
         targetContentType = followed.contentType;
         finalUrl = followed.finalUrl;
+        extracted = null;
+      } on AIError catch (error) {
+        if (error.type == AIErrorType.cancelled) rethrow;
+        break;
       } catch (_) {
         // 客户端跳转失败时保留前一次结果进入清洗判断。
         break;
       }
     }
 
-    final effectiveIsPlainText = _isPlainTextContentType(targetContentType);
-    final ExtractedWebPage extracted;
-    if (useIsolate) {
-      extracted = await _runExtractInIsolate(
-        bytes: targetBytes,
-        contentType: targetContentType,
-        isPlainText: effectiveIsPlainText,
-        maxChars: maxFetchChars,
-      );
-    } else {
-      extracted = decodeAndExtractWebPageInIsolate(
-        bytes: targetBytes,
-        contentType: targetContentType,
-        isPlainText: effectiveIsPlainText,
-        maxChars: maxFetchChars,
-      );
-    }
+    extracted ??= await runExtract(targetBytes, targetContentType);
 
     if (extracted.unreadable) {
       throw _RetryableFetchFailure(
@@ -785,7 +880,12 @@ class LocalWebSearchClient {
         if (location == null || location.isEmpty) {
           throw LocalWebSearchException('目标网页重定向失败（HTTP $status）。');
         }
-        final nextUri = currentUri.resolve(location);
+        final Uri nextUri;
+        try {
+          nextUri = currentUri.resolve(location);
+        } on FormatException {
+          throw const LocalWebSearchException('目标网页返回了无效的重定向地址。');
+        }
         final err = validateFetchUrl(nextUri.toString());
         if (err != null) {
           throw LocalWebSearchException(err);
@@ -1029,17 +1129,22 @@ class LocalWebSearchClient {
         cancelOnError: true,
       );
 
-      final bytes = await raceWithCancellation(
-        completer.future.timeout(
-          remainingForBody,
-          onTimeout: () {
-            abortRequest();
-            unawaited(sub.cancel());
-            throw const LocalWebSearchException('网页读取超时，请尝试其他搜索结果链接。');
-          },
-        ),
-        cancellationToken,
-      );
+      final Uint8List bytes;
+      try {
+        bytes = await raceWithCancellation(
+          completer.future.timeout(
+            remainingForBody,
+            onTimeout: () {
+              abortRequest();
+              unawaited(sub.cancel());
+              throw const LocalWebSearchException('网页读取超时，请尝试其他搜索结果链接。');
+            },
+          ),
+          cancellationToken,
+        );
+      } finally {
+        unawaited(sub.cancel().catchError((Object _) {}));
+      }
 
       return (
         statusCode: status,

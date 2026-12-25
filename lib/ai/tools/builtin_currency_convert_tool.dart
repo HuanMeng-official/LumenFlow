@@ -4,8 +4,11 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:http/http.dart' as http;
 
+import '../contracts/ai_error.dart';
 import '../contracts/ai_tool.dart';
 import '../contracts/ai_tool_executor.dart';
+import '../contracts/cancellation_token.dart';
+import '../transport/http_stream_utils.dart';
 
 /// 支持的卡组织汇率源。
 enum CardRateNetwork {
@@ -86,7 +89,7 @@ class _NetworkRateTable {
 /// 1. 默认并发查询三大卡组织并聚合返回对比报价，也支持按 network 指定单个卡组织；
 /// 2. 单一卡组织缺币种或请求失败时自动降级，不影响其他卡组织正常返回；
 /// 3. 按卡组织独立缓存整日汇率表（默认 1 小时 TTL），连续换算任意币种对零重复请求。
-class BuiltInCurrencyConvertTool implements AIToolExecutor {
+class BuiltInCurrencyConvertTool implements CancellableToolExecutor {
   BuiltInCurrencyConvertTool({
     this.enabled = true,
     this._client,
@@ -242,7 +245,16 @@ class BuiltInCurrencyConvertTool implements AIToolExecutor {
   List<AIToolDefinition> get tools => enabled ? const [definition] : const [];
 
   @override
-  Future<AIToolResult> execute(AIToolCall call) async {
+  Future<AIToolResult> execute(AIToolCall call) {
+    return executeCancellable(call);
+  }
+
+  @override
+  Future<AIToolResult> executeCancellable(
+    AIToolCall call, {
+    CancellationToken? cancellationToken,
+  }) async {
+    cancellationToken?.throwIfCancelled();
     if (call.name != toolName) {
       return _error(call, 'Unknown tool: ${call.name}');
     }
@@ -317,12 +329,26 @@ class BuiltInCurrencyConvertTool implements AIToolExecutor {
 
     final client = _client ?? http.Client();
     final ownsClient = _client == null;
+    final removeCancel = ownsClient
+        ? cancellationToken?.addListener(client.close)
+        : null;
     try {
       final fetchedEntries = await Future.wait(
         networks.map((network) async {
           try {
-            final result = await _loadNetworkTable(network, client);
+            final result = await _loadNetworkTable(
+              network,
+              client,
+              cancellationToken: cancellationToken,
+            );
             return (network: network, result: result, error: null as String?);
+          } on AIError catch (error) {
+            if (error.type == AIErrorType.cancelled) rethrow;
+            return (
+              network: network,
+              result: null as ({_NetworkRateTable table, bool fromCache})?,
+              error: error.toString(),
+            );
           } catch (error) {
             return (
               network: network,
@@ -332,6 +358,7 @@ class BuiltInCurrencyConvertTool implements AIToolExecutor {
           }
         }),
       );
+      cancellationToken?.throwIfCancelled();
 
       final quotes = <String, Map<String, dynamic>>{};
       final unavailable = <String, String>{};
@@ -394,6 +421,7 @@ class BuiltInCurrencyConvertTool implements AIToolExecutor {
         content: jsonEncode(payload),
       );
     } finally {
+      removeCancel?.call();
       if (ownsClient) {
         client.close();
       }
@@ -442,10 +470,14 @@ class BuiltInCurrencyConvertTool implements AIToolExecutor {
     }
   }
 
+  static const int _maxRatePayloadBytes = 2 * 1024 * 1024;
+
   Future<({_NetworkRateTable table, bool fromCache})> _loadNetworkTable(
     CardRateNetwork network,
-    http.Client client,
-  ) async {
+    http.Client client, {
+    CancellationToken? cancellationToken,
+  }) async {
+    cancellationToken?.throwIfCancelled();
     final now = _clock();
     final cached = _networkCache[network];
     if (cached != null && now.difference(cached.fetchedAt) < cacheTtl) {
@@ -456,20 +488,35 @@ class BuiltInCurrencyConvertTool implements AIToolExecutor {
 
     final errors = <String>[];
     for (final source in sources) {
+      cancellationToken?.throwIfCancelled();
       try {
-        final response = await client
-            .get(source.uri, headers: const {'Accept': 'application/json'})
-            .timeout(timeout);
-        if (response.statusCode != 200) {
-          errors.add('${source.label}: HTTP ${response.statusCode}');
+        final req = http.Request('GET', source.uri)
+          ..followRedirects = false
+          ..headers['Accept'] = 'application/json';
+        final streamed = await raceWithCancellation(
+          client.send(req).timeout(timeout),
+          cancellationToken,
+        );
+        if (streamed.statusCode != 200) {
+          drainAndIgnore(streamed.stream);
+          errors.add('${source.label}: HTTP ${streamed.statusCode}');
           continue;
         }
+        final bodyText = await readBoundedUtf8Stream(
+          streamed.stream,
+          timeout: timeout,
+          token: cancellationToken,
+          maxBytes: _maxRatePayloadBytes,
+        );
         final table = _parsePayload(
-          response.bodyBytes,
+          utf8.encode(bodyText),
           sourceLabel: source.label,
         );
         _networkCache[network] = table;
         return (table: table, fromCache: false);
+      } on AIError catch (error) {
+        if (error.type == AIErrorType.cancelled) rethrow;
+        errors.add('${source.label}: $error');
       } catch (error) {
         errors.add('${source.label}: $error');
       }

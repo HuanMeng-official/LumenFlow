@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 
+import '../ai/providers/markdown_image_stream_extractor.dart';
 import '../models/attachment.dart';
 import '../utils/path_utils.dart';
 import 'background_compute_worker.dart';
@@ -19,11 +20,14 @@ class GeneratedImageStore {
   GeneratedImageStore._();
 
   static const int _backgroundThresholdChars = 4096;
+  static const int _maxGeneratedImageBytes = 25 * 1024 * 1024;
+  static const int _maxBase64Chars = 36 * 1024 * 1024;
 
   static String _extensionForMime(String? mimeType) {
     final lower = (mimeType ?? '').trim().toLowerCase();
     if (lower.contains('jpeg') || lower.contains('jpg')) return 'jpg';
     if (lower.contains('webp')) return 'webp';
+    if (lower.contains('gif')) return 'gif';
     return 'png';
   }
 
@@ -34,17 +38,19 @@ class GeneratedImageStore {
     DateTime? createdAt,
   }) async {
     final trimmed = base64Data.trim();
-    if (trimmed.isEmpty) return null;
+    if (trimmed.isEmpty || trimmed.length > _maxBase64Chars) return null;
 
     try {
       final Uint8List bytes = trimmed.length > _backgroundThresholdChars
           ? await BackgroundComputeWorker.instance.decodeBase64(trimmed)
           : Uint8List.fromList(base64Decode(trimmed));
-      if (bytes.isEmpty) return null;
+      if (bytes.isEmpty || bytes.length > _maxGeneratedImageBytes) return null;
+
+      final detectedMime = detectRasterImageMimeType(bytes);
+      if (detectedMime == null) return null;
 
       final now = createdAt ?? DateTime.now();
-      final ext = _extensionForMime(mimeType);
-      final normalizedMime = mimeType.trim().isEmpty ? 'image/png' : mimeType.trim();
+      final ext = _extensionForMime(detectedMime);
       final hashHex = sha256.convert(bytes).toString().substring(0, 16);
       final fileName = 'generated_${now.millisecondsSinceEpoch}_$hashHex.$ext';
       final attachmentsDir = await PathUtils.getAttachmentsDirPath();
@@ -52,7 +58,7 @@ class GeneratedImageStore {
 
       final file = File(filePath);
       if (!await file.exists()) {
-        await file.writeAsBytes(bytes, flush: false);
+        await file.writeAsBytes(bytes, flush: true);
       }
 
       return Attachment(
@@ -61,7 +67,7 @@ class GeneratedImageStore {
         filePath: filePath,
         type: AttachmentType.image,
         fileSize: bytes.length,
-        mimeType: normalizedMime,
+        mimeType: detectedMime,
         createdAt: now,
       );
     } catch (_) {

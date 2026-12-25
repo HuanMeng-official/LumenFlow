@@ -362,7 +362,7 @@ class OpenAiImagesApiClient {
             client,
             url,
             request.cancellationToken,
-            endpointHost: Uri.tryParse(request.endpoint.trim())?.host,
+            requestEndpoint: request.endpoint,
           );
           if (downloaded != null) {
             emittedAny = true;
@@ -424,13 +424,24 @@ class OpenAiImagesApiClient {
     http.Client client,
     String rawUrl,
     dynamic token, {
-    String? endpointHost,
+    String requestEndpoint = '',
   }) async {
     var currentUri = Uri.tryParse(rawUrl.trim());
     if (currentUri == null ||
         (currentUri.scheme != 'http' && currentUri.scheme != 'https')) {
       return null;
     }
+
+    final endpointOrigin = Uri.tryParse(requestEndpoint.trim());
+    final validEndpointOrigin =
+        endpointOrigin != null &&
+        (endpointOrigin.scheme == 'http' || endpointOrigin.scheme == 'https') &&
+        endpointOrigin.host.isNotEmpty
+        ? endpointOrigin
+        : null;
+    final startedOnEndpointOrigin =
+        validEndpointOrigin != null &&
+        SsrfGuard.isSameOrigin(currentUri, validEndpointOrigin);
 
     const maxRedirects = 5;
     final deadline = DateTime.now().add(timeout);
@@ -439,7 +450,7 @@ class OpenAiImagesApiClient {
     for (var hop = 0; hop <= maxRedirects; hop++) {
       final allowed = await SsrfGuard.isUriAllowed(
         currentUri!,
-        allowedHost: endpointHost,
+        allowedOrigin: startedOnEndpointOrigin ? validEndpointOrigin : null,
       );
       if (!allowed) {
         return null;
@@ -465,7 +476,12 @@ class OpenAiImagesApiClient {
         final location = candidate.headers['location']?.trim() ?? '';
         drainAndIgnore(candidate.stream);
         if (location.isEmpty || hop == maxRedirects) return null;
-        final nextUri = currentUri.resolve(location);
+        final Uri nextUri;
+        try {
+          nextUri = currentUri.resolve(location);
+        } on FormatException {
+          return null;
+        }
         if (nextUri.scheme != 'http' && nextUri.scheme != 'https') return null;
         currentUri = nextUri;
         continue;
@@ -559,7 +575,7 @@ class GeminiImagenApiClient {
     if (path.endsWith('/models')) {
       path = path.substring(0, path.length - '/models'.length);
     }
-    final normalizedModel = _stripModelPrefix(model);
+    final normalizedModel = Uri.encodeComponent(_stripModelPrefix(model));
     return uri.replace(path: '$path/models/$normalizedModel:predict');
   }
 

@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
+
 typedef DnsLookupCallback = Future<List<InternetAddress>> Function(String host);
 
 /// 统一 SSRF 防护校验器（用于网页抓取、中转站图片下载与外部链接拉取）。
@@ -137,11 +139,78 @@ class SsrfGuard {
     return false;
   }
 
+  /// 计算 URI 的有效端口（http 默认 80，https 默认 443）。
+  static int effectivePort(Uri uri) {
+    if (uri.hasPort) return uri.port;
+    return uri.scheme.toLowerCase() == 'https' ? 443 : 80;
+  }
+
+  /// 严格比对两个 HTTP(S) URI 是否同源（协议 + 归一化主机 + 有效端口）。
+  static bool isSameOrigin(Uri a, Uri b) {
+    return a.scheme.toLowerCase() == b.scheme.toLowerCase() &&
+        normalizeHost(a.host) == normalizeHost(b.host) &&
+        effectivePort(a) == effectivePort(b);
+  }
+
+  /// 为 [HttpClient] 挂载 DNS Pinning 连接工厂，在建连前单次解析并校验全部目标 IP，
+  /// 直连已校验 IP（同时保留原始域名供 TLS SNI 与证书校验），阻断 DNS Rebinding (TOCTOU)。
+  ///
+  /// 若走系统代理（[proxyHost] 非空）则放行代理建连，不误拦本机代理端口。
+  static void configurePinnedConnectionFactory(
+    HttpClient client, {
+    Uri? allowedOrigin,
+    Set<String> allowedHosts = const <String>{},
+  }) {
+    final normalizedAllowedHosts = allowedHosts
+        .map(normalizeHost)
+        .where((h) => h.isNotEmpty)
+        .toSet();
+    client.connectionFactory =
+        (Uri uri, String? proxyHost, int? proxyPort) async {
+          if (proxyHost != null && proxyHost.isNotEmpty) {
+            return Socket.startConnect(proxyHost, proxyPort ?? 80);
+          }
+          final host = normalizeHost(uri.host);
+          final port = effectivePort(uri);
+          final originAllowed =
+              allowedOrigin != null && isSameOrigin(uri, allowedOrigin);
+          final hostAllowed = normalizedAllowedHosts.contains(host);
+          if (originAllowed || hostAllowed) {
+            return Socket.startConnect(uri.host, port);
+          }
+          if (isPrivateOrLocalHostLiteral(host)) {
+            throw SocketException(
+              'Refusing to connect to private or local address: ${uri.host}',
+            );
+          }
+          final parsedIp = InternetAddress.tryParse(host);
+          if (parsedIp != null) {
+            return Socket.startConnect(parsedIp, port);
+          }
+          final resolved = await InternetAddress.lookup(
+            host,
+          ).timeout(const Duration(seconds: 3));
+          if (resolved.isEmpty) {
+            throw SocketException('DNS lookup returned no addresses: $host');
+          }
+          for (final addr in resolved) {
+            if (isPrivateOrLocalAddress(addr)) {
+              throw SocketException(
+                'Refusing to connect to resolved private address for $host',
+              );
+            }
+          }
+          return Socket.startConnect(resolved.first, port);
+        };
+  }
+
   /// 异步校验 URI 合法性及 DNS 解析后的全部目标 IP（阻断域名解析到内网/回环/元数据地址）。
   ///
-  /// 若配置了 [allowedHost]（例如用户显式配置的中转站域名/局域网主机），与该主机精确匹配时放行。
+  /// 优先推荐传入 [allowedOrigin]（严格匹配协议 + 主机 + 端口，防本机跨端口 SSRF）；
+  /// 若配置了 [allowedHost]（如内置搜索引擎初始域名），与该主机精确匹配时放行。
   static Future<bool> isUriAllowed(
     Uri uri, {
+    Uri? allowedOrigin,
     String? allowedHost,
     DnsLookupCallback? dnsLookup,
   }) async {
@@ -149,6 +218,10 @@ class SsrfGuard {
     if (uri.userInfo.isNotEmpty) return false;
     final host = normalizeHost(uri.host);
     if (host.isEmpty) return false;
+
+    if (allowedOrigin != null && isSameOrigin(uri, allowedOrigin)) {
+      return true;
+    }
 
     if (allowedHost != null && allowedHost.trim().isNotEmpty) {
       if (host == normalizeHost(allowedHost)) {
@@ -189,6 +262,7 @@ class SsrfGuard {
   }
 
   static bool _isFlutterTest() {
+    if (!kDebugMode || kIsWeb) return false;
     try {
       return Platform.environment['FLUTTER_TEST'] == 'true';
     } catch (_) {

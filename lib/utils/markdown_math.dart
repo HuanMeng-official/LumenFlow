@@ -489,18 +489,22 @@ Widget _buildSafeMarkdownImage(Uri uri, String? title, String? rawAlt) {
   if (scheme == 'data') {
     final data = uri.data;
     if (data != null && data.mimeType.toLowerCase().startsWith('image/')) {
-      try {
-        final bytes = data.contentAsBytes();
-        if (bytes.isNotEmpty &&
-            bytes.length <= _maxInlineMarkdownDataImageBytes &&
-            detectRasterImageMimeType(bytes) != null) {
-          return Image.memory(
-            bytes,
-            fit: BoxFit.contain,
-            errorBuilder: (_, _, _) => const SizedBox.shrink(),
-          );
-        }
-      } catch (_) {}
+      // 解码前先校验原始编码长度，避免对超大 data URI 做无效内存分配。
+      const maxEncodedChars = (_maxInlineMarkdownDataImageBytes * 4) ~/ 3 + 256;
+      if (data.contentText.length <= maxEncodedChars) {
+        try {
+          final bytes = data.contentAsBytes();
+          if (bytes.isNotEmpty &&
+              bytes.length <= _maxInlineMarkdownDataImageBytes &&
+              detectRasterImageMimeType(bytes) != null) {
+            return Image.memory(
+              bytes,
+              fit: BoxFit.contain,
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            );
+          }
+        } catch (_) {}
+      }
     }
     return const SizedBox.shrink();
   }

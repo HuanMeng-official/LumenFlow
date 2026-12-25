@@ -135,7 +135,9 @@ class ChatCompletionsToolProvider implements AIStreamingProvider {
           }
 
           final iterator = StreamIterator<String>(
-            response.stream.timeout(streamingTimeout).transform(utf8.decoder),
+            response.stream
+                .timeout(streamingTimeout)
+                .transform(const Utf8Decoder(allowMalformed: true)),
           );
           final removeStreamCancel = request.cancellationToken?.addListener(() {
             unawaited(iterator.cancel().catchError((Object _) {}));

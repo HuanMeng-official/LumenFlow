@@ -1109,30 +1109,46 @@ class LocalWebParser {
     return buffer.toString().trimRight();
   }
 
-  /// 检测百度/普通 HTML 中的客户端跳转链接（用于 web_fetch 自动跟随中转页）。
+  /// 检测百度/空壳中转 HTML 中的客户端跳转链接（仅在 DOM `<script>` 与 `<meta http-equiv="refresh">` 中探测，
+  /// 不扫描 `<pre>`/`<code>`/正文文本以防内容劫持）。
   static String? extractClientRedirectUrl(String html, String baseUrl) {
     if (html.isEmpty || html.length > 262144) return null;
 
-    // 1. 百度 link?url 等返回的 JS 重定向（location.replace / location.href）
-    final jsMatch = RegExp(
+    final document = html_parser.parse(html);
+
+    // 1. 仅扫描真实 <script> 标签内容中的 location.replace / location.href 跳转
+    final jsPattern = RegExp(
       r'''(?:window|self|top)?\.?location(?:\.href)?\s*(?:\.replace\(\s*|=\s*)["'](https?://[^"'<>\s]+)["']''',
       caseSensitive: false,
-    ).firstMatch(html);
-    if (jsMatch != null) {
-      return jsMatch.group(1)?.trim();
+    );
+    for (final script in document.querySelectorAll('script')) {
+      final body = script.text;
+      if (body.isEmpty) continue;
+      final jsMatch = jsPattern.firstMatch(body);
+      if (jsMatch != null) {
+        return jsMatch.group(1)?.trim();
+      }
     }
 
-    // 2. <meta http-equiv="refresh" content="0;url=...">（兼容属性顺序互换）
-    final metaTags = RegExp(
-      r'''<meta\b[^>]*http-equiv\s*=\s*["']?refresh["']?[^>]*>''',
-      caseSensitive: false,
-    ).allMatches(html);
-    for (final tagMatch in metaTags) {
-      final tag = tagMatch.group(0) ?? '';
+    // 2. 扫描 DOM <meta http-equiv="refresh" content="0;url=...">
+    for (final meta in document.querySelectorAll('meta')) {
+      String? httpEquiv;
+      String? content;
+      for (final entry in meta.attributes.entries) {
+        final key = entry.key.toString().toLowerCase();
+        if (key == 'http-equiv') {
+          httpEquiv = entry.value.trim().toLowerCase();
+        } else if (key == 'content') {
+          content = entry.value;
+        }
+      }
+      if (httpEquiv != 'refresh' || content == null || content.isEmpty) {
+        continue;
+      }
       final urlMatch = RegExp(
-        r'''content\s*=\s*["'][^"']*?url\s*=\s*([^"'\s>;]+)''',
+        r'''url\s*=\s*["']?([^"'\s>;]+)["']?''',
         caseSensitive: false,
-      ).firstMatch(tag);
+      ).firstMatch(content);
       final raw = urlMatch?.group(1)?.trim() ?? '';
       if (raw.isNotEmpty) {
         return _resolveHref(raw, baseUrl);

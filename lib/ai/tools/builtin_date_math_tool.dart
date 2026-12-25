@@ -316,6 +316,24 @@ class BuiltInDateMathTool implements AIToolExecutor {
       );
     }
 
+    // DateTime.parse 会将 2026-02-30 等非法日历日期静默进位为 2026-03-02，此处显式核对年月日一致性。
+    final datePrefixMatch = RegExp(
+      r'^(\d{4})-(\d{2})-(\d{2})(?:$|[T ])',
+    ).firstMatch(normalized);
+    if (datePrefixMatch != null) {
+      final expectedYear = int.parse(datePrefixMatch.group(1)!);
+      final expectedMonth = int.parse(datePrefixMatch.group(2)!);
+      final expectedDay = int.parse(datePrefixMatch.group(3)!);
+      final check = hasExplicitZone ? DateTime.parse(datePrefixMatch.group(0)!.trim()) : parsed;
+      if (check.year != expectedYear ||
+          check.month != expectedMonth ||
+          check.day != expectedDay) {
+        throw FormatException(
+          'Invalid calendar date "$text" for $field.',
+        );
+      }
+    }
+
     final DateTime instant;
     if (hasExplicitZone) {
       instant = useUtc ? parsed.toUtc() : parsed.toLocal();
