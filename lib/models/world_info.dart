@@ -520,15 +520,26 @@ int? _optionalInt(Map<String, dynamic> json, String key) {
 /// 2. 嵌套量词（含 +/*/?/{m,} 的分组外部再次施加重复量词）
 /// 3. 重复分组内出现多分支选择（如 (a|a)+$、(a|aa)+$）
 /// 4. 多个或相邻无界重复量词（如 .*.*.*.*X、a+a+a+b）
+/// 5. 链式可选/可变长量词（如 a?a?a?...a?a、a{0,1}a{0,1}...）
+/// 6. 链式括号内多分支选择（如 (a|ab)(a|ab)...(a|ab)c）与过多环视断言
 bool isUnsafeWorldInfoRegex(String pattern) {
   var inCharClass = false;
   var escaped = false;
   // 每个栈帧记录当前括号分组内是否出现了量词或分支选择 |。
   final groupHasQuantifier = <bool>[false];
   final groupHasAlternation = <bool>[false];
+  final groupHasOwnAlternation = <bool>[false];
   var unboundedQuantifierCount = 0;
+  var variableQuantifierCount = 0;
+  var parenthesizedAlternationGroupCount = 0;
+  var parenthesizedAlternationBranchCount = 0;
+  var lookaroundCount = 0;
 
   const maxSafeBraceBound = 50;
+  const maxSafeVariableQuantifiers = 6;
+  const maxSafeParenthesizedAlternationGroups = 4;
+  const maxSafeParenthesizedAlternationBranches = 12;
+  const maxSafeLookarounds = 2;
 
   ({int min, int? max})? parseBraceQuantifier(int index) {
     if (index >= pattern.length || pattern.codeUnitAt(index) != 0x7B /* { */) {
@@ -581,6 +592,16 @@ bool isUnsafeWorldInfoRegex(String pattern) {
     return false;
   }
 
+  bool isOptionalOrLazyModifierQuestion(int index) {
+    if (index <= 0) return false;
+    final prev = pattern.codeUnitAt(index - 1);
+    return prev == 0x28 /* ( */ ||
+        prev == 0x2A /* * */ ||
+        prev == 0x2B /* + */ ||
+        prev == 0x3F /* ? */ ||
+        prev == 0x7D /* } */;
+  }
+
   bool isAnyQuantifier(int index) {
     if (index >= pattern.length) return false;
     final ch = pattern.codeUnitAt(index);
@@ -627,17 +648,49 @@ bool isUnsafeWorldInfoRegex(String pattern) {
     }
     if (ch == 0x7C /* | */) {
       groupHasAlternation[groupHasAlternation.length - 1] = true;
+      groupHasOwnAlternation[groupHasOwnAlternation.length - 1] = true;
+      if (groupHasOwnAlternation.length > 1) {
+        parenthesizedAlternationBranchCount++;
+        if (parenthesizedAlternationBranchCount >
+            maxSafeParenthesizedAlternationBranches) {
+          return true;
+        }
+      }
       continue;
     }
     if (ch == 0x28 /* ( */) {
       groupHasQuantifier.add(false);
       groupHasAlternation.add(false);
+      groupHasOwnAlternation.add(false);
+      if (i + 2 < pattern.length && pattern.codeUnitAt(i + 1) == 0x3F /* ? */) {
+        final next = pattern.codeUnitAt(i + 2);
+        final isLookahead = next == 0x3D /* = */ || next == 0x21 /* ! */;
+        final isLookbehind =
+            next == 0x3C /* < */ &&
+            i + 3 < pattern.length &&
+            (pattern.codeUnitAt(i + 3) == 0x3D /* = */ ||
+                pattern.codeUnitAt(i + 3) == 0x21 /* ! */);
+        if (isLookahead || isLookbehind) {
+          lookaroundCount++;
+          if (lookaroundCount > maxSafeLookarounds) {
+            return true;
+          }
+        }
+      }
       continue;
     }
     if (ch == 0x29 /* ) */) {
       if (groupHasQuantifier.length > 1) {
         final hadInnerQuantifier = groupHasQuantifier.removeLast();
         final hadInnerAlternation = groupHasAlternation.removeLast();
+        final hadOwnAlternation = groupHasOwnAlternation.removeLast();
+        if (hadOwnAlternation) {
+          parenthesizedAlternationGroupCount++;
+          if (parenthesizedAlternationGroupCount >
+              maxSafeParenthesizedAlternationGroups) {
+            return true;
+          }
+        }
         if ((hadInnerQuantifier || hadInnerAlternation) &&
             isRepeatQuantifier(i + 1)) {
           return true;
@@ -655,6 +708,17 @@ bool isUnsafeWorldInfoRegex(String pattern) {
     if (brace != null) {
       if (brace.min > maxSafeBraceBound ||
           (brace.max != null && brace.max! > maxSafeBraceBound)) {
+        return true;
+      }
+      if (brace.max == null || brace.min != brace.max) {
+        variableQuantifierCount++;
+        if (variableQuantifierCount > maxSafeVariableQuantifiers) {
+          return true;
+        }
+      }
+    } else if (ch == 0x3F /* ? */ && !isOptionalOrLazyModifierQuestion(i)) {
+      variableQuantifierCount++;
+      if (variableQuantifierCount > maxSafeVariableQuantifiers) {
         return true;
       }
     }

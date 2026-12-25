@@ -138,23 +138,73 @@ class PhoneLinkClient {
       throw const PhoneLinkException('Pairing code must be 6 digits.');
     }
 
-    final clientKeyPair = await PhoneLinkCrypto.generateEphemeralKeyPair();
-    final clientPublicKey = await PhoneLinkCrypto.extractPublicKeyBase64(
-      clientKeyPair,
-    );
+    final clientScalar = PhoneLinkCrypto.generateCpaceScalar();
     final clientNonce = PhoneLinkCrypto.generateRandomToken(byteLength: 16);
-    final authKey = await PhoneLinkCrypto.derivePairingAuthKey(
+    final clientShare = await PhoneLinkCrypto.computeCpacePublicShareBase64(
+      scalar: clientScalar,
       pairingCode: cleanCode,
       clientNonce: clientNonce,
     );
-    final codeProof = await PhoneLinkCrypto.computeClientPairingProof(
-      authKey: authKey,
-      clientPublicKey: clientPublicKey,
-      deviceId: deviceId,
-      clientNonce: clientNonce,
+
+    // 第一阶段：发送 CPace-X25519 客户端分片（不含任何可离线验证配对码的证明）。
+    final startUri = Uri(
+      scheme: 'http',
+      host: trimmedHost,
+      port: port,
+      path: '/api/v1/pair/start',
     );
 
-    final uri = Uri(
+    final http.Response startResp;
+    try {
+      startResp = await _httpClient
+          .post(
+            startUri,
+            headers: const {'content-type': 'application/json'},
+            body: jsonEncode(<String, dynamic>{
+              'deviceId': deviceId,
+              'deviceName': deviceName,
+              'clientShare': clientShare,
+              'clientNonce': clientNonce,
+            }),
+          )
+          .timeout(const Duration(seconds: 10));
+    } catch (e) {
+      throw PhoneLinkException('Unable to reach desktop host: $e');
+    }
+
+    if (startResp.statusCode != HttpStatus.ok) {
+      String detail = 'Pairing failed (${startResp.statusCode})';
+      try {
+        final map = jsonDecode(startResp.body);
+        if (map is Map && map['error'] != null) {
+          detail = map['error'].toString();
+        }
+      } catch (_) {}
+      throw PhoneLinkException(detail, statusCode: startResp.statusCode);
+    }
+
+    final startDecoded = jsonDecode(startResp.body) as Map<String, dynamic>;
+    final handshakeId = startDecoded['handshakeId']?.toString().trim() ?? '';
+    final serverNonce = startDecoded['serverNonce']?.toString().trim() ?? '';
+    final serverShare = startDecoded['serverShare']?.toString().trim() ?? '';
+    if (handshakeId.isEmpty ||
+        serverNonce.length < 16 ||
+        !PhoneLinkCrypto.isValidX25519PublicKeyBase64(serverShare)) {
+      throw const PhoneLinkException('Invalid pairing handshake from host.');
+    }
+
+    final cpace = await PhoneLinkCrypto.finishCpaceHandshake(
+      localScalar: clientScalar,
+      remoteShareBase64: serverShare,
+      clientShareBase64: clientShare,
+      serverShareBase64: serverShare,
+      clientNonce: clientNonce,
+      serverNonce: serverNonce,
+      deviceId: deviceId,
+    );
+
+    // 第二阶段：发送基于共享点派生的客户端密钥确认证明，换取双向确认与加密凭据包。
+    final finishUri = Uri(
       scheme: 'http',
       host: trimmedHost,
       port: port,
@@ -165,14 +215,12 @@ class PhoneLinkClient {
     try {
       resp = await _httpClient
           .post(
-            uri,
+            finishUri,
             headers: const {'content-type': 'application/json'},
             body: jsonEncode(<String, dynamic>{
+              'handshakeId': handshakeId,
               'deviceId': deviceId,
-              'deviceName': deviceName,
-              'clientPublicKey': clientPublicKey,
-              'clientNonce': clientNonce,
-              'codeProof': codeProof,
+              'clientProof': cpace.clientProof,
             }),
           )
           .timeout(const Duration(seconds: 10));
@@ -192,31 +240,17 @@ class PhoneLinkClient {
     }
 
     final decoded = jsonDecode(resp.body) as Map<String, dynamic>;
-    final serverPublicKey = decoded['serverPublicKey']?.toString() ?? '';
     final serverProof = decoded['serverProof']?.toString() ?? '';
     final encryptedBundle = decoded['encryptedBundle'];
-    if (!PhoneLinkCrypto.isValidX25519PublicKeyBase64(serverPublicKey) ||
-        serverProof.isEmpty ||
-        encryptedBundle is! Map) {
+    if (serverProof.isEmpty || encryptedBundle is! Map) {
       throw const PhoneLinkException('Invalid pairing response from host.');
     }
 
-    final expectedServerProof = await PhoneLinkCrypto.computeServerPairingProof(
-      authKey: authKey,
-      serverPublicKey: serverPublicKey,
-      clientPublicKey: clientPublicKey,
-      clientNonce: clientNonce,
-    );
-    if (!PhoneLinkCrypto.constantTimeEquals(serverProof, expectedServerProof)) {
+    if (!PhoneLinkCrypto.constantTimeEquals(serverProof, cpace.serverProof)) {
       throw const PhoneLinkException('Host pairing verification failed.');
     }
 
-    final sharedSecret = await PhoneLinkCrypto.deriveSharedSecretBase64(
-      localKeyPair: clientKeyPair,
-      remotePublicKeyBase64: serverPublicKey,
-      pairingCode: cleanCode,
-      transcriptSalt: '$clientNonce|$clientPublicKey|$serverPublicKey',
-    );
+    final sharedSecret = cpace.sharedSecretBase64;
     final bundle = await PhoneLinkCrypto.decryptJson(
       encryptedBundle.cast<String, dynamic>(),
       sharedSecret,
@@ -957,6 +991,7 @@ class PhoneLinkClient {
           detailsJson: message['detailsJson']?.toString() ?? '{}',
           platformDisplayName:
               message['platformDisplayName']?.toString() ?? 'Desktop',
+          isHighRisk: message['isHighRisk'] == true,
         );
         decision = await _remoteComputerUseApprovalHandler!(req);
       }

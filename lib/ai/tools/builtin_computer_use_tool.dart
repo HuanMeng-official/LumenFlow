@@ -10,6 +10,41 @@ import '../contracts/tool_approval.dart';
 import 'computer_use_driver.dart';
 import 'computer_use_environment.dart';
 
+/// 判断 Computer Use 动作是否属于高危键盘/系统快捷键操作。
+///
+/// 高危动作（如系统组合键 `hotkey`、带回车提交的 `type_text`、以及 Win/Cmd/Enter 单独按键）
+/// 可直接唤起运行框或终端执行任意命令，因此必须强制逐次人工确认，禁止命中或写入
+/// 「本对话允许此工具」缓存。
+bool isHighRiskComputerUseAction(ComputerUseAction action) {
+  switch (action.type) {
+    case ComputerUseActionType.hotkey:
+      return true;
+    case ComputerUseActionType.typeText:
+      return action.pressEnter;
+    case ComputerUseActionType.keyPress:
+      final key = (action.key ?? '').trim().toLowerCase();
+      return key == 'win' ||
+          key == 'super' ||
+          key == 'meta' ||
+          key == 'cmd' ||
+          key == 'command' ||
+          key == 'enter' ||
+          key == 'return';
+    case ComputerUseActionType.screenshot:
+    case ComputerUseActionType.cursorPosition:
+    case ComputerUseActionType.mouseMove:
+    case ComputerUseActionType.leftClick:
+    case ComputerUseActionType.doubleClick:
+    case ComputerUseActionType.tripleClick:
+    case ComputerUseActionType.rightClick:
+    case ComputerUseActionType.middleClick:
+    case ComputerUseActionType.leftClickDrag:
+    case ComputerUseActionType.scroll:
+    case ComputerUseActionType.wait:
+      return false;
+  }
+}
+
 /// 待用户确认的桌面端 Computer Use 操作请求。
 class ComputerUseApprovalRequest {
   const ComputerUseApprovalRequest({
@@ -17,12 +52,16 @@ class ComputerUseApprovalRequest {
     required this.summary,
     required this.detailsJson,
     required this.platformDisplayName,
+    this.isHighRisk = false,
   });
 
   final ComputerUseActionType action;
   final String summary;
   final String detailsJson;
   final String platformDisplayName;
+
+  /// 是否为高危键鼠操作（组合键/提交回车/系统启动键）；为 true 时强制逐次确认。
+  final bool isHighRisk;
 
   bool get isReadOnly => action.isReadOnly;
 }
@@ -204,11 +243,13 @@ class BuiltInComputerUseTool implements CancellableToolExecutor {
     }
     final action = parsed.action!;
 
+    final highRisk = isHighRiskComputerUseAction(action);
     final approvalKey = action.type.isReadOnly
         ? '$toolName:read'
         : '$toolName:control';
     final remembered =
-        approvalMemory?.isAllowed(conversationId, approvalKey) ?? false;
+        !highRisk &&
+        (approvalMemory?.isAllowed(conversationId, approvalKey) ?? false);
     if (!remembered) {
       final approvalReq = ComputerUseApprovalRequest(
         action: action.type,
@@ -217,6 +258,7 @@ class BuiltInComputerUseTool implements CancellableToolExecutor {
         platformDisplayName: environment.backendDisplayName.isNotEmpty
             ? environment.backendDisplayName
             : environment.platform.displayName,
+        isHighRisk: highRisk,
       );
 
       final ToolApprovalDecision decision;
@@ -247,7 +289,7 @@ class BuiltInComputerUseTool implements CancellableToolExecutor {
           isError: true,
         );
       }
-      if (decision == ToolApprovalDecision.allowForConversation) {
+      if (decision == ToolApprovalDecision.allowForConversation && !highRisk) {
         approvalMemory?.allow(conversationId, approvalKey);
       }
     }

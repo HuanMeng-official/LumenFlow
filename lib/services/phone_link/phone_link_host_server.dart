@@ -97,11 +97,14 @@ class PhoneLinkHostServer {
   static const int _maxWsFrameChars = 64 * 1024 * 1024;
   static const Duration _bodyReadTimeout = Duration(seconds: 30);
   static const Duration _pairingLockoutDuration = Duration(minutes: 2);
+  static const Duration _pendingHandshakeTtl = Duration(seconds: 30);
+  static const int _maxPendingHandshakes = 4;
 
   final Map<String, PairedClientDevice> _devicesById = {};
   final Map<String, WebSocket> _socketsByDeviceId = {};
   final Map<String, _ActiveRemoteRun> _activeRemoteRuns = {};
   final Map<String, _PendingApproval> _pendingApprovals = {};
+  final Map<String, _PendingPairHandshake> _pendingPairHandshakes = {};
   final Map<String, ConversationToolApprovalMemory>
   _remoteApprovalMemoryByDevice = {};
   final PhoneLinkReplayGuard _httpReplayGuard = PhoneLinkReplayGuard();
@@ -135,6 +138,7 @@ class PhoneLinkHostServer {
     _pairingOpen = true;
     _failedPairAttempts = 0;
     _pairingLockoutUntil = DateTime.fromMillisecondsSinceEpoch(0);
+    _pendingPairHandshakes.clear();
     return _pairingCode;
   }
 
@@ -144,6 +148,7 @@ class PhoneLinkHostServer {
     _pairingCode = '';
     _pairingExpiresAt = DateTime.fromMillisecondsSinceEpoch(0);
     _failedPairAttempts = 0;
+    _pendingPairHandshakes.clear();
   }
 
   Future<int> start({
@@ -483,7 +488,8 @@ class PhoneLinkHostServer {
       final path = request.uri.path;
       final method = request.method.toUpperCase();
 
-      if (method == 'POST' && path == '/api/v1/pair') {
+      if (method == 'POST' &&
+          (path == '/api/v1/pair/start' || path == '/api/v1/pair')) {
         if (!_isJsonContentType(request)) {
           await _writeJson(
             request.response,
@@ -492,7 +498,11 @@ class PhoneLinkHostServer {
           );
           return;
         }
-        await _handlePair(request);
+        if (path == '/api/v1/pair/start') {
+          await _handlePairStart(request);
+        } else {
+          await _handlePair(request);
+        }
         return;
       }
 
@@ -627,8 +637,7 @@ class PhoneLinkHostServer {
     return device;
   }
 
-  Future<void> _handlePair(HttpRequest request) async {
-    // 严格串行化配对校验，阻止并发请求在 PBKDF2 完成前绕过 5 次失败锁定或派生无界 Isolate 耗尽资源。
+  Future<void> _handlePairStart(HttpRequest request) async {
     if (_pairingInProgress) {
       await _writeJson(
         request.response,
@@ -639,27 +648,24 @@ class PhoneLinkHostServer {
     }
     _pairingInProgress = true;
     try {
-      await _handlePairSerialized(request);
+      await _handlePairStartSerialized(request);
     } finally {
       _pairingInProgress = false;
     }
   }
 
-  Future<void> _handlePairSerialized(HttpRequest request) async {
+  Future<void> _handlePairStartSerialized(HttpRequest request) async {
     final body = await _readJsonBody(request, maxBytes: _maxPairBodyBytes);
     final deviceId = (body['deviceId']?.toString() ?? '').trim();
     final deviceName = (body['deviceName']?.toString() ?? 'Mobile').trim();
-    final clientPublicKey = (body['clientPublicKey']?.toString() ?? '').trim();
+    final clientShare = (body['clientShare']?.toString() ?? '').trim();
     final clientNonce = (body['clientNonce']?.toString() ?? '').trim();
-    final codeProof = (body['codeProof']?.toString() ?? '').trim();
 
-    // 先完整校验输入字段与公钥合法性，避免成为无消耗配对码探测预言机。
     if (deviceId.isEmpty ||
         deviceId.length > 128 ||
         clientNonce.length < 16 ||
         clientNonce.length > 128 ||
-        codeProof.isEmpty ||
-        !PhoneLinkCrypto.isValidX25519PublicKeyBase64(clientPublicKey)) {
+        !PhoneLinkCrypto.isValidX25519PublicKeyBase64(clientShare)) {
       await _writeJson(
         request.response,
         HttpStatus.badRequest,
@@ -696,21 +702,144 @@ class PhoneLinkHostServer {
       return;
     }
 
+    final now = DateTime.now();
+    _pendingPairHandshakes.removeWhere((_, h) => now.isAfter(h.expiresAt));
+    if (_pendingPairHandshakes.length >= _maxPendingHandshakes) {
+      // 驱逐最早一条未完成握手，防止局域网占位耗尽配对槽位。
+      _pendingPairHandshakes.remove(_pendingPairHandshakes.keys.first);
+    }
+
     final currentCode = _pairingCode;
-    final authKey = await PhoneLinkCrypto.derivePairingAuthKey(
+    final serverScalar = PhoneLinkCrypto.generateCpaceScalar();
+    final serverNonce = PhoneLinkCrypto.generateRandomToken(byteLength: 16);
+    final serverShare = await PhoneLinkCrypto.computeCpacePublicShareBase64(
+      scalar: serverScalar,
       pairingCode: currentCode,
       clientNonce: clientNonce,
     );
-    final expectedClientProof = await PhoneLinkCrypto.computeClientPairingProof(
-      authKey: authKey,
-      clientPublicKey: clientPublicKey,
-      deviceId: deviceId,
+    final cpace = await PhoneLinkCrypto.finishCpaceHandshake(
+      localScalar: serverScalar,
+      remoteShareBase64: clientShare,
+      clientShareBase64: clientShare,
+      serverShareBase64: serverShare,
       clientNonce: clientNonce,
+      serverNonce: serverNonce,
+      deviceId: deviceId,
     );
 
-    if (!_pairingOpen ||
-        _pairingCode != currentCode ||
-        !PhoneLinkCrypto.constantTimeEquals(codeProof, expectedClientProof)) {
+    if (!_pairingOpen || _pairingCode != currentCode) {
+      await _writeJson(
+        request.response,
+        HttpStatus.forbidden,
+        {'error': 'Pairing is closed'},
+      );
+      return;
+    }
+
+    final handshakeId = PhoneLinkCrypto.generateRandomToken(byteLength: 16);
+    _pendingPairHandshakes[handshakeId] = _PendingPairHandshake(
+      handshakeId: handshakeId,
+      deviceId: deviceId,
+      deviceName: deviceName.isEmpty ? 'Mobile' : deviceName,
+      pairingCodeSnapshot: currentCode,
+      sharedSecretBase64: cpace.sharedSecretBase64,
+      expectedClientProof: cpace.clientProof,
+      serverProof: cpace.serverProof,
+      expiresAt: DateTime.now().add(_pendingHandshakeTtl),
+    );
+
+    // 第一阶段仅回传服务器分片与随机挑战，不暴露任何可用于离线试错的证明。
+    await _writeJson(request.response, HttpStatus.ok, <String, dynamic>{
+      'handshakeId': handshakeId,
+      'serverNonce': serverNonce,
+      'serverShare': serverShare,
+    });
+  }
+
+  Future<void> _handlePair(HttpRequest request) async {
+    // 严格串行化配对校验，阻止并发请求绕过 5 次失败锁定或重放一次性配对窗口。
+    if (_pairingInProgress) {
+      await _writeJson(
+        request.response,
+        HttpStatus.tooManyRequests,
+        {'error': 'Pairing attempt already in progress'},
+      );
+      return;
+    }
+    _pairingInProgress = true;
+    try {
+      await _handlePairSerialized(request);
+    } finally {
+      _pairingInProgress = false;
+    }
+  }
+
+  Future<void> _handlePairSerialized(HttpRequest request) async {
+    final body = await _readJsonBody(request, maxBytes: _maxPairBodyBytes);
+    final handshakeId = (body['handshakeId']?.toString() ?? '').trim();
+    final deviceId = (body['deviceId']?.toString() ?? '').trim();
+    final clientProof = (body['clientProof']?.toString() ?? '').trim();
+
+    if (handshakeId.isEmpty ||
+        handshakeId.length > 128 ||
+        deviceId.isEmpty ||
+        deviceId.length > 128 ||
+        clientProof.isEmpty ||
+        clientProof.length > 128) {
+      await _writeJson(
+        request.response,
+        HttpStatus.badRequest,
+        {'error': 'Missing or invalid pairing fields'},
+      );
+      return;
+    }
+
+    if (DateTime.now().isBefore(_pairingLockoutUntil)) {
+      await _writeJson(
+        request.response,
+        HttpStatus.tooManyRequests,
+        {'error': 'Too many pairing attempts'},
+      );
+      return;
+    }
+
+    if (!_pairingOpen || _pairingCode.isEmpty) {
+      await _writeJson(
+        request.response,
+        HttpStatus.forbidden,
+        {'error': 'Pairing is closed'},
+      );
+      return;
+    }
+
+    if (DateTime.now().isAfter(_pairingExpiresAt)) {
+      closePairing();
+      await _writeJson(
+        request.response,
+        HttpStatus.gone,
+        {'error': 'Pairing code expired'},
+      );
+      return;
+    }
+
+    // 一次性消费待确认握手记录，杜绝同一握手被重放。
+    final pending = _pendingPairHandshakes.remove(handshakeId);
+    if (pending == null ||
+        DateTime.now().isAfter(pending.expiresAt) ||
+        pending.deviceId != deviceId ||
+        pending.pairingCodeSnapshot != _pairingCode) {
+      await _writeJson(
+        request.response,
+        HttpStatus.forbidden,
+        {'error': 'Invalid or expired pairing handshake'},
+      );
+      return;
+    }
+
+    if (!PhoneLinkCrypto.constantTimeEquals(
+      clientProof,
+      pending.expectedClientProof,
+    )) {
       _failedPairAttempts++;
       if (_failedPairAttempts >= PhoneLinkProtocol.maxPairingAttempts) {
         closePairing();
@@ -727,27 +856,12 @@ class PhoneLinkHostServer {
     // 校验通过后立即关闭一次性配对窗口，防止重放或并发复用。
     closePairing();
 
-    final serverKeyPair = await PhoneLinkCrypto.generateEphemeralKeyPair();
-    final serverPublicKey = await PhoneLinkCrypto.extractPublicKeyBase64(
-      serverKeyPair,
-    );
-    final serverProof = await PhoneLinkCrypto.computeServerPairingProof(
-      authKey: authKey,
-      serverPublicKey: serverPublicKey,
-      clientPublicKey: clientPublicKey,
-      clientNonce: clientNonce,
-    );
-    final sharedSecret = await PhoneLinkCrypto.deriveSharedSecretBase64(
-      localKeyPair: serverKeyPair,
-      remotePublicKeyBase64: clientPublicKey,
-      pairingCode: currentCode,
-      transcriptSalt: '$clientNonce|$clientPublicKey|$serverPublicKey',
-    );
+    final sharedSecret = pending.sharedSecretBase64;
     final authToken = PhoneLinkCrypto.generateRandomToken();
 
     final device = PairedClientDevice(
-      deviceId: deviceId,
-      deviceName: deviceName.isEmpty ? 'Mobile' : deviceName,
+      deviceId: pending.deviceId,
+      deviceName: pending.deviceName,
       authToken: authToken,
       sharedSecretBase64: sharedSecret,
       pairedAt: DateTime.now(),
@@ -795,8 +909,7 @@ class PhoneLinkHostServer {
     );
 
     await _writeJson(request.response, HttpStatus.ok, <String, dynamic>{
-      'serverPublicKey': serverPublicKey,
-      'serverProof': serverProof,
+      'serverProof': pending.serverProof,
       'encryptedBundle': encryptedBundle,
     });
   }
@@ -1392,6 +1505,7 @@ class PhoneLinkHostServer {
                   'summary': req.summary,
                   'detailsJson': req.detailsJson,
                   'platformDisplayName': req.platformDisplayName,
+                  'isHighRisk': req.isHighRisk,
                 }),
             mcpApprovalHandler: (McpToolApprovalRequest req) =>
                 requestRemoteApproval(<String, dynamic>{
@@ -1602,6 +1716,28 @@ class PhoneLinkHostServer {
       ..write(jsonEncode(body));
     await response.close();
   }
+}
+
+class _PendingPairHandshake {
+  const _PendingPairHandshake({
+    required this.handshakeId,
+    required this.deviceId,
+    required this.deviceName,
+    required this.pairingCodeSnapshot,
+    required this.sharedSecretBase64,
+    required this.expectedClientProof,
+    required this.serverProof,
+    required this.expiresAt,
+  });
+
+  final String handshakeId;
+  final String deviceId;
+  final String deviceName;
+  final String pairingCodeSnapshot;
+  final String sharedSecretBase64;
+  final String expectedClientProof;
+  final String serverProof;
+  final DateTime expiresAt;
 }
 
 class _ActiveRemoteRun {

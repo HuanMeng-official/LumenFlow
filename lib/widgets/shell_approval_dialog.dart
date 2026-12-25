@@ -76,16 +76,17 @@ Future<ToolApprovalDecision> showComputerUseApprovalDialog({
 }) {
   final l10n = AppLocalizations.of(context)!;
   final isMutating = !request.action.isReadOnly;
+  final canRemember = allowRememberForConversation && !request.isHighRisk;
   return _showToolApprovalDialog(
     context: context,
     title: l10n.computerUseApprovalTitle,
     content: _ComputerUseApprovalContent(request: request, l10n: l10n),
     allowOnceLabel: l10n.toolApprovalAllowOnce,
-    allowForConversationLabel: allowRememberForConversation
+    allowForConversationLabel: canRemember
         ? l10n.toolApprovalAllowConversation
         : null,
     denyLabel: l10n.shellApprovalDeny,
-    isDestructive: isMutating,
+    isDestructive: isMutating || request.isHighRisk,
     cancellationToken: cancellationToken,
   );
 }
@@ -190,7 +191,7 @@ class _ShellApprovalContent extends StatelessWidget {
                 icon: CupertinoIcons.chevron_right_square,
                 iconColor: isDestructive ? danger : accent,
                 label: l10n.shellApprovalShellLabel,
-                value: request.shell.displayName,
+                value: _sanitizeVisibleApprovalText(request.shell.displayName),
                 valueColor: label,
                 boldValue: true,
               ),
@@ -278,7 +279,7 @@ class _McpApprovalContent extends StatelessWidget {
           icon: CupertinoIcons.cube,
           iconColor: accent,
           label: l10n.mcpApprovalServerLabel,
-          value: request.serverName,
+          value: _sanitizeVisibleApprovalText(request.serverName),
           valueColor: label,
           boldValue: true,
         ),
@@ -299,7 +300,7 @@ class _McpApprovalContent extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                request.toolName,
+                _sanitizeVisibleApprovalText(request.toolName),
                 style: SwiftTypography.footnote(
                   context,
                   color: label,
@@ -360,10 +361,15 @@ class _ComputerUseApprovalContent extends StatelessWidget {
     final muted = SwiftColors.labelSecondary(context);
     final label = SwiftColors.label(context);
     final accent = SwiftColors.accent(context);
-    final badgeColor = request.isReadOnly ? SwiftColors.green(context) : accent;
-    final badgeLabel = request.isReadOnly
-        ? l10n.mcpApprovalRiskReadOnly
-        : l10n.computerUseApprovalControlBadge;
+    final danger = SwiftColors.red(context);
+    final badgeColor = request.isHighRisk
+        ? danger
+        : (request.isReadOnly ? SwiftColors.green(context) : accent);
+    final badgeLabel = request.isHighRisk
+        ? l10n.mcpApprovalRiskDestructive
+        : (request.isReadOnly
+              ? l10n.mcpApprovalRiskReadOnly
+              : l10n.computerUseApprovalControlBadge);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -371,9 +377,9 @@ class _ComputerUseApprovalContent extends StatelessWidget {
       children: [
         _ApprovalMetaRow(
           icon: CupertinoIcons.desktopcomputer,
-          iconColor: accent,
+          iconColor: request.isHighRisk ? danger : accent,
           label: l10n.computerUseApprovalTargetLabel,
-          value: request.platformDisplayName,
+          value: _sanitizeVisibleApprovalText(request.platformDisplayName),
           valueColor: label,
           boldValue: true,
         ),
@@ -394,7 +400,7 @@ class _ComputerUseApprovalContent extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                request.summary,
+                _sanitizeVisibleApprovalText(request.summary),
                 style: SwiftTypography.footnote(
                   context,
                   color: label,
@@ -427,10 +433,12 @@ class _ComputerUseApprovalContent extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Text(
-          l10n.computerUseApprovalWarning,
+          request.isHighRisk
+              ? l10n.mcpApprovalDestructiveWarning
+              : l10n.computerUseApprovalWarning,
           style: SwiftTypography.caption(
             context,
-            color: muted,
+            color: request.isHighRisk ? danger : muted,
             tabularFigures: false,
           ),
         ),

@@ -230,8 +230,8 @@ class SsrfGuard {
           );
           final hostAllowed = normalizedAllowedHosts.contains(host);
 
-          // 走系统 HTTP 代理时，禁止目标为未豁免的私网/本机字面量，放行代理自身端口建连
-          // （HTTPS 代理隧道由 Dart HttpClient 内部 createProxyTunnel 负责升级 TLS）。
+          // 走系统 HTTP 代理时，禁止目标为未豁免的私网/本机字面量或本机 DNS 解析到私网/回环/元数据地址的域名，
+          // 放行代理自身端口建连（HTTPS 代理隧道由 Dart HttpClient 内部 createProxyTunnel 负责升级 TLS）。
           if (proxyHost != null && proxyHost.isNotEmpty) {
             if (!originAllowed &&
                 !hostAllowed &&
@@ -239,6 +239,32 @@ class SsrfGuard {
               throw SocketException(
                 'Refusing proxied connection to private or local host: ${uri.host}',
               );
+            }
+            if (!originAllowed &&
+                !hostAllowed &&
+                InternetAddress.tryParse(host) == null &&
+                (dnsLookup != null || !_isFlutterTest())) {
+              List<InternetAddress>? resolved;
+              try {
+                resolved = await lookup(
+                  host,
+                ).timeout(const Duration(seconds: 2));
+              } on SocketException {
+                // 代理场景下本地 DNS 可能无法解析仅由远端代理可达的外部域名，
+                // 仅对本机已明确解析出私网/回环/元数据地址的目标实施阻断。
+                resolved = null;
+              } on TimeoutException {
+                resolved = null;
+              }
+              if (resolved != null) {
+                for (final addr in resolved) {
+                  if (isPrivateOrLocalAddress(addr)) {
+                    throw SocketException(
+                      'Refusing proxied connection to resolved private address for $host',
+                    );
+                  }
+                }
+              }
             }
             return Socket.startConnect(proxyHost, proxyPort ?? 80);
           }

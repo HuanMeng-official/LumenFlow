@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:path/path.dart' as p;
+
 import '../contracts/ai_error.dart';
 import '../contracts/ai_tool.dart';
 import '../contracts/ai_tool_executor.dart';
@@ -27,30 +29,59 @@ class ShellCommandRequest {
   ///
   /// 命中时强制逐条人工确认，不写入也不命中「本对话允许此工具」缓存。
   bool get isDestructive => isDestructiveShellCommand(command);
+
+  /// 会话级放行缓存键：严格绑定 Shell 类型、命令类别（git 与普通只读命令隔离）及规范化工作目录，
+  /// 防止一次在安全目录中放行只读命令后被模型切换至不可信工作目录或跨命令类别静默执行。
+  String get approvalKey {
+    final normalizedCwd = p.normalize(p.absolute(workingDirectory)).toLowerCase();
+    final tokens = command
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((t) => t.isNotEmpty)
+        .toList(growable: false);
+    final category =
+        tokens.isNotEmpty && tokens.first.toLowerCase() == 'git'
+        ? 'git'
+        : 'readonly';
+    return '${BuiltInShellTool.toolName}:${shell.id}:$category:$normalizedCwd';
+  }
 }
 
 final RegExp _shellForbiddenAutoApproveChars = RegExp(
   r'''[;&|`><\r\n$\(\)\{\}\[\]'"\\\u2028\u2029\x00-\x1F\x7F]''',
 );
 
-const Set<String> _safeReadOnlyShellCommands = <String>{
-  'ls',
-  'dir',
+/// 仅在零参数时允许自动放行的纯信息查询命令（阻止 GNU `date -f <file>` 读文件、`date -s` / `hostname <new>` 修改状态）。
+const Set<String> _safeNoArgShellCommands = <String>{
   'pwd',
   'get-location',
   'gl',
   'date',
   'get-date',
-  'get-childitem',
-  'gci',
-  'echo',
-  'write-output',
   'whoami',
   'hostname',
   'uname',
+};
+
+/// 允许带简单只读选项的目录列表命令（禁止绝对路径、盘符、主目录展开与 `..` 路径穿越）。
+const Set<String> _safeReadOnlyListingCommands = <String>{
+  'ls',
+  'dir',
+  'get-childitem',
+  'gci',
+};
+
+/// 允许带简单命令名参数的定位命令（禁止路径分隔符与穿越）。
+const Set<String> _safeLookupCommands = <String>{
   'which',
   'where',
   'get-command',
+};
+
+/// 纯输出文本命令（元字符已被 [_shellForbiddenAutoApproveChars] 完全阻断）。
+const Set<String> _safePureOutputCommands = <String>{
+  'echo',
+  'write-output',
 };
 
 const Set<String> _safeReadOnlyGitSubcommands = <String>{
@@ -65,20 +96,41 @@ const Set<String> _safeReadOnlyGitSubcommands = <String>{
 const Set<String> _unsafeGitFlags = <String>{
   '-c',
   '-C',
+  '-p',
+  '-G',
+  '-S',
   '--git-dir',
   '--work-tree',
   '--exec-path',
   '--upload-pack',
   '--receive-pack',
   '--ext-diff',
+  '--external-diff',
   '--output',
+  '--no-index',
+  '--textconv',
+  '--config-env',
+  '--paginate',
+  '--no-pager',
+  '--diff-filter',
+  '--word-diff-regex',
+  '--pickaxe-regex',
 };
+
+bool _hasUnsafePathArgument(String arg) {
+  return arg.startsWith('/') ||
+      arg.startsWith('~') ||
+      arg.contains('..') ||
+      arg.contains(':') ||
+      arg.contains('\\');
+}
 
 /// 判断 Shell 命令是否需要强制逐条人工确认（非严格只读白名单命令一律按高危/破坏性处理）。
 ///
-/// 采用白名单反转策略：仅当命令不含任何元字符、引号、转义、路径分隔符与 Unicode 行分隔符，
-/// 且首词命中显式只读白名单（对 git 进一步校验只读子命令与安全参数）时返回 false，
-/// 其余所有命令一律返回 true，禁止走「本对话允许此工具」自动放行。
+/// 采用白名单反转策略：仅当命令不含任何元字符、引号、转义、控制字符与 Unicode 行分隔符，
+/// 且首词命中显式只读白名单并满足严格参数边界校验（阻止 `date -f` / `git diff --no-index`
+/// 任意文件读取及越界路径访问）时返回 false，其余所有命令一律返回 true，
+/// 禁止走「本对话允许此工具」自动放行。
 bool isDestructiveShellCommand(String command) {
   final trimmed = command.trim();
   if (trimmed.isEmpty) return true;
@@ -99,7 +151,30 @@ bool isDestructiveShellCommand(String command) {
   }
 
   final lowerExe = executable.toLowerCase();
-  if (_safeReadOnlyShellCommands.contains(lowerExe)) {
+  if (_safeNoArgShellCommands.contains(lowerExe)) {
+    return tokens.length != 1;
+  }
+
+  if (_safePureOutputCommands.contains(lowerExe)) {
+    return false;
+  }
+
+  if (_safeReadOnlyListingCommands.contains(lowerExe)) {
+    for (var i = 1; i < tokens.length; i++) {
+      if (_hasUnsafePathArgument(tokens[i])) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  if (_safeLookupCommands.contains(lowerExe)) {
+    for (var i = 1; i < tokens.length; i++) {
+      final arg = tokens[i];
+      if (_hasUnsafePathArgument(arg) || arg.contains('/')) {
+        return true;
+      }
+    }
     return false;
   }
 
@@ -112,7 +187,8 @@ bool isDestructiveShellCommand(String command) {
         for (var i = 2; i < tokens.length; i++) {
           final arg = tokens[i];
           final lowerArg = arg.toLowerCase();
-          if (lowerArg == '-d' ||
+          if (_hasUnsafePathArgument(arg) ||
+              lowerArg == '-d' ||
               lowerArg == '-m' ||
               lowerArg == '-c' ||
               lowerArg == '-f' ||
@@ -132,9 +208,23 @@ bool isDestructiveShellCommand(String command) {
     }
     for (var i = 2; i < tokens.length; i++) {
       final arg = tokens[i];
-      final flagName = arg.contains('=') ? arg.substring(0, arg.indexOf('=')) : arg;
+      if (_hasUnsafePathArgument(arg)) {
+        return true;
+      }
+      final flagName = arg.contains('=')
+          ? arg.substring(0, arg.indexOf('='))
+          : arg;
+      final lowerFlag = flagName.toLowerCase();
       if (_unsafeGitFlags.contains(flagName) ||
-          _unsafeGitFlags.contains(flagName.toLowerCase())) {
+          _unsafeGitFlags.contains(lowerFlag) ||
+          flagName.startsWith('-c') ||
+          flagName.startsWith('-C') ||
+          lowerFlag.startsWith('--output') ||
+          lowerFlag.startsWith('--no-index') ||
+          lowerFlag.startsWith('--ext-diff') ||
+          lowerFlag.startsWith('--external-diff') ||
+          lowerFlag.startsWith('--textconv') ||
+          lowerFlag.startsWith('--config-env')) {
         return true;
       }
     }
@@ -413,7 +503,8 @@ class BuiltInShellTool implements CancellableToolExecutor {
 
     final alreadyAllowed =
         !request.isDestructive &&
-        (approvalMemory?.isAllowed(conversationId, toolName) ?? false);
+        (approvalMemory?.isAllowed(conversationId, request.approvalKey) ??
+            false);
 
     if (!alreadyAllowed) {
       final ToolApprovalDecision decision;
@@ -445,13 +536,28 @@ class BuiltInShellTool implements CancellableToolExecutor {
 
       if (decision == ToolApprovalDecision.allowForConversation &&
           !request.isDestructive) {
-        approvalMemory?.allow(conversationId, toolName);
+        approvalMemory?.allow(conversationId, request.approvalKey);
       }
     }
 
+    // 对静默复用的只读 git 命令注入防钩子/防外部差异器参数，避免 .git/config 触发意外执行。
+    final effectiveCommand =
+        alreadyAllowed &&
+            !request.isDestructive &&
+            request.command.toLowerCase().startsWith('git ')
+        ? 'git -c core.fsmonitor=false -c core.pager=cat -c diff.external= ${request.command.substring(4)}'
+        : request.command;
+
     return _runApprovedProcess(
       call: call,
-      request: request,
+      request: effectiveCommand == request.command
+          ? request
+          : ShellCommandRequest(
+              shell: request.shell,
+              command: effectiveCommand,
+              workingDirectory: request.workingDirectory,
+              timeout: request.timeout,
+            ),
       effectiveToken: effectiveToken,
     );
   }

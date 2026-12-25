@@ -308,7 +308,10 @@ class PromptService {
     try {
       final userPresetsDir = await _getUserPresetsDirectory();
       final fullPath = path.join(userPresetsDir.path, safePath);
-      if (!path.isWithin(userPresetsDir.path, fullPath)) {
+      if (!await PathUtils.isPathWithinDirectory(
+        fullPath,
+        userPresetsDir.path,
+      )) {
         return null;
       }
       final file = File(fullPath);
@@ -339,22 +342,28 @@ class PromptService {
       );
       if (useCharacterDirectory) {
         final presetDir = Directory(path.join(userPresetsDir.path, id));
-        if (!path.isWithin(
-          path.normalize(userPresetsDir.path),
-          path.normalize(presetDir.path),
+        if (!await PathUtils.isPathWithinDirectory(
+          presetDir.path,
+          userPresetsDir.path,
         )) {
           return null;
         }
         await presetDir.create(recursive: true);
         final file = File(path.join(presetDir.path, '$kind.png'));
+        if (!await PathUtils.isPathWithinDirectory(
+          file.path,
+          userPresetsDir.path,
+        )) {
+          return null;
+        }
         await file.writeAsBytes(normalized, flush: true);
         return '$id/$kind.png';
       }
       final fileName = '$id.$kind.png';
       final file = File(path.join(userPresetsDir.path, fileName));
-      if (!path.isWithin(
-        path.normalize(userPresetsDir.path),
-        path.normalize(file.path),
+      if (!await PathUtils.isPathWithinDirectory(
+        file.path,
+        userPresetsDir.path,
       )) {
         return null;
       }
@@ -407,7 +416,10 @@ class PromptService {
     try {
       final userPresetsDir = await _getUserPresetsDirectory();
       final fullPath = path.join(userPresetsDir.path, safePath);
-      if (!path.isWithin(userPresetsDir.path, fullPath)) {
+      if (!await PathUtils.isPathWithinDirectory(
+        fullPath,
+        userPresetsDir.path,
+      )) {
         return null;
       }
       final file = File(fullPath);
@@ -958,7 +970,10 @@ class PromptService {
     try {
       final userPresetsDir = await _getUserPresetsDirectory();
       final fullPath = path.join(userPresetsDir.path, safePath);
-      if (!path.isWithin(userPresetsDir.path, fullPath)) {
+      if (!await PathUtils.isPathWithinDirectory(
+        fullPath,
+        userPresetsDir.path,
+      )) {
         return const _UserFileLoadResult(content: '', exists: true);
       }
       final file = File(fullPath);
@@ -1996,7 +2011,12 @@ class PromptService {
     final oldSafe = _sanitizePromptFile(oldRelPath);
     if (oldSafe == null) return;
     final oldFile = File(path.join(userPresetsDir.path, oldSafe));
-    if (!path.isWithin(userPresetsDir.path, oldFile.path)) return;
+    if (!await PathUtils.isPathWithinDirectory(
+      oldFile.path,
+      userPresetsDir.path,
+    )) {
+      return;
+    }
     if (await oldFile.exists()) {
       _evictFileImage(oldFile.path);
       await oldFile.delete();
@@ -2103,13 +2123,12 @@ class PromptService {
       if (!_isSafePresetId(id)) {
         throw FormatException('Unsafe preset id: $id');
       }
-      final normalizedUserPresetsRoot = path.normalize(userPresetsDir.path);
       final extension = isXml ? 'xml' : 'txt';
       final promptRelPath = '$id/character.$extension';
       final promptDest = File(path.join(userPresetsDir.path, promptRelPath));
-      if (!path.isWithin(
-        normalizedUserPresetsRoot,
-        path.normalize(promptDest.path),
+      if (!await PathUtils.isPathWithinDirectory(
+        promptDest.path,
+        userPresetsDir.path,
       )) {
         throw FormatException('Unsafe preset prompt path: $promptRelPath');
       }
@@ -2128,6 +2147,12 @@ class PromptService {
       if (worldInfoToSave != null) {
         worldInfoFileName = '$id/world_info.json';
         final wiFile = File(path.join(userPresetsDir.path, worldInfoFileName));
+        if (!await PathUtils.isPathWithinDirectory(
+          wiFile.path,
+          userPresetsDir.path,
+        )) {
+          throw FormatException('Unsafe world info path: $worldInfoFileName');
+        }
         await wiFile.parent.create(recursive: true);
         await wiFile.writeAsString(jsonEncode(worldInfoToSave.toJson()));
       }
@@ -2196,9 +2221,9 @@ class PromptService {
       final stagesRootDir = Directory(
         path.join(userPresetsDir.path, '$id/stages'),
       );
-      if (!path.isWithin(
-        normalizedUserPresetsRoot,
-        path.normalize(stagesRootDir.path),
+      if (!await PathUtils.isPathWithinDirectory(
+        stagesRootDir.path,
+        userPresetsDir.path,
       )) {
         throw FormatException('Unsafe preset stages directory for id: $id');
       }
@@ -2309,6 +2334,12 @@ class PromptService {
         normalizedGrowth = growthToSave.copyWith(stages: updatedStages);
         growthFileName = '$id/growth.json';
         final growthFile = File(path.join(userPresetsDir.path, growthFileName));
+        if (!await PathUtils.isPathWithinDirectory(
+          growthFile.path,
+          userPresetsDir.path,
+        )) {
+          throw FormatException('Unsafe growth config path: $growthFileName');
+        }
         await growthFile.parent.create(recursive: true);
         await growthFile.writeAsString(jsonEncode(normalizedGrowth.toJson()));
       } else if (await stagesRootDir.exists()) {
@@ -2618,7 +2649,10 @@ class PromptService {
         if (safePath != null) {
           final userPresetsDir = await _getUserPresetsDirectory();
           final fullPath = path.join(userPresetsDir.path, safePath);
-          if (path.isWithin(userPresetsDir.path, fullPath)) {
+          if (await PathUtils.isPathWithinDirectory(
+            fullPath,
+            userPresetsDir.path,
+          )) {
             final xmlFile = File(fullPath);
             if (await xmlFile.exists()) {
               await xmlFile.delete();
@@ -2634,7 +2668,10 @@ class PromptService {
         if (safePath != null) {
           final userPresetsDir = await _getUserPresetsDirectory();
           final fullPath = path.join(userPresetsDir.path, safePath);
-          if (path.isWithin(userPresetsDir.path, fullPath)) {
+          if (await PathUtils.isPathWithinDirectory(
+            fullPath,
+            userPresetsDir.path,
+          )) {
             final avatarFile = File(fullPath);
             if (await avatarFile.exists()) {
               await avatarFile.delete();
@@ -2650,7 +2687,10 @@ class PromptService {
         if (safePath != null) {
           final userPresetsDir = await _getUserPresetsDirectory();
           final fullPath = path.join(userPresetsDir.path, safePath);
-          if (path.isWithin(userPresetsDir.path, fullPath)) {
+          if (await PathUtils.isPathWithinDirectory(
+            fullPath,
+            userPresetsDir.path,
+          )) {
             final illustrationFile = File(fullPath);
             if (await illustrationFile.exists()) {
               await illustrationFile.delete();
@@ -2666,7 +2706,10 @@ class PromptService {
         if (safePath != null) {
           final userPresetsDir = await _getUserPresetsDirectory();
           final fullPath = path.join(userPresetsDir.path, safePath);
-          if (path.isWithin(userPresetsDir.path, fullPath)) {
+          if (await PathUtils.isPathWithinDirectory(
+            fullPath,
+            userPresetsDir.path,
+          )) {
             final worldInfoFile = File(fullPath);
             if (await worldInfoFile.exists()) {
               await worldInfoFile.delete();
@@ -2682,7 +2725,10 @@ class PromptService {
         if (safePath != null) {
           final userPresetsDir = await _getUserPresetsDirectory();
           final fullPath = path.join(userPresetsDir.path, safePath);
-          if (path.isWithin(userPresetsDir.path, fullPath)) {
+          if (await PathUtils.isPathWithinDirectory(
+            fullPath,
+            userPresetsDir.path,
+          )) {
             final growthFile = File(fullPath);
             if (await growthFile.exists()) {
               await growthFile.delete();
@@ -2697,7 +2743,11 @@ class PromptService {
         if (safeId == id && RegExp(r'^[A-Za-z0-9_-]+$').hasMatch(safeId)) {
           final userPresetsDir = await _getUserPresetsDirectory();
           final presetDir = Directory(path.join(userPresetsDir.path, safeId));
-          if (await presetDir.exists()) {
+          if (await PathUtils.isPathWithinDirectory(
+                presetDir.path,
+                userPresetsDir.path,
+              ) &&
+              await presetDir.exists()) {
             await presetDir.delete(recursive: true);
           }
         }

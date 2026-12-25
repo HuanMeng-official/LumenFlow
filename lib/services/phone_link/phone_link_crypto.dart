@@ -4,14 +4,17 @@ import 'dart:isolate';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart' as crypto_hash;
 import 'package:cryptography/cryptography.dart';
 
 import '../background_compute_worker.dart';
 
 /// 局域网手机连接加密与密钥派生工具。
 ///
-/// 1. 配对阶段：采用 PBKDF2 强化的配对码双向认证证明（不在网络上明文传输配对码）
-///    + X25519 临时密钥交换 + 绑定双方公钥与随机挑战的 HKDF-SHA256 派生会话主密钥。
+/// 1. 配对阶段：采用基于 Curve25519 的平衡式口令认证密钥交换协议（CPace-X25519）：
+///    双方通过 Elligator2 将 6 位一次性配对码与客户端随机挑战映射到 Curve25519 素数阶子群生成元 G，
+///    再以独立临时标量交换公钥分片 Ya / Yb 并计算共享点 K，最后在两步握手中完成双向密钥确认。
+///    即使主动中间人截获并丢弃局域网明文配对报文，也无法离线穷举 6 位配对码。
 /// 2. 通信阶段：所有敏感 JSON 载荷与 WebSocket 帧使用 AES-256-GCM 认证加密，
 ///    绑定方向/端点/设备 ID 作为 AAD，并附带防重放时间戳与随机 nonce。
 /// 3. 请求鉴权：HTTP/WebSocket 握手头附带基于共享密钥签名的 HMAC-SHA256 防重放签名，
@@ -26,8 +29,14 @@ class PhoneLinkCrypto {
   static final Hmac _hmacSha256 = Hmac.sha256();
   static final Random _secureRandom = Random.secure();
 
-  static const int _pairingProofPbkdf2Iterations = 120000;
   static const int x25519KeyLength = 32;
+
+  static final BigInt _curve25519P = (BigInt.one << 255) - BigInt.from(19);
+  static final BigInt _curve25519A = BigInt.from(486662);
+  static final BigInt _curve25519A24 = BigInt.from(121665);
+  static final BigInt _curve25519ExpLegendre =
+      (_curve25519P - BigInt.one) >> 1;
+  static final BigInt _curve25519ExpInv = _curve25519P - BigInt.two;
 
   static String generatePairingCode() {
     final value = _secureRandom.nextInt(1000000);
@@ -66,54 +75,232 @@ class PhoneLinkCrypto {
     }
   }
 
-  /// 基于配对码与客户端随机挑战派生配对证明密钥（后台 Isolate 执行 PBKDF2-HMAC-SHA256，
-  /// 避免局域网明文发送配对码，并大幅提高实时中间人离线爆破成本）。
-  static Future<Uint8List> derivePairingAuthKey({
+  /// 生成 CPace-X25519 随机 32 字节临时私钥标量。
+  static Uint8List generateCpaceScalar() {
+    final bytes = Uint8List(x25519KeyLength);
+    for (var i = 0; i < x25519KeyLength; i++) {
+      bytes[i] = _secureRandom.nextInt(256);
+    }
+    // 按 RFC 7748 规范钳位（8 的倍数，最高有效位固定在 bit 254）。
+    bytes[0] &= 248;
+    bytes[31] &= 127;
+    bytes[31] |= 64;
+    return bytes;
+  }
+
+  /// 在后台 Isolate 中生成 CPace-X25519 公钥分片 `Y = [scalar] * G(pairingCode, clientNonce)`。
+  static Future<String> computeCpacePublicShareBase64({
+    required Uint8List scalar,
     required String pairingCode,
     required String clientNonce,
   }) async {
-    final codeBytes = Uint8List.fromList(utf8.encode(pairingCode));
-    final saltBytes = Uint8List.fromList(
-      utf8.encode('lumenflow-pair-auth-v2:$clientNonce'),
-    );
-    return Isolate.run(() async {
-      final pbkdf2 = Pbkdf2(
-        macAlgorithm: Hmac.sha256(),
-        iterations: _pairingProofPbkdf2Iterations,
-        bits: 256,
-      );
-      final key = await pbkdf2.deriveKey(
-        secretKey: SecretKey(codeBytes),
-        nonce: saltBytes,
-      );
-      return Uint8List.fromList(await key.extractBytes());
+    final scalarCopy = Uint8List.fromList(scalar);
+    final shareBytes = await Isolate.run(() {
+      final generator = _deriveCpaceGenerator(pairingCode, clientNonce);
+      return x25519ScalarMult(scalarCopy, generator);
     });
+    if (!_isNonZero32(shareBytes)) {
+      throw const FormatException('Degenerate CPace public share');
+    }
+    return base64Encode(shareBytes);
   }
 
-  static Future<String> computeClientPairingProof({
-    required List<int> authKey,
-    required String clientPublicKey,
+  /// 在后台 Isolate 中计算 CPace-X25519 共享点并派生双向确认密钥与 32 字节会话主密钥。
+  ///
+  /// 若对端分片落入 Curve25519 低阶子群（乘积为全零），立即抛出 [FormatException]。
+  static Future<
+    ({String sharedSecretBase64, String clientProof, String serverProof})
+  >
+  finishCpaceHandshake({
+    required Uint8List localScalar,
+    required String remoteShareBase64,
+    required String clientShareBase64,
+    required String serverShareBase64,
+    required String clientNonce,
+    required String serverNonce,
     required String deviceId,
-    required String clientNonce,
   }) async {
-    final mac = await _hmacSha256.calculateMac(
-      utf8.encode('c2s|$clientPublicKey|$deviceId|$clientNonce'),
-      secretKey: SecretKey(authKey),
+    if (!isValidX25519PublicKeyBase64(remoteShareBase64)) {
+      throw const FormatException('Invalid CPace remote share');
+    }
+    final scalarCopy = Uint8List.fromList(localScalar);
+    final remoteBytes = Uint8List.fromList(
+      base64Decode(remoteShareBase64.trim()),
     );
-    return base64Url.encode(mac.bytes).replaceAll('=', '');
+    final sharedPoint = await Isolate.run(
+      () => x25519ScalarMult(scalarCopy, remoteBytes),
+    );
+    if (!_isNonZero32(sharedPoint)) {
+      throw const FormatException('Low-order CPace peer share rejected');
+    }
+
+    final transcript =
+        '$clientNonce|$serverNonce|$deviceId|$clientShareBase64|$serverShareBase64';
+    final salt = utf8.encode('lumenflow-cpace-v3:$transcript');
+    final ikm = SecretKey(sharedPoint);
+
+    final sharedSecretKey = await _hkdf.deriveKey(
+      secretKey: ikm,
+      nonce: salt,
+      info: utf8.encode('lumenflow-phone-link-v1'),
+    );
+    final c2sConfirmKey = await _hkdf.deriveKey(
+      secretKey: ikm,
+      nonce: salt,
+      info: utf8.encode('lumenflow-cpace-confirm-c2s'),
+    );
+    final s2cConfirmKey = await _hkdf.deriveKey(
+      secretKey: ikm,
+      nonce: salt,
+      info: utf8.encode('lumenflow-cpace-confirm-s2c'),
+    );
+
+    final c2sMac = await _hmacSha256.calculateMac(
+      utf8.encode('c2s|$transcript'),
+      secretKey: c2sConfirmKey,
+    );
+    final s2cMac = await _hmacSha256.calculateMac(
+      utf8.encode('s2c|$transcript'),
+      secretKey: s2cConfirmKey,
+    );
+
+    return (
+      sharedSecretBase64: base64Encode(await sharedSecretKey.extractBytes()),
+      clientProof: base64Url.encode(c2sMac.bytes).replaceAll('=', ''),
+      serverProof: base64Url.encode(s2cMac.bytes).replaceAll('=', ''),
+    );
   }
 
-  static Future<String> computeServerPairingProof({
-    required List<int> authKey,
-    required String serverPublicKey,
-    required String clientPublicKey,
-    required String clientNonce,
-  }) async {
-    final mac = await _hmacSha256.calculateMac(
-      utf8.encode('s2c|$serverPublicKey|$clientPublicKey|$clientNonce'),
-      secretKey: SecretKey(authKey),
-    );
-    return base64Url.encode(mac.bytes).replaceAll('=', '');
+  /// RFC 7748 Curve25519 Montgomery 梯子标量乘法（支持任意曲线基点，供 CPace-X25519 使用）。
+  static Uint8List x25519ScalarMult(Uint8List scalar, Uint8List uCoord) {
+    if (scalar.length != x25519KeyLength || uCoord.length != x25519KeyLength) {
+      throw const FormatException('X25519 inputs must be 32 bytes');
+    }
+    final clamped = Uint8List.fromList(scalar);
+    clamped[0] &= 248;
+    clamped[31] &= 127;
+    clamped[31] |= 64;
+    final k = _decodeLittleEndian(clamped);
+
+    final uBytes = Uint8List.fromList(uCoord);
+    uBytes[31] &= 127; // RFC 7748: 屏蔽 u 坐标最高位。
+    final x1 = _decodeLittleEndian(uBytes) % _curve25519P;
+
+    final p = _curve25519P;
+    var x2 = BigInt.one;
+    var z2 = BigInt.zero;
+    var x3 = x1;
+    var z3 = BigInt.one;
+    var swap = 0;
+
+    for (var t = 254; t >= 0; t--) {
+      final kt = ((k >> t) & BigInt.one).toInt();
+      swap ^= kt;
+      if (swap != 0) {
+        final tmpX = x2;
+        x2 = x3;
+        x3 = tmpX;
+        final tmpZ = z2;
+        z2 = z3;
+        z3 = tmpZ;
+      }
+      swap = kt;
+
+      final a = (x2 + z2) % p;
+      final aa = (a * a) % p;
+      final b = (x2 - z2) % p;
+      final bb = (b * b) % p;
+      final e = (aa - bb) % p;
+      final c = (x3 + z3) % p;
+      final d = (x3 - z3) % p;
+      final da = (d * a) % p;
+      final cb = (c * b) % p;
+
+      final sum = (da + cb) % p;
+      final diff = (da - cb) % p;
+      x3 = (sum * sum) % p;
+      z3 = (x1 * ((diff * diff) % p)) % p;
+      x2 = (aa * bb) % p;
+      z2 = (e * ((aa + (_curve25519A24 * e) % p) % p)) % p;
+    }
+
+    if (swap != 0) {
+      final tmpX = x2;
+      x2 = x3;
+      x3 = tmpX;
+      final tmpZ = z2;
+      z2 = z3;
+      z3 = tmpZ;
+    }
+
+    final result = (x2 * z2.modPow(_curve25519ExpInv, p)) % p;
+    return _encodeLittleEndian32(result);
+  }
+
+  /// 通过 Elligator2 将 `(pairingCode, clientNonce)` 哈希映射到 Curve25519 主曲线上的 u 坐标。
+  static Uint8List _deriveCpaceGenerator(
+    String pairingCode,
+    String clientNonce,
+  ) {
+    final p = _curve25519P;
+    final a = _curve25519A;
+    for (var counter = 0; counter < 16; counter++) {
+      final digest = crypto_hash.sha256
+          .convert(
+            utf8.encode(
+              'lumenflow-cpace-gen-v3|$counter|$pairingCode|$clientNonce',
+            ),
+          )
+          .bytes;
+      final buf = Uint8List.fromList(digest);
+      buf[31] &= 127;
+      final r = _decodeLittleEndian(buf) % p;
+      if (r == BigInt.zero) continue;
+
+      final r2 = (r * r) % p;
+      final denom = (BigInt.one + (BigInt.two * r2) % p) % p;
+      if (denom == BigInt.zero) continue;
+
+      final u1 = ((-a) % p * denom.modPow(_curve25519ExpInv, p)) % p;
+      final u1Sq = (u1 * u1) % p;
+      final g = (((u1Sq * u1) % p) + ((a * u1Sq) % p) + u1) % p;
+      final legendre = g.modPow(_curve25519ExpLegendre, p);
+
+      final u = (g == BigInt.zero || legendre == BigInt.one)
+          ? u1
+          : ((-u1 - a) % p);
+      if (u == BigInt.zero) continue;
+      return _encodeLittleEndian32(u);
+    }
+    throw StateError('Failed to derive CPace generator');
+  }
+
+  static BigInt _decodeLittleEndian(Uint8List bytes) {
+    var value = BigInt.zero;
+    for (var i = bytes.length - 1; i >= 0; i--) {
+      value = (value << 8) | BigInt.from(bytes[i]);
+    }
+    return value;
+  }
+
+  static Uint8List _encodeLittleEndian32(BigInt value) {
+    final out = Uint8List(x25519KeyLength);
+    var v = value;
+    final mask = BigInt.from(0xFF);
+    for (var i = 0; i < x25519KeyLength; i++) {
+      out[i] = (v & mask).toInt();
+      v >>= 8;
+    }
+    return out;
+  }
+
+  static bool _isNonZero32(Uint8List bytes) {
+    if (bytes.length != x25519KeyLength) return false;
+    var acc = 0;
+    for (final b in bytes) {
+      acc |= b;
+    }
+    return acc != 0;
   }
 
   /// 基于 X25519 共享密钥与 6 位配对码派生 32 字节会话主密钥（Base64）。
