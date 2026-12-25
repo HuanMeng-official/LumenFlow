@@ -471,7 +471,9 @@ class BuiltInCurrencyConvertTool implements CancellableToolExecutor {
     }
   }
 
-  static const int _maxRatePayloadBytes = 2 * 1024 * 1024;
+  /// Visa (~2.6 MB) 与 Mastercard (~2.0 MB) 每日全量币种对 JSON 解压后均超过或逼近 2 MB，
+  /// 使用与全局 HTTP 响应上限一致的 16 MB 阈值，留足增长余量同时防止异常超大响应耗尽内存。
+  static const int _maxRatePayloadBytes = defaultMaxHttpBodyBytes;
 
   Future<({_NetworkRateTable table, bool fromCache})> _loadNetworkTable(
     CardRateNetwork network,
@@ -510,7 +512,7 @@ class BuiltInCurrencyConvertTool implements CancellableToolExecutor {
           maxBytes: _maxRatePayloadBytes,
         );
         final table = _parsePayload(
-          utf8.encode(bodyText),
+          bodyText,
           sourceLabel: source.label,
         );
         _networkCache[network] = table;
@@ -527,10 +529,10 @@ class BuiltInCurrencyConvertTool implements CancellableToolExecutor {
   }
 
   _NetworkRateTable _parsePayload(
-    List<int> bodyBytes, {
+    String bodyText, {
     required String sourceLabel,
   }) {
-    final decoded = jsonDecode(utf8.decode(bodyBytes));
+    final decoded = jsonDecode(bodyText);
     if (decoded is! Map) {
       throw const FormatException('Invalid exchange rate JSON payload');
     }
