@@ -235,6 +235,7 @@ class LocalWebSearchClient {
             },
             timeout: searchTimeout,
             maxBytes: defaultMaxSearchHtmlBytes,
+            allowedHost: uri.host,
             cancellationToken: cancellationToken,
           );
           if (fetched.statusCode != 200) return null;
@@ -402,6 +403,7 @@ class LocalWebSearchClient {
       headers: defaultHeaders,
       timeout: searchTimeout,
       maxBytes: defaultMaxSearchHtmlBytes,
+      allowedHost: uri.host,
       cancellationToken: cancellationToken,
     );
     if (fetched.statusCode != 200) return null;
@@ -422,9 +424,6 @@ class LocalWebSearchClient {
     List<int>? bodyBytes,
     CancellationToken? cancellationToken,
   }) async {
-    final allowedHost = engine == WebSearchEngineType.searxng
-        ? uri.host
-        : null;
     final fetched = await _sendBoundedRequestWithSafeRedirects(
       method,
       uri,
@@ -432,7 +431,7 @@ class LocalWebSearchClient {
       bodyBytes: bodyBytes,
       timeout: apiSearchTimeout,
       maxBytes: defaultMaxSearchHtmlBytes,
-      allowedHost: allowedHost,
+      allowedHost: uri.host,
       cancellationToken: cancellationToken,
     );
     if (fetched.statusCode < 200 || fetched.statusCode >= 300) return null;

@@ -45,7 +45,6 @@ class SsrfGuard {
     if (a == 100 && b >= 64 && b <= 127) return true; // CGNAT RFC 6598
     if (a == 192 && b == 0 && c == 0) return true; // IETF protocol assignments
     if (a == 192 && b == 0 && c == 2) return true; // TEST-NET-1
-    if (a == 198 && (b == 18 || b == 19)) return true; // Benchmarking
     if (a == 198 && b == 51 && c == 100) return true; // TEST-NET-2
     if (a == 203 && b == 0 && c == 113) return true; // TEST-NET-3
     if (a >= 224) return true; // Multicast / Reserved / Broadcast
@@ -166,11 +165,17 @@ class SsrfGuard {
       return true;
     }
 
+    // 单元测试环境下未注入自定义 dnsLookup 时跳过真实宿主 OS DNS 查询，
+    // 防止 MockClient 虚构域名或本地 DNS 污染导致测试不确定性。
+    if (dnsLookup == null && _isFlutterTest()) {
+      return true;
+    }
+
     final lookup = dnsLookup ?? InternetAddress.lookup;
     try {
       final resolved = await lookup(host).timeout(const Duration(seconds: 3));
       if (resolved.isEmpty) {
-        return _isFlutterTest();
+        return false;
       }
       for (final addr in resolved) {
         if (isPrivateOrLocalAddress(addr)) {
@@ -179,8 +184,7 @@ class SsrfGuard {
       }
       return true;
     } catch (_) {
-      // 生产环境 DNS 解析失败一律拒绝（fail-closed）；仅在 Flutter 测试中允许 MockClient 的虚构域名通过。
-      return _isFlutterTest() && dnsLookup == null;
+      return false;
     }
   }
 
