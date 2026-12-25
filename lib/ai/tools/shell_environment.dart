@@ -196,14 +196,11 @@ class ShellEnvironmentDetector {
   String? _findWindowsPwsh() {
     final candidates = <String>[];
 
-    for (final dir in _pathEntries(separator: ';')) {
-      candidates.add(p.windows.join(dir, 'pwsh.exe'));
-    }
-
     final programFiles = _envCaseInsensitive('ProgramFiles');
     final programFilesX86 = _envCaseInsensitive('ProgramFiles(x86)');
     final localAppData = _envCaseInsensitive('LOCALAPPDATA');
 
+    // 优先探测标准系统安装路径，降低 PATH 目录优先级劫持风险。
     if (programFiles != null) {
       candidates.add(p.windows.join(programFiles, 'PowerShell', '7', 'pwsh.exe'));
       candidates.add(
@@ -219,6 +216,10 @@ class ShellEnvironmentDetector {
       candidates.add(
         p.windows.join(localAppData, 'Microsoft', 'WindowsApps', 'pwsh.exe'),
       );
+    }
+
+    for (final dir in _pathEntries(separator: ';')) {
+      candidates.add(p.windows.join(dir, 'pwsh.exe'));
     }
 
     return _firstExisting(candidates);

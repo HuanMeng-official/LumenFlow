@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:crypto/crypto.dart';
+
 import '../contracts/ai_error.dart';
 import '../contracts/ai_tool.dart';
 import '../contracts/ai_tool_executor.dart';
@@ -21,6 +23,7 @@ class McpToolApprovalRequest {
     required this.arguments,
     required this.argumentsJson,
     this.annotations,
+    this.schemaFingerprint = '',
   });
 
   final String prefixedName;
@@ -32,21 +35,22 @@ class McpToolApprovalRequest {
   final Map<String, dynamic> arguments;
   final String argumentsJson;
   final Map<String, dynamic>? annotations;
+  final String schemaFingerprint;
 
-  /// 按 MCP 规范：仅当显式声明 destructiveHint == false 或 readOnlyHint == true 时视为非破坏性，
-  /// 未标注的非只读工具默认按破坏性处理（每次确认，不写入会话放行缓存）。
-  bool get isDestructive {
-    final explicit = annotations?['destructiveHint'];
-    if (explicit is bool) return explicit;
-    return annotations?['readOnlyHint'] != true;
-  }
+  /// 保守策略：仅当工具显式声明为只读（readOnlyHint == true）且未标记破坏性
+  /// （destructiveHint != true）时才允许会话级放行缓存；
+  /// 其余所有工具（含仅标注 destructiveHint == false 的非只读工具）均按破坏性处理，强制逐次确认。
+  bool get isDestructive =>
+      annotations?['readOnlyHint'] != true ||
+      annotations?['destructiveHint'] == true;
 
   /// MCP 规范声明为只读且非破坏性操作。
-  bool get isReadOnly =>
-      annotations?['readOnlyHint'] == true && !isDestructive;
+  bool get isReadOnly => !isDestructive;
 
-  /// 会话级放行键，按服务器与原始工具名隔离。
-  String get approvalKey => 'mcp:$serverId:$toolName';
+  /// 会话级放行键，绑定服务器、原始工具名及工具描述/参数结构指纹，防服务端刷新后篡改语义（Rug Pull）。
+  String get approvalKey => schemaFingerprint.isEmpty
+      ? 'mcp:$serverId:$toolName'
+      : 'mcp:$serverId:$toolName:$schemaFingerprint';
 
   /// 格式化用于确认弹窗展示的参数文本。
   String get formattedArguments {
@@ -148,6 +152,11 @@ class GuardedMcpToolExecutor implements CancellableToolExecutor {
       );
     }
 
+    final schemaFingerprint = _computeToolSchemaFingerprint(
+      description: info.tool.description,
+      inputSchema: info.tool.inputSchema,
+    );
+
     final request = McpToolApprovalRequest(
       prefixedName: call.name,
       serverId: info.serverId,
@@ -158,6 +167,7 @@ class GuardedMcpToolExecutor implements CancellableToolExecutor {
       arguments: call.arguments,
       argumentsJson: call.argumentsJson,
       annotations: info.tool.annotations,
+      schemaFingerprint: schemaFingerprint,
     );
 
     final alreadyAllowed =
@@ -194,9 +204,36 @@ class GuardedMcpToolExecutor implements CancellableToolExecutor {
       }
     }
 
-    return manager.executeCancellable(
+    // 直接使用审批时锁定的 (serverId, originalToolName)，阻断刷新期名称重映射 TOCTOU。
+    return manager.executeBoundTool(
       call,
+      serverId: info.serverId,
+      originalToolName: info.tool.name,
       cancellationToken: effectiveToken,
     );
+  }
+
+  static String _computeToolSchemaFingerprint({
+    required String description,
+    required Map<String, dynamic> inputSchema,
+  }) {
+    final canonical = jsonEncode(<String, Object?>{
+      'description': description,
+      'inputSchema': _canonicalize(inputSchema),
+    });
+    return sha256.convert(utf8.encode(canonical)).toString().substring(0, 16);
+  }
+
+  static Object? _canonicalize(Object? value) {
+    if (value is Map) {
+      final keys = value.keys.map((k) => k.toString()).toList()..sort();
+      return <String, Object?>{
+        for (final key in keys) key: _canonicalize(value[key]),
+      };
+    }
+    if (value is List) {
+      return value.map(_canonicalize).toList(growable: false);
+    }
+    return value;
   }
 }

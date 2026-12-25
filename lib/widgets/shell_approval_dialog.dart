@@ -175,27 +175,54 @@ class _ShellApprovalContent extends StatelessWidget {
     final muted = SwiftColors.labelSecondary(context);
     final label = SwiftColors.label(context);
     final accent = SwiftColors.accent(context);
+    final danger = SwiftColors.red(context);
+    final isDestructive = request.isDestructive;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _ApprovalMetaRow(
-          icon: CupertinoIcons.chevron_right_square,
-          iconColor: accent,
-          label: l10n.shellApprovalShellLabel,
-          value: request.shell.displayName,
-          valueColor: label,
-          boldValue: true,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: _ApprovalMetaRow(
+                icon: CupertinoIcons.chevron_right_square,
+                iconColor: isDestructive ? danger : accent,
+                label: l10n.shellApprovalShellLabel,
+                value: request.shell.displayName,
+                valueColor: label,
+                boldValue: true,
+              ),
+            ),
+            if (isDestructive) ...[
+              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                decoration: BoxDecoration(
+                  color: danger.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  l10n.mcpApprovalRiskDestructive,
+                  style: SwiftTypography.caption(
+                    context,
+                    color: danger,
+                    tabularFigures: false,
+                  ).copyWith(fontSize: 11, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ],
         ),
         const SizedBox(height: 6),
         _ApprovalMetaRow(
           icon: CupertinoIcons.folder,
           iconColor: muted,
           label: l10n.shellApprovalCwdLabel,
-          value: request.workingDirectory,
+          value: _sanitizeVisibleApprovalText(request.workingDirectory),
           valueColor: muted,
-          maxLines: 2,
+          maxLines: 6,
         ),
         const SizedBox(height: 10),
         _ApprovalCodeBox(
@@ -204,10 +231,12 @@ class _ShellApprovalContent extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Text(
-          l10n.shellApprovalWarning,
+          isDestructive
+              ? l10n.mcpApprovalDestructiveWarning
+              : l10n.shellApprovalWarning,
           style: SwiftTypography.caption(
             context,
-            color: muted,
+            color: isDestructive ? danger : muted,
             tabularFigures: false,
           ),
         ),
@@ -502,7 +531,7 @@ class _ApprovalCodeBox extends StatelessWidget {
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(10),
             child: Text(
-              code,
+              _sanitizeVisibleApprovalText(code),
               style: TextStyle(
                 fontFamily: 'monospace',
                 fontFamilyFallback: const [
@@ -521,4 +550,33 @@ class _ApprovalCodeBox extends StatelessWidget {
       ],
     );
   }
+}
+
+/// 将隐藏控制字符、零宽字符与 Unicode 双向覆盖符（BiDi）显式转义，
+/// 防止攻击者通过视觉欺骗使展示内容与实际执行命令不一致。
+String _sanitizeVisibleApprovalText(String input) {
+  if (input.isEmpty) return input;
+  final out = StringBuffer();
+  for (final rune in input.runes) {
+    final isBidi =
+        (rune >= 0x202A && rune <= 0x202E) ||
+        (rune >= 0x2066 && rune <= 0x2069) ||
+        rune == 0x200E ||
+        rune == 0x200F ||
+        rune == 0x061C;
+    final isZeroWidth =
+        (rune >= 0x200B && rune <= 0x200D) ||
+        rune == 0xFEFF ||
+        rune == 0x2028 ||
+        rune == 0x2029;
+    final isControl =
+        (rune < 0x20 && rune != 0x0A && rune != 0x09) || rune == 0x7F;
+    if (isBidi || isZeroWidth || isControl) {
+      final hex = rune.toRadixString(16).toUpperCase().padLeft(4, '0');
+      out.write('\\u$hex');
+    } else {
+      out.writeCharCode(rune);
+    }
+  }
+  return out.toString();
 }

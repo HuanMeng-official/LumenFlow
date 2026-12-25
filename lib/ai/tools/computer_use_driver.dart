@@ -302,6 +302,9 @@ class ProcessComputerUseDriver implements ComputerUseDriver {
 
     if (inputResult.exitCode == 0) {
       final parsed = _parseHelperJsonResponse(inputResult.stdout);
+      if (!parsed.ok && action.type != ComputerUseActionType.screenshot) {
+        return parsed;
+      }
       activeWindow = parsed.activeWindow;
       cursorX = parsed.cursorX;
       cursorY = parsed.cursorY;
@@ -446,6 +449,13 @@ class ProcessComputerUseDriver implements ComputerUseDriver {
       }
     }
 
+    if (screenW <= 0 || screenH <= 0) {
+      return const ComputerUseActionOutcome(
+        ok: false,
+        message: 'Unable to determine valid Linux screen dimensions.',
+      );
+    }
+
     // Linux 截屏直接按原始分辨率返回，坐标映射为 1:1 物理像素（安全夹紧到屏幕范围）。
     int mapX(int x) => x.clamp(0, screenW - 1);
     int mapY(int y) => y.clamp(0, screenH - 1);
@@ -483,6 +493,15 @@ class ProcessComputerUseDriver implements ComputerUseDriver {
     if (action.type != ComputerUseActionType.screenshot) {
       if (isXdotool) {
         final commandBatches = _buildXdotoolCommands(action, mapX, mapY);
+        if (commandBatches.isEmpty &&
+            (action.type == ComputerUseActionType.keyPress ||
+                action.type == ComputerUseActionType.hotkey)) {
+          return ComputerUseActionOutcome(
+            ok: false,
+            message:
+                'Unsupported X11 key in ${action.type.id}: ${action.type == ComputerUseActionType.hotkey ? action.keys.join("+") : action.key}',
+          );
+        }
         for (final args in commandBatches) {
           if (args.isEmpty) continue;
           final res = await _runHelperProcess(
@@ -635,6 +654,11 @@ class ProcessComputerUseDriver implements ComputerUseDriver {
 
     // 2. 其余全部鼠标/滚轮/按键/组合键及 ASCII 文本输入走 ydotool（evdev uinput）。
     final commands = buildYdotoolCommands(action, mapX, mapY);
+    if (commands.isEmpty &&
+        (action.type == ComputerUseActionType.keyPress ||
+            action.type == ComputerUseActionType.hotkey)) {
+      return 'Unsupported Wayland key in ${action.type.id}: ${action.type == ComputerUseActionType.hotkey ? action.keys.join("+") : action.key}';
+    }
     var leftButtonHeld = false;
     try {
       for (final args in commands) {

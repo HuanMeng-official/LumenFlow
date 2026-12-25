@@ -38,7 +38,7 @@ typedef ComputerUseApprovalCallback = Future<ToolApprovalDecision> Function(
 /// 1. 仅在桌面平台（Windows / macOS / Linux）且底层驱动可用时暴露工具定义；Android / iOS 永不加载。
 /// 2. 执行前必须经过 [requestApproval] 获得用户明确授权（支持「拒绝 / 仅本次允许 / 本对话允许此工具」）。
 /// 3. 全程绑定 [CancellationToken]，用户在对话界面点击「停止」可立即中断正在进行的 GUI 自动化。
-class BuiltInComputerUseTool implements AIToolExecutor {
+class BuiltInComputerUseTool implements CancellableToolExecutor {
   BuiltInComputerUseTool({
     required this.environment,
     required this.requestApproval,
@@ -53,6 +53,7 @@ class BuiltInComputerUseTool implements AIToolExecutor {
   static const String toolName = 'builtin__computer_use';
   static const int defaultMaxScreenshotWidth = 1280;
   static const int defaultJpegQuality = 80;
+  static const int maxTypeTextLength = 4096;
 
   final ComputerUseEnvironment environment;
   final ComputerUseApprovalCallback requestApproval;
@@ -161,8 +162,17 @@ class BuiltInComputerUseTool implements AIToolExecutor {
   }
 
   @override
-  Future<AIToolResult> execute(AIToolCall call) async {
-    cancellationToken?.throwIfCancelled();
+  Future<AIToolResult> execute(AIToolCall call) {
+    return executeCancellable(call, cancellationToken: cancellationToken);
+  }
+
+  @override
+  Future<AIToolResult> executeCancellable(
+    AIToolCall call, {
+    CancellationToken? cancellationToken,
+  }) async {
+    final effectiveToken = cancellationToken ?? this.cancellationToken;
+    effectiveToken?.throwIfCancelled();
 
     if (call.name != toolName) {
       return AIToolResult(
@@ -224,7 +234,7 @@ class BuiltInComputerUseTool implements AIToolExecutor {
         );
       }
 
-      cancellationToken?.throwIfCancelled();
+      effectiveToken?.throwIfCancelled();
       if (decision == ToolApprovalDecision.deny) {
         return AIToolResult(
           toolCallId: call.id,
@@ -246,7 +256,7 @@ class BuiltInComputerUseTool implements AIToolExecutor {
       action,
       maxWidth: maxScreenshotWidth,
       jpegQuality: jpegQuality,
-      cancellationToken: cancellationToken,
+      cancellationToken: effectiveToken,
     );
 
     final meta = <String, dynamic>{
@@ -304,7 +314,7 @@ class BuiltInComputerUseTool implements AIToolExecutor {
     int? readInt(String key) {
       final value = args[key];
       if (value is int) return value;
-      if (value is num) return value.round();
+      if (value is num && value.isFinite) return value.round();
       if (value is String) return int.tryParse(value.trim());
       return null;
     }
@@ -358,6 +368,13 @@ class BuiltInComputerUseTool implements AIToolExecutor {
           return (
             action: null,
             error: 'Action "type_text" requires non-empty "text".',
+          );
+        }
+        if (text.length > maxTypeTextLength) {
+          return (
+            action: null,
+            error:
+                'Action "type_text" exceeds maximum length of $maxTypeTextLength characters.',
           );
         }
       case ComputerUseActionType.keyPress:

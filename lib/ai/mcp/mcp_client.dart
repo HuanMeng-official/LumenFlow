@@ -70,6 +70,7 @@ class McpClient implements McpConnection {
   static const int _invalidRequestCode = -32600;
   static const int _invalidParamsCode = -32602;
   static const int _maxToolListPages = 50;
+  static const int _maxToolOutputChars = 131072;
   static const Duration _closeRequestTimeout = Duration(seconds: 3);
   static const Duration _cancelNotificationTimeout = Duration(seconds: 3);
   static const Duration _closeDrainTimeout = Duration(milliseconds: 500);
@@ -216,7 +217,7 @@ class McpClient implements McpConnection {
     if (structured != null) {
       final structuredJson = jsonEncode(structured);
       if (parts.isEmpty) {
-        return structuredJson;
+        return _truncateToolOutput(structuredJson);
       }
       final alreadyIncluded =
           parts.length == 1 && _isEquivalentJson(parts.first, structured);
@@ -226,9 +227,21 @@ class McpClient implements McpConnection {
     }
 
     if (parts.isEmpty) {
-      return jsonEncode(result);
+      return _truncateToolOutput(jsonEncode(result));
     }
-    return parts.join('\n');
+    return _truncateToolOutput(parts.join('\n'));
+  }
+
+  static String _truncateToolOutput(String output) {
+    if (output.length <= _maxToolOutputChars) return output;
+    var cut = _maxToolOutputChars;
+    if (cut > 0 &&
+        cut < output.length &&
+        output.codeUnitAt(cut - 1) >= 0xD800 &&
+        output.codeUnitAt(cut - 1) <= 0xDBFF) {
+      cut--;
+    }
+    return '${output.substring(0, cut)}\n[MCP output truncated at $_maxToolOutputChars chars]';
   }
 
   String? _formatContentBlock(Map<String, dynamic> item) {
@@ -544,8 +557,7 @@ class McpClient implements McpConnection {
       rethrow;
     } on McpException catch (error) {
       _throwIfClosedOrCancelled(cancellationToken);
-      final status = error.httpStatus ?? error.code;
-      if (!wasStateful || status != 404) {
+      if (!wasStateful || error.httpStatus != 404) {
         rethrow;
       }
       // 仅当 sessionId 仍为本次失败的旧会话时才重置，避免并发请求误杀刚重建的新会话。
@@ -750,7 +762,18 @@ class McpClient implements McpConnection {
       final notifyTimeout = timeout < _cancelNotificationTimeout
           ? timeout
           : _cancelNotificationTimeout;
-      final response = await _client.send(request).timeout(notifyTimeout);
+      final sendFuture = _client.send(request);
+      final response = await sendFuture.timeout(
+        notifyTimeout,
+        onTimeout: () {
+          unawaited(
+            sendFuture
+                .then((lateResp) => lateResp.stream.listen(null).cancel())
+                .catchError((Object _) {}),
+          );
+          throw TimeoutException('MCP cancel notification timed out');
+        },
+      );
       final subscription = response.stream.listen(null);
       await subscription.cancel();
     } catch (_) {
@@ -1033,6 +1056,7 @@ class McpClient implements McpConnection {
     final iterator = StreamIterator<String>(
       stream.transform(const Utf8Decoder(allowMalformed: true)),
     );
+    var totalChars = 0;
     try {
       while (true) {
         cancellationToken?.throwIfCancelled();
@@ -1047,7 +1071,13 @@ class McpClient implements McpConnection {
         );
         if (!hasNext) break;
 
-        for (final event in decoder.add(iterator.current)) {
+        final chunk = iterator.current;
+        totalChars += chunk.length;
+        if (totalChars > defaultMaxHttpBodyBytes) {
+          throw const McpException('MCP SSE stream exceeded size limit');
+        }
+
+        for (final event in decoder.add(chunk)) {
           final data = event.data.trim();
           if (data.isEmpty) continue;
           final decoded = parse(data);
@@ -1098,7 +1128,10 @@ class McpClient implements McpConnection {
     if (stateless) {
       headers['Mcp-Method'] = method;
       if (targetName != null && targetName.isNotEmpty) {
-        headers['Mcp-Name'] = targetName;
+        final safeTargetName = _sanitizeHeaderToken(targetName);
+        if (safeTargetName.isNotEmpty) {
+          headers['Mcp-Name'] = safeTargetName;
+        }
       }
     } else {
       final sessionId = _sessionId;
@@ -1107,6 +1140,13 @@ class McpClient implements McpConnection {
       }
     }
     return headers;
+  }
+
+  static String _sanitizeHeaderToken(String raw) {
+    final cleaned = raw.replaceAll(RegExp(r'[\r\n\x00-\x1F\x7F]+'), '');
+    if (cleaned.isEmpty) return '';
+    final isSafeAscii = cleaned.codeUnits.every((c) => c >= 0x21 && c <= 0x7E);
+    return isSafeAscii ? cleaned : Uri.encodeComponent(cleaned);
   }
 
   Future<T> _withTimeout<T>(
@@ -1136,7 +1176,18 @@ class McpClient implements McpConnection {
       });
       final closeTimeout =
           timeout < _closeRequestTimeout ? timeout : _closeRequestTimeout;
-      final response = await _client.send(request).timeout(closeTimeout);
+      final sendFuture = _client.send(request);
+      final response = await sendFuture.timeout(
+        closeTimeout,
+        onTimeout: () {
+          unawaited(
+            sendFuture
+                .then((lateResp) => lateResp.stream.listen(null).cancel())
+                .catchError((Object _) {}),
+          );
+          throw TimeoutException('MCP session termination timed out');
+        },
+      );
       final subscription = response.stream.listen(null);
       await subscription.cancel();
     } catch (_) {

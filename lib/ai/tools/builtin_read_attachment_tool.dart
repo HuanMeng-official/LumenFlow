@@ -137,6 +137,9 @@ class BuiltInReadAttachmentTool implements AIToolExecutor {
           _isLowSurrogate(text.codeUnitAt(end))) {
         end--;
       }
+      if (end == effectiveStart && effectiveStart + 2 <= total) {
+        end = effectiveStart + 2;
+      }
       final content = text.substring(effectiveStart, end);
       final hasMore = end < total;
 

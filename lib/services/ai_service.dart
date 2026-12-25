@@ -202,16 +202,14 @@ class AIService {
         ),
       if (crossChatRecallHandler != null)
         CrossChatRecallTool(handler: crossChatRecallHandler),
-      if (manager != null)
-        mcpApprovalHandler != null
-            ? GuardedMcpToolExecutor(
-                manager: manager,
-                requestApproval: mcpApprovalHandler,
-                approvalMemory: toolApprovalMemory,
-                conversationId: conversationId,
-                cancellationToken: cancellationToken,
-              )
-            : manager,
+      if (manager != null && mcpApprovalHandler != null)
+        GuardedMcpToolExecutor(
+          manager: manager,
+          requestApproval: mcpApprovalHandler,
+          approvalMemory: toolApprovalMemory,
+          conversationId: conversationId,
+          cancellationToken: cancellationToken,
+        ),
     ]);
   }
 
@@ -245,10 +243,11 @@ class AIService {
     if (_disposed) return null;
 
     if (servers.isEmpty) {
-      await _toolManager?.dispose();
+      final previous = _toolManager;
       _toolManager = null;
       _toolManagerSignature = null;
       _lastToolRefresh = null;
+      await previous?.dispose();
       return null;
     }
 
@@ -279,7 +278,7 @@ class AIService {
       return manager;
     }
 
-    await _toolManager?.dispose();
+    final previousManager = _toolManager;
     final appVersion = _cachedAppVersion ??=
         await _versionService.getAppVersion();
     if (_disposed) return null;
@@ -296,7 +295,12 @@ class AIService {
           ),
           timeout: const Duration(seconds: 8),
         );
-    await manager.refresh();
+    try {
+      await manager.refresh();
+    } catch (_) {
+      await manager.dispose();
+      rethrow;
+    }
     _lastToolRefresh = DateTime.now();
 
     if (_disposed) {
@@ -306,6 +310,9 @@ class AIService {
 
     _toolManager = manager;
     _toolManagerSignature = signature;
+    if (previousManager != null && !identical(previousManager, manager)) {
+      unawaited(previousManager.dispose().catchError((Object _) {}));
+    }
     return manager;
   }
 

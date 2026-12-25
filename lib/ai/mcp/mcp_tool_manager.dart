@@ -72,8 +72,6 @@ class McpToolManager implements CancellableToolExecutor {
 
   Future<void> refresh() async {
     final generation = ++_refreshGeneration;
-    await _disposeConnections();
-    if (generation != _refreshGeneration) return;
 
     final enabled = _servers.where((server) => server.enabled).toList();
     final results = await Future.wait(enabled.map(_connect));
@@ -89,40 +87,89 @@ class McpToolManager implements CancellableToolExecutor {
       return;
     }
 
+    // 在临时映射中原子构建新状态，完成后一次性切换并仅关闭被替换的旧连接，
+    // 避免刷新期间中断健康服务器上的在途工具调用。
+    final nextConnections = <String, McpConnection>{};
+    final nextServerNames = <String, String>{};
+    final nextToolsByPrefixed = <String, McpTool>{};
+    final nextServerByPrefixed = <String, String>{};
+    final nextErrors = <String, String>{};
+    final supersededConnections = <McpConnection>[];
+
     for (final result in results) {
       if (result.error != null) {
-        _errors[result.server.id] = result.error.toString();
+        nextErrors[result.server.id] = result.error.toString();
         continue;
       }
 
       final connection = result.connection;
       if (connection == null) continue;
-      final previous = _connections[result.server.id];
-      if (previous != null && !identical(previous, connection)) {
-        try {
-          await previous.close();
-        } catch (_) {}
+      final duplicate = nextConnections[result.server.id];
+      if (duplicate != null && !identical(duplicate, connection)) {
+        supersededConnections.add(duplicate);
       }
-      _connections[result.server.id] = connection;
-      _serverNamesById[result.server.id] = result.server.name;
+      nextConnections[result.server.id] = connection;
+      nextServerNames[result.server.id] = result.server.name;
 
       for (final tool in result.tools) {
         var prefixed = _prefix(result.server.id, tool.name);
         var attempt = 0;
-        while (_toolsByPrefixedName.containsKey(prefixed)) {
+        while (nextToolsByPrefixed.containsKey(prefixed)) {
           prefixed = _appendHash(
             _prefix(result.server.id, tool.name),
             '${tool.name}#${attempt++}',
           );
         }
-        _toolsByPrefixedName[prefixed] = tool;
-        _serverByPrefixedName[prefixed] = result.server.id;
+        nextToolsByPrefixed[prefixed] = tool;
+        nextServerByPrefixed[prefixed] = result.server.id;
       }
     }
 
-    _definitions = _toolsByPrefixedName.entries
+    if (generation != _refreshGeneration) {
+      for (final connection in nextConnections.values) {
+        try {
+          await connection.close();
+        } catch (_) {}
+      }
+      for (final connection in supersededConnections) {
+        try {
+          await connection.close();
+        } catch (_) {}
+      }
+      return;
+    }
+
+    final previousConnections = List<McpConnection>.of(_connections.values);
+    _connections
+      ..clear()
+      ..addAll(nextConnections);
+    _serverNamesById
+      ..clear()
+      ..addAll(nextServerNames);
+    _toolsByPrefixedName
+      ..clear()
+      ..addAll(nextToolsByPrefixed);
+    _serverByPrefixedName
+      ..clear()
+      ..addAll(nextServerByPrefixed);
+    _errors
+      ..clear()
+      ..addAll(nextErrors);
+    _definitions = nextToolsByPrefixed.entries
         .map((entry) => entry.value.toDefinition(name: entry.key))
         .toList();
+
+    for (final old in <McpConnection>[
+      ...previousConnections,
+      ...supersededConnections,
+    ]) {
+      if (_connections.values.any((active) => identical(active, old))) {
+        continue;
+      }
+      try {
+        await old.close();
+      } catch (_) {}
+    }
   }
 
   Future<_ServerResult> _connect(McpServerConfig server) async {
@@ -179,10 +226,36 @@ class McpToolManager implements CancellableToolExecutor {
     }
 
     final originalName = _toolsByPrefixedName[call.name]?.name ?? call.name;
+    return executeBoundTool(
+      call,
+      serverId: serverId,
+      originalToolName: originalName,
+      cancellationToken: cancellationToken,
+    );
+  }
+
+  /// 按审批阶段锁定的精确 (serverId, originalToolName) 执行外部 MCP 工具，防止刷新期间名称重映射。
+  Future<AIToolResult> executeBoundTool(
+    AIToolCall call, {
+    required String serverId,
+    required String originalToolName,
+    CancellationToken? cancellationToken,
+  }) async {
+    cancellationToken?.throwIfCancelled();
+
+    final connection = _connections[serverId];
+    if (connection == null) {
+      return AIToolResult(
+        toolCallId: call.id,
+        name: call.name,
+        content: 'MCP server not connected: $serverId',
+        isError: true,
+      );
+    }
 
     try {
       final result = await connection.callTool(
-        originalName,
+        originalToolName,
         call.arguments,
         cancellationToken: cancellationToken,
       );

@@ -278,7 +278,8 @@ class SkillParser {
     );
   }
 
-  static bool isValidSkillId(String id) => _validSlugPattern.hasMatch(id);
+  static bool isValidSkillId(String id) =>
+      _validSlugPattern.hasMatch(id) && !_windowsReservedSegment.hasMatch(id);
 
   /// 将任意技能名称转换为跨平台安全目录名。
   static String buildSkillId(String name) {
@@ -291,7 +292,7 @@ class SkillParser {
       final truncated =
           sanitized.length > 48 ? sanitized.substring(0, 48) : sanitized;
       final cleaned = truncated.replaceAll(RegExp(r'[-_]+$'), '');
-      if (cleaned.isNotEmpty && _validSlugPattern.hasMatch(cleaned)) {
+      if (cleaned.isNotEmpty && isValidSkillId(cleaned)) {
         return cleaned;
       }
     }

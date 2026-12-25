@@ -292,6 +292,9 @@ class BuiltInSkillTool implements AIToolExecutor {
         text.codeUnitAt(end) <= 0xDFFF) {
       end--;
     }
+    if (end == effectiveStart && effectiveStart + 2 <= total) {
+      end = effectiveStart + 2;
+    }
     return (start: effectiveStart, end: end);
   }
 

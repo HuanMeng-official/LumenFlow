@@ -29,19 +29,119 @@ class ShellCommandRequest {
   bool get isDestructive => isDestructiveShellCommand(command);
 }
 
-final RegExp _shellMetaCharsPattern = RegExp(r'[;&|`><\r\n]|\$\(|\$\{');
-final RegExp _destructiveShellCommandPattern = RegExp(
-  r'(?:^|\s)(?:rm|rmdir|del|erase|rd|remove-item|ri|mv|move-item|cp|copy-item|chmod|chown|icacls|takeown|sudo|su|doas|curl|wget|invoke-webrequest|invoke-restmethod|iwr|irm|powershell|pwsh|cmd(?:\.exe)?|bash|sh|zsh|python\d*|node|npm|npx|pip\d*|cargo|reg|regedit|net|netsh|sc|schtasks|at|crontab|systemctl|service|shutdown|reboot|halt|kill|pkill|killall|taskkill|stop-process|dd|mkfs|fdisk|diskpart|format|setx|export|set-content|out-file|add-content|new-item|tee|git\s+(?:push|reset|clean|checkout|rebase|merge|commit|add|rm|branch\s+-[dD]|config)|docker|kubectl)\b',
-  caseSensitive: false,
+final RegExp _shellForbiddenAutoApproveChars = RegExp(
+  r'''[;&|`><\r\n$\(\)\{\}\[\]'"\\\u2028\u2029\x00-\x1F\x7F]''',
 );
 
-/// 判断 Shell 命令是否具有潜在破坏性、写入副作用、网络外连或复合元字符。
+const Set<String> _safeReadOnlyShellCommands = <String>{
+  'ls',
+  'dir',
+  'pwd',
+  'get-location',
+  'gl',
+  'date',
+  'get-date',
+  'get-childitem',
+  'gci',
+  'echo',
+  'write-output',
+  'whoami',
+  'hostname',
+  'uname',
+  'which',
+  'where',
+  'get-command',
+};
+
+const Set<String> _safeReadOnlyGitSubcommands = <String>{
+  'status',
+  'log',
+  'diff',
+  'show',
+  'rev-parse',
+  '--version',
+};
+
+const Set<String> _unsafeGitFlags = <String>{
+  '-c',
+  '-C',
+  '--git-dir',
+  '--work-tree',
+  '--exec-path',
+  '--upload-pack',
+  '--receive-pack',
+  '--ext-diff',
+  '--output',
+};
+
+/// 判断 Shell 命令是否需要强制逐条人工确认（非严格只读白名单命令一律按高危/破坏性处理）。
+///
+/// 采用白名单反转策略：仅当命令不含任何元字符、引号、转义、路径分隔符与 Unicode 行分隔符，
+/// 且首词命中显式只读白名单（对 git 进一步校验只读子命令与安全参数）时返回 false，
+/// 其余所有命令一律返回 true，禁止走「本对话允许此工具」自动放行。
 bool isDestructiveShellCommand(String command) {
   final trimmed = command.trim();
   if (trimmed.isEmpty) return true;
-  if (_shellMetaCharsPattern.hasMatch(trimmed)) return true;
-  if (_destructiveShellCommandPattern.hasMatch(trimmed)) return true;
-  return false;
+  if (_shellForbiddenAutoApproveChars.hasMatch(trimmed)) return true;
+
+  final tokens = trimmed
+      .split(RegExp(r'\s+'))
+      .where((t) => t.isNotEmpty)
+      .toList(growable: false);
+  if (tokens.isEmpty) return true;
+
+  final executable = tokens.first;
+  // 拒绝带路径前缀、驱动器号或静态类型调用的命令（如 /bin/rm、./run.sh、C:\...）。
+  if (executable.contains('/') ||
+      executable.contains('\\') ||
+      executable.contains(':')) {
+    return true;
+  }
+
+  final lowerExe = executable.toLowerCase();
+  if (_safeReadOnlyShellCommands.contains(lowerExe)) {
+    return false;
+  }
+
+  if (lowerExe == 'git') {
+    if (tokens.length < 2) return true;
+    final sub = tokens[1].toLowerCase();
+    if (!_safeReadOnlyGitSubcommands.contains(sub)) {
+      if (sub == 'branch') {
+        // 仅允许无修改参数地查看分支列表。
+        for (var i = 2; i < tokens.length; i++) {
+          final arg = tokens[i];
+          final lowerArg = arg.toLowerCase();
+          if (lowerArg == '-d' ||
+              lowerArg == '-m' ||
+              lowerArg == '-c' ||
+              lowerArg == '-f' ||
+              lowerArg.startsWith('--delete') ||
+              lowerArg.startsWith('--move') ||
+              lowerArg.startsWith('--copy') ||
+              lowerArg.startsWith('--force') ||
+              lowerArg.startsWith('--set-upstream') ||
+              lowerArg.startsWith('--unset-upstream') ||
+              !arg.startsWith('-')) {
+            return true;
+          }
+        }
+        return false;
+      }
+      return true;
+    }
+    for (var i = 2; i < tokens.length; i++) {
+      final arg = tokens[i];
+      final flagName = arg.contains('=') ? arg.substring(0, arg.indexOf('=')) : arg;
+      if (_unsafeGitFlags.contains(flagName) ||
+          _unsafeGitFlags.contains(flagName.toLowerCase())) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  return true;
 }
 
 /// 每次执行命令前由 UI 弹出的用户确认回调。
@@ -71,7 +171,7 @@ typedef ShellProcessKiller = Future<void> Function(
 /// 2. Windows 仅允许 PowerShell 7+ (pwsh) 与 Git Bash (git_bash)。
 /// 3. 每次执行前必须经过 [requestApproval] 获得用户明确允许，再通过 Process.start 启动。
 /// 4. 绑定 [CancellationToken]、执行超时上限与输出字节截断，防止僵死进程或内存溢出。
-class BuiltInShellTool implements AIToolExecutor {
+class BuiltInShellTool implements CancellableToolExecutor {
   BuiltInShellTool({
     required this.environment,
     required this.requestApproval,
@@ -236,7 +336,16 @@ class BuiltInShellTool implements AIToolExecutor {
   }
 
   @override
-  Future<AIToolResult> execute(AIToolCall call) async {
+  Future<AIToolResult> execute(AIToolCall call) {
+    return executeCancellable(call, cancellationToken: cancellationToken);
+  }
+
+  @override
+  Future<AIToolResult> executeCancellable(
+    AIToolCall call, {
+    CancellationToken? cancellationToken,
+  }) async {
+    final effectiveToken = cancellationToken ?? this.cancellationToken;
     if (!environment.isSupported) {
       return AIToolResult(
         toolCallId: call.id,
@@ -293,7 +402,7 @@ class BuiltInShellTool implements AIToolExecutor {
     );
     final timeout = Duration(seconds: timeoutSeconds);
 
-    cancellationToken?.throwIfCancelled();
+    effectiveToken?.throwIfCancelled();
 
     final request = ShellCommandRequest(
       shell: shell,
@@ -322,7 +431,7 @@ class BuiltInShellTool implements AIToolExecutor {
         );
       }
 
-      cancellationToken?.throwIfCancelled();
+      effectiveToken?.throwIfCancelled();
 
       if (decision == ToolApprovalDecision.deny) {
         return AIToolResult(
@@ -340,12 +449,17 @@ class BuiltInShellTool implements AIToolExecutor {
       }
     }
 
-    return _runApprovedProcess(call: call, request: request);
+    return _runApprovedProcess(
+      call: call,
+      request: request,
+      effectiveToken: effectiveToken,
+    );
   }
 
   Future<AIToolResult> _runApprovedProcess({
     required AIToolCall call,
     required ShellCommandRequest request,
+    CancellationToken? effectiveToken,
   }) async {
     Process process;
     try {
@@ -397,8 +511,8 @@ class BuiltInShellTool implements AIToolExecutor {
       unawaited(terminateProcess());
     });
 
-    if (cancellationToken != null) {
-      removeCancelListener = cancellationToken!.addListener(() {
+    if (effectiveToken != null) {
+      removeCancelListener = effectiveToken.addListener(() {
         cancelled = true;
         unawaited(terminateProcess());
       });
@@ -422,7 +536,7 @@ class BuiltInShellTool implements AIToolExecutor {
       ]).catchError((_) => const <void>[]);
     }
 
-    if (cancelled || (cancellationToken?.isCancelled ?? false)) {
+    if (cancelled || (effectiveToken?.isCancelled ?? false)) {
       throw const AIError(
         type: AIErrorType.cancelled,
         message: 'Request cancelled',
@@ -502,24 +616,37 @@ class _BoundedByteCollector {
 
   String decode() {
     if (_bytes.isEmpty) return '';
-    // 若在 maxOutputBytes 边界截断，先剥离末尾可能被劈开的不完整 UTF-8 尾字节（最多 3 字节），
-    // 防止误触发 FormatException 回退到 Windows CP1252/GBK 造成整段中文输出乱码。
+    // 若在 maxOutputBytes 边界截断，先检查末尾 UTF-8 序列是否完整；
+    // 仅在不完整时剥离残缺尾序列，避免误裁剪完整的 4 字节 UTF-8 字符（如 Emoji）触发乱码回退。
     var sliceEnd = _bytes.length;
-    if (truncated) {
-      var trim = 0;
-      while (trim < 3 && sliceEnd > 0) {
-        final b = _bytes[sliceEnd - 1];
-        if ((b & 0xC0) == 0x80) {
-          // UTF-8 续字节 10xxxxxx
-          sliceEnd--;
-          trim++;
-        } else if ((b & 0x80) != 0) {
-          // UTF-8 多字节起始字节 11xxxxxx（无足够续字节）
-          sliceEnd--;
-          break;
+    if (truncated && sliceEnd > 0) {
+      var contCount = 0;
+      var idx = sliceEnd - 1;
+      while (idx >= 0 && contCount < 3 && (_bytes[idx] & 0xC0) == 0x80) {
+        contCount++;
+        idx--;
+      }
+      if (idx >= 0) {
+        final lead = _bytes[idx];
+        final int expectedLen;
+        if ((lead & 0x80) == 0) {
+          expectedLen = 1;
+        } else if ((lead & 0xE0) == 0xC0) {
+          expectedLen = 2;
+        } else if ((lead & 0xF0) == 0xE0) {
+          expectedLen = 3;
+        } else if ((lead & 0xF8) == 0xF0) {
+          expectedLen = 4;
         } else {
-          break;
+          // 孤立续字节或非法首字节，裁剪掉这部分尾部字节。
+          expectedLen = -1;
         }
+        final actualLen = sliceEnd - idx;
+        if (expectedLen < 0 || actualLen < expectedLen) {
+          sliceEnd = idx;
+        }
+      } else {
+        sliceEnd = 0;
       }
     }
     final view = sliceEnd == _bytes.length ? _bytes : _bytes.sublist(0, sliceEnd);

@@ -408,25 +408,49 @@ class WindowsComputerUseFfi {
             _mouseEvent(_mouseEventWheel, 0, 0, -delta, 0);
         }
       case ComputerUseActionType.typeText:
-        _typeUnicode(action.text ?? '');
+        await _typeUnicode(
+          action.text ?? '',
+          cancellationToken: cancellationToken,
+        );
         if (action.pressEnter) {
           await Future<void>.delayed(const Duration(milliseconds: 25));
           _sendVirtualKey(0x0D, keyUp: false);
           _sendVirtualKey(0x0D, keyUp: true);
         }
       case ComputerUseActionType.keyPress:
-        final vk = _resolveVirtualKey(action.key ?? '');
+        final rawKey = (action.key ?? '').trim();
+        final vk = _resolveVirtualKey(rawKey);
         if (vk > 0) {
           _sendVirtualKey(vk, keyUp: false);
           _sendVirtualKey(vk, keyUp: true);
+        } else if (rawKey.runes.length == 1) {
+          await _typeUnicode(rawKey, cancellationToken: cancellationToken);
         } else {
-          _typeUnicode(action.key ?? '');
+          return ComputerUseActionOutcome(
+            ok: false,
+            message: 'Unsupported key_press key on Windows: "$rawKey".',
+            screenWidth: screenW,
+            screenHeight: screenH,
+            imageWidth: imgW,
+            imageHeight: imgH,
+          );
         }
       case ComputerUseActionType.hotkey:
-        final vks = <int>[
-          for (final k in action.keys)
-            if (_resolveVirtualKey(k) > 0) _resolveVirtualKey(k),
-        ];
+        final vks = <int>[];
+        for (final k in action.keys) {
+          final vk = _resolveVirtualKey(k);
+          if (vk <= 0) {
+            return ComputerUseActionOutcome(
+              ok: false,
+              message: 'Unsupported hotkey key on Windows: "$k".',
+              screenWidth: screenW,
+              screenHeight: screenH,
+              imageWidth: imgW,
+              imageHeight: imgH,
+            );
+          }
+          vks.add(vk);
+        }
         final pressed = <int>[];
         try {
           for (final vk in vks) {
@@ -549,7 +573,10 @@ class WindowsComputerUseFfi {
     }
   }
 
-  void _typeUnicode(String text) {
+  Future<void> _typeUnicode(
+    String text, {
+    CancellationToken? cancellationToken,
+  }) async {
     if (text.isEmpty) return;
     final is64 = sizeOf<IntPtr>() == 8;
     final structSize = is64 ? 40 : 28;
@@ -558,11 +585,14 @@ class WindowsComputerUseFfi {
     try {
       final bytes = ptr.asTypedList(structSize * 2);
       final bd = ByteData.sublistView(bytes);
+      var sent = 0;
       for (final unit in text.codeUnits) {
+        cancellationToken?.throwIfCancelled();
         if (unit == 0x0D) continue;
         if (unit == 0x0A) {
           _sendVirtualKey(0x0D, keyUp: false);
           _sendVirtualKey(0x0D, keyUp: true);
+          sent++;
           continue;
         }
         bytes.fillRange(0, bytes.length, 0);
@@ -581,6 +611,10 @@ class WindowsComputerUseFfi {
           Endian.little,
         );
         _sendInput(2, ptr, structSize);
+        sent++;
+        if (sent % 32 == 0) {
+          await Future<void>.delayed(Duration.zero);
+        }
       }
     } finally {
       _free(ptr);
