@@ -80,10 +80,14 @@ class PhoneLinkClient {
 
   final Map<String, _RemoteChatRun> _activeStreams = {};
   Future<void> _wsSendQueue = Future<void>.value();
+  Future<void>? _inFlightConnect;
   Future<void>? _inFlightReconnect;
+  final PhoneLinkReplayGuard _envelopeReplayGuard = PhoneLinkReplayGuard();
   ShellApprovalCallback? _remoteShellApprovalHandler;
   McpApprovalCallback? _remoteMcpApprovalHandler;
   ComputerUseApprovalCallback? _remoteComputerUseApprovalHandler;
+
+  static const int _maxWsFrameChars = 64 * 1024 * 1024;
 
   // 超过 256 KB 的会话增量同步自动改走加密 HTTP 接口，避免大归档阻塞 WebSocket 实时对话通道。
   static const int _wsSyncInlineThresholdBytes = 256 * 1024;
@@ -138,6 +142,17 @@ class PhoneLinkClient {
     final clientPublicKey = await PhoneLinkCrypto.extractPublicKeyBase64(
       clientKeyPair,
     );
+    final clientNonce = PhoneLinkCrypto.generateRandomToken(byteLength: 16);
+    final authKey = await PhoneLinkCrypto.derivePairingAuthKey(
+      pairingCode: cleanCode,
+      clientNonce: clientNonce,
+    );
+    final codeProof = await PhoneLinkCrypto.computeClientPairingProof(
+      authKey: authKey,
+      clientPublicKey: clientPublicKey,
+      deviceId: deviceId,
+      clientNonce: clientNonce,
+    );
 
     final uri = Uri(
       scheme: 'http',
@@ -153,10 +168,11 @@ class PhoneLinkClient {
             uri,
             headers: const {'content-type': 'application/json'},
             body: jsonEncode(<String, dynamic>{
-              'code': cleanCode,
               'deviceId': deviceId,
               'deviceName': deviceName,
               'clientPublicKey': clientPublicKey,
+              'clientNonce': clientNonce,
+              'codeProof': codeProof,
             }),
           )
           .timeout(const Duration(seconds: 10));
@@ -177,20 +193,44 @@ class PhoneLinkClient {
 
     final decoded = jsonDecode(resp.body) as Map<String, dynamic>;
     final serverPublicKey = decoded['serverPublicKey']?.toString() ?? '';
+    final serverProof = decoded['serverProof']?.toString() ?? '';
     final encryptedBundle = decoded['encryptedBundle'];
-    if (serverPublicKey.isEmpty || encryptedBundle is! Map) {
+    if (!PhoneLinkCrypto.isValidX25519PublicKeyBase64(serverPublicKey) ||
+        serverProof.isEmpty ||
+        encryptedBundle is! Map) {
       throw const PhoneLinkException('Invalid pairing response from host.');
+    }
+
+    final expectedServerProof = await PhoneLinkCrypto.computeServerPairingProof(
+      authKey: authKey,
+      serverPublicKey: serverPublicKey,
+      clientPublicKey: clientPublicKey,
+      clientNonce: clientNonce,
+    );
+    if (!PhoneLinkCrypto.constantTimeEquals(serverProof, expectedServerProof)) {
+      throw const PhoneLinkException('Host pairing verification failed.');
     }
 
     final sharedSecret = await PhoneLinkCrypto.deriveSharedSecretBase64(
       localKeyPair: clientKeyPair,
       remotePublicKeyBase64: serverPublicKey,
       pairingCode: cleanCode,
+      transcriptSalt: '$clientNonce|$clientPublicKey|$serverPublicKey',
     );
     final bundle = await PhoneLinkCrypto.decryptJson(
       encryptedBundle.cast<String, dynamic>(),
       sharedSecret,
+      aad: PhoneLinkCrypto.buildFrameAad(
+        direction: 's2c',
+        endpoint: '/api/v1/pair',
+        deviceId: deviceId,
+      ),
     );
+
+    final authToken = bundle['authToken']?.toString().trim() ?? '';
+    if (authToken.isEmpty) {
+      throw const PhoneLinkException('Host returned empty auth token.');
+    }
 
     final config = PairedHostConfig(
       hostId: bundle['hostId']?.toString() ?? '',
@@ -198,7 +238,7 @@ class PhoneLinkClient {
       host: trimmedHost,
       port: port,
       deviceId: deviceId,
-      authToken: bundle['authToken']?.toString() ?? '',
+      authToken: authToken,
       sharedSecretBase64: sharedSecret,
       pairedAt: DateTime.now(),
     );
@@ -206,7 +246,7 @@ class PhoneLinkClient {
     return config;
   }
 
-  /// 建立到已配对电脑端的加密 WebSocket 长连接。
+  /// 建立到已配对电脑端的加密 WebSocket 长连接（串行化防并发泄漏连接与定时器）。
   Future<void> connect([
     PairedHostConfig? config,
     bool preserveActiveStreams = false,
@@ -222,17 +262,54 @@ class PhoneLinkClient {
     }
     _hostConfig = target;
 
+    final inFlight = _inFlightConnect;
+    if (inFlight != null) {
+      await inFlight;
+      if (isConnected) return;
+    }
+
+    final future = _connectUnlocked(
+      target,
+      preserveActiveStreams: preserveActiveStreams,
+    );
+    _inFlightConnect = future;
+    try {
+      await future;
+    } finally {
+      if (identical(_inFlightConnect, future)) {
+        _inFlightConnect = null;
+      }
+    }
+  }
+
+  Future<void> _connectUnlocked(
+    PairedHostConfig target, {
+    required bool preserveActiveStreams,
+  }) async {
     await _closeSocketOnly(failActiveStreams: !preserveActiveStreams);
     _setState(PhoneLinkConnectionState.connecting);
 
     try {
+      final headers = await _authHeaders(
+        target,
+        method: 'GET',
+        path: '/api/v1/ws',
+      );
       final ws = await WebSocket.connect(
         target.wsUri('/api/v1/ws').toString(),
-        headers: _authHeaders(target),
+        headers: headers,
       ).timeout(const Duration(seconds: 8));
       ws.pingInterval = const Duration(seconds: 15);
 
+      // 防御性清理可能存在的旧定时器/连接
+      _heartbeatTimer?.cancel();
+      _heartbeatTimer = null;
+      final oldWs = _socket;
       _socket = ws;
+      if (oldWs != null && oldWs != ws) {
+        unawaited(oldWs.close().catchError((Object _) {}));
+      }
+
       _setState(PhoneLinkConnectionState.connected);
 
       _heartbeatTimer = Timer.periodic(const Duration(seconds: 15), (_) {
@@ -247,7 +324,7 @@ class PhoneLinkClient {
       var receiveQueue = Future<void>.value();
       ws.listen(
         (dynamic raw) {
-          if (raw is! String) return;
+          if (raw is! String || raw.length > _maxWsFrameChars) return;
           receiveQueue = receiveQueue
               .then((_) => _handleWsFrame(raw))
               .catchError((Object _) {});
@@ -305,8 +382,13 @@ class PhoneLinkClient {
 
   Future<PhoneLinkHostCapabilities> fetchHostCapabilities() async {
     final config = _requireConfig();
+    final headers = await _authHeaders(
+      config,
+      method: 'GET',
+      path: '/api/v1/status',
+    );
     final resp = await _httpClient
-        .get(config.httpUri('/api/v1/status'), headers: _authHeaders(config))
+        .get(config.httpUri('/api/v1/status'), headers: headers)
         .timeout(const Duration(seconds: 8));
     if (resp.statusCode != HttpStatus.ok) {
       throw PhoneLinkException(
@@ -314,18 +396,29 @@ class PhoneLinkClient {
         statusCode: resp.statusCode,
       );
     }
-    final map = jsonDecode(resp.body) as Map<String, dynamic>;
+    final decoded = jsonDecode(resp.body) as Map<String, dynamic>;
+    final map = await PhoneLinkCrypto.decryptJson(
+      decoded,
+      config.sharedSecretBase64,
+      aad: PhoneLinkCrypto.buildFrameAad(
+        direction: 's2c',
+        endpoint: '/api/v1/status',
+        deviceId: config.deviceId,
+      ),
+    );
     return PhoneLinkHostCapabilities.fromJson(map);
   }
 
   /// 从电脑端拉取加密整库备份并还原到手机本地。
   Future<FullBackupRestoreResult> pullFullSyncFromHost() async {
     final config = _requireConfig();
+    final headers = await _authHeaders(
+      config,
+      method: 'GET',
+      path: '/api/v1/sync/backup',
+    );
     final resp = await _httpClient
-        .get(
-          config.httpUri('/api/v1/sync/backup'),
-          headers: _authHeaders(config),
-        )
+        .get(config.httpUri('/api/v1/sync/backup'), headers: headers)
         .timeout(const Duration(minutes: 2));
     if (resp.statusCode != HttpStatus.ok) {
       throw PhoneLinkException(
@@ -335,10 +428,12 @@ class PhoneLinkClient {
     }
     final passphrase = await PhoneLinkCrypto.deriveBackupPassphrase(
       config.sharedSecretBase64,
+      purpose: 'download',
     );
     return _fullBackupService.importFullBackup(
       resp.bodyBytes,
       passphrase: passphrase,
+      requireEncrypted: true,
     );
   }
 
@@ -347,15 +442,21 @@ class PhoneLinkClient {
     final config = _requireConfig();
     final passphrase = await PhoneLinkCrypto.deriveBackupPassphrase(
       config.sharedSecretBase64,
+      purpose: 'upload',
     );
     final exported = await _fullBackupService.exportFullBackup(
       passphrase: passphrase,
+    );
+    final headers = await _authHeaders(
+      config,
+      method: 'POST',
+      path: '/api/v1/sync/backup',
     );
     final resp = await _httpClient
         .post(
           config.httpUri('/api/v1/sync/backup'),
           headers: <String, String>{
-            ..._authHeaders(config),
+            ...headers,
             'content-type': 'application/octet-stream',
           },
           body: exported.bytes,
@@ -387,14 +488,28 @@ class PhoneLinkClient {
           : Uint8List.fromList(archiveBytes),
     );
     final envelope = await PhoneLinkCrypto.encryptJson(
-      <String, dynamic>{'archiveBase64': archiveBase64},
+      <String, dynamic>{
+        'archiveBase64': archiveBase64,
+        '_ts': DateTime.now().millisecondsSinceEpoch,
+        '_nonce': PhoneLinkCrypto.generateRandomToken(byteLength: 12),
+      },
       config.sharedSecretBase64,
+      aad: PhoneLinkCrypto.buildFrameAad(
+        direction: 'c2s',
+        endpoint: '/api/v1/handoff',
+        deviceId: config.deviceId,
+      ),
+    );
+    final headers = await _authHeaders(
+      config,
+      method: 'POST',
+      path: '/api/v1/handoff',
     );
     final resp = await _httpClient
         .post(
           config.httpUri('/api/v1/handoff'),
           headers: <String, String>{
-            ..._authHeaders(config),
+            ...headers,
             'content-type': 'application/json',
           },
           body: jsonEncode(envelope),
@@ -460,14 +575,26 @@ class PhoneLinkClient {
       <String, dynamic>{
         'archiveBase64': archiveBase64,
         'openPrompt': openPrompt,
+        '_ts': DateTime.now().millisecondsSinceEpoch,
+        '_nonce': PhoneLinkCrypto.generateRandomToken(byteLength: 12),
       },
       config.sharedSecretBase64,
+      aad: PhoneLinkCrypto.buildFrameAad(
+        direction: 'c2s',
+        endpoint: '/api/v1/handoff',
+        deviceId: config.deviceId,
+      ),
+    );
+    final headers = await _authHeaders(
+      config,
+      method: 'POST',
+      path: '/api/v1/handoff',
     );
     final resp = await _httpClient
         .post(
           config.httpUri('/api/v1/handoff'),
           headers: <String, String>{
-            ..._authHeaders(config),
+            ...headers,
             'content-type': 'application/json',
           },
           body: jsonEncode(envelope),
@@ -610,7 +737,7 @@ class PhoneLinkClient {
       _activeStreams[requestId] = run;
 
       try {
-        await _sendEncryptedWs(startPayload);
+        await _sendEncryptedWs(startPayload, throwOnClosed: true);
       } catch (e) {
         _activeStreams.remove(requestId);
         removeCancelListener?.call();
@@ -677,7 +804,22 @@ class PhoneLinkClient {
       final message = await PhoneLinkCrypto.decryptJson(
         decoded.cast<String, dynamic>(),
         config.sharedSecretBase64,
+        aad: PhoneLinkCrypto.buildFrameAad(
+          direction: 's2c',
+          endpoint: '/api/v1/ws',
+          deviceId: config.deviceId,
+        ),
       );
+      final tsRaw = message['_ts'];
+      final nonce = message['_nonce']?.toString() ?? '';
+      if (tsRaw is! num ||
+          nonce.length < 8 ||
+          !_envelopeReplayGuard.acceptNonce(
+            '${config.deviceId}:ws:$nonce',
+            tsRaw.toInt(),
+          )) {
+        return;
+      }
       final type = message['type']?.toString() ?? '';
 
       switch (type) {
@@ -939,21 +1081,45 @@ class PhoneLinkClient {
     } catch (_) {}
   }
 
-  Future<void> _sendEncryptedWs(Map<String, dynamic> payload) {
+  Future<void> _sendEncryptedWs(
+    Map<String, dynamic> payload, {
+    bool throwOnClosed = false,
+  }) {
     final next = _wsSendQueue.then((_) async {
       final ws = _socket;
       final config = _hostConfig;
       if (ws == null || ws.readyState != WebSocket.open || config == null) {
+        if (throwOnClosed) {
+          throw const PhoneLinkException('Connection to desktop host closed.');
+        }
         return;
       }
+      final stamped = <String, dynamic>{
+        ...payload,
+        '_ts': DateTime.now().millisecondsSinceEpoch,
+        '_nonce': PhoneLinkCrypto.generateRandomToken(byteLength: 12),
+      };
       final envelope = await PhoneLinkCrypto.encryptJson(
-        payload,
+        stamped,
         config.sharedSecretBase64,
+        aad: PhoneLinkCrypto.buildFrameAad(
+          direction: 'c2s',
+          endpoint: '/api/v1/ws',
+          deviceId: config.deviceId,
+        ),
       );
-      if (!identical(_socket, ws) || ws.readyState != WebSocket.open) return;
+      if (!identical(_socket, ws) || ws.readyState != WebSocket.open) {
+        if (throwOnClosed) {
+          throw const PhoneLinkException('Connection to desktop host closed.');
+        }
+        return;
+      }
       try {
         ws.add(jsonEncode(envelope));
       } catch (_) {
+        if (throwOnClosed) {
+          throw const PhoneLinkException('Connection to desktop host closed.');
+        }
         // Socket closed while sending; disconnect handler will recover/notify.
       }
     });
@@ -1013,7 +1179,7 @@ class PhoneLinkClient {
           continue;
         }
         if (!_activeStreams.containsKey(run.requestId)) continue;
-        await _sendEncryptedWs(run.startPayload);
+        await _sendEncryptedWs(run.startPayload, throwOnClosed: true);
       }
     } catch (_) {
       for (final run in runs) {
@@ -1052,10 +1218,17 @@ class PhoneLinkClient {
     return config;
   }
 
-  Map<String, String> _authHeaders(PairedHostConfig config) => <String, String>{
-    HttpHeaders.authorizationHeader: 'Bearer ${config.authToken}',
-    'x-lumenflow-device-id': config.deviceId,
-  };
+  Future<Map<String, String>> _authHeaders(
+    PairedHostConfig config, {
+    required String method,
+    required String path,
+  }) => PhoneLinkCrypto.buildSignedAuthHeaders(
+    method: method,
+    path: path,
+    deviceId: config.deviceId,
+    authToken: config.authToken,
+    sharedSecretBase64: config.sharedSecretBase64,
+  );
 
   void _setState(PhoneLinkConnectionState next) {
     if (_state == next) return;

@@ -151,11 +151,12 @@ class BackgroundComputeWorker {
   /// 在常驻 Worker Isolate 中使用 AES-256-GCM 加密 Phone Link JSON 载荷。
   Future<Map<String, dynamic>> encryptPhoneLinkJson(
     Map<String, dynamic> payload,
-    String sharedSecretBase64,
-  ) async {
+    String sharedSecretBase64, {
+    String? aad,
+  }) async {
     final result = await _call<Map<Object?, Object?>>(
       'phone_link_encrypt',
-      <Object?>[payload, sharedSecretBase64],
+      <Object?>[payload, sharedSecretBase64, aad],
     );
     return result.cast<String, dynamic>();
   }
@@ -165,11 +166,12 @@ class BackgroundComputeWorker {
     String n,
     String c,
     String m,
-    String sharedSecretBase64,
-  ) async {
+    String sharedSecretBase64, {
+    String? aad,
+  }) async {
     final result = await _call<Map<Object?, Object?>>(
       'phone_link_decrypt',
-      <Object?>[n, c, m, sharedSecretBase64],
+      <Object?>[n, c, m, sharedSecretBase64, aad],
     );
     return result.cast<String, dynamic>();
   }
@@ -310,6 +312,10 @@ void _workerMain(SendPort hostPort) {
       case 'phone_link_encrypt':
         final payload = (args[0] as Map).cast<String, dynamic>();
         final secretBase64 = args[1] as String;
+        final aadText = args.length > 2 ? args[2] as String? : null;
+        final aadBytes = aadText != null && aadText.isNotEmpty
+            ? utf8.encode(aadText)
+            : const <int>[];
         final plaintext = utf8.encode(jsonEncode(payload));
         final secretKey = secretKeyFor(secretBase64);
         final nonce = List<int>.generate(
@@ -321,6 +327,7 @@ void _workerMain(SendPort hostPort) {
           plaintext,
           secretKey: secretKey,
           nonce: nonce,
+          aad: aadBytes,
         );
         return <String, dynamic>{
           'n': base64Encode(box.nonce),
@@ -333,12 +340,26 @@ void _workerMain(SendPort hostPort) {
         final c = args[1] as String;
         final m = args[2] as String;
         final secretBase64 = args[3] as String;
+        final aadText = args.length > 4 ? args[4] as String? : null;
+        final aadBytes = aadText != null && aadText.isNotEmpty
+            ? utf8.encode(aadText)
+            : const <int>[];
         final nonce = base64Decode(n);
         final cipherText = base64Decode(c);
         final macBytes = base64Decode(m);
+        if (nonce.length != 12) {
+          throw const FormatException('Invalid Phone Link AES-GCM nonce length');
+        }
+        if (macBytes.length != 16) {
+          throw const FormatException('Invalid Phone Link AES-GCM MAC length');
+        }
         final secretKey = secretKeyFor(secretBase64);
         final box = SecretBox(cipherText, nonce: nonce, mac: Mac(macBytes));
-        final clearBytes = await aesGcm.decrypt(box, secretKey: secretKey);
+        final clearBytes = await aesGcm.decrypt(
+          box,
+          secretKey: secretKey,
+          aad: aadBytes,
+        );
         final decoded = jsonDecode(utf8.decode(clearBytes));
         if (decoded is! Map) {
           throw const FormatException('Encrypted Phone Link payload is not a JSON object');

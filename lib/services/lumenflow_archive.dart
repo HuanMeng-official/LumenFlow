@@ -303,15 +303,25 @@ class LumenflowArchive {
   static Future<LumenflowArchive> readAsync(
     List<int> bytes, {
     String? passphrase,
+    bool requireEncrypted = false,
   }) async {
     if (passphrase == null) {
+      if (requireEncrypted) {
+        throw const LumenflowPassphraseRequiredException(
+          'Encrypted lumenflow archive required',
+        );
+      }
       return BackgroundComputeWorker.instance.readLumenflowArchive(bytes);
     }
 
     final uint8 = bytes is Uint8List ? bytes : Uint8List.fromList(bytes);
     final transferable = TransferableTypedData.fromList(<Uint8List>[uint8]);
     final raw = await Isolate.run<List<Object?>>(
-      () => _readEncryptedInIsolate(transferable, passphrase),
+      () => _readEncryptedInIsolate(
+        transferable,
+        passphrase,
+        requireEncrypted: requireEncrypted,
+      ),
     );
     final manifest = raw[0] as LumenflowManifest;
     final rawFiles = raw[1] as List<Object?>;
@@ -329,12 +339,18 @@ class LumenflowArchive {
 
   static Future<List<Object?>> _readEncryptedInIsolate(
     TransferableTypedData transferable,
-    String passphrase,
-  ) async {
+    String passphrase, {
+    required bool requireEncrypted,
+  }) async {
     final bytes = transferable.materialize().asUint8List();
     final container = _readRawContainer(bytes);
     final LumenflowArchive resolved;
     if (!container.manifest.isEncrypted) {
+      if (requireEncrypted) {
+        throw const LumenflowPassphraseRequiredException(
+          'Encrypted lumenflow archive required',
+        );
+      }
       resolved = container;
     } else {
       final encryption = container.manifest.encryption!;
@@ -358,16 +374,13 @@ class LumenflowArchive {
       }
 
       final mergedManifest = LumenflowManifest(
-        type: container.manifest.type,
-        created: container.manifest.created,
-        appVersion: container.manifest.appVersion,
-        title: container.manifest.title,
-        language: container.manifest.language,
-        containsSecrets:
-            container.manifest.containsSecrets || inner.manifest.containsSecrets,
-        includesCharacter:
-            container.manifest.includesCharacter ||
-            inner.manifest.includesCharacter,
+        type: inner.manifest.type,
+        created: inner.manifest.created,
+        appVersion: inner.manifest.appVersion,
+        title: inner.manifest.title,
+        language: inner.manifest.language,
+        containsSecrets: inner.manifest.containsSecrets,
+        includesCharacter: inner.manifest.includesCharacter,
         archiveVersion: container.manifest.archiveVersion,
         encryption: encryption,
         files: inner.manifest.files,
@@ -391,11 +404,11 @@ class LumenflowArchive {
 
   static ({LumenflowManifest manifest, Map<String, ArchiveFile> archiveFiles})
   _decodeContainerHeader(List<int> bytes) {
-    if (bytes.length < 2 || bytes[0] != 0x50 || bytes[1] != 0x4B) {
-      _throwNotArchive(bytes);
-    }
     if (bytes.length > _maxTotalBytes) {
       throw const FormatException('Lumenflow archive is too large');
+    }
+    if (bytes.length < 2 || bytes[0] != 0x50 || bytes[1] != 0x4B) {
+      _throwNotArchive(bytes);
     }
 
     _preflightValidateZip(bytes);
@@ -785,11 +798,24 @@ class LumenflowArchive {
 
   static Never _throwNotArchive(List<int> bytes) {
     var legacy = false;
-    try {
-      final decoded = jsonDecode(utf8.decode(bytes, allowMalformed: true));
-      legacy = decoded is Map && decoded['_format'] == LumenflowManifest.format;
-    } catch (_) {
-      // Not JSON: fall through to the generic format error.
+    if (bytes.isNotEmpty && bytes.length <= _maxManifestBytes) {
+      var firstNonWs = 0;
+      while (firstNonWs < bytes.length &&
+          (bytes[firstNonWs] == 0x20 ||
+              bytes[firstNonWs] == 0x09 ||
+              bytes[firstNonWs] == 0x0A ||
+              bytes[firstNonWs] == 0x0D)) {
+        firstNonWs++;
+      }
+      if (firstNonWs < bytes.length && bytes[firstNonWs] == 0x7B /* '{' */) {
+        try {
+          final decoded = jsonDecode(utf8.decode(bytes, allowMalformed: true));
+          legacy =
+              decoded is Map && decoded['_format'] == LumenflowManifest.format;
+        } catch (_) {
+          // Not JSON: fall through to the generic format error.
+        }
+      }
     }
     throw FormatException(
       legacy

@@ -72,6 +72,8 @@ class PhoneLinkManager extends ChangeNotifier {
   bool _reconnecting = false;
 
   bool _initialized = false;
+  Future<void>? _initFuture;
+  bool _pairedDevicesLoadFailed = false;
   String _deviceId = '';
   String _deviceName = '';
   List<String> _localAddresses = const [];
@@ -101,7 +103,10 @@ class PhoneLinkManager extends ChangeNotifier {
   Set<String> get connectedDeviceIds => _connectedDeviceIds;
 
   PhoneLinkPairingPayload? get pairingPayload {
-    if (!isHostRunning || _selectedAddress.isEmpty || pairingCode.isEmpty) {
+    if (!isHostRunning ||
+        !(_hostServer?.isPairingOpen ?? false) ||
+        _selectedAddress.isEmpty ||
+        pairingCode.isEmpty) {
       return null;
     }
     return PhoneLinkPairingPayload(
@@ -181,6 +186,22 @@ class PhoneLinkManager extends ChangeNotifier {
 
   Future<void> initialize() async {
     if (_initialized) return;
+    final inFlight = _initFuture;
+    if (inFlight != null) return inFlight;
+
+    final future = _initializeUnlocked();
+    _initFuture = future;
+    try {
+      await future;
+    } finally {
+      if (identical(_initFuture, future)) {
+        _initFuture = null;
+      }
+    }
+  }
+
+  Future<void> _initializeUnlocked() async {
+    if (_initialized) return;
     final prefs = await SharedPreferences.getInstance();
     var id = prefs.getString(_deviceIdPrefKey) ?? '';
     if (id.isEmpty) {
@@ -196,12 +217,13 @@ class PhoneLinkManager extends ChangeNotifier {
 
     if (isDesktop) {
       await _loadPairedDevices();
-      await refreshLocalAddresses();
+      unawaited(refreshLocalAddresses());
       final shouldAutoStart = prefs.getBool(_hostEnabledPrefKey) ?? false;
       if (shouldAutoStart && !isHostRunning) {
+        // 后台自动恢复仅开放已配对设备重连，默认关闭新配对窗口，防止局域网无人值守被配对。
         unawaited(
           hostServer
-              .start()
+              .start(openPairing: false)
               .then((_) => notifyListeners())
               .catchError((_) {}),
         );
@@ -327,10 +349,10 @@ class PhoneLinkManager extends ChangeNotifier {
   }
 
   /// 桌面端：启动局域网配对与同步服务（并记住开启状态以便下次启动自动恢复）。
-  Future<void> startHost() async {
+  Future<void> startHost({bool openPairing = true}) async {
     await initialize();
     await refreshLocalAddresses();
-    await hostServer.start();
+    await hostServer.start(openPairing: openPairing);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_hostEnabledPrefKey, true);
     notifyListeners();
@@ -523,19 +545,30 @@ class PhoneLinkManager extends ChangeNotifier {
   Future<void> _loadPairedDevices() async {
     try {
       final raw = await _secureStorage.read(_hostPairedDevicesSecureKey);
+      _pairedDevicesLoadFailed = false;
       if (raw == null || raw.trim().isEmpty) return;
       final decoded = jsonDecode(raw);
-      if (decoded is! List) return;
+      if (decoded is! List) {
+        _pairedDevicesLoadFailed = true;
+        return;
+      }
       final list = decoded
           .whereType<Map>()
           .map((m) => PairedClientDevice.fromJson(m.cast<String, dynamic>()))
           .where((d) => d.deviceId.isNotEmpty && d.authToken.isNotEmpty)
           .toList(growable: false);
       hostServer.loadPairedDevices(list);
-    } catch (_) {}
+    } catch (_) {
+      _pairedDevicesLoadFailed = true;
+    }
   }
 
   Future<void> _persistPairedDevices(List<PairedClientDevice> devices) async {
+    if (_pairedDevicesLoadFailed) {
+      throw StateError(
+        'Refusing to overwrite paired devices after secure storage load failure',
+      );
+    }
     final encoded = jsonEncode(devices.map((d) => d.toJson()).toList());
     await _secureStorage.write(_hostPairedDevicesSecureKey, encoded);
   }
@@ -601,6 +634,16 @@ class PhoneLinkManager extends ChangeNotifier {
       timer.cancel();
     }
     _pendingUpsertTimers.clear();
+    final server = _hostServer;
+    _hostServer = null;
+    if (server != null) {
+      unawaited(server.stop().catchError((Object _) {}));
+    }
+    final client = _client;
+    _client = null;
+    if (client != null) {
+      unawaited(client.dispose().catchError((Object _) {}));
+    }
     _handoffController.close();
     _liveUpdateController.close();
     _syncRestoredController.close();

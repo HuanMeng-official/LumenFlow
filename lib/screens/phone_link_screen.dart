@@ -325,6 +325,24 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
           ),
         ],
       ),
+      if (_manager.isHostRunning && payload == null)
+        SettingsSection(
+          title: l10n.phoneLinkPairingSection,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: SwiftButton(
+                  label: l10n.phoneLinkRefreshCode,
+                  icon: CupertinoIcons.qrcode,
+                  compact: true,
+                  onPressed: _manager.regeneratePairingCode,
+                ),
+              ),
+            ),
+          ],
+        ),
       if (_manager.isHostRunning && payload != null)
         SettingsSection(
           title: l10n.phoneLinkPairingSection,

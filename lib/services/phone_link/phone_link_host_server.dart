@@ -82,21 +82,38 @@ class PhoneLinkHostServer {
   bool get _isAutoSyncEnabled => autoSyncEnabledProvider?.call() ?? true;
 
   HttpServer? _server;
+  Future<int>? _startFuture;
+  int _serverGeneration = 0;
   String _pairingCode = '';
+  bool _pairingOpen = false;
   DateTime _pairingExpiresAt = DateTime.fromMillisecondsSinceEpoch(0);
+  DateTime _pairingLockoutUntil = DateTime.fromMillisecondsSinceEpoch(0);
   int _failedPairAttempts = 0;
+
+  static const int _maxPairBodyBytes = 16 * 1024;
+  static const int _maxHandoffBodyBytes = 64 * 1024 * 1024;
+  static const int _maxBackupBodyBytes = 512 * 1024 * 1024;
+  static const int _maxWsFrameChars = 64 * 1024 * 1024;
+  static const Duration _bodyReadTimeout = Duration(seconds: 30);
+  static const Duration _pairingLockoutDuration = Duration(minutes: 2);
 
   final Map<String, PairedClientDevice> _devicesById = {};
   final Map<String, WebSocket> _socketsByDeviceId = {};
   final Map<String, _ActiveRemoteRun> _activeRemoteRuns = {};
-  final Map<String, Completer<ToolApprovalDecision>> _pendingApprovals = {};
-  final ConversationToolApprovalMemory _remoteApprovalMemory =
-      ConversationToolApprovalMemory();
+  final Map<String, _PendingApproval> _pendingApprovals = {};
+  final Map<String, ConversationToolApprovalMemory>
+  _remoteApprovalMemoryByDevice = {};
+  final PhoneLinkReplayGuard _httpReplayGuard = PhoneLinkReplayGuard();
+  final PhoneLinkReplayGuard _envelopeReplayGuard = PhoneLinkReplayGuard();
 
   bool get isRunning => _server != null;
   int get port => _server?.port ?? 0;
-  String get pairingCode => _pairingCode;
+  String get pairingCode => isPairingOpen ? _pairingCode : '';
   DateTime get pairingExpiresAt => _pairingExpiresAt;
+  bool get isPairingOpen =>
+      _pairingOpen &&
+      _pairingCode.isNotEmpty &&
+      DateTime.now().isBefore(_pairingExpiresAt);
 
   List<PairedClientDevice> get pairedDevices =>
       List<PairedClientDevice>.unmodifiable(_devicesById.values);
@@ -110,39 +127,85 @@ class PhoneLinkHostServer {
       ..addEntries(devices.map((d) => MapEntry(d.deviceId, d)));
   }
 
-  /// 刷新 6 位一次性配对码并重置错误计数。
+  /// 刷新 6 位一次性配对码并开启限时配对窗口。
   String rotatePairingCode() {
     _pairingCode = PhoneLinkCrypto.generatePairingCode();
     _pairingExpiresAt = DateTime.now().add(PhoneLinkProtocol.pairingCodeTtl);
+    _pairingOpen = true;
     _failedPairAttempts = 0;
+    _pairingLockoutUntil = DateTime.fromMillisecondsSinceEpoch(0);
     return _pairingCode;
+  }
+
+  /// 关闭当前配对窗口并清除一次性配对码。
+  void closePairing() {
+    _pairingOpen = false;
+    _pairingCode = '';
+    _pairingExpiresAt = DateTime.fromMillisecondsSinceEpoch(0);
+    _failedPairAttempts = 0;
   }
 
   Future<int> start({
     int preferredPort = PhoneLinkProtocol.defaultPort,
     InternetAddress? bindAddress,
+    bool openPairing = true,
   }) async {
-    if (_server != null) return _server!.port;
-    final addr = bindAddress ?? InternetAddress.anyIPv4;
-    try {
-      _server = await HttpServer.bind(addr, preferredPort, shared: false);
-    } on SocketException {
-      _server = await HttpServer.bind(addr, 0, shared: false);
+    if (_server != null) {
+      if (openPairing && !isPairingOpen) {
+        rotatePairingCode();
+      }
+      return _server!.port;
     }
-    rotatePairingCode();
-    _server!.listen(_handleHttpRequest, onError: (_) {});
-    return _server!.port;
+    final inFlight = _startFuture;
+    if (inFlight != null) return inFlight;
+
+    final startGen = ++_serverGeneration;
+    final future = () async {
+      final addr = bindAddress ?? InternetAddress.anyIPv4;
+      HttpServer bound;
+      try {
+        bound = await HttpServer.bind(addr, preferredPort, shared: false);
+      } on SocketException {
+        bound = await HttpServer.bind(addr, 0, shared: false);
+      }
+      if (startGen != _serverGeneration) {
+        await bound.close(force: true);
+        throw StateError('PhoneLinkHostServer stopped while starting');
+      }
+      _server = bound;
+      if (openPairing) {
+        rotatePairingCode();
+      } else {
+        closePairing();
+      }
+      bound.listen(_handleHttpRequest, onError: (_) {});
+      return bound.port;
+    }();
+    _startFuture = future;
+    try {
+      return await future;
+    } finally {
+      if (identical(_startFuture, future)) {
+        _startFuture = null;
+      }
+    }
   }
 
   Future<void> stop() async {
+    _serverGeneration++;
+    closePairing();
+    _httpReplayGuard.clear();
+    _envelopeReplayGuard.clear();
+    _remoteApprovalMemoryByDevice.clear();
+
     for (final run in _activeRemoteRuns.values) {
       run.token.cancel();
     }
     _activeRemoteRuns.clear();
 
-    for (final completer in _pendingApprovals.values) {
-      if (!completer.isCompleted) {
-        completer.completeError(
+    for (final pending in _pendingApprovals.values) {
+      if (!pending.completer.isCompleted) {
+        pending.completer.completeError(
           const AIError(
             type: AIErrorType.cancelled,
             message: 'Request cancelled',
@@ -168,6 +231,7 @@ class PhoneLinkHostServer {
 
   Future<void> revokeDevice(String deviceId) async {
     _devicesById.remove(deviceId);
+    _remoteApprovalMemoryByDevice.remove(deviceId);
     _cancelDeviceRunsAndApprovals(deviceId);
     final ws = _socketsByDeviceId.remove(deviceId);
     if (ws != null) {
@@ -392,15 +456,50 @@ class PhoneLinkHostServer {
         return;
       }
 
+      // 拒绝任何携带浏览器 Origin 头的跨站请求，防止恶意网页攻击本机回环端口。
+      final origin = request.headers.value('origin');
+      if (origin != null && origin.trim().isNotEmpty) {
+        await _writeJson(
+          request.response,
+          HttpStatus.forbidden,
+          {'error': 'Cross-origin requests are forbidden'},
+        );
+        return;
+      }
+
+      // 严格校验 Host 头必须为合法局域网/回环 IP 字面量，阻断 DNS Rebinding。
+      final hostHeader = request.headers.value(HttpHeaders.hostHeader) ?? '';
+      final hostLiteral = _extractHostHeaderAddress(hostHeader);
+      if (hostLiteral == null || !isAllowedLanAddress(hostLiteral)) {
+        await _writeJson(
+          request.response,
+          HttpStatus.forbidden,
+          {'error': 'Invalid Host header'},
+        );
+        return;
+      }
+
       final path = request.uri.path;
       final method = request.method.toUpperCase();
 
       if (method == 'POST' && path == '/api/v1/pair') {
+        if (!_isJsonContentType(request)) {
+          await _writeJson(
+            request.response,
+            HttpStatus.unsupportedMediaType,
+            {'error': 'JSON content type required'},
+          );
+          return;
+        }
         await _handlePair(request);
         return;
       }
 
-      final device = _authenticateRequest(request);
+      final device = await _authenticateRequest(
+        request,
+        method: method,
+        path: path,
+      );
       if (device == null) {
         await _writeJson(
           request.response,
@@ -416,7 +515,16 @@ class PhoneLinkHostServer {
       }
       if (method == 'GET' && path == '/api/v1/status') {
         final caps = await buildCapabilities();
-        await _writeJson(request.response, HttpStatus.ok, caps.toJson());
+        final envelope = await PhoneLinkCrypto.encryptJson(
+          caps.toJson(),
+          device.sharedSecretBase64,
+          aad: PhoneLinkCrypto.buildFrameAad(
+            direction: 's2c',
+            endpoint: '/api/v1/status',
+            deviceId: device.deviceId,
+          ),
+        );
+        await _writeJson(request.response, HttpStatus.ok, envelope);
         return;
       }
       if (method == 'GET' && path == '/api/v1/sync/backup') {
@@ -428,6 +536,14 @@ class PhoneLinkHostServer {
         return;
       }
       if (method == 'POST' && path == '/api/v1/handoff') {
+        if (!_isJsonContentType(request)) {
+          await _writeJson(
+            request.response,
+            HttpStatus.unsupportedMediaType,
+            {'error': 'JSON content type required'},
+          );
+          return;
+        }
         await _handleIncomingHandoff(request, device);
         return;
       }
@@ -437,18 +553,46 @@ class PhoneLinkHostServer {
         HttpStatus.notFound,
         {'error': 'Not found'},
       );
-    } catch (e) {
+    } on _PayloadTooLargeException {
+      try {
+        await _writeJson(
+          request.response,
+          HttpStatus.requestEntityTooLarge,
+          {'error': 'Request payload too large'},
+        );
+      } catch (_) {}
+    } on _BodyTimeoutException {
+      try {
+        await _writeJson(
+          request.response,
+          HttpStatus.requestTimeout,
+          {'error': 'Request body timed out'},
+        );
+      } catch (_) {}
+    } on FormatException {
+      try {
+        await _writeJson(
+          request.response,
+          HttpStatus.badRequest,
+          {'error': 'Invalid request payload'},
+        );
+      } catch (_) {}
+    } catch (_) {
       try {
         await _writeJson(
           request.response,
           HttpStatus.internalServerError,
-          {'error': e.toString()},
+          {'error': 'Internal server error'},
         );
       } catch (_) {}
     }
   }
 
-  PairedClientDevice? _authenticateRequest(HttpRequest request) {
+  Future<PairedClientDevice?> _authenticateRequest(
+    HttpRequest request, {
+    required String method,
+    required String path,
+  }) async {
     final auth = request.headers.value(HttpHeaders.authorizationHeader) ?? '';
     final deviceId = request.headers.value('x-lumenflow-device-id') ?? '';
     if (!auth.startsWith('Bearer ') || deviceId.isEmpty) return null;
@@ -458,27 +602,67 @@ class PhoneLinkHostServer {
     if (!PhoneLinkCrypto.constantTimeEquals(device.authToken, token)) {
       return null;
     }
+    final ts = request.headers.value('x-lumenflow-ts') ?? '';
+    final nonce = request.headers.value('x-lumenflow-nonce') ?? '';
+    final sig = request.headers.value('x-lumenflow-sig') ?? '';
+    final validSig = await PhoneLinkCrypto.verifySignedAuthHeaders(
+      method: method,
+      path: path,
+      deviceId: deviceId,
+      authToken: device.authToken,
+      sharedSecretBase64: device.sharedSecretBase64,
+      timestampMs: ts,
+      nonce: nonce,
+      signature: sig,
+      replayGuard: _httpReplayGuard,
+    );
+    if (!validSig) return null;
     return device;
   }
 
   Future<void> _handlePair(HttpRequest request) async {
-    final body = await _readJsonBody(request);
-    final code = (body['code']?.toString() ?? '').trim();
+    final body = await _readJsonBody(request, maxBytes: _maxPairBodyBytes);
     final deviceId = (body['deviceId']?.toString() ?? '').trim();
     final deviceName = (body['deviceName']?.toString() ?? 'Mobile').trim();
     final clientPublicKey = (body['clientPublicKey']?.toString() ?? '').trim();
+    final clientNonce = (body['clientNonce']?.toString() ?? '').trim();
+    final codeProof = (body['codeProof']?.toString() ?? '').trim();
 
-    if (deviceId.isEmpty || clientPublicKey.isEmpty) {
+    // 先完整校验输入字段与公钥合法性，避免成为无消耗配对码探测预言机。
+    if (deviceId.isEmpty ||
+        deviceId.length > 128 ||
+        clientNonce.length < 16 ||
+        clientNonce.length > 128 ||
+        codeProof.isEmpty ||
+        !PhoneLinkCrypto.isValidX25519PublicKeyBase64(clientPublicKey)) {
       await _writeJson(
         request.response,
         HttpStatus.badRequest,
-        {'error': 'Missing pairing fields'},
+        {'error': 'Missing or invalid pairing fields'},
+      );
+      return;
+    }
+
+    if (DateTime.now().isBefore(_pairingLockoutUntil)) {
+      await _writeJson(
+        request.response,
+        HttpStatus.tooManyRequests,
+        {'error': 'Too many pairing attempts'},
+      );
+      return;
+    }
+
+    if (!_pairingOpen || _pairingCode.isEmpty) {
+      await _writeJson(
+        request.response,
+        HttpStatus.forbidden,
+        {'error': 'Pairing is closed'},
       );
       return;
     }
 
     if (DateTime.now().isAfter(_pairingExpiresAt)) {
-      rotatePairingCode();
+      closePairing();
       await _writeJson(
         request.response,
         HttpStatus.gone,
@@ -487,10 +671,25 @@ class PhoneLinkHostServer {
       return;
     }
 
-    if (!PhoneLinkCrypto.constantTimeEquals(code, _pairingCode)) {
+    final currentCode = _pairingCode;
+    final authKey = await PhoneLinkCrypto.derivePairingAuthKey(
+      pairingCode: currentCode,
+      clientNonce: clientNonce,
+    );
+    final expectedClientProof = await PhoneLinkCrypto.computeClientPairingProof(
+      authKey: authKey,
+      clientPublicKey: clientPublicKey,
+      deviceId: deviceId,
+      clientNonce: clientNonce,
+    );
+
+    if (!_pairingOpen ||
+        _pairingCode != currentCode ||
+        !PhoneLinkCrypto.constantTimeEquals(codeProof, expectedClientProof)) {
       _failedPairAttempts++;
       if (_failedPairAttempts >= PhoneLinkProtocol.maxPairingAttempts) {
-        rotatePairingCode();
+        closePairing();
+        _pairingLockoutUntil = DateTime.now().add(_pairingLockoutDuration);
       }
       await _writeJson(
         request.response,
@@ -500,14 +699,24 @@ class PhoneLinkHostServer {
       return;
     }
 
+    // 校验通过后立即关闭一次性配对窗口，防止重放或并发复用。
+    closePairing();
+
     final serverKeyPair = await PhoneLinkCrypto.generateEphemeralKeyPair();
     final serverPublicKey = await PhoneLinkCrypto.extractPublicKeyBase64(
       serverKeyPair,
     );
+    final serverProof = await PhoneLinkCrypto.computeServerPairingProof(
+      authKey: authKey,
+      serverPublicKey: serverPublicKey,
+      clientPublicKey: clientPublicKey,
+      clientNonce: clientNonce,
+    );
     final sharedSecret = await PhoneLinkCrypto.deriveSharedSecretBase64(
       localKeyPair: serverKeyPair,
       remotePublicKeyBase64: clientPublicKey,
-      pairingCode: code,
+      pairingCode: currentCode,
+      transcriptSalt: '$clientNonce|$clientPublicKey|$serverPublicKey',
     );
     final authToken = PhoneLinkCrypto.generateRandomToken();
 
@@ -519,10 +728,32 @@ class PhoneLinkHostServer {
       pairedAt: DateTime.now(),
       lastSeenAt: DateTime.now(),
     );
+
+    // 若同 deviceId 重新配对，先清理旧连接、在途任务与审批记忆。
+    final previousDevice = _devicesById[device.deviceId];
+    if (previousDevice != null) {
+      _remoteApprovalMemoryByDevice.remove(device.deviceId);
+      _cancelDeviceRunsAndApprovals(device.deviceId);
+      final oldSocket = _socketsByDeviceId.remove(device.deviceId);
+      if (oldSocket != null) {
+        try {
+          await oldSocket.close();
+        } catch (_) {}
+        onConnectedDevicesChanged?.call(connectedDeviceIds);
+      }
+    }
+
     _devicesById[device.deviceId] = device;
-    // 配对成功后立即轮换一次性配对码，防止重放。
-    rotatePairingCode();
-    await onPairedDevicesChanged?.call(pairedDevices);
+    try {
+      await onPairedDevicesChanged?.call(pairedDevices);
+    } catch (_) {
+      if (previousDevice != null) {
+        _devicesById[device.deviceId] = previousDevice;
+      } else {
+        _devicesById.remove(device.deviceId);
+      }
+      rethrow;
+    }
 
     final encryptedBundle = await PhoneLinkCrypto.encryptJson(
       <String, dynamic>{
@@ -531,10 +762,16 @@ class PhoneLinkHostServer {
         'hostName': hostName,
       },
       sharedSecret,
+      aad: PhoneLinkCrypto.buildFrameAad(
+        direction: 's2c',
+        endpoint: '/api/v1/pair',
+        deviceId: device.deviceId,
+      ),
     );
 
     await _writeJson(request.response, HttpStatus.ok, <String, dynamic>{
       'serverPublicKey': serverPublicKey,
+      'serverProof': serverProof,
       'encryptedBundle': encryptedBundle,
     });
   }
@@ -545,6 +782,7 @@ class PhoneLinkHostServer {
   ) async {
     final passphrase = await PhoneLinkCrypto.deriveBackupPassphrase(
       device.sharedSecretBase64,
+      purpose: 'download',
     );
     final exported = await _fullBackupService.exportFullBackup(
       passphrase: passphrase,
@@ -562,13 +800,18 @@ class PhoneLinkHostServer {
     HttpRequest request,
     PairedClientDevice device,
   ) async {
-    final bytes = await _readBinaryBody(request);
+    final bytes = await _readBinaryBody(
+      request,
+      maxBytes: _maxBackupBodyBytes,
+    );
     final passphrase = await PhoneLinkCrypto.deriveBackupPassphrase(
       device.sharedSecretBase64,
+      purpose: 'upload',
     );
     final restored = await _fullBackupService.importFullBackup(
       bytes,
       passphrase: passphrase,
+      requireEncrypted: true,
     );
     await onFullBackupRestored?.call(restored);
     await _writeJson(request.response, HttpStatus.ok, <String, dynamic>{
@@ -582,11 +825,31 @@ class PhoneLinkHostServer {
     HttpRequest request,
     PairedClientDevice device,
   ) async {
-    final envelope = await _readJsonBody(request);
+    final envelope = await _readJsonBody(
+      request,
+      maxBytes: _maxHandoffBodyBytes,
+    );
     final payload = await PhoneLinkCrypto.decryptJson(
       envelope,
       device.sharedSecretBase64,
+      aad: PhoneLinkCrypto.buildFrameAad(
+        direction: 'c2s',
+        endpoint: '/api/v1/handoff',
+        deviceId: device.deviceId,
+      ),
     );
+    if (!_verifyEnvelopeFreshness(
+      deviceId: device.deviceId,
+      scope: 'handoff',
+      payload: payload,
+    )) {
+      await _writeJson(
+        request.response,
+        HttpStatus.forbidden,
+        {'error': 'Replayed or stale handoff payload'},
+      );
+      return;
+    }
     final archiveBase64 = payload['archiveBase64']?.toString() ?? '';
     if (archiveBase64.isEmpty) {
       await _writeJson(
@@ -648,28 +911,41 @@ class PhoneLinkHostServer {
     PairedClientDevice device,
   ) async {
     final socket = await WebSocketTransformer.upgrade(request);
+    // 升级完成后重新核验服务运行态及设备未被撤销/重配，防止并发撤销竞态复活设备。
+    final current = _devicesById[device.deviceId];
+    if (!isRunning ||
+        current == null ||
+        !PhoneLinkCrypto.constantTimeEquals(
+          current.authToken,
+          device.authToken,
+        )) {
+      try {
+        await socket.close(WebSocketStatus.policyViolation, 'Revoked');
+      } catch (_) {}
+      return;
+    }
+
     // 开启 WebSocket 协议层心跳保活，防止长对话期间局域网/移动端 Wi-Fi 静默回收空闲连接。
     socket.pingInterval = const Duration(seconds: 15);
     final previous = _socketsByDeviceId[device.deviceId];
-    if (previous != null && previous != socket) {
-      try {
-        await previous.close();
-      } catch (_) {}
-    }
-
+    // 先将新连接注册为当前活跃连接，再关闭旧连接，避免旧连接 onDone 误杀新会话或发生并发覆盖。
     _socketsByDeviceId[device.deviceId] = socket;
-    _devicesById[device.deviceId] = device.copyWith(lastSeenAt: DateTime.now());
+    _devicesById[device.deviceId] = current.copyWith(lastSeenAt: DateTime.now());
     onConnectedDevicesChanged?.call(connectedDeviceIds);
 
+    if (previous != null && previous != socket) {
+      unawaited(previous.close().catchError((Object _) {}));
+    }
+
     // 连接建立后主动发送本地会话清单，实现跨设备断线重连后的自动双向增量补齐。
-    unawaited(_sendSyncManifest(socket, device));
+    unawaited(_sendSyncManifest(socket, current));
 
     var receiveQueue = Future<void>.value();
     socket.listen(
       (dynamic raw) {
-        if (raw is! String) return;
+        if (raw is! String || raw.length > _maxWsFrameChars) return;
         receiveQueue = receiveQueue
-            .then((_) => _handleWsFrame(socket, device, raw))
+            .then((_) => _handleWsFrame(socket, current, raw))
             .catchError((Object _) {});
       },
       onDone: () => _handleSocketClosed(device.deviceId, socket),
@@ -708,16 +984,19 @@ class PhoneLinkHostServer {
     }
 
     for (final entry in _pendingApprovals.entries.toList()) {
-      if (entry.key.startsWith('$deviceId:')) {
-        final completer = _pendingApprovals.remove(entry.key);
-        if (completer != null && !completer.isCompleted) {
-          completer.completeError(
-            const AIError(
-              type: AIErrorType.cancelled,
-              message: 'Request cancelled',
-            ),
-          );
-        }
+      if (!entry.key.startsWith('$deviceId:')) continue;
+      if (onlyForSocket != null &&
+          !identical(entry.value.socket, onlyForSocket)) {
+        continue;
+      }
+      final pending = _pendingApprovals.remove(entry.key);
+      if (pending != null && !pending.completer.isCompleted) {
+        pending.completer.completeError(
+          const AIError(
+            type: AIErrorType.cancelled,
+            message: 'Request cancelled',
+          ),
+        );
       }
     }
   }
@@ -733,7 +1012,19 @@ class PhoneLinkHostServer {
       final message = await PhoneLinkCrypto.decryptJson(
         decoded.cast<String, dynamic>(),
         device.sharedSecretBase64,
+        aad: PhoneLinkCrypto.buildFrameAad(
+          direction: 'c2s',
+          endpoint: '/api/v1/ws',
+          deviceId: device.deviceId,
+        ),
       );
+      if (!_verifyEnvelopeFreshness(
+        deviceId: device.deviceId,
+        scope: 'ws',
+        payload: message,
+      )) {
+        return;
+      }
       final type = message['type']?.toString() ?? '';
 
       switch (type) {
@@ -743,16 +1034,16 @@ class PhoneLinkHostServer {
         case 'approval_response':
           final approvalId = message['approvalId']?.toString() ?? '';
           final decisionName = message['decision']?.toString() ?? 'deny';
-          final completer = _pendingApprovals.remove('${device.deviceId}:$approvalId');
-          if (completer != null && !completer.isCompleted) {
-            completer.complete(_parseDecision(decisionName));
+          final pending = _pendingApprovals.remove('${device.deviceId}:$approvalId');
+          if (pending != null && !pending.completer.isCompleted) {
+            pending.completer.complete(_parseDecision(decisionName));
           }
           return;
         case 'remote_chat_cancel':
           final requestId = message['requestId']?.toString() ?? '';
-          final active = _activeRemoteRuns[requestId];
-          if (active != null && active.deviceId == device.deviceId) {
-            _activeRemoteRuns.remove(requestId);
+          final runKey = '${device.deviceId}:$requestId';
+          final active = _activeRemoteRuns.remove(runKey);
+          if (active != null) {
             active.token.cancel();
           }
           return;
@@ -846,6 +1137,9 @@ class PhoneLinkHostServer {
       await _conversationService.runWithoutSyncBroadcast(
         () => _conversationService.deleteConversation(conversationId),
       );
+      for (final mem in _remoteApprovalMemoryByDevice.values) {
+        mem.clearConversation(conversationId);
+      }
       _conversationService.clearCache();
       onLiveConversationUpdate?.call(
         PhoneLinkLiveUpdateEvent(
@@ -873,22 +1167,30 @@ class PhoneLinkHostServer {
   ) async {
     final requestId = payload['requestId']?.toString() ?? '';
     if (requestId.isEmpty) return;
+    final runKey = '${device.deviceId}:$requestId';
 
-    // 同一 requestId 已在执行中时直接忽略重复启动请求，既不取消旧任务也不启动第二个并发任务。
-    if (_activeRemoteRuns.containsKey(requestId)) {
+    // 同一设备的同一 requestId 已在执行中时直接忽略重复启动请求，既不取消旧任务也不启动第二个并发任务。
+    if (_activeRemoteRuns.containsKey(runKey)) {
       return;
     }
 
     final cancelToken = CancellationToken();
-    _activeRemoteRuns[requestId] = _ActiveRemoteRun(
+    _activeRemoteRuns[runKey] = _ActiveRemoteRun(
       deviceId: device.deviceId,
       socket: socket,
       token: cancelToken,
     );
 
     final messageText = payload['message']?.toString() ?? '';
-    final conversationId =
+    final rawConversationId =
         payload['conversationId']?.toString() ?? 'remote_${device.deviceId}';
+    final conversationId = rawConversationId.isEmpty
+        ? 'remote_${device.deviceId}'
+        : rawConversationId;
+    final deviceApprovalMemory = _remoteApprovalMemoryByDevice.putIfAbsent(
+      device.deviceId,
+      ConversationToolApprovalMemory.new,
+    );
     final thinkingMode = payload['thinkingMode'] == true;
     final presetSystemPrompt = payload['presetSystemPrompt']?.toString() ?? '';
     final worldInfoBlock = payload['worldInfoBlock']?.toString() ?? '';
@@ -911,6 +1213,7 @@ class PhoneLinkHostServer {
     }
 
     final l10n = _resolveL10n();
+    WebSocket activeSocket() => _socketsByDeviceId[device.deviceId] ?? socket;
 
     Future<ToolApprovalDecision> requestRemoteApproval(
       Map<String, dynamic> approvalPayload,
@@ -918,13 +1221,17 @@ class PhoneLinkHostServer {
       cancelToken.throwIfCancelled();
       final approvalId = PhoneLinkCrypto.generateRandomToken(byteLength: 12);
       final key = '${device.deviceId}:$approvalId';
+      final currentSocket = activeSocket();
       final completer = Completer<ToolApprovalDecision>();
-      _pendingApprovals[key] = completer;
+      _pendingApprovals[key] = _PendingApproval(
+        socket: currentSocket,
+        completer: completer,
+      );
 
       final removeCancel = cancelToken.addListener(() {
         final pending = _pendingApprovals.remove(key);
-        if (pending != null && !pending.isCompleted) {
-          pending.completeError(
+        if (pending != null && !pending.completer.isCompleted) {
+          pending.completer.completeError(
             const AIError(
               type: AIErrorType.cancelled,
               message: 'Request cancelled',
@@ -934,7 +1241,7 @@ class PhoneLinkHostServer {
       });
 
       try {
-        await _sendEncryptedWs(socket, device, <String, dynamic>{
+        await _sendEncryptedWs(currentSocket, device, <String, dynamic>{
           'type': 'approval_request',
           'requestId': requestId,
           'approvalId': approvalId,
@@ -956,8 +1263,6 @@ class PhoneLinkHostServer {
     final doneCompleter = Completer<void>();
     var sendQueue = Future<void>.value();
     StreamSubscription<Map<String, dynamic>>? streamSub;
-
-    WebSocket activeSocket() => _socketsByDeviceId[device.deviceId] ?? socket;
 
     void enqueueWs(Map<String, dynamic> message) {
       sendQueue = sendQueue
@@ -1074,7 +1379,7 @@ class PhoneLinkHostServer {
                   'argumentsJson': req.argumentsJson,
                   'annotations': req.annotations,
                 }),
-            toolApprovalMemory: _remoteApprovalMemory,
+            toolApprovalMemory: deviceApprovalMemory,
             conversationId: conversationId,
             cancellationToken: cancelToken,
             l10n: l10n,
@@ -1134,8 +1439,8 @@ class PhoneLinkHostServer {
       if (sub != null) {
         unawaited(sub.cancel().catchError((Object _) {}));
       }
-      if (identical(_activeRemoteRuns[requestId]?.token, cancelToken)) {
-        _activeRemoteRuns.remove(requestId);
+      if (identical(_activeRemoteRuns[runKey]?.token, cancelToken)) {
+        _activeRemoteRuns.remove(runKey);
       }
     }
   }
@@ -1146,9 +1451,19 @@ class PhoneLinkHostServer {
     Map<String, dynamic> payload,
   ) async {
     if (socket.readyState != WebSocket.open) return;
+    final stamped = <String, dynamic>{
+      ...payload,
+      '_ts': DateTime.now().millisecondsSinceEpoch,
+      '_nonce': PhoneLinkCrypto.generateRandomToken(byteLength: 12),
+    };
     final envelope = await PhoneLinkCrypto.encryptJson(
-      payload,
+      stamped,
       device.sharedSecretBase64,
+      aad: PhoneLinkCrypto.buildFrameAad(
+        direction: 's2c',
+        endpoint: '/api/v1/ws',
+        deviceId: device.deviceId,
+      ),
     );
     if (socket.readyState != WebSocket.open) return;
     try {
@@ -1156,6 +1471,38 @@ class PhoneLinkHostServer {
     } catch (_) {
       // Socket may have closed while encrypting a large frame.
     }
+  }
+
+  bool _verifyEnvelopeFreshness({
+    required String deviceId,
+    required String scope,
+    required Map<String, dynamic> payload,
+  }) {
+    final tsRaw = payload['_ts'];
+    final nonce = payload['_nonce']?.toString() ?? '';
+    if (tsRaw is! num || nonce.length < 8) return false;
+    final ts = tsRaw.toInt();
+    return _envelopeReplayGuard.acceptNonce('$deviceId:$scope:$nonce', ts);
+  }
+
+  static bool _isJsonContentType(HttpRequest request) {
+    final mime = request.headers.contentType?.mimeType.toLowerCase() ?? '';
+    return mime == 'application/json';
+  }
+
+  static String? _extractHostHeaderAddress(String rawHostHeader) {
+    final trimmed = rawHostHeader.trim();
+    if (trimmed.isEmpty) return null;
+    if (trimmed.startsWith('[')) {
+      final close = trimmed.indexOf(']');
+      if (close <= 1) return null;
+      return trimmed.substring(1, close);
+    }
+    final colonCount = ':'.allMatches(trimmed).length;
+    if (colonCount == 1) {
+      return trimmed.split(':').first;
+    }
+    return trimmed;
   }
 
   AppLocalizations _resolveL10n() {
@@ -1177,20 +1524,44 @@ class PhoneLinkHostServer {
     }
   }
 
-  static Future<Map<String, dynamic>> _readJsonBody(HttpRequest request) async {
-    final text = await utf8.decoder.bind(request).join();
+  static Future<Map<String, dynamic>> _readJsonBody(
+    HttpRequest request, {
+    required int maxBytes,
+  }) async {
+    final bytes = await _readBinaryBody(request, maxBytes: maxBytes);
+    if (bytes.isEmpty) return const {};
+    final text = utf8.decode(bytes);
     if (text.trim().isEmpty) return const {};
     final decoded = jsonDecode(text);
-    if (decoded is! Map) return const {};
+    if (decoded is! Map) {
+      throw const FormatException('JSON object expected');
+    }
     return decoded.cast<String, dynamic>();
   }
 
-  static Future<List<int>> _readBinaryBody(HttpRequest request) async {
-    final chunks = <int>[];
-    await for (final chunk in request) {
-      chunks.addAll(chunk);
+  static Future<Uint8List> _readBinaryBody(
+    HttpRequest request, {
+    required int maxBytes,
+  }) async {
+    final declaredLength = request.contentLength;
+    if (declaredLength > maxBytes) {
+      throw const _PayloadTooLargeException();
     }
-    return chunks;
+    final builder = BytesBuilder(copy: false);
+    final deadline = DateTime.now().add(_bodyReadTimeout);
+    await for (final chunk in request.timeout(
+      _bodyReadTimeout,
+      onTimeout: (sink) => sink.addError(const _BodyTimeoutException()),
+    )) {
+      if (DateTime.now().isAfter(deadline)) {
+        throw const _BodyTimeoutException();
+      }
+      if (builder.length + chunk.length > maxBytes) {
+        throw const _PayloadTooLargeException();
+      }
+      builder.add(chunk);
+    }
+    return builder.takeBytes();
   }
 
   static Future<void> _writeJson(
@@ -1216,4 +1587,22 @@ class _ActiveRemoteRun {
   final String deviceId;
   final WebSocket socket;
   final CancellationToken token;
+}
+
+class _PendingApproval {
+  const _PendingApproval({
+    required this.socket,
+    required this.completer,
+  });
+
+  final WebSocket socket;
+  final Completer<ToolApprovalDecision> completer;
+}
+
+class _PayloadTooLargeException implements Exception {
+  const _PayloadTooLargeException();
+}
+
+class _BodyTimeoutException implements Exception {
+  const _BodyTimeoutException();
 }

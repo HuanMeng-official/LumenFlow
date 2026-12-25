@@ -1407,7 +1407,12 @@ class SettingsService {
         await savePlatforms(_parsePlatforms(platformsJson));
       }
     } else if (clearMissingCollections) {
-      await savePlatforms(const []);
+      await _serializedPlatformMutation(() async {
+        await prefs.remove(_platformsKey);
+        await _credentialStore.update(
+          (vault) => vault.copyWith(platformApiKeys: const <String, String>{}),
+        );
+      });
     }
     await setStringIfValid(_currentPlatformIdKey);
     if (settings.containsKey(_mcpServersKey) &&

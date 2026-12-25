@@ -31,7 +31,7 @@ class LumenflowEncryptionMetadata {
 
   static const String defaultAlgorithm = 'AES-256-GCM';
   static const String defaultKdf = 'PBKDF2-HMAC-SHA256';
-  static const int defaultIterations = 210000;
+  static const int defaultIterations = 600000;
   static const int minIterations = 100000;
   static const int maxIterations = 1000000;
   static const int saltLength = 16;

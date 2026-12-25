@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -115,8 +116,29 @@ class FullBackupService {
   final Future<Directory> Function() _appDataDirectoryProvider;
   final Future<void> Function() _onPresetsReload;
 
+  static Future<void> _operationTail = Future<void>.value();
+
+  static Future<T> _serialized<T>(Future<T> Function() action) {
+    final completer = Completer<T>();
+    final prev = _operationTail;
+    _operationTail = prev.catchError((Object _) {}).then((_) async {
+      try {
+        completer.complete(await action());
+      } catch (error, stackTrace) {
+        completer.completeError(error, stackTrace);
+      }
+    });
+    return completer.future;
+  }
+
   /// 导出完整口令加密的 .lumenflow v2.1 整库备份。
   Future<FullBackupExportResult> exportFullBackup({
+    required String passphrase,
+  }) {
+    return _serialized(() => _exportFullBackupUnlocked(passphrase: passphrase));
+  }
+
+  Future<FullBackupExportResult> _exportFullBackupUnlocked({
     required String passphrase,
   }) async {
     final appDataDir = await _appDataDirectoryProvider();
@@ -187,13 +209,32 @@ class FullBackupService {
   }
 
   /// 从 .lumenflow 整库备份恢复全部本地数据（支持 v2.1 加密备份，兼容旧版 v2.0 备份）。
+  ///
+  /// 当 [requireEncrypted] 为 true（例如局域网 Phone Link 同步）时，强制要求归档必须为
+  /// 经过 AEAD 加密认证的 v2.1 归档，拒绝未加密的 v2.0 明文回退。
   Future<FullBackupRestoreResult> importFullBackup(
     List<int> bytes, {
     String? passphrase,
+    bool requireEncrypted = false,
+  }) {
+    return _serialized(
+      () => _importFullBackupUnlocked(
+        bytes,
+        passphrase: passphrase,
+        requireEncrypted: requireEncrypted,
+      ),
+    );
+  }
+
+  Future<FullBackupRestoreResult> _importFullBackupUnlocked(
+    List<int> bytes, {
+    String? passphrase,
+    required bool requireEncrypted,
   }) async {
     final archive = await LumenflowArchive.readAsync(
       bytes,
       passphrase: passphrase,
+      requireEncrypted: requireEncrypted,
     );
     if (archive.manifest.type != LumenflowArchiveType.fullBackup) {
       throw const FormatException('Not a lumenflow full backup archive');
@@ -290,16 +331,14 @@ class FullBackupService {
 
     final rollbackDir = await Directory.systemTemp.createTemp('lf_rollback_');
     try {
-      await _database.runDuringMaintenance(() async {
-        await _snapshotForRollback(
-          dbFile: dbFile,
-          appDataDir: appDataDir,
-          rollbackDir: rollbackDir,
-        );
-      });
-
       try {
         await _database.runDuringMaintenance(() async {
+          await _snapshotForRollback(
+            dbFile: dbFile,
+            appDataDir: appDataDir,
+            rollbackDir: rollbackDir,
+          );
+
           // 清理可能残留的 WAL/SHM/Journal 文件，避免旧日志覆盖新数据库。
           await _deleteIfExists(File('$dbPath-wal'));
           await _deleteIfExists(File('$dbPath-shm'));
@@ -308,7 +347,7 @@ class FullBackupService {
           // 写入新数据库文件。
           await dbFile.writeAsBytes(dbBytes, flush: true);
 
-          // 替换 5 个托管数据目录。
+          // 替换托管数据目录。
           for (final subdir in managedSubdirectories) {
             final targetDir = Directory(p.join(appDataDir.path, subdir));
             if (await targetDir.exists()) {
