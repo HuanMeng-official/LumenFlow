@@ -13,6 +13,7 @@ import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../models/message.dart';
 import '../services/background_compute_worker.dart';
+import '../utils/path_utils.dart';
 import '../utils/platform_utils.dart';
 
 /// 解析自单次 Computer Use 工具调用的可视化桌面帧。
@@ -344,33 +345,58 @@ class _ComputerUsePreviewCardState extends State<ComputerUsePreviewCard> {
     return null;
   }
 
+  String? _previewsDirPath;
+
+  void _ensurePreviewsDirResolved() {
+    if (_previewsDirPath != null) return;
+    unawaited(
+      PathUtils.getComputerUsePreviewsDirPath().then((dir) {
+        if (!mounted || _previewsDirPath == dir) return;
+        setState(() {
+          _previewsDirPath = dir;
+        });
+      }).catchError((Object _) {}),
+    );
+  }
+
+  bool _isSafePreviewPath(String? filePath) {
+    if (filePath == null || filePath.trim().isEmpty) return false;
+    final root = _previewsDirPath;
+    if (root == null || root.isEmpty) return false;
+    return PathUtils.isPathWithinDirectorySync(filePath, root);
+  }
+
   Widget? _buildPreviewImage(
     ComputerUsePreviewFrame frame, {
     required int cacheWidth,
     Uint8List? fallbackBytes,
   }) {
     if (frame.hasDiskFile) {
-      return Image.file(
-        File(frame.imagePath!),
-        fit: BoxFit.cover,
-        cacheWidth: cacheWidth,
-        gaplessPlayback: true,
-        filterQuality: FilterQuality.medium,
-        errorBuilder: (context, error, stackTrace) {
-          if (fallbackBytes != null) {
-            return Image.memory(
-              fallbackBytes,
-              fit: BoxFit.cover,
-              cacheWidth: cacheWidth,
-              gaplessPlayback: true,
-              filterQuality: FilterQuality.medium,
+      if (_previewsDirPath == null) {
+        _ensurePreviewsDirResolved();
+      } else if (_isSafePreviewPath(frame.imagePath)) {
+        return Image.file(
+          File(frame.imagePath!),
+          fit: BoxFit.cover,
+          cacheWidth: cacheWidth,
+          gaplessPlayback: true,
+          filterQuality: FilterQuality.medium,
+          errorBuilder: (context, error, stackTrace) {
+            if (fallbackBytes != null) {
+              return Image.memory(
+                fallbackBytes,
+                fit: BoxFit.cover,
+                cacheWidth: cacheWidth,
+                gaplessPlayback: true,
+                filterQuality: FilterQuality.medium,
+              );
+            }
+            return const Center(
+              child: Icon(CupertinoIcons.photo, size: 22),
             );
-          }
-          return const Center(
-            child: Icon(CupertinoIcons.photo, size: 22),
-          );
-        },
-      );
+          },
+        );
+      }
     }
     final resolvedBytes = _decodeFrame(frame) ?? fallbackBytes;
     if (resolvedBytes == null) return null;
@@ -978,6 +1004,7 @@ class _ComputerUseExpandedViewerState
       TransformationController();
   bool _isZoomed = false;
   DateTime? _lastWheelStepAt;
+  String? _previewsDirPath;
 
   @override
   void initState() {
@@ -985,6 +1012,21 @@ class _ComputerUseExpandedViewerState
     _index = widget.initialIndex.clamp(0, widget.frames.length - 1);
     _transformController.addListener(_onTransformChanged);
     _ensureDecoded(_index);
+    unawaited(
+      PathUtils.getComputerUsePreviewsDirPath().then((dir) {
+        if (!mounted || _previewsDirPath == dir) return;
+        setState(() {
+          _previewsDirPath = dir;
+        });
+      }).catchError((Object _) {}),
+    );
+  }
+
+  bool _isSafeGalleryPreviewPath(String? filePath) {
+    if (filePath == null || filePath.trim().isEmpty) return false;
+    final root = _previewsDirPath;
+    if (root == null || root.isEmpty) return false;
+    return PathUtils.isPathWithinDirectorySync(filePath, root);
   }
 
   void _ensureDecoded(int index) {
@@ -1197,19 +1239,29 @@ class _ComputerUseExpandedViewerState
                                     child: Stack(
                                       fit: StackFit.expand,
                                       children: [
-                                        if (frame.hasDiskFile)
+                                        if (frame.hasDiskFile &&
+                                            _isSafeGalleryPreviewPath(
+                                              frame.imagePath,
+                                            ))
                                           Image.file(
                                             File(frame.imagePath!),
                                             fit: BoxFit.contain,
                                             gaplessPlayback: true,
                                             filterQuality: FilterQuality.high,
                                           )
-                                        else
+                                        else if (bytes != null)
                                           Image.memory(
-                                            bytes!,
+                                            bytes,
                                             fit: BoxFit.contain,
                                             gaplessPlayback: true,
                                             filterQuality: FilterQuality.high,
+                                          )
+                                        else
+                                          const Center(
+                                            child: Icon(
+                                              CupertinoIcons.photo,
+                                              size: 32,
+                                            ),
                                           ),
                                         if (frame.normalizedPointerX != null &&
                                             frame.normalizedPointerY != null)

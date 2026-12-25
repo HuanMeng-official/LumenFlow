@@ -330,14 +330,22 @@ class FullBackupService {
     }
 
     final rollbackDir = await Directory.systemTemp.createTemp('lf_rollback_');
+    var snapshotCompleted = false;
+    var dbOriginallyExisted = false;
+    var didMutateLiveData = false;
     try {
       try {
         await _database.runDuringMaintenance(() async {
+          dbOriginallyExisted = await dbFile.exists();
           await _snapshotForRollback(
             dbFile: dbFile,
             appDataDir: appDataDir,
             rollbackDir: rollbackDir,
           );
+          snapshotCompleted = true;
+
+          // 标记即将变更本地数据；只有 snapshotCompleted 且进入变更阶段后失败才回滚。
+          didMutateLiveData = true;
 
           // 清理可能残留的 WAL/SHM/Journal 文件，避免旧日志覆盖新数据库。
           await _deleteIfExists(File('$dbPath-wal'));
@@ -426,28 +434,31 @@ class FullBackupService {
           await _userService.saveUserProfile(effectiveProfile);
         }
       } catch (_) {
-        await _database.runDuringMaintenance(() async {
-          await _restoreFromRollback(
-            dbFile: dbFile,
-            appDataDir: appDataDir,
-            rollbackDir: rollbackDir,
-          );
-        });
-        if (previousSettings != null) {
-          try {
-            await _settingsService.importSettingsFromJson(
-              previousSettings,
-              allowedBackgroundsDir: p.join(appDataDir.path, 'backgrounds'),
-              clearMissingCollections: true,
+        if (snapshotCompleted && didMutateLiveData) {
+          await _database.runDuringMaintenance(() async {
+            await _restoreFromRollback(
+              dbFile: dbFile,
+              appDataDir: appDataDir,
+              rollbackDir: rollbackDir,
+              dbOriginallyExisted: dbOriginallyExisted,
             );
-          } catch (_) {}
+          });
+          if (previousSettings != null) {
+            try {
+              await _settingsService.importSettingsFromJson(
+                previousSettings,
+                allowedBackgroundsDir: p.join(appDataDir.path, 'backgrounds'),
+                clearMissingCollections: true,
+              );
+            } catch (_) {}
+          }
+          if (previousProfile != null) {
+            try {
+              await _userService.saveUserProfile(previousProfile);
+            } catch (_) {}
+          }
+          _conversationService.clearCache();
         }
-        if (previousProfile != null) {
-          try {
-            await _userService.saveUserProfile(previousProfile);
-          } catch (_) {}
-        }
-        _conversationService.clearCache();
         rethrow;
       }
 
@@ -520,6 +531,8 @@ class FullBackupService {
     try {
       await tempFile.writeAsBytes(dbBytes, flush: true);
       checkDb = sqlite3.open(tempFile.path, mode: OpenMode.readOnly);
+      checkDb.execute('PRAGMA trusted_schema = OFF');
+      checkDb.execute('PRAGMA cell_size_check = ON');
       final integrity = checkDb.select('PRAGMA integrity_check');
       if (integrity.isEmpty || integrity.first.values.first != 'ok') {
         throw const FormatException('SQLite database integrity check failed');
@@ -548,10 +561,57 @@ class FullBackupService {
           );
         }
       }
-      final tables = checkDb
-          .select("SELECT name FROM sqlite_master WHERE type = 'table'")
-          .map((row) => row['name'] as String)
-          .toSet();
+      const allowedTables = <String>{
+        'conversations',
+        'messages',
+        'attachments',
+        'settings',
+        'conversation_memory',
+        'conversation_memory_notes',
+        'global_memories',
+        'conversations_fts',
+        'conversations_fts_data',
+        'conversations_fts_idx',
+        'conversations_fts_docsize',
+        'conversations_fts_config',
+        'messages_fts',
+        'messages_fts_data',
+        'messages_fts_idx',
+        'messages_fts_docsize',
+        'messages_fts_config',
+        'sqlite_sequence',
+        'sqlite_stat1',
+        'sqlite_stat4',
+      };
+      final tableRows = checkDb.select(
+        "SELECT name, sql FROM sqlite_master WHERE type = 'table'",
+      );
+      final tables = <String>{};
+      for (final row in tableRows) {
+        final tableName = row['name'] as String? ?? '';
+        final tableSql = (row['sql'] as String? ?? '').trim().toLowerCase();
+        if (!allowedTables.contains(tableName)) {
+          throw FormatException(
+            'SQLite database contains unsupported table: $tableName',
+          );
+        }
+        final isVirtual = tableSql.startsWith('create virtual table');
+        if (isVirtual &&
+            tableName != 'conversations_fts' &&
+            tableName != 'messages_fts') {
+          throw FormatException(
+            'SQLite database contains unsupported virtual table: $tableName',
+          );
+        }
+        if (isVirtual &&
+            (!tableSql.contains('using fts5(') ||
+                !tableSql.contains("tokenize='trigram'"))) {
+          throw FormatException(
+            'SQLite database contains tampered FTS5 definition: $tableName',
+          );
+        }
+        tables.add(tableName);
+      }
       if (!tables.contains('conversations') || !tables.contains('messages')) {
         throw const FormatException(
           'SQLite database missing required LumenFlow tables',
@@ -602,6 +662,12 @@ class FullBackupService {
   }) async {
     if (await dbFile.exists()) {
       await dbFile.copy(p.join(rollbackDir.path, 'conversations.db'));
+      for (final suffix in const ['-wal', '-shm', '-journal']) {
+        final sidecar = File('${dbFile.path}$suffix');
+        if (await sidecar.exists()) {
+          await sidecar.copy(p.join(rollbackDir.path, 'conversations.db$suffix'));
+        }
+      }
     }
     for (final subdir in managedSubdirectories) {
       final src = Directory(p.join(appDataDir.path, subdir));
@@ -615,6 +681,7 @@ class FullBackupService {
     required File dbFile,
     required Directory appDataDir,
     required Directory rollbackDir,
+    required bool dbOriginallyExisted,
   }) async {
     await _deleteIfExists(File('${dbFile.path}-wal'));
     await _deleteIfExists(File('${dbFile.path}-shm'));
@@ -623,7 +690,15 @@ class FullBackupService {
     final savedDb = File(p.join(rollbackDir.path, 'conversations.db'));
     if (await savedDb.exists()) {
       await savedDb.copy(dbFile.path);
-    } else {
+      for (final suffix in const ['-wal', '-shm', '-journal']) {
+        final savedSidecar = File(
+          p.join(rollbackDir.path, 'conversations.db$suffix'),
+        );
+        if (await savedSidecar.exists()) {
+          await savedSidecar.copy('${dbFile.path}$suffix');
+        }
+      }
+    } else if (!dbOriginallyExisted) {
       await _deleteIfExists(dbFile);
     }
 

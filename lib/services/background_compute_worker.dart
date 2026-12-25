@@ -27,6 +27,7 @@ class BackgroundComputeWorker {
   ReceivePort? _exitPort;
   StreamSubscription<dynamic>? _responseSub;
   Future<SendPort>? _startFuture;
+  Completer<SendPort>? _readyCompleter;
   int _generation = 0;
   int _nextRequestId = 1;
   final Map<int, Completer<Object?>> _pending = <int, Completer<Object?>>{};
@@ -40,6 +41,7 @@ class BackgroundComputeWorker {
   Future<SendPort> _spawnWorker() async {
     final generation = ++_generation;
     final readyCompleter = Completer<SendPort>();
+    _readyCompleter = readyCompleter;
     final responsePort = ReceivePort();
     _responsePort = responsePort;
 
@@ -50,6 +52,9 @@ class BackgroundComputeWorker {
           _workerSendPort = message;
           if (!readyCompleter.isCompleted) {
             readyCompleter.complete(message);
+          }
+          if (identical(_readyCompleter, readyCompleter)) {
+            _readyCompleter = null;
           }
           return;
         }
@@ -90,12 +95,22 @@ class BackgroundComputeWorker {
           expectedGeneration: generation,
         );
       });
-      _isolate = await Isolate.spawn<SendPort>(
+      final spawned = await Isolate.spawn<SendPort>(
         _workerMain,
         responsePort.sendPort,
         onExit: exitPort.sendPort,
         debugName: 'LumenFlowComputeWorker',
       );
+      if (generation != _generation) {
+        spawned.kill(priority: Isolate.immediate);
+        if (!readyCompleter.isCompleted) {
+          readyCompleter.completeError(
+            StateError('BackgroundComputeWorker disposed during spawn'),
+          );
+        }
+        throw StateError('BackgroundComputeWorker disposed during spawn');
+      }
+      _isolate = spawned;
       return await readyCompleter.future;
     } catch (error) {
       _handleWorkerClosed(error, expectedGeneration: generation);
@@ -110,6 +125,11 @@ class BackgroundComputeWorker {
     _generation++;
     _workerSendPort = null;
     _startFuture = null;
+    final ready = _readyCompleter;
+    _readyCompleter = null;
+    if (ready != null && !ready.isCompleted) {
+      ready.completeError(error);
+    }
     _isolate = null;
     final sub = _responseSub;
     _responseSub = null;

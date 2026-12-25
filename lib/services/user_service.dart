@@ -50,16 +50,33 @@ class UserService {
     profileNotifier.value = updatedProfile;
   }
 
+  static int _avatarSequence = 0;
+
+  static const Set<String> _allowedAvatarExtensions = <String>{
+    '.png',
+    '.jpg',
+    '.jpeg',
+    '.webp',
+    '.gif',
+  };
+
+  static String _sanitizeAvatarExtension(String sourcePath) {
+    final raw = path.extension(sourcePath).trim().toLowerCase();
+    return _allowedAvatarExtensions.contains(raw) ? raw : '.png';
+  }
+
   Future<String> saveAvatarImage(File imageFile) async {
     final avatarsDirPath = await PathUtils.getAvatarsDirPath();
-    final avatarDir = Directory(avatarsDirPath);
-
+    final ext = _sanitizeAvatarExtension(imageFile.path);
+    final seq = _avatarSequence++;
     final fileName =
-        'avatar_${DateTime.now().millisecondsSinceEpoch}${path.extension(imageFile.path)}';
-    final savedFile = File('${avatarDir.path}/$fileName');
-
+        'avatar_${DateTime.now().microsecondsSinceEpoch}_$seq$ext';
+    final destPath = path.join(avatarsDirPath, fileName);
+    if (!await PathUtils.isPathWithinDirectory(destPath, avatarsDirPath)) {
+      throw const FormatException('Unsafe avatar destination path');
+    }
+    final savedFile = File(destPath);
     await imageFile.copy(savedFile.path);
-
     return savedFile.path;
   }
 

@@ -2061,293 +2061,319 @@ class PromptService {
       validatedGrowth = CharacterGrowthConfig.fromJson(growthConfig.toJson());
     }
 
-    final userPresetsDir = await _getUserPresetsDirectory();
-    final currentPresets = List<PromptPreset>.from(
-      (await loadUserPresets()).presets,
-    );
-    final existingIndex = existingPresetId == null
-        ? -1
-        : currentPresets.indexWhere((item) => item.id == existingPresetId);
-    final existing = existingIndex >= 0 ? currentPresets[existingIndex] : null;
-
-    final id = existing?.id ?? 'user_${DateTime.now().microsecondsSinceEpoch}';
-    if (!_isSafePresetId(id)) {
-      throw FormatException('Unsafe preset id: $id');
-    }
-    final normalizedUserPresetsRoot = path.normalize(userPresetsDir.path);
-    final extension = isXml ? 'xml' : 'txt';
-    final promptRelPath = '$id/character.$extension';
-    final promptDest = File(path.join(userPresetsDir.path, promptRelPath));
-    if (!path.isWithin(normalizedUserPresetsRoot, path.normalize(promptDest.path))) {
-      throw FormatException('Unsafe preset prompt path: $promptRelPath');
-    }
-    await promptDest.parent.create(recursive: true);
-    await promptDest.writeAsString(validation.content);
-
-    // 若旧版使用的是扁平文件或不同扩展名，清理旧路径避免残留。
-    await _deleteOldRelativeFile(
-      userPresetsDir,
-      existing?.promptFile,
-      promptRelPath,
-    );
-
-    // 世界书
-    String? worldInfoFileName;
-    if (effectiveWorldInfo != null) {
-      worldInfoFileName = '$id/world_info.json';
-      final wiFile = File(path.join(userPresetsDir.path, worldInfoFileName));
-      await wiFile.parent.create(recursive: true);
-      await wiFile.writeAsString(jsonEncode(effectiveWorldInfo.toJson()));
-    }
-    await _deleteOldRelativeFile(
-      userPresetsDir,
-      existing?.worldInfoFile,
-      worldInfoFileName,
-    );
-
-    // 头像与立绘
-    String? avatarFileName = existing?.avatarFile;
-    if (clearAvatar) {
-      await _deleteOldRelativeFile(userPresetsDir, avatarFileName, null);
-      avatarFileName = null;
-    } else if (avatarBytes != null) {
-      final stored = await _storePresetAvatar(
-        id: id,
-        bytes: avatarBytes,
-        userPresetsDir: userPresetsDir,
-        useCharacterDirectory: true,
-      );
-      if (stored == null) {
-        throw const FormatException('Failed to normalize avatar image');
-      }
-      await _deleteOldRelativeFile(userPresetsDir, existing?.avatarFile, stored);
-      avatarFileName = stored;
-      _evictFileImage(path.join(userPresetsDir.path, stored));
-    }
-
-    String? illustrationFileName = existing?.illustrationFile;
-    if (clearIllustration) {
-      await _deleteOldRelativeFile(userPresetsDir, illustrationFileName, null);
-      illustrationFileName = null;
-    } else if (illustrationBytes != null) {
-      final stored = await _storePresetIllustration(
-        id: id,
-        bytes: illustrationBytes,
-        userPresetsDir: userPresetsDir,
-        useCharacterDirectory: true,
-      );
-      if (stored == null) {
-        throw const FormatException('Failed to normalize illustration image');
-      }
-      await _deleteOldRelativeFile(
-        userPresetsDir,
-        existing?.illustrationFile,
-        stored,
-      );
-      illustrationFileName = stored;
-      _evictFileImage(path.join(userPresetsDir.path, stored));
-    }
-
-    // 成长配置与阶段图
-    String? growthFileName;
-    CharacterGrowthConfig? normalizedGrowth = validatedGrowth;
-    final stageAvatarPaths = <String, String>{};
-    final stageIllustrationPaths = <String, String>{};
-    final stagesRootDir = Directory(path.join(userPresetsDir.path, '$id/stages'));
-    if (!path.isWithin(
-      normalizedUserPresetsRoot,
-      path.normalize(stagesRootDir.path),
-    )) {
-      throw FormatException('Unsafe preset stages directory for id: $id');
-    }
-
+    // 磁盘变更前预规范化全部待写入图片，避免中途抛错导致磁盘半写状态。
+    final normalizedStageAvatars = <String, Uint8List>{};
+    final normalizedStageIllustrations = <String, Uint8List>{};
     if (validatedGrowth != null) {
       final activeStageIds = validatedGrowth.stages.map((s) => s.id).toSet();
-
-      // 清理不再存在的旧阶段目录。
-      if (await stagesRootDir.exists()) {
-        await for (final entity in stagesRootDir.list()) {
-          if (entity is! Directory) continue;
-          final dirStageId = path.basename(entity.path);
-          if (!activeStageIds.contains(dirStageId)) {
-            _evictFileImage(path.join(entity.path, 'avatar.png'));
-            _evictFileImage(path.join(entity.path, 'illustration.png'));
-            await entity.delete(recursive: true);
-          }
-        }
-      }
-
-      for (final stageId in clearedStageAvatars) {
-        if (!_studioStageSlug.hasMatch(stageId)) continue;
-        final target = File(
-          path.join(userPresetsDir.path, '$id/stages/$stageId/avatar.png'),
-        );
-        if (await target.exists()) {
-          _evictFileImage(target.path);
-          await target.delete();
-        }
-      }
-      for (final stageId in clearedStageIllustrations) {
-        if (!_studioStageSlug.hasMatch(stageId)) continue;
-        final target = File(
-          path.join(
-            userPresetsDir.path,
-            '$id/stages/$stageId/illustration.png',
-          ),
-        );
-        if (await target.exists()) {
-          _evictFileImage(target.path);
-          await target.delete();
-        }
-      }
-
       for (final entry in stageAvatarBytes.entries) {
         if (!activeStageIds.contains(entry.key) ||
             !_studioStageSlug.hasMatch(entry.key)) {
           continue;
         }
-        final normalized = await AvatarService.normalizePng(entry.value);
-        final dest = File(
-          path.join(
-            userPresetsDir.path,
-            '$id/stages/${entry.key}/avatar.png',
-          ),
+        normalizedStageAvatars[entry.key] = await AvatarService.normalizePng(
+          entry.value,
         );
-        await dest.parent.create(recursive: true);
-        await dest.writeAsBytes(normalized, flush: true);
-        _evictFileImage(dest.path);
-        stageAvatarPaths[entry.key] = dest.path;
       }
-
       for (final entry in stageIllustrationBytes.entries) {
         if (!activeStageIds.contains(entry.key) ||
             !_studioStageSlug.hasMatch(entry.key)) {
           continue;
         }
-        final normalized = await AvatarService.normalizeIllustration(
-          entry.value,
-        );
-        final dest = File(
-          path.join(
-            userPresetsDir.path,
-            '$id/stages/${entry.key}/illustration.png',
-          ),
-        );
-        await dest.parent.create(recursive: true);
-        await dest.writeAsBytes(normalized, flush: true);
-        _evictFileImage(dest.path);
-        stageIllustrationPaths[entry.key] = dest.path;
+        normalizedStageIllustrations[entry.key] =
+            await AvatarService.normalizeIllustration(entry.value);
       }
-
-      final updatedStages = <GrowthStage>[];
-      for (final stage in validatedGrowth.stages) {
-        final stageDir = Directory(
-          path.join(userPresetsDir.path, '$id/stages/${stage.id}'),
-        );
-        final avatarDisk = File(path.join(stageDir.path, 'avatar.png'));
-        final hasAvatar =
-            stageAvatarPaths.containsKey(stage.id) || await avatarDisk.exists();
-        if (hasAvatar) {
-          stageAvatarPaths.putIfAbsent(stage.id, () => avatarDisk.path);
-        }
-
-        final illDisk = File(path.join(stageDir.path, 'illustration.png'));
-        final hasIllustration =
-            stageIllustrationPaths.containsKey(stage.id) ||
-            await illDisk.exists();
-        if (hasIllustration) {
-          stageIllustrationPaths.putIfAbsent(stage.id, () => illDisk.path);
-        }
-
-        if (!hasAvatar && !hasIllustration && await stageDir.exists()) {
-          await stageDir.delete(recursive: true);
-        }
-
-        updatedStages.add(
-          stage.copyWith(
-            avatarFile: hasAvatar ? 'stages/${stage.id}/avatar.png' : null,
-            clearAvatarFile: !hasAvatar,
-            illustrationFile: hasIllustration
-                ? 'stages/${stage.id}/illustration.png'
-                : null,
-            clearIllustrationFile: !hasIllustration,
-          ),
-        );
-      }
-
-      normalizedGrowth = validatedGrowth.copyWith(stages: updatedStages);
-      growthFileName = '$id/growth.json';
-      final growthFile = File(path.join(userPresetsDir.path, growthFileName));
-      await growthFile.parent.create(recursive: true);
-      await growthFile.writeAsString(jsonEncode(normalizedGrowth.toJson()));
-    } else if (await stagesRootDir.exists()) {
-      await for (final entity in stagesRootDir.list(recursive: true)) {
-        if (entity is File) _evictFileImage(entity.path);
-      }
-      await stagesRootDir.delete(recursive: true);
     }
-    await _deleteOldRelativeFile(
-      userPresetsDir,
-      existing?.growthFile,
-      growthFileName,
-    );
 
-    final resolvedAvatarPath = avatarFileName == null
-        ? null
-        : await _resolveUserImagePath(avatarFileName);
-    final resolvedIllustrationPath = illustrationFileName == null
-        ? null
-        : await _resolveUserImagePath(illustrationFileName);
-
-    final now = DateTime.now();
-    final trimmedName = name.trim();
-    final finalName = trimmedName.isNotEmpty
-        ? trimmedName
-        : (validation.extractedName ?? '未命名角色');
-    final saved = PromptPreset(
-      id: id,
-      name: finalName,
-      description: description.trim(),
-      author: author.trim(),
-      version: version.trim().isEmpty ? 'v1.0' : version.trim(),
-      systemPrompt: validation.content,
-      promptFile: promptRelPath,
-      icon: icon,
-      worldInfoFile: worldInfoFileName,
-      worldInfo: effectiveWorldInfo,
-      growthFile: growthFileName,
-      growthConfig: normalizedGrowth,
-      avatarFile: avatarFileName,
-      avatarPath: resolvedAvatarPath,
-      illustrationFile: illustrationFileName,
-      illustrationPath: resolvedIllustrationPath,
-      stageAvatarPaths: stageAvatarPaths,
-      stageIllustrationPaths: stageIllustrationPaths,
-      isUserPreset: true,
-      contentHash: _combinedContentHash(
-        validation.content,
-        effectiveWorldInfo,
-        normalizedGrowth,
-      ),
-      language: language,
-      tags: tags,
-      createdAt: existing?.createdAt ?? now,
-      updatedAt: now,
-    );
-
-    await _serializedUserPresetsMutation(() async {
-      final latestPresets = List<PromptPreset>.from(
+    return _serializedUserPresetsMutation(() async {
+      final worldInfoToSave = effectiveWorldInfo;
+      final growthToSave = validatedGrowth;
+      final userPresetsDir = await _getUserPresetsDirectory();
+      final currentPresets = List<PromptPreset>.from(
         (await loadUserPresets()).presets,
       );
-      final latestIndex = latestPresets.indexWhere((item) => item.id == saved.id);
-      if (latestIndex >= 0) {
-        latestPresets[latestIndex] = saved;
-      } else {
-        latestPresets.add(saved);
+      final existingIndex = existingPresetId == null
+          ? -1
+          : currentPresets.indexWhere((item) => item.id == existingPresetId);
+      final existing = existingIndex >= 0
+          ? currentPresets[existingIndex]
+          : null;
+
+      final id = existing?.id ?? 'user_${DateTime.now().microsecondsSinceEpoch}';
+      if (!_isSafePresetId(id)) {
+        throw FormatException('Unsafe preset id: $id');
       }
-      await _saveUserPresets(latestPresets);
+      final normalizedUserPresetsRoot = path.normalize(userPresetsDir.path);
+      final extension = isXml ? 'xml' : 'txt';
+      final promptRelPath = '$id/character.$extension';
+      final promptDest = File(path.join(userPresetsDir.path, promptRelPath));
+      if (!path.isWithin(
+        normalizedUserPresetsRoot,
+        path.normalize(promptDest.path),
+      )) {
+        throw FormatException('Unsafe preset prompt path: $promptRelPath');
+      }
+      await promptDest.parent.create(recursive: true);
+      await promptDest.writeAsString(validation.content);
+
+      // 若旧版使用的是扁平文件或不同扩展名，清理旧路径避免残留。
+      await _deleteOldRelativeFile(
+        userPresetsDir,
+        existing?.promptFile,
+        promptRelPath,
+      );
+
+      // 世界书
+      String? worldInfoFileName;
+      if (worldInfoToSave != null) {
+        worldInfoFileName = '$id/world_info.json';
+        final wiFile = File(path.join(userPresetsDir.path, worldInfoFileName));
+        await wiFile.parent.create(recursive: true);
+        await wiFile.writeAsString(jsonEncode(worldInfoToSave.toJson()));
+      }
+      await _deleteOldRelativeFile(
+        userPresetsDir,
+        existing?.worldInfoFile,
+        worldInfoFileName,
+      );
+
+      // 头像与立绘
+      String? avatarFileName = existing?.avatarFile;
+      if (clearAvatar) {
+        await _deleteOldRelativeFile(userPresetsDir, avatarFileName, null);
+        avatarFileName = null;
+      } else if (avatarBytes != null) {
+        final stored = await _storePresetAvatar(
+          id: id,
+          bytes: avatarBytes,
+          userPresetsDir: userPresetsDir,
+          useCharacterDirectory: true,
+        );
+        if (stored == null) {
+          throw const FormatException('Failed to normalize avatar image');
+        }
+        await _deleteOldRelativeFile(
+          userPresetsDir,
+          existing?.avatarFile,
+          stored,
+        );
+        avatarFileName = stored;
+        _evictFileImage(path.join(userPresetsDir.path, stored));
+      }
+
+      String? illustrationFileName = existing?.illustrationFile;
+      if (clearIllustration) {
+        await _deleteOldRelativeFile(
+          userPresetsDir,
+          illustrationFileName,
+          null,
+        );
+        illustrationFileName = null;
+      } else if (illustrationBytes != null) {
+        final stored = await _storePresetIllustration(
+          id: id,
+          bytes: illustrationBytes,
+          userPresetsDir: userPresetsDir,
+          useCharacterDirectory: true,
+        );
+        if (stored == null) {
+          throw const FormatException('Failed to normalize illustration image');
+        }
+        await _deleteOldRelativeFile(
+          userPresetsDir,
+          existing?.illustrationFile,
+          stored,
+        );
+        illustrationFileName = stored;
+        _evictFileImage(path.join(userPresetsDir.path, stored));
+      }
+
+      // 成长配置与阶段图
+      String? growthFileName;
+      CharacterGrowthConfig? normalizedGrowth = validatedGrowth;
+      final stageAvatarPaths = <String, String>{};
+      final stageIllustrationPaths = <String, String>{};
+      final stagesRootDir = Directory(
+        path.join(userPresetsDir.path, '$id/stages'),
+      );
+      if (!path.isWithin(
+        normalizedUserPresetsRoot,
+        path.normalize(stagesRootDir.path),
+      )) {
+        throw FormatException('Unsafe preset stages directory for id: $id');
+      }
+
+      if (growthToSave != null) {
+        final activeStageIds = growthToSave.stages.map((s) => s.id).toSet();
+
+        // 清理不再存在的旧阶段目录。
+        if (await stagesRootDir.exists()) {
+          await for (final entity in stagesRootDir.list()) {
+            if (entity is! Directory) continue;
+            final dirStageId = path.basename(entity.path);
+            if (!activeStageIds.contains(dirStageId)) {
+              _evictFileImage(path.join(entity.path, 'avatar.png'));
+              _evictFileImage(path.join(entity.path, 'illustration.png'));
+              await entity.delete(recursive: true);
+            }
+          }
+        }
+
+        for (final stageId in clearedStageAvatars) {
+          if (!_studioStageSlug.hasMatch(stageId)) continue;
+          final target = File(
+            path.join(userPresetsDir.path, '$id/stages/$stageId/avatar.png'),
+          );
+          if (await target.exists()) {
+            _evictFileImage(target.path);
+            await target.delete();
+          }
+        }
+        for (final stageId in clearedStageIllustrations) {
+          if (!_studioStageSlug.hasMatch(stageId)) continue;
+          final target = File(
+            path.join(
+              userPresetsDir.path,
+              '$id/stages/$stageId/illustration.png',
+            ),
+          );
+          if (await target.exists()) {
+            _evictFileImage(target.path);
+            await target.delete();
+          }
+        }
+
+        for (final entry in normalizedStageAvatars.entries) {
+          final dest = File(
+            path.join(
+              userPresetsDir.path,
+              '$id/stages/${entry.key}/avatar.png',
+            ),
+          );
+          await dest.parent.create(recursive: true);
+          await dest.writeAsBytes(entry.value, flush: true);
+          _evictFileImage(dest.path);
+          stageAvatarPaths[entry.key] = dest.path;
+        }
+
+        for (final entry in normalizedStageIllustrations.entries) {
+          final dest = File(
+            path.join(
+              userPresetsDir.path,
+              '$id/stages/${entry.key}/illustration.png',
+            ),
+          );
+          await dest.parent.create(recursive: true);
+          await dest.writeAsBytes(entry.value, flush: true);
+          _evictFileImage(dest.path);
+          stageIllustrationPaths[entry.key] = dest.path;
+        }
+
+        final updatedStages = <GrowthStage>[];
+        for (final stage in growthToSave.stages) {
+          final stageDir = Directory(
+            path.join(userPresetsDir.path, '$id/stages/${stage.id}'),
+          );
+          final avatarDisk = File(path.join(stageDir.path, 'avatar.png'));
+          final hasAvatar =
+              stageAvatarPaths.containsKey(stage.id) ||
+              await avatarDisk.exists();
+          if (hasAvatar) {
+            stageAvatarPaths.putIfAbsent(stage.id, () => avatarDisk.path);
+          }
+
+          final illDisk = File(path.join(stageDir.path, 'illustration.png'));
+          final hasIllustration =
+              stageIllustrationPaths.containsKey(stage.id) ||
+              await illDisk.exists();
+          if (hasIllustration) {
+            stageIllustrationPaths.putIfAbsent(stage.id, () => illDisk.path);
+          }
+
+          if (!hasAvatar && !hasIllustration && await stageDir.exists()) {
+            await stageDir.delete(recursive: true);
+          }
+
+          updatedStages.add(
+            stage.copyWith(
+              avatarFile: hasAvatar ? 'stages/${stage.id}/avatar.png' : null,
+              clearAvatarFile: !hasAvatar,
+              illustrationFile: hasIllustration
+                  ? 'stages/${stage.id}/illustration.png'
+                  : null,
+              clearIllustrationFile: !hasIllustration,
+            ),
+          );
+        }
+
+        normalizedGrowth = growthToSave.copyWith(stages: updatedStages);
+        growthFileName = '$id/growth.json';
+        final growthFile = File(path.join(userPresetsDir.path, growthFileName));
+        await growthFile.parent.create(recursive: true);
+        await growthFile.writeAsString(jsonEncode(normalizedGrowth.toJson()));
+      } else if (await stagesRootDir.exists()) {
+        await for (final entity in stagesRootDir.list(recursive: true)) {
+          if (entity is File) _evictFileImage(entity.path);
+        }
+        await stagesRootDir.delete(recursive: true);
+      }
+      await _deleteOldRelativeFile(
+        userPresetsDir,
+        existing?.growthFile,
+        growthFileName,
+      );
+
+      final resolvedAvatarPath = avatarFileName == null
+          ? null
+          : await _resolveUserImagePath(avatarFileName);
+      final resolvedIllustrationPath = illustrationFileName == null
+          ? null
+          : await _resolveUserImagePath(illustrationFileName);
+
+      final now = DateTime.now();
+      final trimmedName = name.trim();
+      final finalName = trimmedName.isNotEmpty
+          ? trimmedName
+          : (validation.extractedName ?? '未命名角色');
+      final saved = PromptPreset(
+        id: id,
+        name: finalName,
+        description: description.trim(),
+        author: author.trim(),
+        version: version.trim().isEmpty ? 'v1.0' : version.trim(),
+        systemPrompt: validation.content,
+        promptFile: promptRelPath,
+        icon: icon,
+        worldInfoFile: worldInfoFileName,
+        worldInfo: effectiveWorldInfo,
+        growthFile: growthFileName,
+        growthConfig: normalizedGrowth,
+        avatarFile: avatarFileName,
+        avatarPath: resolvedAvatarPath,
+        illustrationFile: illustrationFileName,
+        illustrationPath: resolvedIllustrationPath,
+        stageAvatarPaths: stageAvatarPaths,
+        stageIllustrationPaths: stageIllustrationPaths,
+        isUserPreset: true,
+        contentHash: _combinedContentHash(
+          validation.content,
+          effectiveWorldInfo,
+          normalizedGrowth,
+        ),
+        language: language,
+        tags: tags,
+        createdAt: existing?.createdAt ?? now,
+        updatedAt: now,
+      );
+
+      if (existingIndex >= 0) {
+        currentPresets[existingIndex] = saved;
+      } else {
+        currentPresets.add(saved);
+      }
+      await _saveUserPresets(currentPresets);
+      return saved;
     });
-    return saved;
   }
 
   /// 复制任意预设（含内置）为用户预设。

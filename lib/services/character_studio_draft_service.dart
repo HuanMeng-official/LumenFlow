@@ -7,13 +7,15 @@ import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 
 import '../models/character_studio_draft.dart';
+import '../utils/path_utils.dart';
 
 /// 原生角色卡工作室的本地草稿持久化服务（支持多草稿、图片缓存与按 ID 串行锁）。
 class CharacterStudioDraftService {
   CharacterStudioDraftService({
     Future<Directory> Function()? appDataDirectoryProvider,
   }) : _appDataDirectoryProvider =
-           appDataDirectoryProvider ?? getApplicationSupportDirectory;
+           appDataDirectoryProvider ?? PathUtils.getAppDataDirectory,
+       _usesDefaultDirectory = appDataDirectoryProvider == null;
 
   static final CharacterStudioDraftService instance =
       CharacterStudioDraftService();
@@ -22,6 +24,8 @@ class CharacterStudioDraftService {
   static final RegExp _stageSlug = RegExp(r'^[a-z][a-z0-9_]{0,31}$');
 
   final Future<Directory> Function() _appDataDirectoryProvider;
+  final bool _usesDefaultDirectory;
+  bool _legacyMigrated = false;
   final Map<String, Future<void>> _locks = {};
 
   Future<T> _serialized<T>(String key, Future<T> Function() action) {
@@ -43,7 +47,58 @@ class CharacterStudioDraftService {
     if (!await dir.exists()) {
       await dir.create(recursive: true);
     }
+    if (_usesDefaultDirectory && !_legacyMigrated) {
+      _legacyMigrated = true;
+      await _migrateLegacySupportDrafts(dir);
+    }
     return dir;
+  }
+
+  Future<void> _migrateLegacySupportDrafts(Directory targetDir) async {
+    try {
+      final supportDir = await getApplicationSupportDirectory();
+      final legacyDir = Directory(
+        path.join(supportDir.path, 'character_studio_drafts'),
+      );
+      if (path.equals(legacyDir.path, targetDir.path) ||
+          !await legacyDir.exists()) {
+        return;
+      }
+      await for (final entity in legacyDir.list(followLinks: false)) {
+        if (await FileSystemEntity.isLink(entity.path)) continue;
+        final name = path.basename(entity.path);
+        final destPath = path.join(targetDir.path, name);
+        if (!path.isWithin(targetDir.path, destPath)) continue;
+        if (entity is Directory) {
+          final destDir = Directory(destPath);
+          if (!await destDir.exists()) {
+            await _copyDraftDirectory(entity, destDir);
+          }
+        } else if (entity is File) {
+          final destFile = File(destPath);
+          if (!await destFile.exists()) {
+            await entity.copy(destFile.path);
+          }
+        }
+      }
+    } catch (_) {
+      // 迁移旧草稿为 best-effort，不阻断正常使用。
+    }
+  }
+
+  Future<void> _copyDraftDirectory(Directory source, Directory dest) async {
+    await dest.create(recursive: true);
+    await for (final entity in source.list(followLinks: false)) {
+      if (await FileSystemEntity.isLink(entity.path)) continue;
+      final name = path.basename(entity.path);
+      final destPath = path.join(dest.path, name);
+      if (!path.isWithin(dest.path, destPath)) continue;
+      if (entity is File) {
+        await entity.copy(destPath);
+      } else if (entity is Directory) {
+        await _copyDraftDirectory(entity, Directory(destPath));
+      }
+    }
   }
 
   String _dirNameForDraftId(String id) {

@@ -255,6 +255,14 @@ class ConversationService {
     return conversations.first.id;
   }
 
+  static int _conversationIdSequence = 0;
+
+  static String _generateConversationId() {
+    final nowMicros = DateTime.now().microsecondsSinceEpoch;
+    final seq = _conversationIdSequence++;
+    return '${nowMicros}_$seq';
+  }
+
   /// 创建新对话
   Future<Conversation> createNewConversation({
     String? title,
@@ -263,11 +271,12 @@ class ConversationService {
     String platformId = '',
     String model = '',
   }) async {
+    final now = DateTime.now();
     final conversation = Conversation(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      id: _generateConversationId(),
       title: title ?? '新对话',
-      createdAt: DateTime.now(),
-      updatedAt: DateTime.now(),
+      createdAt: now,
+      updatedAt: now,
       messages: [],
       promptPresetEnabled: promptPresetEnabled,
       promptPresetId: promptPresetId,
@@ -1356,14 +1365,18 @@ class ConversationService {
           snapshotContent.isNotEmpty) {
         final localHash = _presetContentHash(local);
         if (localHash != snapshotHash) {
-          final created = await presetService.importPresetFromSnapshot(
-            name: (snapshot['name'] as String?) ?? local.name,
-            content: snapshotContent,
-            author: snapshot['author'] as String?,
-            version: snapshot['version'] as String?,
-            contentHash: snapshotHash,
-          );
-          importedPresetId = created.id;
+          final name = (snapshot['name'] as String?) ?? local.name;
+          final confirmed = await confirmPresetImport?.call(name) ?? false;
+          if (confirmed) {
+            final created = await presetService.importPresetFromSnapshot(
+              name: name,
+              content: snapshotContent,
+              author: snapshot['author'] as String?,
+              version: snapshot['version'] as String?,
+              contentHash: snapshotHash,
+            );
+            importedPresetId = created.id;
+          }
         }
       }
     }

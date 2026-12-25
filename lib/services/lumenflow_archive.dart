@@ -824,6 +824,11 @@ class LumenflowArchive {
     );
   }
 
+  static final RegExp _windowsReservedSegment = RegExp(
+    r'^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\..*)?$',
+    caseSensitive: false,
+  );
+
   static String _validatePath(String path) {
     if (path.isEmpty) {
       throw const FormatException('Empty path in lumenflow archive');
@@ -838,6 +843,12 @@ class LumenflowArchive {
     for (final segment in segments) {
       if (segment.isEmpty || segment == '.' || segment == '..') {
         throw FormatException('Unsafe path in lumenflow archive: $path');
+      }
+      if (segment.codeUnits.any((c) => c < 0x20 || c == 0x7F) ||
+          segment.endsWith('.') ||
+          segment.endsWith(' ') ||
+          _windowsReservedSegment.hasMatch(segment)) {
+        throw FormatException('Unsafe file name in lumenflow archive: $path');
       }
     }
     return segments.join('/');

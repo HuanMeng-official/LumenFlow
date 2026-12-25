@@ -54,13 +54,16 @@ class FlutterSecureStorageBackend implements SecureStorageBackend {
   bool _pluginUnavailable;
 
   static bool _isFlutterTestEnvironment() {
-    if (kIsWeb) return false;
+    if (!kDebugMode || kIsWeb) return false;
     return Platform.environment['FLUTTER_TEST'] == 'true';
   }
 
   static FlutterSecureStorage _createDefaultStorage() {
     return const FlutterSecureStorage(
-      aOptions: AndroidOptions(migrateWithBackup: true),
+      aOptions: AndroidOptions(
+        migrateWithBackup: true,
+        resetOnError: false,
+      ),
       iOptions: IOSOptions(
         accessibility: KeychainAccessibility.first_unlock_this_device,
       ),

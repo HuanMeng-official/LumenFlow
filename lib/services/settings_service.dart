@@ -135,6 +135,7 @@ class SettingsService {
   static Future<void>? _platformMutationTail;
   static String? _lastCleanPlatformsRaw;
   static String? _lastCleanMcpRaw;
+  static String? _lastCleanWebSearchRaw;
 
   static void _invalidateActiveConfig() {
     _activeConfigGeneration++;
@@ -196,13 +197,15 @@ class SettingsService {
     final hasWebSearchKeyEntry = prefs.containsKey(_builtinWebSearchApiKeyKey);
     final platformsRaw = prefs.getString(_platformsKey);
     final mcpRaw = prefs.getString(_mcpServersKey);
+    final webSearchRaw = prefs.getString(_webSearchConfigKey);
 
     final useFastPath = _credentialStoreOverride == null;
     if (useFastPath &&
         !hasLegacyKeyEntry &&
         !hasWebSearchKeyEntry &&
         platformsRaw == _lastCleanPlatformsRaw &&
-        mcpRaw == _lastCleanMcpRaw) {
+        mcpRaw == _lastCleanMcpRaw &&
+        webSearchRaw == _lastCleanWebSearchRaw) {
       return;
     }
 
@@ -252,11 +255,28 @@ class SettingsService {
       }
     }
 
+    WebSearchConfig? parsedWebSearchConfig;
+    var hasWebSearchEnginePlainSecrets = false;
+    final webSearchEngineKeysToMigrate = <String, String>{};
+    if (webSearchRaw != null && webSearchRaw.isNotEmpty) {
+      final config = WebSearchConfig.fromJsonString(webSearchRaw);
+      parsedWebSearchConfig = config;
+      for (final entry in config.apiKeys.entries) {
+        final id = entry.key.trim().toLowerCase();
+        final value = entry.value.trim();
+        if (id.isNotEmpty && value.isNotEmpty) {
+          hasWebSearchEnginePlainSecrets = true;
+          webSearchEngineKeysToMigrate[id] = value;
+        }
+      }
+    }
+
     final needsVaultWrite =
         legacyPlain.isNotEmpty ||
         webSearchPlain.isNotEmpty ||
         hasPlatformPlainSecrets ||
-        hasMcpPlainSecrets;
+        hasMcpPlainSecrets ||
+        hasWebSearchEnginePlainSecrets;
 
     if (needsVaultWrite) {
       // 先写入系统级加密存储；只有成功写入后才清除 SharedPreferences 中的明文。
@@ -279,6 +299,15 @@ class SettingsService {
           }
         }
 
+        final mergedWebSearchEngineKeys = Map<String, String>.from(
+          current.webSearchEngineApiKeys,
+        );
+        for (final entry in webSearchEngineKeysToMigrate.entries) {
+          if ((mergedWebSearchEngineKeys[entry.key] ?? '').isEmpty) {
+            mergedWebSearchEngineKeys[entry.key] = entry.value;
+          }
+        }
+
         return current.copyWith(
           legacyApiKey: current.legacyApiKey.isNotEmpty
               ? current.legacyApiKey
@@ -286,6 +315,9 @@ class SettingsService {
           webSearchApiKey: current.webSearchApiKey.isNotEmpty
               ? current.webSearchApiKey
               : webSearchPlain,
+          webSearchEngineApiKeys: Map<String, String>.unmodifiable(
+            mergedWebSearchEngineKeys,
+          ),
           platformApiKeys: Map<String, String>.unmodifiable(mergedPlatformKeys),
           mcpHeaders: Map<String, Map<String, String>>.unmodifiable(
             mergedMcpHeaders,
@@ -313,9 +345,18 @@ class SettingsService {
       await prefs.setString(_mcpServersKey, finalMcpRaw);
     }
 
+    var finalWebSearchRaw = webSearchRaw;
+    if (hasWebSearchEnginePlainSecrets && parsedWebSearchConfig != null) {
+      finalWebSearchRaw = parsedWebSearchConfig.toJsonString(
+        includeSecrets: false,
+      );
+      await prefs.setString(_webSearchConfigKey, finalWebSearchRaw);
+    }
+
     if (useFastPath) {
       _lastCleanPlatformsRaw = finalPlatformsRaw;
       _lastCleanMcpRaw = finalMcpRaw;
+      _lastCleanWebSearchRaw = finalWebSearchRaw;
     }
   }
 
@@ -1069,10 +1110,11 @@ class SettingsService {
         webSearchEngineApiKeys: Map<String, String>.unmodifiable(nextKeys),
       ),
     );
-    await prefs.setString(
-      _webSearchConfigKey,
-      config.toJsonString(includeSecrets: false),
-    );
+    final sanitizedJson = config.toJsonString(includeSecrets: false);
+    await prefs.setString(_webSearchConfigKey, sanitizedJson);
+    if (_credentialStoreOverride == null) {
+      _lastCleanWebSearchRaw = sanitizedJson;
+    }
   }
 
   /// 导出所有设置为JSON格式的Map
@@ -1299,6 +1341,8 @@ class SettingsService {
     if (settings[_apiKeyKey] is String &&
         (overwrite || existingVault.legacyApiKey.isEmpty)) {
       await setApiKey(settings[_apiKeyKey] as String);
+    } else if (clearMissingCollections && settings[_apiKeyKey] == null) {
+      await setApiKey('');
     }
     await setStringIfValid(_modelKey);
     await setDoubleIfValid(_temperatureKey);
@@ -1365,6 +1409,9 @@ class SettingsService {
       await setBuiltinWebSearchApiKey(
         settings[_builtinWebSearchApiKeyKey] as String,
       );
+    } else if (clearMissingCollections &&
+        settings[_builtinWebSearchApiKeyKey] == null) {
+      await setBuiltinWebSearchApiKey('');
     }
     if (settings.containsKey(_webSearchConfigKey) &&
         settings[_webSearchConfigKey] != null &&
@@ -1378,6 +1425,17 @@ class SettingsService {
       if (parsed != null) {
         await saveWebSearchConfig(parsed);
       }
+    } else if (clearMissingCollections &&
+        settings[_webSearchConfigKey] == null) {
+      await prefs.remove(_webSearchConfigKey);
+      if (_credentialStoreOverride == null) {
+        _lastCleanWebSearchRaw = null;
+      }
+      await _credentialStore.update(
+        (vault) => vault.copyWith(
+          webSearchEngineApiKeys: const <String, String>{},
+        ),
+      );
     }
     await setBoolIfValid(_builtinUnitConvertKey);
     await setBoolIfValid(_builtinCurrencyConvertKey);
@@ -1533,7 +1591,11 @@ class SettingsService {
   }
 
   /// 保存所有AI平台配置（API Key 写入系统级加密存储，SharedPreferences 仅保存脱敏元数据）
-  Future<void> savePlatforms(List<AIPlatform> platforms) async {
+  Future<void> savePlatforms(List<AIPlatform> platforms) {
+    return _serializedPlatformMutation(() => _savePlatformsUnlocked(platforms));
+  }
+
+  Future<void> _savePlatformsUnlocked(List<AIPlatform> platforms) async {
     await migrateCredentialsIfNeeded();
     final prefs = await SharedPreferences.getInstance();
     final nextPlatformKeys = <String, String>{};
@@ -1569,7 +1631,7 @@ class SettingsService {
         platforms.add(platform);
       }
 
-      await savePlatforms(platforms);
+      await _savePlatformsUnlocked(platforms);
     });
   }
 
@@ -1616,7 +1678,7 @@ class SettingsService {
         platforms.add(updated);
       }
 
-      await savePlatforms(platforms);
+      await _savePlatformsUnlocked(platforms);
       await setCurrentPlatformId(updated.id);
 
       final prefs = await SharedPreferences.getInstance();
@@ -1634,7 +1696,7 @@ class SettingsService {
     return _serializedPlatformMutation(() async {
       final platforms = await getPlatforms();
       platforms.removeWhere((p) => p.id == platformId);
-      await savePlatforms(platforms);
+      await _savePlatformsUnlocked(platforms);
 
       // 如果删除的是当前平台，优先切换到剩余平台中第一个已配置的平台
       final currentPlatformId = await getCurrentPlatformId();
@@ -1707,7 +1769,7 @@ class SettingsService {
           lastModelUpdate: DateTime.now(),
         );
         platforms[index] = updatedPlatform;
-        await savePlatforms(platforms);
+        await _savePlatformsUnlocked(platforms);
       }
     });
   }

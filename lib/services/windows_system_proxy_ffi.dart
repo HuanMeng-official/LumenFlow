@@ -32,6 +32,11 @@ typedef _HeapFreeDart = int Function(int hHeap, int dwFlags, Pointer<Uint8> lpMe
 typedef _GlobalFreeNative = Pointer<Void> Function(Pointer<Void> hMem);
 typedef _GlobalFreeDart = Pointer<Void> Function(Pointer<Void> hMem);
 
+typedef _GetSystemDirectoryWNative =
+    Uint32 Function(Pointer<Uint16> lpBuffer, Uint32 uSize);
+typedef _GetSystemDirectoryWDart =
+    int Function(Pointer<Uint16> lpBuffer, int uSize);
+
 /// Windows WinHTTP 原始系统代理读取结果。
 class WindowsRawSystemProxy {
   const WindowsRawSystemProxy({
@@ -46,12 +51,7 @@ class WindowsRawSystemProxy {
 /// 通过 Win32 winhttp.dll 同步读取当前用户的 Windows 系统代理（毫秒内完成，无子进程开销）。
 class WindowsSystemProxyReader {
   WindowsSystemProxyReader._() {
-    _winhttp = DynamicLibrary.open('winhttp.dll');
     _kernel32 = DynamicLibrary.open('kernel32.dll');
-    _getIEProxyConfig = _winhttp.lookupFunction<
-      _WinHttpGetIEProxyConfigNative,
-      _WinHttpGetIEProxyConfigDart
-    >('WinHttpGetIEProxyConfigForCurrentUser');
     final getProcessHeap = _kernel32.lookupFunction<
       _GetProcessHeapNative,
       _GetProcessHeapDart
@@ -66,6 +66,33 @@ class WindowsSystemProxyReader {
     _globalFree = _kernel32.lookupFunction<_GlobalFreeNative, _GlobalFreeDart>(
       'GlobalFree',
     );
+    final systemDir = _resolveSystemDirectory();
+    if (systemDir == null || systemDir.isEmpty) {
+      throw StateError('Unable to resolve Windows System32 directory');
+    }
+    _winhttp = DynamicLibrary.open('$systemDir\\winhttp.dll');
+    _getIEProxyConfig = _winhttp.lookupFunction<
+      _WinHttpGetIEProxyConfigNative,
+      _WinHttpGetIEProxyConfigDart
+    >('WinHttpGetIEProxyConfigForCurrentUser');
+  }
+
+  String? _resolveSystemDirectory() {
+    final getSystemDir = _kernel32.lookupFunction<
+      _GetSystemDirectoryWNative,
+      _GetSystemDirectoryWDart
+    >('GetSystemDirectoryW');
+    const maxChars = 1024;
+    final rawPtr = _heapAlloc(_heap, _heapZeroMemory, maxChars * 2);
+    if (rawPtr == nullptr) return null;
+    try {
+      final buf = rawPtr.cast<Uint16>();
+      final len = getSystemDir(buf, maxChars);
+      if (len <= 0 || len >= maxChars) return null;
+      return String.fromCharCodes(buf.asTypedList(len));
+    } finally {
+      _heapFree(_heap, 0, rawPtr);
+    }
   }
 
   static const int _heapZeroMemory = 0x00000008;

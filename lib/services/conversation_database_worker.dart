@@ -414,6 +414,7 @@ class _ConversationDbEngine {
       final db = sqlite3.open(dbPath);
       opened = db;
 
+      db.execute('PRAGMA trusted_schema = OFF');
       db.execute('PRAGMA busy_timeout = 5000');
       db.execute('PRAGMA foreign_keys = ON');
       db.execute('PRAGMA recursive_triggers = ON');
@@ -1996,81 +1997,161 @@ class _ConversationDbEngine {
 
   bool _isComputerUsePreviewPathReferenced(String filePath) {
     final rows = _openDb.select(
-      "SELECT tool_calls FROM messages WHERE tool_calls IS NOT NULL AND instr(tool_calls, 'previewImagePath') > 0",
+      "SELECT tool_calls, variants FROM messages "
+      "WHERE (tool_calls IS NOT NULL AND instr(tool_calls, 'previewImagePath') > 0) "
+      "OR (variants IS NOT NULL AND instr(variants, 'previewImagePath') > 0)",
     );
     for (final row in rows) {
-      final raw = row['tool_calls'] as String?;
-      if (raw == null || raw.isEmpty) continue;
-      for (final call in _decodeToolCalls(raw)) {
-        final candidate = call.previewImagePath;
-        if (candidate != null &&
-            candidate.isNotEmpty &&
-            p.equals(candidate, filePath)) {
-          return true;
+      final rawCalls = row['tool_calls'] as String?;
+      if (rawCalls != null && rawCalls.isNotEmpty) {
+        for (final call in _decodeToolCalls(rawCalls)) {
+          final candidate = call.previewImagePath;
+          if (candidate != null &&
+              candidate.isNotEmpty &&
+              p.equals(candidate, filePath)) {
+            return true;
+          }
+        }
+      }
+      final rawVariants = row['variants'] as String?;
+      if (rawVariants != null && rawVariants.isNotEmpty) {
+        for (final variant in _decodeVariants(rawVariants)) {
+          for (final call in variant.toolCalls) {
+            final candidate = call.previewImagePath;
+            if (candidate != null &&
+                candidate.isNotEmpty &&
+                p.equals(candidate, filePath)) {
+              return true;
+            }
+          }
         }
       }
     }
     return false;
   }
 
+  ({List<MessageToolCall> calls, int updatedCount}) _remapToolCallPreviewPaths(
+    List<MessageToolCall> calls,
+    String targetPreviewsDirPath,
+  ) {
+    var updatedCount = 0;
+    final nextCalls = <MessageToolCall>[];
+    for (final call in calls) {
+      final rawPath = call.previewImagePath;
+      if (rawPath == null || rawPath.isEmpty) {
+        nextCalls.add(call);
+        continue;
+      }
+      final baseName = _crossPlatformBasename(rawPath);
+      final candidate = baseName.isEmpty
+          ? ''
+          : p.join(targetPreviewsDirPath, baseName);
+      final validCandidate =
+          candidate.isNotEmpty &&
+          PathUtils.isPathWithinDirectorySync(
+            candidate,
+            targetPreviewsDirPath,
+          ) &&
+          File(candidate).existsSync();
+      if (validCandidate) {
+        if (candidate != rawPath) {
+          nextCalls.add(call.copyWith(previewImagePath: candidate));
+          updatedCount++;
+        } else {
+          nextCalls.add(call);
+        }
+      } else {
+        nextCalls.add(call.copyWith(clearPreviewPath: true));
+        updatedCount++;
+      }
+    }
+    return (calls: nextCalls, updatedCount: updatedCount);
+  }
+
   int _remapComputerUsePreviewPaths(String targetPreviewsDirPath) {
     final db = _openDb;
     final rows = db.select(
-      "SELECT id, tool_calls FROM messages WHERE tool_calls IS NOT NULL AND instr(tool_calls, 'previewImagePath') > 0",
+      "SELECT id, tool_calls, variants FROM messages "
+      "WHERE (tool_calls IS NOT NULL AND instr(tool_calls, 'previewImagePath') > 0) "
+      "OR (variants IS NOT NULL AND instr(variants, 'previewImagePath') > 0)",
     );
     if (rows.isEmpty) return 0;
 
     var updated = 0;
     db.execute('BEGIN IMMEDIATE TRANSACTION');
     try {
-      final stmt = db.prepare('UPDATE messages SET tool_calls = ? WHERE id = ?');
+      final stmt = db.prepare(
+        'UPDATE messages SET tool_calls = ?, variants = ? WHERE id = ?',
+      );
       try {
         for (final row in rows) {
           final id = row['id'] as String;
-          final raw = row['tool_calls'] as String?;
-          if (raw == null || raw.isEmpty) continue;
-          final calls = _decodeToolCalls(raw);
-          if (calls.isEmpty) continue;
+          final rawCalls = row['tool_calls'] as String?;
+          final rawVariants = row['variants'] as String?;
 
           var rowChanged = false;
-          final nextCalls = <MessageToolCall>[];
-          for (final call in calls) {
-            final rawPath = call.previewImagePath;
-            if (rawPath == null || rawPath.isEmpty) {
-              nextCalls.add(call);
-              continue;
-            }
-            final baseName = _crossPlatformBasename(rawPath);
-            final candidate = baseName.isEmpty
-                ? ''
-                : p.join(targetPreviewsDirPath, baseName);
-            final validCandidate =
-                candidate.isNotEmpty &&
-                PathUtils.isPathWithinDirectorySync(
-                  candidate,
-                  targetPreviewsDirPath,
-                ) &&
-                File(candidate).existsSync();
-            if (validCandidate) {
-              if (candidate != rawPath) {
-                nextCalls.add(call.copyWith(previewImagePath: candidate));
+          var nextCallsJson = rawCalls;
+          if (rawCalls != null && rawCalls.isNotEmpty) {
+            final calls = _decodeToolCalls(rawCalls);
+            if (calls.isNotEmpty) {
+              final remapped = _remapToolCallPreviewPaths(
+                calls,
+                targetPreviewsDirPath,
+              );
+              if (remapped.updatedCount > 0) {
+                nextCallsJson = jsonEncode(
+                  remapped.calls.map((c) => c.toJson()).toList(),
+                );
                 rowChanged = true;
-                updated++;
-              } else {
-                nextCalls.add(call);
+                updated += remapped.updatedCount;
               }
-            } else {
-              nextCalls.add(call.copyWith(clearPreviewPath: true));
-              rowChanged = true;
-              updated++;
+            }
+          }
+
+          var nextVariantsJson = rawVariants;
+          if (rawVariants != null && rawVariants.isNotEmpty) {
+            final variants = _decodeVariants(rawVariants);
+            if (variants.isNotEmpty) {
+              var variantsChanged = false;
+              final nextVariants = <MessageVariant>[];
+              for (final variant in variants) {
+                if (variant.toolCalls.isEmpty) {
+                  nextVariants.add(variant);
+                  continue;
+                }
+                final remapped = _remapToolCallPreviewPaths(
+                  variant.toolCalls,
+                  targetPreviewsDirPath,
+                );
+                if (remapped.updatedCount > 0) {
+                  nextVariants.add(
+                    MessageVariant(
+                      content: variant.content,
+                      reasoningContent: variant.reasoningContent,
+                      reasoningDurationMs: variant.reasoningDurationMs,
+                      tokenUsage: variant.tokenUsage,
+                      timestamp: variant.timestamp,
+                      status: variant.status,
+                      toolCalls: remapped.calls,
+                    ),
+                  );
+                  variantsChanged = true;
+                  updated += remapped.updatedCount;
+                } else {
+                  nextVariants.add(variant);
+                }
+              }
+              if (variantsChanged) {
+                nextVariantsJson = jsonEncode(
+                  nextVariants.map((v) => v.toJson()).toList(),
+                );
+                rowChanged = true;
+              }
             }
           }
 
           if (rowChanged) {
-            stmt.execute([
-              jsonEncode(nextCalls.map((c) => c.toJson()).toList()),
-              id,
-            ]);
+            stmt.execute([nextCallsJson, nextVariantsJson, id]);
           }
         }
       } finally {
