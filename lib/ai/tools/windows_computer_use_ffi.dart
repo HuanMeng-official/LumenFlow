@@ -379,15 +379,18 @@ class WindowsComputerUseFfi {
         _setCursorPos(sx, sy);
         await Future<void>.delayed(const Duration(milliseconds: 25));
         _mouseEvent(_mouseEventLeftDown, 0, 0, 0, 0);
-        const steps = 12;
-        for (var i = 1; i <= steps; i++) {
-          cancellationToken?.throwIfCancelled();
-          final nx = (sx + (ex - sx) * (i / steps)).round();
-          final ny = (sy + (ey - sy) * (i / steps)).round();
-          _setCursorPos(nx, ny);
-          await Future<void>.delayed(const Duration(milliseconds: 12));
+        try {
+          const steps = 12;
+          for (var i = 1; i <= steps; i++) {
+            cancellationToken?.throwIfCancelled();
+            final nx = (sx + (ex - sx) * (i / steps)).round();
+            final ny = (sy + (ey - sy) * (i / steps)).round();
+            _setCursorPos(nx, ny);
+            await Future<void>.delayed(const Duration(milliseconds: 12));
+          }
+        } finally {
+          _mouseEvent(_mouseEventLeftUp, 0, 0, 0, 0);
         }
-        _mouseEvent(_mouseEventLeftUp, 0, 0, 0, 0);
       case ComputerUseActionType.scroll:
         if (action.x != null && action.y != null) {
           _setCursorPos(mapX(action.x!), mapY(action.y!));
@@ -424,13 +427,18 @@ class WindowsComputerUseFfi {
           for (final k in action.keys)
             if (_resolveVirtualKey(k) > 0) _resolveVirtualKey(k),
         ];
-        for (final vk in vks) {
-          _sendVirtualKey(vk, keyUp: false);
-          await Future<void>.delayed(const Duration(milliseconds: 12));
-        }
-        for (var i = vks.length - 1; i >= 0; i--) {
-          _sendVirtualKey(vks[i], keyUp: true);
-          await Future<void>.delayed(const Duration(milliseconds: 12));
+        final pressed = <int>[];
+        try {
+          for (final vk in vks) {
+            cancellationToken?.throwIfCancelled();
+            _sendVirtualKey(vk, keyUp: false);
+            pressed.add(vk);
+            await Future<void>.delayed(const Duration(milliseconds: 12));
+          }
+        } finally {
+          for (var i = pressed.length - 1; i >= 0; i--) {
+            _sendVirtualKey(pressed[i], keyUp: true);
+          }
         }
       case ComputerUseActionType.wait:
         break;
@@ -452,9 +460,13 @@ class WindowsComputerUseFfi {
 
     ComputerUseScreenshot? screenshot;
     if (shouldCapture) {
-      // 在后台 Isolate 中完成 BitBlt + 缩放 + Zlib PNG 编码 + Base64，彻底避免阻塞 Flutter UI 主线程帧调度。
+      // 在已初始化的单例上执行轻量 GDI BitBlt 抓取原始 BGRA，再把像素转交后台 Isolate 做缩放/PNG/Base64，
+      // 避免在临时 Isolate 中反复 DynamicLibrary.open 泄漏 DLL 引用计数。
+      final rawBgra = _captureScreenBgra(screenW: screenW, screenH: screenH);
+      final transferable = TransferableTypedData.fromList(<Uint8List>[rawBgra]);
       final pngBase64 = await Isolate.run(
-        () => _captureScreenPngBase64InIsolate(
+        () => _encodeBgraToPngBase64InIsolate(
+          transferable: transferable,
           screenW: screenW,
           screenH: screenH,
           targetW: imgW,
@@ -575,11 +587,9 @@ class WindowsComputerUseFfi {
     }
   }
 
-  Uint8List _captureScreenPng({
+  Uint8List _captureScreenBgra({
     required int screenW,
     required int screenH,
-    required int targetW,
-    required int targetH,
   }) {
     final screenDc = _getDC(0);
     if (screenDc == 0) {
@@ -592,9 +602,34 @@ class WindowsComputerUseFfi {
     Pointer<Uint8> pixelPtr = nullptr;
     try {
       memDc = _createCompatibleDC(screenDc);
+      if (memDc == 0) {
+        throw StateError('Win32 CreateCompatibleDC failed');
+      }
       bitmap = _createCompatibleBitmap(screenDc, screenW, screenH);
+      if (bitmap == 0) {
+        throw StateError('Win32 CreateCompatibleBitmap failed');
+      }
       oldObj = _selectObject(memDc, bitmap);
-      _bitBlt(memDc, 0, 0, screenW, screenH, screenDc, 0, 0, _srccopy);
+      if (oldObj == 0 || oldObj == -1) {
+        oldObj = 0;
+        throw StateError('Win32 SelectObject failed');
+      }
+      final bltOk = _bitBlt(
+        memDc,
+        0,
+        0,
+        screenW,
+        screenH,
+        screenDc,
+        0,
+        0,
+        _srccopy,
+      );
+      if (bltOk == 0) {
+        throw StateError(
+          'Win32 BitBlt failed (desktop may be locked or on a secure UAC screen)',
+        );
+      }
 
       bmiPtr = _allocZeroed(40);
       final bmi = ByteData.sublistView(bmiPtr.asTypedList(40));
@@ -620,15 +655,7 @@ class WindowsComputerUseFfi {
         throw StateError('Win32 GetDIBits failed');
       }
 
-      final srcBgra = pixelPtr.asTypedList(rawByteCount);
-      final rgbRows = _downsampleBgraToPngScanlines(
-        srcBgra: srcBgra,
-        srcW: screenW,
-        srcH: screenH,
-        dstW: targetW,
-        dstH: targetH,
-      );
-      return _encodeRgbPng(targetW, targetH, rgbRows);
+      return Uint8List.fromList(pixelPtr.asTypedList(rawByteCount));
     } finally {
       _free(pixelPtr);
       _free(bmiPtr);
@@ -668,18 +695,22 @@ class WindowsComputerUseFfi {
     return out;
   }
 
-  static String _captureScreenPngBase64InIsolate({
+  static String _encodeBgraToPngBase64InIsolate({
+    required TransferableTypedData transferable,
     required int screenW,
     required int screenH,
     required int targetW,
     required int targetH,
   }) {
-    final pngBytes = WindowsComputerUseFfi.instance._captureScreenPng(
-      screenW: screenW,
-      screenH: screenH,
-      targetW: targetW,
-      targetH: targetH,
+    final srcBgra = transferable.materialize().asUint8List();
+    final rgbRows = _downsampleBgraToPngScanlines(
+      srcBgra: srcBgra,
+      srcW: screenW,
+      srcH: screenH,
+      dstW: targetW,
+      dstH: targetH,
     );
+    final pngBytes = _encodeRgbPng(targetW, targetH, rgbRows);
     return base64Encode(pngBytes);
   }
 

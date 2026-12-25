@@ -615,6 +615,11 @@ class SkillParser {
     return false;
   }
 
+  static final RegExp _windowsReservedSegment = RegExp(
+    r'^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\..*)?$',
+    caseSensitive: false,
+  );
+
   static String _normalizeAndValidateZipPath(String rawPath) {
     final path = rawPath.replaceAll('\\', '/');
     if (path.isEmpty) {
@@ -634,6 +639,16 @@ class SkillParser {
       if (segment.isEmpty || segment == '.' || segment == '..') {
         throw SkillImportException(
           'Unsafe path in skill package: $rawPath',
+          code: SkillImportErrorCode.unsafePath,
+        );
+      }
+      // 拦截控制字符、尾部点/空格（Windows 归一化碰撞如 SKILL.md.）及 Windows 保留设备名。
+      if (segment.codeUnits.any((c) => c < 0x20 || c == 0x7F) ||
+          segment.endsWith('.') ||
+          segment.endsWith(' ') ||
+          _windowsReservedSegment.hasMatch(segment)) {
+        throw SkillImportException(
+          'Unsafe file name in skill package: $rawPath',
           code: SkillImportErrorCode.unsafePath,
         );
       }

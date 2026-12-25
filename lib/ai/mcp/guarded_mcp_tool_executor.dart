@@ -33,8 +33,13 @@ class McpToolApprovalRequest {
   final String argumentsJson;
   final Map<String, dynamic>? annotations;
 
-  /// MCP 规范声明为破坏性操作（删除/覆盖/不可逆变更）。
-  bool get isDestructive => annotations?['destructiveHint'] == true;
+  /// 按 MCP 规范：仅当显式声明 destructiveHint == false 或 readOnlyHint == true 时视为非破坏性，
+  /// 未标注的非只读工具默认按破坏性处理（每次确认，不写入会话放行缓存）。
+  bool get isDestructive {
+    final explicit = annotations?['destructiveHint'];
+    if (explicit is bool) return explicit;
+    return annotations?['readOnlyHint'] != true;
+  }
 
   /// MCP 规范声明为只读且非破坏性操作。
   bool get isReadOnly =>
@@ -91,10 +96,21 @@ class GuardedMcpToolExecutor implements CancellableToolExecutor {
     Future<void> run() async {
       try {
         effectiveToken?.throwIfCancelled();
+        // 在串行临界区内复查审批缓存，避免并行调用同一工具时弹出重复确认框。
+        if (!request.isDestructive &&
+            (approvalMemory?.isAllowed(conversationId, request.approvalKey) ??
+                false)) {
+          completer.complete(ToolApprovalDecision.allowOnce);
+          return;
+        }
         final decision = await raceWithCancellation(
           requestApproval(request),
           effectiveToken,
         );
+        if (decision == ToolApprovalDecision.allowForConversation &&
+            !request.isDestructive) {
+          approvalMemory?.allow(conversationId, request.approvalKey);
+        }
         completer.complete(decision);
       } catch (error, stackTrace) {
         completer.completeError(error, stackTrace);
@@ -123,9 +139,12 @@ class GuardedMcpToolExecutor implements CancellableToolExecutor {
 
     final info = manager.describeTool(call.name);
     if (info == null) {
-      return manager.executeCancellable(
-        call,
-        cancellationToken: effectiveToken,
+      // 严禁在工具元数据缺失（如并发 refresh 期间）时绕过审批门直接放行执行。
+      return AIToolResult(
+        toolCallId: call.id,
+        name: call.name,
+        content: 'Unknown or unavailable MCP tool: ${call.name}',
+        isError: true,
       );
     }
 
@@ -172,11 +191,6 @@ class GuardedMcpToolExecutor implements CancellableToolExecutor {
               'Execution denied by the user. Do not retry this MCP tool call unless the user asks.',
           isError: true,
         );
-      }
-
-      if (decision == ToolApprovalDecision.allowForConversation &&
-          !request.isDestructive) {
-        approvalMemory?.allow(conversationId, request.approvalKey);
       }
     }
 

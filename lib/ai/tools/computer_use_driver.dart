@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 
@@ -349,12 +350,15 @@ class ProcessComputerUseDriver implements ComputerUseDriver {
           _parseSipsMetric(infoRes.stdout, 'pixelHeight') ??
           logicalScreenH ??
           720;
+      final reportW = logicalScreenW ?? rawPixelW;
+      final reportH = logicalScreenH ?? rawPixelH;
+      final targetImgW = reportW > maxWidth ? maxWidth : reportW;
       var imgW = rawPixelW;
       var imgH = rawPixelH;
-      if (rawPixelW > maxWidth) {
+      if (rawPixelW > targetImgW && targetImgW > 0) {
         await _runHelperProcess(
           '/usr/bin/sips',
-          ['--resampleWidth', '$maxWidth', rawFile.path],
+          ['--resampleWidth', '$targetImgW', rawFile.path],
           cancellationToken: cancellationToken,
         );
         final resizedInfo = await _runHelperProcess(
@@ -362,13 +366,12 @@ class ProcessComputerUseDriver implements ComputerUseDriver {
           ['-g', 'pixelWidth', '-g', 'pixelHeight', rawFile.path],
           cancellationToken: cancellationToken,
         );
-        imgW = _parseSipsMetric(resizedInfo.stdout, 'pixelWidth') ?? maxWidth;
+        imgW =
+            _parseSipsMetric(resizedInfo.stdout, 'pixelWidth') ?? targetImgW;
         imgH = _parseSipsMetric(resizedInfo.stdout, 'pixelHeight') ??
-            (rawPixelH * maxWidth / rawPixelW).round();
+            (rawPixelH * targetImgW / rawPixelW).round();
       }
       final bytes = await rawFile.readAsBytes();
-      final reportW = logicalScreenW ?? rawPixelW;
-      final reportH = logicalScreenH ?? rawPixelH;
       final screenshot = ComputerUseScreenshot(
         base64Data: base64Encode(bytes),
         mimeType: 'image/jpeg',
@@ -479,8 +482,9 @@ class ProcessComputerUseDriver implements ComputerUseDriver {
 
     if (action.type != ComputerUseActionType.screenshot) {
       if (isXdotool) {
-        final args = _buildXdotoolArgs(action, mapX, mapY);
-        if (args.isNotEmpty) {
+        final commandBatches = _buildXdotoolCommands(action, mapX, mapY);
+        for (final args in commandBatches) {
+          if (args.isEmpty) continue;
           final res = await _runHelperProcess(
             inputExe,
             args,
@@ -599,10 +603,12 @@ class ProcessComputerUseDriver implements ComputerUseDriver {
 
       final hasNonAscii = text.codeUnits.any((c) => c > 127 || c == 10);
       if (hasNonAscii && environment.clipboardExecutable != null) {
+        // wl-copy 会 fork 后台守护进程继承 stdout/stderr 管道，退出后不可阻塞等待 EOF。
         final copyRes = await _runHelperProcess(
           environment.clipboardExecutable!,
           const [],
           stdinJson: text,
+          detachOutputAfterExit: true,
           cancellationToken: cancellationToken,
         );
         if (copyRes.exitCode == 0) {
@@ -629,14 +635,32 @@ class ProcessComputerUseDriver implements ComputerUseDriver {
 
     // 2. 其余全部鼠标/滚轮/按键/组合键及 ASCII 文本输入走 ydotool（evdev uinput）。
     final commands = buildYdotoolCommands(action, mapX, mapY);
-    for (final args in commands) {
-      final res = await _runHelperProcess(
-        ydotoolExe,
-        args,
-        cancellationToken: cancellationToken,
-      );
-      if (res.exitCode != 0) {
-        return 'ydotool failed (ensure ydotoold daemon is running): ${res.stderr.trim()}';
+    var leftButtonHeld = false;
+    try {
+      for (final args in commands) {
+        final res = await _runHelperProcess(
+          ydotoolExe,
+          args,
+          cancellationToken: cancellationToken,
+        );
+        if (args.length == 2 && args[0] == 'click' && args[1] == '0x40' && res.exitCode == 0) {
+          leftButtonHeld = true;
+        } else if (args.length == 2 && args[0] == 'click' && args[1] == '0x80') {
+          leftButtonHeld = false;
+        }
+        if (res.exitCode != 0) {
+          return 'ydotool failed (ensure ydotoold daemon is running): ${res.stderr.trim()}';
+        }
+      }
+    } finally {
+      if (leftButtonHeld) {
+        try {
+          await _runHelperProcess(
+            ydotoolExe,
+            const ['click', '0x80'],
+            cancellationToken: null,
+          );
+        } catch (_) {}
       }
     }
     return null;
@@ -996,6 +1020,22 @@ class ProcessComputerUseDriver implements ComputerUseDriver {
     return null;
   }
 
+  List<List<String>> _buildXdotoolCommands(
+    ComputerUseAction action,
+    int Function(int) mapX,
+    int Function(int) mapY,
+  ) {
+    if (action.type == ComputerUseActionType.typeText) {
+      return [
+        // 必须插入 `--` 终止选项解析，防止以 `--file=` 等开头的文本触发 xdotool 参数注入读取任意本地文件。
+        ['type', '--clearmodifiers', '--delay', '12', '--', action.text ?? ''],
+        if (action.pressEnter) const ['key', '--', 'Return'],
+      ];
+    }
+    final args = _buildXdotoolArgs(action, mapX, mapY);
+    return args.isEmpty ? const [] : [args];
+  }
+
   List<String> _buildXdotoolArgs(
     ComputerUseAction action,
     int Function(int) mapX,
@@ -1086,14 +1126,19 @@ class ProcessComputerUseDriver implements ComputerUseDriver {
           '--clearmodifiers',
           '--delay',
           '12',
+          '--',
           action.text ?? '',
-          if (action.pressEnter) ...['key', 'Return'],
         ];
       case ComputerUseActionType.keyPress:
-        return ['key', _normalizeX11Key(action.key ?? 'Return')];
+        final key = _normalizeX11Key(action.key ?? 'Return');
+        return key.isEmpty ? const [] : ['key', '--', key];
       case ComputerUseActionType.hotkey:
-        final combo = action.keys.map(_normalizeX11Key).join('+');
-        return combo.isEmpty ? const [] : ['key', combo];
+        final parts = action.keys
+            .map(_normalizeX11Key)
+            .where((k) => k.isNotEmpty)
+            .toList(growable: false);
+        final combo = parts.join('+');
+        return combo.isEmpty ? const [] : ['key', '--', combo];
       case ComputerUseActionType.screenshot:
       case ComputerUseActionType.cursorPosition:
       case ComputerUseActionType.wait:
@@ -1151,7 +1196,9 @@ class ProcessComputerUseDriver implements ComputerUseDriver {
       case 'page_down':
         return 'Next';
       default:
-        return raw.trim();
+        final trimmed = raw.trim();
+        // 严格白名单校验 X11 keysym，阻断 `--delay=`/`--window=` 等选项注入。
+        return RegExp(r'^[A-Za-z0-9_]+$').hasMatch(trimmed) ? trimmed : '';
     }
   }
 
@@ -1238,10 +1285,13 @@ class ProcessComputerUseDriver implements ComputerUseDriver {
     );
   }
 
+  static const int _maxHelperOutputBytes = 256 * 1024;
+
   Future<({int exitCode, String stdout, String stderr})> _runHelperProcess(
     String executable,
     List<String> arguments, {
     String? stdinJson,
+    bool detachOutputAfterExit = false,
     CancellationToken? cancellationToken,
   }) async {
     cancellationToken?.throwIfCancelled();
@@ -1255,19 +1305,39 @@ class ProcessComputerUseDriver implements ComputerUseDriver {
       } catch (_) {}
     });
 
-    final stdoutFuture = const Utf8Decoder(
-      allowMalformed: true,
-    ).bind(process.stdout).join();
-    final stderrFuture = const Utf8Decoder(
-      allowMalformed: true,
-    ).bind(process.stderr).join();
+    final stdoutBuf = BytesBuilder(copy: false);
+    final stderrBuf = BytesBuilder(copy: false);
+    final stdoutSub = process.stdout.listen(
+      (chunk) {
+        final remaining = _maxHelperOutputBytes - stdoutBuf.length;
+        if (remaining <= 0) return;
+        stdoutBuf.add(
+          chunk.length <= remaining ? chunk : chunk.sublist(0, remaining),
+        );
+      },
+      onError: (_) {},
+      cancelOnError: false,
+    );
+    final stderrSub = process.stderr.listen(
+      (chunk) {
+        final remaining = _maxHelperOutputBytes - stderrBuf.length;
+        if (remaining <= 0) return;
+        stderrBuf.add(
+          chunk.length <= remaining ? chunk : chunk.sublist(0, remaining),
+        );
+      },
+      onError: (_) {},
+      cancelOnError: false,
+    );
 
     try {
-      if (stdinJson != null) {
-        process.stdin.write(stdinJson);
-        await process.stdin.close();
-      } else {
-        await process.stdin.close();
+      try {
+        if (stdinJson != null) {
+          process.stdin.write(stdinJson);
+        }
+        await process.stdin.close().timeout(const Duration(seconds: 3));
+      } catch (_) {
+        // 目标进程可能提前退出导致 broken pipe，忽略后继续收集退出码。
       }
 
       final exitCode = await process.exitCode.timeout(
@@ -1279,8 +1349,20 @@ class ProcessComputerUseDriver implements ComputerUseDriver {
           return -1;
         },
       );
-      final out = await stdoutFuture;
-      final err = await stderrFuture;
+
+      final drainWait = detachOutputAfterExit
+          ? const Duration(milliseconds: 50)
+          : const Duration(milliseconds: 500);
+      await Future.wait<void>([
+        stdoutSub.asFuture<void>().timeout(
+          drainWait,
+          onTimeout: () => stdoutSub.cancel(),
+        ),
+        stderrSub.asFuture<void>().timeout(
+          drainWait,
+          onTimeout: () => stderrSub.cancel(),
+        ),
+      ]).catchError((Object _) => const <void>[]);
 
       if (cancelled || (cancellationToken?.isCancelled ?? false)) {
         throw const AIError(
@@ -1288,9 +1370,13 @@ class ProcessComputerUseDriver implements ComputerUseDriver {
           message: 'Computer Use action cancelled by user.',
         );
       }
+      final out = utf8.decode(stdoutBuf.takeBytes(), allowMalformed: true);
+      final err = utf8.decode(stderrBuf.takeBytes(), allowMalformed: true);
       return (exitCode: exitCode, stdout: out, stderr: err);
     } finally {
       removeCancel?.call();
+      unawaited(stdoutSub.cancel().catchError((Object _) {}));
+      unawaited(stderrSub.cancel().catchError((Object _) {}));
     }
   }
 

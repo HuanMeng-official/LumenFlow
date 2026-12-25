@@ -14,6 +14,7 @@ import '../tools/builtin_global_memory_tool.dart';
 import '../tools/builtin_image_generation_tool.dart';
 import '../tools/builtin_memory_note_tool.dart';
 import '../tools/builtin_shell_tool.dart';
+import '../transport/http_stream_utils.dart';
 
 /// Alternates model calls and tool executions until the model produces a
 /// final answer or the iteration budget is exhausted.
@@ -438,14 +439,6 @@ class AgentRunner {
           )
         : executor.execute(call);
     if (token == null) return future;
-    return Future.any<AIToolResult>([
-      future,
-      token.whenCancelled.then<AIToolResult>((_) {
-        throw const AIError(
-          type: AIErrorType.cancelled,
-          message: 'Request cancelled',
-        );
-      }),
-    ]);
+    return raceWithCancellation(future, token);
   }
 }

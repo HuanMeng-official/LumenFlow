@@ -429,6 +429,12 @@ class McpClient implements McpConnection {
     _protocolEra = McpProtocolEra.stateful;
 
     await _notify('notifications/initialized');
+    if (_closeToken.isCancelled) {
+      throw const AIError(
+        type: AIErrorType.cancelled,
+        message: 'MCP client closed during initialization',
+      );
+    }
     _initialized = true;
   }
 
@@ -530,6 +536,7 @@ class McpClient implements McpConnection {
     CancellationToken? cancellationToken,
   }) async {
     final wasStateful = _protocolEra == McpProtocolEra.stateful;
+    final failedSessionId = _sessionId;
     try {
       return await action();
     } on AIError catch (error) {
@@ -541,9 +548,10 @@ class McpClient implements McpConnection {
       if (!wasStateful || status != 404) {
         rethrow;
       }
-      // 另一个并发请求可能已经在重建会话；此时不要再次清空它。
+      // 仅当 sessionId 仍为本次失败的旧会话时才重置，避免并发请求误杀刚重建的新会话。
       if (_initializationFuture == null &&
-          _protocolEra == McpProtocolEra.stateful) {
+          _protocolEra == McpProtocolEra.stateful &&
+          _sessionId == failedSessionId) {
         _resetState();
       }
       await raceWithCancellation(_ensureInitialized(), cancellationToken);
@@ -574,6 +582,7 @@ class McpClient implements McpConnection {
       },
       method: method,
       acceptEmpty: true,
+      cancellationToken: _closeToken,
     );
   }
 

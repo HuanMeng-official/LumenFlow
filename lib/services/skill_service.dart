@@ -32,11 +32,15 @@ class SkillService {
   }
 
   /// 获取所有已导入的技能（按名称排序）。
-  Future<List<AgentSkill>> listSkills() async {
-    final skillsDirPath = await _skillsDirPathProvider();
-    final skills = await _loadIndexOrRebuild(skillsDirPath);
-    skills.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
-    return List<AgentSkill>.unmodifiable(skills);
+  Future<List<AgentSkill>> listSkills() {
+    return _serialized(() async {
+      final skillsDirPath = await _skillsDirPathProvider();
+      final skills = await _loadIndexOrRebuild(skillsDirPath);
+      skills.sort(
+        (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+      );
+      return List<AgentSkill>.unmodifiable(skills);
+    });
   }
 
   /// 获取当前已启用的技能列表。
@@ -109,10 +113,29 @@ class SkillService {
         savedResources.sort();
 
         final targetDir = Directory(targetDirPath);
+        Directory? backupDir;
         if (await targetDir.exists()) {
-          await targetDir.delete(recursive: true);
+          final backupPath = p.join(
+            skillsDirPath,
+            '.backup_${parsed.id}_${DateTime.now().microsecondsSinceEpoch}',
+          );
+          backupDir = await targetDir.rename(backupPath);
         }
-        await stagingDir.rename(targetDirPath);
+        try {
+          await stagingDir.rename(targetDirPath);
+        } catch (_) {
+          if (backupDir != null && await backupDir.exists()) {
+            try {
+              await backupDir.rename(targetDirPath);
+            } catch (_) {}
+          }
+          rethrow;
+        }
+        if (backupDir != null && await backupDir.exists()) {
+          try {
+            await backupDir.delete(recursive: true);
+          } catch (_) {}
+        }
 
         final wasEnabled =
             existingIndex >= 0 ? skills[existingIndex].enabled : true;

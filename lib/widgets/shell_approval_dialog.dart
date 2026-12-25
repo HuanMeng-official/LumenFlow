@@ -21,16 +21,17 @@ Future<ToolApprovalDecision> showShellApprovalDialog({
   bool allowRememberForConversation = true,
 }) {
   final l10n = AppLocalizations.of(context)!;
+  final canRemember = allowRememberForConversation && !request.isDestructive;
   return _showToolApprovalDialog(
     context: context,
     title: l10n.shellApprovalTitle,
     content: _ShellApprovalContent(request: request, l10n: l10n),
     allowOnceLabel: l10n.shellApprovalRun,
-    allowForConversationLabel: allowRememberForConversation
+    allowForConversationLabel: canRemember
         ? l10n.toolApprovalAllowConversation
         : null,
     denyLabel: l10n.shellApprovalDeny,
-    isDestructive: false,
+    isDestructive: request.isDestructive,
     cancellationToken: cancellationToken,
   );
 }
@@ -74,6 +75,7 @@ Future<ToolApprovalDecision> showComputerUseApprovalDialog({
   bool allowRememberForConversation = true,
 }) {
   final l10n = AppLocalizations.of(context)!;
+  final isMutating = !request.action.isReadOnly;
   return _showToolApprovalDialog(
     context: context,
     title: l10n.computerUseApprovalTitle,
@@ -83,7 +85,7 @@ Future<ToolApprovalDecision> showComputerUseApprovalDialog({
         ? l10n.toolApprovalAllowConversation
         : null,
     denyLabel: l10n.shellApprovalDeny,
-    isDestructive: false,
+    isDestructive: isMutating,
     cancellationToken: cancellationToken,
   );
 }

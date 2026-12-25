@@ -22,6 +22,26 @@ class ShellCommandRequest {
   final String command;
   final String workingDirectory;
   final Duration timeout;
+
+  /// 是否为高危/修改/含管道重定向/含命令拼接的 Shell 命令。
+  ///
+  /// 命中时强制逐条人工确认，不写入也不命中「本对话允许此工具」缓存。
+  bool get isDestructive => isDestructiveShellCommand(command);
+}
+
+final RegExp _shellMetaCharsPattern = RegExp(r'[;&|`><\r\n]|\$\(|\$\{');
+final RegExp _destructiveShellCommandPattern = RegExp(
+  r'(?:^|\s)(?:rm|rmdir|del|erase|rd|remove-item|ri|mv|move-item|cp|copy-item|chmod|chown|icacls|takeown|sudo|su|doas|curl|wget|invoke-webrequest|invoke-restmethod|iwr|irm|powershell|pwsh|cmd(?:\.exe)?|bash|sh|zsh|python\d*|node|npm|npx|pip\d*|cargo|reg|regedit|net|netsh|sc|schtasks|at|crontab|systemctl|service|shutdown|reboot|halt|kill|pkill|killall|taskkill|stop-process|dd|mkfs|fdisk|diskpart|format|setx|export|set-content|out-file|add-content|new-item|tee|git\s+(?:push|reset|clean|checkout|rebase|merge|commit|add|rm|branch\s+-[dD]|config)|docker|kubectl)\b',
+  caseSensitive: false,
+);
+
+/// 判断 Shell 命令是否具有潜在破坏性、写入副作用、网络外连或复合元字符。
+bool isDestructiveShellCommand(String command) {
+  final trimmed = command.trim();
+  if (trimmed.isEmpty) return true;
+  if (_shellMetaCharsPattern.hasMatch(trimmed)) return true;
+  if (_destructiveShellCommandPattern.hasMatch(trimmed)) return true;
+  return false;
 }
 
 /// 每次执行命令前由 UI 弹出的用户确认回调。
@@ -139,6 +159,17 @@ class BuiltInShellTool implements AIToolExecutor {
         ).timeout(const Duration(seconds: 3));
       } catch (_) {
         // Best-effort process tree termination; fall through to direct kill.
+      }
+    } else if (platform == ShellHostPlatform.macos ||
+        platform == ShellHostPlatform.linux) {
+      try {
+        await Process.run(
+          'pkill',
+          <String>['-KILL', '-P', '${process.pid}'],
+          runInShell: false,
+        ).timeout(const Duration(seconds: 2));
+      } catch (_) {
+        // Best-effort child process termination on Unix.
       }
     }
     try {
@@ -272,7 +303,8 @@ class BuiltInShellTool implements AIToolExecutor {
     );
 
     final alreadyAllowed =
-        approvalMemory?.isAllowed(conversationId, toolName) ?? false;
+        !request.isDestructive &&
+        (approvalMemory?.isAllowed(conversationId, toolName) ?? false);
 
     if (!alreadyAllowed) {
       final ToolApprovalDecision decision;
@@ -302,7 +334,8 @@ class BuiltInShellTool implements AIToolExecutor {
         );
       }
 
-      if (decision == ToolApprovalDecision.allowForConversation) {
+      if (decision == ToolApprovalDecision.allowForConversation &&
+          !request.isDestructive) {
         approvalMemory?.allow(conversationId, toolName);
       }
     }
@@ -322,6 +355,10 @@ class BuiltInShellTool implements AIToolExecutor {
         workingDirectory: request.workingDirectory,
         runInShell: false,
       );
+      // 立即关闭标准输入，避免等待 stdin 的交互命令无限阻塞至超时。
+      try {
+        unawaited(process.stdin.close().catchError((Object _) {}));
+      } catch (_) {}
     } catch (e) {
       return AIToolResult(
         toolCallId: call.id,
@@ -465,8 +502,29 @@ class _BoundedByteCollector {
 
   String decode() {
     if (_bytes.isEmpty) return '';
+    // 若在 maxOutputBytes 边界截断，先剥离末尾可能被劈开的不完整 UTF-8 尾字节（最多 3 字节），
+    // 防止误触发 FormatException 回退到 Windows CP1252/GBK 造成整段中文输出乱码。
+    var sliceEnd = _bytes.length;
+    if (truncated) {
+      var trim = 0;
+      while (trim < 3 && sliceEnd > 0) {
+        final b = _bytes[sliceEnd - 1];
+        if ((b & 0xC0) == 0x80) {
+          // UTF-8 续字节 10xxxxxx
+          sliceEnd--;
+          trim++;
+        } else if ((b & 0x80) != 0) {
+          // UTF-8 多字节起始字节 11xxxxxx（无足够续字节）
+          sliceEnd--;
+          break;
+        } else {
+          break;
+        }
+      }
+    }
+    final view = sliceEnd == _bytes.length ? _bytes : _bytes.sublist(0, sliceEnd);
     try {
-      return utf8.decode(_bytes, allowMalformed: false).trimRight();
+      return utf8.decode(view, allowMalformed: false).trimRight();
     } on FormatException {
       try {
         return systemEncoding.decode(_bytes).trimRight();

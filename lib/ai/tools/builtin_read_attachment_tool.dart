@@ -121,10 +121,22 @@ class BuiltInReadAttachmentTool implements AIToolExecutor {
 
       final text = await _fileService.readTextFile(File(filePath));
       final total = text.length;
-      final effectiveStart = start > total ? total : start;
-      final end = effectiveStart + maxChars > total
+      var effectiveStart = start > total ? total : start;
+      // 避免从 UTF-16 代理对中间切分导致孤立代理码元。
+      if (effectiveStart > 0 &&
+          effectiveStart < total &&
+          _isLowSurrogate(text.codeUnitAt(effectiveStart))) {
+        effectiveStart++;
+      }
+      var end = effectiveStart + maxChars > total
           ? total
           : effectiveStart + maxChars;
+      if (end > effectiveStart &&
+          end < total &&
+          _isHighSurrogate(text.codeUnitAt(end - 1)) &&
+          _isLowSurrogate(text.codeUnitAt(end))) {
+        end--;
+      }
       final content = text.substring(effectiveStart, end);
       final hasMore = end < total;
 
@@ -164,6 +176,12 @@ class BuiltInReadAttachmentTool implements AIToolExecutor {
     }
     return parsed;
   }
+
+  static bool _isHighSurrogate(int codeUnit) =>
+      codeUnit >= 0xD800 && codeUnit <= 0xDBFF;
+
+  static bool _isLowSurrogate(int codeUnit) =>
+      codeUnit >= 0xDC00 && codeUnit <= 0xDFFF;
 
   static AIToolResult _error(AIToolCall call, String message) {
     return AIToolResult(

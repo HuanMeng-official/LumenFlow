@@ -150,10 +150,9 @@ class BuiltInSkillTool implements AIToolExecutor {
 
       final markdown = await skillService.readSkillMarkdown(skill.id);
       final total = markdown.length;
-      final effectiveStart = start > total ? total : start;
-      final end = effectiveStart + maxChars > total
-          ? total
-          : effectiveStart + maxChars;
+      final bounds = _safeUtf16SliceBounds(markdown, start, maxChars);
+      final effectiveStart = bounds.start;
+      final end = bounds.end;
       final slice = markdown.substring(effectiveStart, end);
       final hasMore = end < total;
 
@@ -216,10 +215,9 @@ class BuiltInSkillTool implements AIToolExecutor {
 
       final text = await skillService.readSkillResource(skill, path);
       final total = text.length;
-      final effectiveStart = start > total ? total : start;
-      final end = effectiveStart + maxChars > total
-          ? total
-          : effectiveStart + maxChars;
+      final bounds = _safeUtf16SliceBounds(text, start, maxChars);
+      final effectiveStart = bounds.start;
+      final end = bounds.end;
       final slice = text.substring(effectiveStart, end);
       final hasMore = end < total;
 
@@ -268,6 +266,33 @@ class BuiltInSkillTool implements AIToolExecutor {
       if (parsed != null) return parsed;
     }
     throw FormatException('$key must be an integer.');
+  }
+
+  static ({int start, int end}) _safeUtf16SliceBounds(
+    String text,
+    int start,
+    int maxChars,
+  ) {
+    final total = text.length;
+    var effectiveStart = start > total ? total : start;
+    if (effectiveStart > 0 &&
+        effectiveStart < total &&
+        text.codeUnitAt(effectiveStart) >= 0xDC00 &&
+        text.codeUnitAt(effectiveStart) <= 0xDFFF) {
+      effectiveStart++;
+    }
+    var end = effectiveStart + maxChars > total
+        ? total
+        : effectiveStart + maxChars;
+    if (end > effectiveStart &&
+        end < total &&
+        text.codeUnitAt(end - 1) >= 0xD800 &&
+        text.codeUnitAt(end - 1) <= 0xDBFF &&
+        text.codeUnitAt(end) >= 0xDC00 &&
+        text.codeUnitAt(end) <= 0xDFFF) {
+      end--;
+    }
+    return (start: effectiveStart, end: end);
   }
 
   static AIToolResult _error(AIToolCall call, String message) {

@@ -72,7 +72,7 @@ class McpToolManager implements CancellableToolExecutor {
 
   Future<void> refresh() async {
     final generation = ++_refreshGeneration;
-    await dispose();
+    await _disposeConnections();
     if (generation != _refreshGeneration) return;
 
     final enabled = _servers.where((server) => server.enabled).toList();
@@ -97,6 +97,12 @@ class McpToolManager implements CancellableToolExecutor {
 
       final connection = result.connection;
       if (connection == null) continue;
+      final previous = _connections[result.server.id];
+      if (previous != null && !identical(previous, connection)) {
+        try {
+          await previous.close();
+        } catch (_) {}
+      }
       _connections[result.server.id] = connection;
       _serverNamesById[result.server.id] = result.server.name;
 
@@ -207,6 +213,11 @@ class McpToolManager implements CancellableToolExecutor {
   }
 
   Future<void> dispose() async {
+    _refreshGeneration++;
+    await _disposeConnections();
+  }
+
+  Future<void> _disposeConnections() async {
     for (final connection in _connections.values) {
       try {
         await connection.close();

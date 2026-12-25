@@ -194,8 +194,11 @@ class BuiltInComputerUseTool implements AIToolExecutor {
     }
     final action = parsed.action!;
 
+    final approvalKey = action.type.isReadOnly
+        ? '$toolName:read'
+        : '$toolName:control';
     final remembered =
-        approvalMemory?.isAllowed(conversationId, toolName) ?? false;
+        approvalMemory?.isAllowed(conversationId, approvalKey) ?? false;
     if (!remembered) {
       final approvalReq = ComputerUseApprovalRequest(
         action: action.type,
@@ -235,7 +238,7 @@ class BuiltInComputerUseTool implements AIToolExecutor {
         );
       }
       if (decision == ToolApprovalDecision.allowForConversation) {
-        approvalMemory?.allow(conversationId, toolName);
+        approvalMemory?.allow(conversationId, approvalKey);
       }
     }
 
@@ -270,7 +273,9 @@ class BuiltInComputerUseTool implements AIToolExecutor {
           mediaType: AIMediaType.image,
           base64Data: outcome.screenshot!.base64Data,
           mimeType: outcome.screenshot!.mimeType,
-          fileName: 'desktop_screenshot.jpg',
+          fileName: outcome.screenshot!.mimeType.toLowerCase().contains('png')
+              ? 'desktop_screenshot.png'
+              : 'desktop_screenshot.jpg',
         ),
     ];
 
