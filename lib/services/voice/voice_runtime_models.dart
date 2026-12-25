@@ -67,19 +67,27 @@ class SherpaRuntimeInfo {
 }
 
 // ASR 配置与结果
-enum SherpaAsrModelType { senseVoice, paraformer, whisper, transducer }
+enum SherpaAsrModelType { qwen3Asr, senseVoice, paraformer, whisper, transducer }
 
 /// 本地离线语音识别（ASR）模型加载配置。
 class SherpaAsrModelConfig {
   const SherpaAsrModelConfig({
     required this.type,
-    required this.tokensPath,
+    this.tokensPath = '',
     this.modelPath = '',
+    this.convFrontendPath = '',
     this.encoderPath = '',
     this.decoderPath = '',
     this.joinerPath = '',
+    this.tokenizerDir = '',
     this.language = '',
+    this.hotwords = '',
     this.useInverseTextNormalization = true,
+    this.maxTotalLen = 512,
+    this.maxNewTokens = 128,
+    this.temperature = 1e-6,
+    this.topP = 0.8,
+    this.seed = 42,
     this.numThreads = 2,
     this.provider = 'cpu',
     this.sampleRate = 16000,
@@ -89,37 +97,60 @@ class SherpaAsrModelConfig {
   final SherpaAsrModelType type;
   final String tokensPath;
   final String modelPath;
+  final String convFrontendPath;
   final String encoderPath;
   final String decoderPath;
   final String joinerPath;
+  final String tokenizerDir;
   final String language;
+  final String hotwords;
   final bool useInverseTextNormalization;
+  final int maxTotalLen;
+  final int maxNewTokens;
+  final double temperature;
+  final double topP;
+  final int seed;
   final int numThreads;
   final String provider;
   final int sampleRate;
   final bool debug;
 
-  /// 校验必需的模型权重与词表文件均存在于磁盘，防止传给 C++ 侧空路径触发崩溃。
+  /// 校验必需的模型权重与词表文件/目录均存在于磁盘，防止传给 C++ 侧空路径触发崩溃。
   List<String> findMissingFiles() {
-    final requiredPaths = <String>[tokensPath];
+    final missing = <String>[];
+    final requiredFiles = <String>[];
     switch (type) {
+      case SherpaAsrModelType.qwen3Asr:
+        requiredFiles
+          ..add(convFrontendPath)
+          ..add(encoderPath)
+          ..add(decoderPath);
+        if (tokenizerDir.trim().isEmpty ||
+            !Directory(tokenizerDir).existsSync()) {
+          missing.add(
+            tokenizerDir.trim().isEmpty ? '(empty tokenizerDir)' : tokenizerDir,
+          );
+        }
       case SherpaAsrModelType.senseVoice:
       case SherpaAsrModelType.paraformer:
-        requiredPaths.add(modelPath);
+        requiredFiles
+          ..add(tokensPath)
+          ..add(modelPath);
       case SherpaAsrModelType.whisper:
-        requiredPaths
+        requiredFiles
+          ..add(tokensPath)
           ..add(encoderPath)
           ..add(decoderPath);
       case SherpaAsrModelType.transducer:
-        requiredPaths
+        requiredFiles
+          ..add(tokensPath)
           ..add(encoderPath)
           ..add(decoderPath)
           ..add(joinerPath);
     }
-    final missing = <String>[];
-    for (final p in requiredPaths) {
-      if (p.trim().isEmpty || !File(p).existsSync()) {
-        missing.add(p.trim().isEmpty ? '(empty path)' : p);
+    for (final path in requiredFiles) {
+      if (path.trim().isEmpty || !File(path).existsSync()) {
+        missing.add(path.trim().isEmpty ? '(empty path)' : path);
       }
     }
     return missing;
@@ -129,6 +160,24 @@ class SherpaAsrModelConfig {
     final safeThreads = numThreads.clamp(1, 8);
     final effectiveProvider = resolvedProvider ?? provider;
     final model = switch (type) {
+      SherpaAsrModelType.qwen3Asr => sherpa.OfflineModelConfig(
+        qwen3Asr: sherpa.OfflineQwen3AsrModelConfig(
+          convFrontend: convFrontendPath,
+          encoder: encoderPath,
+          decoder: decoderPath,
+          tokenizer: tokenizerDir,
+          maxTotalLen: maxTotalLen,
+          maxNewTokens: maxNewTokens,
+          temperature: temperature,
+          topP: topP,
+          seed: seed,
+          hotwords: hotwords,
+        ),
+        tokens: '',
+        numThreads: safeThreads,
+        provider: effectiveProvider,
+        debug: debug,
+      ),
       SherpaAsrModelType.senseVoice => sherpa.OfflineModelConfig(
         senseVoice: sherpa.OfflineSenseVoiceModelConfig(
           model: modelPath,
@@ -182,11 +231,19 @@ class SherpaAsrModelConfig {
     'type': type.name,
     'tokensPath': tokensPath,
     'modelPath': modelPath,
+    'convFrontendPath': convFrontendPath,
     'encoderPath': encoderPath,
     'decoderPath': decoderPath,
     'joinerPath': joinerPath,
+    'tokenizerDir': tokenizerDir,
     'language': language,
+    'hotwords': hotwords,
     'useInverseTextNormalization': useInverseTextNormalization,
+    'maxTotalLen': maxTotalLen,
+    'maxNewTokens': maxNewTokens,
+    'temperature': temperature,
+    'topP': topP,
+    'seed': seed,
     'numThreads': numThreads,
     'provider': provider,
     'sampleRate': sampleRate,
@@ -194,20 +251,28 @@ class SherpaAsrModelConfig {
   };
 
   factory SherpaAsrModelConfig.fromMap(Map<Object?, Object?> map) {
-    final typeName = map['type'] as String? ?? SherpaAsrModelType.senseVoice.name;
+    final typeName = map['type'] as String? ?? SherpaAsrModelType.qwen3Asr.name;
     return SherpaAsrModelConfig(
       type: SherpaAsrModelType.values.firstWhere(
         (t) => t.name == typeName,
-        orElse: () => SherpaAsrModelType.senseVoice,
+        orElse: () => SherpaAsrModelType.qwen3Asr,
       ),
       tokensPath: map['tokensPath'] as String? ?? '',
       modelPath: map['modelPath'] as String? ?? '',
+      convFrontendPath: map['convFrontendPath'] as String? ?? '',
       encoderPath: map['encoderPath'] as String? ?? '',
       decoderPath: map['decoderPath'] as String? ?? '',
       joinerPath: map['joinerPath'] as String? ?? '',
+      tokenizerDir: map['tokenizerDir'] as String? ?? '',
       language: map['language'] as String? ?? '',
+      hotwords: map['hotwords'] as String? ?? '',
       useInverseTextNormalization:
           map['useInverseTextNormalization'] as bool? ?? true,
+      maxTotalLen: map['maxTotalLen'] as int? ?? 512,
+      maxNewTokens: map['maxNewTokens'] as int? ?? 128,
+      temperature: (map['temperature'] as num?)?.toDouble() ?? 1e-6,
+      topP: (map['topP'] as num?)?.toDouble() ?? 0.8,
+      seed: map['seed'] as int? ?? 42,
       numThreads: map['numThreads'] as int? ?? 2,
       provider: map['provider'] as String? ?? 'cpu',
       sampleRate: map['sampleRate'] as int? ?? 16000,
@@ -252,18 +317,24 @@ class VoiceTranscriptionResult {
 }
 
 // TTS 配置与结果
-enum SherpaTtsModelType { kokoro, matcha, vits }
+enum SherpaTtsModelType { supertonic, kokoro, matcha, vits }
 
 /// 本地离线语音合成（TTS）模型加载配置。
 class SherpaTtsModelConfig {
   const SherpaTtsModelConfig({
     required this.type,
-    required this.tokensPath,
+    this.tokensPath = '',
     this.modelPath = '',
     this.voicesPath = '',
     this.acousticModelPath = '',
     this.vocoderPath = '',
     this.lexiconPath = '',
+    this.durationPredictorPath = '',
+    this.textEncoderPath = '',
+    this.vectorEstimatorPath = '',
+    this.ttsJsonPath = '',
+    this.unicodeIndexerPath = '',
+    this.voiceStylePath = '',
     this.ruleFsts = '',
     this.ruleFars = '',
     this.lang = '',
@@ -281,6 +352,12 @@ class SherpaTtsModelConfig {
   final String acousticModelPath;
   final String vocoderPath;
   final String lexiconPath;
+  final String durationPredictorPath;
+  final String textEncoderPath;
+  final String vectorEstimatorPath;
+  final String ttsJsonPath;
+  final String unicodeIndexerPath;
+  final String voiceStylePath;
   final String ruleFsts;
   final String ruleFars;
   final String lang;
@@ -291,18 +368,31 @@ class SherpaTtsModelConfig {
   final bool debug;
 
   List<String> findMissingFiles() {
-    final requiredPaths = <String>[tokensPath];
+    final requiredPaths = <String>[];
     switch (type) {
+      case SherpaTtsModelType.supertonic:
+        requiredPaths
+          ..add(durationPredictorPath)
+          ..add(textEncoderPath)
+          ..add(vectorEstimatorPath)
+          ..add(vocoderPath)
+          ..add(ttsJsonPath)
+          ..add(unicodeIndexerPath)
+          ..add(voiceStylePath);
       case SherpaTtsModelType.kokoro:
         requiredPaths
+          ..add(tokensPath)
           ..add(modelPath)
           ..add(voicesPath);
       case SherpaTtsModelType.matcha:
         requiredPaths
+          ..add(tokensPath)
           ..add(acousticModelPath)
           ..add(vocoderPath);
       case SherpaTtsModelType.vits:
-        requiredPaths.add(modelPath);
+        requiredPaths
+          ..add(tokensPath)
+          ..add(modelPath);
     }
     final missing = <String>[];
     for (final p in requiredPaths) {
@@ -317,6 +407,20 @@ class SherpaTtsModelConfig {
     final safeThreads = numThreads.clamp(1, 8);
     final effectiveProvider = resolvedProvider ?? provider;
     final model = switch (type) {
+      SherpaTtsModelType.supertonic => sherpa.OfflineTtsModelConfig(
+        supertonic: sherpa.OfflineTtsSupertonicModelConfig(
+          durationPredictor: durationPredictorPath,
+          textEncoder: textEncoderPath,
+          vectorEstimator: vectorEstimatorPath,
+          vocoder: vocoderPath,
+          ttsJson: ttsJsonPath,
+          unicodeIndexer: unicodeIndexerPath,
+          voiceStyle: voiceStylePath,
+        ),
+        numThreads: safeThreads,
+        provider: effectiveProvider,
+        debug: debug,
+      ),
       SherpaTtsModelType.kokoro => sherpa.OfflineTtsModelConfig(
         kokoro: sherpa.OfflineTtsKokoroModelConfig(
           model: modelPath,
@@ -369,6 +473,12 @@ class SherpaTtsModelConfig {
     'acousticModelPath': acousticModelPath,
     'vocoderPath': vocoderPath,
     'lexiconPath': lexiconPath,
+    'durationPredictorPath': durationPredictorPath,
+    'textEncoderPath': textEncoderPath,
+    'vectorEstimatorPath': vectorEstimatorPath,
+    'ttsJsonPath': ttsJsonPath,
+    'unicodeIndexerPath': unicodeIndexerPath,
+    'voiceStylePath': voiceStylePath,
     'ruleFsts': ruleFsts,
     'ruleFars': ruleFars,
     'lang': lang,
@@ -380,11 +490,11 @@ class SherpaTtsModelConfig {
   };
 
   factory SherpaTtsModelConfig.fromMap(Map<Object?, Object?> map) {
-    final typeName = map['type'] as String? ?? SherpaTtsModelType.kokoro.name;
+    final typeName = map['type'] as String? ?? SherpaTtsModelType.supertonic.name;
     return SherpaTtsModelConfig(
       type: SherpaTtsModelType.values.firstWhere(
         (t) => t.name == typeName,
-        orElse: () => SherpaTtsModelType.kokoro,
+        orElse: () => SherpaTtsModelType.supertonic,
       ),
       tokensPath: map['tokensPath'] as String? ?? '',
       modelPath: map['modelPath'] as String? ?? '',
@@ -392,6 +502,12 @@ class SherpaTtsModelConfig {
       acousticModelPath: map['acousticModelPath'] as String? ?? '',
       vocoderPath: map['vocoderPath'] as String? ?? '',
       lexiconPath: map['lexiconPath'] as String? ?? '',
+      durationPredictorPath: map['durationPredictorPath'] as String? ?? '',
+      textEncoderPath: map['textEncoderPath'] as String? ?? '',
+      vectorEstimatorPath: map['vectorEstimatorPath'] as String? ?? '',
+      ttsJsonPath: map['ttsJsonPath'] as String? ?? '',
+      unicodeIndexerPath: map['unicodeIndexerPath'] as String? ?? '',
+      voiceStylePath: map['voiceStylePath'] as String? ?? '',
       ruleFsts: map['ruleFsts'] as String? ?? '',
       ruleFars: map['ruleFars'] as String? ?? '',
       lang: map['lang'] as String? ?? '',

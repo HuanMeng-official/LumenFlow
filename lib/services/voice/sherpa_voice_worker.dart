@@ -72,6 +72,7 @@ class _SherpaVoiceWorker {
   int _asrSampleRate = 16000;
 
   sherpa.OfflineTts? _tts;
+  SherpaTtsModelType? _ttsModelType;
   int _ttsSampleRate = 0;
   int _ttsNumSpeakers = 0;
 
@@ -136,7 +137,15 @@ class _SherpaVoiceWorker {
         final text = args[0]! as String;
         final speakerId = args[1]! as int;
         final speed = (args[2]! as num).toDouble();
-        return _synthesize(text: text, speakerId: speakerId, speed: speed);
+        final language = args.length > 3 ? args[3] as String? : null;
+        final numSteps = args.length > 4 ? (args[4] as int? ?? 5) : 5;
+        return _synthesize(
+          text: text,
+          speakerId: speakerId,
+          speed: speed,
+          language: language,
+          numSteps: numSteps,
+        );
       case 'load_vad':
         final config = SherpaVadModelConfig.fromMap(
           args[0]! as Map<Object?, Object?>,
@@ -293,6 +302,7 @@ class _SherpaVoiceWorker {
     );
     _unloadTts();
     _tts = next;
+    _ttsModelType = config.type;
     _ttsSampleRate = next.sampleRate;
     _ttsNumSpeakers = next.numSpeakers;
     return _buildRuntimeInfo();
@@ -301,6 +311,7 @@ class _SherpaVoiceWorker {
   void _unloadTts() {
     final current = _tts;
     _tts = null;
+    _ttsModelType = null;
     _ttsSampleRate = 0;
     _ttsNumSpeakers = 0;
     if (current != null) {
@@ -314,6 +325,8 @@ class _SherpaVoiceWorker {
     required String text,
     required int speakerId,
     required double speed,
+    String? language,
+    int numSteps = 5,
   }) {
     final tts = _tts;
     if (tts == null) {
@@ -333,13 +346,31 @@ class _SherpaVoiceWorker {
     final safeSid = _ttsNumSpeakers > 0
         ? speakerId.clamp(0, _ttsNumSpeakers - 1)
         : speakerId.clamp(0, 1024);
+    final safeSteps = numSteps.clamp(1, 32);
+    final normalizedLang = language?.trim().toLowerCase() ?? '';
 
     final sw = Stopwatch()..start();
-    final generated = tts.generate(
-      text: trimmed,
-      sid: safeSid,
-      speed: safeSpeed,
-    );
+    final sherpa.GeneratedAudio generated;
+    if (_ttsModelType == SherpaTtsModelType.supertonic ||
+        normalizedLang.isNotEmpty) {
+      generated = tts.generateWithConfig(
+        text: trimmed,
+        config: sherpa.OfflineTtsGenerationConfig(
+          sid: safeSid,
+          speed: safeSpeed,
+          numSteps: safeSteps,
+          extra: normalizedLang.isNotEmpty
+              ? <String, Object>{'lang': normalizedLang}
+              : const <String, Object>{},
+        ),
+      );
+    } else {
+      generated = tts.generate(
+        text: trimmed,
+        sid: safeSid,
+        speed: safeSpeed,
+      );
+    }
     sw.stop();
 
     final sampleRate = generated.sampleRate > 0
