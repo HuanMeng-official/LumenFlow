@@ -9,11 +9,12 @@
 ## Highlights
 
 - **13 AI platforms, 4 protocols** – OpenAI, Claude, Gemini, DeepSeek, Kimi, MiniMax, Zhipu AI, SiliconFlow, Xiaomi MiMo, Grok, OpenRouter, LM Studio, and any OpenAI-compatible endpoint.
+- **Offline local voice (ASR & TTS)** – built-in ONNX Runtime with on-demand **Whisper Small**, **Matcha ZH/EN**, **Supertonic 3**, and **Silero VAD** models for 100% offline multilingual speech-to-text and read-aloud.
 - **Image generation & ComfyUI** – create and edit images directly or from any chat model, supporting GPT Image, Gemini, Imagen, compatible relays, and local/LAN ComfyUI.
-- **Agent tools & MCP** – built-in utilities, configurable 13-engine web search, importable Skills, desktop terminal & Computer Use, and MCP servers with unified approval gates.
+- **Agent tools & MCP** – parallel tool execution, built-in utilities, configurable 13-engine web search, importable Skills, desktop terminal & Computer Use, and MCP servers with unified approval gates.
 - **Phone Link (LAN)** – end-to-end encrypted local Wi-Fi pairing for real-time desktop/mobile chat continuity, full sync, and remote desktop tool execution.
 - **Long-term memory & role-play** – automatic rolling summaries, global cross-chat memory, character cards, world info, growth stages, and a built-in Character Card Studio.
-- **Local-first & Liquid Glass UI** – fast background SQLite storage with full-text search, OS-encrypted credentials, automatic system proxy support, and an iOS 26 / macOS 26 inspired interface.
+- **Local-first & Liquid Glass UI** – fast background SQLite storage with full-text search, OS-encrypted credentials, Mermaid & SVG rich media rendering, automatic system proxy support, and an iOS 26 / macOS 26 inspired interface.
 
 ## Features
 
@@ -21,6 +22,7 @@
 
 - **Per-platform configuration**: customize endpoints, API keys, model lists (with one-click refresh), and defaults independently.
 - **Thinking & multimodal**: streaming replies with provider-specific reasoning controls (collapsed by default, configurable to auto-expand), plus image, video, audio, PDF, and text attachments.
+- **Rich Markdown media**: renders **Mermaid flowcharts & sequence diagrams** and sanitized **SVG graphics** inline with preview/source switching, light/dark canvas toggle, fullscreen pan/zoom, and PNG export alongside LaTeX math and syntax-highlighted code blocks.
 - **Automatic system proxy**: follows Windows, macOS, Linux, Android, and iOS system HTTP/HTTPS proxy settings without requiring TUN mode, while bypassing localhost and LAN addresses automatically.
 - **Resilient streaming**: prompt caching on Claude, automatic chat titles, backoff retries for transient errors, and instant stop.
 
@@ -32,6 +34,13 @@
 | Chat Completions | DeepSeek, Kimi, MiniMax, Zhipu AI, SiliconFlow, Xiaomi MiMo, Other |
 
 > Default endpoints and model IDs are starting points. Use **Refresh models** or edit any platform when provider catalogs change.
+
+### Offline Local Voice (ASR & TTS)
+
+- **Embedded cross-platform runtime**: embeds sherpa-onnx natively in a dedicated background Isolate across all 5 platforms, with strict thread quotas (VAD fixed at 1 thread; ASR / TTS bounded to 2–4 threads to avoid scheduling onto efficiency cores).
+- **Local voice input (ASR)**: captures 16 kHz mono PCM directly into Float32, paired with resident Silero VAD and Whisper Small chunked transcription.
+- **Multilingual read-aloud (TTS)**: automatically routes per sentence — **Matcha ZH/EN** for Chinese and mixed English text (with lexicon-aware compound and acronym handling) and **Supertonic 3 (INT8)** for 31 other languages; releases the previous session before loading a new model to avoid dual-model memory spikes; strict single-sentence inference split by punctuation, playing one sentence while prefetching the next in the background.
+- **In-app Model Manager**: one-tap switching between accelerated China mirrors and official sources, automatic mirror fallback, HTTP Range resume, offline archive/folder import, and quick voice/mic tests.
 
 ### Image Generation
 
@@ -50,7 +59,7 @@
 | **Computer Use** | Desktop-only screen capture and mouse/keyboard control (Windows, macOS with CJK input, Linux X11 & Wayland) with a live in-chat preview card and one-tap **Take control**. |
 | **MCP Servers** | Connect Streamable HTTP MCP servers and expose their tools directly to the model. |
 
-All terminal commands, Computer Use actions, and external MCP calls require user confirmation (*Deny*, *Allow Once*, or *Allow for This Conversation*) with clear risk badges.
+All terminal commands, Computer Use actions, and external MCP calls require user confirmation (*Deny*, *Allow Once*, or *Allow for This Conversation*) with clear risk badges. Independent read-only tools execute in parallel (up to 5 concurrent calls) for faster multi-step research.
 
 ### Phone Link (LAN)
 
@@ -103,8 +112,8 @@ lib/
 ├── design_system/         # Liquid Glass tokens, surfaces, sheets, dialogs, controls
 ├── l10n/                  # ARB files and generated localizations
 ├── models/                # Conversations, messages, memory, platforms, presets, world info
-├── screens/               # Chat, settings, tools, Phone Link, presets, studio, desktop shell
-├── services/              # AI service, SQLite worker, memory, archives, proxy, Phone Link
+├── screens/               # Chat, settings, local voice, tools, Phone Link, presets, studio, desktop shell
+├── services/              # AI service, SQLite worker, local voice runtime/models, memory, archives, proxy, Phone Link
 ├── utils/                 # Markdown/math, file helpers, themes
 └── widgets/               # Message bubbles, preview cards, settings sheets
 assets/                    # Fonts, built-in presets, platform icons
@@ -160,6 +169,7 @@ Application source: [MIT](./LICENSE). Bundled Noto Sans SC fonts: SIL OFL 1.1 ([
 ## Acknowledgments
 
 - [Flutter](https://flutter.dev/), `cupertino_ui`, `material_ui`, and [`liquid_glass_widgets`](https://pub.dev/packages/liquid_glass_widgets)
+- [`sherpa-onnx`](https://github.com/k2-fsa/sherpa-onnx) and [ONNX Runtime](https://onnxruntime.ai/)
 - AI providers: OpenAI, Anthropic, Google, DeepSeek, Moonshot, MiniMax, Zhipu, SiliconFlow, Xiaomi, xAI, OpenRouter, LM Studio
 - [Noto Sans SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC) (OFL 1.1), [Cupertino Icons](https://pub.dev/packages/cupertino_icons)
 - [Model Context Protocol](https://modelcontextprotocol.io/)

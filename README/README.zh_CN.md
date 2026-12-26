@@ -9,11 +9,12 @@
 ## 亮点
 
 - **13 个 AI 平台、4 种协议**：支持 OpenAI、Claude、Gemini、DeepSeek、Kimi、MiniMax、智谱 AI、硅基流动、小米 MiMo、Grok、OpenRouter、LM Studio 及任意 OpenAI 兼容端点。
+- **本地离线语音（ASR 与 TTS）**：内置 ONNX Runtime，按需下载 **Whisper Small**、**Matcha ZH/EN**、**Supertonic 3** 与 **Silero VAD**，100% 离线完成多语种语音转文字与消息朗读。
 - **图像生成与 ComfyUI**：支持在对话中直接或自动调用 GPT Image、Gemini、Imagen、兼容中转站及本地/局域网 ComfyUI 生成与编辑图像。
-- **Agent 工具与 MCP**：内置常用工具、可配置 13 引擎网页搜索、可导入技能包、桌面端终端与桌面控制，以及 MCP 服务器，统一配备交互式权限确认。
+- **Agent 工具与 MCP**：支持多工具并发执行、内置常用工具、可配置 13 引擎网页搜索、可导入技能包、桌面端终端与桌面控制，以及 MCP 服务器，统一配备交互式权限确认。
 - **手机连接（局域网协同）**：同一 Wi-Fi 下端到端加密配对，支持电脑与手机实时续聊、全量同步及远程桌面工具执行。
 - **长对话记忆与角色扮演**：自动滚动摘要、跨对话全局记忆、角色卡与世界书、角色成长阶段，并内置原生角色卡工作室。
-- **本地优先与液态玻璃界面**：后台独立 SQLite 引擎与全文检索、系统级凭据加密、全平台系统代理支持，以及 iOS 26 / macOS 26 风格界面。
+- **本地优先与液态玻璃界面**：后台独立 SQLite 引擎与全文检索、系统级凭据加密、Mermaid 流程图与 SVG 富媒体渲染、全平台系统代理支持，以及 iOS 26 / macOS 26 风格界面。
 
 ## 功能
 
@@ -21,6 +22,7 @@
 
 - **多平台独立配置**：各平台可分别设置端点、API 密钥、默认模型与启用状态，支持一键拉取最新模型列表。
 - **深度思考与多模态**：流式输出回答与思考过程（默认折叠，可在设置中开启自动展开），支持图片、视频、音频、PDF 与文本附件输入。
+- **Markdown 富媒体渲染**：除 LaTeX 公式与代码高亮外，原生渲染 **Mermaid 流程图 / 时序图**与安全净化后的 **SVG 矢量图**，支持预览/源码切换、浅深色画布切换、全屏缩放与一键导出 PNG。
 - **全平台系统代理**：无需开启 TUN 模式，自动遵循 Windows、macOS、Linux、Android 与 iOS 系统代理设置，并自动绕过本机与局域网地址。
 - **稳定流式体验**：支持 Claude 提示词缓存、自动生成标题、瞬时错误自动重试与即时停止。
 
@@ -32,6 +34,13 @@
 | Chat Completions | DeepSeek、Kimi、MiniMax、智谱 AI、硅基流动、小米 MiMo、其他 |
 
 > 默认端点与模型 ID 仅作初始参考，可随时点击「刷新模型」或手动编辑平台配置。
+
+### 本地离线语音（ASR 与 TTS）
+
+- **内嵌跨平台运行时**：五端原生内嵌 sherpa-onnx 并运行于独立后台 Isolate；严格分配线程配额（VAD 固定 1 线程，ASR / TTS 限制 2–4 线程防止调度至能效小核）。
+- **离线语音输入（ASR）**：录音端直采 16 kHz 单声道 PCM 实时转 Float32，配合常驻 Silero VAD 与 Whisper Small 分段转写拼接。
+- **多语种离线朗读（TTS）**：自动按句路由——中文与中英混排走 **Matcha ZH/EN**（内置词典感知的英文复合词/缩写拆读），其余 31 门外语走 **Supertonic 3 (INT8)**；跨语种切换时先释放旧 Session 再加载新模型避免双模型占内存；严格单句推理，按标点切短句，播一句同时后台预合成下一句。
+- **应用内模型管理**：提供国内加速镜像与官方源一键切换、多源自动回退、HTTP Range 断点续传、离线导入压缩包/目录及快速试听/录音测试。
 
 ### 图像生成
 
@@ -50,7 +59,7 @@
 | **桌面控制（Computer Use）** | 仅桌面端可用，支持屏幕观察与键鼠自动化（覆盖 Windows、macOS 及 Linux X11 / Wayland），聊天内实时展示桌面预览卡片，支持多步回放与一键接管。 |
 | **MCP 服务器** | 支持接入 Streamable HTTP MCP 服务器，将外部工具开放给对话模型。 |
 
-终端命令、桌面控制与外部 MCP 调用均需经用户交互确认（拒绝 / 仅本次允许 / 本对话允许），并清晰标注风险级别。
+终端命令、桌面控制与外部 MCP 调用均需经用户交互确认（拒绝 / 仅本次允许 / 本对话允许），并清晰标注风险级别。彼此独立的只读工具支持并发执行（最多 5 路并行），显著提升多步检索与分析效率。
 
 ### 手机连接（局域网协同）
 
@@ -103,8 +112,8 @@ lib/
 ├── design_system/         # 液态玻璃 Token、表面、弹层、对话框与控件
 ├── l10n/                  # ARB 多语言资源与生成代码
 ├── models/                # 会话、消息、记忆、平台、预设与世界书模型
-├── screens/               # 聊天、设置、工具管理、手机连接、预设与工作室页面
-├── services/              # AI 服务、SQLite 后台引擎、记忆、归档、系统代理与手机连接
+├── screens/               # 聊天、设置、本地语音、工具管理、手机连接、预设与工作室页面
+├── services/              # AI 服务、SQLite 后台引擎、本地语音运行时与模型管理、记忆、归档、系统代理与手机连接
 ├── utils/                 # Markdown 公式、文件工具与主题配置
 └── widgets/               # 消息气泡、预览卡片与设置弹层组件
 assets/                    # 字体、内置预设与平台图标
@@ -160,6 +169,7 @@ Android 发布签名读取自 `android/key.properties`。
 ## 致谢
 
 - [Flutter](https://flutter.dev/)、`cupertino_ui`、`material_ui` 与 [`liquid_glass_widgets`](https://pub.dev/packages/liquid_glass_widgets)
+- [`sherpa-onnx`](https://github.com/k2-fsa/sherpa-onnx) 与 [ONNX Runtime](https://onnxruntime.ai/)
 - AI 平台：OpenAI、Anthropic、Google、DeepSeek、月之暗面、MiniMax、智谱、硅基流动、小米、xAI、OpenRouter、LM Studio
 - [Noto Sans SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC)（OFL 1.1）、[Cupertino Icons](https://pub.dev/packages/cupertino_icons)
 - [Model Context Protocol](https://modelcontextprotocol.io/)
