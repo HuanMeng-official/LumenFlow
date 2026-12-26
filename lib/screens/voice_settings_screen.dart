@@ -19,7 +19,7 @@ import '../widgets/settings/settings_section.dart';
 import '../widgets/settings/settings_slider_tile.dart';
 import '../widgets/settings/settings_switch_tile.dart';
 
-/// 本地离线语音与模型管理页面（管理内嵌 sherpa-onnx 运行时、Qwen3-ASR / Supertonic 3 / Silero VAD 模型、参数与快速测试）。
+/// 本地离线语音与模型管理页面（Apple 原生紧凑设置行布局）。
 class VoiceSettingsScreen extends StatefulWidget {
   const VoiceSettingsScreen({
     super.key,
@@ -55,6 +55,15 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
   bool _useVad = SettingsService.defaultVoiceUseVad;
 
   String? _lastAsrTestResult;
+
+  static bool get _isArm64Architecture {
+    final abi = Abi.current();
+    return abi == Abi.androidArm64 ||
+        abi == Abi.iosArm64 ||
+        abi == Abi.macosArm64 ||
+        abi == Abi.linuxArm64 ||
+        abi == Abi.windowsArm64;
+  }
 
   @override
   void initState() {
@@ -259,13 +268,129 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
     await _refreshModels();
   }
 
-  static bool get _isArm64Architecture {
-    final abi = Abi.current();
-    return abi == Abi.androidArm64 ||
-        abi == Abi.iosArm64 ||
-        abi == Abi.macosArm64 ||
-        abi == Abi.linuxArm64 ||
-        abi == Abi.windowsArm64;
+  void _showModelActions(VoiceModelInstallStatus status) {
+    final l10n = AppLocalizations.of(context)!;
+    final spec = status.spec;
+    final primaryColor = SwiftColors.accent(context);
+    final destructiveColor = SwiftColors.red(context);
+    final langsText = spec.supportedLanguages.isNotEmpty &&
+            spec.supportedLanguages.first != 'all'
+        ? spec.supportedLanguages.map((c) => c.toUpperCase()).join(' · ')
+        : null;
+
+    showSwiftActionSheet<void>(
+      context: context,
+      title: spec.name,
+      message: langsText,
+      actions: [
+        if (!status.isInstalled)
+          SwiftActionSheetAction(
+            onPressed: () {
+              Navigator.of(context).pop();
+              _startDownload(spec);
+            },
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  CupertinoIcons.cloud_download,
+                  size: 18,
+                  color: primaryColor,
+                ),
+                const SizedBox(width: 8),
+                Text(l10n.voiceModelDownload),
+              ],
+            ),
+          ),
+        SwiftActionSheetAction(
+          onPressed: () {
+            Navigator.of(context).pop();
+            _importArchive(spec);
+          },
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(CupertinoIcons.doc_on_doc, size: 18, color: primaryColor),
+              const SizedBox(width: 8),
+              Text(l10n.voiceModelImportFile),
+            ],
+          ),
+        ),
+        if (spec.archiveFormat == VoiceArchiveFormat.tarBz2)
+          SwiftActionSheetAction(
+            onPressed: () {
+              Navigator.of(context).pop();
+              _importDirectory(spec);
+            },
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  CupertinoIcons.folder_badge_plus,
+                  size: 18,
+                  color: primaryColor,
+                ),
+                const SizedBox(width: 8),
+                Text(l10n.voiceModelImportFolder),
+              ],
+            ),
+          ),
+        if (status.isInstalled)
+          SwiftActionSheetAction(
+            isDestructive: true,
+            onPressed: () {
+              Navigator.of(context).pop();
+              _confirmDeleteModel(status);
+            },
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  CupertinoIcons.trash,
+                  size: 18,
+                  color: destructiveColor,
+                ),
+                const SizedBox(width: 8),
+                Text(l10n.voiceModelDelete),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  void _showSpeakerPicker() {
+    final l10n = AppLocalizations.of(context)!;
+    final accent = SwiftColors.accent(context);
+    showSwiftActionSheet<void>(
+      context: context,
+      title: l10n.voiceTtsSpeakerLabel,
+      actions: List<SwiftActionSheetAction>.generate(10, (idx) {
+        final selected = _ttsSpeakerId == idx;
+        return SwiftActionSheetAction(
+          onPressed: () {
+            Navigator.of(context).pop();
+            setState(() => _ttsSpeakerId = idx);
+            _settingsService.setVoiceTtsSpeakerId(idx);
+          },
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                l10n.voiceTtsSpeakerValue(idx),
+                style: selected
+                    ? TextStyle(color: accent, fontWeight: FontWeight.w600)
+                    : null,
+              ),
+              if (selected) ...[
+                const SizedBox(width: 6),
+                Icon(CupertinoIcons.checkmark_alt, size: 16, color: accent),
+              ],
+            ],
+          ),
+        );
+      }),
+    );
   }
 
   Future<void> _toggleTestTts() async {
@@ -395,14 +520,14 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
     return '$mins:$secs';
   }
 
-  String _roleLabel(AppLocalizations l10n, VoiceModelRole role) {
+  IconData _roleIcon(VoiceModelRole role) {
     switch (role) {
       case VoiceModelRole.asr:
-        return l10n.voiceRoleAsr;
+        return CupertinoIcons.mic_fill;
       case VoiceModelRole.tts:
-        return l10n.voiceRoleTts;
+        return CupertinoIcons.speaker_2_fill;
       case VoiceModelRole.vad:
-        return l10n.voiceRoleVad;
+        return CupertinoIcons.waveform;
     }
   }
 
@@ -436,7 +561,6 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
       case VoiceModelTransferPhase.extracting:
         return l10n.voiceModelPhaseExtracting;
       case VoiceModelTransferPhase.verifying:
-        return l10n.voiceModelPhaseVerifying;
       case VoiceModelTransferPhase.completed:
         return l10n.voiceModelPhaseVerifying;
     }
@@ -450,45 +574,56 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
       title: l10n.voiceSettingsTitle,
       previousPageTitle: widget.previousPageTitle,
       embedded: widget.embedded,
-      child: Builder(
-        builder: (innerContext) => ListView(
-          padding:
-              MediaQuery.paddingOf(innerContext) +
-              const EdgeInsets.only(top: 6, bottom: 36),
-          children: [
-            _buildRuntimeSection(context, l10n),
-            _buildModelsSection(context, l10n),
-            _buildSynthesisSection(context, l10n),
-            _buildQuickTestSection(context, l10n),
-          ],
-        ),
+      child: ListView(
+        children: [
+          _buildRuntimeSection(context, l10n),
+          _buildModelsSection(context, l10n),
+          _buildSynthesisSection(context, l10n),
+          _buildQuickTestSection(context, l10n),
+          const SizedBox(height: 36),
+        ],
       ),
     );
   }
 
   Widget _buildRuntimeSection(BuildContext context, AppLocalizations l10n) {
     final info = _runtimeInfo;
+    final showArm64Badge =
+        _isArm64Architecture &&
+        info != null &&
+        info.cpuConfigPath != null &&
+        info.cpuConfigPath!.isNotEmpty;
+
     return SettingsSection(
       title: l10n.voiceRuntimeSection,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: _probingRuntime
-                    ? const CupertinoActivityIndicator(radius: 9)
-                    : Icon(
-                        info != null
-                            ? CupertinoIcons.checkmark_seal_fill
-                            : CupertinoIcons.exclamationmark_triangle_fill,
-                        size: 20,
-                        color: info != null
-                            ? const Color(0xFF34C759)
-                            : SwiftColors.red(context),
-                      ),
+              Container(
+                width: 32,
+                height: 32,
+                decoration: SwiftShape.decoration(
+                  radius: 8,
+                  color: (info != null
+                          ? const Color(0xFF34C759)
+                          : SwiftColors.red(context))
+                      .withValues(alpha: 0.14),
+                ),
+                child: Center(
+                  child: _probingRuntime
+                      ? const CupertinoActivityIndicator(radius: 8)
+                      : Icon(
+                          info != null
+                              ? CupertinoIcons.checkmark_seal_fill
+                              : CupertinoIcons.exclamationmark_triangle_fill,
+                          size: 17,
+                          color: info != null
+                              ? const Color(0xFF34C759)
+                              : SwiftColors.red(context),
+                        ),
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -502,51 +637,28 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                           ? l10n.voiceRuntimeReady
                           : l10n.voiceRuntimeUnavailable(_runtimeError ?? ''),
                       style: SwiftTypography.body(context).copyWith(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                     if (info != null) ...[
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 2),
                       Text(
-                        l10n.voiceRuntimeVersion(
-                          info.version.isEmpty ? '2.0.4' : info.version,
-                          info.onnxruntimeVersion.isEmpty
-                              ? '1.28.2'
-                              : info.onnxruntimeVersion,
-                        ),
+                        showArm64Badge
+                            ? '${l10n.voiceRuntimeVersion(info.version.isEmpty ? '2.0.4' : info.version, info.onnxruntimeVersion.isEmpty ? '1.28.2' : info.onnxruntimeVersion)} · ${l10n.voiceRuntimeOrtConfigEnabled}'
+                            : l10n.voiceRuntimeVersion(
+                                info.version.isEmpty ? '2.0.4' : info.version,
+                                info.onnxruntimeVersion.isEmpty
+                                    ? '1.28.2'
+                                    : info.onnxruntimeVersion,
+                              ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: SwiftTypography.footnote(
                           context,
                           tabularFigures: true,
-                        ),
+                        ).copyWith(fontSize: 12.5),
                       ),
-                      if (_isArm64Architecture &&
-                          info.cpuConfigPath != null &&
-                          info.cpuConfigPath!.isNotEmpty) ...[
-                        const SizedBox(height: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: SwiftShape.decoration(
-                            radius: 6,
-                            color: const Color(
-                              0xFF34C759,
-                            ).withValues(alpha: 0.14),
-                          ),
-                          child: Text(
-                            l10n.voiceRuntimeOrtConfigEnabled,
-                            style: SwiftTypography.caption(
-                              context,
-                              color: const Color(0xFF248A3D),
-                            ).copyWith(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
                     ],
                   ],
                 ),
@@ -555,21 +667,21 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
                 l10n.voiceDownloadSourceTitle,
-                style: SwiftTypography.body(context).copyWith(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: SwiftTypography.footnote(
+                  context,
+                  color: SwiftColors.labelSecondary(context),
+                ).copyWith(fontSize: 12.5, fontWeight: FontWeight.w500),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               SwiftSegmentedControl<VoiceDownloadSource>(
                 selected: _downloadSource,
-                height: 36,
+                height: 34,
                 items: <SwiftSegmentItem<VoiceDownloadSource>>[
                   SwiftSegmentItem<VoiceDownloadSource>(
                     value: VoiceDownloadSource.modelScope,
@@ -621,232 +733,189 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
     final isTransferring = transfer != null;
     final roleColor = _roleColor(context, spec.role);
     final accent = SwiftColors.accent(context);
+    final green = const Color(0xFF248A3D);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    final statusSummary = isTransferring
+        ? _phaseLabel(l10n, transfer)
+        : status.isInstalled
+        ? l10n.voiceModelInstalled(_formatBytes(status.diskBytes))
+        : l10n.voiceModelNotInstalled(_formatBytes(spec.estimatedBytes));
+
+    return SwiftPressable(
+      onPressed: isTransferring ? null : () => _showModelActions(status),
+      pressedScale: 0.995,
+      radius: 0,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                width: 32,
+                height: 32,
                 decoration: SwiftShape.decoration(
-                  radius: 6,
+                  radius: 8,
                   color: roleColor.withValues(alpha: 0.14),
                 ),
-                child: Text(
-                  _roleLabel(l10n, spec.role),
-                  style: SwiftTypography.caption(
-                    context,
+                child: Center(
+                  child: Icon(
+                    _roleIcon(spec.role),
+                    size: 16,
                     color: roleColor,
-                  ).copyWith(fontSize: 11, fontWeight: FontWeight.w600),
-                ),
-              ),
-              if (spec.isRecommended) ...[
-                const SizedBox(width: 6),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 3,
-                  ),
-                  decoration: SwiftShape.decoration(
-                    radius: 6,
-                    color: SwiftColors.fill(context),
-                  ),
-                  child: Text(
-                    l10n.voiceModelRecommended,
-                    style: SwiftTypography.caption(
-                      context,
-                      color: SwiftColors.labelSecondary(context),
-                    ).copyWith(fontSize: 11, fontWeight: FontWeight.w500),
                   ),
                 ),
-              ],
-              const Spacer(),
-              Icon(
-                status.isInstalled
-                    ? CupertinoIcons.checkmark_circle_fill
-                    : CupertinoIcons.cloud_download,
-                size: 16,
-                color: status.isInstalled
-                    ? const Color(0xFF34C759)
-                    : SwiftColors.labelTertiary(context),
               ),
-              const SizedBox(width: 4),
-              Text(
-                status.isInstalled
-                    ? l10n.voiceModelInstalled(_formatBytes(status.diskBytes))
-                    : l10n.voiceModelNotInstalled(
-                        _formatBytes(spec.estimatedBytes),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      spec.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: SwiftTypography.body(context).copyWith(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
                       ),
-                style: SwiftTypography.caption(
-                  context,
-                  color: status.isInstalled
-                      ? const Color(0xFF248A3D)
-                      : SwiftColors.labelSecondary(context),
-                  tabularFigures: true,
-                ).copyWith(fontSize: 12, fontWeight: FontWeight.w500),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      statusSummary,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: SwiftTypography.footnote(
+                        context,
+                        color: isTransferring
+                            ? accent
+                            : (status.isInstalled
+                                  ? green
+                                  : SwiftColors.labelSecondary(context)),
+                        tabularFigures: true,
+                      ).copyWith(fontSize: 12.5),
+                    ),
+                  ],
+                ),
               ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            spec.name,
-            style: SwiftTypography.body(context).copyWith(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          if (spec.supportedLanguages.isNotEmpty &&
-              spec.supportedLanguages.first != 'all') ...[
-            const SizedBox(height: 4),
-            Text(
-              spec.supportedLanguages.map((c) => c.toUpperCase()).join(' · '),
-              style: SwiftTypography.caption(
-                context,
-                color: SwiftColors.labelTertiary(context),
-              ).copyWith(fontSize: 11.5, letterSpacing: 0.3),
-            ),
-          ],
-          if (isTransferring) ...[
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
+              const SizedBox(width: 8),
+              if (isTransferring)
+                SwiftPressable(
+                  onPressed: () => _modelManager.cancelDownload(spec.id),
+                  pressedScale: 0.94,
+                  radius: 14,
+                  backgroundColor: SwiftColors.red(
+                    context,
+                  ).withValues(alpha: 0.12),
+                  enableHaptic: true,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
                   child: Text(
-                    _phaseLabel(l10n, transfer),
+                    l10n.voiceModelCancelDownload,
                     style: SwiftTypography.footnote(
                       context,
-                      color: accent,
-                      tabularFigures: true,
+                      color: SwiftColors.red(context),
+                    ).copyWith(fontSize: 12, fontWeight: FontWeight.w600),
+                  ),
+                )
+              else ...[
+                if (!status.isInstalled)
+                  SwiftPressable(
+                    onPressed: () => _startDownload(spec),
+                    pressedScale: 0.94,
+                    radius: 14,
+                    backgroundColor: accent,
+                    enableHaptic: true,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 5,
                     ),
+                    child: Text(
+                      l10n.voiceModelDownload,
+                      style: SwiftTypography.footnote(
+                        context,
+                        color: CupertinoColors.white,
+                      ).copyWith(fontSize: 12, fontWeight: FontWeight.w600),
+                    ),
+                  )
+                else
+                  const Icon(
+                    CupertinoIcons.checkmark_circle_fill,
+                    size: 18,
+                    color: Color(0xFF34C759),
+                  ),
+                const SizedBox(width: 4),
+                SwiftPressable(
+                  onPressed: () => _showModelActions(status),
+                  pressedScale: 0.90,
+                  radius: 14,
+                  enableHaptic: true,
+                  padding: const EdgeInsets.all(6),
+                  child: Icon(
+                    CupertinoIcons.ellipsis,
+                    size: 17,
+                    color: SwiftColors.labelSecondary(context),
                   ),
                 ),
-                if (transfer.fraction != null)
-                  Text(
-                    '${(transfer.fraction! * 100).round()}%',
-                    style: SwiftTypography.caption(
-                      context,
-                      color: accent,
-                      tabularFigures: true,
-                    ).copyWith(fontWeight: FontWeight.w600),
-                  ),
               ],
-            ),
-            const SizedBox(height: 6),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(3),
-              child: Container(
-                height: 5,
-                color: SwiftColors.fill(context),
-                child: transfer.fraction != null
-                    ? FractionallySizedBox(
-                        alignment: Alignment.centerLeft,
-                        widthFactor: transfer.fraction!.clamp(0.02, 1.0),
-                        child: ColoredBox(color: accent),
-                      )
-                    : const Align(
-                        alignment: Alignment.centerLeft,
-                        child: FractionallySizedBox(
-                          widthFactor: 0.35,
-                          child: ColoredBox(color: CupertinoColors.activeBlue),
-                        ),
+            ],
+          ),
+          if (isTransferring) ...[
+            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.only(left: 44),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(2),
+                      child: Container(
+                        height: 3.5,
+                        color: SwiftColors.fill(context),
+                        child: transfer.fraction != null
+                            ? FractionallySizedBox(
+                                alignment: Alignment.centerLeft,
+                                widthFactor: transfer.fraction!.clamp(
+                                  0.02,
+                                  1.0,
+                                ),
+                                child: ColoredBox(color: accent),
+                              )
+                            : const Align(
+                                alignment: Alignment.centerLeft,
+                                child: FractionallySizedBox(
+                                  widthFactor: 0.35,
+                                  child: ColoredBox(
+                                    color: CupertinoColors.activeBlue,
+                                  ),
+                                ),
+                              ),
                       ),
+                    ),
+                  ),
+                  if (transfer.fraction != null) ...[
+                    const SizedBox(width: 8),
+                    Text(
+                      '${(transfer.fraction! * 100).round()}%',
+                      style: SwiftTypography.caption(
+                        context,
+                        color: accent,
+                        tabularFigures: true,
+                      ).copyWith(fontSize: 11.5, fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ],
               ),
             ),
           ],
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              if (isTransferring)
-                _buildSmallPillButton(
-                  context: context,
-                  icon: CupertinoIcons.xmark,
-                  label: l10n.voiceModelCancelDownload,
-                  tint: SwiftColors.red(context),
-                  onPressed: () => _modelManager.cancelDownload(spec.id),
-                )
-              else if (!status.isInstalled)
-                _buildSmallPillButton(
-                  context: context,
-                  icon: CupertinoIcons.cloud_download,
-                  label: l10n.voiceModelDownload,
-                  filled: true,
-                  tint: accent,
-                  onPressed: () => _startDownload(spec),
-                ),
-              if (!isTransferring)
-                _buildSmallPillButton(
-                  context: context,
-                  icon: CupertinoIcons.doc_on_doc,
-                  label: l10n.voiceModelImportFile,
-                  tint: SwiftColors.labelSecondary(context),
-                  onPressed: () => _importArchive(spec),
-                ),
-              if (!isTransferring &&
-                  spec.archiveFormat == VoiceArchiveFormat.tarBz2)
-                _buildSmallPillButton(
-                  context: context,
-                  icon: CupertinoIcons.folder_badge_plus,
-                  label: l10n.voiceModelImportFolder,
-                  tint: SwiftColors.labelSecondary(context),
-                  onPressed: () => _importDirectory(spec),
-                ),
-              if (!isTransferring && status.isInstalled)
-                _buildSmallPillButton(
-                  context: context,
-                  icon: CupertinoIcons.trash,
-                  label: l10n.voiceModelDelete,
-                  tint: SwiftColors.red(context),
-                  onPressed: () => _confirmDeleteModel(status),
-                ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSmallPillButton({
-    required BuildContext context,
-    required IconData icon,
-    required String label,
-    required Color tint,
-    required VoidCallback onPressed,
-    bool filled = false,
-  }) {
-    final bg = filled ? tint : tint.withValues(alpha: 0.12);
-    final fg = filled ? CupertinoColors.white : tint;
-
-    return SwiftPressable(
-      onPressed: onPressed,
-      pressedScale: 0.95,
-      radius: 9,
-      backgroundColor: bg,
-      enableHaptic: true,
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 14, color: fg),
-          const SizedBox(width: 5),
-          Text(
-            label,
-            style: SwiftTypography.footnote(
-              context,
-              color: fg,
-            ).copyWith(fontSize: 12.5, fontWeight: FontWeight.w600),
-          ),
         ],
       ),
     );
   }
 
   Widget _buildSynthesisSection(BuildContext context, AppLocalizations l10n) {
-    final accent = SwiftColors.accent(context);
     final selectedStepTier = _ttsNumSteps <= 3
         ? 3
         : (_ttsNumSteps <= 7 ? 5 : 10);
@@ -854,63 +923,35 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
     return SettingsSection(
       title: l10n.voiceTtsSection,
       children: [
-        Padding(
+        SwiftPressable(
+          onPressed: _showSpeakerPicker,
+          pressedScale: 0.995,
+          radius: 0,
+          enableHaptic: true,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
             children: [
-              Row(
-                children: [
-                  Text(
-                    l10n.voiceTtsSpeakerLabel,
-                    style: SwiftTypography.body(context).copyWith(
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.w500,
-                    ),
+              Expanded(
+                child: Text(
+                  l10n.voiceTtsSpeakerLabel,
+                  style: SwiftTypography.body(context).copyWith(
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w500,
                   ),
-                  const Spacer(),
-                  Text(
-                    l10n.voiceTtsSpeakerValue(_ttsSpeakerId),
-                    style: SwiftTypography.footnote(
-                      context,
-                      color: accent,
-                      tabularFigures: true,
-                    ).copyWith(fontWeight: FontWeight.w600),
-                  ),
-                ],
+                ),
               ),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: List<Widget>.generate(10, (idx) {
-                  final selected = _ttsSpeakerId == idx;
-                  return SwiftPressable(
-                    onPressed: () {
-                      setState(() => _ttsSpeakerId = idx);
-                      _settingsService.setVoiceTtsSpeakerId(idx);
-                    },
-                    pressedScale: 0.93,
-                    radius: 8,
-                    backgroundColor: selected
-                        ? accent
-                        : SwiftColors.fill(context),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 11,
-                      vertical: 6,
-                    ),
-                    child: Text(
-                      '#$idx',
-                      style: SwiftTypography.footnote(
-                        context,
-                        color: selected
-                            ? CupertinoColors.white
-                            : SwiftColors.label(context),
-                        tabularFigures: true,
-                      ).copyWith(fontWeight: FontWeight.w600),
-                    ),
-                  );
-                }),
+              Text(
+                l10n.voiceTtsSpeakerValue(_ttsSpeakerId),
+                style: SwiftTypography.body(
+                  context,
+                  color: SwiftColors.labelSecondary(context),
+                ).copyWith(fontSize: 14.5),
+              ),
+              const SizedBox(width: 6),
+              Icon(
+                CupertinoIcons.chevron_right,
+                size: 14,
+                color: SwiftColors.labelTertiary(context),
               ),
             ],
           ),
@@ -927,21 +968,21 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
           onChangeEnd: (v) => _settingsService.setVoiceTtsSpeed(v),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
                 l10n.voiceTtsQualityLabel,
-                style: SwiftTypography.body(context).copyWith(
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: SwiftTypography.footnote(
+                  context,
+                  color: SwiftColors.labelSecondary(context),
+                ).copyWith(fontSize: 12.5, fontWeight: FontWeight.w500),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               SwiftSegmentedControl<int>(
                 selected: selectedStepTier,
-                height: 36,
+                height: 34,
                 items: <SwiftSegmentItem<int>>[
                   SwiftSegmentItem<int>(
                     value: 3,
@@ -991,27 +1032,27 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
       children: [
         SwiftPressable(
           onPressed: _toggleTestTts,
-          pressedScale: 0.994,
+          pressedScale: 0.995,
           radius: 0,
           enableHaptic: true,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
           child: Row(
             children: [
               Container(
-                width: 34,
-                height: 34,
+                width: 32,
+                height: 32,
                 decoration: SwiftShape.decoration(
-                  radius: 9,
+                  radius: 8,
                   color: (ttsActive ? red : accent).withValues(alpha: 0.14),
                 ),
                 child: Center(
                   child: ttsSynthesizing
-                      ? const CupertinoActivityIndicator(radius: 8)
+                      ? const CupertinoActivityIndicator(radius: 7.5)
                       : Icon(
                           ttsActive
                               ? CupertinoIcons.stop_fill
                               : CupertinoIcons.speaker_2_fill,
-                          size: 16.5,
+                          size: 16,
                           color: ttsActive ? red : accent,
                         ),
                 ),
@@ -1026,14 +1067,14 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                           ? l10n.voiceTestTtsStop
                           : l10n.voiceTestTtsButton,
                       style: SwiftTypography.body(context).copyWith(
-                        fontSize: 15.5,
+                        fontSize: 15,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       l10n.voiceTestTtsDesc,
-                      maxLines: 2,
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: SwiftTypography.footnote(context).copyWith(
                         fontSize: 12.5,
@@ -1042,14 +1083,14 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                   ],
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
+                  horizontal: 11,
+                  vertical: 5,
                 ),
                 decoration: SwiftShape.decoration(
-                  radius: 16,
+                  radius: 14,
                   color: ttsActive ? red : SwiftColors.accentFill(context),
                 ),
                 child: Text(
@@ -1057,7 +1098,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                   style: SwiftTypography.footnote(
                     context,
                     color: ttsActive ? CupertinoColors.white : accent,
-                  ).copyWith(fontSize: 12.5, fontWeight: FontWeight.w600),
+                  ).copyWith(fontSize: 12, fontWeight: FontWeight.w600),
                 ),
               ),
             ],
@@ -1065,32 +1106,32 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
         ),
         SwiftPressable(
           onPressed: _toggleTestAsr,
-          pressedScale: 0.994,
+          pressedScale: 0.995,
           radius: 0,
           enableHaptic: true,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
                   Container(
-                    width: 34,
-                    height: 34,
+                    width: 32,
+                    height: 32,
                     decoration: SwiftShape.decoration(
-                      radius: 9,
+                      radius: 8,
                       color: (recState.isRecording ? red : green).withValues(
                         alpha: 0.14,
                       ),
                     ),
                     child: Center(
                       child: recState.isTranscribing
-                          ? const CupertinoActivityIndicator(radius: 8)
+                          ? const CupertinoActivityIndicator(radius: 7.5)
                           : Icon(
                               recState.isRecording
                                   ? CupertinoIcons.stop_fill
                                   : CupertinoIcons.mic_fill,
-                              size: 16.5,
+                              size: 16,
                               color: recState.isRecording ? red : green,
                             ),
                     ),
@@ -1107,7 +1148,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                               ? l10n.voiceInputTranscribing
                               : l10n.voiceTestAsrStart,
                           style: SwiftTypography.body(context).copyWith(
-                            fontSize: 15.5,
+                            fontSize: 15,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -1118,7 +1159,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                                   _formatDuration(recState.duration),
                                 )
                               : (_lastAsrTestResult ?? l10n.voiceTestAsrDesc),
-                          maxLines: 3,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: SwiftTypography.footnote(
                             context,
@@ -1133,14 +1174,14 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
+                      horizontal: 11,
+                      vertical: 5,
                     ),
                     decoration: SwiftShape.decoration(
-                      radius: 16,
+                      radius: 14,
                       color: recState.isRecording
                           ? red
                           : green.withValues(alpha: 0.14),
@@ -1154,19 +1195,19 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                         color: recState.isRecording
                             ? CupertinoColors.white
                             : green,
-                      ).copyWith(fontSize: 12.5, fontWeight: FontWeight.w600),
+                      ).copyWith(fontSize: 12, fontWeight: FontWeight.w600),
                     ),
                   ),
                 ],
               ),
               if (recState.isRecording) ...[
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
                 Padding(
-                  padding: const EdgeInsets.only(left: 46),
+                  padding: const EdgeInsets.only(left: 44),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(3),
+                    borderRadius: BorderRadius.circular(2),
                     child: Container(
-                      height: 4,
+                      height: 3.5,
                       color: SwiftColors.fill(context),
                       child: AnimatedFractionallySizedBox(
                         duration: const Duration(milliseconds: 80),
