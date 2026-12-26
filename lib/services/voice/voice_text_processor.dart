@@ -206,19 +206,26 @@ class VoiceTextProcessor {
     return lower;
   }
 
-  /// 将清洗后的文本按句末标点与换行切分为适合流式低延迟 TTS 合成的短段。
+  /// 将清洗后的文本按句末标点与逗号切分为适合单句推理（`maxNumSentences = 1`）的短句：
+  /// - 句末切分：`。！？；`、英文 `. ! ? ;`（避开小数点如 `3.14`）、阿拉伯语 `؟ ؛` 与换行；
+  /// - 逗号子句切分：`，`、`,`、`、`、`:`、`：` 与阿拉伯语逗号 `،`（长句或达到短句目标长度时及时切分，降低首包延迟）。
   static List<String> splitIntoSpeechChunks(
     String cleanText, {
-    int maxChunkChars = 140,
-    int minChunkChars = 16,
+    int maxChunkChars = 80,
+    int minChunkChars = 12,
   }) {
     final normalized = cleanText.trim();
     if (normalized.isEmpty) return const <String>[];
 
+    // 先按句末标点与换行切分（保留句末标点，避免切开 3.14 / v1.1 中的小数点）
     final rawSentences = <String>[];
-    final sentenceBoundary = RegExp(r'[^。！？!?\n；;]+[。！？!?\n；;]*');
-    for (final match in sentenceBoundary.allMatches(normalized)) {
-      final piece = match.group(0)?.trim() ?? '';
+    final hardSplitPattern = RegExp(
+      r'(?:[。！？；!?؟؛\n]+|(?<!\d)\.(?!\d)(?=\s|$))',
+    );
+    var cursor = 0;
+    for (final match in hardSplitPattern.allMatches(normalized)) {
+      final piece = normalized.substring(cursor, match.end).trim();
+      cursor = match.end;
       if (piece.isEmpty) continue;
       if (piece.length <= maxChunkChars) {
         rawSentences.add(piece);
@@ -226,10 +233,20 @@ class VoiceTextProcessor {
         rawSentences.addAll(_splitLongSentence(piece, maxChunkChars));
       }
     }
+    if (cursor < normalized.length) {
+      final tail = normalized.substring(cursor).trim();
+      if (tail.isNotEmpty) {
+        if (tail.length <= maxChunkChars) {
+          rawSentences.add(tail);
+        } else {
+          rawSentences.addAll(_splitLongSentence(tail, maxChunkChars));
+        }
+      }
+    }
 
     if (rawSentences.isEmpty) return const <String>[];
 
-    // 合并过短相邻句子，减少过度碎片化导致的停顿感
+    // 合并过短相邻碎片，防止频繁停顿；同时严格不超过 maxChunkChars
     final chunks = <String>[];
     final buffer = StringBuffer();
 
@@ -259,7 +276,8 @@ class VoiceTextProcessor {
 
   static List<String> _splitLongSentence(String sentence, int maxChars) {
     final parts = <String>[];
-    final clausePattern = RegExp(r'[^，,、:：]+[，,、:：]*');
+    // 覆盖中文逗号/顿号/冒号、英文逗号/冒号以及阿拉伯语逗号 `،`（U+060C）
+    final clausePattern = RegExp(r'[^，,،、:：]+[，,،、:：]*');
     var current = '';
 
     for (final match in clausePattern.allMatches(sentence)) {

@@ -87,6 +87,15 @@ class VoiceModelSpec {
       throw StateError('Model $id is not an ASR model');
     }
     switch (asrType) {
+      case SherpaAsrModelType.whisper:
+        return SherpaAsrModelConfig(
+          type: SherpaAsrModelType.whisper,
+          encoderPath: p.join(modelDir, 'small-encoder.int8.onnx'),
+          decoderPath: p.join(modelDir, 'small-decoder.int8.onnx'),
+          tokensPath: p.join(modelDir, 'small-tokens.txt'),
+          language: '',
+          numThreads: numThreads,
+        );
       case SherpaAsrModelType.qwen3Asr:
         return SherpaAsrModelConfig(
           type: SherpaAsrModelType.qwen3Asr,
@@ -184,11 +193,12 @@ class VoiceModelSpec {
     }
   }
 
-  /// 按已安装目录构建 VAD 加载配置。
+  /// 按已安装目录构建 VAD 加载配置（默认最大语音段 18 秒，配合 Whisper 30 秒窗口上限防截断）。
   SherpaVadModelConfig buildVadConfig(
     String modelDir, {
     double threshold = 0.5,
     double minSilenceDuration = 0.5,
+    double maxSpeechDuration = 18.0,
   }) {
     if (role != VoiceModelRole.vad) {
       throw StateError('Model $id is not a VAD model');
@@ -197,6 +207,7 @@ class VoiceModelSpec {
       modelPath: p.join(modelDir, rawFileName ?? 'silero_vad.onnx'),
       threshold: threshold,
       minSilenceDuration: minSilenceDuration,
+      maxSpeechDuration: maxSpeechDuration,
     );
   }
 }
@@ -205,7 +216,7 @@ class VoiceModelSpec {
 class VoiceModelCatalog {
   VoiceModelCatalog._();
 
-  static const String qwen3AsrId = 'qwen3-asr-0.6b-int8';
+  static const String whisperSmallAsrId = 'whisper-small-int8';
   static const String matchaZhEnTtsId = 'matcha-icefall-zh-en';
   static const String supertonic3TtsId = 'supertonic-3-tts-int8';
   static const String sileroVadId = 'silero-vad';
@@ -245,22 +256,50 @@ class VoiceModelCatalog {
     'vi',
   };
 
-  static const VoiceModelSpec qwen3Asr = VoiceModelSpec(
-    id: qwen3AsrId,
-    name: 'Qwen3-ASR 0.6B (INT8)',
+  static const VoiceModelSpec whisperSmallAsr = VoiceModelSpec(
+    id: whisperSmallAsrId,
+    name: 'Whisper Small (INT8)',
     role: VoiceModelRole.asr,
-    archiveFormat: VoiceArchiveFormat.tarBz2,
+    archiveFormat: VoiceArchiveFormat.rawFile,
+    rawFileName: 'small-encoder.int8.onnx',
     downloadUrls: <VoiceDownloadSource, List<String>>{
       VoiceDownloadSource.modelScope: <String>[
-        'https://gh-proxy.com/https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2',
-        'https://ghproxy.net/https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2',
-        'https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2',
+        'https://hf-mirror.com/csukuangfj/sherpa-onnx-whisper-small/resolve/main/small-encoder.int8.onnx',
+        'https://huggingface.co/csukuangfj/sherpa-onnx-whisper-small/resolve/main/small-encoder.int8.onnx',
       ],
       VoiceDownloadSource.github: <String>[
-        'https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2',
+        'https://huggingface.co/csukuangfj/sherpa-onnx-whisper-small/resolve/main/small-encoder.int8.onnx',
       ],
     },
-    estimatedBytes: 878702423,
+    extraFiles: <VoiceModelExtraFile>[
+      VoiceModelExtraFile(
+        fileName: 'small-decoder.int8.onnx',
+        downloadUrls: <VoiceDownloadSource, List<String>>{
+          VoiceDownloadSource.modelScope: <String>[
+            'https://hf-mirror.com/csukuangfj/sherpa-onnx-whisper-small/resolve/main/small-decoder.int8.onnx',
+            'https://huggingface.co/csukuangfj/sherpa-onnx-whisper-small/resolve/main/small-decoder.int8.onnx',
+          ],
+          VoiceDownloadSource.github: <String>[
+            'https://huggingface.co/csukuangfj/sherpa-onnx-whisper-small/resolve/main/small-decoder.int8.onnx',
+          ],
+        },
+        estimatedBytes: 262226114,
+      ),
+      VoiceModelExtraFile(
+        fileName: 'small-tokens.txt',
+        downloadUrls: <VoiceDownloadSource, List<String>>{
+          VoiceDownloadSource.modelScope: <String>[
+            'https://hf-mirror.com/csukuangfj/sherpa-onnx-whisper-small/resolve/main/small-tokens.txt',
+            'https://huggingface.co/csukuangfj/sherpa-onnx-whisper-small/resolve/main/small-tokens.txt',
+          ],
+          VoiceDownloadSource.github: <String>[
+            'https://huggingface.co/csukuangfj/sherpa-onnx-whisper-small/resolve/main/small-tokens.txt',
+          ],
+        },
+        estimatedBytes: 816730,
+      ),
+    ],
+    estimatedBytes: 112442483 + 262226114 + 816730,
     supportedLanguages: <String>[
       'zh',
       'en',
@@ -274,12 +313,11 @@ class VoiceModelCatalog {
       'ar',
     ],
     requiredFiles: <String>[
-      'conv_frontend.onnx',
-      'encoder.int8.onnx',
-      'decoder.int8.onnx',
+      'small-encoder.int8.onnx',
+      'small-decoder.int8.onnx',
+      'small-tokens.txt',
     ],
-    requiredDirs: <String>['tokenizer'],
-    asrType: SherpaAsrModelType.qwen3Asr,
+    asrType: SherpaAsrModelType.whisper,
     isRecommended: true,
   );
 
@@ -383,18 +421,18 @@ class VoiceModelCatalog {
 
   static const VoiceModelSpec sileroVad = VoiceModelSpec(
     id: sileroVadId,
-    name: 'Silero VAD',
+    name: 'Silero VAD v5',
     role: VoiceModelRole.vad,
     archiveFormat: VoiceArchiveFormat.rawFile,
     rawFileName: 'silero_vad.onnx',
     downloadUrls: <VoiceDownloadSource, List<String>>{
       VoiceDownloadSource.modelScope: <String>[
         'https://modelscope.cn/models/pengzhendong/silero-vad/resolve/master/silero_vad.onnx',
-        'https://gh-proxy.com/https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx',
-        'https://ghproxy.net/https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx',
+        'https://gh-proxy.com/https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad_v5.onnx',
+        'https://ghproxy.net/https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad_v5.onnx',
       ],
       VoiceDownloadSource.github: <String>[
-        'https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx',
+        'https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad_v5.onnx',
       ],
     },
     estimatedBytes: 2327524,
@@ -404,7 +442,7 @@ class VoiceModelCatalog {
   );
 
   static const List<VoiceModelSpec> all = <VoiceModelSpec>[
-    qwen3Asr,
+    whisperSmallAsr,
     matchaZhEnTts,
     supertonic3Tts,
     sileroVad,

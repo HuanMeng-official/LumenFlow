@@ -10,6 +10,7 @@ import '../../ai/contracts/cancellation_token.dart';
 import '../../utils/path_utils.dart';
 import 'sherpa_voice_runtime.dart';
 import 'voice_model_catalog.dart';
+import 'voice_ort_config.dart';
 import 'voice_runtime_models.dart';
 
 enum VoiceModelTransferPhase { downloading, extracting, verifying, completed }
@@ -202,21 +203,44 @@ class VoiceModelManager {
           ? <String>[customUrl.trim()]
           : spec.downloadUrlsFor(source);
 
+      final hasExtras =
+          (customUrl == null || customUrl.trim().isEmpty) &&
+          spec.extraFiles.isNotEmpty;
+      final aggregateTotal = hasExtras ? spec.estimatedBytes : null;
+      var completedFileBytes = 0;
+
+      void reportPartProgress(VoiceModelDownloadProgress p) {
+        if (!hasExtras || p.phase != VoiceModelTransferPhase.downloading) {
+          reportProgress(p);
+          return;
+        }
+        reportProgress(
+          VoiceModelDownloadProgress(
+            phase: VoiceModelTransferPhase.downloading,
+            receivedBytes: completedFileBytes + p.receivedBytes,
+            totalBytes: aggregateTotal,
+          ),
+        );
+      }
+
       await _downloadWithMirrorFallback(
         candidateUrls: candidateUrls,
         partFile: partFile,
-        onProgress: reportProgress,
+        onProgress: reportPartProgress,
         cancellationToken: effectiveToken,
       );
+      if (hasExtras && await partFile.exists()) {
+        completedFileBytes += await partFile.length();
+      }
 
       if (effectiveToken.isCancelled) {
         throw const VoiceModelCancelledException();
       }
 
-      // 若该模型声明了配套附加文件（例如 ZipVoice 的 vocos_24khz.onnx 与英文词典），
-      // 顺带流式下载至临时目录并在解压后合入同一模型文件夹。
+      // 若该模型声明了配套附加文件（例如 Whisper 的 decoder/tokens 或 Matcha 的 vocos/lexicon），
+      // 顺带流式下载至临时目录并在安装阶段合入同一模型文件夹。
       final extraPartFiles = <String, File>{};
-      if (customUrl == null || customUrl.trim().isEmpty) {
+      if (hasExtras) {
         for (final extra in spec.extraFiles) {
           if (effectiveToken.isCancelled) {
             throw const VoiceModelCancelledException();
@@ -227,9 +251,12 @@ class VoiceModelManager {
           await _downloadWithMirrorFallback(
             candidateUrls: extra.downloadUrlsFor(source),
             partFile: extraPart,
-            onProgress: reportProgress,
+            onProgress: reportPartProgress,
             cancellationToken: effectiveToken,
           );
+          if (await extraPart.exists()) {
+            completedFileBytes += await extraPart.length();
+          }
           extraPartFiles[extra.fileName] = extraPart;
         }
       }
@@ -442,7 +469,7 @@ class VoiceModelManager {
   /// 加载已安装的 ASR 模型到常驻 `SherpaVoiceRuntime`。
   Future<SherpaRuntimeInfo> activateAsrModel(
     VoiceModelSpec spec, {
-    int numThreads = 2,
+    int? numThreads,
     String hotwords = '',
   }) async {
     final status = await inspectModel(spec);
@@ -454,7 +481,7 @@ class VoiceModelManager {
     return _runtime.loadAsrModel(
       spec.buildAsrConfig(
         status.directoryPath,
-        numThreads: numThreads,
+        numThreads: numThreads ?? VoiceOrtConfig.recommendedInferenceThreads(),
         hotwords: hotwords,
       ),
     );
@@ -463,7 +490,7 @@ class VoiceModelManager {
   /// 加载已安装的 TTS 模型到常驻 `SherpaVoiceRuntime`。
   Future<SherpaRuntimeInfo> activateTtsModel(
     VoiceModelSpec spec, {
-    int numThreads = 2,
+    int? numThreads,
   }) async {
     final status = await inspectModel(spec);
     if (!status.isInstalled) {
@@ -472,7 +499,10 @@ class VoiceModelManager {
       );
     }
     return _runtime.loadTtsModel(
-      spec.buildTtsConfig(status.directoryPath, numThreads: numThreads),
+      spec.buildTtsConfig(
+        status.directoryPath,
+        numThreads: numThreads ?? VoiceOrtConfig.recommendedInferenceThreads(),
+      ),
     );
   }
 
@@ -745,10 +775,19 @@ class VoiceModelManager {
   }) async {
     await stagingDir.create(recursive: true);
 
-    if (spec.archiveFormat == VoiceArchiveFormat.rawFile) {
+    final isTarBz2Input =
+        spec.archiveFormat == VoiceArchiveFormat.tarBz2 ||
+        archiveFile.path.toLowerCase().endsWith('.tar.bz2') ||
+        archiveFile.path.toLowerCase().endsWith('.tbz2');
+
+    if (!isTarBz2Input) {
       final destName = spec.rawFileName ?? p.basename(archiveFile.path);
       final destFile = File(p.join(stagingDir.path, destName));
       await archiveFile.copy(destFile.path);
+      for (final entry in extraDownloadedFiles.entries) {
+        final extraDest = File(p.join(stagingDir.path, entry.key));
+        await entry.value.copy(extraDest.path);
+      }
       onProgress?.call(
         const VoiceModelDownloadProgress(
           phase: VoiceModelTransferPhase.verifying,

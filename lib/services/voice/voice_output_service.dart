@@ -262,20 +262,25 @@ class VoiceOutputService {
         final ttsResult = await currentFuture;
         if (gen != _generation) return;
 
-        // 若下一句与本句使用同一模型，提前预合成下一句；否则等本句播完再切换模型避免竞争
+        // 若下一句与本句使用同一套 TTS 模型，播放本句时后台立即预合成下一句；
+        // 若需要跨语言切换另一套 TTS，则等本句播完后再由 _loadTts 先释放旧 Session 再加载新模型，避免两套 TTS 并存。
         if (i + 1 < chunks.length) {
           final nextLang = VoiceModelCatalog.detectLanguageForSpeech(
             chunks[i + 1],
             fallbackLocale: effectiveLocale,
           );
-          final canPrefetch =
-              (nextLang == 'zh' &&
-                  _loadedTtsModelId == VoiceModelCatalog.matchaZhEnTtsId) ||
-              (nextLang != 'zh' &&
-                  _loadedTtsModelId == VoiceModelCatalog.supertonic3TtsId);
-          if (canPrefetch) {
-            nextSynthesis = synthesizeChunk(i + 1);
-            unawaited(nextSynthesis.then<void>((_) {}, onError: (_) {}));
+          try {
+            final nextSpec = _resolveTtsModelForLanguage(
+              lang: nextLang,
+              hasMatcha: hasMatcha,
+              hasSupertonic: hasSupertonic,
+            );
+            if (nextSpec.id == _loadedTtsModelId) {
+              nextSynthesis = synthesizeChunk(i + 1);
+              unawaited(nextSynthesis.then<void>((_) {}, onError: (_) {}));
+            }
+          } catch (_) {
+            // 下一句缺失对应模型时延后到下一轮再显式报错
           }
         }
 

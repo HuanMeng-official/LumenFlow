@@ -228,10 +228,11 @@ class _SherpaVoiceWorker {
       config.provider,
       cpuConfigPath: cpuConfigPath,
     );
+    // 先释放旧 ASR Session 再创建新 Session，避免两份权重同时驻留内存
+    _unloadAsr();
     final next = sherpa.OfflineRecognizer(
       config.toSherpaConfig(resolvedProvider: resolvedProvider),
     );
-    _unloadAsr();
     _asr = next;
     _asrSampleRate = config.sampleRate;
     return _buildRuntimeInfo();
@@ -305,10 +306,11 @@ class _SherpaVoiceWorker {
       config.provider,
       cpuConfigPath: cpuConfigPath,
     );
+    // TTS 互斥切换：先释放旧 TTS Session 再加载新模型，杜绝两套 TTS 权重同时占内存
+    _unloadTts();
     final next = sherpa.OfflineTts(
       config.toSherpaConfig(resolvedProvider: resolvedProvider),
     );
-    _unloadTts();
     _tts = next;
     _ttsModelType = config.type;
     _ttsSampleRate = next.sampleRate;

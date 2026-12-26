@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
 
+import 'voice_ort_config.dart';
+
 /// 内嵌 `sherpa_onnx` 原生运行时的实时状态与版本信息。
 class SherpaRuntimeInfo {
   const SherpaRuntimeInfo({
@@ -157,7 +159,7 @@ class SherpaAsrModelConfig {
   }
 
   sherpa.OfflineRecognizerConfig toSherpaConfig({String? resolvedProvider}) {
-    final safeThreads = numThreads.clamp(1, 8);
+    final safeThreads = VoiceOrtConfig.normalizeInferenceThreads(numThreads);
     final effectiveProvider = resolvedProvider ?? provider;
     final model = switch (type) {
       SherpaAsrModelType.qwen3Asr => sherpa.OfflineModelConfig(
@@ -421,7 +423,7 @@ class SherpaTtsModelConfig {
   }
 
   sherpa.OfflineTtsConfig toSherpaConfig({String? resolvedProvider}) {
-    final safeThreads = numThreads.clamp(1, 8);
+    final safeThreads = VoiceOrtConfig.normalizeInferenceThreads(numThreads);
     final effectiveProvider = resolvedProvider ?? provider;
     final model = switch (type) {
       SherpaTtsModelType.supertonic => sherpa.OfflineTtsModelConfig(
@@ -582,7 +584,7 @@ class SherpaVadModelConfig {
     this.threshold = 0.5,
     this.minSilenceDuration = 0.5,
     this.minSpeechDuration = 0.25,
-    this.maxSpeechDuration = 20.0,
+    this.maxSpeechDuration = 18.0,
     this.windowSize = 512,
     this.sampleRate = 16000,
     this.numThreads = 1,
@@ -621,7 +623,7 @@ class SherpaVadModelConfig {
         windowSize: windowSize,
       ),
       sampleRate: sampleRate,
-      numThreads: numThreads.clamp(1, 4),
+      numThreads: VoiceOrtConfig.vadNumThreads,
       provider: resolvedProvider ?? provider,
       debug: debug,
     );
@@ -650,7 +652,7 @@ class SherpaVadModelConfig {
       minSpeechDuration:
           (map['minSpeechDuration'] as num?)?.toDouble() ?? 0.25,
       maxSpeechDuration:
-          (map['maxSpeechDuration'] as num?)?.toDouble() ?? 20.0,
+          (map['maxSpeechDuration'] as num?)?.toDouble() ?? 18.0,
       windowSize: map['windowSize'] as int? ?? 512,
       sampleRate: map['sampleRate'] as int? ?? 16000,
       numThreads: map['numThreads'] as int? ?? 1,

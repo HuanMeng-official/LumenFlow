@@ -184,8 +184,11 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
   Future<void> _importArchive(VoiceModelSpec spec) async {
     final l10n = AppLocalizations.of(context)!;
     try {
+      final isSingleRawFile =
+          spec.archiveFormat == VoiceArchiveFormat.rawFile &&
+          spec.extraFiles.isEmpty;
       final picked = await pickImportFile(
-        allowedExtensions: spec.archiveFormat == VoiceArchiveFormat.rawFile
+        allowedExtensions: isSingleRawFile
             ? const <String>['onnx']
             : const <String>['bz2', 'tar'],
       );
@@ -316,7 +319,8 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
             ],
           ),
         ),
-        if (spec.archiveFormat == VoiceArchiveFormat.tarBz2)
+        if (spec.archiveFormat == VoiceArchiveFormat.tarBz2 ||
+            spec.extraFiles.isNotEmpty)
           SwiftActionSheetAction(
             onPressed: () {
               Navigator.of(context).pop();

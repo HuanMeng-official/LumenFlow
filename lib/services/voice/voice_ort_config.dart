@@ -14,6 +14,29 @@ class VoiceOrtConfig {
 
   static const String fileName = 'cpu.config';
 
+  /// Silero-VAD 固定单线程，避免抢占推理核与 UI 线程。
+  static const int vadNumThreads = 1;
+
+  /// Whisper-small (INT8) 与本地 TTS 推理线程区间（手机端控制在 2–4 线程，
+  /// 避免调度到能效小核导致同步开销大于并行收益）。
+  static const int minInferenceThreads = 2;
+  static const int maxInferenceThreads = 4;
+
+  /// 根据当前设备核心数返回推荐的 ASR / TTS 推理线程数（严格落在 2–4 之间）。
+  static int recommendedInferenceThreads({int? processorCount}) {
+    final cores = processorCount ?? Platform.numberOfProcessors;
+    return (cores ~/ 2).clamp(minInferenceThreads, maxInferenceThreads);
+  }
+
+  /// 限制调用方传入的 ASR / TTS 线程数，移动端强制收敛至 2–4 线程。
+  static int normalizeInferenceThreads(int requested, {bool? isMobile}) {
+    final mobile = isMobile ?? (Platform.isAndroid || Platform.isIOS);
+    if (mobile) {
+      return requested.clamp(minInferenceThreads, maxInferenceThreads);
+    }
+    return requested.clamp(1, maxInferenceThreads);
+  }
+
   static const String defaultCpuConfigContent = '''
 SessionConfig.session.disable_prepacking=1
 SessionConfig.mlas.disable_kleidiai=1
