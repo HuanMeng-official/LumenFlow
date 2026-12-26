@@ -3553,4 +3553,222 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get richMediaCanvasDark => 'خلفية داكنة';
+
+  @override
+  String get voiceSettingsTitle => 'الصوت المحلي';
+
+  @override
+  String get voiceRuntimeSection => 'بيئة التشغيل دون إنترنت';
+
+  @override
+  String get voiceRuntimeReady => 'بيئة التشغيل جاهزة';
+
+  @override
+  String voiceRuntimeVersion(String sherpa, String ort) {
+    return 'sherpa-onnx $sherpa · ORT $ort';
+  }
+
+  @override
+  String get voiceRuntimeOrtConfigEnabled => 'تحسين ذاكرة ARM64 مفعّل';
+
+  @override
+  String get voiceRuntimeProbing => 'جارٍ فحص بيئة الصوت المحلية…';
+
+  @override
+  String voiceRuntimeUnavailable(String error) {
+    return 'بيئة الصوت المحلية غير متاحة: $error';
+  }
+
+  @override
+  String get voiceDownloadSourceTitle => 'مرآة التنزيل';
+
+  @override
+  String get voiceDownloadSourceModelScope => 'مرآة سريعة (الصين)';
+
+  @override
+  String get voiceDownloadSourceGithub => 'GitHub Releases';
+
+  @override
+  String get voiceModelsSection => 'نماذج الصوت دون إنترنت';
+
+  @override
+  String get voiceModelsNote => 'يعمل التعرف على الكلام وتوليد الصوت محلياً بالكامل دون رفع أي صوت.';
+
+  @override
+  String get voiceRoleAsr => 'التعرف على الكلام (ASR)';
+
+  @override
+  String get voiceRoleTts => 'تحويل النص إلى كلام (TTS)';
+
+  @override
+  String get voiceRoleVad => 'كشف النشاط الصوتي (VAD)';
+
+  @override
+  String voiceModelInstalled(String size) {
+    return 'مثبّت · $size';
+  }
+
+  @override
+  String voiceModelNotInstalled(String size) {
+    return 'غير مثبّت · ~$size';
+  }
+
+  @override
+  String get voiceModelRecommended => 'موصى به';
+
+  @override
+  String get voiceModelDownload => 'تنزيل';
+
+  @override
+  String get voiceModelCancelDownload => 'إلغاء';
+
+  @override
+  String get voiceModelImportFile => 'استيراد أرشيف';
+
+  @override
+  String get voiceModelImportFolder => 'استيراد مجلد';
+
+  @override
+  String get voiceModelDelete => 'حذف';
+
+  @override
+  String get voiceModelDeleteConfirmTitle => 'حذف النموذج المحلي؟';
+
+  @override
+  String voiceModelDeleteConfirmMessage(String name, String size) {
+    return 'سيتم حذف \"$name\" وتحرير حوالي $size. يمكنك إعادة تنزيله في أي وقت.';
+  }
+
+  @override
+  String voiceModelPhaseDownloading(String received, String total) {
+    return 'جارٍ التنزيل $received / $total';
+  }
+
+  @override
+  String voiceModelPhaseDownloadingUnknown(String received) {
+    return 'جارٍ التنزيل $received';
+  }
+
+  @override
+  String get voiceModelPhaseExtracting => 'جارٍ استخراج النموذج…';
+
+  @override
+  String get voiceModelPhaseVerifying => 'جارٍ التحقق من الملفات…';
+
+  @override
+  String voiceModelDownloadComplete(String name) {
+    return 'تم تثبيت \"$name\" وهو جاهز';
+  }
+
+  @override
+  String get voiceModelDownloadCancelled => 'تم إلغاء التنزيل مع حفظ التقدم للاستئناف';
+
+  @override
+  String voiceModelDownloadFailed(String error) {
+    return 'فشل التنزيل أو الاستيراد: $error';
+  }
+
+  @override
+  String get voiceTtsSection => 'إعدادات القراءة الصوتية';
+
+  @override
+  String get voiceTtsSpeakerLabel => 'الصوت';
+
+  @override
+  String voiceTtsSpeakerValue(int index) {
+    return 'الصوت #$index';
+  }
+
+  @override
+  String get voiceTtsSpeedLabel => 'سرعة القراءة';
+
+  @override
+  String get voiceTtsQualityLabel => 'خطوات التوليد (الجودة)';
+
+  @override
+  String get voiceTtsQualityFast => 'سريع (3)';
+
+  @override
+  String get voiceTtsQualityBalanced => 'متوازن (5)';
+
+  @override
+  String get voiceTtsQualityHigh => 'عالي (10)';
+
+  @override
+  String get voiceUseVadLabel => 'قص الصمت عبر Silero VAD';
+
+  @override
+  String get voiceUseVadDesc => 'إزالة الصمت في بداية ونهاية التسجيل تلقائياً عند تثبيت Silero VAD';
+
+  @override
+  String get voiceTestSection => 'اختبار سريع';
+
+  @override
+  String get voiceTestTtsButton => 'معاينة توليد الصوت';
+
+  @override
+  String get voiceTestTtsStop => 'إيقاف المعاينة';
+
+  @override
+  String get voiceTestTtsSampleText => 'مرحباً، هذا اختبار محلي لتوليد الصوت دون إنترنت في LumenFlow.';
+
+  @override
+  String get voiceTestAsrStart => 'اختبار الميكروفون والتحويل';
+
+  @override
+  String get voiceTestAsrStop => 'إيقاف والتعرف';
+
+  @override
+  String voiceTestAsrResult(String text) {
+    return 'النتيجة: $text';
+  }
+
+  @override
+  String get voiceTestAsrEmpty => 'لم يتم اكتشاف كلام';
+
+  @override
+  String get voiceInputStartTooltip => 'إدخال صوتي';
+
+  @override
+  String voiceInputRecording(String duration) {
+    return 'جارٍ التسجيل $duration';
+  }
+
+  @override
+  String get voiceInputTranscribing => 'جارٍ التحويل محلياً…';
+
+  @override
+  String get voiceInputTapToFinish => 'تم';
+
+  @override
+  String get voiceInputCancel => 'إلغاء';
+
+  @override
+  String get voiceReadAloud => 'قراءة بصوت عالٍ';
+
+  @override
+  String get voiceStopReading => 'إيقاف القراءة';
+
+  @override
+  String get voiceModelMissingTitle => 'نموذج الصوت غير مثبّت';
+
+  @override
+  String voiceModelMissingMessage(String name) {
+    return 'تتطلب هذه الميزة تثبيت \"$name\". هل تريد فتح إعدادات الصوت المحلي للتنزيل؟';
+  }
+
+  @override
+  String get voiceGoToSettings => 'فتح الإعدادات';
+
+  @override
+  String get voiceMicPermissionDenied => 'تم رفض إذن الميكروفون. يرجى السماح بالوصول في إعدادات النظام.';
+
+  @override
+  String get voiceTestTtsDesc => 'توليد وتشغيل عينة صوتية قصيرة دون إنترنت';
+
+  @override
+  String get voiceTestAsrDesc => 'تسجيل مقطع صوتي قصير وتحويله محلياً إلى نص';
+
+  @override
+  String get voiceTestTtsSupertonicFallbackHint => 'لا يدعم Supertonic 3 الصينية؛ جارٍ المعاينة بالإنجليزية. نزّل Matcha ZH/EN للصينية.';
 }

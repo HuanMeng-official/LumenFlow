@@ -1828,5 +1828,169 @@
   "richMediaMermaidSequence": "Mermaid Sequence",
   "richMediaSvgDiagram": "SVG Graphic",
   "richMediaCanvasLight": "Light canvas",
-  "richMediaCanvasDark": "Dark canvas"
+  "richMediaCanvasDark": "Dark canvas",
+  "voiceSettingsTitle": "Local Voice",
+  "voiceRuntimeSection": "Offline Runtime",
+  "voiceRuntimeReady": "Offline Runtime Ready",
+  "voiceRuntimeVersion": "sherpa-onnx {sherpa} · ORT {ort}",
+  "@voiceRuntimeVersion": {
+    "placeholders": {
+      "sherpa": {
+        "type": "String"
+      },
+      "ort": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceRuntimeOrtConfigEnabled": "ARM64 memory optimization active",
+  "voiceRuntimeProbing": "Probing local voice runtime…",
+  "voiceRuntimeUnavailable": "Local voice runtime unavailable: {error}",
+  "@voiceRuntimeUnavailable": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceDownloadSourceTitle": "Download Mirror",
+  "voiceDownloadSourceModelScope": "China Mirror (Accelerated)",
+  "voiceDownloadSourceGithub": "GitHub Releases",
+  "voiceModelsSection": "Offline Voice Models",
+  "voiceModelsNote": "Speech recognition and synthesis run completely offline on your device. No audio is ever uploaded.",
+  "voiceRoleAsr": "Speech Recognition (ASR)",
+  "voiceRoleTts": "Text-to-Speech (TTS)",
+  "voiceRoleVad": "Voice Activity (VAD)",
+  "voiceModelInstalled": "Installed · {size}",
+  "@voiceModelInstalled": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelNotInstalled": "Not installed · ~{size}",
+  "@voiceModelNotInstalled": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelRecommended": "Recommended",
+  "voiceModelDownload": "Download",
+  "voiceModelCancelDownload": "Cancel",
+  "voiceModelImportFile": "Import Archive",
+  "voiceModelImportFolder": "Import Folder",
+  "voiceModelDelete": "Delete",
+  "voiceModelDeleteConfirmTitle": "Delete Local Model?",
+  "voiceModelDeleteConfirmMessage": "This will remove \"{name}\" and free about {size} of storage. You can re-download or import it anytime.",
+  "@voiceModelDeleteConfirmMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelPhaseDownloading": "Downloading {received} / {total}",
+  "@voiceModelPhaseDownloading": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelPhaseDownloadingUnknown": "Downloading {received}",
+  "@voiceModelPhaseDownloadingUnknown": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelPhaseExtracting": "Extracting model archive…",
+  "voiceModelPhaseVerifying": "Verifying model files…",
+  "voiceModelDownloadComplete": "\"{name}\" is installed and ready",
+  "@voiceModelDownloadComplete": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelDownloadCancelled": "Download cancelled; partial progress saved for resume",
+  "voiceModelDownloadFailed": "Download or import failed: {error}",
+  "@voiceModelDownloadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceTtsSection": "Speech Synthesis",
+  "voiceTtsSpeakerLabel": "Voice Speaker",
+  "voiceTtsSpeakerValue": "Voice #{index}",
+  "@voiceTtsSpeakerValue": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceTtsSpeedLabel": "Speaking Speed",
+  "voiceTtsQualityLabel": "Synthesis Steps (Quality)",
+  "voiceTtsQualityFast": "Fast (3)",
+  "voiceTtsQualityBalanced": "Balanced (5)",
+  "voiceTtsQualityHigh": "High (10)",
+  "voiceUseVadLabel": "Use Silero VAD Silence Trimming",
+  "voiceUseVadDesc": "Trim leading and trailing silence automatically when Silero VAD is installed",
+  "voiceTestSection": "Quick Test",
+  "voiceTestTtsButton": "Preview Voice Output",
+  "voiceTestTtsStop": "Stop Preview",
+  "voiceTestTtsSampleText": "Hello! This is a local offline speech synthesis test in LumenFlow.",
+  "voiceTestAsrStart": "Test Mic Transcription",
+  "voiceTestAsrStop": "Stop & Transcribe",
+  "voiceTestAsrResult": "Transcript: {text}",
+  "@voiceTestAsrResult": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceTestAsrEmpty": "No speech detected",
+  "voiceInputStartTooltip": "Voice input",
+  "voiceInputRecording": "Recording {duration}",
+  "@voiceInputRecording": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceInputTranscribing": "Transcribing locally…",
+  "voiceInputTapToFinish": "Done",
+  "voiceInputCancel": "Cancel",
+  "voiceReadAloud": "Read Aloud",
+  "voiceStopReading": "Stop Reading",
+  "voiceModelMissingTitle": "Voice Model Not Installed",
+  "voiceModelMissingMessage": "\"{name}\" is required for this feature. Open Local Voice settings to download or import it now?",
+  "@voiceModelMissingMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceGoToSettings": "Open Settings",
+  "voiceMicPermissionDenied": "Microphone permission denied. Please allow microphone access in system settings.",
+  "voiceTestTtsDesc": "Synthesize and play a short offline voice sample",
+  "voiceTestAsrDesc": "Record a short clip and transcribe it locally on device",
+  "voiceTestTtsSupertonicFallbackHint": "Supertonic 3 does not support Chinese; previewing in English. Download Matcha ZH/EN for Chinese speech."
 }

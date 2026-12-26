@@ -6781,6 +6781,390 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dark canvas'**
   String get richMediaCanvasDark;
+
+  /// No description provided for @voiceSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Local Voice'**
+  String get voiceSettingsTitle;
+
+  /// No description provided for @voiceRuntimeSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline Runtime'**
+  String get voiceRuntimeSection;
+
+  /// No description provided for @voiceRuntimeReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline Runtime Ready'**
+  String get voiceRuntimeReady;
+
+  /// No description provided for @voiceRuntimeVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'sherpa-onnx {sherpa} · ORT {ort}'**
+  String voiceRuntimeVersion(String sherpa, String ort);
+
+  /// No description provided for @voiceRuntimeOrtConfigEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'ARM64 memory optimization active'**
+  String get voiceRuntimeOrtConfigEnabled;
+
+  /// No description provided for @voiceRuntimeProbing.
+  ///
+  /// In en, this message translates to:
+  /// **'Probing local voice runtime…'**
+  String get voiceRuntimeProbing;
+
+  /// No description provided for @voiceRuntimeUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Local voice runtime unavailable: {error}'**
+  String voiceRuntimeUnavailable(String error);
+
+  /// No description provided for @voiceDownloadSourceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Download Mirror'**
+  String get voiceDownloadSourceTitle;
+
+  /// No description provided for @voiceDownloadSourceModelScope.
+  ///
+  /// In en, this message translates to:
+  /// **'China Mirror (Accelerated)'**
+  String get voiceDownloadSourceModelScope;
+
+  /// No description provided for @voiceDownloadSourceGithub.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub Releases'**
+  String get voiceDownloadSourceGithub;
+
+  /// No description provided for @voiceModelsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline Voice Models'**
+  String get voiceModelsSection;
+
+  /// No description provided for @voiceModelsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech recognition and synthesis run completely offline on your device. No audio is ever uploaded.'**
+  String get voiceModelsNote;
+
+  /// No description provided for @voiceRoleAsr.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech Recognition (ASR)'**
+  String get voiceRoleAsr;
+
+  /// No description provided for @voiceRoleTts.
+  ///
+  /// In en, this message translates to:
+  /// **'Text-to-Speech (TTS)'**
+  String get voiceRoleTts;
+
+  /// No description provided for @voiceRoleVad.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice Activity (VAD)'**
+  String get voiceRoleVad;
+
+  /// No description provided for @voiceModelInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed · {size}'**
+  String voiceModelInstalled(String size);
+
+  /// No description provided for @voiceModelNotInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Not installed · ~{size}'**
+  String voiceModelNotInstalled(String size);
+
+  /// No description provided for @voiceModelRecommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get voiceModelRecommended;
+
+  /// No description provided for @voiceModelDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get voiceModelDownload;
+
+  /// No description provided for @voiceModelCancelDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get voiceModelCancelDownload;
+
+  /// No description provided for @voiceModelImportFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Archive'**
+  String get voiceModelImportFile;
+
+  /// No description provided for @voiceModelImportFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Folder'**
+  String get voiceModelImportFolder;
+
+  /// No description provided for @voiceModelDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get voiceModelDelete;
+
+  /// No description provided for @voiceModelDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Local Model?'**
+  String get voiceModelDeleteConfirmTitle;
+
+  /// No description provided for @voiceModelDeleteConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This will remove \"{name}\" and free about {size} of storage. You can re-download or import it anytime.'**
+  String voiceModelDeleteConfirmMessage(String name, String size);
+
+  /// No description provided for @voiceModelPhaseDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading {received} / {total}'**
+  String voiceModelPhaseDownloading(String received, String total);
+
+  /// No description provided for @voiceModelPhaseDownloadingUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading {received}'**
+  String voiceModelPhaseDownloadingUnknown(String received);
+
+  /// No description provided for @voiceModelPhaseExtracting.
+  ///
+  /// In en, this message translates to:
+  /// **'Extracting model archive…'**
+  String get voiceModelPhaseExtracting;
+
+  /// No description provided for @voiceModelPhaseVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying model files…'**
+  String get voiceModelPhaseVerifying;
+
+  /// No description provided for @voiceModelDownloadComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" is installed and ready'**
+  String voiceModelDownloadComplete(String name);
+
+  /// No description provided for @voiceModelDownloadCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Download cancelled; partial progress saved for resume'**
+  String get voiceModelDownloadCancelled;
+
+  /// No description provided for @voiceModelDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Download or import failed: {error}'**
+  String voiceModelDownloadFailed(String error);
+
+  /// No description provided for @voiceTtsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech Synthesis'**
+  String get voiceTtsSection;
+
+  /// No description provided for @voiceTtsSpeakerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice Speaker'**
+  String get voiceTtsSpeakerLabel;
+
+  /// No description provided for @voiceTtsSpeakerValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice #{index}'**
+  String voiceTtsSpeakerValue(int index);
+
+  /// No description provided for @voiceTtsSpeedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking Speed'**
+  String get voiceTtsSpeedLabel;
+
+  /// No description provided for @voiceTtsQualityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Synthesis Steps (Quality)'**
+  String get voiceTtsQualityLabel;
+
+  /// No description provided for @voiceTtsQualityFast.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast (3)'**
+  String get voiceTtsQualityFast;
+
+  /// No description provided for @voiceTtsQualityBalanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced (5)'**
+  String get voiceTtsQualityBalanced;
+
+  /// No description provided for @voiceTtsQualityHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High (10)'**
+  String get voiceTtsQualityHigh;
+
+  /// No description provided for @voiceUseVadLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Silero VAD Silence Trimming'**
+  String get voiceUseVadLabel;
+
+  /// No description provided for @voiceUseVadDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim leading and trailing silence automatically when Silero VAD is installed'**
+  String get voiceUseVadDesc;
+
+  /// No description provided for @voiceTestSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Test'**
+  String get voiceTestSection;
+
+  /// No description provided for @voiceTestTtsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview Voice Output'**
+  String get voiceTestTtsButton;
+
+  /// No description provided for @voiceTestTtsStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop Preview'**
+  String get voiceTestTtsStop;
+
+  /// No description provided for @voiceTestTtsSampleText.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello! This is a local offline speech synthesis test in LumenFlow.'**
+  String get voiceTestTtsSampleText;
+
+  /// No description provided for @voiceTestAsrStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Test Mic Transcription'**
+  String get voiceTestAsrStart;
+
+  /// No description provided for @voiceTestAsrStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop & Transcribe'**
+  String get voiceTestAsrStop;
+
+  /// No description provided for @voiceTestAsrResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcript: {text}'**
+  String voiceTestAsrResult(String text);
+
+  /// No description provided for @voiceTestAsrEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No speech detected'**
+  String get voiceTestAsrEmpty;
+
+  /// No description provided for @voiceInputStartTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice input'**
+  String get voiceInputStartTooltip;
+
+  /// No description provided for @voiceInputRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording {duration}'**
+  String voiceInputRecording(String duration);
+
+  /// No description provided for @voiceInputTranscribing.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribing locally…'**
+  String get voiceInputTranscribing;
+
+  /// No description provided for @voiceInputTapToFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get voiceInputTapToFinish;
+
+  /// No description provided for @voiceInputCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get voiceInputCancel;
+
+  /// No description provided for @voiceReadAloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Read Aloud'**
+  String get voiceReadAloud;
+
+  /// No description provided for @voiceStopReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop Reading'**
+  String get voiceStopReading;
+
+  /// No description provided for @voiceModelMissingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice Model Not Installed'**
+  String get voiceModelMissingTitle;
+
+  /// No description provided for @voiceModelMissingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" is required for this feature. Open Local Voice settings to download or import it now?'**
+  String voiceModelMissingMessage(String name);
+
+  /// No description provided for @voiceGoToSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get voiceGoToSettings;
+
+  /// No description provided for @voiceMicPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone permission denied. Please allow microphone access in system settings.'**
+  String get voiceMicPermissionDenied;
+
+  /// No description provided for @voiceTestTtsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Synthesize and play a short offline voice sample'**
+  String get voiceTestTtsDesc;
+
+  /// No description provided for @voiceTestAsrDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a short clip and transcribe it locally on device'**
+  String get voiceTestAsrDesc;
+
+  /// No description provided for @voiceTestTtsSupertonicFallbackHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Supertonic 3 does not support Chinese; previewing in English. Download Matcha ZH/EN for Chinese speech.'**
+  String get voiceTestTtsSupertonicFallbackHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

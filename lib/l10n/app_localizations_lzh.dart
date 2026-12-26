@@ -3553,4 +3553,222 @@ class AppLocalizationsLzh extends AppLocalizations {
 
   @override
   String get richMediaCanvasDark => '玄箋';
+
+  @override
+  String get voiceSettingsTitle => '本機清音';
+
+  @override
+  String get voiceRuntimeSection => '離線運轉環境';
+
+  @override
+  String get voiceRuntimeReady => '運轉環境已備';
+
+  @override
+  String voiceRuntimeVersion(String sherpa, String ort) {
+    return 'sherpa-onnx $sherpa · ORT $ort';
+  }
+
+  @override
+  String get voiceRuntimeOrtConfigEnabled => 'ARM64 內存節流已啟';
+
+  @override
+  String get voiceRuntimeProbing => '正察本機音聲環境…';
+
+  @override
+  String voiceRuntimeUnavailable(String error) {
+    return '本機音聲環境未通：$error';
+  }
+
+  @override
+  String get voiceDownloadSourceTitle => '模型取源';
+
+  @override
+  String get voiceDownloadSourceModelScope => '境內加速鏡像（薦）';
+
+  @override
+  String get voiceDownloadSourceGithub => 'GitHub Releases';
+
+  @override
+  String get voiceModelsSection => '離線音聲模型';
+
+  @override
+  String get voiceModelsNote => '辨音與誦讀悉於本機離線成之，絕不傳錄外邦。';
+
+  @override
+  String get voiceRoleAsr => '辨音錄文（ASR）';
+
+  @override
+  String get voiceRoleTts => '擬聲誦讀（TTS）';
+
+  @override
+  String get voiceRoleVad => '靜默裁察（VAD）';
+
+  @override
+  String voiceModelInstalled(String size) {
+    return '已具 · $size';
+  }
+
+  @override
+  String voiceModelNotInstalled(String size) {
+    return '未具 · 約 $size';
+  }
+
+  @override
+  String get voiceModelRecommended => '薦';
+
+  @override
+  String get voiceModelDownload => '下載';
+
+  @override
+  String get voiceModelCancelDownload => '罷止';
+
+  @override
+  String get voiceModelImportFile => '納入壓包';
+
+  @override
+  String get voiceModelImportFolder => '納入目錄';
+
+  @override
+  String get voiceModelDelete => '刪棄';
+
+  @override
+  String get voiceModelDeleteConfirmTitle => '刪棄本機模型乎？';
+
+  @override
+  String voiceModelDeleteConfirmMessage(String name, String size) {
+    return '將刪「$name」，釋出約 $size 空間，他日仍可復取。';
+  }
+
+  @override
+  String voiceModelPhaseDownloading(String received, String total) {
+    return '正下載 $received / $total';
+  }
+
+  @override
+  String voiceModelPhaseDownloadingUnknown(String received) {
+    return '正下載 $received';
+  }
+
+  @override
+  String get voiceModelPhaseExtracting => '正流解模型包…';
+
+  @override
+  String get voiceModelPhaseVerifying => '正驗模型全否…';
+
+  @override
+  String voiceModelDownloadComplete(String name) {
+    return '模型「$name」已成可用';
+  }
+
+  @override
+  String get voiceModelDownloadCancelled => '下載已止，殘進猶存以待續傳';
+
+  @override
+  String voiceModelDownloadFailed(String error) {
+    return '下載或納入失利：$error';
+  }
+
+  @override
+  String get voiceTtsSection => '誦讀調度';
+
+  @override
+  String get voiceTtsSpeakerLabel => '誦讀聲色';
+
+  @override
+  String voiceTtsSpeakerValue(int index) {
+    return '聲色 #$index';
+  }
+
+  @override
+  String get voiceTtsSpeedLabel => '語速疾徐';
+
+  @override
+  String get voiceTtsQualityLabel => '合成步數（清濁）';
+
+  @override
+  String get voiceTtsQualityFast => '迅疾（三步）';
+
+  @override
+  String get voiceTtsQualityBalanced => '中庸（五步）';
+
+  @override
+  String get voiceTtsQualityHigh => '精細（十步）';
+
+  @override
+  String get voiceUseVadLabel => '啟用 Silero VAD 裁靜';
+
+  @override
+  String get voiceUseVadDesc => '既具 Silero VAD，自裁錄音首尾靜默以增辨識之速與準';
+
+  @override
+  String get voiceTestSection => '試音驗效';
+
+  @override
+  String get voiceTestTtsButton => '試聽擬聲誦讀';
+
+  @override
+  String get voiceTestTtsStop => '止聽';
+
+  @override
+  String get voiceTestTtsSampleText => '善哉，此乃 LumenFlow 本機離線誦讀試音也。';
+
+  @override
+  String get voiceTestAsrStart => '試錄辨音';
+
+  @override
+  String get voiceTestAsrStop => '止錄並辨';
+
+  @override
+  String voiceTestAsrResult(String text) {
+    return '辨文：$text';
+  }
+
+  @override
+  String get voiceTestAsrEmpty => '未聞有效言聲';
+
+  @override
+  String get voiceInputStartTooltip => '口授輸入';
+
+  @override
+  String voiceInputRecording(String duration) {
+    return '正錄 $duration';
+  }
+
+  @override
+  String get voiceInputTranscribing => '正本機辨文…';
+
+  @override
+  String get voiceInputTapToFinish => '畢';
+
+  @override
+  String get voiceInputCancel => '罷';
+
+  @override
+  String get voiceReadAloud => '朗誦答文';
+
+  @override
+  String get voiceStopReading => '止誦';
+
+  @override
+  String get voiceModelMissingTitle => '未具離線音聲模型';
+
+  @override
+  String voiceModelMissingMessage(String name) {
+    return '欲用此術，須先備「$name」。今往「本機清音」設頁下載乎？';
+  }
+
+  @override
+  String get voiceGoToSettings => '往設頁';
+
+  @override
+  String get voiceMicPermissionDenied => '未獲收音之權，請於系統設頁准許 LumenFlow 取用麥克風。';
+
+  @override
+  String get voiceTestTtsDesc => '本機擬聲誦讀短句，以驗當前聲色與疾徐';
+
+  @override
+  String get voiceTestAsrDesc => '錄短語數息，於本機離線辨為文字';
+
+  @override
+  String get voiceTestTtsSupertonicFallbackHint => 'Supertonic 3 未通華語，已改以英語試聽；欲誦中文請備 Matcha ZH/EN';
 }

@@ -11,6 +11,9 @@ import '../models/message.dart';
 import '../models/prompt_preset.dart';
 import '../models/user_profile.dart';
 import '../services/settings_service.dart';
+import '../services/voice/voice_input_service.dart'
+    show VoiceModelNotInstalledException;
+import '../services/voice/voice_output_service.dart';
 import '../utils/app_theme.dart';
 import '../utils/markdown_math.dart';
 import '../utils/reasoning_duration.dart';
@@ -22,6 +25,7 @@ import 'message_bubble/message_attachments_view.dart';
 import 'message_bubble/message_markdown_styles.dart';
 import 'message_bubble/tool_call_view.dart';
 import 'preset_avatar.dart';
+import 'voice_model_prompt.dart';
 
 export 'message_bubble/code_block_builder.dart'
     show CodeBlockBuilder, SvgBlockBuilder;
@@ -138,11 +142,44 @@ class _MessageBubbleState extends State<MessageBubble>
     }
   }
 
+  bool get _canReadAloud =>
+      !widget.message.isUser &&
+      widget.message.status != MessageStatus.sending &&
+      widget.message.content.trim().isNotEmpty;
+
+  Future<void> _toggleReadAloud() async {
+    if (!_canReadAloud) return;
+    final output = VoiceOutputService.instance;
+    try {
+      final localeCode = Localizations.localeOf(context).languageCode;
+      await output.speakMessage(
+        messageId: widget.message.id,
+        markdownText: widget.message.content,
+        fallbackLocale: localeCode,
+      );
+    } on VoiceModelNotInstalledException catch (e) {
+      if (!mounted) return;
+      await showVoiceModelMissingDialog(context, missingSpec: e.spec);
+    } catch (e) {
+      if (!mounted) return;
+      showSwiftToast(
+        context,
+        message: e.toString(),
+        tone: SwiftToastTone.error,
+      );
+    }
+  }
+
   void _showMessageMenu() {
+    final isReading = VoiceOutputService.instance.state.isActiveFor(
+      widget.message.id,
+    );
     showMessageActionSheet(
       context: context,
       message: widget.message,
       onCopy: _copyMessageToClipboard,
+      onToggleReadAloud: _canReadAloud ? _toggleReadAloud : null,
+      isReadingAloud: isReading,
       onEdit: widget.onEdit != null ? (m) => widget.onEdit!(m) : null,
       onResubmit: widget.onResubmit != null
           ? (m) => widget.onResubmit!(m)
@@ -155,6 +192,42 @@ class _MessageBubbleState extends State<MessageBubble>
           : null,
       onFork: widget.onFork != null ? (m) => widget.onFork!(m) : null,
       onDelete: widget.onDelete != null ? (m) => widget.onDelete!(m) : null,
+    );
+  }
+
+  Widget _buildReadAloudButton() {
+    final l10n = AppLocalizations.of(context)!;
+    return ValueListenableBuilder<VoicePlaybackState>(
+      valueListenable: VoiceOutputService.instance.stateNotifier,
+      builder: (context, state, _) {
+        final isActive = state.isActiveFor(widget.message.id);
+        final isSynthesizing =
+            isActive && state.phase == VoicePlaybackPhase.synthesizing;
+        final color = isActive
+            ? SwiftColors.accent(context)
+            : SwiftColors.labelSecondary(context);
+
+        return Semantics(
+          button: true,
+          label: isActive ? l10n.voiceStopReading : l10n.voiceReadAloud,
+          child: SwiftPressable(
+            onPressed: _toggleReadAloud,
+            pressedScale: 0.90,
+            radius: 6,
+            enableHaptic: true,
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            child: isSynthesizing
+                ? const CupertinoActivityIndicator(radius: 6.5)
+                : Icon(
+                    isActive
+                        ? CupertinoIcons.stop_circle_fill
+                        : CupertinoIcons.speaker_2,
+                    size: 14.5,
+                    color: color,
+                  ),
+          ),
+        );
+      },
     );
   }
 
@@ -645,7 +718,11 @@ class _MessageBubbleState extends State<MessageBubble>
                                               : null,
                                         ),
                                       ],
-                                      const SizedBox(width: 8),
+                                      if (_canReadAloud) ...[
+                                        const SizedBox(width: 6),
+                                        _buildReadAloudButton(),
+                                      ],
+                                      const SizedBox(width: 6),
                                       _buildMessageOptionsButton(),
                                     ],
                                   ),

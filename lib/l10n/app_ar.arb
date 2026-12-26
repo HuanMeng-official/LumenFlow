@@ -1828,5 +1828,169 @@
   "richMediaMermaidSequence": "مخطط تسلسل Mermaid",
   "richMediaSvgDiagram": "رسم SVG",
   "richMediaCanvasLight": "خلفية فاتحة",
-  "richMediaCanvasDark": "خلفية داكنة"
+  "richMediaCanvasDark": "خلفية داكنة",
+  "voiceSettingsTitle": "الصوت المحلي",
+  "voiceRuntimeSection": "بيئة التشغيل دون إنترنت",
+  "voiceRuntimeReady": "بيئة التشغيل جاهزة",
+  "voiceRuntimeVersion": "sherpa-onnx {sherpa} · ORT {ort}",
+  "@voiceRuntimeVersion": {
+    "placeholders": {
+      "sherpa": {
+        "type": "String"
+      },
+      "ort": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceRuntimeOrtConfigEnabled": "تحسين ذاكرة ARM64 مفعّل",
+  "voiceRuntimeProbing": "جارٍ فحص بيئة الصوت المحلية…",
+  "voiceRuntimeUnavailable": "بيئة الصوت المحلية غير متاحة: {error}",
+  "@voiceRuntimeUnavailable": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceDownloadSourceTitle": "مرآة التنزيل",
+  "voiceDownloadSourceModelScope": "مرآة سريعة (الصين)",
+  "voiceDownloadSourceGithub": "GitHub Releases",
+  "voiceModelsSection": "نماذج الصوت دون إنترنت",
+  "voiceModelsNote": "يعمل التعرف على الكلام وتوليد الصوت محلياً بالكامل دون رفع أي صوت.",
+  "voiceRoleAsr": "التعرف على الكلام (ASR)",
+  "voiceRoleTts": "تحويل النص إلى كلام (TTS)",
+  "voiceRoleVad": "كشف النشاط الصوتي (VAD)",
+  "voiceModelInstalled": "مثبّت · {size}",
+  "@voiceModelInstalled": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelNotInstalled": "غير مثبّت · ~{size}",
+  "@voiceModelNotInstalled": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelRecommended": "موصى به",
+  "voiceModelDownload": "تنزيل",
+  "voiceModelCancelDownload": "إلغاء",
+  "voiceModelImportFile": "استيراد أرشيف",
+  "voiceModelImportFolder": "استيراد مجلد",
+  "voiceModelDelete": "حذف",
+  "voiceModelDeleteConfirmTitle": "حذف النموذج المحلي؟",
+  "voiceModelDeleteConfirmMessage": "سيتم حذف \"{name}\" وتحرير حوالي {size}. يمكنك إعادة تنزيله في أي وقت.",
+  "@voiceModelDeleteConfirmMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelPhaseDownloading": "جارٍ التنزيل {received} / {total}",
+  "@voiceModelPhaseDownloading": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelPhaseDownloadingUnknown": "جارٍ التنزيل {received}",
+  "@voiceModelPhaseDownloadingUnknown": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelPhaseExtracting": "جارٍ استخراج النموذج…",
+  "voiceModelPhaseVerifying": "جارٍ التحقق من الملفات…",
+  "voiceModelDownloadComplete": "تم تثبيت \"{name}\" وهو جاهز",
+  "@voiceModelDownloadComplete": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelDownloadCancelled": "تم إلغاء التنزيل مع حفظ التقدم للاستئناف",
+  "voiceModelDownloadFailed": "فشل التنزيل أو الاستيراد: {error}",
+  "@voiceModelDownloadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceTtsSection": "إعدادات القراءة الصوتية",
+  "voiceTtsSpeakerLabel": "الصوت",
+  "voiceTtsSpeakerValue": "الصوت #{index}",
+  "@voiceTtsSpeakerValue": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceTtsSpeedLabel": "سرعة القراءة",
+  "voiceTtsQualityLabel": "خطوات التوليد (الجودة)",
+  "voiceTtsQualityFast": "سريع (3)",
+  "voiceTtsQualityBalanced": "متوازن (5)",
+  "voiceTtsQualityHigh": "عالي (10)",
+  "voiceUseVadLabel": "قص الصمت عبر Silero VAD",
+  "voiceUseVadDesc": "إزالة الصمت في بداية ونهاية التسجيل تلقائياً عند تثبيت Silero VAD",
+  "voiceTestSection": "اختبار سريع",
+  "voiceTestTtsButton": "معاينة توليد الصوت",
+  "voiceTestTtsStop": "إيقاف المعاينة",
+  "voiceTestTtsSampleText": "مرحباً، هذا اختبار محلي لتوليد الصوت دون إنترنت في LumenFlow.",
+  "voiceTestAsrStart": "اختبار الميكروفون والتحويل",
+  "voiceTestAsrStop": "إيقاف والتعرف",
+  "voiceTestAsrResult": "النتيجة: {text}",
+  "@voiceTestAsrResult": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceTestAsrEmpty": "لم يتم اكتشاف كلام",
+  "voiceInputStartTooltip": "إدخال صوتي",
+  "voiceInputRecording": "جارٍ التسجيل {duration}",
+  "@voiceInputRecording": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceInputTranscribing": "جارٍ التحويل محلياً…",
+  "voiceInputTapToFinish": "تم",
+  "voiceInputCancel": "إلغاء",
+  "voiceReadAloud": "قراءة بصوت عالٍ",
+  "voiceStopReading": "إيقاف القراءة",
+  "voiceModelMissingTitle": "نموذج الصوت غير مثبّت",
+  "voiceModelMissingMessage": "تتطلب هذه الميزة تثبيت \"{name}\". هل تريد فتح إعدادات الصوت المحلي للتنزيل؟",
+  "@voiceModelMissingMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceGoToSettings": "فتح الإعدادات",
+  "voiceMicPermissionDenied": "تم رفض إذن الميكروفون. يرجى السماح بالوصول في إعدادات النظام.",
+  "voiceTestTtsDesc": "توليد وتشغيل عينة صوتية قصيرة دون إنترنت",
+  "voiceTestAsrDesc": "تسجيل مقطع صوتي قصير وتحويله محلياً إلى نص",
+  "voiceTestTtsSupertonicFallbackHint": "لا يدعم Supertonic 3 الصينية؛ جارٍ المعاينة بالإنجليزية. نزّل Matcha ZH/EN للصينية."
 }

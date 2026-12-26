@@ -1719,5 +1719,169 @@
   "richMediaMermaidSequence": "Mermaid シーケンス図",
   "richMediaSvgDiagram": "SVG グラフィック",
   "richMediaCanvasLight": "明るい背景",
-  "richMediaCanvasDark": "暗い背景"
+  "richMediaCanvasDark": "暗い背景",
+  "voiceSettingsTitle": "ローカル音声",
+  "voiceRuntimeSection": "オフラインランタイム",
+  "voiceRuntimeReady": "オフラインランタイム準備完了",
+  "voiceRuntimeVersion": "sherpa-onnx {sherpa} · ORT {ort}",
+  "@voiceRuntimeVersion": {
+    "placeholders": {
+      "sherpa": {
+        "type": "String"
+      },
+      "ort": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceRuntimeOrtConfigEnabled": "ARM64 メモリ最適化有効",
+  "voiceRuntimeProbing": "ローカル音声ランタイムを確認中…",
+  "voiceRuntimeUnavailable": "ローカル音声ランタイム利用不可：{error}",
+  "@voiceRuntimeUnavailable": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceDownloadSourceTitle": "ダウンロードミラー",
+  "voiceDownloadSourceModelScope": "中国高速ミラー（推奨）",
+  "voiceDownloadSourceGithub": "GitHub Releases",
+  "voiceModelsSection": "オフライン音声モデル",
+  "voiceModelsNote": "音声認識と音声合成はすべて端末内でオフライン実行され、音声データは外部送信されません。",
+  "voiceRoleAsr": "音声認識（ASR）",
+  "voiceRoleTts": "音声合成（TTS）",
+  "voiceRoleVad": "発話区間検出（VAD）",
+  "voiceModelInstalled": "インストール済み · {size}",
+  "@voiceModelInstalled": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelNotInstalled": "未インストール · 約 {size}",
+  "@voiceModelNotInstalled": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelRecommended": "推奨",
+  "voiceModelDownload": "ダウンロード",
+  "voiceModelCancelDownload": "キャンセル",
+  "voiceModelImportFile": "アーカイブ導入",
+  "voiceModelImportFolder": "フォルダ導入",
+  "voiceModelDelete": "削除",
+  "voiceModelDeleteConfirmTitle": "モデルを削除しますか？",
+  "voiceModelDeleteConfirmMessage": "「{name}」を削除して約 {size} の空き容量を確保します。後から再ダウンロードできます。",
+  "@voiceModelDeleteConfirmMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelPhaseDownloading": "ダウンロード中 {received} / {total}",
+  "@voiceModelPhaseDownloading": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelPhaseDownloadingUnknown": "ダウンロード中 {received}",
+  "@voiceModelPhaseDownloadingUnknown": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelPhaseExtracting": "モデルを展開中…",
+  "voiceModelPhaseVerifying": "モデルを検証中…",
+  "voiceModelDownloadComplete": "モデル「{name}」の準備が完了しました",
+  "@voiceModelDownloadComplete": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelDownloadCancelled": "ダウンロードを中断しました（途中経過を保持）",
+  "voiceModelDownloadFailed": "ダウンロードまたは導入に失敗：{error}",
+  "@voiceModelDownloadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceTtsSection": "音声読み上げ設定",
+  "voiceTtsSpeakerLabel": "話者ボイス",
+  "voiceTtsSpeakerValue": "ボイス #{index}",
+  "@voiceTtsSpeakerValue": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceTtsSpeedLabel": "読み上げ速度",
+  "voiceTtsQualityLabel": "合成ステップ数（品質）",
+  "voiceTtsQualityFast": "高速（3）",
+  "voiceTtsQualityBalanced": "標準（5）",
+  "voiceTtsQualityHigh": "高品質（10）",
+  "voiceUseVadLabel": "Silero VAD 無音トリミング",
+  "voiceUseVadDesc": "Silero VAD 導入時に前後の無音区間を自動カットして認識精度を高めます",
+  "voiceTestSection": "動作テスト",
+  "voiceTestTtsButton": "音声合成を試聴",
+  "voiceTestTtsStop": "試聴を停止",
+  "voiceTestTtsSampleText": "こんにちは。LumenFlow のローカル音声合成テストです。",
+  "voiceTestAsrStart": "録音文字起こしテスト",
+  "voiceTestAsrStop": "停止して認識",
+  "voiceTestAsrResult": "認識結果：{text}",
+  "@voiceTestAsrResult": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceTestAsrEmpty": "音声が検出されませんでした",
+  "voiceInputStartTooltip": "音声入力",
+  "voiceInputRecording": "録音中 {duration}",
+  "@voiceInputRecording": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceInputTranscribing": "ローカルで文字起こし中…",
+  "voiceInputTapToFinish": "完了",
+  "voiceInputCancel": "キャンセル",
+  "voiceReadAloud": "読み上げ",
+  "voiceStopReading": "読み上げ停止",
+  "voiceModelMissingTitle": "音声モデルが未インストールです",
+  "voiceModelMissingMessage": "この機能には「{name}」が必要です。「ローカル音声」設定からダウンロードまたは導入しますか？",
+  "@voiceModelMissingMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceGoToSettings": "設定を開く",
+  "voiceMicPermissionDenied": "マイクへのアクセス権限がありません。システム設定で許可してください。",
+  "voiceTestTtsDesc": "サンプル音声をローカル合成して現在の話者と速度を確認します",
+  "voiceTestAsrDesc": "短い音声を録音し端末内でオフライン文字起こしします",
+  "voiceTestTtsSupertonicFallbackHint": "Supertonic 3 は中国語非対応のため英語で試聴します。中国語読み上げには Matcha ZH/EN をご利用ください。"
 }

@@ -14,6 +14,7 @@ import 'phone_link_screen.dart';
 import 'providers_models_screen.dart';
 import 'tool_management_screen.dart';
 import 'user_profile_screen.dart';
+import 'voice_settings_screen.dart';
 
 /// 移动端设置主页（原生 Apple iOS 设置风格）
 ///
@@ -184,6 +185,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   badgeColor: const Color(0xFFFF9500),
                   onTap: () => _pushScreen(
                     ToolManagementScreen(previousPageTitle: l10n.settings),
+                  ),
+                ),
+                SettingsNavigationTile(
+                  title: l10n.voiceSettingsTitle,
+                  icon: CupertinoIcons.waveform,
+                  badgeColor: const Color(0xFFFF2D55),
+                  onTap: () => _pushScreen(
+                    VoiceSettingsScreen(previousPageTitle: l10n.settings),
                   ),
                 ),
                 SettingsNavigationTile(

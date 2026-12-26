@@ -3553,4 +3553,222 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get richMediaCanvasDark => '어두운 캔버스';
+
+  @override
+  String get voiceSettingsTitle => '로컬 음성';
+
+  @override
+  String get voiceRuntimeSection => '오프라인 런타임';
+
+  @override
+  String get voiceRuntimeReady => '오프라인 런타임 준비됨';
+
+  @override
+  String voiceRuntimeVersion(String sherpa, String ort) {
+    return 'sherpa-onnx $sherpa · ORT $ort';
+  }
+
+  @override
+  String get voiceRuntimeOrtConfigEnabled => 'ARM64 메모리 최적화 활성';
+
+  @override
+  String get voiceRuntimeProbing => '로컬 음성 런타임 확인 중…';
+
+  @override
+  String voiceRuntimeUnavailable(String error) {
+    return '로컬 음성 런타임 사용 불가: $error';
+  }
+
+  @override
+  String get voiceDownloadSourceTitle => '다운로드 미러';
+
+  @override
+  String get voiceDownloadSourceModelScope => '중국 가속 미러 (추천)';
+
+  @override
+  String get voiceDownloadSourceGithub => 'GitHub Releases';
+
+  @override
+  String get voiceModelsSection => '오프라인 음성 모델';
+
+  @override
+  String get voiceModelsNote => '음성 인식과 합성은 기기 내에서 완전히 오프라인으로 실행되며 오디오는 외부로 전송되지 않습니다.';
+
+  @override
+  String get voiceRoleAsr => '음성 인식 (ASR)';
+
+  @override
+  String get voiceRoleTts => '음성 합성 (TTS)';
+
+  @override
+  String get voiceRoleVad => '음성 구간 감지 (VAD)';
+
+  @override
+  String voiceModelInstalled(String size) {
+    return '설치됨 · $size';
+  }
+
+  @override
+  String voiceModelNotInstalled(String size) {
+    return '미설치 · 약 $size';
+  }
+
+  @override
+  String get voiceModelRecommended => '추천';
+
+  @override
+  String get voiceModelDownload => '다운로드';
+
+  @override
+  String get voiceModelCancelDownload => '취소';
+
+  @override
+  String get voiceModelImportFile => '압축 파일 가져오기';
+
+  @override
+  String get voiceModelImportFolder => '폴더 가져오기';
+
+  @override
+  String get voiceModelDelete => '삭제';
+
+  @override
+  String get voiceModelDeleteConfirmTitle => '로컬 모델을 삭제할까요?';
+
+  @override
+  String voiceModelDeleteConfirmMessage(String name, String size) {
+    return '\"$name\"을(를) 삭제하고 약 $size의 공간을 확보합니다. 언제든 다시 다운로드할 수 있습니다.';
+  }
+
+  @override
+  String voiceModelPhaseDownloading(String received, String total) {
+    return '다운로드 중 $received / $total';
+  }
+
+  @override
+  String voiceModelPhaseDownloadingUnknown(String received) {
+    return '다운로드 중 $received';
+  }
+
+  @override
+  String get voiceModelPhaseExtracting => '모델 압축 해제 중…';
+
+  @override
+  String get voiceModelPhaseVerifying => '모델 무결성 확인 중…';
+
+  @override
+  String voiceModelDownloadComplete(String name) {
+    return '\"$name\" 설치 완료';
+  }
+
+  @override
+  String get voiceModelDownloadCancelled => '다운로드 취소됨 (이어받기 진행률 보존)';
+
+  @override
+  String voiceModelDownloadFailed(String error) {
+    return '다운로드 또는 가져오기 실패: $error';
+  }
+
+  @override
+  String get voiceTtsSection => '음성 읽기 설정';
+
+  @override
+  String get voiceTtsSpeakerLabel => '화자 목소리';
+
+  @override
+  String voiceTtsSpeakerValue(int index) {
+    return '목소리 #$index';
+  }
+
+  @override
+  String get voiceTtsSpeedLabel => '읽기 속도';
+
+  @override
+  String get voiceTtsQualityLabel => '합성 스텝 (음질)';
+
+  @override
+  String get voiceTtsQualityFast => '빠름 (3)';
+
+  @override
+  String get voiceTtsQualityBalanced => '균형 (5)';
+
+  @override
+  String get voiceTtsQualityHigh => '고품질 (10)';
+
+  @override
+  String get voiceUseVadLabel => 'Silero VAD 무음 구간 제거';
+
+  @override
+  String get voiceUseVadDesc => 'Silero VAD 설치 시 녹음 앞뒤 무음을 자동으로 잘라 인식 속도와 정확도를 높입니다';
+
+  @override
+  String get voiceTestSection => '빠른 테스트';
+
+  @override
+  String get voiceTestTtsButton => '음성 합성 미리듣기';
+
+  @override
+  String get voiceTestTtsStop => '미리듣기 중지';
+
+  @override
+  String get voiceTestTtsSampleText => '안녕하세요, LumenFlow 로컬 오프라인 음성 합성 테스트입니다.';
+
+  @override
+  String get voiceTestAsrStart => '녹음 전사 테스트';
+
+  @override
+  String get voiceTestAsrStop => '중지 및 인식';
+
+  @override
+  String voiceTestAsrResult(String text) {
+    return '인식 결과: $text';
+  }
+
+  @override
+  String get voiceTestAsrEmpty => '유효한 음성이 감지되지 않았습니다';
+
+  @override
+  String get voiceInputStartTooltip => '음성 입력';
+
+  @override
+  String voiceInputRecording(String duration) {
+    return '녹음 중 $duration';
+  }
+
+  @override
+  String get voiceInputTranscribing => '로컬에서 전사 중…';
+
+  @override
+  String get voiceInputTapToFinish => '완료';
+
+  @override
+  String get voiceInputCancel => '취소';
+
+  @override
+  String get voiceReadAloud => '소리 내어 읽기';
+
+  @override
+  String get voiceStopReading => '읽기 중지';
+
+  @override
+  String get voiceModelMissingTitle => '음성 모델이 설치되지 않음';
+
+  @override
+  String voiceModelMissingMessage(String name) {
+    return '이 기능을 사용하려면 \"$name\"이(가) 필요합니다. 로컬 음성 설정으로 이동할까요?';
+  }
+
+  @override
+  String get voiceGoToSettings => '설정 열기';
+
+  @override
+  String get voiceMicPermissionDenied => '마이크 권한이 거부되었습니다. 시스템 설정에서 권한을 허용해 주세요.';
+
+  @override
+  String get voiceTestTtsDesc => '현재 화자와 속도로 오프라인 샘플 음성을 합성해 재생합니다';
+
+  @override
+  String get voiceTestAsrDesc => '짧은 음성을 녹음하고 기기 내에서 오프라인으로 전사합니다';
+
+  @override
+  String get voiceTestTtsSupertonicFallbackHint => 'Supertonic 3는 중국어를 지원하지 않아 영어로 미리듣기합니다. 중국어 읽기는 Matcha ZH/EN을 설치해 주세요.';
 }

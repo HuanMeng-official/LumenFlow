@@ -1828,5 +1828,169 @@
   "richMediaMermaidSequence": "Diagramme de séquence Mermaid",
   "richMediaSvgDiagram": "Graphique SVG",
   "richMediaCanvasLight": "Fond clair",
-  "richMediaCanvasDark": "Fond sombre"
+  "richMediaCanvasDark": "Fond sombre",
+  "voiceSettingsTitle": "Voix locale",
+  "voiceRuntimeSection": "Moteur hors ligne",
+  "voiceRuntimeReady": "Moteur prêt",
+  "voiceRuntimeVersion": "sherpa-onnx {sherpa} · ORT {ort}",
+  "@voiceRuntimeVersion": {
+    "placeholders": {
+      "sherpa": {
+        "type": "String"
+      },
+      "ort": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceRuntimeOrtConfigEnabled": "Optimisation mémoire ARM64 active",
+  "voiceRuntimeProbing": "Vérification du moteur vocal…",
+  "voiceRuntimeUnavailable": "Moteur vocal indisponible : {error}",
+  "@voiceRuntimeUnavailable": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceDownloadSourceTitle": "Miroir de téléchargement",
+  "voiceDownloadSourceModelScope": "Miroir accéléré (CN)",
+  "voiceDownloadSourceGithub": "GitHub Releases",
+  "voiceModelsSection": "Modèles vocaux hors ligne",
+  "voiceModelsNote": "La reconnaissance et la synthèse vocales fonctionnent 100 % hors ligne sur votre appareil.",
+  "voiceRoleAsr": "Reconnaissance vocale (ASR)",
+  "voiceRoleTts": "Synthèse vocale (TTS)",
+  "voiceRoleVad": "Détection vocale (VAD)",
+  "voiceModelInstalled": "Installé · {size}",
+  "@voiceModelInstalled": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelNotInstalled": "Non installé · ~{size}",
+  "@voiceModelNotInstalled": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelRecommended": "Recommandé",
+  "voiceModelDownload": "Télécharger",
+  "voiceModelCancelDownload": "Annuler",
+  "voiceModelImportFile": "Importer archive",
+  "voiceModelImportFolder": "Importer dossier",
+  "voiceModelDelete": "Supprimer",
+  "voiceModelDeleteConfirmTitle": "Supprimer le modèle local ?",
+  "voiceModelDeleteConfirmMessage": "Supprimera « {name} » et libérera environ {size}. Vous pourrez le retélécharger à tout moment.",
+  "@voiceModelDeleteConfirmMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelPhaseDownloading": "Téléchargement {received} / {total}",
+  "@voiceModelPhaseDownloading": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelPhaseDownloadingUnknown": "Téléchargement {received}",
+  "@voiceModelPhaseDownloadingUnknown": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelPhaseExtracting": "Extraction de l'archive…",
+  "voiceModelPhaseVerifying": "Vérification des fichiers…",
+  "voiceModelDownloadComplete": "« {name} » installé et prêt",
+  "@voiceModelDownloadComplete": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelDownloadCancelled": "Téléchargement annulé ; progression conservée",
+  "voiceModelDownloadFailed": "Échec du téléchargement ou de l'import : {error}",
+  "@voiceModelDownloadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceTtsSection": "Synthèse vocale",
+  "voiceTtsSpeakerLabel": "Voix",
+  "voiceTtsSpeakerValue": "Voix #{index}",
+  "@voiceTtsSpeakerValue": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceTtsSpeedLabel": "Vitesse de lecture",
+  "voiceTtsQualityLabel": "Étapes de synthèse (qualité)",
+  "voiceTtsQualityFast": "Rapide (3)",
+  "voiceTtsQualityBalanced": "Équilibré (5)",
+  "voiceTtsQualityHigh": "Haute (10)",
+  "voiceUseVadLabel": "Découpe des silences Silero VAD",
+  "voiceUseVadDesc": "Supprime automatiquement les silences au début et à la fin si Silero VAD est installé",
+  "voiceTestSection": "Test rapide",
+  "voiceTestTtsButton": "Tester la synthèse",
+  "voiceTestTtsStop": "Arrêter le test",
+  "voiceTestTtsSampleText": "Bonjour, ceci est un test de synthèse vocale locale hors ligne dans LumenFlow.",
+  "voiceTestAsrStart": "Tester le micro et l'ASR",
+  "voiceTestAsrStop": "Arrêter et transcrire",
+  "voiceTestAsrResult": "Transcription : {text}",
+  "@voiceTestAsrResult": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceTestAsrEmpty": "Aucune voix détectée",
+  "voiceInputStartTooltip": "Saisie vocale",
+  "voiceInputRecording": "Enregistrement {duration}",
+  "@voiceInputRecording": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceInputTranscribing": "Transcription locale…",
+  "voiceInputTapToFinish": "Terminer",
+  "voiceInputCancel": "Annuler",
+  "voiceReadAloud": "Lire à voix haute",
+  "voiceStopReading": "Arrêter la lecture",
+  "voiceModelMissingTitle": "Modèle vocal non installé",
+  "voiceModelMissingMessage": "« {name} » est requis pour cette fonction. Ouvrir les réglages Voix locale pour le télécharger ?",
+  "@voiceModelMissingMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceGoToSettings": "Ouvrir réglages",
+  "voiceMicPermissionDenied": "Accès au microphone refusé. Veuillez l'autoriser dans les réglages système.",
+  "voiceTestTtsDesc": "Synthétise et lit un court extrait vocal hors ligne",
+  "voiceTestAsrDesc": "Enregistre un court extrait et le transcrit localement",
+  "voiceTestTtsSupertonicFallbackHint": "Supertonic 3 ne prend pas en charge le chinois ; aperçu en anglais. Téléchargez Matcha ZH/EN pour le chinois."
 }

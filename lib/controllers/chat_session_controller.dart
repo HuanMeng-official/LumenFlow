@@ -132,10 +132,7 @@ class ChatSessionController extends ChangeNotifier {
     return null;
   }
 
-  // ===========================================================================
   // 发送状态变更钩子（供 ChatSendPipeline 与页面调用）
-  // ===========================================================================
-
   int? tryBeginPreparingSend() {
     final token = sessionToken;
     if (preparingSessionToken == token) return null;
@@ -220,10 +217,7 @@ class ChatSessionController extends ChangeNotifier {
     onConversationListChanged?.call();
   }
 
-  // ===========================================================================
   // 配置、模型绑定与偏好
-  // ===========================================================================
-
   void applySettingsSnapshot({
     required bool liveUpdateEnabled,
     required bool memoryCompressionEnabled,
@@ -329,10 +323,7 @@ class ChatSessionController extends ChangeNotifier {
     _safeNotify();
   }
 
-  // ===========================================================================
   // 记忆与成长状态同步
-  // ===========================================================================
-
   Future<void> refreshMemory(String conversationId) async {
     final memory = await roleplayMemory.loadMemory(conversationId);
     if (_disposed || currentConversation?.id != conversationId) return;
@@ -459,10 +450,7 @@ class ChatSessionController extends ChangeNotifier {
     );
   }
 
-  // ===========================================================================
   // 生成停止与会话生命周期
-  // ===========================================================================
-
   void clearSendRuntimeHandlesIfCurrent({
     ChatSendController? controller,
     CancellationToken? cancellationToken,
@@ -919,10 +907,7 @@ class ChatSessionController extends ChangeNotifier {
     _safeNotify();
   }
 
-  // ===========================================================================
   // 消息级变更操作
-  // ===========================================================================
-
   void truncateAfterIndex(int messageIndex, {Message? updatedAtIndex}) {
     if (updatedAtIndex != null) {
       messages[messageIndex] = updatedAtIndex;

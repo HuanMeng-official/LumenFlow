@@ -270,18 +270,38 @@ class SherpaVoiceRuntime {
 
   /// 使用当前已加载的本地 TTS 模型将文本合成为 Float32 采样与 WAV 字节流。
   ///
-  /// 对 Supertonic 等多语言流匹配模型，可通过 [language]（如 `zh`/`en`/`ja`/`ko`/`es`/`fr`/`de`/`pt`/`ru`/`ar`）
-  /// 与 [numSteps] 控制目标语种及采样步数。
+  /// - Supertonic 3：可通过 [language]（31 门语种）与 [numSteps] 控制语种与采样步数；
+  /// - ZipVoice-Distill：可通过 [referenceAudio] / [referenceSampleRate] / [referenceText] 与 [numSteps] 实现零样本声音克隆。
   Future<VoiceSynthesisResult> synthesize(
     String text, {
     int speakerId = 0,
     double speed = 1.0,
     String? language,
     int numSteps = 5,
+    Float32List? referenceAudio,
+    int referenceSampleRate = 0,
+    String referenceText = '',
   }) async {
+    TransferableTypedData? refTransfer;
+    if (referenceAudio != null && referenceAudio.isNotEmpty) {
+      final refBytes = referenceAudio.buffer.asUint8List(
+        referenceAudio.offsetInBytes,
+        referenceAudio.lengthInBytes,
+      );
+      refTransfer = TransferableTypedData.fromList(<Uint8List>[refBytes]);
+    }
     final map = await _invoke<Map<Object?, Object?>>(
       'synthesize',
-      <Object?>[text, speakerId, speed, language, numSteps],
+      <Object?>[
+        text,
+        speakerId,
+        speed,
+        language,
+        numSteps,
+        refTransfer,
+        referenceSampleRate,
+        referenceText,
+      ],
     );
     final sampleBytes = (map['samples']! as TransferableTypedData)
         .materialize()

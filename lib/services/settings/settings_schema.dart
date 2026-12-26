@@ -56,6 +56,13 @@ abstract final class SettingsKeys {
   static const String platforms = 'ai_platforms';
   static const String currentPlatformId = 'current_platform_id';
   static const String mcpServers = 'mcp_servers';
+
+  // 本地语音（ASR / TTS / VAD）配置
+  static const String voiceDownloadSource = 'voice_download_source';
+  static const String voiceTtsSpeed = 'voice_tts_speed';
+  static const String voiceTtsSpeakerId = 'voice_tts_speaker_id';
+  static const String voiceTtsNumSteps = 'voice_tts_num_steps';
+  static const String voiceUseVad = 'voice_use_vad';
 }
 
 /// 所有设置默认值集中定义。
@@ -107,6 +114,13 @@ abstract final class SettingsDefaults {
   static const String builtinWebSearchApiKey = '';
   static const bool builtinShellEnabled = true;
   static const bool builtinComputerUseEnabled = true;
+
+  // 本地语音默认值
+  static const String voiceDownloadSource = 'modelScope';
+  static const double voiceTtsSpeed = 1.0;
+  static const int voiceTtsSpeakerId = 0;
+  static const int voiceTtsNumSteps = 5;
+  static const bool voiceUseVad = true;
 }
 
 enum ScalarSettingType { boolType, intType, doubleType, stringType }
@@ -262,6 +276,26 @@ abstract final class SettingsSchema {
     ScalarSettingSpec.string(
       SettingsKeys.currentPlatformId,
       SettingsDefaults.currentPlatformId,
+    ),
+    ScalarSettingSpec.string(
+      SettingsKeys.voiceDownloadSource,
+      SettingsDefaults.voiceDownloadSource,
+    ),
+    ScalarSettingSpec.double(
+      SettingsKeys.voiceTtsSpeed,
+      SettingsDefaults.voiceTtsSpeed,
+    ),
+    ScalarSettingSpec.int(
+      SettingsKeys.voiceTtsSpeakerId,
+      SettingsDefaults.voiceTtsSpeakerId,
+    ),
+    ScalarSettingSpec.int(
+      SettingsKeys.voiceTtsNumSteps,
+      SettingsDefaults.voiceTtsNumSteps,
+    ),
+    ScalarSettingSpec.bool(
+      SettingsKeys.voiceUseVad,
+      SettingsDefaults.voiceUseVad,
     ),
   ];
 }

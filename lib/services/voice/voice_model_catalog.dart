@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:path/path.dart' as p;
 
 import 'voice_runtime_models.dart';
@@ -7,6 +9,27 @@ enum VoiceModelRole { asr, tts, vad }
 enum VoiceArchiveFormat { tarBz2, rawFile }
 
 enum VoiceDownloadSource { modelScope, github }
+
+/// 随主模型包一同下载到模型目录内的配套单文件（例如 ZipVoice 的 Vocos 声码器与英文词典）。
+class VoiceModelExtraFile {
+  const VoiceModelExtraFile({
+    required this.fileName,
+    required this.downloadUrls,
+    required this.estimatedBytes,
+  });
+
+  final String fileName;
+  final Map<VoiceDownloadSource, List<String>> downloadUrls;
+  final int estimatedBytes;
+
+  List<String> downloadUrlsFor(VoiceDownloadSource source) {
+    final candidates = downloadUrls[source];
+    if (candidates != null && candidates.isNotEmpty) {
+      return candidates;
+    }
+    return downloadUrls.values.first;
+  }
+}
 
 /// 单个可下载/可导入的本地语音模型规格描述。
 class VoiceModelSpec {
@@ -20,6 +43,7 @@ class VoiceModelSpec {
     required this.supportedLanguages,
     required this.requiredFiles,
     this.requiredDirs = const <String>[],
+    this.extraFiles = const <VoiceModelExtraFile>[],
     this.rawFileName,
     this.asrType,
     this.ttsType,
@@ -30,18 +54,27 @@ class VoiceModelSpec {
   final String name;
   final VoiceModelRole role;
   final VoiceArchiveFormat archiveFormat;
-  final Map<VoiceDownloadSource, String> downloadUrls;
+  final Map<VoiceDownloadSource, List<String>> downloadUrls;
   final int estimatedBytes;
   final List<String> supportedLanguages;
   final List<String> requiredFiles;
   final List<String> requiredDirs;
+  final List<VoiceModelExtraFile> extraFiles;
   final String? rawFileName;
   final SherpaAsrModelType? asrType;
   final SherpaTtsModelType? ttsType;
   final bool isRecommended;
 
+  List<String> downloadUrlsFor(VoiceDownloadSource source) {
+    final candidates = downloadUrls[source];
+    if (candidates != null && candidates.isNotEmpty) {
+      return candidates;
+    }
+    return downloadUrls.values.first;
+  }
+
   String downloadUrlFor(VoiceDownloadSource source) {
-    return downloadUrls[source] ?? downloadUrls.values.first;
+    return downloadUrlsFor(source).first;
   }
 
   /// 按已安装目录构建 ASR 加载配置。
@@ -93,6 +126,59 @@ class VoiceModelSpec {
           voiceStylePath: p.join(modelDir, 'voice.bin'),
           numThreads: numThreads,
         );
+      case SherpaTtsModelType.matcha:
+        final lexicons = <String>[
+          p.join(modelDir, 'lexicon.txt'),
+          p.join(modelDir, 'lexicon-en-us.txt'),
+        ].where((path) => File(path).existsSync()).toList(growable: false);
+        final ruleFsts = <String>[
+          p.join(modelDir, 'phone-zh.fst'),
+          p.join(modelDir, 'date-zh.fst'),
+          p.join(modelDir, 'number-zh.fst'),
+        ].where((path) => File(path).existsSync()).toList(growable: false);
+        return SherpaTtsModelConfig(
+          type: SherpaTtsModelType.matcha,
+          acousticModelPath: p.join(modelDir, 'model-steps-3.onnx'),
+          vocoderPath: p.join(modelDir, 'vocos-16khz-univ.onnx'),
+          tokensPath: p.join(modelDir, 'tokens.txt'),
+          lexiconPath: lexicons.join(','),
+          ruleFsts: ruleFsts.join(','),
+          numThreads: numThreads,
+        );
+      case SherpaTtsModelType.zipvoice:
+        final lexicons = <String>[
+          p.join(modelDir, 'lexicon.txt'),
+          p.join(modelDir, 'lexicon-en-us.txt'),
+        ].where((path) => File(path).existsSync()).toList(growable: false);
+        return SherpaTtsModelConfig(
+          type: SherpaTtsModelType.zipvoice,
+          tokensPath: p.join(modelDir, 'tokens.txt'),
+          encoderPath: p.join(modelDir, 'encoder.int8.onnx'),
+          decoderPath: p.join(modelDir, 'decoder.int8.onnx'),
+          vocoderPath: p.join(modelDir, 'vocos_24khz.onnx'),
+          lexiconPath: lexicons.join(','),
+          numThreads: numThreads,
+        );
+      case SherpaTtsModelType.kokoro:
+        final lexicons = <String>[
+          p.join(modelDir, 'lexicon-us-en.txt'),
+          p.join(modelDir, 'lexicon-zh.txt'),
+        ].where((path) => File(path).existsSync()).toList(growable: false);
+        final ruleFsts = <String>[
+          p.join(modelDir, 'phone-zh.fst'),
+          p.join(modelDir, 'date-zh.fst'),
+          p.join(modelDir, 'number-zh.fst'),
+        ].where((path) => File(path).existsSync()).toList(growable: false);
+        return SherpaTtsModelConfig(
+          type: SherpaTtsModelType.kokoro,
+          modelPath: p.join(modelDir, 'model.int8.onnx'),
+          voicesPath: p.join(modelDir, 'voices.bin'),
+          tokensPath: p.join(modelDir, 'tokens.txt'),
+          dataDir: p.join(modelDir, 'espeak-ng-data'),
+          lexiconPath: lexicons.join(','),
+          ruleFsts: ruleFsts.join(','),
+          numThreads: numThreads,
+        );
       default:
         throw UnsupportedError('Unsupported TTS spec type: $ttsType');
     }
@@ -120,21 +206,61 @@ class VoiceModelCatalog {
   VoiceModelCatalog._();
 
   static const String qwen3AsrId = 'qwen3-asr-0.6b-int8';
+  static const String matchaZhEnTtsId = 'matcha-icefall-zh-en';
   static const String supertonic3TtsId = 'supertonic-3-tts-int8';
   static const String sileroVadId = 'silero-vad';
+
+  /// Supertonic 3 官方支持的全部语种代码（31 语种，不含中文 `zh`）。
+  static const Set<String> supertonicSupportedLanguages = <String>{
+    'en',
+    'ko',
+    'ja',
+    'ar',
+    'bg',
+    'cs',
+    'da',
+    'de',
+    'el',
+    'es',
+    'et',
+    'fi',
+    'fr',
+    'hi',
+    'hr',
+    'hu',
+    'id',
+    'it',
+    'lt',
+    'lv',
+    'nl',
+    'pl',
+    'pt',
+    'ro',
+    'ru',
+    'sk',
+    'sl',
+    'sv',
+    'tr',
+    'uk',
+    'vi',
+  };
 
   static const VoiceModelSpec qwen3Asr = VoiceModelSpec(
     id: qwen3AsrId,
     name: 'Qwen3-ASR 0.6B (INT8)',
     role: VoiceModelRole.asr,
     archiveFormat: VoiceArchiveFormat.tarBz2,
-    downloadUrls: <VoiceDownloadSource, String>{
-      VoiceDownloadSource.modelScope:
-          'https://modelscope.cn/models/csukuangfj/asr-models/resolve/master/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2',
-      VoiceDownloadSource.github:
-          'https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2',
+    downloadUrls: <VoiceDownloadSource, List<String>>{
+      VoiceDownloadSource.modelScope: <String>[
+        'https://gh-proxy.com/https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2',
+        'https://ghproxy.net/https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2',
+        'https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2',
+      ],
+      VoiceDownloadSource.github: <String>[
+        'https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2',
+      ],
     },
-    estimatedBytes: 620 * 1024 * 1024,
+    estimatedBytes: 878702423,
     supportedLanguages: <String>[
       'zh',
       'en',
@@ -157,20 +283,81 @@ class VoiceModelCatalog {
     isRecommended: true,
   );
 
+  static const VoiceModelSpec matchaZhEnTts = VoiceModelSpec(
+    id: matchaZhEnTtsId,
+    name: 'Matcha ZH/EN TTS',
+    role: VoiceModelRole.tts,
+    archiveFormat: VoiceArchiveFormat.tarBz2,
+    downloadUrls: <VoiceDownloadSource, List<String>>{
+      VoiceDownloadSource.modelScope: <String>[
+        'https://gh-proxy.com/https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/matcha-icefall-zh-en.tar.bz2',
+        'https://ghproxy.net/https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/matcha-icefall-zh-en.tar.bz2',
+        'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/matcha-icefall-zh-en.tar.bz2',
+      ],
+      VoiceDownloadSource.github: <String>[
+        'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/matcha-icefall-zh-en.tar.bz2',
+      ],
+    },
+    extraFiles: <VoiceModelExtraFile>[
+      VoiceModelExtraFile(
+        fileName: 'vocos-16khz-univ.onnx',
+        downloadUrls: <VoiceDownloadSource, List<String>>{
+          VoiceDownloadSource.modelScope: <String>[
+            'https://gh-proxy.com/https://github.com/k2-fsa/sherpa-onnx/releases/download/vocoder-models/vocos-16khz-univ.onnx',
+            'https://ghproxy.net/https://github.com/k2-fsa/sherpa-onnx/releases/download/vocoder-models/vocos-16khz-univ.onnx',
+            'https://github.com/k2-fsa/sherpa-onnx/releases/download/vocoder-models/vocos-16khz-univ.onnx',
+          ],
+          VoiceDownloadSource.github: <String>[
+            'https://github.com/k2-fsa/sherpa-onnx/releases/download/vocoder-models/vocos-16khz-univ.onnx',
+          ],
+        },
+        estimatedBytes: 53882848,
+      ),
+      VoiceModelExtraFile(
+        fileName: 'lexicon-en-us.txt',
+        downloadUrls: <VoiceDownloadSource, List<String>>{
+          VoiceDownloadSource.modelScope: <String>[
+            'https://gh-proxy.com/https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/lexicon-en-us.txt',
+            'https://ghproxy.net/https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/lexicon-en-us.txt',
+            'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/lexicon-en-us.txt',
+          ],
+          VoiceDownloadSource.github: <String>[
+            'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/lexicon-en-us.txt',
+          ],
+        },
+        estimatedBytes: 6305773,
+      ),
+    ],
+    estimatedBytes: 79033838 + 53882848 + 6305773,
+    supportedLanguages: <String>['zh', 'en'],
+    requiredFiles: <String>[
+      'model-steps-3.onnx',
+      'tokens.txt',
+      'lexicon.txt',
+      'vocos-16khz-univ.onnx',
+      'lexicon-en-us.txt',
+    ],
+    ttsType: SherpaTtsModelType.matcha,
+    isRecommended: true,
+  );
+
   static const VoiceModelSpec supertonic3Tts = VoiceModelSpec(
     id: supertonic3TtsId,
     name: 'Supertonic 3 TTS (INT8)',
     role: VoiceModelRole.tts,
     archiveFormat: VoiceArchiveFormat.tarBz2,
-    downloadUrls: <VoiceDownloadSource, String>{
-      VoiceDownloadSource.modelScope:
-          'https://modelscope.cn/models/csukuangfj/tts-models/resolve/master/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2',
-      VoiceDownloadSource.github:
-          'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2',
+    downloadUrls: <VoiceDownloadSource, List<String>>{
+      VoiceDownloadSource.modelScope: <String>[
+        'https://modelscope.cn/models/csukuangfj/tts-models/resolve/master/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2',
+        'https://gh-proxy.com/https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2',
+        'https://ghproxy.net/https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2',
+      ],
+      VoiceDownloadSource.github: <String>[
+        'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2',
+      ],
     },
-    estimatedBytes: 180 * 1024 * 1024,
+    estimatedBytes: 128774318,
     supportedLanguages: <String>[
-      'zh',
       'en',
       'ja',
       'ko',
@@ -200,13 +387,17 @@ class VoiceModelCatalog {
     role: VoiceModelRole.vad,
     archiveFormat: VoiceArchiveFormat.rawFile,
     rawFileName: 'silero_vad.onnx',
-    downloadUrls: <VoiceDownloadSource, String>{
-      VoiceDownloadSource.modelScope:
-          'https://modelscope.cn/models/csukuangfj/asr-models/resolve/master/silero_vad.onnx',
-      VoiceDownloadSource.github:
-          'https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx',
+    downloadUrls: <VoiceDownloadSource, List<String>>{
+      VoiceDownloadSource.modelScope: <String>[
+        'https://modelscope.cn/models/pengzhendong/silero-vad/resolve/master/silero_vad.onnx',
+        'https://gh-proxy.com/https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx',
+        'https://ghproxy.net/https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx',
+      ],
+      VoiceDownloadSource.github: <String>[
+        'https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx',
+      ],
     },
-    estimatedBytes: 2300 * 1024,
+    estimatedBytes: 2327524,
     supportedLanguages: <String>['all'],
     requiredFiles: <String>['silero_vad.onnx'],
     isRecommended: true,
@@ -214,6 +405,7 @@ class VoiceModelCatalog {
 
   static const List<VoiceModelSpec> all = <VoiceModelSpec>[
     qwen3Asr,
+    matchaZhEnTts,
     supertonic3Tts,
     sileroVad,
   ];
@@ -228,26 +420,22 @@ class VoiceModelCatalog {
   static List<VoiceModelSpec> byRole(VoiceModelRole role) =>
       all.where((m) => m.role == role).toList(growable: false);
 
-  /// 将 LumenFlow 应用 locale 代码映射为 Supertonic 3 识别的语言代码。
-  static String resolveSupertonicLanguage(String localeCode) {
-    final normalized = localeCode.trim().toLowerCase().split(RegExp(r'[-_]')).first;
-    switch (normalized) {
-      case 'zh':
-      case 'lzh':
-        return 'zh';
-      case 'en':
-      case 'ja':
-      case 'ko':
-      case 'es':
-      case 'fr':
-      case 'de':
-      case 'pt':
-      case 'ru':
-      case 'ar':
-        return normalized;
-      default:
-        return 'en';
+  /// 将 LumenFlow 应用 locale 代码归一化为语种标识（保留 `zh`，`lzh` 映射为 `zh`）。
+  static String normalizeSpeechLocale(String localeCode) {
+    final normalized =
+        localeCode.trim().toLowerCase().split(RegExp(r'[-_]')).first;
+    if (normalized == 'lzh') return 'zh';
+    if (normalized.isEmpty) return 'en';
+    return normalized;
+  }
+
+  /// 将 locale 映射为 Supertonic 3 合法语言代码；若为中文或不支持的语种则返回 `null`。
+  static String? resolveSupertonicLanguage(String localeCode) {
+    final normalized = normalizeSpeechLocale(localeCode);
+    if (supertonicSupportedLanguages.contains(normalized)) {
+      return normalized;
     }
+    return null;
   }
 
   /// 根据待朗读文本的文字脚本自动推断语种（用于多语言混排回答时自动切语种），
@@ -289,7 +477,7 @@ class VoiceModelCatalog {
     if (cyrillic > 0 && cyrillic >= latin) return 'ru';
     if (cjk > 0) return 'zh';
 
-    final fallback = resolveSupertonicLanguage(fallbackLocale);
+    final fallback = normalizeSpeechLocale(fallbackLocale);
     if (latin > 0) {
       const latinLocales = <String>{'en', 'es', 'fr', 'de', 'pt'};
       return latinLocales.contains(fallback) ? fallback : 'en';

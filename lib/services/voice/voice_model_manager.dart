@@ -97,8 +97,40 @@ class VoiceModelManager {
   final HttpClient Function() _httpClientFactory;
 
   final Set<String> _inFlightModelIds = <String>{};
+  final Map<String, CancellationToken> _activeTokens =
+      <String, CancellationToken>{};
+
+  /// 所有进行中下载/导入任务的实时进度快照（按 modelId 索引），供 UI 跨页面监听。
+  final ValueNotifier<Map<String, VoiceModelDownloadProgress>>
+  activeTransfersNotifier =
+      ValueNotifier<Map<String, VoiceModelDownloadProgress>>(
+        const <String, VoiceModelDownloadProgress>{},
+      );
 
   bool isDownloading(String modelId) => _inFlightModelIds.contains(modelId);
+
+  VoiceModelDownloadProgress? activeTransferFor(String modelId) =>
+      activeTransfersNotifier.value[modelId];
+
+  /// 取消指定模型正在进行的下载（保留 `.part` 以便断点续传）。
+  void cancelDownload(String modelId) {
+    _activeTokens[modelId]?.cancel();
+  }
+
+  void _publishTransferProgress(
+    String modelId,
+    VoiceModelDownloadProgress? progress,
+  ) {
+    final next = Map<String, VoiceModelDownloadProgress>.of(
+      activeTransfersNotifier.value,
+    );
+    if (progress == null) {
+      next.remove(modelId);
+    } else {
+      next[modelId] = progress;
+    }
+    activeTransfersNotifier.value = Map.unmodifiable(next);
+  }
 
   static void _assertSafeModelId(String id) {
     if (!_safeModelIdPattern.hasMatch(id)) {
@@ -154,31 +186,55 @@ class VoiceModelManager {
       p.join(rootDir, '.staging_${spec.id}_${DateTime.now().microsecondsSinceEpoch}'),
     );
     final partFile = File(p.join(rootDir, '.${spec.id}.download.part'));
+    final effectiveToken = cancellationToken ?? CancellationToken();
+    _activeTokens[spec.id] = effectiveToken;
+
+    void reportProgress(VoiceModelDownloadProgress progress) {
+      _publishTransferProgress(spec.id, progress);
+      onProgress?.call(progress);
+    }
 
     try {
-      if (cancellationToken?.isCancelled ?? false) {
+      if (effectiveToken.isCancelled) {
         throw const VoiceModelCancelledException();
       }
-      final url = (customUrl != null && customUrl.trim().isNotEmpty)
-          ? customUrl.trim()
-          : spec.downloadUrlFor(source);
-      final uri = Uri.parse(url);
-      if (uri.scheme != 'https' && uri.scheme != 'http') {
-        throw FormatException('Unsupported download URL scheme: ${uri.scheme}');
-      }
+      final candidateUrls = (customUrl != null && customUrl.trim().isNotEmpty)
+          ? <String>[customUrl.trim()]
+          : spec.downloadUrlsFor(source);
 
-      await _downloadToFile(
-        uri: uri,
-        targetFile: partFile,
-        onProgress: onProgress,
-        cancellationToken: cancellationToken,
+      await _downloadWithMirrorFallback(
+        candidateUrls: candidateUrls,
+        partFile: partFile,
+        onProgress: reportProgress,
+        cancellationToken: effectiveToken,
       );
 
-      if (cancellationToken?.isCancelled ?? false) {
+      if (effectiveToken.isCancelled) {
         throw const VoiceModelCancelledException();
       }
 
-      onProgress?.call(
+      // 若该模型声明了配套附加文件（例如 ZipVoice 的 vocos_24khz.onnx 与英文词典），
+      // 顺带流式下载至临时目录并在解压后合入同一模型文件夹。
+      final extraPartFiles = <String, File>{};
+      if (customUrl == null || customUrl.trim().isEmpty) {
+        for (final extra in spec.extraFiles) {
+          if (effectiveToken.isCancelled) {
+            throw const VoiceModelCancelledException();
+          }
+          final extraPart = File(
+            p.join(rootDir, '.${spec.id}.${extra.fileName}.download.part'),
+          );
+          await _downloadWithMirrorFallback(
+            candidateUrls: extra.downloadUrlsFor(source),
+            partFile: extraPart,
+            onProgress: reportProgress,
+            cancellationToken: effectiveToken,
+          );
+          extraPartFiles[extra.fileName] = extraPart;
+        }
+      }
+
+      reportProgress(
         const VoiceModelDownloadProgress(
           phase: VoiceModelTransferPhase.extracting,
           receivedBytes: 0,
@@ -190,17 +246,25 @@ class VoiceModelManager {
         archiveFile: partFile,
         rootDir: rootDir,
         stagingDir: stagingRoot,
-        onProgress: onProgress,
+        extraDownloadedFiles: extraPartFiles,
+        onProgress: reportProgress,
       );
 
-      // 安装成功后清理下载临时包
+      // 安装成功后清理全部下载临时包
       if (await partFile.exists()) {
         try {
           await partFile.delete();
         } catch (_) {}
       }
+      for (final extraPart in extraPartFiles.values) {
+        if (await extraPart.exists()) {
+          try {
+            await extraPart.delete();
+          } catch (_) {}
+        }
+      }
 
-      onProgress?.call(
+      reportProgress(
         const VoiceModelDownloadProgress(
           phase: VoiceModelTransferPhase.completed,
           receivedBytes: 1,
@@ -221,7 +285,9 @@ class VoiceModelManager {
       }
       rethrow;
     } finally {
+      _activeTokens.remove(spec.id);
       _inFlightModelIds.remove(spec.id);
+      _publishTransferProgress(spec.id, null);
       if (await stagingRoot.exists()) {
         try {
           await stagingRoot.delete(recursive: true);
@@ -248,8 +314,13 @@ class VoiceModelManager {
     final stagingRoot = Directory(
       p.join(rootDir, '.staging_${spec.id}_${DateTime.now().microsecondsSinceEpoch}'),
     );
+    void reportProgress(VoiceModelDownloadProgress progress) {
+      _publishTransferProgress(spec.id, progress);
+      onProgress?.call(progress);
+    }
+
     try {
-      onProgress?.call(
+      reportProgress(
         const VoiceModelDownloadProgress(
           phase: VoiceModelTransferPhase.extracting,
           receivedBytes: 0,
@@ -260,9 +331,9 @@ class VoiceModelManager {
         archiveFile: archiveFile,
         rootDir: rootDir,
         stagingDir: stagingRoot,
-        onProgress: onProgress,
+        onProgress: reportProgress,
       );
-      onProgress?.call(
+      reportProgress(
         const VoiceModelDownloadProgress(
           phase: VoiceModelTransferPhase.completed,
           receivedBytes: 1,
@@ -272,6 +343,7 @@ class VoiceModelManager {
       return await inspectModel(spec);
     } finally {
       _inFlightModelIds.remove(spec.id);
+      _publishTransferProgress(spec.id, null);
       if (await stagingRoot.exists()) {
         try {
           await stagingRoot.delete(recursive: true);
@@ -355,6 +427,16 @@ class VoiceModelManager {
         await partFile.delete();
       } catch (_) {}
     }
+    for (final extra in spec.extraFiles) {
+      final extraPart = File(
+        p.join(rootDir, '.${spec.id}.${extra.fileName}.download.part'),
+      );
+      if (await extraPart.exists()) {
+        try {
+          await extraPart.delete();
+        } catch (_) {}
+      }
+    }
   }
 
   /// 加载已安装的 ASR 模型到常驻 `SherpaVoiceRuntime`。
@@ -416,6 +498,56 @@ class VoiceModelManager {
   }
 
   // 内部下载、流式解压与原子切换
+  Future<void> _downloadWithMirrorFallback({
+    required List<String> candidateUrls,
+    required File partFile,
+    void Function(VoiceModelDownloadProgress progress)? onProgress,
+    CancellationToken? cancellationToken,
+  }) async {
+    Object? lastError;
+    StackTrace? lastStack;
+    var downloaded = false;
+
+    for (var i = 0; i < candidateUrls.length; i++) {
+      if (cancellationToken?.isCancelled ?? false) {
+        throw const VoiceModelCancelledException();
+      }
+      final uri = Uri.parse(candidateUrls[i]);
+      if (uri.scheme != 'https' && uri.scheme != 'http') {
+        throw FormatException('Unsupported download URL scheme: ${uri.scheme}');
+      }
+
+      if (i > 0 && await partFile.exists()) {
+        try {
+          await partFile.delete();
+        } catch (_) {}
+      }
+
+      try {
+        await _downloadToFile(
+          uri: uri,
+          targetFile: partFile,
+          onProgress: onProgress,
+          cancellationToken: cancellationToken,
+        );
+        downloaded = true;
+        break;
+      } on VoiceModelCancelledException {
+        rethrow;
+      } catch (error, stack) {
+        lastError = error;
+        lastStack = stack;
+        if (i + 1 >= candidateUrls.length) {
+          rethrow;
+        }
+      }
+    }
+
+    if (!downloaded && lastError != null) {
+      Error.throwWithStackTrace(lastError, lastStack ?? StackTrace.current);
+    }
+  }
+
   Future<void> _downloadToFile({
     required Uri uri,
     required File targetFile,
@@ -608,6 +740,7 @@ class VoiceModelManager {
     required File archiveFile,
     required String rootDir,
     required Directory stagingDir,
+    Map<String, File> extraDownloadedFiles = const <String, File>{},
     void Function(VoiceModelDownloadProgress progress)? onProgress,
   }) async {
     await stagingDir.create(recursive: true);
@@ -636,17 +769,26 @@ class VoiceModelManager {
       return;
     }
 
-    // 在独立后台 Isolate 中执行流式 tar.bz2 解压（低内存占用 + 严格路径沙盒校验）
+    // 桌面端优先使用系统原生 C/libbz2 的 tar 工具（比纯 Dart 解压快 20–50 倍），
+    // 移动端或系统缺少 tar 时自动回退到后台 Isolate 纯 Dart 流式解压。
     final archivePath = archiveFile.path;
     final stagingPath = stagingDir.path;
-    await Isolate.run(
-      () => _extractTarBz2Safely(
-        archivePath: archivePath,
-        destinationDirPath: stagingPath,
-        maxEntries: _maxExtractedEntries,
-        maxTotalBytes: _maxExtractedTotalBytes,
-      ),
+    final usedNativeTar = await _tryExtractTarBz2WithNativeTar(
+      archivePath: archivePath,
+      destinationDirPath: stagingPath,
+      maxEntries: _maxExtractedEntries,
+      maxTotalBytes: _maxExtractedTotalBytes,
     );
+    if (!usedNativeTar) {
+      await Isolate.run(
+        () => _extractTarBz2Safely(
+          archivePath: archivePath,
+          destinationDirPath: stagingPath,
+          maxEntries: _maxExtractedEntries,
+          maxTotalBytes: _maxExtractedTotalBytes,
+        ),
+      );
+    }
 
     onProgress?.call(
       const VoiceModelDownloadProgress(
@@ -656,6 +798,10 @@ class VoiceModelManager {
     );
 
     final unwrapped = await _resolveUnwrappedModelDir(stagingDir);
+    for (final entry in extraDownloadedFiles.entries) {
+      final destFile = File(p.join(unwrapped.path, entry.key));
+      await entry.value.copy(destFile.path);
+    }
     final missing = _findMissingSpecAssets(spec, unwrapped.path);
     if (missing.isNotEmpty) {
       throw FormatException(
@@ -756,6 +902,84 @@ class VoiceModelManager {
     return missing;
   }
 
+  /// 桌面端尝试使用原生 `tar -xjf`（libbz2 C 实现，速度大幅领先纯 Dart BZip2Decoder），
+  /// 解压完成后严格审计暂存目录（拦截符号链接、路径越界、条目数与解压炸弹）。
+  /// 仅当系统未安装 `tar` 时返回 `false` 回退纯 Dart 解压；若归档非法则直接抛出 `FormatException`。
+  static Future<bool> _tryExtractTarBz2WithNativeTar({
+    required String archivePath,
+    required String destinationDirPath,
+    required int maxEntries,
+    required int maxTotalBytes,
+  }) async {
+    if (!(Platform.isWindows || Platform.isMacOS || Platform.isLinux)) {
+      return false;
+    }
+
+    final tarExecutable = Platform.isWindows ? 'tar.exe' : 'tar';
+    final ProcessResult result;
+    try {
+      result = await Process.run(
+        tarExecutable,
+        <String>['-xjf', archivePath, '-C', destinationDirPath],
+        runInShell: false,
+      );
+    } on ProcessException {
+      return false;
+    }
+
+    if (result.exitCode != 0) {
+      final errText = '${result.stderr}'.trim();
+      throw FormatException(
+        'Archive extraction failed (tar exit ${result.exitCode})'
+        '${errText.isNotEmpty ? ': $errText' : ''}',
+      );
+    }
+
+    await _auditExtractedDirectory(
+      Directory(destinationDirPath),
+      maxEntries: maxEntries,
+      maxTotalBytes: maxTotalBytes,
+    );
+    return true;
+  }
+
+  static Future<void> _auditExtractedDirectory(
+    Directory rootDir, {
+    required int maxEntries,
+    required int maxTotalBytes,
+  }) async {
+    final normalizedRoot = p.normalize(p.absolute(rootDir.path));
+    var entryCount = 0;
+    var totalBytes = 0;
+
+    await for (final entity in rootDir.list(
+      recursive: true,
+      followLinks: false,
+    )) {
+      entryCount++;
+      if (entryCount > maxEntries) {
+        throw FormatException('Archive exceeds max entry limit ($maxEntries)');
+      }
+      if (await FileSystemEntity.isLink(entity.path)) {
+        throw FormatException(
+          'Refusing symbolic link in extracted model archive: ${entity.path}',
+        );
+      }
+      final normalized = p.normalize(p.absolute(entity.path));
+      if (!p.isWithin(normalizedRoot, normalized)) {
+        throw FormatException(
+          'Extracted path escapes staging directory: ${entity.path}',
+        );
+      }
+      if (entity is File) {
+        totalBytes += await entity.length();
+        if (totalBytes > maxTotalBytes) {
+          throw FormatException('Archive exceeds max uncompressed size limit');
+        }
+      }
+    }
+  }
+
   static Future<int> _computeDirBytes(Directory dir) async {
     if (!await dir.exists()) return 0;
     var total = 0;
@@ -795,7 +1019,7 @@ void _extractTarBz2Safely({
   required int maxTotalBytes,
 }) {
   final normalizedRoot = p.normalize(p.absolute(destinationDirPath));
-  final input = InputFileStream(archivePath);
+  final input = InputFileStream(archivePath, bufferSize: 256 * 1024);
   var entryCount = 0;
   var totalBytes = 0;
 
@@ -848,7 +1072,10 @@ void _extractTarBz2Safely({
 
         final outFile = File(targetPath);
         outFile.parent.createSync(recursive: true);
-        final output = OutputFileStream(outFile.path);
+        final output = OutputFileStream(
+          outFile.path,
+          bufferSize: 256 * 1024,
+        );
         try {
           entry.writeContent(output);
         } finally {

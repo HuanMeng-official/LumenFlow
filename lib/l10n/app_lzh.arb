@@ -1719,5 +1719,169 @@
   "richMediaMermaidSequence": "Mermaid 時序圖",
   "richMediaSvgDiagram": "SVG 矢量圖",
   "richMediaCanvasLight": "素箋",
-  "richMediaCanvasDark": "玄箋"
+  "richMediaCanvasDark": "玄箋",
+  "voiceSettingsTitle": "本機清音",
+  "voiceRuntimeSection": "離線運轉環境",
+  "voiceRuntimeReady": "運轉環境已備",
+  "voiceRuntimeVersion": "sherpa-onnx {sherpa} · ORT {ort}",
+  "@voiceRuntimeVersion": {
+    "placeholders": {
+      "sherpa": {
+        "type": "String"
+      },
+      "ort": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceRuntimeOrtConfigEnabled": "ARM64 內存節流已啟",
+  "voiceRuntimeProbing": "正察本機音聲環境…",
+  "voiceRuntimeUnavailable": "本機音聲環境未通：{error}",
+  "@voiceRuntimeUnavailable": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceDownloadSourceTitle": "模型取源",
+  "voiceDownloadSourceModelScope": "境內加速鏡像（薦）",
+  "voiceDownloadSourceGithub": "GitHub Releases",
+  "voiceModelsSection": "離線音聲模型",
+  "voiceModelsNote": "辨音與誦讀悉於本機離線成之，絕不傳錄外邦。",
+  "voiceRoleAsr": "辨音錄文（ASR）",
+  "voiceRoleTts": "擬聲誦讀（TTS）",
+  "voiceRoleVad": "靜默裁察（VAD）",
+  "voiceModelInstalled": "已具 · {size}",
+  "@voiceModelInstalled": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelNotInstalled": "未具 · 約 {size}",
+  "@voiceModelNotInstalled": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelRecommended": "薦",
+  "voiceModelDownload": "下載",
+  "voiceModelCancelDownload": "罷止",
+  "voiceModelImportFile": "納入壓包",
+  "voiceModelImportFolder": "納入目錄",
+  "voiceModelDelete": "刪棄",
+  "voiceModelDeleteConfirmTitle": "刪棄本機模型乎？",
+  "voiceModelDeleteConfirmMessage": "將刪「{name}」，釋出約 {size} 空間，他日仍可復取。",
+  "@voiceModelDeleteConfirmMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelPhaseDownloading": "正下載 {received} / {total}",
+  "@voiceModelPhaseDownloading": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelPhaseDownloadingUnknown": "正下載 {received}",
+  "@voiceModelPhaseDownloadingUnknown": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelPhaseExtracting": "正流解模型包…",
+  "voiceModelPhaseVerifying": "正驗模型全否…",
+  "voiceModelDownloadComplete": "模型「{name}」已成可用",
+  "@voiceModelDownloadComplete": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelDownloadCancelled": "下載已止，殘進猶存以待續傳",
+  "voiceModelDownloadFailed": "下載或納入失利：{error}",
+  "@voiceModelDownloadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceTtsSection": "誦讀調度",
+  "voiceTtsSpeakerLabel": "誦讀聲色",
+  "voiceTtsSpeakerValue": "聲色 #{index}",
+  "@voiceTtsSpeakerValue": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceTtsSpeedLabel": "語速疾徐",
+  "voiceTtsQualityLabel": "合成步數（清濁）",
+  "voiceTtsQualityFast": "迅疾（三步）",
+  "voiceTtsQualityBalanced": "中庸（五步）",
+  "voiceTtsQualityHigh": "精細（十步）",
+  "voiceUseVadLabel": "啟用 Silero VAD 裁靜",
+  "voiceUseVadDesc": "既具 Silero VAD，自裁錄音首尾靜默以增辨識之速與準",
+  "voiceTestSection": "試音驗效",
+  "voiceTestTtsButton": "試聽擬聲誦讀",
+  "voiceTestTtsStop": "止聽",
+  "voiceTestTtsSampleText": "善哉，此乃 LumenFlow 本機離線誦讀試音也。",
+  "voiceTestAsrStart": "試錄辨音",
+  "voiceTestAsrStop": "止錄並辨",
+  "voiceTestAsrResult": "辨文：{text}",
+  "@voiceTestAsrResult": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceTestAsrEmpty": "未聞有效言聲",
+  "voiceInputStartTooltip": "口授輸入",
+  "voiceInputRecording": "正錄 {duration}",
+  "@voiceInputRecording": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceInputTranscribing": "正本機辨文…",
+  "voiceInputTapToFinish": "畢",
+  "voiceInputCancel": "罷",
+  "voiceReadAloud": "朗誦答文",
+  "voiceStopReading": "止誦",
+  "voiceModelMissingTitle": "未具離線音聲模型",
+  "voiceModelMissingMessage": "欲用此術，須先備「{name}」。今往「本機清音」設頁下載乎？",
+  "@voiceModelMissingMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceGoToSettings": "往設頁",
+  "voiceMicPermissionDenied": "未獲收音之權，請於系統設頁准許 LumenFlow 取用麥克風。",
+  "voiceTestTtsDesc": "本機擬聲誦讀短句，以驗當前聲色與疾徐",
+  "voiceTestAsrDesc": "錄短語數息，於本機離線辨為文字",
+  "voiceTestTtsSupertonicFallbackHint": "Supertonic 3 未通華語，已改以英語試聽；欲誦中文請備 Matcha ZH/EN"
 }

@@ -3553,4 +3553,222 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get richMediaCanvasDark => '深色画布';
+
+  @override
+  String get voiceSettingsTitle => '本地语音';
+
+  @override
+  String get voiceRuntimeSection => '离线运行时';
+
+  @override
+  String get voiceRuntimeReady => '离线运行时就绪';
+
+  @override
+  String voiceRuntimeVersion(String sherpa, String ort) {
+    return 'sherpa-onnx $sherpa · ORT $ort';
+  }
+
+  @override
+  String get voiceRuntimeOrtConfigEnabled => 'ARM64 内存优化已启用';
+
+  @override
+  String get voiceRuntimeProbing => '正在检测本地语音运行时…';
+
+  @override
+  String voiceRuntimeUnavailable(String error) {
+    return '本地语音运行时不可用：$error';
+  }
+
+  @override
+  String get voiceDownloadSourceTitle => '模型下载镜像';
+
+  @override
+  String get voiceDownloadSourceModelScope => '国内加速镜像（推荐）';
+
+  @override
+  String get voiceDownloadSourceGithub => 'GitHub Releases';
+
+  @override
+  String get voiceModelsSection => '离线语音模型';
+
+  @override
+  String get voiceModelsNote => '语音识别与合成全部在本机离线运行，音频数据不会上传至任何服务器。';
+
+  @override
+  String get voiceRoleAsr => '语音识别（ASR）';
+
+  @override
+  String get voiceRoleTts => '语音合成（TTS）';
+
+  @override
+  String get voiceRoleVad => '静音检测（VAD）';
+
+  @override
+  String voiceModelInstalled(String size) {
+    return '已安装 · $size';
+  }
+
+  @override
+  String voiceModelNotInstalled(String size) {
+    return '未安装 · 约 $size';
+  }
+
+  @override
+  String get voiceModelRecommended => '推荐';
+
+  @override
+  String get voiceModelDownload => '下载';
+
+  @override
+  String get voiceModelCancelDownload => '取消';
+
+  @override
+  String get voiceModelImportFile => '导入压缩包';
+
+  @override
+  String get voiceModelImportFolder => '导入目录';
+
+  @override
+  String get voiceModelDelete => '删除';
+
+  @override
+  String get voiceModelDeleteConfirmTitle => '删除本地模型？';
+
+  @override
+  String voiceModelDeleteConfirmMessage(String name, String size) {
+    return '将删除「$name」并释放约 $size 空间，后续可随时重新下载或导入。';
+  }
+
+  @override
+  String voiceModelPhaseDownloading(String received, String total) {
+    return '正在下载 $received / $total';
+  }
+
+  @override
+  String voiceModelPhaseDownloadingUnknown(String received) {
+    return '正在下载 $received';
+  }
+
+  @override
+  String get voiceModelPhaseExtracting => '正在流式解压模型…';
+
+  @override
+  String get voiceModelPhaseVerifying => '正在校验模型完整性…';
+
+  @override
+  String voiceModelDownloadComplete(String name) {
+    return '模型「$name」已安装就绪';
+  }
+
+  @override
+  String get voiceModelDownloadCancelled => '已取消下载，断点进度已保留';
+
+  @override
+  String voiceModelDownloadFailed(String error) {
+    return '下载或导入失败：$error';
+  }
+
+  @override
+  String get voiceTtsSection => '语音朗读参数';
+
+  @override
+  String get voiceTtsSpeakerLabel => '朗读音色';
+
+  @override
+  String voiceTtsSpeakerValue(int index) {
+    return '音色 #$index';
+  }
+
+  @override
+  String get voiceTtsSpeedLabel => '朗读语速';
+
+  @override
+  String get voiceTtsQualityLabel => '合成步数（清晰度）';
+
+  @override
+  String get voiceTtsQualityFast => '快速（3 步）';
+
+  @override
+  String get voiceTtsQualityBalanced => '均衡（5 步）';
+
+  @override
+  String get voiceTtsQualityHigh => '精细（10 步）';
+
+  @override
+  String get voiceUseVadLabel => '启用 Silero VAD 静音裁剪';
+
+  @override
+  String get voiceUseVadDesc => '安装 Silero VAD 后自动裁掉首尾静音段，加快识别速度并减少误识别';
+
+  @override
+  String get voiceTestSection => '快速测试';
+
+  @override
+  String get voiceTestTtsButton => '试听语音合成';
+
+  @override
+  String get voiceTestTtsStop => '停止试听';
+
+  @override
+  String get voiceTestTtsSampleText => '你好，这是 LumenFlow 的本地离线语音合成测试。';
+
+  @override
+  String get voiceTestAsrStart => '测试录音转写';
+
+  @override
+  String get voiceTestAsrStop => '停止并识别';
+
+  @override
+  String voiceTestAsrResult(String text) {
+    return '识别结果：$text';
+  }
+
+  @override
+  String get voiceTestAsrEmpty => '未识别到有效语音内容';
+
+  @override
+  String get voiceInputStartTooltip => '语音输入';
+
+  @override
+  String voiceInputRecording(String duration) {
+    return '正在录音 $duration';
+  }
+
+  @override
+  String get voiceInputTranscribing => '正在本地转写…';
+
+  @override
+  String get voiceInputTapToFinish => '完成';
+
+  @override
+  String get voiceInputCancel => '取消';
+
+  @override
+  String get voiceReadAloud => '朗读回复';
+
+  @override
+  String get voiceStopReading => '停止朗读';
+
+  @override
+  String get voiceModelMissingTitle => '尚未安装离线语音模型';
+
+  @override
+  String voiceModelMissingMessage(String name) {
+    return '使用该功能需要先安装「$name」，是否前往「本地语音」设置页下载或导入？';
+  }
+
+  @override
+  String get voiceGoToSettings => '前往设置';
+
+  @override
+  String get voiceMicPermissionDenied => '无法获取麦克风权限，请在系统设置中允许 LumenFlow 访问麦克风。';
+
+  @override
+  String get voiceTestTtsDesc => '合成并播放一段本地示例语音，验证当前音色与语速';
+
+  @override
+  String get voiceTestAsrDesc => '录制一段简短语音并在本机离线转写为文字';
+
+  @override
+  String get voiceTestTtsSupertonicFallbackHint => 'Supertonic 3 不支持中文，已自动切换英文示例试听；如需中文朗读请下载 Matcha ZH/EN';
 }

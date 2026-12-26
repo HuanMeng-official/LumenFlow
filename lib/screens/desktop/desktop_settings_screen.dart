@@ -9,6 +9,7 @@ import '../phone_link_screen.dart';
 import '../providers_models_screen.dart';
 import '../tool_management_screen.dart';
 import '../user_profile_screen.dart';
+import '../voice_settings_screen.dart';
 
 /// 桌面端统一设置分组枚举
 enum DesktopSettingsCategory {
@@ -17,6 +18,7 @@ enum DesktopSettingsCategory {
   appearance,
   profile,
   tools,
+  voice,
   phoneLink,
   advanced,
 }
@@ -93,6 +95,12 @@ class _DesktopSettingsScreenState extends State<DesktopSettingsScreen> {
       label: l10n.toolManagement,
     ),
     _SettingsNavItem(
+      category: DesktopSettingsCategory.voice,
+      icon: CupertinoIcons.waveform,
+      badgeColor: const Color(0xFFFF2D55),
+      label: l10n.voiceSettingsTitle,
+    ),
+    _SettingsNavItem(
       category: DesktopSettingsCategory.phoneLink,
       icon: CupertinoIcons.device_phone_portrait,
       badgeColor: const Color(0xFF30B0C7),
@@ -131,6 +139,11 @@ class _DesktopSettingsScreenState extends State<DesktopSettingsScreen> {
       case DesktopSettingsCategory.tools:
         return const ToolManagementScreen(
           key: ValueKey('tools'),
+          embedded: true,
+        );
+      case DesktopSettingsCategory.voice:
+        return const VoiceSettingsScreen(
+          key: ValueKey('voice'),
           embedded: true,
         );
       case DesktopSettingsCategory.phoneLink:

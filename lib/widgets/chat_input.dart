@@ -7,6 +7,7 @@ import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../services/file_service.dart';
 import '../services/ai_service.dart';
+import '../services/voice/voice_input_service.dart';
 import '../models/attachment.dart';
 import '../models/prompt_preset.dart';
 import '../utils/app_theme.dart';
@@ -15,6 +16,7 @@ import 'desktop/desktop_popover.dart';
 import 'preset_avatar.dart';
 import 'attachment_preview_chip.dart';
 import 'preset_unavailable_dialog.dart';
+import 'voice_model_prompt.dart';
 
 class ChatInput extends StatefulWidget {
   final Function(String, List<Attachment>) onSendMessage;
@@ -61,8 +63,10 @@ class _ChatInputState extends State<ChatInput> {
   final ScrollController _scrollController = ScrollController();
   final FocusNode _focusNode = FocusNode();
   final FileService _fileService = FileService();
+  final VoiceInputService _voiceInput = VoiceInputService.instance;
   bool _canSend = false;
   bool _isFocused = false;
+  bool _ownsVoiceRecording = false;
   List<Attachment> _attachments = [];
 
   @override
@@ -71,6 +75,94 @@ class _ChatInputState extends State<ChatInput> {
     _canSend = widget.isGenerating;
     _controller.addListener(_onTextChanged);
     _focusNode.addListener(_onFocusChanged);
+    _voiceInput.stateNotifier.addListener(_onVoiceStateChanged);
+  }
+
+  void _onVoiceStateChanged() {
+    if (!mounted) return;
+    setState(() {});
+  }
+
+  String _formatVoiceDuration(Duration duration) {
+    final mins = duration.inMinutes.toString().padLeft(2, '0');
+    final secs = (duration.inSeconds % 60).toString().padLeft(2, '0');
+    return '$mins:$secs';
+  }
+
+  Future<void> _startVoiceInput() async {
+    if (!widget.enabled || _voiceInput.state.isBusy) return;
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      _ownsVoiceRecording = true;
+      await _voiceInput.startRecording();
+    } on VoiceModelNotInstalledException catch (e) {
+      _ownsVoiceRecording = false;
+      if (!mounted) return;
+      await showVoiceModelMissingDialog(context, missingSpec: e.spec);
+    } on VoicePermissionDeniedException {
+      _ownsVoiceRecording = false;
+      if (!mounted) return;
+      showSwiftToast(
+        context,
+        message: l10n.voiceMicPermissionDenied,
+        tone: SwiftToastTone.error,
+        duration: const Duration(milliseconds: 3000),
+      );
+    } catch (e) {
+      _ownsVoiceRecording = false;
+      if (!mounted) return;
+      showSwiftToast(
+        context,
+        message: e.toString(),
+        tone: SwiftToastTone.error,
+      );
+    }
+  }
+
+  Future<void> _finishVoiceInput() async {
+    if (!_voiceInput.state.isRecording) return;
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      final text = await _voiceInput.stopAndTranscribe();
+      _ownsVoiceRecording = false;
+      if (!mounted) return;
+      if (text.isEmpty) {
+        showSwiftToast(
+          context,
+          message: l10n.voiceTestAsrEmpty,
+          tone: SwiftToastTone.info,
+        );
+        return;
+      }
+      final existing = _controller.text;
+      final needsSpace =
+          existing.isNotEmpty &&
+          !existing.endsWith(' ') &&
+          !existing.endsWith('\n') &&
+          RegExp(r'[A-Za-z0-9]$').hasMatch(existing) &&
+          RegExp(r'^[A-Za-z0-9]').hasMatch(text);
+      final combined = existing.isEmpty
+          ? text
+          : (needsSpace ? '$existing $text' : '$existing$text');
+      _controller.value = TextEditingValue(
+        text: combined,
+        selection: TextSelection.collapsed(offset: combined.length),
+      );
+      _focusNode.requestFocus();
+    } catch (e) {
+      _ownsVoiceRecording = false;
+      if (!mounted) return;
+      showSwiftToast(
+        context,
+        message: e.toString(),
+        tone: SwiftToastTone.error,
+      );
+    }
+  }
+
+  Future<void> _cancelVoiceInput() async {
+    _ownsVoiceRecording = false;
+    await _voiceInput.cancelRecording();
   }
 
   void _onFocusChanged() {
@@ -637,7 +729,14 @@ class _ChatInputState extends State<ChatInput> {
                               ),
                             ),
                             const SizedBox(width: 8),
-                            _buildSendMorphButton(context, accent),
+                            if (_voiceInput.state.isBusy)
+                              _buildVoiceActiveControls(context, l10n, accent)
+                            else if (!widget.isGenerating) ...[
+                              _buildVoiceMicButton(context, l10n),
+                              const SizedBox(width: 6),
+                              _buildSendMorphButton(context, accent),
+                            ] else
+                              _buildSendMorphButton(context, accent),
                           ],
                         ),
                       ),
@@ -649,6 +748,155 @@ class _ChatInputState extends State<ChatInput> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildVoiceMicButton(BuildContext context, AppLocalizations l10n) {
+    return Semantics(
+      button: true,
+      label: l10n.voiceInputStartTooltip,
+      child: SwiftPressable(
+        onPressed: widget.enabled ? _startVoiceInput : null,
+        pressedScale: 0.90,
+        radius: 16,
+        backgroundColor: SwiftColors.fill(context),
+        enableHaptic: true,
+        child: SizedBox(
+          width: 32,
+          height: 32,
+          child: Icon(
+            CupertinoIcons.mic_fill,
+            size: 15.5,
+            color: widget.enabled
+                ? SwiftColors.labelSecondary(context)
+                : SwiftColors.labelTertiary(context),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildVoiceActiveControls(
+    BuildContext context,
+    AppLocalizations l10n,
+    Color accent,
+  ) {
+    final recState = _voiceInput.state;
+    if (recState.isTranscribing) {
+      return Container(
+        height: 32,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: SwiftShape.decoration(
+          radius: 16,
+          color: SwiftColors.accentFill(context),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const CupertinoActivityIndicator(radius: 7),
+            const SizedBox(width: 7),
+            Text(
+              l10n.voiceInputTranscribing,
+              style: SwiftTypography.footnote(
+                context,
+                color: accent,
+              ).copyWith(fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final barWidth = (recState.amplitude * 22).clamp(3.0, 22.0);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          height: 32,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: SwiftShape.decoration(
+            radius: 16,
+            color: SwiftColors.red(context).withValues(alpha: 0.14),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 7,
+                height: 7,
+                decoration: BoxDecoration(
+                  color: SwiftColors.red(context),
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                l10n.voiceInputRecording(
+                  _formatVoiceDuration(recState.duration),
+                ),
+                style: SwiftTypography.footnote(
+                  context,
+                  color: SwiftColors.red(context),
+                  tabularFigures: true,
+                ).copyWith(fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(width: 6),
+              Container(
+                width: 22,
+                height: 4,
+                alignment: Alignment.centerLeft,
+                decoration: BoxDecoration(
+                  color: SwiftColors.red(context).withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 80),
+                  width: barWidth,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: SwiftColors.red(context),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 6),
+        SwiftPressable(
+          onPressed: _cancelVoiceInput,
+          pressedScale: 0.90,
+          radius: 16,
+          backgroundColor: SwiftColors.fill(context),
+          enableHaptic: true,
+          child: SizedBox(
+            width: 32,
+            height: 32,
+            child: Icon(
+              CupertinoIcons.xmark,
+              size: 14.5,
+              color: SwiftColors.labelSecondary(context),
+            ),
+          ),
+        ),
+        const SizedBox(width: 6),
+        SwiftPressable(
+          onPressed: _finishVoiceInput,
+          pressedScale: 0.90,
+          radius: 16,
+          backgroundColor: accent,
+          enableHaptic: true,
+          child: const SizedBox(
+            width: 32,
+            height: 32,
+            child: Icon(
+              CupertinoIcons.checkmark_alt,
+              size: 17,
+              color: CupertinoColors.white,
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -807,6 +1055,10 @@ class _ChatInputState extends State<ChatInput> {
 
   @override
   void dispose() {
+    _voiceInput.stateNotifier.removeListener(_onVoiceStateChanged);
+    if (_ownsVoiceRecording && _voiceInput.state.isRecording) {
+      _voiceInput.cancelRecording();
+    }
     _focusNode.removeListener(_onFocusChanged);
     _focusNode.dispose();
     _controller.dispose();

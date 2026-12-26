@@ -3553,4 +3553,222 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get richMediaCanvasDark => 'Fondo oscuro';
+
+  @override
+  String get voiceSettingsTitle => 'Voz local';
+
+  @override
+  String get voiceRuntimeSection => 'Motor sin conexión';
+
+  @override
+  String get voiceRuntimeReady => 'Motor listo';
+
+  @override
+  String voiceRuntimeVersion(String sherpa, String ort) {
+    return 'sherpa-onnx $sherpa · ORT $ort';
+  }
+
+  @override
+  String get voiceRuntimeOrtConfigEnabled => 'Optimización de memoria ARM64 activa';
+
+  @override
+  String get voiceRuntimeProbing => 'Comprobando motor de voz local…';
+
+  @override
+  String voiceRuntimeUnavailable(String error) {
+    return 'Motor de voz no disponible: $error';
+  }
+
+  @override
+  String get voiceDownloadSourceTitle => 'Origen de descarga';
+
+  @override
+  String get voiceDownloadSourceModelScope => 'Espejo acelerado (CN)';
+
+  @override
+  String get voiceDownloadSourceGithub => 'GitHub Releases';
+
+  @override
+  String get voiceModelsSection => 'Modelos de voz sin conexión';
+
+  @override
+  String get voiceModelsNote => 'El reconocimiento y la síntesis se ejecutan completamente en tu dispositivo. Nunca se sube audio.';
+
+  @override
+  String get voiceRoleAsr => 'Reconocimiento (ASR)';
+
+  @override
+  String get voiceRoleTts => 'Síntesis de voz (TTS)';
+
+  @override
+  String get voiceRoleVad => 'Detección de voz (VAD)';
+
+  @override
+  String voiceModelInstalled(String size) {
+    return 'Instalado · $size';
+  }
+
+  @override
+  String voiceModelNotInstalled(String size) {
+    return 'No instalado · ~$size';
+  }
+
+  @override
+  String get voiceModelRecommended => 'Recomendado';
+
+  @override
+  String get voiceModelDownload => 'Descargar';
+
+  @override
+  String get voiceModelCancelDownload => 'Cancelar';
+
+  @override
+  String get voiceModelImportFile => 'Importar archivo';
+
+  @override
+  String get voiceModelImportFolder => 'Importar carpeta';
+
+  @override
+  String get voiceModelDelete => 'Eliminar';
+
+  @override
+  String get voiceModelDeleteConfirmTitle => '¿Eliminar modelo local?';
+
+  @override
+  String voiceModelDeleteConfirmMessage(String name, String size) {
+    return 'Se eliminará \"$name\" y se liberarán unos $size. Podrás descargarlo de nuevo cuando quieras.';
+  }
+
+  @override
+  String voiceModelPhaseDownloading(String received, String total) {
+    return 'Descargando $received / $total';
+  }
+
+  @override
+  String voiceModelPhaseDownloadingUnknown(String received) {
+    return 'Descargando $received';
+  }
+
+  @override
+  String get voiceModelPhaseExtracting => 'Extrayendo modelo…';
+
+  @override
+  String get voiceModelPhaseVerifying => 'Verificando archivos…';
+
+  @override
+  String voiceModelDownloadComplete(String name) {
+    return '\"$name\" instalado y listo';
+  }
+
+  @override
+  String get voiceModelDownloadCancelled => 'Descarga cancelada; progreso guardado para reanudar';
+
+  @override
+  String voiceModelDownloadFailed(String error) {
+    return 'Error al descargar o importar: $error';
+  }
+
+  @override
+  String get voiceTtsSection => 'Síntesis de voz';
+
+  @override
+  String get voiceTtsSpeakerLabel => 'Voz';
+
+  @override
+  String voiceTtsSpeakerValue(int index) {
+    return 'Voz #$index';
+  }
+
+  @override
+  String get voiceTtsSpeedLabel => 'Velocidad de lectura';
+
+  @override
+  String get voiceTtsQualityLabel => 'Pasos de síntesis (calidad)';
+
+  @override
+  String get voiceTtsQualityFast => 'Rápido (3)';
+
+  @override
+  String get voiceTtsQualityBalanced => 'Equilibrado (5)';
+
+  @override
+  String get voiceTtsQualityHigh => 'Alta (10)';
+
+  @override
+  String get voiceUseVadLabel => 'Recorte de silencio Silero VAD';
+
+  @override
+  String get voiceUseVadDesc => 'Recorta silencios al inicio y final automáticamente cuando Silero VAD está instalado';
+
+  @override
+  String get voiceTestSection => 'Prueba rápida';
+
+  @override
+  String get voiceTestTtsButton => 'Probar síntesis de voz';
+
+  @override
+  String get voiceTestTtsStop => 'Detener prueba';
+
+  @override
+  String get voiceTestTtsSampleText => 'Hola, esta es una prueba de síntesis de voz local sin conexión en LumenFlow.';
+
+  @override
+  String get voiceTestAsrStart => 'Probar micrófono y ASR';
+
+  @override
+  String get voiceTestAsrStop => 'Detener y transcribir';
+
+  @override
+  String voiceTestAsrResult(String text) {
+    return 'Transcripción: $text';
+  }
+
+  @override
+  String get voiceTestAsrEmpty => 'No se detectó voz';
+
+  @override
+  String get voiceInputStartTooltip => 'Entrada de voz';
+
+  @override
+  String voiceInputRecording(String duration) {
+    return 'Grabando $duration';
+  }
+
+  @override
+  String get voiceInputTranscribing => 'Transcribiendo localmente…';
+
+  @override
+  String get voiceInputTapToFinish => 'Listo';
+
+  @override
+  String get voiceInputCancel => 'Cancelar';
+
+  @override
+  String get voiceReadAloud => 'Leer en voz alta';
+
+  @override
+  String get voiceStopReading => 'Detener lectura';
+
+  @override
+  String get voiceModelMissingTitle => 'Modelo de voz no instalado';
+
+  @override
+  String voiceModelMissingMessage(String name) {
+    return 'Se requiere \"$name\" para esta función. ¿Abrir ajustes de Voz local para descargarlo?';
+  }
+
+  @override
+  String get voiceGoToSettings => 'Abrir ajustes';
+
+  @override
+  String get voiceMicPermissionDenied => 'Permiso de micrófono denegado. Actívalo en los ajustes del sistema.';
+
+  @override
+  String get voiceTestTtsDesc => 'Sintetiza y reproduce una breve muestra de voz sin conexión';
+
+  @override
+  String get voiceTestAsrDesc => 'Graba un clip corto y transcríbelo localmente en el dispositivo';
+
+  @override
+  String get voiceTestTtsSupertonicFallbackHint => 'Supertonic 3 no admite chino; reproduciendo muestra en inglés. Descarga Matcha ZH/EN para voz en chino.';
 }

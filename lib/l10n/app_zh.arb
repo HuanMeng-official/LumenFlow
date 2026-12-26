@@ -1798,5 +1798,169 @@
   "richMediaMermaidSequence": "Mermaid 时序图",
   "richMediaSvgDiagram": "SVG 矢量图",
   "richMediaCanvasLight": "浅色画布",
-  "richMediaCanvasDark": "深色画布"
+  "richMediaCanvasDark": "深色画布",
+  "voiceSettingsTitle": "本地语音",
+  "voiceRuntimeSection": "离线运行时",
+  "voiceRuntimeReady": "离线运行时就绪",
+  "voiceRuntimeVersion": "sherpa-onnx {sherpa} · ORT {ort}",
+  "@voiceRuntimeVersion": {
+    "placeholders": {
+      "sherpa": {
+        "type": "String"
+      },
+      "ort": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceRuntimeOrtConfigEnabled": "ARM64 内存优化已启用",
+  "voiceRuntimeProbing": "正在检测本地语音运行时…",
+  "voiceRuntimeUnavailable": "本地语音运行时不可用：{error}",
+  "@voiceRuntimeUnavailable": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceDownloadSourceTitle": "模型下载镜像",
+  "voiceDownloadSourceModelScope": "国内加速镜像（推荐）",
+  "voiceDownloadSourceGithub": "GitHub Releases",
+  "voiceModelsSection": "离线语音模型",
+  "voiceModelsNote": "语音识别与合成全部在本机离线运行，音频数据不会上传至任何服务器。",
+  "voiceRoleAsr": "语音识别（ASR）",
+  "voiceRoleTts": "语音合成（TTS）",
+  "voiceRoleVad": "静音检测（VAD）",
+  "voiceModelInstalled": "已安装 · {size}",
+  "@voiceModelInstalled": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelNotInstalled": "未安装 · 约 {size}",
+  "@voiceModelNotInstalled": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelRecommended": "推荐",
+  "voiceModelDownload": "下载",
+  "voiceModelCancelDownload": "取消",
+  "voiceModelImportFile": "导入压缩包",
+  "voiceModelImportFolder": "导入目录",
+  "voiceModelDelete": "删除",
+  "voiceModelDeleteConfirmTitle": "删除本地模型？",
+  "voiceModelDeleteConfirmMessage": "将删除「{name}」并释放约 {size} 空间，后续可随时重新下载或导入。",
+  "@voiceModelDeleteConfirmMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelPhaseDownloading": "正在下载 {received} / {total}",
+  "@voiceModelPhaseDownloading": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelPhaseDownloadingUnknown": "正在下载 {received}",
+  "@voiceModelPhaseDownloadingUnknown": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelPhaseExtracting": "正在流式解压模型…",
+  "voiceModelPhaseVerifying": "正在校验模型完整性…",
+  "voiceModelDownloadComplete": "模型「{name}」已安装就绪",
+  "@voiceModelDownloadComplete": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelDownloadCancelled": "已取消下载，断点进度已保留",
+  "voiceModelDownloadFailed": "下载或导入失败：{error}",
+  "@voiceModelDownloadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceTtsSection": "语音朗读参数",
+  "voiceTtsSpeakerLabel": "朗读音色",
+  "voiceTtsSpeakerValue": "音色 #{index}",
+  "@voiceTtsSpeakerValue": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceTtsSpeedLabel": "朗读语速",
+  "voiceTtsQualityLabel": "合成步数（清晰度）",
+  "voiceTtsQualityFast": "快速（3 步）",
+  "voiceTtsQualityBalanced": "均衡（5 步）",
+  "voiceTtsQualityHigh": "精细（10 步）",
+  "voiceUseVadLabel": "启用 Silero VAD 静音裁剪",
+  "voiceUseVadDesc": "安装 Silero VAD 后自动裁掉首尾静音段，加快识别速度并减少误识别",
+  "voiceTestSection": "快速测试",
+  "voiceTestTtsButton": "试听语音合成",
+  "voiceTestTtsStop": "停止试听",
+  "voiceTestTtsSampleText": "你好，这是 LumenFlow 的本地离线语音合成测试。",
+  "voiceTestAsrStart": "测试录音转写",
+  "voiceTestAsrStop": "停止并识别",
+  "voiceTestAsrResult": "识别结果：{text}",
+  "@voiceTestAsrResult": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceTestAsrEmpty": "未识别到有效语音内容",
+  "voiceInputStartTooltip": "语音输入",
+  "voiceInputRecording": "正在录音 {duration}",
+  "@voiceInputRecording": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceInputTranscribing": "正在本地转写…",
+  "voiceInputTapToFinish": "完成",
+  "voiceInputCancel": "取消",
+  "voiceReadAloud": "朗读回复",
+  "voiceStopReading": "停止朗读",
+  "voiceModelMissingTitle": "尚未安装离线语音模型",
+  "voiceModelMissingMessage": "使用该功能需要先安装「{name}」，是否前往「本地语音」设置页下载或导入？",
+  "@voiceModelMissingMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceGoToSettings": "前往设置",
+  "voiceMicPermissionDenied": "无法获取麦克风权限，请在系统设置中允许 LumenFlow 访问麦克风。",
+  "voiceTestTtsDesc": "合成并播放一段本地示例语音，验证当前音色与语速",
+  "voiceTestAsrDesc": "录制一段简短语音并在本机离线转写为文字",
+  "voiceTestTtsSupertonicFallbackHint": "Supertonic 3 不支持中文，已自动切换英文示例试听；如需中文朗读请下载 Matcha ZH/EN"
 }

@@ -317,7 +317,7 @@ class VoiceTranscriptionResult {
 }
 
 // TTS 配置与结果
-enum SherpaTtsModelType { supertonic, kokoro, matcha, vits }
+enum SherpaTtsModelType { supertonic, zipvoice, kokoro, matcha, vits }
 
 /// 本地离线语音合成（TTS）模型加载配置。
 class SherpaTtsModelConfig {
@@ -326,6 +326,9 @@ class SherpaTtsModelConfig {
     this.tokensPath = '',
     this.modelPath = '',
     this.voicesPath = '',
+    this.dataDir = '',
+    this.encoderPath = '',
+    this.decoderPath = '',
     this.acousticModelPath = '',
     this.vocoderPath = '',
     this.lexiconPath = '',
@@ -349,6 +352,9 @@ class SherpaTtsModelConfig {
   final String tokensPath;
   final String modelPath;
   final String voicesPath;
+  final String dataDir;
+  final String encoderPath;
+  final String decoderPath;
   final String acousticModelPath;
   final String vocoderPath;
   final String lexiconPath;
@@ -379,6 +385,12 @@ class SherpaTtsModelConfig {
           ..add(ttsJsonPath)
           ..add(unicodeIndexerPath)
           ..add(voiceStylePath);
+      case SherpaTtsModelType.zipvoice:
+        requiredPaths
+          ..add(tokensPath)
+          ..add(encoderPath)
+          ..add(decoderPath)
+          ..add(vocoderPath);
       case SherpaTtsModelType.kokoro:
         requiredPaths
           ..add(tokensPath)
@@ -399,6 +411,11 @@ class SherpaTtsModelConfig {
       if (p.trim().isEmpty || !File(p).existsSync()) {
         missing.add(p.trim().isEmpty ? '(empty path)' : p);
       }
+    }
+    if (type == SherpaTtsModelType.kokoro &&
+        dataDir.trim().isNotEmpty &&
+        !Directory(dataDir).existsSync()) {
+      missing.add(dataDir);
     }
     return missing;
   }
@@ -421,11 +438,24 @@ class SherpaTtsModelConfig {
         provider: effectiveProvider,
         debug: debug,
       ),
+      SherpaTtsModelType.zipvoice => sherpa.OfflineTtsModelConfig(
+        zipvoice: sherpa.OfflineTtsZipVoiceModelConfig(
+          tokens: tokensPath,
+          encoder: encoderPath,
+          decoder: decoderPath,
+          vocoder: vocoderPath,
+          lexicon: lexiconPath,
+        ),
+        numThreads: safeThreads,
+        provider: effectiveProvider,
+        debug: debug,
+      ),
       SherpaTtsModelType.kokoro => sherpa.OfflineTtsModelConfig(
         kokoro: sherpa.OfflineTtsKokoroModelConfig(
           model: modelPath,
           voices: voicesPath,
           tokens: tokensPath,
+          dataDir: dataDir,
           lexicon: lexiconPath,
           lang: lang,
         ),
@@ -470,6 +500,9 @@ class SherpaTtsModelConfig {
     'tokensPath': tokensPath,
     'modelPath': modelPath,
     'voicesPath': voicesPath,
+    'dataDir': dataDir,
+    'encoderPath': encoderPath,
+    'decoderPath': decoderPath,
     'acousticModelPath': acousticModelPath,
     'vocoderPath': vocoderPath,
     'lexiconPath': lexiconPath,
@@ -499,6 +532,9 @@ class SherpaTtsModelConfig {
       tokensPath: map['tokensPath'] as String? ?? '',
       modelPath: map['modelPath'] as String? ?? '',
       voicesPath: map['voicesPath'] as String? ?? '',
+      dataDir: map['dataDir'] as String? ?? '',
+      encoderPath: map['encoderPath'] as String? ?? '',
+      decoderPath: map['decoderPath'] as String? ?? '',
       acousticModelPath: map['acousticModelPath'] as String? ?? '',
       vocoderPath: map['vocoderPath'] as String? ?? '',
       lexiconPath: map['lexiconPath'] as String? ?? '',

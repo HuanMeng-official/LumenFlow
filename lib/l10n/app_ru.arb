@@ -1828,5 +1828,169 @@
   "richMediaMermaidSequence": "Диаграмма последовательности Mermaid",
   "richMediaSvgDiagram": "Графика SVG",
   "richMediaCanvasLight": "Светлый фон",
-  "richMediaCanvasDark": "Тёмный фон"
+  "richMediaCanvasDark": "Тёмный фон",
+  "voiceSettingsTitle": "Локальный голос",
+  "voiceRuntimeSection": "Офлайн-движок",
+  "voiceRuntimeReady": "Движок готов",
+  "voiceRuntimeVersion": "sherpa-onnx {sherpa} · ORT {ort}",
+  "@voiceRuntimeVersion": {
+    "placeholders": {
+      "sherpa": {
+        "type": "String"
+      },
+      "ort": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceRuntimeOrtConfigEnabled": "Оптимизация памяти ARM64 активна",
+  "voiceRuntimeProbing": "Проверка локального голосового движка…",
+  "voiceRuntimeUnavailable": "Голосовой движок недоступен: {error}",
+  "@voiceRuntimeUnavailable": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceDownloadSourceTitle": "Зеркало загрузки",
+  "voiceDownloadSourceModelScope": "Ускоренное зеркало (CN)",
+  "voiceDownloadSourceGithub": "GitHub Releases",
+  "voiceModelsSection": "Офлайн-модели голоса",
+  "voiceModelsNote": "Распознавание и синтез речи выполняются полностью локально без отправки аудио на сервер.",
+  "voiceRoleAsr": "Распознавание речи (ASR)",
+  "voiceRoleTts": "Синтез речи (TTS)",
+  "voiceRoleVad": "Детектор речи (VAD)",
+  "voiceModelInstalled": "Установлено · {size}",
+  "@voiceModelInstalled": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelNotInstalled": "Не установлено · ~{size}",
+  "@voiceModelNotInstalled": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelRecommended": "Рекомендуется",
+  "voiceModelDownload": "Скачать",
+  "voiceModelCancelDownload": "Отмена",
+  "voiceModelImportFile": "Импорт архива",
+  "voiceModelImportFolder": "Импорт папки",
+  "voiceModelDelete": "Удалить",
+  "voiceModelDeleteConfirmTitle": "Удалить локальную модель?",
+  "voiceModelDeleteConfirmMessage": "Модель «{name}» будет удалена, освободится около {size}. Её можно скачать повторно.",
+  "@voiceModelDeleteConfirmMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelPhaseDownloading": "Загрузка {received} / {total}",
+  "@voiceModelPhaseDownloading": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelPhaseDownloadingUnknown": "Загрузка {received}",
+  "@voiceModelPhaseDownloadingUnknown": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelPhaseExtracting": "Распаковка модели…",
+  "voiceModelPhaseVerifying": "Проверка файлов…",
+  "voiceModelDownloadComplete": "Модель «{name}» установлена и готова",
+  "@voiceModelDownloadComplete": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceModelDownloadCancelled": "Загрузка отменена; прогресс сохранён для докачки",
+  "voiceModelDownloadFailed": "Ошибка загрузки или импорта: {error}",
+  "@voiceModelDownloadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceTtsSection": "Синтез речи",
+  "voiceTtsSpeakerLabel": "Голос диктора",
+  "voiceTtsSpeakerValue": "Голос #{index}",
+  "@voiceTtsSpeakerValue": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceTtsSpeedLabel": "Скорость речи",
+  "voiceTtsQualityLabel": "Шаги синтеза (качество)",
+  "voiceTtsQualityFast": "Быстро (3)",
+  "voiceTtsQualityBalanced": "Баланс (5)",
+  "voiceTtsQualityHigh": "Высокое (10)",
+  "voiceUseVadLabel": "Обрезка тишины Silero VAD",
+  "voiceUseVadDesc": "Автоматически обрезает тишину в начале и конце записи при установленной Silero VAD",
+  "voiceTestSection": "Быстрая проверка",
+  "voiceTestTtsButton": "Проверить синтез речи",
+  "voiceTestTtsStop": "Остановить",
+  "voiceTestTtsSampleText": "Привет! Это проверка локального офлайн-синтеза речи в LumenFlow.",
+  "voiceTestAsrStart": "Проверить микрофон и ASR",
+  "voiceTestAsrStop": "Стоп и распознать",
+  "voiceTestAsrResult": "Результат: {text}",
+  "@voiceTestAsrResult": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceTestAsrEmpty": "Речь не распознана",
+  "voiceInputStartTooltip": "Голосовой ввод",
+  "voiceInputRecording": "Запись {duration}",
+  "@voiceInputRecording": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceInputTranscribing": "Локальное распознавание…",
+  "voiceInputTapToFinish": "Готово",
+  "voiceInputCancel": "Отмена",
+  "voiceReadAloud": "Озвучить",
+  "voiceStopReading": "Остановить озвучку",
+  "voiceModelMissingTitle": "Голосовая модель не установлена",
+  "voiceModelMissingMessage": "Для этой функции требуется «{name}». Открыть настройки локального голоса для загрузки?",
+  "@voiceModelMissingMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceGoToSettings": "Открыть настройки",
+  "voiceMicPermissionDenied": "Нет доступа к микрофону. Разрешите доступ в системных настройках.",
+  "voiceTestTtsDesc": "Синтезирует и воспроизводит короткий офлайн-образец речи",
+  "voiceTestAsrDesc": "Записывает короткую фразу и распознаёт её локально",
+  "voiceTestTtsSupertonicFallbackHint": "Supertonic 3 не поддерживает китайский; пример на английском. Для китайского скачайте Matcha ZH/EN."
 }

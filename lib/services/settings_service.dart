@@ -125,6 +125,13 @@ class SettingsService {
       SettingsDefaults.memoryCompressionEnabled;
   static const bool defaultGlobalMemoryEnabled =
       SettingsDefaults.globalMemoryEnabled;
+  static const String defaultVoiceDownloadSource =
+      SettingsDefaults.voiceDownloadSource;
+  static const double defaultVoiceTtsSpeed = SettingsDefaults.voiceTtsSpeed;
+  static const int defaultVoiceTtsSpeakerId =
+      SettingsDefaults.voiceTtsSpeakerId;
+  static const int defaultVoiceTtsNumSteps = SettingsDefaults.voiceTtsNumSteps;
+  static const bool defaultVoiceUseVad = SettingsDefaults.voiceUseVad;
 
   /// Clears the resolved active-platform snapshot and migration fast-path cache.
   @visibleForTesting
@@ -137,10 +144,7 @@ class SettingsService {
   static bool isPlatformUsable(AIPlatform platform) =>
       SettingsPlatformStore.isPlatformUsable(platform);
 
-  // ===========================================================================
   // 通用标量读写辅助
-  // ===========================================================================
-
   Future<bool> _getBool(String key, bool defaultValue) async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool(key) ?? defaultValue;
@@ -181,10 +185,7 @@ class SettingsService {
     await prefs.setString(key, value);
   }
 
-  // ===========================================================================
   // 凭据迁移与旧版基础端点设置
-  // ===========================================================================
-
   Future<void> migrateCredentialsIfNeeded() => _migrator.migrateIfNeeded(
     store: _credentialStore,
     useFastPath: !_hasCredentialStoreOverride,
@@ -227,10 +228,7 @@ class SettingsService {
     SettingsPlatformStore.invalidateActiveConfig();
   }
 
-  // ===========================================================================
   // 对话参数与记忆设置
-  // ===========================================================================
-
   Future<double> getTemperature() =>
       _getDouble(SettingsKeys.temperature, defaultTemperature);
 
@@ -310,10 +308,7 @@ class SettingsService {
   Future<void> setAutoTitleRounds(int rounds) =>
       _setInt(SettingsKeys.autoTitleRounds, rounds);
 
-  // ===========================================================================
   // 外观、语言与通知设置
-  // ===========================================================================
-
   Future<bool> getDarkMode() =>
       _getBool(SettingsKeys.darkMode, defaultDarkMode);
 
@@ -391,11 +386,8 @@ class SettingsService {
   Future<void> setBackgroundImageEnabled(bool enabled) =>
       _setBool(SettingsKeys.backgroundImageEnabled, enabled);
 
-  // ===========================================================================
   // 图像生成与 ComfyUI 设置
-  // ===========================================================================
-
-  /// GPT Image 系列生图审核力度（'auto' 或 'low'），仅对 gpt-image-* 生效。
+  // GPT Image 系列生图审核力度（'auto' 或 'low'），仅对 gpt-image-* 生效。
   Future<String> getImageModeration() async {
     final raw = (await _getString(
       SettingsKeys.imageModeration,
@@ -443,10 +435,7 @@ class SettingsService {
   Future<void> saveComfyUiConfig(ComfyUiConfig config) =>
       _setString(SettingsKeys.comfyUiConfig, config.toJsonString());
 
-  // ===========================================================================
   // 内置工具与网页搜索配置
-  // ===========================================================================
-
   Future<bool> getAddTimeToPrompt() =>
       _getBool(SettingsKeys.addTimeToPrompt, defaultAddTimeToPrompt);
 
@@ -579,10 +568,7 @@ class SettingsService {
     });
   }
 
-  // ===========================================================================
   // 多平台与 MCP 委派
-  // ===========================================================================
-
   Future<ActivePlatformConfig> getActivePlatformConfig() =>
       _platformStore.getActivePlatformConfig();
 
@@ -660,10 +646,55 @@ class SettingsService {
   Future<void> saveMcpServers(List<McpServerConfig> servers) =>
       _platformStore.saveMcpServers(servers);
 
-  // ===========================================================================
-  // 设置导入 / 导出与加密归档委派
-  // ===========================================================================
+  // 本地语音（ASR / TTS / VAD）设置
+  Future<String> getVoiceDownloadSource() => _getString(
+    SettingsKeys.voiceDownloadSource,
+    defaultVoiceDownloadSource,
+  );
 
+  Future<void> setVoiceDownloadSource(String source) =>
+      _setString(SettingsKeys.voiceDownloadSource, source);
+
+  Future<double> getVoiceTtsSpeed() async {
+    final value = await _getDouble(
+      SettingsKeys.voiceTtsSpeed,
+      defaultVoiceTtsSpeed,
+    );
+    return value.clamp(0.5, 2.0);
+  }
+
+  Future<void> setVoiceTtsSpeed(double speed) =>
+      _setDouble(SettingsKeys.voiceTtsSpeed, speed.clamp(0.5, 2.0));
+
+  Future<int> getVoiceTtsSpeakerId() async {
+    final value = await _getInt(
+      SettingsKeys.voiceTtsSpeakerId,
+      defaultVoiceTtsSpeakerId,
+    );
+    return value.clamp(0, 9);
+  }
+
+  Future<void> setVoiceTtsSpeakerId(int speakerId) =>
+      _setInt(SettingsKeys.voiceTtsSpeakerId, speakerId.clamp(0, 9));
+
+  Future<int> getVoiceTtsNumSteps() async {
+    final value = await _getInt(
+      SettingsKeys.voiceTtsNumSteps,
+      defaultVoiceTtsNumSteps,
+    );
+    return value.clamp(2, 20);
+  }
+
+  Future<void> setVoiceTtsNumSteps(int numSteps) =>
+      _setInt(SettingsKeys.voiceTtsNumSteps, numSteps.clamp(2, 20));
+
+  Future<bool> getVoiceUseVad() =>
+      _getBool(SettingsKeys.voiceUseVad, defaultVoiceUseVad);
+
+  Future<void> setVoiceUseVad(bool enabled) =>
+      _setBool(SettingsKeys.voiceUseVad, enabled);
+
+  // 设置导入 / 导出与加密归档委派
   Future<Map<String, dynamic>> exportSettingsToJson() =>
       _transferService.exportSettingsToJson();
 

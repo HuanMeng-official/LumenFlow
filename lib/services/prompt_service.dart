@@ -119,11 +119,8 @@ class PromptService {
     return normalized;
   }
 
-  // ===========================================================================
   // 世界书与成长配置加载
-  // ===========================================================================
-
-  /// 加载预置角色卡关联的成长配置；缺失或损坏时返回 null。
+  // 加载预置角色卡关联的成长配置；缺失或损坏时返回 null。
   Future<CharacterGrowthConfig?> loadGrowthConfigForPreset(
     PromptPreset preset,
   ) async {
@@ -228,11 +225,8 @@ class PromptService {
     return null;
   }
 
-  // ===========================================================================
   // 加载内置与用户预设
-  // ===========================================================================
-
-  /// 加载用户预设列表，并在读取旧格式后迁移到 schema v2。
+  // 加载用户预设列表，并在读取旧格式后迁移到 schema v2。
   Future<PresetLoadResult> loadUserPresets() async {
     final issues = <PresetLoadIssue>[];
     File? userPresetsFile;
@@ -576,10 +570,7 @@ class PromptService {
     return null;
   }
 
-  // ===========================================================================
   // 校验、导入、导出与角色卡归档委派
-  // ===========================================================================
-
   Future<PresetValidationResult> validatePresetFile(File file) =>
       PresetValidationHelper.validateXmlFile(file);
 
@@ -1006,11 +997,8 @@ class PromptService {
     return preset;
   }
 
-  // ===========================================================================
   // 更新、工作室保存、复制与删除
-  // ===========================================================================
-
-  /// 更新用户预设的元数据（正文仍由 promptFile 指向的文件提供）。
+  // 更新用户预设的元数据（正文仍由 promptFile 指向的文件提供）。
   Future<void> updateUserPreset(PromptPreset preset) async {
     await PresetMediaStore.runSerializedMutation(() async {
       final currentPresets = List<PromptPreset>.from(

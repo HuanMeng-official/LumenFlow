@@ -139,12 +139,20 @@ class _SherpaVoiceWorker {
         final speed = (args[2]! as num).toDouble();
         final language = args.length > 3 ? args[3] as String? : null;
         final numSteps = args.length > 4 ? (args[4] as int? ?? 5) : 5;
+        final refAudioTransfer = args.length > 5
+            ? args[5] as TransferableTypedData?
+            : null;
+        final refSampleRate = args.length > 6 ? (args[6] as int? ?? 0) : 0;
+        final refText = args.length > 7 ? (args[7] as String? ?? '') : '';
         return _synthesize(
           text: text,
           speakerId: speakerId,
           speed: speed,
           language: language,
           numSteps: numSteps,
+          referenceAudioTransfer: refAudioTransfer,
+          referenceSampleRate: refSampleRate,
+          referenceText: refText,
         );
       case 'load_vad':
         final config = SherpaVadModelConfig.fromMap(
@@ -327,6 +335,9 @@ class _SherpaVoiceWorker {
     required double speed,
     String? language,
     int numSteps = 5,
+    TransferableTypedData? referenceAudioTransfer,
+    int referenceSampleRate = 0,
+    String referenceText = '',
   }) {
     final tts = _tts;
     if (tts == null) {
@@ -349,9 +360,34 @@ class _SherpaVoiceWorker {
     final safeSteps = numSteps.clamp(1, 32);
     final normalizedLang = language?.trim().toLowerCase() ?? '';
 
+    Float32List? referenceSamples;
+    if (referenceAudioTransfer != null) {
+      final bytes = referenceAudioTransfer.materialize().asUint8List();
+      if (bytes.length >= 4) {
+        referenceSamples = bytes.buffer.asFloat32List(
+          bytes.offsetInBytes,
+          bytes.lengthInBytes ~/ 4,
+        );
+      }
+    }
+
     final sw = Stopwatch()..start();
     final sherpa.GeneratedAudio generated;
-    if (_ttsModelType == SherpaTtsModelType.supertonic ||
+    if (_ttsModelType == SherpaTtsModelType.zipvoice ||
+        referenceSamples != null) {
+      generated = tts.generateWithConfig(
+        text: trimmed,
+        config: sherpa.OfflineTtsGenerationConfig(
+          sid: safeSid,
+          speed: safeSpeed,
+          numSteps: safeSteps,
+          referenceAudio: referenceSamples,
+          referenceSampleRate: referenceSampleRate,
+          referenceText: referenceText,
+          extra: const <String, Object>{'min_char_in_sentence': 10},
+        ),
+      );
+    } else if (_ttsModelType == SherpaTtsModelType.supertonic ||
         normalizedLang.isNotEmpty) {
       generated = tts.generateWithConfig(
         text: trimmed,

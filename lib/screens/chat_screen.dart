@@ -250,10 +250,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     super.dispose();
   }
 
-  // ===========================================================================
   // 初始化与监听
-  // ===========================================================================
-
   Future<void> _initializeApp() async {
     final startupToken = _session.sessionToken;
     await _checkConfiguration();
@@ -360,10 +357,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     });
   }
 
-  // ===========================================================================
   // 会话操作与滚动桥接
-  // ===========================================================================
-
   Future<void> _openConversation(
     String conversationId, {
     bool forceReload = false,
@@ -419,10 +413,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     );
   }
 
-  // ===========================================================================
   // 发送消息与消息级 CRUD
-  // ===========================================================================
-
   Future<void> _sendMessage(
     String content, {
     List<Attachment> attachments = const [],
@@ -673,10 +664,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     await _session.clearCurrentConversationMessages();
   }
 
-  // ===========================================================================
   // 导航、菜单、模型选择与 Handoff
-  // ===========================================================================
-
   void _showConfigurationDialog() {
     final l10n = AppLocalizations.of(context)!;
     showSwiftAlertDialog<void>(
@@ -889,10 +877,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
   }
 
-  // ===========================================================================
   // 页面装配
-  // ===========================================================================
-
   @override
   Widget build(BuildContext context) {
     final isWide = useWideLayout(MediaQuery.sizeOf(context));

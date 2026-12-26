@@ -12,6 +12,8 @@ void showMessageActionSheet({
   required BuildContext context,
   required Message message,
   required VoidCallback onCopy,
+  VoidCallback? onToggleReadAloud,
+  bool isReadingAloud = false,
   void Function(Message message)? onEdit,
   void Function(Message message)? onResubmit,
   void Function(Message message)? onRegenerate,
@@ -50,6 +52,29 @@ void showMessageActionSheet({
           ],
         ),
       ),
+      if (!message.isUser && onToggleReadAloud != null)
+        SwiftActionSheetAction(
+          onPressed: () {
+            Navigator.of(context).pop();
+            onToggleReadAloud();
+          },
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                isReadingAloud
+                    ? CupertinoIcons.stop_circle
+                    : CupertinoIcons.speaker_2,
+                size: 18,
+                color: primaryColor,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                isReadingAloud ? l10n.voiceStopReading : l10n.voiceReadAloud,
+              ),
+            ],
+          ),
+        ),
       if (message.isUser && onEdit != null)
         SwiftActionSheetAction(
           onPressed: () {
