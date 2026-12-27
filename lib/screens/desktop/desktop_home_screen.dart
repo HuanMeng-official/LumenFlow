@@ -496,47 +496,49 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
           radius: SwiftRadius.lg,
           showBorder: true,
           showShadow: true,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _buildSidebarHeader(context, l10n),
-              Expanded(
-                child: IndexedStack(
-                  index: _sidebarTab,
-                  children: [
-                    ConversationListScreen(
-                      embedded: true,
-                      compact: true,
-                      showEmbeddedHeader: false,
-                      controller: _conversationListController,
-                      refreshToken: _sidebarRefreshToken,
-                      selectedConversationId: _currentConversationId,
-                      onBeforeDeleteConversation:
-                          _handleBeforeDeleteConversation,
-                      onConversationSelected: _handleConversationSelected,
-                    ),
-                    PresetManagementScreen(
-                      embedded: true,
-                      sidebarOnly: true,
-                      selectedPresetId: selectedPreset?.id,
-                      onPresetSelected: (preset) {
-                        setState(() => _selectedPresetId = preset.id);
-                      },
-                      onStartChatWithPreset: _startChatWithPreset,
-                    ),
-                  ],
+          child: SwiftGlassScope(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildSidebarHeader(context, l10n),
+                Expanded(
+                  child: IndexedStack(
+                    index: _sidebarTab,
+                    children: [
+                      ConversationListScreen(
+                        embedded: true,
+                        compact: true,
+                        showEmbeddedHeader: false,
+                        controller: _conversationListController,
+                        refreshToken: _sidebarRefreshToken,
+                        selectedConversationId: _currentConversationId,
+                        onBeforeDeleteConversation:
+                            _handleBeforeDeleteConversation,
+                        onConversationSelected: _handleConversationSelected,
+                      ),
+                      PresetManagementScreen(
+                        embedded: true,
+                        sidebarOnly: true,
+                        selectedPresetId: selectedPreset?.id,
+                        onPresetSelected: (preset) {
+                          setState(() => _selectedPresetId = preset.id);
+                        },
+                        onStartChatWithPreset: _startChatWithPreset,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              SidebarFooter(
-                userProfile: _userProfile,
-                onOpenProfile: () => _openSettings(
-                  initialCategory: DesktopSettingsCategory.profile,
+                SidebarFooter(
+                  userProfile: _userProfile,
+                  onOpenProfile: () => _openSettings(
+                    initialCategory: DesktopSettingsCategory.profile,
+                  ),
+                  onOpenSettings: () => _openSettings(
+                    initialCategory: DesktopSettingsCategory.providers,
+                  ),
                 ),
-                onOpenSettings: () => _openSettings(
-                  initialCategory: DesktopSettingsCategory.providers,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

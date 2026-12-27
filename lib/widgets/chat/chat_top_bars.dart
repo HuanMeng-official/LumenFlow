@@ -17,6 +17,7 @@ class ChatMobileFloatingTopBar extends StatelessWidget {
     required this.onOpenMessageSearch,
     required this.onOpenMemoryViewer,
     required this.onShowMoreOptions,
+    this.backerColor,
   });
 
   final String title;
@@ -28,6 +29,7 @@ class ChatMobileFloatingTopBar extends StatelessWidget {
   final VoidCallback onOpenMessageSearch;
   final VoidCallback onOpenMemoryViewer;
   final VoidCallback onShowMoreOptions;
+  final Color? backerColor;
 
   @override
   Widget build(BuildContext context) {
@@ -161,6 +163,7 @@ class ChatMobileFloatingTopBar extends StatelessWidget {
     return SwiftGlassLayer(
       tier: SwiftMaterialTier.elevated,
       showShadow: true,
+      backerColor: backerColor,
       child: Padding(
         padding: EdgeInsets.fromLTRB(12, topPadding + 6, 12, 6),
         child: SizedBox(
@@ -191,6 +194,7 @@ class ChatDesktopTopBar extends StatelessWidget {
     required this.onOpenMessageSearch,
     required this.onToggleInspector,
     required this.onShowMoreOptions,
+    this.backerColor,
   });
 
   final String title;
@@ -202,6 +206,7 @@ class ChatDesktopTopBar extends StatelessWidget {
   final VoidCallback onOpenMessageSearch;
   final VoidCallback onToggleInspector;
   final ValueChanged<BuildContext> onShowMoreOptions;
+  final Color? backerColor;
 
   @override
   Widget build(BuildContext context) {
@@ -212,6 +217,7 @@ class ChatDesktopTopBar extends StatelessWidget {
     return SwiftGlassLayer(
       tier: SwiftMaterialTier.elevated,
       showShadow: true,
+      backerColor: backerColor,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 10, 14, 6),
         child: Row(

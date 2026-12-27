@@ -95,12 +95,15 @@ class SwiftNavigationBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final topInset = MediaQuery.paddingOf(context).top;
+    final reduceTransparency =
+        GlassAccessibilityData.of(context).reduceTransparency;
+    final effectiveBlur = enableBlur && !reduceTransparency;
     final sigma = SwiftColors.materialBlurSigma(
       context,
       SwiftMaterialTier.regular,
     );
     final bg = scrolledUnder
-        ? (enableBlur
+        ? (effectiveBlur
             ? SwiftColors.materialFill(context, SwiftMaterialTier.regular)
             : SwiftColors.sidebarOpaque(context))
         : CupertinoColors.transparent;
@@ -136,7 +139,7 @@ class SwiftNavigationBar extends StatelessWidget {
       ),
     );
 
-    if (enableBlur && scrolledUnder) {
+    if (effectiveBlur && scrolledUnder) {
       bar = ClipRect(
         child: BackdropFilter(
           filter: buildSwiftGlassFilter(

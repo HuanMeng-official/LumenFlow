@@ -45,6 +45,7 @@ void main() async {
    * 彻底消除冷启动阻塞。
    */
   final settingsService = SettingsService();
+  GlassQuality? cachedAdaptiveGlassQuality;
   try {
     final bool followSystemTheme = await settingsService.getFollowSystemTheme();
     if (followSystemTheme) {
@@ -58,6 +59,13 @@ void main() async {
     }
     final String accentId = await settingsService.getAppAccentColor();
     appAccentColor.value = AppAccentColor.fromId(accentId);
+    if (!isDesktopAngleGlassPlatform) {
+      final savedQuality =
+          await settingsService.getCachedAdaptiveGlassQuality();
+      if (savedQuality != null) {
+        cachedAdaptiveGlassQuality = GlassQuality.values.asNameMap()[savedQuality];
+      }
+    }
   } catch (e) {
     // 使用默认亮色与默认主题色
   }
@@ -72,17 +80,30 @@ void main() async {
          */
         adaptiveQuality: !isDesktopAngleGlassPlatform,
         /*
-         * 面向移动端高刷屏的渐进自适应策略：GPU 吃紧时优先通过 frostStep 卸掉最昂贵的
-         * frost 通道同时保留 3D 球面折射与高光；下限锁在 standard，始终维持真实液态玻璃。
+         * 面向移动端高刷屏（60/90/120/144 Hz）的渐进自适应策略：
+         * 1. adaptToDisplayRefreshRate 按实际屏幕刷新率自动推导帧预算与预热阈值；
+         * 2. GPU 吃紧时优先卸掉滚边模糊与最昂贵的 frost 通道，同时保留 3D 折射与高光；
+         * 3. 持久化 7 天本机性能档位缓存，避免每次冷启动重跑约 3 秒预热测速。
          */
-        adaptiveConfig: const GlassAdaptiveScopeConfig(
+        adaptiveConfig: GlassAdaptiveScopeConfig(
           minQuality: GlassQuality.standard,
           maxQuality: GlassQuality.premium,
-          targetFrameMs: 12,
-          warmupPremiumThresholdMs: 14.0,
-          warmupStandardThresholdMs: 22.0,
+          initialQuality: cachedAdaptiveGlassQuality,
+          adaptToDisplayRefreshRate: true,
           frostStep: true,
           allowStepUp: true,
+          minimalOpacity: 0.72,
+          onDiagnostic: (diagnostic) {
+            if (diagnostic.reason ==
+                GlassQualityChangeReason.restoredFromCache) {
+              return;
+            }
+            unawaited(
+              settingsService
+                  .saveCachedAdaptiveGlassQuality(diagnostic.to.name)
+                  .catchError((Object _) {}),
+            );
+          },
         ),
         brightnessResolver: (context) =>
             CupertinoTheme.maybeBrightnessOf(context),
@@ -219,7 +240,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             flutter_l10n.GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
             /*
-             * liquid_glass_widgets 1.26.x 内部仍依赖 package:flutter/cupertino.dart，
+             * liquid_glass_widgets 1.34.x 内部仍依赖 package:flutter/cupertino.dart，
              * 需保留其对应的 CupertinoLocalizations delegate。
              */
             // ignore: deprecated_member_use

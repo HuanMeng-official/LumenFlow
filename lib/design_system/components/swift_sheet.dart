@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../motion/swift_haptics.dart';
 import '../motion/swift_spring.dart';
@@ -453,14 +454,14 @@ class _SwiftModalWindowOverlayState extends State<_SwiftModalWindowOverlay>
                   ? Curves.easeIn.transform(widget.routeAnimation.value)
                   : _springController.value;
               final scale = 0.94 + 0.06 * progress;
-              final opacity = progress.clamp(0.0, 1.0);
 
-              return Opacity(
-                opacity: opacity,
-                child: Transform.scale(scale: scale, child: child),
-              );
+              return Transform.scale(scale: scale, child: child);
             },
-            child: SizedBox(
+            child: GlassMaterializeTransition(
+              animation: widget.routeAnimation,
+              scaleFrom: 1.0,
+              contentSigma: 4.5,
+              child: SizedBox(
               width: width,
               height: height,
               child: SwiftMaterialSurface(
@@ -530,6 +531,7 @@ class _SwiftModalWindowOverlayState extends State<_SwiftModalWindowOverlay>
                   ),
                 ),
               ),
+            ),
             ),
           ),
         ),

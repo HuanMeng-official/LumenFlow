@@ -1,6 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 /*
- * liquid_glass_widgets 1.26.x 内部仍使用 package:flutter/cupertino.dart，
+ * liquid_glass_widgets 1.34.x 内部仍使用 package:flutter/cupertino.dart，
  * 需保留对应的文言文 CupertinoLocalizations 兜底委托。
  */
 // ignore: deprecated_member_use

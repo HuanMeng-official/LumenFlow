@@ -13,60 +13,14 @@ LiquidGlassSettings swiftControlGlassSettings(
 }) {
   final isDark = SwiftColors.isDark(context);
   final resolvedQuality = quality ?? resolveSwiftGlassQuality(context);
-  final shadow = elevated && !isDark
-      ? const [
-          BoxShadow(
-            color: Color(0x12000000),
-            blurRadius: 16,
-            offset: Offset(0, 5),
-          ),
-        ]
-      : const <BoxShadow>[];
-
-  if (resolvedQuality != GlassQuality.premium) {
-    return LiquidGlassSettings(
-      glassColor: isDark
-          ? (elevated ? const Color(0x281E2028) : const Color(0x1EFFFFFF))
-          : (elevated ? const Color(0x42FFFFFF) : const Color(0x36FFFFFF)),
-      blur: elevated ? 12.0 : 9.5,
-      thickness: elevated ? 11.0 : 9.5,
-      refractiveIndex: 1.26,
-      lightAngle: GlassDefaults.lightAngle,
-      lightIntensity: isDark ? 0.48 : 0.60,
-      ambientStrength: isDark ? 0.08 : 0.14,
-      fresnelStrength: isDark ? 0.54 : 0.66,
-      chromaticAberration: 0.04,
-      saturation: isDark ? 1.28 : 1.38,
-      edgeAbsorption: isDark ? 0.02 : 0.01,
-      shadowElevation: elevated ? 0.85 : 0.0,
-      shadow: shadow,
-    );
-  }
-
   final frostEnabled =
       GlassAdaptiveScopeData.maybeOf(context)?.frostEnabled ?? true;
-  return LiquidGlassSettings(
-    glassColor: isDark
-        ? (elevated ? const Color(0x281E2028) : const Color(0x1EFFFFFF))
-        : (elevated ? const Color(0x42FFFFFF) : const Color(0x36FFFFFF)),
-    blur: elevated ? (frostEnabled ? 4.5 : 6.0) : 4.5,
-    frost: elevated && frostEnabled ? 1.8 : 0.0,
-    frostOpacity: elevated && frostEnabled ? 0.18 : 0.0,
-    thickness: elevated ? 28 : 22,
-    refractiveIndex: 1.30,
-    lensModel: GlassLensModel.spherical,
-    lightAngle: GlassDefaults.lightAngle,
-    lightIntensity: isDark ? 0.72 : 0.92,
-    ambientStrength: isDark ? 0.08 : 0.16,
-    fresnelStrength: isDark ? 0.58 : 0.70,
-    rimLight: isDark ? 0.90 : 0.98,
-    rimShade: 0.0,
-    chromaticAberration: 0.05,
-    saturation: isDark ? 1.28 : 1.40,
-    edgeAbsorption: isDark ? 0.02 : 0.01,
-    shadowElevation: elevated ? 0.85 : 0.0,
-    shadow: shadow,
-    sizeAdaptive: true,
+  return buildSwiftMaterialGlassSettings(
+    isDark: isDark,
+    tier: elevated ? SwiftMaterialTier.elevated : SwiftMaterialTier.regular,
+    quality: resolvedQuality,
+    showShadow: elevated,
+    frostEnabled: frostEnabled,
   );
 }
 
@@ -557,7 +511,8 @@ class SwiftLoadingIndicator extends StatelessWidget {
       size: size,
       strokeWidth: strokeWidth,
       color: color ?? SwiftColors.accent(context),
-      useOwnLayer: true,
+      // 底层为纯矢量环形绘制，无需单独分配 AdaptiveLiquidGlassLayer 避免与外层玻璃胶囊嵌套。
+      useOwnLayer: false,
       quality: indicatorQuality,
       settings: swiftControlGlassSettings(context, quality: indicatorQuality),
     );

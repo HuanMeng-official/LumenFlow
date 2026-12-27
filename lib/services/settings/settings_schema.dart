@@ -30,6 +30,9 @@ abstract final class SettingsKeys {
   static const String notificationEnabled = 'notification_enabled';
   static const String liveUpdateEnabled = 'live_update_enabled';
   static const String premiumLiquidGlass = 'premium_liquid_glass_enabled';
+  static const String adaptiveGlassQuality = 'adaptive_glass_quality_cache';
+  static const String adaptiveGlassQualitySavedAt =
+      'adaptive_glass_quality_saved_at';
 
   // 聊天背景设置
   static const String backgroundImagePath = 'background_image_path';

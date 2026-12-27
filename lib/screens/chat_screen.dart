@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../ai/contracts/tool_approval.dart';
 import '../controllers/chat_message_action_helper.dart';
@@ -889,163 +890,206 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
     final chatBody = Builder(
       builder: (innerContext) {
+        final isDark = SwiftColors.isDark(innerContext);
         final mediaPadding = MediaQuery.paddingOf(innerContext);
         final topInset = widget.embedded ? 62.0 : (mediaPadding.top + 58.0);
         final bottomReserve = (isWide ? 136.0 : 128.0) + mediaPadding.bottom;
+        final hasWallpaper = _backgroundImagePath.isNotEmpty;
+        // 自定义壁纸开启时叠加克制护读底垫（Apple backerColor），保障玻璃胶囊内图标/文字对比度。
+        final Color? wallpaperBackerColor = hasWallpaper
+            ? (isDark
+                  ? Color.fromRGBO(
+                      12,
+                      13,
+                      18,
+                      (0.16 + _backgroundImageOpacity * 0.22).clamp(0.16, 0.36),
+                    )
+                  : Color.fromRGBO(
+                      255,
+                      255,
+                      255,
+                      (0.18 + _backgroundImageOpacity * 0.22).clamp(0.18, 0.38),
+                    ))
+            : null;
+        final scrollEdgeFadeColor = isDark
+            ? const Color(0xFF0C0E14)
+            : const Color(0xFFF2F4FA);
 
-        return Stack(
-          children: [
-            Positioned.fill(
-              child: ChatBackgroundLayer(
-                embedded: widget.embedded,
-                backgroundImagePath: _backgroundImagePath,
-                backgroundImageOpacity: _backgroundImageOpacity,
+        /*
+         * 使用 GlassBackdropGroup.hoisted 将聊天页互不重叠的悬浮液态玻璃（顶栏、
+         * 状态横幅、回到底部按钮、附件预览、输入胶囊）合并为最多 2 次全屏拷贝；
+         * 背景与消息列表位于 backdrop 槽内自动退出合批，避免列表内元素干扰悬浮栏。
+         */
+        return GlassBackdropGroup.hoisted(
+          backdrop: Stack(
+            children: [
+              Positioned.fill(
+                child: ChatBackgroundLayer(
+                  embedded: widget.embedded,
+                  backgroundImagePath: _backgroundImagePath,
+                  backgroundImageOpacity: _backgroundImageOpacity,
+                ),
               ),
-            ),
-            Positioned.fill(
-              child: ChatMessageListView(
-                messages: _session.messages,
-                scrollController: _scrollStream.scrollController,
-                keyForMessage: _scrollStream.keyForMessage,
-                streamingMessageId: _scrollStream.streamingMessageId,
-                streamingMessageNotifier:
-                    _scrollStream.streamingMessageNotifier,
-                hasMoreOlderMessages: _session.hasMoreOlderMessages,
-                isLoadingOlderMessages: _session.isLoadingOlderMessages,
-                isLoading: _session.isLoading,
-                isGenerating: _session.isGenerating,
-                isConfigured: _session.isConfigured,
-                isWide: isWide,
-                topInset: topInset,
-                bottomReserve: bottomReserve,
-                userProfile: _userProfile,
-                activePreset: activePreset,
-                activeStageId: activeStageId,
-                assistantName: _session.currentModel,
-                autoExpandThinking: _autoExpandThinking,
-                onEdit: _editUserMessage,
-                onRegenerate: _regenerateAiResponse,
-                onResubmit: (msg) => _resubmitMessage(msg, msg.content),
-                onVariantChanged: _session.switchMessageVariant,
-                onDelete: _deleteMessage,
-                onContinue: _continueGeneration,
-                onFork: _forkConversation,
-                onTakeControl: _session.stopGenerating,
+              Positioned.fill(
+                child: GlassScrollEdgeEffect(
+                  style: hasWallpaper
+                      ? GlassScrollEdgeStyle.blur
+                      : GlassScrollEdgeStyle.soft,
+                  topFadeHeight:
+                      widget.embedded ? 34.0 : mediaPadding.top + 32.0,
+                  bottomFadeHeight: mediaPadding.bottom + 42.0,
+                  maxSigma: 12.0,
+                  fadeColor: scrollEdgeFadeColor,
+                  child: ChatMessageListView(
+                    messages: _session.messages,
+                    scrollController: _scrollStream.scrollController,
+                    keyForMessage: _scrollStream.keyForMessage,
+                    streamingMessageId: _scrollStream.streamingMessageId,
+                    streamingMessageNotifier:
+                        _scrollStream.streamingMessageNotifier,
+                    hasMoreOlderMessages: _session.hasMoreOlderMessages,
+                    isLoadingOlderMessages: _session.isLoadingOlderMessages,
+                    isLoading: _session.isLoading,
+                    isGenerating: _session.isGenerating,
+                    isConfigured: _session.isConfigured,
+                    isWide: isWide,
+                    topInset: topInset,
+                    bottomReserve: bottomReserve,
+                    userProfile: _userProfile,
+                    activePreset: activePreset,
+                    activeStageId: activeStageId,
+                    assistantName: _session.currentModel,
+                    autoExpandThinking: _autoExpandThinking,
+                    onEdit: _editUserMessage,
+                    onRegenerate: _regenerateAiResponse,
+                    onResubmit: (msg) => _resubmitMessage(msg, msg.content),
+                    onVariantChanged: _session.switchMessageVariant,
+                    onDelete: _deleteMessage,
+                    onContinue: _continueGeneration,
+                    onFork: _forkConversation,
+                    onTakeControl: _session.stopGenerating,
+                  ),
+                ),
               ),
-            ),
-            if (_backgroundImagePath.isEmpty)
+            ],
+          ),
+          overlay: Stack(
+            children: [
               Positioned(
                 top: 0,
                 left: 0,
                 right: 0,
-                child: ChatTopFadeMask(embedded: widget.embedded),
+                child: widget.embedded
+                    ? ChatDesktopTopBar(
+                        title: _session.currentTitle,
+                        currentModel: _session.currentModel,
+                        hasMessages: _session.messages.isNotEmpty,
+                        inspectorOpen: _inspectorOpen,
+                        leadingWidget: widget.leadingDesktopWidget,
+                        backerColor: wallpaperBackerColor,
+                        onShowModelSelector: (anchor) =>
+                            _showModelSelector(anchorContext: anchor),
+                        onOpenMessageSearch: _openMessageSearch,
+                        onToggleInspector: () =>
+                            setState(() => _inspectorOpen = !_inspectorOpen),
+                        onShowMoreOptions: (anchor) =>
+                            _showMoreOptions(anchorContext: anchor),
+                      )
+                    : ChatMobileFloatingTopBar(
+                        title: _session.currentTitle,
+                        currentModel: _session.currentModel,
+                        hasMessages: _session.messages.isNotEmpty,
+                        hasConversation: _session.currentConversation != null,
+                        backerColor: wallpaperBackerColor,
+                        onOpenConversationList: _openConversationList,
+                        onShowModelSelector: () => _showModelSelector(),
+                        onOpenMessageSearch: _openMessageSearch,
+                        onOpenMemoryViewer: _openMemoryViewer,
+                        onShowMoreOptions: () => _showMoreOptions(),
+                      ),
               ),
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: widget.embedded
-                  ? ChatDesktopTopBar(
-                      title: _session.currentTitle,
-                      currentModel: _session.currentModel,
-                      hasMessages: _session.messages.isNotEmpty,
-                      inspectorOpen: _inspectorOpen,
-                      leadingWidget: widget.leadingDesktopWidget,
-                      onShowModelSelector: (anchor) =>
-                          _showModelSelector(anchorContext: anchor),
-                      onOpenMessageSearch: _openMessageSearch,
-                      onToggleInspector: () =>
-                          setState(() => _inspectorOpen = !_inspectorOpen),
-                      onShowMoreOptions: (anchor) =>
-                          _showMoreOptions(anchorContext: anchor),
-                    )
-                  : ChatMobileFloatingTopBar(
-                      title: _session.currentTitle,
-                      currentModel: _session.currentModel,
-                      hasMessages: _session.messages.isNotEmpty,
-                      hasConversation: _session.currentConversation != null,
-                      onOpenConversationList: _openConversationList,
-                      onShowModelSelector: () => _showModelSelector(),
-                      onOpenMessageSearch: _openMessageSearch,
-                      onOpenMemoryViewer: _openMemoryViewer,
-                      onShowMoreOptions: () => _showMoreOptions(),
-                    ),
-            ),
-            if (!_session.isConfigured)
+              if (!_session.isConfigured)
+                Positioned(
+                  top: topInset + 6,
+                  left: isWide ? 20 : 12,
+                  right: isWide ? 20 : 12,
+                  child: ChatUnconfiguredBanner(
+                    onOpenSettings: _openSettings,
+                    backerColor: wallpaperBackerColor,
+                  ),
+                ),
               Positioned(
-                top: topInset + 6,
-                left: isWide ? 20 : 12,
-                right: isWide ? 20 : 12,
-                child: ChatUnconfiguredBanner(onOpenSettings: _openSettings),
-              ),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (_session.stageTransitionBanner != null)
-                    ChatStageTransitionBanner(
-                      message: _session.stageTransitionBanner!,
-                      isWide: isWide,
-                      onTap: () {
-                        _session.dismissStageTransitionBanner();
-                        if (isWide) {
-                          setState(() {
-                            _inspectorTab = 0;
-                            _inspectorOpen = true;
-                          });
-                        } else {
-                          _openMemoryViewer();
-                        }
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (_session.stageTransitionBanner != null)
+                      ChatStageTransitionBanner(
+                        message: _session.stageTransitionBanner!,
+                        isWide: isWide,
+                        onTap: () {
+                          _session.dismissStageTransitionBanner();
+                          if (isWide) {
+                            setState(() {
+                              _inspectorTab = 0;
+                              _inspectorOpen = true;
+                            });
+                          } else {
+                            _openMemoryViewer();
+                          }
+                        },
+                        onDismiss: _session.dismissStageTransitionBanner,
+                      ),
+                    if (_session.memoryStatus != null)
+                      ChatMemoryStatusBanner(
+                        status: _session.memoryStatus!,
+                        isWide: isWide,
+                      ),
+                    ChatScrollToBottomButton(
+                      showNotifier: _scrollStream.showScrollToBottomNotifier,
+                      hasMessages: _session.messages.isNotEmpty,
+                      backerColor: wallpaperBackerColor,
+                      onPressed: () => _scrollToBottom(force: true),
+                    ),
+                    ChatInput(
+                      onSendMessage: (content, attachments) =>
+                          _sendMessage(content, attachments: attachments),
+                      onStopGenerating: _session.stopGenerating,
+                      onAttachmentsSelected: (_) async {},
+                      enabled:
+                          _session.isConfigured ||
+                          PhoneLinkManager.instance.isRemoteExecutionActive,
+                      thinkingMode: _session.thinkingMode,
+                      onThinkingModeChanged: _session.setThinkingMode,
+                      promptPresetEnabled: _session.promptPresetEnabled,
+                      onPromptPresetEnabledChanged: (enabled) {
+                        if (!enabled) _inspectorTab = 0;
+                        _session.setPromptPresetEnabled(enabled);
                       },
-                      onDismiss: _session.dismissStageTransitionBanner,
+                      currentPresetId: _session.currentPresetId,
+                      onPresetSelected: (presetId) {
+                        if (_session.findPresetById(presetId)?.worldInfo ==
+                            null) {
+                          _inspectorTab = 0;
+                        }
+                        _session.selectPreset(presetId);
+                      },
+                      presets: _session.presets,
+                      currentPresetUnavailable:
+                          _session.isCurrentPresetUnavailable,
+                      onShowModelSelector: _showModelSelector,
+                      currentModelName: _session.currentModel,
+                      isGenerating:
+                          _session.isGenerating || _session.isPreparingSend,
+                      backerColor: wallpaperBackerColor,
                     ),
-                  if (_session.memoryStatus != null)
-                    ChatMemoryStatusBanner(
-                      status: _session.memoryStatus!,
-                      isWide: isWide,
-                    ),
-                  ChatScrollToBottomButton(
-                    showNotifier: _scrollStream.showScrollToBottomNotifier,
-                    hasMessages: _session.messages.isNotEmpty,
-                    onPressed: () => _scrollToBottom(force: true),
-                  ),
-                  ChatInput(
-                    onSendMessage: (content, attachments) =>
-                        _sendMessage(content, attachments: attachments),
-                    onStopGenerating: _session.stopGenerating,
-                    onAttachmentsSelected: (_) async {},
-                    enabled:
-                        _session.isConfigured ||
-                        PhoneLinkManager.instance.isRemoteExecutionActive,
-                    thinkingMode: _session.thinkingMode,
-                    onThinkingModeChanged: _session.setThinkingMode,
-                    promptPresetEnabled: _session.promptPresetEnabled,
-                    onPromptPresetEnabledChanged: (enabled) {
-                      if (!enabled) _inspectorTab = 0;
-                      _session.setPromptPresetEnabled(enabled);
-                    },
-                    currentPresetId: _session.currentPresetId,
-                    onPresetSelected: (presetId) {
-                      if (_session.findPresetById(presetId)?.worldInfo == null) {
-                        _inspectorTab = 0;
-                      }
-                      _session.selectPreset(presetId);
-                    },
-                    presets: _session.presets,
-                    currentPresetUnavailable:
-                        _session.isCurrentPresetUnavailable,
-                    onShowModelSelector: _showModelSelector,
-                    currentModelName: _session.currentModel,
-                    isGenerating:
-                        _session.isGenerating || _session.isPreparingSend,
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         );
       },
     );

@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../../design_system/design_system.dart';
 import '../../l10n/app_localizations.dart';
@@ -10,9 +11,11 @@ class ChatUnconfiguredBanner extends StatelessWidget {
   const ChatUnconfiguredBanner({
     super.key,
     required this.onOpenSettings,
+    this.backerColor,
   });
 
   final VoidCallback onOpenSettings;
+  final Color? backerColor;
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +32,7 @@ class ChatUnconfiguredBanner extends StatelessWidget {
           radius: SwiftRadius.pill,
           showBorder: true,
           showShadow: true,
+          backerColor: backerColor,
           padding: const EdgeInsets.fromLTRB(14, 7, 8, 7),
           child: Row(
             children: [
@@ -226,11 +230,13 @@ class ChatScrollToBottomButton extends StatelessWidget {
     required this.showNotifier,
     required this.hasMessages,
     required this.onPressed,
+    this.backerColor,
   });
 
   final ValueListenable<bool> showNotifier;
   final bool hasMessages;
   final VoidCallback onPressed;
+  final Color? backerColor;
 
   @override
   Widget build(BuildContext context) {
@@ -249,13 +255,12 @@ class ChatScrollToBottomButton extends StatelessWidget {
                 ? Duration.zero
                 : const Duration(milliseconds: 220),
             curve: Curves.easeOutCubic,
-            child: AnimatedOpacity(
-              opacity: show ? 1.0 : 0.0,
-              duration: reduced
-                  ? Duration.zero
-                  : const Duration(milliseconds: 180),
-              curve: Curves.easeOut,
-              child: child,
+            child: GlassMaterialize(
+              visible: show,
+              alignment: Alignment.bottomCenter,
+              scaleFrom: 1.08,
+              contentSigma: 3.5,
+              child: child!,
             ),
           ),
         );
@@ -267,6 +272,7 @@ class ChatScrollToBottomButton extends StatelessWidget {
           radius: SwiftRadius.pill,
           showBorder: true,
           showShadow: true,
+          backerColor: backerColor,
           child: SizedBox(
             width: 36,
             height: 36,

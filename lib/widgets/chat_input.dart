@@ -34,6 +34,7 @@ class ChatInput extends StatefulWidget {
   final Function()? onShowModelSelector;
   final String currentModelName;
   final bool isGenerating;
+  final Color? backerColor;
 
   const ChatInput({
     super.key,
@@ -52,6 +53,7 @@ class ChatInput extends StatefulWidget {
     this.onShowModelSelector,
     this.currentModelName = '',
     this.isGenerating = false,
+    this.backerColor,
   });
 
   @override
@@ -619,21 +621,26 @@ class _ChatInputState extends State<ChatInput> {
                       ? const SizedBox.shrink()
                       : Padding(
                           padding: const EdgeInsets.only(bottom: 8),
-                          child: Wrap(
-                            spacing: 6,
-                            runSpacing: 6,
-                            children: _attachments
-                                .map(
-                                  (attachment) => AttachmentPreviewChip(
-                                    attachment: attachment,
-                                    sizeLabel: _formatFileSize(
-                                      attachment.fileSize ?? 0,
+                          child: SwiftGlassLayer(
+                            tier: SwiftMaterialTier.elevated,
+                            showShadow: true,
+                            backerColor: widget.backerColor,
+                            child: Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: _attachments
+                                  .map(
+                                    (attachment) => AttachmentPreviewChip(
+                                      attachment: attachment,
+                                      sizeLabel: _formatFileSize(
+                                        attachment.fileSize ?? 0,
+                                      ),
+                                      onRemove: () =>
+                                          _removeAttachment(attachment),
                                     ),
-                                    onRemove: () =>
-                                        _removeAttachment(attachment),
-                                  ),
-                                )
-                                .toList(),
+                                  )
+                                  .toList(),
+                            ),
                           ),
                         ),
                 ),
@@ -641,6 +648,7 @@ class _ChatInputState extends State<ChatInput> {
                   tier: SwiftMaterialTier.elevated,
                   radius: 26,
                   showShadow: true,
+                  backerColor: widget.backerColor,
                   borderWidth: _isFocused ? 1.2 : 0.75,
                   borderColorOverride: _isFocused
                       ? SwiftColors.accentBorder(context)

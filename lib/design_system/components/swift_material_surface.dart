@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' show ColorFilter, ImageFilter;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -53,7 +54,7 @@ GlassQuality resolveSwiftGlassQuality(
   if (isDesktopAngleGlassPlatform) {
     final premiumEnabled = SwiftGlassQualityScope.premiumOverrideOf(context);
     if (premiumEnabled) {
-      return GlassQuality.premium;
+      return desired;
     }
     return GlassQuality.standard;
   }
@@ -170,17 +171,18 @@ LiquidGlassSettings buildSwiftMaterialGlassSettings({
   bool showShadow = false,
   bool frostEnabled = true,
   Color? colorOverride,
+  Color? backerColor,
 }) {
   final baseShadows = isDark
       ? const <BoxShadow>[]
       : const <BoxShadow>[
           BoxShadow(
-            color: Color(0x14000000),
-            blurRadius: 18,
+            color: Color(0x10000000),
+            blurRadius: 14,
             offset: Offset(0, 6),
           ),
           BoxShadow(
-            color: Color(0x0A000000),
+            color: Color(0x08000000),
             blurRadius: 4,
             offset: Offset(0, 1),
           ),
@@ -193,91 +195,96 @@ LiquidGlassSettings buildSwiftMaterialGlassSettings({
         tuned = LiquidGlassSettings(
           glassColor: isDark
               ? const Color(0x16FFFFFF)
-              : const Color(0x24FFFFFF),
+              : const Color(0x30F8F8F8),
           blur: 7.0,
           thickness: 9.5,
-          refractiveIndex: 1.24,
+          refractiveIndex: 1.22,
           lightAngle: GlassDefaults.lightAngle,
-          lightIntensity: isDark ? 0.45 : 0.56,
+          lightIntensity: isDark ? 0.36 : 0.48,
           ambientStrength: isDark ? 0.06 : 0.12,
-          fresnelStrength: isDark ? 0.50 : 0.62,
-          chromaticAberration: 0.04,
-          saturation: isDark ? 1.25 : 1.35,
-          edgeAbsorption: isDark ? 0.02 : 0.008,
+          fresnelStrength: isDark ? 0.42 : 0.54,
+          chromaticAberration: 0.0,
+          saturation: isDark ? 1.25 : 1.45,
+          edgeAbsorption: isDark ? 0.025 : 0.015,
           shadowElevation: showShadow ? 0.7 : 0.0,
           shadow: showShadow ? baseShadows : const <BoxShadow>[],
+          backerColor: backerColor,
         );
       case SwiftMaterialTier.thin:
         tuned = LiquidGlassSettings(
           glassColor: isDark
               ? const Color(0x1CFFFFFF)
-              : const Color(0x2AFFFFFF),
-          blur: 9.0,
+              : const Color(0x3CF8F8F8),
+          blur: 8.5,
           thickness: 10.0,
-          refractiveIndex: 1.26,
+          refractiveIndex: 1.24,
           lightAngle: GlassDefaults.lightAngle,
-          lightIntensity: isDark ? 0.48 : 0.60,
-          ambientStrength: isDark ? 0.08 : 0.14,
-          fresnelStrength: isDark ? 0.54 : 0.66,
-          chromaticAberration: 0.05,
-          saturation: isDark ? 1.26 : 1.38,
-          edgeAbsorption: isDark ? 0.02 : 0.01,
+          lightIntensity: isDark ? 0.40 : 0.52,
+          ambientStrength: isDark ? 0.07 : 0.13,
+          fresnelStrength: isDark ? 0.46 : 0.58,
+          chromaticAberration: 0.0,
+          saturation: isDark ? 1.28 : 1.50,
+          edgeAbsorption: isDark ? 0.025 : 0.018,
           shadowElevation: showShadow ? 0.8 : 0.0,
           shadow: showShadow ? baseShadows : const <BoxShadow>[],
+          backerColor: backerColor,
         );
       case SwiftMaterialTier.regular:
         tuned = LiquidGlassSettings(
           glassColor: isDark
               ? const Color(0x20FFFFFF)
-              : const Color(0x32FFFFFF),
-          blur: 10.5,
+              : const Color(0x4CF8F8F8),
+          blur: 10.0,
           thickness: 10.5,
-          refractiveIndex: 1.28,
+          refractiveIndex: 1.24,
           lightAngle: GlassDefaults.lightAngle,
-          lightIntensity: isDark ? 0.52 : 0.64,
-          ambientStrength: isDark ? 0.08 : 0.15,
-          fresnelStrength: isDark ? 0.58 : 0.70,
-          chromaticAberration: 0.05,
-          saturation: isDark ? 1.28 : 1.40,
-          edgeAbsorption: isDark ? 0.02 : 0.01,
+          lightIntensity: isDark ? 0.42 : 0.56,
+          ambientStrength: isDark ? 0.08 : 0.14,
+          fresnelStrength: isDark ? 0.48 : 0.62,
+          chromaticAberration: 0.0,
+          saturation: isDark ? 1.32 : 1.55,
+          edgeAbsorption: isDark ? 0.03 : 0.02,
           shadowElevation: showShadow ? 0.85 : 0.0,
           shadow: showShadow ? baseShadows : const <BoxShadow>[],
+          backerColor: backerColor,
         );
       case SwiftMaterialTier.sidebar:
         tuned = LiquidGlassSettings(
           glassColor: isDark
               ? const Color(0x2C1A1B22)
-              : const Color(0x52FFFFFF),
-          blur: 16.0,
+              : const Color(0x64F8F8F8),
+          blur: 15.0,
           thickness: 9.5,
           refractiveIndex: 1.22,
           lightAngle: GlassDefaults.lightAngle,
-          lightIntensity: isDark ? 0.40 : 0.54,
+          lightIntensity: isDark ? 0.34 : 0.48,
           ambientStrength: isDark ? 0.08 : 0.16,
-          fresnelStrength: isDark ? 0.42 : 0.56,
-          chromaticAberration: 0.03,
-          saturation: isDark ? 1.25 : 1.35,
-          edgeAbsorption: isDark ? 0.02 : 0.008,
+          fresnelStrength: isDark ? 0.38 : 0.52,
+          chromaticAberration: 0.0,
+          saturation: isDark ? 1.28 : 1.45,
+          edgeAbsorption: isDark ? 0.025 : 0.015,
           shadowElevation: showShadow ? 0.90 : 0.0,
           shadow: showShadow ? baseShadows : const <BoxShadow>[],
+          backerColor: backerColor,
         );
       case SwiftMaterialTier.elevated:
         tuned = LiquidGlassSettings(
           glassColor: isDark
-              ? const Color(0x281E2028)
-              : const Color(0x3AFFFFFF),
-          blur: 12.0,
-          thickness: 11.5,
-          refractiveIndex: 1.30,
+              ? const Color(0x261E2028)
+              : const Color(0x58F8F8F8),
+          blur: 11.5,
+          thickness: 11.0,
+          refractiveIndex: 1.26,
           lightAngle: GlassDefaults.lightAngle,
-          lightIntensity: isDark ? 0.55 : 0.68,
-          ambientStrength: isDark ? 0.10 : 0.16,
-          fresnelStrength: isDark ? 0.60 : 0.74,
-          chromaticAberration: 0.06,
-          saturation: isDark ? 1.30 : 1.42,
-          edgeAbsorption: isDark ? 0.02 : 0.01,
+          lightIntensity: isDark ? 0.46 : 0.60,
+          ambientStrength: isDark ? 0.09 : 0.15,
+          fresnelStrength: isDark ? 0.52 : 0.66,
+          chromaticAberration: 0.0,
+          saturation: isDark ? 1.35 : 1.60,
+          edgeAbsorption: isDark ? 0.03 : 0.02,
           shadowElevation: showShadow ? 1.0 : 0.0,
           shadow: showShadow ? baseShadows : const <BoxShadow>[],
+          backerColor: backerColor,
         );
     }
 
@@ -288,126 +295,156 @@ LiquidGlassSettings buildSwiftMaterialGlassSettings({
   }
 
   /*
-   * 真正的 Apple Liquid Glass 光学配方：低雾度高通透 + 球面折射倒角 + Fresnel 镜面高光 + 微色散。
-   * ultraThin / thin 省去昂贵的双通道 frost，仅保留单通道 blur + 3D 球面折射；
-   * regular / elevated / sidebar 响应 GlassAdaptiveScope.frostEnabled 步进降载。
+   * 对齐 Apple iOS 27 原生校准的 Liquid Glass 光学配方（GlassLensModel.paraxial）：
+   * - 与 GlassThemeData.ios27() 同源的近轴薄棱镜折边 + frostClamp 雾度钳位 + 零色散；
+   * - 暗色模式采用 frostWeight: 1.0（免去额外 frost-weight backdrop pass）与轻度 bodyShade 护读；
+   * - ultraThin / thin 省去昂贵的双通道 frost，仅保留单通道低 blur + 3D 折射；
+   * - regular / elevated / sidebar 响应 GlassAdaptiveScope.frostEnabled 步进降载。
    */
+  const double topLit = math.pi / 2;
+  const double bottomLit = -math.pi / 2;
   LiquidGlassSettings tuned;
   switch (tier) {
     case SwiftMaterialTier.ultraThin:
       tuned = LiquidGlassSettings(
         glassColor: isDark
-            ? const Color(0x14FFFFFF)
-            : const Color(0x22FFFFFF),
-        blur: 3.5,
-        thickness: 24,
-        refractiveIndex: 1.28,
-        lensModel: GlassLensModel.spherical,
-        lightAngle: GlassDefaults.lightAngle,
-        lightIntensity: isDark ? 0.65 : 0.85,
-        ambientStrength: isDark ? 0.06 : 0.14,
-        fresnelStrength: isDark ? 0.55 : 0.68,
+            ? const Color(0x16FFFFFF)
+            : const Color(0x42F8F8F8),
+        blur: 1.8,
+        blurWeight: isDark ? 2.0 : 0.9,
+        thickness: 26,
+        refractiveIndex: 1.22,
+        lensModel: GlassLensModel.paraxial,
+        lightAngle: isDark ? bottomLit : topLit,
+        lightIntensity: 0.0,
+        ambientStrength: 0.0,
+        fresnelStrength: 0.0,
         rimLight: isDark ? 0.85 : 0.90,
-        rimShade: 0.0,
-        chromaticAberration: 0.05,
-        saturation: isDark ? 1.25 : 1.35,
-        edgeAbsorption: isDark ? 0.02 : 0.008,
+        rimShade: 0.65,
+        rimShadeEnds: isDark ? 0.0 : 0.25,
+        bodyShade: isDark ? 0.16 : 0.0,
+        chromaticAberration: 0.0,
+        saturation: isDark ? 1.32 : 1.75,
+        edgeAbsorption: isDark ? 0.03 : 0.025,
         shadowElevation: showShadow ? 0.7 : 0.0,
         shadow: showShadow ? baseShadows : const <BoxShadow>[],
+        backerColor: backerColor,
         sizeAdaptive: true,
       );
     case SwiftMaterialTier.thin:
       tuned = LiquidGlassSettings(
         glassColor: isDark
             ? const Color(0x1AFFFFFF)
-            : const Color(0x28FFFFFF),
-        blur: 4.5,
-        thickness: 26,
-        refractiveIndex: 1.30,
-        lensModel: GlassLensModel.spherical,
-        lightAngle: GlassDefaults.lightAngle,
-        lightIntensity: isDark ? 0.70 : 0.90,
-        ambientStrength: isDark ? 0.08 : 0.15,
-        fresnelStrength: isDark ? 0.60 : 0.72,
-        rimLight: isDark ? 0.90 : 0.95,
-        rimShade: 0.0,
-        chromaticAberration: 0.06,
-        saturation: isDark ? 1.25 : 1.38,
-        edgeAbsorption: isDark ? 0.02 : 0.01,
+            : const Color(0x52F8F8F8),
+        blur: 2.6,
+        blurWeight: isDark ? 2.2 : 0.9,
+        thickness: 28,
+        refractiveIndex: 1.24,
+        lensModel: GlassLensModel.paraxial,
+        lightAngle: isDark ? bottomLit : topLit,
+        lightIntensity: 0.0,
+        ambientStrength: 0.0,
+        fresnelStrength: 0.0,
+        rimLight: isDark ? 0.95 : 0.95,
+        rimShade: 0.75,
+        rimShadeEnds: isDark ? 0.0 : 0.28,
+        bodyShade: isDark ? 0.20 : 0.0,
+        chromaticAberration: 0.0,
+        saturation: isDark ? 1.35 : 1.85,
+        edgeAbsorption: isDark ? 0.032 : 0.028,
         shadowElevation: showShadow ? 0.8 : 0.0,
         shadow: showShadow ? baseShadows : const <BoxShadow>[],
+        backerColor: backerColor,
         sizeAdaptive: true,
       );
     case SwiftMaterialTier.regular:
       tuned = LiquidGlassSettings(
         glassColor: isDark
             ? const Color(0x1EFFFFFF)
-            : const Color(0x2EFFFFFF),
-        blur: frostEnabled ? 4.0 : 5.5,
-        frost: frostEnabled ? 2.0 : 0.0,
-        frostOpacity: frostEnabled ? 0.22 : 0.0,
-        thickness: 28,
-        refractiveIndex: 1.32,
-        lensModel: GlassLensModel.spherical,
-        lightAngle: GlassDefaults.lightAngle,
-        lightIntensity: isDark ? 0.75 : 0.95,
-        ambientStrength: isDark ? 0.08 : 0.16,
-        fresnelStrength: isDark ? 0.62 : 0.75,
-        rimLight: isDark ? 0.95 : 1.0,
-        rimShade: 0.0,
-        chromaticAberration: 0.06,
-        saturation: isDark ? 1.28 : 1.40,
-        edgeAbsorption: isDark ? 0.02 : 0.01,
+            : const Color(0x6AF8F8F8),
+        blur: frostEnabled ? 0.8 : 3.2,
+        blurWeight: isDark ? 2.4 : 0.85,
+        frost: frostEnabled ? 5.0 : 0.0,
+        frostOpacity: frostEnabled ? 0.42 : 0.0,
+        frostClamp: isDark ? -0.45 : 0.38,
+        frostWeight: isDark ? 1.0 : 1.6,
+        thickness: 30,
+        refractiveIndex: 1.24,
+        lensModel: GlassLensModel.paraxial,
+        lightAngle: isDark ? bottomLit : topLit,
+        lightIntensity: 0.0,
+        ambientStrength: 0.0,
+        fresnelStrength: 0.0,
+        rimLight: isDark ? 1.05 : 1.0,
+        rimShade: 0.85,
+        rimShadeEnds: isDark ? 0.0 : 0.30,
+        bodyShade: isDark ? 0.24 : 0.0,
+        chromaticAberration: 0.0,
+        saturation: isDark ? 1.38 : 1.95,
+        edgeAbsorption: isDark ? 0.035 : 0.032,
         shadowElevation: showShadow ? 0.85 : 0.0,
         shadow: showShadow ? baseShadows : const <BoxShadow>[],
+        backerColor: backerColor,
         sizeAdaptive: true,
       );
     case SwiftMaterialTier.sidebar:
       tuned = LiquidGlassSettings(
         glassColor: isDark
-            ? const Color(0x261A1B22)
-            : const Color(0x52FFFFFF),
-        blur: frostEnabled ? 7.0 : 10.0,
-        frost: frostEnabled ? 5.0 : 0.0,
-        frostOpacity: frostEnabled ? 0.36 : 0.0,
-        thickness: 24,
-        refractiveIndex: 1.24,
-        lensModel: GlassLensModel.spherical,
-        lightAngle: GlassDefaults.lightAngle,
-        lightIntensity: isDark ? 0.55 : 0.78,
-        ambientStrength: isDark ? 0.08 : 0.18,
-        fresnelStrength: isDark ? 0.45 : 0.58,
-        rimLight: isDark ? 0.75 : 0.92,
-        rimShade: 0.0,
-        chromaticAberration: 0.03,
-        saturation: isDark ? 1.25 : 1.35,
-        edgeAbsorption: isDark ? 0.02 : 0.008,
+            ? const Color(0x281A1B22)
+            : const Color(0x78F8F8F8),
+        blur: frostEnabled ? 1.4 : 5.0,
+        blurWeight: isDark ? 2.4 : 0.85,
+        frost: frostEnabled ? 7.5 : 0.0,
+        frostOpacity: frostEnabled ? 0.50 : 0.0,
+        frostClamp: isDark ? -0.45 : 0.40,
+        frostWeight: isDark ? 1.0 : 1.8,
+        thickness: 28,
+        refractiveIndex: 1.22,
+        lensModel: GlassLensModel.paraxial,
+        lightAngle: isDark ? bottomLit : topLit,
+        lightIntensity: 0.0,
+        ambientStrength: 0.0,
+        fresnelStrength: 0.0,
+        rimLight: isDark ? 0.90 : 0.95,
+        rimShade: 0.80,
+        rimShadeEnds: isDark ? 0.0 : 0.25,
+        bodyShade: isDark ? 0.28 : 0.0,
+        chromaticAberration: 0.0,
+        saturation: isDark ? 1.32 : 1.80,
+        edgeAbsorption: isDark ? 0.032 : 0.028,
         shadowElevation: showShadow ? 0.90 : 0.0,
         shadow: showShadow ? baseShadows : const <BoxShadow>[],
+        backerColor: backerColor,
         sizeAdaptive: true,
       );
     case SwiftMaterialTier.elevated:
       tuned = LiquidGlassSettings(
         glassColor: isDark
-            ? const Color(0x241E2028)
-            : const Color(0x36FFFFFF),
-        blur: frostEnabled ? 4.5 : 6.0,
-        frost: frostEnabled ? 2.0 : 0.0,
-        frostOpacity: frostEnabled ? 0.20 : 0.0,
+            ? const Color(0x221E2028)
+            : const Color(0x7AF8F8F8),
+        blur: frostEnabled ? 0.6 : 3.5,
+        blurWeight: isDark ? 2.5 : 0.8,
+        frost: frostEnabled ? 6.5 : 0.0,
+        frostOpacity: frostEnabled ? 0.46 : 0.0,
+        frostClamp: isDark ? -0.45 : 0.40,
+        frostWeight: isDark ? 1.0 : 1.8,
         thickness: 32,
-        refractiveIndex: 1.34,
-        lensModel: GlassLensModel.spherical,
-        lightAngle: GlassDefaults.lightAngle,
-        lightIntensity: isDark ? 0.80 : 1.05,
-        ambientStrength: isDark ? 0.10 : 0.18,
-        fresnelStrength: isDark ? 0.65 : 0.78,
-        rimLight: isDark ? 1.0 : 1.05,
-        rimShade: 0.0,
-        chromaticAberration: 0.08,
-        saturation: isDark ? 1.30 : 1.45,
-        edgeAbsorption: isDark ? 0.02 : 0.01,
+        refractiveIndex: 1.24,
+        lensModel: GlassLensModel.paraxial,
+        lightAngle: isDark ? bottomLit : topLit,
+        lightIntensity: 0.0,
+        ambientStrength: 0.0,
+        fresnelStrength: 0.0,
+        rimLight: isDark ? 1.12 : 1.0,
+        rimShade: 0.92,
+        rimShadeEnds: isDark ? 0.0 : 0.30,
+        bodyShade: isDark ? 0.26 : 0.0,
+        chromaticAberration: 0.0,
+        saturation: isDark ? 1.40 : 2.05,
+        edgeAbsorption: isDark ? 0.035 : 0.035,
         shadowElevation: showShadow ? 1.0 : 0.0,
         shadow: showShadow ? baseShadows : const <BoxShadow>[],
+        backerColor: backerColor,
         sizeAdaptive: true,
       );
   }
@@ -428,6 +465,7 @@ class SwiftGlassLayer extends StatelessWidget {
   final SwiftMaterialTier tier;
   final bool showShadow;
   final double blendAmount;
+  final Color? backerColor;
 
   const SwiftGlassLayer({
     super.key,
@@ -435,6 +473,7 @@ class SwiftGlassLayer extends StatelessWidget {
     this.tier = SwiftMaterialTier.elevated,
     this.showShadow = true,
     this.blendAmount = 0.0,
+    this.backerColor,
   });
 
   @override
@@ -449,6 +488,7 @@ class SwiftGlassLayer extends StatelessWidget {
       quality: glassQuality,
       showShadow: showShadow,
       frostEnabled: frostEnabled,
+      backerColor: backerColor,
     );
 
     return AdaptiveLiquidGlassLayer(
@@ -484,8 +524,10 @@ class SwiftMaterialSurface extends StatefulWidget {
   final bool showShadow;
   final bool? useOwnLayer;
   final Color? colorOverride;
+  final Color? backerColor;
   final Color? borderColorOverride;
   final double borderWidth;
+  final EdgeInsets clipExpansion;
 
   const SwiftMaterialSurface({
     super.key,
@@ -500,8 +542,10 @@ class SwiftMaterialSurface extends StatefulWidget {
     this.showShadow = false,
     this.useOwnLayer,
     this.colorOverride,
+    this.backerColor,
     this.borderColorOverride,
     this.borderWidth = 0.75,
+    this.clipExpansion = EdgeInsets.zero,
   });
 
   @override
@@ -516,10 +560,30 @@ class _SwiftMaterialSurfaceState extends State<SwiftMaterialSurface> {
    */
   final GlobalKey _contentKey = GlobalKey();
 
-  double _resolveScalarRadius(BuildContext context) {
-    if (widget.borderRadius == null) return widget.radius;
+  LiquidShape _resolveLiquidShape(BuildContext context) {
+    if (widget.borderRadius == null) {
+      return widget.radius >= 900
+          ? const LiquidRoundedSuperellipse(
+              borderRadius: GlassDefaults.capsuleRadius,
+            )
+          : LiquidRoundedSuperellipse(borderRadius: widget.radius);
+    }
     final resolved = widget.borderRadius!.resolve(Directionality.of(context));
-    return resolved.topLeft.x;
+    final topRadius = math.max(resolved.topLeft.x, resolved.topRight.x);
+    final bottomRadius =
+        math.max(resolved.bottomLeft.x, resolved.bottomRight.x);
+    if ((topRadius - bottomRadius).abs() > 0.01) {
+      return LiquidVerticalRoundedSuperellipse(
+        topRadius: topRadius >= 900 ? GlassDefaults.capsuleRadius : topRadius,
+        bottomRadius:
+            bottomRadius >= 900 ? GlassDefaults.capsuleRadius : bottomRadius,
+      );
+    }
+    return topRadius >= 900
+        ? const LiquidRoundedSuperellipse(
+            borderRadius: GlassDefaults.capsuleRadius,
+          )
+        : LiquidRoundedSuperellipse(borderRadius: topRadius);
   }
 
   @override
@@ -527,7 +591,6 @@ class _SwiftMaterialSurfaceState extends State<SwiftMaterialSurface> {
     final isDark = SwiftColors.isDark(context);
     final effectiveBorderRadius =
         widget.borderRadius ?? BorderRadius.circular(widget.radius);
-    final scalarRadius = _resolveScalarRadius(context);
     final Widget keyedChild = KeyedSubtree(
       key: _contentKey,
       child: widget.child,
@@ -563,33 +626,42 @@ class _SwiftMaterialSurfaceState extends State<SwiftMaterialSurface> {
       return result;
     }
 
-    // 全宽直角条（radius == 0）：走轻量 Vibrancy BackdropFilter 避免倒角折边
-    if (scalarRadius <= 0 && widget.borderRadius == null) {
-      final fillColor =
-          widget.colorOverride ?? SwiftColors.materialFill(context, widget.tier);
+    // 全宽直角条（radius == 0）：走轻量 Vibrancy BackdropFilter 避免倒角折边，
+    // 并在系统开启「减弱透明度」时自动退化为高不透明度表面。
+    if (widget.radius <= 0 && widget.borderRadius == null) {
+      final reduceTransparency =
+          GlassAccessibilityData.of(context).reduceTransparency;
+      final fillColor = reduceTransparency
+          ? (widget.tier == SwiftMaterialTier.sidebar
+              ? SwiftColors.sidebarOpaque(context)
+              : SwiftColors.elevatedOpaque(context))
+          : (widget.colorOverride ??
+              SwiftColors.materialFill(context, widget.tier));
       final sigma = SwiftColors.materialBlurSigma(context, widget.tier);
-      Widget bar = ClipRect(
-        child: BackdropFilter(
-          filter: buildSwiftGlassFilter(sigma, isDark: isDark),
-          child: Container(
-            padding: widget.padding,
-            color: fillColor,
-            child: keyedChild,
-          ),
-        ),
-      );
+      Widget bar = reduceTransparency
+          ? Container(
+              padding: widget.padding,
+              color: fillColor,
+              child: keyedChild,
+            )
+          : ClipRect(
+              child: BackdropFilter(
+                filter: buildSwiftGlassFilter(sigma, isDark: isDark),
+                child: Container(
+                  padding: widget.padding,
+                  color: fillColor,
+                  child: keyedChild,
+                ),
+              ),
+            );
       if (widget.margin != null) {
         bar = Padding(padding: widget.margin!, child: bar);
       }
       return bar;
     }
 
-    // 核心：iOS 27 真实着色器 Liquid Glass 表面
-    final LiquidShape shape = scalarRadius >= 900
-        ? const LiquidRoundedSuperellipse(
-            borderRadius: GlassDefaults.capsuleRadius,
-          )
-        : LiquidRoundedSuperellipse(borderRadius: scalarRadius);
+    // 核心：iOS 27 真实着色器 Liquid Glass 表面（支持对称与非对称顶部圆角超椭圆）
+    final LiquidShape shape = _resolveLiquidShape(context);
 
     /*
      * 保持子树结构恒定，避免 borderColorOverride 或 padding 在聚焦/失焦等状态切换时
@@ -623,22 +695,46 @@ class _SwiftMaterialSurfaceState extends State<SwiftMaterialSurface> {
     final canShareLayer = sharedScope != null &&
         sharedScope.tier == widget.tier &&
         sharedScope.showShadow == widget.showShadow &&
-        widget.colorOverride == null;
+        widget.colorOverride == null &&
+        widget.backerColor == null;
+    final settings = buildSwiftMaterialGlassSettings(
+      isDark: isDark,
+      tier: widget.tier,
+      quality: glassQuality,
+      showShadow: widget.showShadow,
+      frostEnabled: frostEnabled,
+      colorOverride: widget.colorOverride,
+      backerColor: widget.backerColor,
+    );
+
+    /*
+     * 嵌套在父级液态玻璃表面内部（SwiftGlassScope == true）且未显式要求独立层的子玻璃控件，
+     * 自动走 AdaptiveGlass.vibrancy（对齐 UIKit UIVibrancyEffect）：保留半透明填充与镜面高光，
+     * 彻底避免双层 BackdropFilter 递归采样导致的 GPU tile-memory 抖动与视觉发脏。
+     */
+    final useNestedVibrancy =
+        widget.useOwnLayer == null && !canShareLayer && SwiftGlassScope.of(context);
+    if (useNestedVibrancy) {
+      Widget nested = AdaptiveGlass.vibrancy(
+        shape: shape,
+        settings: settings,
+        child: content,
+      );
+      if (widget.margin != null) {
+        nested = Padding(padding: widget.margin!, child: nested);
+      }
+      return nested;
+    }
+
     final effectiveUseOwnLayer = widget.useOwnLayer ?? !canShareLayer;
 
     Widget glass = AdaptiveGlass(
       shape: shape,
-      settings: buildSwiftMaterialGlassSettings(
-        isDark: isDark,
-        tier: widget.tier,
-        quality: glassQuality,
-        showShadow: widget.showShadow,
-        frostEnabled: frostEnabled,
-        colorOverride: widget.colorOverride,
-      ),
+      settings: settings,
       quality: glassQuality,
       useOwnLayer: effectiveUseOwnLayer,
       clipBehavior: Clip.antiAlias,
+      clipExpansion: widget.clipExpansion,
       allowElevation: widget.tier == SwiftMaterialTier.elevated,
       child: content,
     );

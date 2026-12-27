@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../motion/swift_haptics.dart';
 import '../motion/swift_spring.dart';
@@ -176,6 +177,7 @@ class _SwiftToastOverlay extends StatefulWidget {
 class _SwiftToastOverlayState extends State<_SwiftToastOverlay>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
+  late final _ClampedToastAnimation _materializeAnimation;
   Timer? _dismissTimer;
   bool _dismissing = false;
 
@@ -183,6 +185,10 @@ class _SwiftToastOverlayState extends State<_SwiftToastOverlay>
   void initState() {
     super.initState();
     _controller = AnimationController.unbounded(vsync: this, value: 0.0);
+    _materializeAnimation = _ClampedToastAnimation(
+      parent: _controller,
+      isReversing: () => _dismissing,
+    );
     widget.onRegisterDismiss(_dismissImmediately);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -257,18 +263,19 @@ class _SwiftToastOverlayState extends State<_SwiftToastOverlay>
             animation: _controller,
             builder: (context, child) {
               final value = _controller.value;
-              final opacity = value.clamp(0.0, 1.0);
               final dy = (1.0 - value) * -14.0;
               final scale = 0.94 + 0.06 * value.clamp(0.0, 1.08);
-              return Opacity(
-                opacity: opacity,
-                child: Transform.translate(
-                  offset: Offset(0, dy),
-                  child: Transform.scale(scale: scale, child: child),
-                ),
+              return Transform.translate(
+                offset: Offset(0, dy),
+                child: Transform.scale(scale: scale, child: child),
               );
             },
-            child: ConstrainedBox(
+            child: GlassMaterializeTransition(
+              animation: _materializeAnimation,
+              alignment: Alignment.topCenter,
+              scaleFrom: 1.0,
+              contentSigma: 3.5,
+              child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 380),
               child: SwiftMaterialSurface(
                 key: const ValueKey('swift_toast_pill'),
@@ -301,9 +308,33 @@ class _SwiftToastOverlayState extends State<_SwiftToastOverlay>
                 ),
               ),
             ),
+            ),
           ),
         ),
       ),
     );
+  }
+}
+
+class _ClampedToastAnimation extends Animation<double>
+    with AnimationWithParentMixin<double> {
+  _ClampedToastAnimation({
+    required this.parent,
+    required this.isReversing,
+  });
+
+  @override
+  final Animation<double> parent;
+  final bool Function() isReversing;
+
+  @override
+  double get value => parent.value.clamp(0.0, 1.0);
+
+  @override
+  AnimationStatus get status {
+    if (isReversing()) {
+      return value <= 0.0 ? AnimationStatus.dismissed : AnimationStatus.reverse;
+    }
+    return value >= 1.0 ? AnimationStatus.completed : AnimationStatus.forward;
   }
 }

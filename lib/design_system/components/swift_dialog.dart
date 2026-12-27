@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../motion/swift_haptics.dart';
 import '../motion/swift_spring.dart';
@@ -374,16 +375,20 @@ class SwiftGlassNavigationBar extends StatelessWidget
           padding: EdgeInsets.fromLTRB(12, topPadding + 6, 12, 6),
           child: SizedBox(
             height: 42.0,
-            child: IconTheme.merge(
-              data: IconThemeData(
-                color: SwiftColors.label(context),
-                size: 20,
-              ),
-              child: NavigationToolbar(
-                leading: leadingSlot,
-                middle: middleSlot,
-                trailing: trailingSlot,
-                middleSpacing: 8,
+            child: SwiftGlassLayer(
+              tier: SwiftMaterialTier.elevated,
+              showShadow: true,
+              child: IconTheme.merge(
+                data: IconThemeData(
+                  color: SwiftColors.label(context),
+                  size: 20,
+                ),
+                child: NavigationToolbar(
+                  leading: leadingSlot,
+                  middle: middleSlot,
+                  trailing: trailingSlot,
+                  middleSpacing: 8,
+                ),
               ),
             ),
           ),
@@ -666,22 +671,22 @@ class _SwiftAlertOverlayState extends State<_SwiftAlertOverlay>
               builder: (context, child) {
                 final reversing =
                     widget.routeAnimation.status == AnimationStatus.reverse;
-                final double opacity;
                 final double scale;
                 if (reversing) {
-                  opacity = Curves.easeOut.transform(widget.routeAnimation.value);
+                  final opacity =
+                      Curves.easeOut.transform(widget.routeAnimation.value);
                   scale = 0.96 + 0.04 * opacity;
                 } else {
                   final p = _springController.value;
-                  opacity = p.clamp(0.0, 1.0);
                   scale = 0.92 + 0.08 * p;
                 }
-                return Opacity(
-                  opacity: opacity,
-                  child: Transform.scale(scale: scale, child: child),
-                );
+                return Transform.scale(scale: scale, child: child);
               },
-              child: ConstrainedBox(
+              child: GlassMaterializeTransition(
+                animation: widget.routeAnimation,
+                scaleFrom: 1.0,
+                contentSigma: 4.5,
+                child: ConstrainedBox(
                 constraints: BoxConstraints(
                   maxWidth: alertWidth,
                   maxHeight:
@@ -764,6 +769,7 @@ class _SwiftAlertOverlayState extends State<_SwiftAlertOverlay>
                     ),
                   ),
                 ),
+              ),
               ),
             ),
           ),
@@ -1033,20 +1039,24 @@ class _SwiftActionSheetOverlayState extends State<_SwiftActionSheetOverlay>
                     final progress = reversing
                         ? Curves.easeIn.transform(widget.routeAnimation.value)
                         : _springController.value;
-                    final opacity = progress.clamp(0.0, 1.0);
                     final dy = (1.0 - progress) * 44.0;
-                    return Opacity(
-                      opacity: opacity,
-                      child: Transform.translate(
-                        offset: Offset(0, dy),
-                        child: child,
-                      ),
+                    return Transform.translate(
+                      offset: Offset(0, dy),
+                      child: child,
                     );
                   },
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
+                  child: GlassMaterializeTransition(
+                    animation: widget.routeAnimation,
+                    alignment: Alignment.bottomCenter,
+                    scaleFrom: 1.0,
+                    contentSigma: 4.0,
+                    child: SwiftGlassLayer(
+                      tier: SwiftMaterialTier.elevated,
+                      showShadow: true,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
                       SwiftMaterialSurface(
                         tier: SwiftMaterialTier.elevated,
                         radius: 30,
@@ -1166,6 +1176,8 @@ class _SwiftActionSheetOverlayState extends State<_SwiftActionSheetOverlay>
                         ),
                       ],
                     ],
+                  ),
+                  ),
                   ),
                 ),
               ),

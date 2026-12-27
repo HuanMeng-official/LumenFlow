@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../motion/swift_haptics.dart';
 import '../motion/swift_spring.dart';
@@ -229,18 +230,19 @@ class _SwiftPopoverOverlayState extends State<_SwiftPopoverOverlay>
                       ? Curves.easeIn.transform(routeVal)
                       : _springController.value;
                   final scale = 0.90 + 0.10 * progress;
-                  final opacity = progress.clamp(0.0, 1.0);
 
-                  return Opacity(
-                    opacity: opacity,
-                    child: Transform.scale(
-                      scale: scale,
-                      alignment: widget.origin,
-                      child: child,
-                    ),
+                  return Transform.scale(
+                    scale: scale,
+                    alignment: widget.origin,
+                    child: child,
                   );
                 },
-                child: ConstrainedBox(
+                child: GlassMaterializeTransition(
+                  animation: widget.routeAnimation,
+                  alignment: widget.origin,
+                  scaleFrom: 1.0,
+                  contentSigma: 4.0,
+                  child: ConstrainedBox(
                   constraints: BoxConstraints(maxHeight: widget.maxHeight),
                   child: SwiftMaterialSurface(
                     tier: SwiftMaterialTier.elevated,
@@ -279,6 +281,7 @@ class _SwiftPopoverOverlayState extends State<_SwiftPopoverOverlay>
                     ),
                   ),
                 ),
+              ),
               ),
             ),
           ],
