@@ -12,7 +12,6 @@ import '../models/attachment.dart';
 import '../models/prompt_preset.dart';
 import '../utils/app_theme.dart';
 import '../utils/platform_utils.dart';
-import 'desktop/desktop_popover.dart';
 import 'preset_avatar.dart';
 import 'attachment_preview_chip.dart';
 import 'preset_unavailable_dialog.dart';
@@ -221,63 +220,67 @@ class _ChatInputState extends State<ChatInput> {
     }
   }
 
+  void _handlePresetTap(AppLocalizations l10n, PromptPreset preset) {
+    if (preset.isBroken) {
+      showSwiftAlertDialog<void>(
+        context: context,
+        title: preset.name,
+        message: l10n.presetBrokenReason(
+          preset.brokenReason ?? l10n.presetBrokenLabel,
+        ),
+        actions: [
+          SwiftDialogAction(
+            label: l10n.ok,
+            isDefault: true,
+            onPressed: () => Navigator.pop(context),
+          ),
+        ],
+      );
+      return;
+    }
+    widget.onPresetSelected?.call(preset.id);
+    if (!widget.promptPresetEnabled) {
+      widget.onPromptPresetEnabledChanged?.call(true);
+    }
+  }
+
+  List<SwiftPopoverItem> _buildPresetPopoverItems(AppLocalizations l10n) {
+    return [
+      for (final preset in widget.presets)
+        SwiftPopoverItem(
+          label: preset.isBroken
+              ? '${preset.name} (${l10n.presetBrokenLabel})'
+              : preset.name,
+          icon: preset.isBroken
+              ? CupertinoIcons.exclamationmark_triangle
+              : CupertinoIcons.person_fill,
+          selected:
+              widget.promptPresetEnabled && widget.currentPresetId == preset.id,
+          onTap: () => _handlePresetTap(l10n, preset),
+        ),
+      if (widget.promptPresetEnabled)
+        SwiftPopoverItem(
+          label: l10n.closePresetMode,
+          icon: CupertinoIcons.xmark_circle,
+          isDestructive: true,
+          isDividerBefore: true,
+          onTap: () => widget.onPromptPresetEnabledChanged?.call(false),
+        ),
+    ];
+  }
+
   // 显示预设提示词选择菜单
   void _showPresetMenu({BuildContext? anchorContext}) {
     if (!widget.enabled || widget.presets.isEmpty) return;
 
     final l10n = AppLocalizations.of(context)!;
-    void handlePresetTap(PromptPreset preset) {
-      if (preset.isBroken) {
-        showSwiftAlertDialog<void>(
-          context: context,
-          title: preset.name,
-          message: l10n.presetBrokenReason(
-            preset.brokenReason ?? l10n.presetBrokenLabel,
-          ),
-          actions: [
-            SwiftDialogAction(
-              label: l10n.ok,
-              isDefault: true,
-              onPressed: () => Navigator.pop(context),
-            ),
-          ],
-        );
-        return;
-      }
-      widget.onPresetSelected?.call(preset.id);
-      if (!widget.promptPresetEnabled) {
-        widget.onPromptPresetEnabledChanged?.call(true);
-      }
-    }
 
     if (anchorContext != null && useWideLayout(MediaQuery.sizeOf(context))) {
-      showDesktopPopoverMenu(
+      showSwiftPopoverMenu(
         anchorContext: anchorContext,
         preferAbove: true,
         width: 260,
-        items: [
-          for (final preset in widget.presets)
-            DesktopPopoverItem(
-              label: preset.isBroken
-                  ? '${preset.name} (${l10n.presetBrokenLabel})'
-                  : preset.name,
-              icon: preset.isBroken
-                  ? CupertinoIcons.exclamationmark_triangle
-                  : CupertinoIcons.person_fill,
-              selected:
-                  widget.promptPresetEnabled &&
-                  widget.currentPresetId == preset.id,
-              onTap: () => handlePresetTap(preset),
-            ),
-          if (widget.promptPresetEnabled)
-            DesktopPopoverItem(
-              label: l10n.closePresetMode,
-              icon: CupertinoIcons.xmark_circle,
-              isDestructive: true,
-              isDividerBefore: true,
-              onTap: () => widget.onPromptPresetEnabledChanged?.call(false),
-            ),
-        ],
+        items: _buildPresetPopoverItems(l10n),
       );
       return;
     }
@@ -292,7 +295,7 @@ class _ChatInputState extends State<ChatInput> {
           SwiftActionSheetAction(
             onPressed: () {
               Navigator.pop(context);
-              handlePresetTap(preset);
+              _handlePresetTap(l10n, preset);
             },
             child: Row(
               children: [
@@ -700,10 +703,8 @@ class _ChatInputState extends State<ChatInput> {
                                       onPressed:
                                           widget.enabled ? _pickFile : null,
                                       pressedScale: 0.90,
-                                      radius: SwiftRadius.concentric(
-                                        SwiftRadius.lg,
-                                        7,
-                                      ),
+                                      // 与外层 radius: 26、左右边距 10 严格同心（26 - 10 = 16）
+                                      radius: SwiftRadius.concentric(26, 10),
                                       backgroundColor: SwiftColors.fill(context),
                                       enableHaptic: true,
                                       child: SizedBox(
@@ -970,7 +971,7 @@ class _ChatInputState extends State<ChatInput> {
           ? () => widget.onThinkingModeChanged!(!widget.thinkingMode)
           : null,
       pressedScale: 0.94,
-      radius: SwiftRadius.concentric(SwiftRadius.lg, 7),
+      radius: SwiftRadius.concentric(26, 10),
       backgroundColor:
           active ? SwiftColors.accentFill(context) : SwiftColors.fillSoft(context),
       enableHaptic: true,
@@ -980,7 +981,11 @@ class _ChatInputState extends State<ChatInput> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(CupertinoIcons.lightbulb, size: 14.5, color: fgColor),
+            Icon(
+              active ? CupertinoIcons.lightbulb_fill : CupertinoIcons.lightbulb,
+              size: 14.5,
+              color: fgColor,
+            ),
             const SizedBox(width: 5),
             Text(
               l10n.deepThinking,
@@ -1019,13 +1024,11 @@ class _ChatInputState extends State<ChatInput> {
             : _getPresetName(widget.currentPresetId))
         : l10n.rolePlay;
 
-    return Builder(
-      builder: (pillContext) => SwiftPressable(
-        onPressed: widget.enabled
-            ? () => _showPresetMenu(anchorContext: pillContext)
-            : null,
+    Widget buildPill(VoidCallback? onPressed) {
+      return SwiftPressable(
+        onPressed: onPressed,
         pressedScale: 0.95,
-        radius: SwiftRadius.concentric(SwiftRadius.lg, 7),
+        radius: SwiftRadius.concentric(26, 10),
         backgroundColor: bgColor,
         enableHaptic: true,
         padding: const EdgeInsets.symmetric(horizontal: 11),
@@ -1057,6 +1060,23 @@ class _ChatInputState extends State<ChatInput> {
             ),
           ),
         ),
+      );
+    }
+
+    if (widget.enabled &&
+        widget.presets.isNotEmpty &&
+        useWideLayout(MediaQuery.sizeOf(context))) {
+      return SwiftGlassMenu(
+        width: 260,
+        alignment: GlassMenuAlignment.bottomLeft,
+        items: _buildPresetPopoverItems(l10n),
+        triggerBuilder: (_, toggle) => buildPill(toggle),
+      );
+    }
+
+    return Builder(
+      builder: (pillContext) => buildPill(
+        widget.enabled ? () => _showPresetMenu(anchorContext: pillContext) : null,
       ),
     );
   }

@@ -206,83 +206,120 @@ class _DesktopSettingsScreenState extends State<DesktopSettingsScreen> {
             ),
           ),
           Expanded(
-            child: ListView.builder(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(10, 2, 10, 14),
-              itemCount: items.length,
-              itemBuilder: (context, index) {
-                final item = items[index];
-                final selected = item.category == _selected;
-                final selectedBg = isDark
-                    ? SwiftColors.accent(context).withValues(alpha: 0.24)
-                    : SwiftColors.accent(context).withValues(alpha: 0.14);
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: SwiftPressable(
-                    onPressed: () {
-                      if (_selected != item.category) {
-                        setState(() => _selected = item.category);
-                      }
-                    },
-                    radius: 11,
-                    pressedScale: 0.98,
-                    backgroundColor:
-                        selected ? selectedBg : CupertinoColors.transparent,
-                    hoverColor:
-                        selected ? selectedBg : SwiftColors.hoverFill(context),
-                    borderSide: selected
-                        ? BorderSide(
-                            color: SwiftColors.accent(context)
-                                .withValues(alpha: isDark ? 0.36 : 0.22),
-                            width: 0.5,
-                          )
-                        : null,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 9,
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 26,
-                          height: 26,
-                          decoration: SwiftShape.decoration(
-                            radius: 7.5,
-                            color: item.badgeColor,
-                            shadows: [
-                              BoxShadow(
-                                color: item.badgeColor.withValues(alpha: 0.28),
-                                blurRadius: 6,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: Icon(
-                            item.icon,
-                            size: 14,
-                            color: CupertinoColors.white,
-                          ),
-                        ),
-                        const SizedBox(width: 11),
-                        Expanded(
-                          child: Text(
-                            item.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: SwiftTypography.subheadline(
-                              context,
-                              color: selected
-                                  ? SwiftColors.accent(context)
-                                  : SwiftColors.label(context),
-                              weight:
-                                  selected ? FontWeight.w600 : FontWeight.w500,
+              child: Builder(
+                builder: (context) {
+                  const double itemHeight = 44.0;
+                  const double itemGap = 4.0;
+                  const double itemStride = itemHeight + itemGap;
+                  final selectedIndex = items
+                      .indexWhere((e) => e.category == _selected)
+                      .clamp(0, items.length - 1);
+                  final pillColor = isDark
+                      ? const Color(0x22FFFFFF)
+                      : const Color(0x16000000);
+                  final hoverColor = isDark
+                      ? const Color(0x12FFFFFF)
+                      : const Color(0x0B000000);
+
+                  return Stack(
+                    children: [
+                      AnimatedPositioned(
+                        left: 0,
+                        right: 0,
+                        top: selectedIndex * itemStride,
+                        height: itemHeight,
+                        duration: reduced
+                            ? Duration.zero
+                            : const Duration(milliseconds: 240),
+                        curve: Curves.easeOutCubic,
+                        child: IgnorePointer(
+                          child: DecoratedBox(
+                            decoration: ShapeDecoration(
+                              color: pillColor,
+                              shape: const StadiumBorder(),
                             ),
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                );
-              },
+                      ),
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (var i = 0; i < items.length; i++)
+                            Padding(
+                              padding: EdgeInsets.only(
+                                bottom: i == items.length - 1 ? 0 : itemGap,
+                              ),
+                              child: SizedBox(
+                                height: itemHeight,
+                                child: SwiftPressable(
+                                  onPressed: () {
+                                    if (_selected != items[i].category) {
+                                      setState(
+                                        () => _selected = items[i].category,
+                                      );
+                                    }
+                                  },
+                                  radius: SwiftRadius.pill,
+                                  pressedScale: 0.98,
+                                  backgroundColor: CupertinoColors.transparent,
+                                  hoverColor: items[i].category == _selected
+                                      ? CupertinoColors.transparent
+                                      : hoverColor,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        width: 26,
+                                        height: 26,
+                                        decoration: SwiftShape.decoration(
+                                          radius: 7.5,
+                                          color: items[i].badgeColor,
+                                          shadows: [
+                                            BoxShadow(
+                                              color: items[i].badgeColor
+                                                  .withValues(alpha: 0.24),
+                                              blurRadius: 6,
+                                              offset: const Offset(0, 2),
+                                            ),
+                                          ],
+                                        ),
+                                        child: Icon(
+                                          items[i].icon,
+                                          size: 14,
+                                          color: CupertinoColors.white,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 11),
+                                      Expanded(
+                                        child: Text(
+                                          items[i].label,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: SwiftTypography.subheadline(
+                                            context,
+                                            color: SwiftColors.label(context),
+                                            weight:
+                                                items[i].category == _selected
+                                                    ? FontWeight.w600
+                                                    : FontWeight.w500,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         ],

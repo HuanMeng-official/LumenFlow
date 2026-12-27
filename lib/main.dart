@@ -145,8 +145,11 @@ Future<void> _warmUpLiquidGlass(SettingsService settingsService) async {
     }
   }
   try {
+    // 桌面端（Windows / Linux）已在首帧上屏后异步预热，显式启用 always 同步预热
+    // blendedGeometry / liquidGlassRender，确保瞬态 GlassMenu 首次点击即可呈现
+    // 完整的双水滴 SDF Metaball 剥离动画而无首帧编译卡顿。
     await LiquidGlassWidgets.initialize(
-      warmUpMode: enableDesktopPremium
+      warmUpMode: (isDesktopAngleGlassPlatform || enableDesktopPremium)
           ? GlassWarmUpMode.always
           : GlassWarmUpMode.auto,
       enablePerformanceMonitor: false,

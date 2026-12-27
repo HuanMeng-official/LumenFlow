@@ -664,7 +664,6 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
               title: l10n.availableModels,
               children: [
                 SwiftPressable(
-                  key: _defaultModelAnchorKey,
                   onPressed: () => _pickDefaultModel(selected),
                   pressedScale: 0.992,
                   radius: 0,
@@ -685,31 +684,35 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                       ),
                       const SizedBox(width: 16),
                       Expanded(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            Flexible(
-                              child: Text(
-                                selected.defaultModel.isEmpty
-                                    ? l10n.noModelSelected
-                                    : selected.defaultModel,
-                                textAlign: TextAlign.right,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: SwiftTypography.subheadline(
-                                  context,
-                                  color: SwiftColors.accent(context),
-                                  weight: FontWeight.w500,
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: Row(
+                            key: _defaultModelAnchorKey,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  selected.defaultModel.isEmpty
+                                      ? l10n.noModelSelected
+                                      : selected.defaultModel,
+                                  textAlign: TextAlign.right,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: SwiftTypography.subheadline(
+                                    context,
+                                    color: SwiftColors.label(context),
+                                    weight: FontWeight.w500,
+                                  ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 4),
-                            Icon(
-                              CupertinoIcons.chevron_up_chevron_down,
-                              size: 14,
-                              color: SwiftColors.labelSecondary(context),
-                            ),
-                          ],
+                              const SizedBox(width: 4),
+                              Icon(
+                                CupertinoIcons.chevron_up_chevron_down,
+                                size: 14,
+                                color: SwiftColors.labelSecondary(context),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ],

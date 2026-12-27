@@ -11,6 +11,11 @@ import 'swift_material_surface.dart';
 import 'swift_pressable.dart';
 
 /// 通用连续曲率超椭圆卡片容器（带 0.5px 暗色镜面高光描边 / 亮色发丝边）。
+///
+/// 在 Liquid Glass 作用域（[SwiftGlassScope]）内遵循「写字台玻璃板扁平化」原则：
+/// - 不可点击的只读卡片（onPressed == null 且未显式指定 color / borderColor）默认压扁在玻璃平面上，
+///   去除冗余卡片背景与边框，避免「玻璃里套一堆玻璃卡片」；
+/// - 可点击卡片（onPressed != null）保留半透明凹槽与镜面描边，一眼区分可交互热区。
 class SwiftCard extends StatelessWidget {
   final Widget child;
   final double radius;
@@ -19,6 +24,7 @@ class SwiftCard extends StatelessWidget {
   final Color? color;
   final Color? borderColor;
   final bool showBorder;
+  final bool flattenInGlass;
   final VoidCallback? onPressed;
 
   const SwiftCard({
@@ -30,6 +36,7 @@ class SwiftCard extends StatelessWidget {
     this.color,
     this.borderColor,
     this.showBorder = true,
+    this.flattenInGlass = true,
     this.onPressed,
   });
 
@@ -37,6 +44,22 @@ class SwiftCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = SwiftColors.isDark(context);
     final inGlass = SwiftGlassScope.of(context);
+    final flatten = inGlass &&
+        flattenInGlass &&
+        onPressed == null &&
+        color == null &&
+        borderColor == null;
+
+    if (flatten) {
+      Widget plain = padding != null
+          ? Padding(padding: padding!, child: child)
+          : child;
+      if (margin != null) {
+        return Padding(padding: margin!, child: plain);
+      }
+      return plain;
+    }
+
     final bg = color ??
         (inGlass ? SwiftGlassScope.cardFill(context) : SwiftColors.surface(context));
     final border = borderColor ??
@@ -1217,7 +1240,7 @@ class _SwiftActionSheetCell extends StatelessWidget {
         }
         action.onPressed?.call();
       },
-      radius: SwiftRadius.pill,
+      radius: isCancel ? SwiftRadius.pill : SwiftRadius.concentric(30, 10),
       pressedScale: 0.975,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
       child: ConstrainedBox(

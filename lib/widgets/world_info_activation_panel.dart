@@ -76,48 +76,66 @@ class WorldInfoEntryPreviewCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final secondary = AppTokens.labelSecondary(context);
     final title = entry.title.trim().isEmpty ? entry.id : entry.title;
+    final inGlass = SwiftGlassScope.of(context);
+
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                style: TextStyle(
+                  fontSize: compact ? 13.5 : 14.5,
+                  fontWeight: FontWeight.w600,
+                  color: AppTokens.label(context),
+                ),
+              ),
+            ),
+            if (!entry.enabled)
+              Text(
+                l10n.worldInfoSkipDisabled,
+                style: TextStyle(
+                  fontSize: 11,
+                  color: AppTokens.labelTertiary(context),
+                ),
+              ),
+          ],
+        ),
+        if (entry.keys.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Text(
+            entry.keys.join(' · '),
+            style: TextStyle(fontSize: 12, color: secondary),
+          ),
+        ],
+        if (!compact && entry.content.trim().isNotEmpty) ...[
+          const SizedBox(height: 8),
+          ReadOnlyMarkdown(data: entry.content),
+        ],
+      ],
+    );
+
+    if (inGlass && compact) {
+      return Container(
+        padding: const EdgeInsets.symmetric(vertical: 9),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: SwiftColors.hairline(context),
+              width: 0.5,
+            ),
+          ),
+        ),
+        child: content,
+      );
+    }
 
     return SwiftCard(
       radius: SwiftRadius.sm,
       padding: EdgeInsets.all(compact ? 11 : 13),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: compact ? 13.5 : 14.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppTokens.label(context),
-                  ),
-                ),
-              ),
-              if (!entry.enabled)
-                Text(
-                  l10n.worldInfoSkipDisabled,
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: AppTokens.labelTertiary(context),
-                  ),
-                ),
-            ],
-          ),
-          if (entry.keys.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Text(
-              entry.keys.join(' · '),
-              style: TextStyle(fontSize: 12, color: secondary),
-            ),
-          ],
-          if (!compact && entry.content.trim().isNotEmpty) ...[
-            const SizedBox(height: 8),
-            ReadOnlyMarkdown(data: entry.content),
-          ],
-        ],
-      ),
+      child: content,
     );
   }
 }

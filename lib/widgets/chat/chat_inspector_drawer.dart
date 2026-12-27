@@ -197,7 +197,7 @@ class _InspectorWorldInfoList extends StatelessWidget {
     );
 
     return ListView(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
       children: [
         if (worldInfo.background.trim().isNotEmpty) ...[
           Text(
@@ -205,15 +205,21 @@ class _InspectorWorldInfoList extends StatelessWidget {
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
-              color: AppTokens.labelSecondary(context),
+              letterSpacing: 0.1,
+              color: SwiftColors.labelSecondary(context),
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           PresetSectionsView(
             sections: [PresetSection(text: worldInfo.background)],
             showLabels: false,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
+          Container(
+            height: 0.5,
+            color: SwiftColors.hairline(context),
+          ),
+          const SizedBox(height: 18),
         ],
         Row(
           children: [
@@ -252,20 +258,19 @@ class _InspectorWorldInfoList extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 10),
-        for (final entry in unlockedEntries) ...[
+        for (final entry in unlockedEntries)
           WorldInfoEntryPreviewCard(entry: entry, compact: true),
-          const SizedBox(height: 8),
-        ],
-        for (final locked in lockedVisibleEntries) ...[
+        if (lockedVisibleEntries.isNotEmpty) const SizedBox(height: 14),
+        for (final locked in lockedVisibleEntries)
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(11),
+            padding: const EdgeInsets.symmetric(vertical: 9),
             decoration: BoxDecoration(
-              color: AppTokens.fillSoft(context),
-              borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-              border: Border.all(
-                color: AppTokens.separator(context),
-                width: 0.5,
+              border: Border(
+                bottom: BorderSide(
+                  color: SwiftColors.hairline(context),
+                  width: 0.5,
+                ),
               ),
             ),
             child: Row(
@@ -299,16 +304,9 @@ class _InspectorWorldInfoList extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 8),
-        ],
         if (hiddenLockedCount > 0)
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: AppTokens.fillSoft(context),
-              borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-            ),
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
             child: Row(
               children: [
                 Icon(

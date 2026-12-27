@@ -51,7 +51,7 @@ class ChatMobileFloatingTopBar extends StatelessWidget {
           child: canPop
               ? const SwiftBackButton()
               : SwiftButton(
-                  icon: CupertinoIcons.chat_bubble_2,
+                  icon: CupertinoIcons.chat_bubble_2_fill,
                   iconSize: 19,
                   compact: true,
                   tintColor: SwiftColors.accent(context),
@@ -140,7 +140,7 @@ class ChatMobileFloatingTopBar extends StatelessWidget {
             ),
             if (hasConversation)
               SwiftButton(
-                icon: CupertinoIcons.square_stack_3d_up,
+                icon: CupertinoIcons.square_stack_3d_up_fill,
                 iconSize: 16.5,
                 compact: true,
                 padding: const EdgeInsets.all(5.5),
@@ -194,6 +194,7 @@ class ChatDesktopTopBar extends StatelessWidget {
     required this.onOpenMessageSearch,
     required this.onToggleInspector,
     required this.onShowMoreOptions,
+    this.moreOptionsItems,
     this.backerColor,
   });
 
@@ -206,6 +207,7 @@ class ChatDesktopTopBar extends StatelessWidget {
   final VoidCallback onOpenMessageSearch;
   final VoidCallback onToggleInspector;
   final ValueChanged<BuildContext> onShowMoreOptions;
+  final List<SwiftPopoverItem>? moreOptionsItems;
   final Color? backerColor;
 
   @override
@@ -339,15 +341,29 @@ class ChatDesktopTopBar extends StatelessWidget {
                     onPressed: onToggleInspector,
                   ),
                   const SizedBox(width: 2),
-                  Builder(
-                    builder: (anchorContext) => SwiftButton(
-                      icon: CupertinoIcons.ellipsis,
-                      iconSize: 17,
-                      compact: true,
-                      tintColor: SwiftColors.label(context),
-                      onPressed: () => onShowMoreOptions(anchorContext),
+                  if (moreOptionsItems != null)
+                    SwiftGlassMenu(
+                      width: 240,
+                      alignment: GlassMenuAlignment.topRight,
+                      items: moreOptionsItems!,
+                      triggerBuilder: (menuContext, toggle) => SwiftButton(
+                        icon: CupertinoIcons.ellipsis,
+                        iconSize: 17,
+                        compact: true,
+                        tintColor: SwiftColors.label(menuContext),
+                        onPressed: toggle,
+                      ),
+                    )
+                  else
+                    Builder(
+                      builder: (anchorContext) => SwiftButton(
+                        icon: CupertinoIcons.ellipsis,
+                        iconSize: 17,
+                        compact: true,
+                        tintColor: SwiftColors.label(context),
+                        onPressed: () => onShowMoreOptions(anchorContext),
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),

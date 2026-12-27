@@ -1568,6 +1568,37 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
     final fallback = cjkFontFallbackForLocale(
       Localizations.maybeLocaleOf(context),
     );
+    final inGlass = SwiftGlassScope.of(context);
+
+    // 位于液态玻璃侧栏内时遵循扁平平面排版：去卡片壳，以 8 / 22 pt 留白与轻发丝分隔建立层级。
+    if (inGlass) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 22),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.1,
+                color: SwiftColors.labelSecondary(context),
+                fontFamilyFallback: fallback,
+              ),
+            ),
+            const SizedBox(height: 8),
+            child,
+            const SizedBox(height: 16),
+            Container(
+              height: 0.5,
+              color: SwiftColors.hairline(context),
+            ),
+          ],
+        ),
+      );
+    }
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Column(

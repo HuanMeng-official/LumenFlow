@@ -994,6 +994,26 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                             setState(() => _inspectorOpen = !_inspectorOpen),
                         onShowMoreOptions: (anchor) =>
                             _showMoreOptions(anchorContext: anchor),
+                        moreOptionsItems: buildChatMoreOptionsPopoverItems(
+                          context: context,
+                          hasConversation: _session.currentConversation != null,
+                          hasWorldInfo: _session.activePreset?.worldInfo != null,
+                          inspectorOpen: _inspectorOpen,
+                          canSendHandoff:
+                              PhoneLinkManager.instance.canSendHandoff,
+                          onToggleInspector: () =>
+                              setState(() => _inspectorOpen = !_inspectorOpen),
+                          onOpenMemoryViewer: _openMemoryViewer,
+                          onOpenBackgroundAppearance: _openBackgroundAppearance,
+                          onShowExportFormat: () => showChatExportFormatSheet(
+                            context: context,
+                            conversation: _session.currentConversation,
+                            conversationService: _conversationService,
+                          ),
+                          onSendHandoff: _sendCurrentConversationHandoff,
+                          onOpenSettings: _openSettings,
+                          onClearConversation: _clearCurrentConversation,
+                        ),
                       )
                     : ChatMobileFloatingTopBar(
                         title: _session.currentTitle,

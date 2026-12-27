@@ -8,7 +8,6 @@ import '../services/settings_service.dart';
 import '../utils/app_theme.dart';
 import '../utils/path_utils.dart';
 import '../utils/platform_utils.dart';
-import '../widgets/desktop/desktop_popover.dart';
 import '../widgets/settings/settings_section.dart';
 import '../widgets/settings/settings_page_scaffold.dart';
 import '../widgets/settings/settings_switch_tile.dart';
@@ -725,7 +724,7 @@ class _LanguageDropdownTile extends StatefulWidget {
 }
 
 class _LanguageDropdownTileState extends State<_LanguageDropdownTile> {
-  final GlobalKey _anchorKey = GlobalKey();
+  final GlassMenuController _menuController = GlassMenuController();
 
   static const Map<String, String> _options = {
     'zh': '简体中文',
@@ -741,25 +740,28 @@ class _LanguageDropdownTileState extends State<_LanguageDropdownTile> {
     'lzh': '文言',
   };
 
+  List<SwiftPopoverItem> _buildLanguageItems() {
+    return [
+      for (final entry in _options.entries)
+        SwiftPopoverItem(
+          label: entry.value,
+          selected: widget.value == entry.key,
+          isDividerBefore: entry.key == 'lzh',
+          onTap: () => widget.onChanged?.call(entry.key),
+        ),
+    ];
+  }
+
   Future<void> _pickLanguage() async {
     final l10n = AppLocalizations.of(context)!;
     final useWide = useWideLayout(MediaQuery.sizeOf(context));
 
-    if (useWide && _anchorKey.currentContext != null) {
-      await showDesktopPopoverMenu(
-        anchorContext: _anchorKey.currentContext!,
-        width: 210,
-        alignRight: true,
-        items: [
-          for (final entry in _options.entries)
-            DesktopPopoverItem(
-              label: entry.value,
-              selected: widget.value == entry.key,
-              isDividerBefore: entry.key == 'lzh',
-              onTap: () => widget.onChanged?.call(entry.key),
-            ),
-        ],
-      );
+    if (useWide) {
+      if (_menuController.isOpen) {
+        _menuController.close();
+      } else {
+        _menuController.open();
+      }
       return;
     }
 
@@ -792,9 +794,38 @@ class _LanguageDropdownTileState extends State<_LanguageDropdownTile> {
   @override
   Widget build(BuildContext context) {
     final currentLabel = _options[widget.value] ?? widget.value;
+    final useWide = useWideLayout(MediaQuery.sizeOf(context));
+
+    Widget buildValuePill(VoidCallback? onPressed) {
+      return SwiftPressable(
+        onPressed: onPressed,
+        radius: SwiftRadius.pill,
+        pressedScale: 0.96,
+        backgroundColor: SwiftColors.fillSoft(context),
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              currentLabel,
+              style: SwiftTypography.subheadline(
+                context,
+                color: SwiftColors.label(context),
+                weight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(width: 4),
+            Icon(
+              CupertinoIcons.chevron_up_chevron_down,
+              size: 13.5,
+              color: SwiftColors.labelSecondary(context),
+            ),
+          ],
+        ),
+      );
+    }
 
     return SwiftPressable(
-      key: _anchorKey,
       onPressed: widget.onChanged != null ? _pickLanguage : null,
       pressedScale: 0.992,
       radius: 0,
@@ -826,20 +857,16 @@ class _LanguageDropdownTileState extends State<_LanguageDropdownTile> {
             ),
           ),
           const SizedBox(width: 12),
-          Text(
-            currentLabel,
-            style: SwiftTypography.subheadline(
-              context,
-              color: SwiftColors.accent(context),
-              weight: FontWeight.w500,
-            ),
-          ),
-          const SizedBox(width: 4),
-          Icon(
-            CupertinoIcons.chevron_up_chevron_down,
-            size: 14,
-            color: SwiftColors.labelSecondary(context),
-          ),
+          if (useWide && widget.onChanged != null)
+            SwiftGlassMenu(
+              controller: _menuController,
+              width: 210,
+              alignment: GlassMenuAlignment.topRight,
+              items: _buildLanguageItems(),
+              triggerBuilder: (_, toggle) => buildValuePill(toggle),
+            )
+          else
+            buildValuePill(widget.onChanged != null ? _pickLanguage : null),
         ],
       ),
     );

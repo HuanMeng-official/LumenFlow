@@ -195,8 +195,8 @@ LiquidGlassSettings buildSwiftMaterialGlassSettings({
         tuned = LiquidGlassSettings(
           glassColor: isDark
               ? const Color(0x16FFFFFF)
-              : const Color(0x30F8F8F8),
-          blur: 7.0,
+              : const Color(0x26F8F8F8),
+          blur: 6.5,
           thickness: 9.5,
           refractiveIndex: 1.22,
           lightAngle: GlassDefaults.lightAngle,
@@ -214,8 +214,8 @@ LiquidGlassSettings buildSwiftMaterialGlassSettings({
         tuned = LiquidGlassSettings(
           glassColor: isDark
               ? const Color(0x1CFFFFFF)
-              : const Color(0x3CF8F8F8),
-          blur: 8.5,
+              : const Color(0x30F8F8F8),
+          blur: 8.0,
           thickness: 10.0,
           refractiveIndex: 1.24,
           lightAngle: GlassDefaults.lightAngle,
@@ -233,8 +233,8 @@ LiquidGlassSettings buildSwiftMaterialGlassSettings({
         tuned = LiquidGlassSettings(
           glassColor: isDark
               ? const Color(0x20FFFFFF)
-              : const Color(0x4CF8F8F8),
-          blur: 10.0,
+              : const Color(0x3EF8F8F8),
+          blur: 9.5,
           thickness: 10.5,
           refractiveIndex: 1.24,
           lightAngle: GlassDefaults.lightAngle,
@@ -252,8 +252,8 @@ LiquidGlassSettings buildSwiftMaterialGlassSettings({
         tuned = LiquidGlassSettings(
           glassColor: isDark
               ? const Color(0x2C1A1B22)
-              : const Color(0x64F8F8F8),
-          blur: 15.0,
+              : const Color(0x5AF8F8F8),
+          blur: 14.5,
           thickness: 9.5,
           refractiveIndex: 1.22,
           lightAngle: GlassDefaults.lightAngle,
@@ -270,9 +270,9 @@ LiquidGlassSettings buildSwiftMaterialGlassSettings({
       case SwiftMaterialTier.elevated:
         tuned = LiquidGlassSettings(
           glassColor: isDark
-              ? const Color(0x261E2028)
-              : const Color(0x58F8F8F8),
-          blur: 11.5,
+              ? const Color(0x241E2028)
+              : const Color(0x46F8F8F8),
+          blur: 10.5,
           thickness: 11.0,
           refractiveIndex: 1.26,
           lightAngle: GlassDefaults.lightAngle,
@@ -308,9 +308,9 @@ LiquidGlassSettings buildSwiftMaterialGlassSettings({
     case SwiftMaterialTier.ultraThin:
       tuned = LiquidGlassSettings(
         glassColor: isDark
-            ? const Color(0x16FFFFFF)
-            : const Color(0x42F8F8F8),
-        blur: 1.8,
+            ? const Color(0x14FFFFFF)
+            : const Color(0x2EF8F8F8),
+        blur: 1.4,
         blurWeight: isDark ? 2.0 : 0.9,
         thickness: 26,
         refractiveIndex: 1.22,
@@ -319,8 +319,8 @@ LiquidGlassSettings buildSwiftMaterialGlassSettings({
         lightIntensity: 0.0,
         ambientStrength: 0.0,
         fresnelStrength: 0.0,
-        rimLight: isDark ? 0.85 : 0.90,
-        rimShade: 0.65,
+        rimLight: isDark ? 0.85 : 0.92,
+        rimShade: 0.62,
         rimShadeEnds: isDark ? 0.0 : 0.25,
         bodyShade: isDark ? 0.16 : 0.0,
         chromaticAberration: 0.0,
@@ -334,9 +334,9 @@ LiquidGlassSettings buildSwiftMaterialGlassSettings({
     case SwiftMaterialTier.thin:
       tuned = LiquidGlassSettings(
         glassColor: isDark
-            ? const Color(0x1AFFFFFF)
-            : const Color(0x52F8F8F8),
-        blur: 2.6,
+            ? const Color(0x18FFFFFF)
+            : const Color(0x3AF8F8F8),
+        blur: 2.0,
         blurWeight: isDark ? 2.2 : 0.9,
         thickness: 28,
         refractiveIndex: 1.24,
@@ -345,8 +345,8 @@ LiquidGlassSettings buildSwiftMaterialGlassSettings({
         lightIntensity: 0.0,
         ambientStrength: 0.0,
         fresnelStrength: 0.0,
-        rimLight: isDark ? 0.95 : 0.95,
-        rimShade: 0.75,
+        rimLight: isDark ? 0.95 : 0.96,
+        rimShade: 0.72,
         rimShadeEnds: isDark ? 0.0 : 0.28,
         bodyShade: isDark ? 0.20 : 0.0,
         chromaticAberration: 0.0,
@@ -360,14 +360,14 @@ LiquidGlassSettings buildSwiftMaterialGlassSettings({
     case SwiftMaterialTier.regular:
       tuned = LiquidGlassSettings(
         glassColor: isDark
-            ? const Color(0x1EFFFFFF)
-            : const Color(0x6AF8F8F8),
-        blur: frostEnabled ? 0.8 : 3.2,
+            ? const Color(0x1CFFFFFF)
+            : const Color(0x4CF8F8F8),
+        blur: frostEnabled ? 0.7 : 2.8,
         blurWeight: isDark ? 2.4 : 0.85,
-        frost: frostEnabled ? 5.0 : 0.0,
-        frostOpacity: frostEnabled ? 0.42 : 0.0,
-        frostClamp: isDark ? -0.45 : 0.38,
-        frostWeight: isDark ? 1.0 : 1.6,
+        frost: frostEnabled ? 4.0 : 0.0,
+        frostOpacity: frostEnabled ? 0.34 : 0.0,
+        frostClamp: isDark ? -0.45 : 0.32,
+        frostWeight: isDark ? 1.0 : 1.5,
         thickness: 30,
         refractiveIndex: 1.24,
         lensModel: GlassLensModel.paraxial,
@@ -376,9 +376,9 @@ LiquidGlassSettings buildSwiftMaterialGlassSettings({
         ambientStrength: 0.0,
         fresnelStrength: 0.0,
         rimLight: isDark ? 1.05 : 1.0,
-        rimShade: 0.85,
+        rimShade: 0.82,
         rimShadeEnds: isDark ? 0.0 : 0.30,
-        bodyShade: isDark ? 0.24 : 0.0,
+        bodyShade: isDark ? 0.22 : 0.0,
         chromaticAberration: 0.0,
         saturation: isDark ? 1.38 : 1.95,
         edgeAbsorption: isDark ? 0.035 : 0.032,
@@ -390,14 +390,14 @@ LiquidGlassSettings buildSwiftMaterialGlassSettings({
     case SwiftMaterialTier.sidebar:
       tuned = LiquidGlassSettings(
         glassColor: isDark
-            ? const Color(0x281A1B22)
-            : const Color(0x78F8F8F8),
-        blur: frostEnabled ? 1.4 : 5.0,
+            ? const Color(0x261A1B22)
+            : const Color(0x6AF8F8F8),
+        blur: frostEnabled ? 1.2 : 4.6,
         blurWeight: isDark ? 2.4 : 0.85,
-        frost: frostEnabled ? 7.5 : 0.0,
-        frostOpacity: frostEnabled ? 0.50 : 0.0,
-        frostClamp: isDark ? -0.45 : 0.40,
-        frostWeight: isDark ? 1.0 : 1.8,
+        frost: frostEnabled ? 6.5 : 0.0,
+        frostOpacity: frostEnabled ? 0.44 : 0.0,
+        frostClamp: isDark ? -0.45 : 0.36,
+        frostWeight: isDark ? 1.0 : 1.7,
         thickness: 28,
         refractiveIndex: 1.22,
         lensModel: GlassLensModel.paraxial,
@@ -406,9 +406,9 @@ LiquidGlassSettings buildSwiftMaterialGlassSettings({
         ambientStrength: 0.0,
         fresnelStrength: 0.0,
         rimLight: isDark ? 0.90 : 0.95,
-        rimShade: 0.80,
+        rimShade: 0.78,
         rimShadeEnds: isDark ? 0.0 : 0.25,
-        bodyShade: isDark ? 0.28 : 0.0,
+        bodyShade: isDark ? 0.26 : 0.0,
         chromaticAberration: 0.0,
         saturation: isDark ? 1.32 : 1.80,
         edgeAbsorption: isDark ? 0.032 : 0.028,
@@ -420,14 +420,14 @@ LiquidGlassSettings buildSwiftMaterialGlassSettings({
     case SwiftMaterialTier.elevated:
       tuned = LiquidGlassSettings(
         glassColor: isDark
-            ? const Color(0x221E2028)
-            : const Color(0x7AF8F8F8),
-        blur: frostEnabled ? 0.6 : 3.5,
+            ? const Color(0x201E2028)
+            : const Color(0x58F8F8F8),
+        blur: frostEnabled ? 0.6 : 3.2,
         blurWeight: isDark ? 2.5 : 0.8,
-        frost: frostEnabled ? 6.5 : 0.0,
-        frostOpacity: frostEnabled ? 0.46 : 0.0,
-        frostClamp: isDark ? -0.45 : 0.40,
-        frostWeight: isDark ? 1.0 : 1.8,
+        frost: frostEnabled ? 5.0 : 0.0,
+        frostOpacity: frostEnabled ? 0.38 : 0.0,
+        frostClamp: isDark ? -0.45 : 0.34,
+        frostWeight: isDark ? 1.0 : 1.6,
         thickness: 32,
         refractiveIndex: 1.24,
         lensModel: GlassLensModel.paraxial,
@@ -436,11 +436,11 @@ LiquidGlassSettings buildSwiftMaterialGlassSettings({
         ambientStrength: 0.0,
         fresnelStrength: 0.0,
         rimLight: isDark ? 1.12 : 1.0,
-        rimShade: 0.92,
+        rimShade: 0.88,
         rimShadeEnds: isDark ? 0.0 : 0.30,
-        bodyShade: isDark ? 0.26 : 0.0,
+        bodyShade: isDark ? 0.24 : 0.0,
         chromaticAberration: 0.0,
-        saturation: isDark ? 1.40 : 2.05,
+        saturation: isDark ? 1.40 : 2.02,
         edgeAbsorption: isDark ? 0.035 : 0.035,
         shadowElevation: showShadow ? 1.0 : 0.0,
         shadow: showShadow ? baseShadows : const <BoxShadow>[],

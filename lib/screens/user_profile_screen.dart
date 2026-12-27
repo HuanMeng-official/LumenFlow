@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:intl/intl.dart';
 
 import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
@@ -11,7 +10,6 @@ import '../models/avatar_frame.dart';
 import '../models/user_profile.dart';
 import '../services/user_service.dart';
 import '../utils/app_theme.dart';
-import '../utils/platform_utils.dart';
 import '../widgets/avatar_widget.dart';
 import '../widgets/settings/settings_input_tile.dart';
 import '../widgets/settings/settings_page_scaffold.dart';
@@ -124,89 +122,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     });
     if (updated == null) return;
     await _userService.saveUserProfile(updated);
-  }
-
-  Future<void> _showBirthdayPicker() async {
-    final l10n = AppLocalizations.of(context)!;
-    final initialDate =
-        _birthday ?? DateTime.now().subtract(const Duration(days: 18 * 365));
-    var selectedDate = initialDate;
-
-    Widget buildPickerBody(BuildContext popupContext) {
-      return Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              border: Border(
-                bottom: BorderSide(
-                  color: SwiftColors.hairline(popupContext),
-                  width: 0.5,
-                ),
-              ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                SwiftButton(
-                  label: l10n.cancel,
-                  compact: true,
-                  radius: SwiftRadius.pill,
-                  tintColor: SwiftColors.labelSecondary(popupContext),
-                  onPressed: () => Navigator.pop(popupContext),
-                ),
-                Text(
-                  l10n.selectBirthday,
-                  style: SwiftTypography.headline(popupContext),
-                ),
-                SwiftButton(
-                  label: l10n.confirm,
-                  compact: true,
-                  radius: SwiftRadius.pill,
-                  style: SwiftButtonStyle.filled,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 6,
-                  ),
-                  onPressed: () {
-                    Navigator.pop(popupContext);
-                    _onBirthdayChanged(selectedDate);
-                  },
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: SwiftDatePicker(
-                initialDateTime: initialDate,
-                minimumDate: DateTime(1900),
-                maximumDate: DateTime.now(),
-                onDateTimeChanged: (date) => selectedDate = date,
-              ),
-            ),
-          ),
-        ],
-      );
-    }
-
-    if (useWideLayout(MediaQuery.sizeOf(context))) {
-      await showSwiftModalWindow<void>(
-        context: context,
-        maxWidth: 420,
-        maxHeight: 330,
-        showCloseButton: false,
-        builder: buildPickerBody,
-      );
-      return;
-    }
-
-    await showSwiftSheet<void>(
-      context: context,
-      detents: const [SwiftSheetDetent.medium],
-      builder: buildPickerBody,
-    );
   }
 
   Future<void> _onAvatarFrameChanged(AvatarFrame frame) async {
@@ -503,9 +418,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       );
     }
 
-    final formattedBirthday = _birthday != null
-        ? DateFormat.yMMMd().format(_birthday!)
-        : l10n.selectBirthday;
+    final now = DateTime.now();
+    final defaultBirthday = DateTime(now.year - 18, now.month, now.day);
 
     return SettingsPageScaffold(
       title: l10n.userProfile,
@@ -600,14 +514,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   ],
                 ),
               ),
-              SwiftPressable(
-                onPressed: _showBirthdayPicker,
-                pressedScale: 0.992,
-                radius: 0,
-                enableHaptic: true,
+              Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
-                  vertical: 14,
+                  vertical: 12,
                 ),
                 child: Row(
                   children: [
@@ -633,20 +543,15 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    Text(
-                      formattedBirthday,
-                      style: SwiftTypography.subheadline(
-                        context,
-                        color: _birthday != null
-                            ? SwiftColors.label(context)
-                            : SwiftColors.labelSecondary(context),
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Icon(
-                      CupertinoIcons.chevron_right,
-                      size: 15,
-                      color: SwiftColors.labelTertiary(context),
+                    SwiftDatePicker(
+                      initialDateTime: _birthday ?? defaultBirthday,
+                      minimumDate: DateTime(1900),
+                      maximumDate: now,
+                      minimumYear: 1900,
+                      maximumYear: now.year,
+                      hasSelection: _birthday != null,
+                      placeholder: l10n.selectBirthday,
+                      onDateTimeChanged: _onBirthdayChanged,
                     ),
                   ],
                 ),

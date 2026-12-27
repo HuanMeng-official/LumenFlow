@@ -1,12 +1,16 @@
+import 'dart:async';
+import 'dart:ui' show ImageFilter;
+
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/scheduler.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../motion/swift_haptics.dart';
-import '../motion/swift_spring.dart';
 import '../tokens/swift_tokens.dart';
-import 'swift_material_surface.dart';
-import 'swift_pressable.dart';
+
+export 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
+    show GlassMenuAlignment, GlassMenuController;
 
 /// SwiftUI Popover 菜单项定义。
 class SwiftPopoverItem {
@@ -29,12 +33,135 @@ class SwiftPopoverItem {
   });
 }
 
-/// 从锚点位置物理弹簧展开的 macOS / iPadOS 风格半透明 Popover 菜单。
+/// 瞬态液态菜单/弹出层质量解析：
+/// 真正的双水滴 SDF Metaball 融合剥离（LiquidGlassBlendGroup）仅在 Impeller +
+/// [GlassQuality.premium] 下启用。由于弹出菜单/日历为瞬态单层（同时最多 1 个且关闭即销毁），
+/// 在支持 FragmentShader 的 Impeller 平台（含 Windows / macOS / iOS / Android）
+/// 直接启用 premium，确保默认即可呈现完整的原生液体剥离与回融动效。
+GlassQuality resolveSwiftMenuMorphQuality(BuildContext context) {
+  if (GlassAccessibilityData.of(context).reduceTransparency) {
+    return GlassQuality.minimal;
+  }
+  if (!kIsWeb && ImageFilter.isShaderFilterSupported) {
+    return GlassQuality.premium;
+  }
+  return GlassQuality.standard;
+}
+
+/// 将 [SwiftPopoverItem] 列表转换为原生 [GlassMenuItem] / [GlassMenuDivider]。
+List<Widget> _buildSwiftGlassMenuItems(
+  BuildContext context,
+  List<SwiftPopoverItem> items,
+) {
+  final accent = SwiftColors.accent(context);
+  final labelColor = SwiftColors.label(context);
+  final secondaryColor = SwiftColors.labelSecondary(context);
+
+  final menuWidgets = <Widget>[];
+  for (final item in items) {
+    if (item.isDividerBefore) {
+      menuWidgets.add(const GlassMenuDivider(height: 9));
+    }
+    final fg = item.isDestructive
+        ? SwiftColors.red(context)
+        : (item.selected ? accent : labelColor);
+    menuWidgets.add(
+      GlassMenuItem(
+        title: item.label,
+        subtitle: item.subtitle,
+        icon: item.icon != null
+            ? Icon(item.icon, size: 17, color: fg)
+            : null,
+        iconColor: fg,
+        iconSize: 17,
+        isDestructive: item.isDestructive,
+        isSelected: item.selected,
+        height: (item.subtitle != null && item.subtitle!.isNotEmpty)
+            ? 48.0
+            : 40.0,
+        titleStyle: SwiftTypography.subheadline(
+          context,
+          color: fg,
+          weight: item.selected ? FontWeight.w600 : FontWeight.w500,
+        ),
+        subtitleStyle: SwiftTypography.caption(
+          context,
+          color: secondaryColor,
+        ),
+        trailing: item.selected
+            ? Icon(CupertinoIcons.checkmark, size: 14.5, color: accent)
+            : null,
+        onTap: () {
+          SwiftHaptics.selection();
+          item.onTap();
+        },
+      ),
+    );
+  }
+  return menuWidgets;
+}
+
+/// 声明式原生 macOS / iOS 26 液态玻璃双水滴 Metaball 剥离菜单触发器。
 ///
-/// 相比 showCupertinoDialog 的硬弹出：
-/// 1. 自动根据锚点方向计算 Alignment 缩放原点，使用 SwiftSpring.snappy 弹性展开；
-/// 2. 磨砂材质 + 0.5px 顶部高光内描边 + 柔光外阴影；
-/// 3. 悬停高亮胶囊带柔和过渡，支持 Esc 关闭。
+/// 直接包裹真实触发按钮（如「角色扮演」胶囊、顶栏与侧栏 `···` 按钮），相比命令式弹窗
+/// 额外提供完整的原生触发器协同物理动效：
+/// 1. 打开首帧自动隐藏原按钮，由 Blob A 真实胶囊收缩成水滴并通过 SDF Metaball 液桥
+///    剥离出菜单本体（零重影）；
+/// 2. 关闭时菜单回缩成水滴与 Blob A 二次融合，再无缝交接回原按钮并附带物理反冲与水平回弹。
+class SwiftGlassMenu extends StatelessWidget {
+  final List<SwiftPopoverItem> items;
+  final Widget Function(BuildContext context, VoidCallback toggleMenu)
+      triggerBuilder;
+  final double width;
+  final GlassMenuAlignment alignment;
+  final bool useRootOverlay;
+  final GlassMenuController? controller;
+
+  const SwiftGlassMenu({
+    super.key,
+    required this.items,
+    required this.triggerBuilder,
+    this.width = 240,
+    this.alignment = GlassMenuAlignment.none,
+    this.useRootOverlay = true,
+    this.controller,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = SwiftColors.isDark(context);
+    final reduceTransparency =
+        GlassAccessibilityData.of(context).reduceTransparency;
+    final quality = resolveSwiftMenuMorphQuality(context);
+
+    return GlassMenu(
+      controller: controller,
+      quality: quality,
+      morphSpeed: MorphSpeed.normal,
+      menuWidth: width,
+      menuBorderRadius: 28.0,
+      itemBorderRadius: 20.0,
+      menuAlignment: alignment,
+      menuPadding: const EdgeInsets.all(12),
+      autoAdjustToScreen: true,
+      useRootOverlay: useRootOverlay,
+      opaqueColor:
+          reduceTransparency ? SwiftColors.elevatedOpaque(context) : null,
+      selectionColor: isDark
+          ? const Color(0x28FFFFFF)
+          : const Color(0x16000000),
+      items: _buildSwiftGlassMenuItems(context, items),
+      triggerBuilder: triggerBuilder,
+    );
+  }
+}
+
+/// 原生 macOS / iOS 26 液态玻璃双水滴 Metaball 剥离菜单（命令式入口，底层委托至 [GlassMenu]）。
+///
+/// 1. 触发时由 [GlassMenu] 在锚点胶囊真实位置拉出 SDF Metaball 液态水桥并剥离展开，
+///    关闭时水滴原路回融进锚点并带物理反冲；
+/// 2. 自带 iOS 27 滑动高亮胶囊、触碰镜面光晕、果冻拉扯与 Esc 快捷关闭；
+/// 3. 通过独立 [OverlayEntry] 承载，点击菜单项弹出新弹窗时绝不发生路由栈冲突。
 Future<void> showSwiftPopoverMenu({
   required BuildContext anchorContext,
   required List<SwiftPopoverItem> items,
@@ -43,329 +170,192 @@ Future<void> showSwiftPopoverMenu({
   bool preferAbove = false,
 }) async {
   final renderBox = anchorContext.findRenderObject() as RenderBox?;
-  final overlayBox =
-      Overlay.of(anchorContext).context.findRenderObject() as RenderBox?;
-  if (renderBox == null || overlayBox == null) return;
+  final overlay = Overlay.maybeOf(anchorContext);
+  final overlayBox = overlay?.context.findRenderObject() as RenderBox?;
+  if (renderBox == null || overlay == null || overlayBox == null) return;
 
   final offset = renderBox.localToGlobal(Offset.zero, ancestor: overlayBox);
   final anchorSize = renderBox.size;
   final screenSize = overlayBox.size;
 
-  final rawLeft =
-      alignRight ? offset.dx + anchorSize.width - width : offset.dx;
-  final left = rawLeft.clamp(
-    12.0,
-    (screenSize.width - width - 12.0).clamp(12.0, double.infinity),
-  );
   final spaceBelow = screenSize.height - (offset.dy + anchorSize.height + 12);
   final openAbove = preferAbove || (spaceBelow < 200 && offset.dy > spaceBelow);
-  final top = (offset.dy + anchorSize.height + 6).clamp(
-    12.0,
-    (screenSize.height - 160.0).clamp(12.0, double.infinity),
-  );
-  final bottom = (screenSize.height - offset.dy + 6).clamp(
-    12.0,
-    (screenSize.height - 160.0).clamp(12.0, double.infinity),
-  );
-  final maxHeight = openAbove
-      ? (offset.dy - 24).clamp(120.0, 400.0)
-      : (screenSize.height - top - 24).clamp(120.0, 400.0);
 
-  // 计算与锚点对齐的缩放原点
-  final anchorCenterX = offset.dx + anchorSize.width / 2;
-  final alignX = (((anchorCenterX - left) / width) * 2 - 1).clamp(-0.9, 0.9);
-  final origin = Alignment(alignX, openAbove ? 1.0 : -1.0);
+  final GlassMenuAlignment alignment;
+  if (openAbove) {
+    alignment = alignRight
+        ? GlassMenuAlignment.bottomRight
+        : GlassMenuAlignment.bottomLeft;
+  } else {
+    alignment = alignRight
+        ? GlassMenuAlignment.topRight
+        : GlassMenuAlignment.topLeft;
+  }
 
-  await Navigator.of(anchorContext, rootNavigator: false).push<void>(
-    _SwiftPopoverRoute(
-      left: left,
-      top: openAbove ? null : top,
-      bottom: openAbove ? bottom : null,
+  final completer = Completer<void>();
+  late final OverlayEntry entry;
+  var removed = false;
+
+  void removeEntry() {
+    if (removed) return;
+    removed = true;
+    entry.remove();
+    if (!completer.isCompleted) {
+      completer.complete();
+    }
+  }
+
+  entry = OverlayEntry(
+    builder: (overlayContext) => _SwiftGlassMenuHost(
+      anchorRect: offset & anchorSize,
       width: width,
-      maxHeight: maxHeight,
-      origin: origin,
+      alignment: alignment,
       items: items,
+      onFinished: removeEntry,
     ),
   );
+
+  overlay.insert(entry);
+  return completer.future;
 }
 
-class _SwiftPopoverRoute extends PopupRoute<void> {
-  final double left;
-  final double? top;
-  final double? bottom;
+class _SwiftGlassMenuHost extends StatefulWidget {
+  final Rect anchorRect;
   final double width;
-  final double maxHeight;
-  final Alignment origin;
+  final GlassMenuAlignment alignment;
   final List<SwiftPopoverItem> items;
+  final VoidCallback onFinished;
 
-  _SwiftPopoverRoute({
-    required this.left,
-    required this.top,
-    required this.bottom,
+  const _SwiftGlassMenuHost({
+    required this.anchorRect,
     required this.width,
-    required this.maxHeight,
-    required this.origin,
+    required this.alignment,
     required this.items,
+    required this.onFinished,
   });
 
   @override
-  Color? get barrierColor => CupertinoColors.black.withValues(alpha: 0.01);
-
-  @override
-  bool get barrierDismissible => true;
-
-  @override
-  String? get barrierLabel => 'Dismiss menu';
-
-  @override
-  Duration get transitionDuration => const Duration(milliseconds: 240);
-
-  @override
-  Duration get reverseTransitionDuration => const Duration(milliseconds: 160);
-
-  @override
-  Widget buildPage(
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-  ) {
-    return _SwiftPopoverOverlay(
-      left: left,
-      top: top,
-      bottom: bottom,
-      width: width,
-      maxHeight: maxHeight,
-      origin: origin,
-      items: items,
-      routeAnimation: animation,
-    );
-  }
+  State<_SwiftGlassMenuHost> createState() => _SwiftGlassMenuHostState();
 }
 
-class _SwiftPopoverOverlay extends StatefulWidget {
-  final double left;
-  final double? top;
-  final double? bottom;
-  final double width;
-  final double maxHeight;
-  final Alignment origin;
-  final List<SwiftPopoverItem> items;
-  final Animation<double> routeAnimation;
-
-  const _SwiftPopoverOverlay({
-    required this.left,
-    required this.top,
-    required this.bottom,
-    required this.width,
-    required this.maxHeight,
-    required this.origin,
-    required this.items,
-    required this.routeAnimation,
-  });
-
-  @override
-  State<_SwiftPopoverOverlay> createState() => _SwiftPopoverOverlayState();
-}
-
-class _SwiftPopoverOverlayState extends State<_SwiftPopoverOverlay>
+class _SwiftGlassMenuHostState extends State<_SwiftGlassMenuHost>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _springController;
+  final GlassMenuController _controller = GlassMenuController();
+  late final Ticker _closeWatcher;
+  bool _closing = false;
+  bool _finished = false;
+  Duration _closeElapsed = Duration.zero;
 
   @override
   void initState() {
     super.initState();
-    _springController = AnimationController.unbounded(vsync: this, value: 0.0);
+    _closeWatcher = createTicker(_onCloseTick);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      _springController.animateSpringTo(
-        1.0,
-        spring: SwiftSpring.snappy,
-        reducedMotion: SwiftMotion.reduced(context),
-      );
+      if (!mounted || _finished) return;
+      _controller.open();
     });
+  }
+
+  void _onCloseTick(Duration elapsed) {
+    if (_finished) return;
+    _closeElapsed = elapsed;
+    if (!_controller.isOpen || _closeElapsed >= const Duration(milliseconds: 900)) {
+      _finish();
+    }
+  }
+
+  void _handleMenuClosing() {
+    if (_closing || _finished) return;
+    _closing = true;
+    if (!_controller.isOpen) {
+      _finish();
+      return;
+    }
+    if (!_closeWatcher.isActive) {
+      _closeWatcher.start();
+    }
+  }
+
+  void _finish() {
+    if (_finished) return;
+    _finished = true;
+    if (_closeWatcher.isActive) {
+      _closeWatcher.stop();
+    }
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) => widget.onFinished());
+    } else {
+      widget.onFinished();
+    }
   }
 
   @override
   void dispose() {
-    _springController.dispose();
+    _closeWatcher.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    const double outerRadius = 22;
-    const double outerPad = 6;
-    final innerRadius = SwiftRadius.concentric(outerRadius, outerPad);
+    final isDark = SwiftColors.isDark(context);
+    final reduceTransparency =
+        GlassAccessibilityData.of(context).reduceTransparency;
+    final quality = resolveSwiftMenuMorphQuality(context);
+    final menuWidgets = _buildSwiftGlassMenuItems(context, widget.items);
 
-    return CallbackShortcuts(
-      bindings: {
-        const SingleActivator(LogicalKeyboardKey.escape): () =>
-            Navigator.of(context).maybePop(),
-      },
-      child: Focus(
-        autofocus: true,
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: GestureDetector(
-                behavior: HitTestBehavior.translucent,
-                onTap: () => Navigator.of(context).maybePop(),
-              ),
-            ),
-            Positioned(
-              left: widget.left,
-              top: widget.top,
-              bottom: widget.bottom,
-              width: widget.width,
-              child: AnimatedBuilder(
-                animation: Listenable.merge([
-                  _springController,
-                  widget.routeAnimation,
-                ]),
-                builder: (context, child) {
-                  final routeVal = widget.routeAnimation.value;
-                  final isDismissing =
-                      widget.routeAnimation.status == AnimationStatus.reverse;
-                  final progress = isDismissing
-                      ? Curves.easeIn.transform(routeVal)
-                      : _springController.value;
-                  final scale = 0.90 + 0.10 * progress;
+    final anchorWidth = widget.anchorRect.width.clamp(32.0, widget.width);
+    final anchorHeight = widget.anchorRect.height.clamp(32.0, 56.0);
+    final double anchorLeft;
+    if (widget.anchorRect.width > widget.width) {
+      if (widget.alignment == GlassMenuAlignment.topRight ||
+          widget.alignment == GlassMenuAlignment.bottomRight ||
+          widget.alignment == GlassMenuAlignment.centerRight) {
+        anchorLeft = widget.anchorRect.right - anchorWidth;
+      } else if (widget.alignment == GlassMenuAlignment.topLeft ||
+          widget.alignment == GlassMenuAlignment.bottomLeft ||
+          widget.alignment == GlassMenuAlignment.centerLeft) {
+        anchorLeft = widget.anchorRect.left;
+      } else {
+        anchorLeft = widget.anchorRect.center.dx - anchorWidth * 0.5;
+      }
+    } else {
+      anchorLeft = widget.anchorRect.center.dx - anchorWidth * 0.5;
+    }
+    final anchorTop =
+        widget.anchorRect.center.dy - anchorHeight * 0.5;
 
-                  return Transform.scale(
-                    scale: scale,
-                    alignment: widget.origin,
-                    child: child,
-                  );
-                },
-                child: GlassMaterializeTransition(
-                  animation: widget.routeAnimation,
-                  alignment: widget.origin,
-                  scaleFrom: 1.0,
-                  contentSigma: 4.0,
-                  child: ConstrainedBox(
-                  constraints: BoxConstraints(maxHeight: widget.maxHeight),
-                  child: SwiftMaterialSurface(
-                    tier: SwiftMaterialTier.elevated,
-                    radius: outerRadius,
-                    padding: const EdgeInsets.all(outerPad),
-                    showShadow: true,
-                    child: SwiftGlassScope(
-                      child: SingleChildScrollView(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            for (final item in widget.items) ...[
-                              if (item.isDividerBefore)
-                                Container(
-                                  height: 0.5,
-                                  margin: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 4,
-                                  ),
-                                  color: SwiftColors.hairline(context),
-                                ),
-                              _SwiftPopoverRow(
-                                item: item,
-                                radius: innerRadius,
-                                onSelect: () {
-                                  SwiftHaptics.selection();
-                                  Navigator.of(context).pop();
-                                  item.onTap();
-                                },
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SwiftPopoverRow extends StatelessWidget {
-  final SwiftPopoverItem item;
-  final double radius;
-  final VoidCallback onSelect;
-
-  const _SwiftPopoverRow({
-    required this.item,
-    required this.radius,
-    required this.onSelect,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final fg = item.isDestructive
-        ? SwiftColors.red(context)
-        : item.selected
-            ? SwiftColors.accent(context)
-            : SwiftColors.label(context);
-
-    final baseBg =
-        item.selected ? SwiftColors.accentFill(context) : CupertinoColors.transparent;
-    final hoverBg = item.isDestructive
-        ? SwiftColors.red(context).withValues(alpha: 0.12)
-        : (item.selected
-            ? SwiftColors.accentFill(context)
-            : SwiftColors.hoverFill(context));
-
-    return SwiftPressable(
-      onPressed: onSelect,
-      radius: radius,
-      pressedScale: 0.975,
-      backgroundColor: baseBg,
-      hoverColor: hoverBg,
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8.5),
-      child: Row(
-        children: [
-          if (item.icon != null) ...[
-            Icon(item.icon, size: 15.5, color: fg),
-            const SizedBox(width: 9),
-          ],
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  item.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: SwiftTypography.subheadline(
-                    context,
-                    color: fg,
-                    weight: item.selected ? FontWeight.w600 : FontWeight.w500,
-                  ),
-                ),
-                if (item.subtitle != null && item.subtitle!.isNotEmpty)
-                  Text(
-                    item.subtitle!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: SwiftTypography.caption(context),
-                  ),
-              ],
+    return Stack(
+      children: [
+        Positioned(
+          left: anchorLeft,
+          top: anchorTop,
+          width: anchorWidth,
+          height: anchorHeight,
+          child: GlassMenu(
+            controller: _controller,
+            quality: quality,
+            morphSpeed: MorphSpeed.normal,
+            menuWidth: widget.width,
+            menuBorderRadius: 28.0,
+            itemBorderRadius: 20.0,
+            menuAlignment: widget.alignment,
+            menuPadding: const EdgeInsets.all(12),
+            autoAdjustToScreen: true,
+            opaqueColor:
+                reduceTransparency ? SwiftColors.elevatedOpaque(context) : null,
+            selectionColor: isDark
+                ? const Color(0x28FFFFFF)
+                : const Color(0x16000000),
+            onClose: _handleMenuClosing,
+            items: menuWidgets,
+            trigger: SizedBox(
+              width: anchorWidth,
+              height: anchorHeight,
             ),
           ),
-          if (item.selected) ...[
-            const SizedBox(width: 6),
-            Icon(
-              CupertinoIcons.checkmark,
-              size: 14,
-              color: SwiftColors.accent(context),
-            ),
-          ],
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

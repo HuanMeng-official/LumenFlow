@@ -14,7 +14,6 @@ import '../utils/app_theme.dart';
 import '../utils/import_file_picker.dart';
 import '../utils/lumenflow_error_messages.dart';
 import '../utils/platform_utils.dart';
-import '../widgets/desktop/desktop_popover.dart';
 
 /// 桌面侧栏统一顶栏向会话列表分派操作（导入、刷新）的控制器。
 class ConversationListController {
@@ -726,17 +725,20 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
                   color: SwiftColors.accent(context),
                 ),
               ),
-            Builder(
-              builder: (buttonContext) => SwiftButton(
+            SwiftGlassMenu(
+              width: 236,
+              alignment: GlassMenuAlignment.none,
+              items: _buildConversationPopoverItems(
+                AppLocalizations.of(context)!,
+                conversation,
+              ),
+              triggerBuilder: (menuContext, toggle) => SwiftButton(
                 icon: CupertinoIcons.ellipsis,
                 iconSize: 14.5,
                 compact: true,
                 padding: const EdgeInsets.all(4),
-                tintColor: SwiftColors.labelSecondary(context),
-                onPressed: () => _showConversationOptions(
-                  conversation,
-                  anchorContext: buttonContext,
-                ),
+                tintColor: SwiftColors.labelSecondary(menuContext),
+                onPressed: toggle,
               ),
             ),
           ],
@@ -1039,42 +1041,49 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
     );
   }
 
+  List<SwiftPopoverItem> _buildConversationPopoverItems(
+    AppLocalizations l10n,
+    Conversation conversation,
+  ) {
+    return [
+      SwiftPopoverItem(
+        label: l10n.editTitle,
+        icon: CupertinoIcons.pencil,
+        onTap: () => _editConversationTitle(conversation),
+      ),
+      SwiftPopoverItem(
+        label: conversation.isPinned
+            ? l10n.unpinConversation
+            : l10n.pinConversation,
+        icon: conversation.isPinned
+            ? CupertinoIcons.pin_slash
+            : CupertinoIcons.pin,
+        onTap: () => _togglePinned(conversation),
+      ),
+      SwiftPopoverItem(
+        label: l10n.exportConversation,
+        icon: CupertinoIcons.arrow_down_doc,
+        onTap: () => _showExportFormatDialog(conversation),
+      ),
+      SwiftPopoverItem(
+        label: l10n.deleteConversation2,
+        icon: CupertinoIcons.delete,
+        isDestructive: true,
+        isDividerBefore: true,
+        onTap: () => _deleteConversation(conversation),
+      ),
+    ];
+  }
+
   void _showConversationOptions(
     Conversation conversation, {
     BuildContext? anchorContext,
   }) {
     final l10n = AppLocalizations.of(context)!;
     if (anchorContext != null && useWideLayout(MediaQuery.sizeOf(context))) {
-      showDesktopPopoverMenu(
+      showSwiftPopoverMenu(
         anchorContext: anchorContext,
-        items: [
-          DesktopPopoverItem(
-            label: l10n.editTitle,
-            icon: CupertinoIcons.pencil,
-            onTap: () => _editConversationTitle(conversation),
-          ),
-          DesktopPopoverItem(
-            label: conversation.isPinned
-                ? l10n.unpinConversation
-                : l10n.pinConversation,
-            icon: conversation.isPinned
-                ? CupertinoIcons.pin_slash
-                : CupertinoIcons.pin,
-            onTap: () => _togglePinned(conversation),
-          ),
-          DesktopPopoverItem(
-            label: l10n.exportConversation,
-            icon: CupertinoIcons.arrow_down_doc,
-            onTap: () => _showExportFormatDialog(conversation),
-          ),
-          DesktopPopoverItem(
-            label: l10n.deleteConversation2,
-            icon: CupertinoIcons.delete,
-            isDestructive: true,
-            isDividerBefore: true,
-            onTap: () => _deleteConversation(conversation),
-          ),
-        ],
+        items: _buildConversationPopoverItems(l10n, conversation),
       );
       return;
     }
