@@ -3359,7 +3359,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationsDataAbout.
   ///
   /// In en, this message translates to:
-  /// **'Notifications, Data & About'**
+  /// **'System & Data'**
   String get notificationsDataAbout;
 
   /// No description provided for @characters.
@@ -7303,6 +7303,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restore from a full backup or import settings'**
   String get importDataDesc;
+
+  /// No description provided for @settingsSearchPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Search settings'**
+  String get settingsSearchPlaceholder;
+
+  /// No description provided for @settingsSearchNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching settings'**
+  String get settingsSearchNoResults;
+
+  /// No description provided for @setAsDefaultPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Set as Default'**
+  String get setAsDefaultPlatform;
+
+  /// No description provided for @currentDefaultPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Default'**
+  String get currentDefaultPlatform;
+
+  /// No description provided for @moreBuiltinPlatforms.
+  ///
+  /// In en, this message translates to:
+  /// **'More built-in platforms ({count})'**
+  String moreBuiltinPlatforms(int count);
+
+  /// No description provided for @testConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Test Connection'**
+  String get testConnection;
+
+  /// No description provided for @testingConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Testing connection...'**
+  String get testingConnection;
+
+  /// No description provided for @connectionSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected ({latencyMs} ms, {count} models found)'**
+  String connectionSuccess(int latencyMs, int count);
+
+  /// No description provided for @connectionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection failed: {error}'**
+  String connectionFailed(String error);
+
+  /// No description provided for @globalModelParamsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Global Default Parameters'**
+  String get globalModelParamsSection;
+
+  /// No description provided for @globalModelParamsFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'These parameters apply globally across all enabled platforms and models'**
+  String get globalModelParamsFooter;
+
+  /// No description provided for @resetToDefaults.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to Defaults'**
+  String get resetToDefaults;
+
+  /// No description provided for @resetToDefaultsSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored to default settings'**
+  String get resetToDefaultsSuccess;
+
+  /// No description provided for @coreCapabilityTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Core Capability Tools'**
+  String get coreCapabilityTools;
+
+  /// No description provided for @basicUtilityTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Basic Utility Tools'**
+  String get basicUtilityTools;
+
+  /// No description provided for @toolsEnabledCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{enabled}/{total} enabled'**
+  String toolsEnabledCount(int enabled, int total);
+
+  /// No description provided for @historyRoundsRangeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid range: {min}–{max} rounds'**
+  String historyRoundsRangeHint(int min, int max);
+
+  /// No description provided for @maxTokensRangeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid range: {min}–{max}'**
+  String maxTokensRangeHint(int min, int max);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

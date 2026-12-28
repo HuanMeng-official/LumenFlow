@@ -43,7 +43,13 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
   bool _obscureApiKey = true;
   bool _isAddingPlatform = false;
   bool _isRefreshingModels = false;
+  bool _isTestingConnection = false;
   bool _isCreatingPlatform = false;
+  bool _showAllPlatforms = false;
+  String? _connectionStatusText;
+  bool _connectionStatusSuccess = false;
+  int _lastValidMaxTokens = SettingsService.defaultMaxTokens;
+  String? _maxTokensError;
   String _newPlatformType = 'openai';
 
   late final TextEditingController _nameController;
@@ -128,6 +134,8 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
               ? currentId
               : (platforms.isNotEmpty ? platforms.first.id : null));
       _temperatureNotifier.value = temperature;
+      _lastValidMaxTokens = maxTokens;
+      _maxTokensError = null;
       _maxTokensController.text = maxTokens.toString();
       _systemPromptController.text = systemPrompt;
       if (syncControllers) {
@@ -159,6 +167,7 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
     setState(() {
       _selectedPlatformId = platform.id;
       _isAddingPlatform = false;
+      _connectionStatusText = null;
       _syncSelectedControllers();
     });
   }
@@ -326,6 +335,118 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
     }
   }
 
+  Future<void> _testConnection(AIPlatform platform) async {
+    if (_isTestingConnection) return;
+    _saveDebounce?.cancel();
+    _saveDebounce = null;
+    final l10n = AppLocalizations.of(context)!;
+
+    final livePlatform = platform.copyWith(
+      name: _nameController.text.trim().isEmpty
+          ? platform.name
+          : _nameController.text.trim(),
+      endpoint: _endpointController.text.trim(),
+      apiKey: _apiKeyController.text.trim(),
+    );
+    if (livePlatform.apiKey.trim().isEmpty &&
+        !SettingsService.isPlatformUsable(livePlatform)) {
+      setState(() {
+        _connectionStatusSuccess = false;
+        _connectionStatusText = l10n.configureApiKeyFirst;
+      });
+      return;
+    }
+
+    await _settingsService.savePlatform(livePlatform);
+    if (!mounted) return;
+
+    setState(() {
+      _isTestingConnection = true;
+      _connectionStatusText = null;
+    });
+    final stopwatch = Stopwatch()..start();
+    try {
+      final models = await fetchPlatformModelsFromApi(livePlatform);
+      stopwatch.stop();
+      if (!mounted || _selectedPlatformId != livePlatform.id) return;
+      setState(() {
+        _connectionStatusSuccess = true;
+        _connectionStatusText = l10n.connectionSuccess(
+          stopwatch.elapsedMilliseconds,
+          models.length,
+        );
+      });
+    } catch (e) {
+      stopwatch.stop();
+      if (!mounted || _selectedPlatformId != livePlatform.id) return;
+      setState(() {
+        _connectionStatusSuccess = false;
+        _connectionStatusText = l10n.connectionFailed(
+          e.toString().replaceFirst('Exception: ', ''),
+        );
+      });
+    } finally {
+      if (mounted) setState(() => _isTestingConnection = false);
+    }
+  }
+
+  static const int _minMaxTokens = 128;
+  static const int _maxMaxTokens = 1000000;
+
+  void _onMaxTokensChanged(String value) {
+    final l10n = AppLocalizations.of(context)!;
+    final parsed = int.tryParse(value.trim());
+    if (parsed != null && parsed >= _minMaxTokens && parsed <= _maxMaxTokens) {
+      _lastValidMaxTokens = parsed;
+      if (_maxTokensError != null) {
+        setState(() => _maxTokensError = null);
+      }
+      unawaited(_settingsService.setMaxTokens(parsed));
+    } else {
+      final hint = l10n.maxTokensRangeHint(_minMaxTokens, _maxMaxTokens);
+      if (_maxTokensError != hint) {
+        setState(() => _maxTokensError = hint);
+      }
+    }
+  }
+
+  void _normalizeMaxTokensOnBlur() {
+    final parsed = int.tryParse(_maxTokensController.text.trim());
+    final resolved = parsed == null
+        ? _lastValidMaxTokens
+        : parsed.clamp(_minMaxTokens, _maxMaxTokens);
+    _lastValidMaxTokens = resolved;
+    _maxTokensController.text = resolved.toString();
+    if (_maxTokensError != null) {
+      setState(() => _maxTokensError = null);
+    }
+    unawaited(_settingsService.setMaxTokens(resolved));
+  }
+
+  Future<void> _resetGlobalModelParams() async {
+    final l10n = AppLocalizations.of(context)!;
+    const defaultTokens = SettingsService.defaultMaxTokens;
+    const defaultTemp = SettingsService.defaultTemperature;
+    const defaultPrompt = SettingsService.defaultCustomSystemPrompt;
+
+    await _settingsService.setMaxTokens(defaultTokens);
+    await _settingsService.setTemperature(defaultTemp);
+    await _settingsService.setCustomSystemPrompt(defaultPrompt);
+    if (!mounted) return;
+    setState(() {
+      _lastValidMaxTokens = defaultTokens;
+      _maxTokensError = null;
+      _maxTokensController.text = defaultTokens.toString();
+      _temperatureNotifier.value = defaultTemp;
+      _systemPromptController.text = defaultPrompt;
+    });
+    showAppToast(
+      context,
+      message: l10n.resetToDefaultsSuccess,
+      tone: AppToastTone.success,
+    );
+  }
+
   Future<void> _createNewPlatform() async {
     if (_isCreatingPlatform) return;
     final name = _newNameController.text.trim();
@@ -475,6 +596,123 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
     final selected = _selectedPlatform;
     final useWide = useWideLayout(MediaQuery.sizeOf(context));
 
+    final hasConfiguredPlatform = _platforms.any(
+      (p) => p.apiKey.trim().isNotEmpty,
+    );
+    final primaryPlatforms = <AIPlatform>[];
+    final extraUnconfiguredPlatforms = <AIPlatform>[];
+    for (final p in _platforms) {
+      final isActive = p.id == _currentPlatformId;
+      final isSelected = selected?.id == p.id;
+      final isConfigured = p.apiKey.trim().isNotEmpty;
+      final isCustom = !_availablePlatformTypes.contains(p.id);
+      if (!hasConfiguredPlatform ||
+          isActive ||
+          isSelected ||
+          isConfigured ||
+          isCustom) {
+        primaryPlatforms.add(p);
+      } else {
+        extraUnconfiguredPlatforms.add(p);
+      }
+    }
+    primaryPlatforms.sort((a, b) {
+      if (a.id == _currentPlatformId) return -1;
+      if (b.id == _currentPlatformId) return 1;
+      final aConfigured = a.apiKey.trim().isNotEmpty;
+      final bConfigured = b.apiKey.trim().isNotEmpty;
+      if (aConfigured != bConfigured) return aConfigured ? -1 : 1;
+      return 0;
+    });
+
+    Widget buildPlatformGrid(
+      List<AIPlatform> items, {
+      required bool includeAddButton,
+    }) {
+      return Padding(
+        padding: const EdgeInsets.all(12),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final columns = useWide
+                ? (constraints.maxWidth / 150).floor().clamp(3, 5)
+                : 2;
+            const spacing = 8.0;
+            final tileWidth =
+                (constraints.maxWidth - spacing * (columns - 1)) / columns;
+
+            return Wrap(
+              spacing: spacing,
+              runSpacing: spacing,
+              children: [
+                for (final p in items)
+                  _PlatformGridChip(
+                    width: tileWidth,
+                    platform: p,
+                    svgPath: _svgPathForType(p.type),
+                    isSelected: !_isAddingPlatform && selected?.id == p.id,
+                    isCurrent: p.id == _currentPlatformId,
+                    onTap: () => _selectPlatform(p),
+                  ),
+                if (includeAddButton)
+                  SizedBox(
+                    width: tileWidth,
+                    height: 44,
+                    child: AppPressable(
+                      onPressed: () {
+                        final defaults = AIPlatform.createDefaultPlatform(
+                          _newPlatformType,
+                        );
+                        _newNameController.text = defaults.name;
+                        _newEndpointController.text = defaults.endpoint;
+                        setState(() {
+                          _isAddingPlatform = !_isAddingPlatform;
+                        });
+                      },
+                      pressedScale: 0.96,
+                      radius: 11,
+                      enableHaptic: true,
+                      backgroundColor: _isAddingPlatform
+                          ? AppColors.accentFill(context)
+                          : AppColors.fillSoft(context),
+                      borderSide: BorderSide(
+                        color: _isAddingPlatform
+                            ? AppColors.accent(context)
+                            : AppColors.hairline(context),
+                        width: _isAddingPlatform ? 1.0 : 0.5,
+                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            CupertinoIcons.add,
+                            size: 16,
+                            color: AppColors.accent(context),
+                          ),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              l10n.addPlatform,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.subheadline(
+                                context,
+                                color: AppColors.accent(context),
+                                weight: FontWeight.w500,
+                              ).copyWith(fontSize: 13),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      );
+    }
+
     return SettingsPageScaffold(
       title: l10n.providersAndModels,
       previousPageTitle: widget.previousPageTitle,
@@ -484,89 +722,48 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
           SettingsSection(
             title: l10n.platformAndModel,
             children: [
-              Padding(
-                padding: const EdgeInsets.all(12),
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final columns = useWide
-                        ? (constraints.maxWidth / 150).floor().clamp(3, 5)
-                        : 2;
-                    const spacing = 8.0;
-                    final tileWidth =
-                        (constraints.maxWidth - spacing * (columns - 1)) /
-                            columns;
-
-                    return Wrap(
-                      spacing: spacing,
-                      runSpacing: spacing,
-                      children: [
-                        for (final p in _platforms)
-                          _PlatformGridChip(
-                            width: tileWidth,
-                            platform: p,
-                            svgPath: _svgPathForType(p.type),
-                            isSelected: !_isAddingPlatform &&
-                                selected?.id == p.id,
-                            isCurrent: p.id == _currentPlatformId,
-                            onTap: () => _selectPlatform(p),
+              buildPlatformGrid(primaryPlatforms, includeAddButton: true),
+              if (extraUnconfiguredPlatforms.isNotEmpty) ...[
+                AppPressable(
+                  onPressed: () =>
+                      setState(() => _showAllPlatforms = !_showAllPlatforms),
+                  pressedScale: 0.994,
+                  radius: 0,
+                  enableHaptic: true,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 11,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.moreBuiltinPlatforms(
+                            extraUnconfiguredPlatforms.length,
                           ),
-                        SizedBox(
-                          width: tileWidth,
-                          height: 44,
-                          child: AppPressable(
-                            onPressed: () {
-                              final defaults = AIPlatform.createDefaultPlatform(
-                                _newPlatformType,
-                              );
-                              _newNameController.text = defaults.name;
-                              _newEndpointController.text = defaults.endpoint;
-                              setState(() {
-                                _isAddingPlatform = !_isAddingPlatform;
-                              });
-                            },
-                            pressedScale: 0.96,
-                            radius: 11,
-                            enableHaptic: true,
-                            backgroundColor: _isAddingPlatform
-                                ? AppColors.accentFill(context)
-                                : AppColors.fillSoft(context),
-                            borderSide: BorderSide(
-                              color: _isAddingPlatform
-                                  ? AppColors.accent(context)
-                                  : AppColors.hairline(context),
-                              width: _isAddingPlatform ? 1.0 : 0.5,
-                            ),
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  CupertinoIcons.add,
-                                  size: 16,
-                                  color: AppColors.accent(context),
-                                ),
-                                const SizedBox(width: 6),
-                                Flexible(
-                                  child: Text(
-                                    l10n.addPlatform,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppTypography.subheadline(
-                                      context,
-                                      color: AppColors.accent(context),
-                                      weight: FontWeight.w500,
-                                    ).copyWith(fontSize: 13),
-                                  ),
-                                ),
-                              ],
-                            ),
+                          style: AppTypography.subheadline(
+                            context,
+                            color: AppColors.labelSecondary(context),
+                            weight: FontWeight.w500,
                           ),
                         ),
-                      ],
-                    );
-                  },
+                      ),
+                      Icon(
+                        _showAllPlatforms
+                            ? CupertinoIcons.chevron_up
+                            : CupertinoIcons.chevron_down,
+                        size: 14,
+                        color: AppColors.labelTertiary(context),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+                if (_showAllPlatforms)
+                  buildPlatformGrid(
+                    extraUnconfiguredPlatforms,
+                    includeAddButton: false,
+                  ),
+              ],
             ],
           ),
 
@@ -576,12 +773,7 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
             SettingsSection(
               title: '${selected.name} · ${l10n.apiType}',
               children: [
-                AppPressable(
-                  onPressed: selected.id == _currentPlatformId
-                      ? null
-                      : () => _setActivePlatform(selected),
-                  pressedScale: 0.995,
-                  radius: 0,
+                Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 12,
@@ -590,20 +782,31 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                     children: [
                       Expanded(
                         child: Text(
-                          l10n.enablePlatform,
+                          selected.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: AppTypography.body(context).copyWith(
                             fontSize: 15.5,
-                            fontWeight: FontWeight.w500,
+                            fontWeight: FontWeight.w600,
                             height: 1.32,
                           ),
                         ),
                       ),
-                      AppToggle(
-                        value: selected.id == _currentPlatformId,
-                        onChanged: (value) {
-                          if (value) _setActivePlatform(selected);
-                        },
-                      ),
+                      const SizedBox(width: 10),
+                      if (selected.id == _currentPlatformId)
+                        AppBadge(
+                          label: l10n.currentDefaultPlatform,
+                          color: AppColors.green(context),
+                        )
+                      else
+                        AppButton(
+                          label: l10n.setAsDefaultPlatform,
+                          compact: true,
+                          style: AppButtonStyle.tinted,
+                          radius: AppRadius.pill,
+                          fontSize: 13,
+                          onPressed: () => _setActivePlatform(selected),
+                        ),
                     ],
                   ),
                 ),
@@ -634,6 +837,69 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                   onVisibilityToggle: () =>
                       setState(() => _obscureApiKey = !_obscureApiKey),
                   onChanged: (_) => _schedulePlatformSave(),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      AppButton(
+                        style: AppButtonStyle.tinted,
+                        radius: AppRadius.pill,
+                        padding: const EdgeInsets.symmetric(vertical: 9),
+                        onPressed: _isTestingConnection
+                            ? null
+                            : () => _testConnection(selected),
+                        child: _isTestingConnection
+                            ? Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const AppLoadingIndicator(size: 14),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    l10n.testingConnection,
+                                    style: AppTypography.subheadline(
+                                      context,
+                                      color: AppColors.accent(context),
+                                      weight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                              )
+                            : Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    CupertinoIcons.bolt_horizontal_circle,
+                                    size: 15,
+                                    color: AppColors.accent(context),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    l10n.testConnection,
+                                    style: AppTypography.subheadline(
+                                      context,
+                                      color: AppColors.accent(context),
+                                      weight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                      ),
+                      if (_connectionStatusText != null) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          _connectionStatusText!,
+                          style: AppTypography.footnote(
+                            context,
+                            color: _connectionStatusSuccess
+                                ? AppColors.green(context)
+                                : AppColors.red(context),
+                          ).copyWith(fontSize: 12.5),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
                 if (_platforms.length > 1)
                   AppPressable(
@@ -826,20 +1092,19 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
             ),
 
             SettingsSection(
-              title: l10n.modelSettings,
+              title: l10n.globalModelParamsSection,
+              footer: l10n.globalModelParamsFooter,
               children: [
                 SettingsInputTile(
                   title: l10n.maxTokens,
                   controller: _maxTokensController,
                   placeholder: l10n.maxTokensPlaceholder,
                   subtitle: l10n.maxTokensDesc,
+                  errorText: _maxTokensError,
                   keyboardType: TextInputType.number,
-                  onChanged: (value) {
-                    final parsed = int.tryParse(value.trim());
-                    if (parsed != null && parsed > 0) {
-                      _settingsService.setMaxTokens(parsed);
-                    }
-                  },
+                  onChanged: _onMaxTokensChanged,
+                  onSubmitted: (_) => _normalizeMaxTokensOnBlur(),
+                  onFocusLost: _normalizeMaxTokensOnBlur,
                 ),
                 ValueListenableBuilder<double>(
                   valueListenable: _temperatureNotifier,
@@ -869,6 +1134,33 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                   onChanged: (value) {
                     _settingsService.setCustomSystemPrompt(value);
                   },
+                ),
+                AppPressable(
+                  onPressed: _resetGlobalModelParams,
+                  pressedScale: 0.992,
+                  radius: 0,
+                  enableHaptic: true,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 13,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        CupertinoIcons.arrow_counterclockwise,
+                        size: 16,
+                        color: AppColors.accent(context),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        l10n.resetToDefaults,
+                        style: AppTypography.body(
+                          context,
+                          color: AppColors.accent(context),
+                        ).copyWith(fontSize: 15, fontWeight: FontWeight.w500),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),

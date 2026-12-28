@@ -1758,7 +1758,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get appearanceAndLanguage => '외관 및 언어';
 
   @override
-  String get notificationsDataAbout => '알림, 데이터 및 정보';
+  String get notificationsDataAbout => '시스템 및 데이터';
 
   @override
   String get characters => '캐릭터';
@@ -3846,4 +3846,70 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get importDataDesc => '전체 백업 복원 또는 앱 설정 가져오기';
+
+  @override
+  String get settingsSearchPlaceholder => '설정 검색';
+
+  @override
+  String get settingsSearchNoResults => '일치하는 설정이 없습니다';
+
+  @override
+  String get setAsDefaultPlatform => '기본 플랫폼으로 설정';
+
+  @override
+  String get currentDefaultPlatform => '현재 기본값';
+
+  @override
+  String moreBuiltinPlatforms(int count) {
+    return '기타 기본 제공 플랫폼 ($count)';
+  }
+
+  @override
+  String get testConnection => '연결 테스트';
+
+  @override
+  String get testingConnection => '연결 테스트 중...';
+
+  @override
+  String connectionSuccess(int latencyMs, int count) {
+    return '연결 성공 ($latencyMs ms, 모델 $count개 발견)';
+  }
+
+  @override
+  String connectionFailed(String error) {
+    return '연결 실패: $error';
+  }
+
+  @override
+  String get globalModelParamsSection => '전역 기본 매개변수';
+
+  @override
+  String get globalModelParamsFooter => '이 매개변수는 활성화된 모든 플랫폼과 모델에 전역으로 적용됩니다';
+
+  @override
+  String get resetToDefaults => '기본값으로 재설정';
+
+  @override
+  String get resetToDefaultsSuccess => '기본 설정으로 복원되었습니다';
+
+  @override
+  String get coreCapabilityTools => '핵심 기능 도구';
+
+  @override
+  String get basicUtilityTools => '기본 유틸리티 도구';
+
+  @override
+  String toolsEnabledCount(int enabled, int total) {
+    return '$enabled/$total 활성화됨';
+  }
+
+  @override
+  String historyRoundsRangeHint(int min, int max) {
+    return '유효 범위: $min–$max회';
+  }
+
+  @override
+  String maxTokensRangeHint(int min, int max) {
+    return '유효 범위: $min–$max';
+  }
 }

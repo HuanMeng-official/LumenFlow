@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import '../design_system/design_system.dart';
@@ -11,6 +12,7 @@ import '../utils/import_file_picker.dart';
 import '../utils/lumenflow_error_messages.dart';
 import 'about_screen.dart';
 import 'credits_screen.dart';
+import '../widgets/settings/settings_detail_nav_scope.dart';
 import '../widgets/settings/settings_page_scaffold.dart';
 import '../widgets/settings/settings_section.dart';
 import '../widgets/settings/settings_action_tile.dart';
@@ -125,6 +127,16 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
 
   void _openAbout() {
     final l10n = AppLocalizations.of(context)!;
+    final detailNav = SettingsDetailNavScope.maybeOf(context);
+    if (widget.embedded && detailNav != null) {
+      unawaited(
+        detailNav.pushSubPage<void>(
+          const AboutScreen(embedded: true),
+          parentTitle: l10n.notificationsDataAbout,
+        ),
+      );
+      return;
+    }
     if (widget.embedded) {
       showAppModalWindow<void>(
         context: context,
@@ -147,6 +159,16 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
 
   void _openCredits() {
     final l10n = AppLocalizations.of(context)!;
+    final detailNav = SettingsDetailNavScope.maybeOf(context);
+    if (widget.embedded && detailNav != null) {
+      unawaited(
+        detailNav.pushSubPage<void>(
+          const CreditsScreen(embedded: true),
+          parentTitle: l10n.notificationsDataAbout,
+        ),
+      );
+      return;
+    }
     if (widget.embedded) {
       showAppModalWindow<void>(
         context: context,

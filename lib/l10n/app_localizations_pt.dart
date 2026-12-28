@@ -1758,7 +1758,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get appearanceAndLanguage => 'Aparência e idioma';
 
   @override
-  String get notificationsDataAbout => 'Notificações, dados e sobre';
+  String get notificationsDataAbout => 'Sistema e dados';
 
   @override
   String get characters => 'Personagens';
@@ -3846,4 +3846,70 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get importDataDesc => 'Restaurar de um backup completo ou importar configurações';
+
+  @override
+  String get settingsSearchPlaceholder => 'Pesquisar configurações';
+
+  @override
+  String get settingsSearchNoResults => 'Nenhuma configuração encontrada';
+
+  @override
+  String get setAsDefaultPlatform => 'Definir como padrão';
+
+  @override
+  String get currentDefaultPlatform => 'Padrão atual';
+
+  @override
+  String moreBuiltinPlatforms(int count) {
+    return 'Mais plataformas integradas ($count)';
+  }
+
+  @override
+  String get testConnection => 'Testar conexão';
+
+  @override
+  String get testingConnection => 'Testando conexão...';
+
+  @override
+  String connectionSuccess(int latencyMs, int count) {
+    return 'Conectado ($latencyMs ms, $count modelos encontrados)';
+  }
+
+  @override
+  String connectionFailed(String error) {
+    return 'Falha na conexão: $error';
+  }
+
+  @override
+  String get globalModelParamsSection => 'Parâmetros padrão globais';
+
+  @override
+  String get globalModelParamsFooter => 'Estes parâmetros aplicam-se globalmente a todas as plataformas e modelos ativados';
+
+  @override
+  String get resetToDefaults => 'Restaurar padrões';
+
+  @override
+  String get resetToDefaultsSuccess => 'Configurações padrão restauradas';
+
+  @override
+  String get coreCapabilityTools => 'Ferramentas principais';
+
+  @override
+  String get basicUtilityTools => 'Utilitários básicos';
+
+  @override
+  String toolsEnabledCount(int enabled, int total) {
+    return '$enabled/$total ativados';
+  }
+
+  @override
+  String historyRoundsRangeHint(int min, int max) {
+    return 'Intervalo válido: $min–$max rodadas';
+  }
+
+  @override
+  String maxTokensRangeHint(int min, int max) {
+    return 'Intervalo válido: $min–$max';
+  }
 }

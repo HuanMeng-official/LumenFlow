@@ -1758,7 +1758,7 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get appearanceAndLanguage => '外觀與言語';
 
   @override
-  String get notificationsDataAbout => '通告、數據與關於';
+  String get notificationsDataAbout => '系統與卷帙';
 
   @override
   String get characters => '角色預設';
@@ -3846,4 +3846,70 @@ class AppLocalizationsLzh extends AppLocalizations {
 
   @override
   String get importDataDesc => '自完整備份復原或匯入設置';
+
+  @override
+  String get settingsSearchPlaceholder => '檢索設置';
+
+  @override
+  String get settingsSearchNoResults => '未覓得相合之設置';
+
+  @override
+  String get setAsDefaultPlatform => '立為預設平臺';
+
+  @override
+  String get currentDefaultPlatform => '現行預設';
+
+  @override
+  String moreBuiltinPlatforms(int count) {
+    return '其餘內置平臺（$count）';
+  }
+
+  @override
+  String get testConnection => '試通連線';
+
+  @override
+  String get testingConnection => '正試連線…';
+
+  @override
+  String connectionSuccess(int latencyMs, int count) {
+    return '通聯成功（$latencyMs 毫秒，得 $count 模型）';
+  }
+
+  @override
+  String connectionFailed(String error) {
+    return '通聯未成：$error';
+  }
+
+  @override
+  String get globalModelParamsSection => '全域預設參數';
+
+  @override
+  String get globalModelParamsFooter => '右列參數施於全域，通貫一切已啟之平臺與模型';
+
+  @override
+  String get resetToDefaults => '復歸預設';
+
+  @override
+  String get resetToDefaultsSuccess => '已復歸預設之制';
+
+  @override
+  String get coreCapabilityTools => '核心器用';
+
+  @override
+  String get basicUtilityTools => '常用小物';
+
+  @override
+  String toolsEnabledCount(int enabled, int total) {
+    return '已啟 $enabled/$total';
+  }
+
+  @override
+  String historyRoundsRangeHint(int min, int max) {
+    return '可用之界：$min–$max 輪';
+  }
+
+  @override
+  String maxTokensRangeHint(int min, int max) {
+    return '可用之界：$min–$max';
+  }
 }

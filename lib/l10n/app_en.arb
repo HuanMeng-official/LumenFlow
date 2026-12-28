@@ -1048,7 +1048,7 @@
   "providersAndModels": "Providers & Models",
   "conversationAndMemory": "Chat & Memory",
   "appearanceAndLanguage": "Appearance & Language",
-  "notificationsDataAbout": "Notifications, Data & About",
+  "notificationsDataAbout": "System & Data",
   "characters": "Characters",
   "mcpServers": "MCP Servers",
   "addMcpServer": "Add MCP Server",
@@ -2036,5 +2036,77 @@
   "exportData": "Export Data",
   "exportDataDesc": "Export a full backup or app settings",
   "importData": "Import Data",
-  "importDataDesc": "Restore from a full backup or import settings"
+  "importDataDesc": "Restore from a full backup or import settings",
+  "settingsSearchPlaceholder": "Search settings",
+  "settingsSearchNoResults": "No matching settings",
+  "setAsDefaultPlatform": "Set as Default",
+  "currentDefaultPlatform": "Current Default",
+  "moreBuiltinPlatforms": "More built-in platforms ({count})",
+  "@moreBuiltinPlatforms": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "testConnection": "Test Connection",
+  "testingConnection": "Testing connection...",
+  "connectionSuccess": "Connected ({latencyMs} ms, {count} models found)",
+  "@connectionSuccess": {
+    "placeholders": {
+      "latencyMs": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "connectionFailed": "Connection failed: {error}",
+  "@connectionFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "globalModelParamsSection": "Global Default Parameters",
+  "globalModelParamsFooter": "These parameters apply globally across all enabled platforms and models",
+  "resetToDefaults": "Reset to Defaults",
+  "resetToDefaultsSuccess": "Restored to default settings",
+  "coreCapabilityTools": "Core Capability Tools",
+  "basicUtilityTools": "Basic Utility Tools",
+  "toolsEnabledCount": "{enabled}/{total} enabled",
+  "@toolsEnabledCount": {
+    "placeholders": {
+      "enabled": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "historyRoundsRangeHint": "Valid range: {min}–{max} rounds",
+  "@historyRoundsRangeHint": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "maxTokensRangeHint": "Valid range: {min}–{max}",
+  "@maxTokensRangeHint": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  }
 }

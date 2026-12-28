@@ -1758,7 +1758,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get appearanceAndLanguage => 'Darstellung & Sprache';
 
   @override
-  String get notificationsDataAbout => 'Benachrichtigungen, Daten & Über';
+  String get notificationsDataAbout => 'System & Daten';
 
   @override
   String get characters => 'Charaktere';
@@ -3846,4 +3846,70 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get importDataDesc => 'Aus vollständigem Backup wiederherstellen oder Einstellungen importieren';
+
+  @override
+  String get settingsSearchPlaceholder => 'Einstellungen durchsuchen';
+
+  @override
+  String get settingsSearchNoResults => 'Keine passenden Einstellungen gefunden';
+
+  @override
+  String get setAsDefaultPlatform => 'Als Standard festlegen';
+
+  @override
+  String get currentDefaultPlatform => 'Aktueller Standard';
+
+  @override
+  String moreBuiltinPlatforms(int count) {
+    return 'Weitere integrierte Anbieter ($count)';
+  }
+
+  @override
+  String get testConnection => 'Verbindung testen';
+
+  @override
+  String get testingConnection => 'Verbindung wird getestet...';
+
+  @override
+  String connectionSuccess(int latencyMs, int count) {
+    return 'Verbunden ($latencyMs ms, $count Modelle gefunden)';
+  }
+
+  @override
+  String connectionFailed(String error) {
+    return 'Verbindung fehlgeschlagen: $error';
+  }
+
+  @override
+  String get globalModelParamsSection => 'Globale Standardparameter';
+
+  @override
+  String get globalModelParamsFooter => 'Diese Parameter gelten global für alle aktivierten Anbieter und Modelle';
+
+  @override
+  String get resetToDefaults => 'Auf Standard zurücksetzen';
+
+  @override
+  String get resetToDefaultsSuccess => 'Standardeinstellungen wiederhergestellt';
+
+  @override
+  String get coreCapabilityTools => 'Kernfunktions-Tools';
+
+  @override
+  String get basicUtilityTools => 'Basis-Hilfsprogramme';
+
+  @override
+  String toolsEnabledCount(int enabled, int total) {
+    return '$enabled/$total aktiviert';
+  }
+
+  @override
+  String historyRoundsRangeHint(int min, int max) {
+    return 'Gültiger Bereich: $min–$max Runden';
+  }
+
+  @override
+  String maxTokensRangeHint(int min, int max) {
+    return 'Gültiger Bereich: $min–$max';
+  }
 }

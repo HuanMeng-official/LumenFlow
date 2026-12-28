@@ -1758,7 +1758,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appearanceAndLanguage => 'Appearance & Language';
 
   @override
-  String get notificationsDataAbout => 'Notifications, Data & About';
+  String get notificationsDataAbout => 'System & Data';
 
   @override
   String get characters => 'Characters';
@@ -3846,4 +3846,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importDataDesc => 'Restore from a full backup or import settings';
+
+  @override
+  String get settingsSearchPlaceholder => 'Search settings';
+
+  @override
+  String get settingsSearchNoResults => 'No matching settings';
+
+  @override
+  String get setAsDefaultPlatform => 'Set as Default';
+
+  @override
+  String get currentDefaultPlatform => 'Current Default';
+
+  @override
+  String moreBuiltinPlatforms(int count) {
+    return 'More built-in platforms ($count)';
+  }
+
+  @override
+  String get testConnection => 'Test Connection';
+
+  @override
+  String get testingConnection => 'Testing connection...';
+
+  @override
+  String connectionSuccess(int latencyMs, int count) {
+    return 'Connected ($latencyMs ms, $count models found)';
+  }
+
+  @override
+  String connectionFailed(String error) {
+    return 'Connection failed: $error';
+  }
+
+  @override
+  String get globalModelParamsSection => 'Global Default Parameters';
+
+  @override
+  String get globalModelParamsFooter => 'These parameters apply globally across all enabled platforms and models';
+
+  @override
+  String get resetToDefaults => 'Reset to Defaults';
+
+  @override
+  String get resetToDefaultsSuccess => 'Restored to default settings';
+
+  @override
+  String get coreCapabilityTools => 'Core Capability Tools';
+
+  @override
+  String get basicUtilityTools => 'Basic Utility Tools';
+
+  @override
+  String toolsEnabledCount(int enabled, int total) {
+    return '$enabled/$total enabled';
+  }
+
+  @override
+  String historyRoundsRangeHint(int min, int max) {
+    return 'Valid range: $min–$max rounds';
+  }
+
+  @override
+  String maxTokensRangeHint(int min, int max) {
+    return 'Valid range: $min–$max';
+  }
 }

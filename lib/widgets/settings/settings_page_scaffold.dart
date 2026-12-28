@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../../design_system/design_system.dart';
+import 'settings_detail_nav_scope.dart';
 
 /// 设置子页面的统一外壳。
 ///
@@ -47,6 +48,9 @@ class SettingsPageScaffold extends StatelessWidget {
 
     final inModal = ModalRoute.of(context) is PopupRoute;
     final inGlass = AppGlassScope.of(context);
+    final detailNav = SettingsDetailNavScope.maybeOf(context);
+    final showSubPageBack = detailNav?.canPopSubPage ?? false;
+    final parentTitle = detailNav?.parentBreadcrumbTitle?.trim() ?? '';
     final headerHeight = inGlass ? 54.0 : 52.0;
     final mediaQuery = MediaQuery.of(context);
     final embeddedMediaQuery = mediaQuery.copyWith(
@@ -56,7 +60,7 @@ class SettingsPageScaffold extends StatelessWidget {
     final headerBar = Container(
       height: headerHeight,
       padding: EdgeInsets.fromLTRB(
-        20,
+        showSubPageBack ? 10 : 20,
         0,
         inModal ? 58 : 20,
         0,
@@ -74,11 +78,59 @@ class SettingsPageScaffold extends StatelessWidget {
       ),
       child: Row(
         children: [
+          if (showSubPageBack) ...[
+            AppPressable(
+              onPressed: () => detailNav!.popSubPage<void>(),
+              radius: AppRadius.pill,
+              pressedScale: 0.96,
+              enableHaptic: true,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    CupertinoIcons.back,
+                    size: 16.5,
+                    color: AppColors.accent(context),
+                  ),
+                  if (parentTitle.isNotEmpty) ...[
+                    const SizedBox(width: 2),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 160),
+                      child: Text(
+                        parentTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.subheadline(
+                          context,
+                          color: AppColors.accent(context),
+                          weight: FontWeight.w500,
+                        ).copyWith(fontSize: 14.5),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (parentTitle.isNotEmpty) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Icon(
+                  CupertinoIcons.chevron_right,
+                  size: 12,
+                  color: AppColors.labelTertiary(context),
+                ),
+              ),
+            ] else
+              const SizedBox(width: 4),
+          ],
           Expanded(
             child: Text(
               embeddedTitle ?? title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: AppTypography.title2(context).copyWith(
-                fontSize: inModal ? 18 : 16.5,
+                fontSize: inModal ? 17.5 : 16.5,
                 fontWeight: FontWeight.w700,
                 letterSpacing: -0.3,
               ),

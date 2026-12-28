@@ -1758,7 +1758,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get appearanceAndLanguage => 'Apparence et langue';
 
   @override
-  String get notificationsDataAbout => 'Notifications, données et à propos';
+  String get notificationsDataAbout => 'Système et données';
 
   @override
   String get characters => 'Personnages';
@@ -3846,4 +3846,70 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get importDataDesc => 'Restaurer depuis une sauvegarde complète ou importer les paramètres';
+
+  @override
+  String get settingsSearchPlaceholder => 'Rechercher dans les paramètres';
+
+  @override
+  String get settingsSearchNoResults => 'Aucun paramètre correspondant';
+
+  @override
+  String get setAsDefaultPlatform => 'Définir par défaut';
+
+  @override
+  String get currentDefaultPlatform => 'Par défaut';
+
+  @override
+  String moreBuiltinPlatforms(int count) {
+    return 'Autres plateformes intégrées ($count)';
+  }
+
+  @override
+  String get testConnection => 'Tester la connexion';
+
+  @override
+  String get testingConnection => 'Test de connexion...';
+
+  @override
+  String connectionSuccess(int latencyMs, int count) {
+    return 'Connecté ($latencyMs ms, $count modèles trouvés)';
+  }
+
+  @override
+  String connectionFailed(String error) {
+    return 'Échec de connexion : $error';
+  }
+
+  @override
+  String get globalModelParamsSection => 'Paramètres globaux par défaut';
+
+  @override
+  String get globalModelParamsFooter => 'Ces paramètres s\'appliquent globalement à toutes les plateformes et tous les modèles activés';
+
+  @override
+  String get resetToDefaults => 'Réinitialiser par défaut';
+
+  @override
+  String get resetToDefaultsSuccess => 'Paramètres par défaut restaurés';
+
+  @override
+  String get coreCapabilityTools => 'Outils principaux';
+
+  @override
+  String get basicUtilityTools => 'Utilitaires de base';
+
+  @override
+  String toolsEnabledCount(int enabled, int total) {
+    return '$enabled/$total activés';
+  }
+
+  @override
+  String historyRoundsRangeHint(int min, int max) {
+    return 'Plage valide : $min–$max tours';
+  }
+
+  @override
+  String maxTokensRangeHint(int min, int max) {
+    return 'Plage valide : $min–$max';
+  }
 }

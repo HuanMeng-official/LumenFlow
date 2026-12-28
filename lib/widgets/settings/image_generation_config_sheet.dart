@@ -10,6 +10,8 @@ import '../../l10n/app_localizations.dart';
 import '../../models/ai_platform.dart';
 import '../../utils/import_file_picker.dart';
 import '../../utils/platform_utils.dart';
+import 'settings_detail_nav_scope.dart';
+import 'settings_page_scaffold.dart';
 import 'settings_switch_tile.dart';
 
 /// 图像生成设置弹窗保存结果。
@@ -27,7 +29,7 @@ class ImageGenerationSettingsResult {
   final ComfyUiConfig comfyUiConfig;
 }
 
-/// 弹出统一的图像生成设置窗口（支持自动选择、已配置平台与 ComfyUI）。
+/// 弹出统一的图像生成设置窗口（桌面双栏设置内压入页内返回栈，其余桌面端弹窗，移动端底部抽屉）。
 Future<ImageGenerationSettingsResult?> showImageGenerationConfigPicker(
   BuildContext context, {
   required String initialPlatformId,
@@ -37,6 +39,30 @@ Future<ImageGenerationSettingsResult?> showImageGenerationConfigPicker(
   required List<AIPlatform> configuredPlatforms,
 }) {
   final l10n = AppLocalizations.of(context)!;
+  final detailNav = SettingsDetailNavScope.maybeOf(context);
+  if (detailNav != null) {
+    return detailNav.pushSubPage<ImageGenerationSettingsResult>(
+      SettingsPageScaffold(
+        title: l10n.imageGenerationSection,
+        embedded: true,
+        child: _ImageGenerationConfigContent(
+          initialPlatformId: initialPlatformId,
+          initialModel: initialModel,
+          initialLowModeration: initialLowModeration,
+          initialComfyUiConfig: initialComfyUiConfig,
+          configuredPlatforms: configuredPlatforms,
+          showHeader: false,
+          embeddedInPage: true,
+          onSaved: (result) =>
+              detailNav.popSubPage<ImageGenerationSettingsResult>(result),
+          onCancelled: () =>
+              detailNav.popSubPage<ImageGenerationSettingsResult>(),
+        ),
+      ),
+      parentTitle: l10n.toolManagement,
+    );
+  }
+
   final isWide = useWideLayout(MediaQuery.sizeOf(context));
 
   if (isWide) {
@@ -78,6 +104,9 @@ class _ImageGenerationConfigContent extends StatefulWidget {
     required this.initialComfyUiConfig,
     required this.configuredPlatforms,
     required this.showHeader,
+    this.embeddedInPage = false,
+    this.onSaved,
+    this.onCancelled,
   });
 
   final String initialPlatformId;
@@ -86,6 +115,9 @@ class _ImageGenerationConfigContent extends StatefulWidget {
   final ComfyUiConfig initialComfyUiConfig;
   final List<AIPlatform> configuredPlatforms;
   final bool showHeader;
+  final bool embeddedInPage;
+  final ValueChanged<ImageGenerationSettingsResult>? onSaved;
+  final VoidCallback? onCancelled;
 
   @override
   State<_ImageGenerationConfigContent> createState() =>
@@ -310,14 +342,27 @@ class _ImageGenerationConfigContentState
       }
     }
 
-    Navigator.of(context).pop(
-      ImageGenerationSettingsResult(
-        platformId: _selectedPlatformId,
-        model: _modelController.text.trim(),
-        lowModeration: _lowModeration,
-        comfyUiConfig: comfyConfig,
-      ),
+    final result = ImageGenerationSettingsResult(
+      platformId: _selectedPlatformId,
+      model: _modelController.text.trim(),
+      lowModeration: _lowModeration,
+      comfyUiConfig: comfyConfig,
     );
+    final onSaved = widget.onSaved;
+    if (onSaved != null) {
+      onSaved(result);
+    } else {
+      Navigator.of(context).pop(result);
+    }
+  }
+
+  void _onCancel() {
+    final onCancelled = widget.onCancelled;
+    if (onCancelled != null) {
+      onCancelled();
+    } else {
+      Navigator.of(context).pop();
+    }
   }
 
   Widget _buildChip({
@@ -764,58 +809,69 @@ class _ImageGenerationConfigContentState
           ),
         Expanded(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _buildFieldTitle(l10n.imageGenerationTargetTitle),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+            padding: EdgeInsets.fromLTRB(
+              20,
+              (widget.embeddedInPage ? MediaQuery.paddingOf(context).top : 0) +
+                  16,
+              20,
+              16,
+            ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _buildChip(
-                      label: l10n.imageGenerationTargetAuto,
-                      selected: _selectedPlatformId.isEmpty,
-                      onTap: () {
-                        setState(() {
-                          _selectedPlatformId = '';
-                          _modelController.clear();
-                          _validationError = null;
-                        });
-                      },
+                    _buildFieldTitle(l10n.imageGenerationTargetTitle),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        _buildChip(
+                          label: l10n.imageGenerationTargetAuto,
+                          selected: _selectedPlatformId.isEmpty,
+                          onTap: () {
+                            setState(() {
+                              _selectedPlatformId = '';
+                              _modelController.clear();
+                              _validationError = null;
+                            });
+                          },
+                        ),
+                        _buildChip(
+                          label: 'ComfyUI',
+                          selected: _isComfyUiSelected,
+                          onTap: () {
+                            setState(() {
+                              _selectedPlatformId =
+                                  ImageGenerationTarget.comfyUiPlatformId;
+                              _validationError = null;
+                            });
+                          },
+                        ),
+                        for (final platform in widget.configuredPlatforms)
+                          _buildChip(
+                            label: platform.name,
+                            selected: _selectedPlatformId == platform.id,
+                            onTap: () {
+                              setState(() {
+                                _selectedPlatformId = platform.id;
+                                _validationError = null;
+                              });
+                            },
+                          ),
+                      ],
                     ),
-                    _buildChip(
-                      label: 'ComfyUI',
-                      selected: _isComfyUiSelected,
-                      onTap: () {
-                        setState(() {
-                          _selectedPlatformId =
-                              ImageGenerationTarget.comfyUiPlatformId;
-                          _validationError = null;
-                        });
-                      },
-                    ),
-                    for (final platform in widget.configuredPlatforms)
-                      _buildChip(
-                        label: platform.name,
-                        selected: _selectedPlatformId == platform.id,
-                        onTap: () {
-                          setState(() {
-                            _selectedPlatformId = platform.id;
-                            _validationError = null;
-                          });
-                        },
-                      ),
+                    const SizedBox(height: 14),
+                    if (_isComfyUiSelected)
+                      _buildComfyUiSection(l10n)
+                    else
+                      _buildPlatformSection(l10n),
                   ],
                 ),
-                const SizedBox(height: 14),
-                if (_isComfyUiSelected)
-                  _buildComfyUiSection(l10n)
-                else
-                  _buildPlatformSection(l10n),
-              ],
+              ),
             ),
           ),
         ),
@@ -829,39 +885,44 @@ class _ImageGenerationConfigContentState
               ),
             ),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (_validationError != null) ...[
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(
-                    _validationError!,
-                    style: AppTypography.footnote(
-                      context,
-                      color: AppColors.red(context),
-                    ),
-                  ),
-                ),
-              ],
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 720),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  AppButton(
-                    label: l10n.cancel,
-                    style: AppButtonStyle.glass,
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                  const SizedBox(width: 8),
-                  AppButton(
-                    label: l10n.save,
-                    style: AppButtonStyle.tinted,
-                    onPressed: _onSave,
+                  if (_validationError != null) ...[
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        _validationError!,
+                        style: AppTypography.footnote(
+                          context,
+                          color: AppColors.red(context),
+                        ),
+                      ),
+                    ),
+                  ],
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      AppButton(
+                        label: l10n.cancel,
+                        style: AppButtonStyle.glass,
+                        onPressed: _onCancel,
+                      ),
+                      const SizedBox(width: 8),
+                      AppButton(
+                        label: l10n.save,
+                        style: AppButtonStyle.tinted,
+                        onPressed: _onSave,
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
+            ),
           ),
         ),
       ],

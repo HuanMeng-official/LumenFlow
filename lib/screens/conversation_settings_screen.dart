@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../design_system/design_system.dart';
@@ -5,6 +7,7 @@ import '../l10n/app_localizations.dart';
 import '../services/global_memory_service.dart';
 import '../services/settings_service.dart';
 import '../widgets/settings/settings_action_tile.dart';
+import '../widgets/settings/settings_detail_nav_scope.dart';
 import '../widgets/settings/settings_input_tile.dart';
 import '../widgets/settings/settings_page_scaffold.dart';
 import '../widgets/settings/settings_section.dart';
@@ -51,9 +54,14 @@ class _ConversationSettingsScreenState
   int _globalMemoryCount = 0;
   bool _autoTitleEnabled = SettingsService.defaultAutoTitleEnabled;
   bool _autoExpandThinking = SettingsService.defaultAutoExpandThinking;
+  int _lastValidHistoryRounds = SettingsService.defaultHistoryContextLength;
+  String? _historyRoundsError;
   final ValueNotifier<double> _autoTitleRoundsNotifier = ValueNotifier<double>(
     SettingsService.defaultAutoTitleRounds.toDouble(),
   );
+
+  static const int _minHistoryRounds = 1;
+  static const int _maxHistoryRounds = 200;
 
   @override
   void initState() {
@@ -92,7 +100,12 @@ class _ConversationSettingsScreenState
       _memoryCompressionEnabled = memoryCompressionEnabled;
       _globalMemoryEnabled = globalMemoryEnabled;
       _globalMemoryCount = globalMemoryCount;
-      _historyContextLengthController.text = historyContextLength.toString();
+      _lastValidHistoryRounds = historyContextLength.clamp(
+        _minHistoryRounds,
+        _maxHistoryRounds,
+      );
+      _historyRoundsError = null;
+      _historyContextLengthController.text = _lastValidHistoryRounds.toString();
       _autoTitleEnabled = autoTitleEnabled;
       _autoTitleRoundsNotifier.value = autoTitleRounds.toDouble();
       _autoExpandThinking = autoExpandThinking;
@@ -108,12 +121,81 @@ class _ConversationSettingsScreenState
     await _settingsService.setEnableHistory(value);
   }
 
-  // 实时保存历史记录轮数
-  Future<void> _onHistoryContextLengthChanged(String value) async {
-    final parsed = int.tryParse(value);
-    if (parsed != null && parsed >= 1) {
-      await _settingsService.setHistoryContextLength(parsed);
+  // 实时保存历史记录轮数并校验有效范围
+  void _onHistoryContextLengthChanged(String value) {
+    final l10n = AppLocalizations.of(context)!;
+    final parsed = int.tryParse(value.trim());
+    if (parsed != null &&
+        parsed >= _minHistoryRounds &&
+        parsed <= _maxHistoryRounds) {
+      _lastValidHistoryRounds = parsed;
+      if (_historyRoundsError != null) {
+        setState(() => _historyRoundsError = null);
+      }
+      unawaited(_settingsService.setHistoryContextLength(parsed));
+    } else {
+      final hint = l10n.historyRoundsRangeHint(
+        _minHistoryRounds,
+        _maxHistoryRounds,
+      );
+      if (_historyRoundsError != hint) {
+        setState(() => _historyRoundsError = hint);
+      }
     }
+  }
+
+  void _normalizeHistoryRoundsOnBlur() {
+    final parsed = int.tryParse(_historyContextLengthController.text.trim());
+    final resolved = parsed == null
+        ? _lastValidHistoryRounds
+        : parsed.clamp(_minHistoryRounds, _maxHistoryRounds);
+    _lastValidHistoryRounds = resolved;
+    _historyContextLengthController.text = resolved.toString();
+    if (_historyRoundsError != null) {
+      setState(() => _historyRoundsError = null);
+    }
+    unawaited(_settingsService.setHistoryContextLength(resolved));
+  }
+
+  Future<void> _resetConversationDefaults() async {
+    final l10n = AppLocalizations.of(context)!;
+    await _settingsService.setEnableHistory(
+      SettingsService.defaultEnableHistory,
+    );
+    await _settingsService.setHistoryContextLength(
+      SettingsService.defaultHistoryContextLength,
+    );
+    await _settingsService.setMemoryCompressionEnabled(
+      SettingsService.defaultMemoryCompressionEnabled,
+    );
+    await _settingsService.setAutoTitleEnabled(
+      SettingsService.defaultAutoTitleEnabled,
+    );
+    await _settingsService.setAutoTitleRounds(
+      SettingsService.defaultAutoTitleRounds,
+    );
+    await _settingsService.setAutoExpandThinking(
+      SettingsService.defaultAutoExpandThinking,
+    );
+    if (!mounted) return;
+    setState(() {
+      _enableHistory = SettingsService.defaultEnableHistory;
+      _lastValidHistoryRounds = SettingsService.defaultHistoryContextLength;
+      _historyRoundsError = null;
+      _historyContextLengthController.text =
+          SettingsService.defaultHistoryContextLength.toString();
+      _memoryCompressionEnabled =
+          SettingsService.defaultMemoryCompressionEnabled;
+      _autoTitleEnabled = SettingsService.defaultAutoTitleEnabled;
+      _autoTitleRoundsNotifier.value =
+          SettingsService.defaultAutoTitleRounds.toDouble();
+      _autoExpandThinking = SettingsService.defaultAutoExpandThinking;
+    });
+    showAppToast(
+      context,
+      message: l10n.resetToDefaultsSuccess,
+      tone: AppToastTone.success,
+    );
   }
 
   // 实时保存记忆压缩开关。
@@ -134,7 +216,13 @@ class _ConversationSettingsScreenState
 
   Future<void> _openGlobalMemoryManager() async {
     final l10n = AppLocalizations.of(context)!;
-    if (widget.embedded) {
+    final detailNav = SettingsDetailNavScope.maybeOf(context);
+    if (widget.embedded && detailNav != null) {
+      await detailNav.pushSubPage<void>(
+        const GlobalMemoryScreen(embedded: true),
+        parentTitle: l10n.conversationAndMemory,
+      );
+    } else if (widget.embedded) {
       await showAppModalWindow<void>(
         context: context,
         maxWidth: 720,
@@ -225,8 +313,11 @@ class _ConversationSettingsScreenState
                   controller: _historyContextLengthController,
                   placeholder: l10n.historyRoundsPlaceholder,
                   subtitle: l10n.historyRoundsDesc,
+                  errorText: _historyRoundsError,
                   keyboardType: TextInputType.number,
                   onChanged: _onHistoryContextLengthChanged,
+                  onSubmitted: (_) => _normalizeHistoryRoundsOnBlur(),
+                  onFocusLost: _normalizeHistoryRoundsOnBlur,
                 ),
                 SettingsSwitchTile(
                   title: l10n.memoryCompression,
@@ -290,6 +381,16 @@ class _ConversationSettingsScreenState
                 value: _autoExpandThinking,
                 subtitle: l10n.autoExpandThinkingDesc,
                 onChanged: _onAutoExpandThinkingChanged,
+              ),
+            ],
+          ),
+          SettingsSection(
+            title: '',
+            children: [
+              SettingsActionTile(
+                icon: CupertinoIcons.arrow_counterclockwise,
+                title: l10n.resetToDefaults,
+                onTap: _resetConversationDefaults,
               ),
             ],
           ),

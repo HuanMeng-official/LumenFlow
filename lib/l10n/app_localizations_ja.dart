@@ -1758,7 +1758,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appearanceAndLanguage => '外観と言語';
 
   @override
-  String get notificationsDataAbout => '通知・データ・情報';
+  String get notificationsDataAbout => 'システムとデータ';
 
   @override
   String get characters => 'キャラクター';
@@ -3846,4 +3846,70 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get importDataDesc => '完全バックアップから復元または設定をインポート';
+
+  @override
+  String get settingsSearchPlaceholder => '設定を検索';
+
+  @override
+  String get settingsSearchNoResults => '一致する設定が見つかりません';
+
+  @override
+  String get setAsDefaultPlatform => 'デフォルトに設定';
+
+  @override
+  String get currentDefaultPlatform => '現在のデフォルト';
+
+  @override
+  String moreBuiltinPlatforms(int count) {
+    return 'その他の組み込みプロバイダー（$count）';
+  }
+
+  @override
+  String get testConnection => '接続テスト';
+
+  @override
+  String get testingConnection => '接続をテスト中...';
+
+  @override
+  String connectionSuccess(int latencyMs, int count) {
+    return '接続成功（$latencyMs ms、$count 個のモデルを検出）';
+  }
+
+  @override
+  String connectionFailed(String error) {
+    return '接続失敗: $error';
+  }
+
+  @override
+  String get globalModelParamsSection => 'グローバルデフォルト設定';
+
+  @override
+  String get globalModelParamsFooter => 'これらのパラメータは有効なすべてのプロバイダーとモデルに共通で適用されます';
+
+  @override
+  String get resetToDefaults => 'デフォルトに戻す';
+
+  @override
+  String get resetToDefaultsSuccess => 'デフォルト設定に復元しました';
+
+  @override
+  String get coreCapabilityTools => 'コア機能ツール';
+
+  @override
+  String get basicUtilityTools => '基本ユーティリティツール';
+
+  @override
+  String toolsEnabledCount(int enabled, int total) {
+    return '$enabled/$total 有効';
+  }
+
+  @override
+  String historyRoundsRangeHint(int min, int max) {
+    return '有効範囲: $min–$max ターン';
+  }
+
+  @override
+  String maxTokensRangeHint(int min, int max) {
+    return '有効範囲: $min–$max';
+  }
 }

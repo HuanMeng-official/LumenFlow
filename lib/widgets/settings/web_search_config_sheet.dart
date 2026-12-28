@@ -4,13 +4,33 @@ import '../../ai/tools/web_search_config.dart';
 import '../../design_system/design_system.dart';
 import '../../l10n/app_localizations.dart';
 import '../../utils/platform_utils.dart';
+import 'settings_detail_nav_scope.dart';
+import 'settings_page_scaffold.dart';
 
-/// 弹出网页搜索多引擎配置窗口（桌面端居中模态窗，移动端底部抽屉）。
+/// 弹出网页搜索多引擎配置窗口（桌面双栏设置内压入页内返回栈，其余桌面端弹窗，移动端底部抽屉）。
 Future<WebSearchConfig?> showWebSearchConfigPicker(
   BuildContext context, {
   required WebSearchConfig initialConfig,
 }) {
   final l10n = AppLocalizations.of(context)!;
+  final detailNav = SettingsDetailNavScope.maybeOf(context);
+  if (detailNav != null) {
+    return detailNav.pushSubPage<WebSearchConfig>(
+      SettingsPageScaffold(
+        title: l10n.webSearchSettingsTitle,
+        embedded: true,
+        child: _WebSearchConfigContent(
+          initialConfig: initialConfig,
+          showHeader: false,
+          embeddedInPage: true,
+          onSaved: (config) => detailNav.popSubPage<WebSearchConfig>(config),
+          onCancelled: () => detailNav.popSubPage<WebSearchConfig>(),
+        ),
+      ),
+      parentTitle: l10n.toolManagement,
+    );
+  }
+
   final isWide = useWideLayout(MediaQuery.sizeOf(context));
   if (isWide) {
     return showAppModalWindow<WebSearchConfig>(
@@ -38,10 +58,16 @@ class _WebSearchConfigContent extends StatefulWidget {
   const _WebSearchConfigContent({
     required this.initialConfig,
     required this.showHeader,
+    this.embeddedInPage = false,
+    this.onSaved,
+    this.onCancelled,
   });
 
   final WebSearchConfig initialConfig;
   final bool showHeader;
+  final bool embeddedInPage;
+  final ValueChanged<WebSearchConfig>? onSaved;
+  final VoidCallback? onCancelled;
 
   @override
   State<_WebSearchConfigContent> createState() =>
@@ -165,7 +191,21 @@ class _WebSearchConfigContentState extends State<_WebSearchConfigContent> {
       });
       return;
     }
-    Navigator.of(context).pop(draft);
+    final onSaved = widget.onSaved;
+    if (onSaved != null) {
+      onSaved(draft);
+    } else {
+      Navigator.of(context).pop(draft);
+    }
+  }
+
+  void _onCancel() {
+    final onCancelled = widget.onCancelled;
+    if (onCancelled != null) {
+      onCancelled();
+    } else {
+      Navigator.of(context).pop();
+    }
   }
 
   Widget _buildSectionLabel(BuildContext context, String label) {
@@ -533,25 +573,39 @@ class _WebSearchConfigContentState extends State<_WebSearchConfigContent> {
           ),
         Expanded(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _buildSectionLabel(
-                  context,
-                  l10n.webSearchDirectEnginesSection,
+            padding: EdgeInsets.fromLTRB(
+              20,
+              (widget.embeddedInPage ? MediaQuery.paddingOf(context).top : 0) +
+                  16,
+              20,
+              16,
+            ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _buildSectionLabel(
+                      context,
+                      l10n.webSearchDirectEnginesSection,
+                    ),
+                    _buildCardGroup(context, [
+                      for (final engine in WebSearchEngineType.directEngines)
+                        _buildDirectEngineRow(context, l10n, engine),
+                    ]),
+                    const SizedBox(height: 18),
+                    _buildSectionLabel(
+                      context,
+                      l10n.webSearchApiEnginesSection,
+                    ),
+                    _buildCardGroup(context, [
+                      for (final engine in WebSearchEngineType.apiEngines)
+                        _buildApiEngineRow(context, l10n, engine, draft),
+                    ]),
+                  ],
                 ),
-                _buildCardGroup(context, [
-                  for (final engine in WebSearchEngineType.directEngines)
-                    _buildDirectEngineRow(context, l10n, engine),
-                ]),
-                const SizedBox(height: 18),
-                _buildSectionLabel(context, l10n.webSearchApiEnginesSection),
-                _buildCardGroup(context, [
-                  for (final engine in WebSearchEngineType.apiEngines)
-                    _buildApiEngineRow(context, l10n, engine, draft),
-                ]),
-              ],
+              ),
             ),
           ),
         ),
@@ -565,39 +619,44 @@ class _WebSearchConfigContentState extends State<_WebSearchConfigContent> {
               ),
             ),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (_validationError != null) ...[
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(
-                    _validationError!,
-                    style: AppTypography.footnote(
-                      context,
-                      color: AppColors.red(context),
-                    ),
-                  ),
-                ),
-              ],
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 720),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  AppButton(
-                    label: l10n.cancel,
-                    style: AppButtonStyle.glass,
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                  const SizedBox(width: 8),
-                  AppButton(
-                    label: l10n.save,
-                    style: AppButtonStyle.tinted,
-                    onPressed: _onSave,
+                  if (_validationError != null) ...[
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        _validationError!,
+                        style: AppTypography.footnote(
+                          context,
+                          color: AppColors.red(context),
+                        ),
+                      ),
+                    ),
+                  ],
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      AppButton(
+                        label: l10n.cancel,
+                        style: AppButtonStyle.glass,
+                        onPressed: _onCancel,
+                      ),
+                      const SizedBox(width: 8),
+                      AppButton(
+                        label: l10n.save,
+                        style: AppButtonStyle.tinted,
+                        onPressed: _onSave,
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
+            ),
           ),
         ),
       ],

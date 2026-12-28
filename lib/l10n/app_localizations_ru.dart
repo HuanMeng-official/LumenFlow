@@ -1758,7 +1758,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appearanceAndLanguage => 'Оформление и язык';
 
   @override
-  String get notificationsDataAbout => 'Уведомления, данные и о приложении';
+  String get notificationsDataAbout => 'Система и данные';
 
   @override
   String get characters => 'Персонажи';
@@ -3846,4 +3846,70 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get importDataDesc => 'Восстановление из полной резервной копии или импорт настроек';
+
+  @override
+  String get settingsSearchPlaceholder => 'Поиск настроек';
+
+  @override
+  String get settingsSearchNoResults => 'Подходящие настройки не найдены';
+
+  @override
+  String get setAsDefaultPlatform => 'Сделать по умолчанию';
+
+  @override
+  String get currentDefaultPlatform => 'По умолчанию';
+
+  @override
+  String moreBuiltinPlatforms(int count) {
+    return 'Другие встроенные платформы ($count)';
+  }
+
+  @override
+  String get testConnection => 'Проверить подключение';
+
+  @override
+  String get testingConnection => 'Проверка подключения...';
+
+  @override
+  String connectionSuccess(int latencyMs, int count) {
+    return 'Подключено ($latencyMs мс, найдено моделей: $count)';
+  }
+
+  @override
+  String connectionFailed(String error) {
+    return 'Ошибка подключения: $error';
+  }
+
+  @override
+  String get globalModelParamsSection => 'Глобальные параметры по умолчанию';
+
+  @override
+  String get globalModelParamsFooter => 'Эти параметры действуют глобально для всех включённых платформ и моделей';
+
+  @override
+  String get resetToDefaults => 'Сбросить по умолчанию';
+
+  @override
+  String get resetToDefaultsSuccess => 'Настройки по умолчанию восстановлены';
+
+  @override
+  String get coreCapabilityTools => 'Основные инструменты';
+
+  @override
+  String get basicUtilityTools => 'Базовые утилиты';
+
+  @override
+  String toolsEnabledCount(int enabled, int total) {
+    return 'Включено $enabled/$total';
+  }
+
+  @override
+  String historyRoundsRangeHint(int min, int max) {
+    return 'Допустимый диапазон: $min–$max раундов';
+  }
+
+  @override
+  String maxTokensRangeHint(int min, int max) {
+    return 'Допустимый диапазон: $min–$max';
+  }
 }

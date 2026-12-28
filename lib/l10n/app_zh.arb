@@ -1018,7 +1018,7 @@
   "providersAndModels": "供应商与模型",
   "conversationAndMemory": "对话与记忆",
   "appearanceAndLanguage": "外观与语言",
-  "notificationsDataAbout": "通知、数据与关于",
+  "notificationsDataAbout": "系统与数据",
   "characters": "角色预设",
   "mcpServers": "MCP 服务器",
   "addMcpServer": "添加 MCP 服务器",
@@ -2006,5 +2006,77 @@
   "exportData": "导出数据",
   "exportDataDesc": "导出完整数据备份或应用设置",
   "importData": "导入数据",
-  "importDataDesc": "从完整备份恢复或导入应用设置"
+  "importDataDesc": "从完整备份恢复或导入应用设置",
+  "settingsSearchPlaceholder": "搜索设置",
+  "settingsSearchNoResults": "未找到匹配的设置项",
+  "setAsDefaultPlatform": "设为默认平台",
+  "currentDefaultPlatform": "当前默认",
+  "moreBuiltinPlatforms": "更多内置平台（{count}）",
+  "@moreBuiltinPlatforms": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "testConnection": "测试连接",
+  "testingConnection": "正在测试连接...",
+  "connectionSuccess": "连接成功（{latencyMs} ms，发现 {count} 个模型）",
+  "@connectionSuccess": {
+    "placeholders": {
+      "latencyMs": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "connectionFailed": "连接失败：{error}",
+  "@connectionFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "globalModelParamsSection": "全局默认参数",
+  "globalModelParamsFooter": "以上参数全局生效，应用于所有已启用的平台与模型",
+  "resetToDefaults": "恢复默认",
+  "resetToDefaultsSuccess": "已恢复默认设置",
+  "coreCapabilityTools": "核心能力工具",
+  "basicUtilityTools": "基础实用工具",
+  "toolsEnabledCount": "已启用 {enabled}/{total}",
+  "@toolsEnabledCount": {
+    "placeholders": {
+      "enabled": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "historyRoundsRangeHint": "有效范围：{min}–{max} 轮",
+  "@historyRoundsRangeHint": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "maxTokensRangeHint": "有效范围：{min}–{max}",
+  "@maxTokensRangeHint": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  }
 }

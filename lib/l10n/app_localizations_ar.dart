@@ -1758,7 +1758,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appearanceAndLanguage => 'المظهر واللغة';
 
   @override
-  String get notificationsDataAbout => 'الإشعارات والبيانات وحول';
+  String get notificationsDataAbout => 'النظام والبيانات';
 
   @override
   String get characters => 'الشخصيات';
@@ -3846,4 +3846,70 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get importDataDesc => 'الاستعادة من نسخة احتياطية كاملة أو استيراد الإعدادات';
+
+  @override
+  String get settingsSearchPlaceholder => 'البحث في الإعدادات';
+
+  @override
+  String get settingsSearchNoResults => 'لم يتم العثور على إعدادات مطابقة';
+
+  @override
+  String get setAsDefaultPlatform => 'تعيين كافتراضي';
+
+  @override
+  String get currentDefaultPlatform => 'الافتراضي الحالي';
+
+  @override
+  String moreBuiltinPlatforms(int count) {
+    return 'المزيد من المنصات المدمجة ($count)';
+  }
+
+  @override
+  String get testConnection => 'اختبار الاتصال';
+
+  @override
+  String get testingConnection => 'جارٍ اختبار الاتصال...';
+
+  @override
+  String connectionSuccess(int latencyMs, int count) {
+    return 'تم الاتصال ($latencyMs مللي ثانية، تم العثور على $count نماذج)';
+  }
+
+  @override
+  String connectionFailed(String error) {
+    return 'فشل الاتصال: $error';
+  }
+
+  @override
+  String get globalModelParamsSection => 'المعاملات الافتراضية العامة';
+
+  @override
+  String get globalModelParamsFooter => 'تنطبق هذه المعاملات بشكل عام على جميع المنصات والنماذج المفعّلة';
+
+  @override
+  String get resetToDefaults => 'استعادة الإعدادات الافتراضية';
+
+  @override
+  String get resetToDefaultsSuccess => 'تمت استعادة الإعدادات الافتراضية';
+
+  @override
+  String get coreCapabilityTools => 'أدوات القدرات الأساسية';
+
+  @override
+  String get basicUtilityTools => 'الأدوات المساعدة الأساسية';
+
+  @override
+  String toolsEnabledCount(int enabled, int total) {
+    return 'مفعّل $enabled/$total';
+  }
+
+  @override
+  String historyRoundsRangeHint(int min, int max) {
+    return 'النطاق الصالح: $min–$max جولات';
+  }
+
+  @override
+  String maxTokensRangeHint(int min, int max) {
+    return 'النطاق الصالح: $min–$max';
+  }
 }

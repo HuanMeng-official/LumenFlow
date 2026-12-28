@@ -21,6 +21,7 @@ import '../services/version_service.dart';
 import '../utils/app_theme.dart';
 import '../utils/import_file_picker.dart';
 import '../widgets/settings/image_generation_config_sheet.dart';
+import '../widgets/settings/settings_detail_nav_scope.dart';
 import '../widgets/settings/settings_page_scaffold.dart';
 import '../widgets/settings/settings_section.dart';
 import '../widgets/settings/settings_switch_tile.dart';
@@ -74,6 +75,21 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
   List<AIPlatform> _configuredPlatforms = const [];
   bool _builtinShell = SettingsService.defaultBuiltinShellEnabled;
   bool _builtinComputerUse = SettingsService.defaultBuiltinComputerUseEnabled;
+  bool _basicUtilitiesExpanded = false;
+  bool _memoryToolsExpanded = false;
+
+  int get _enabledBasicUtilityCount {
+    var count = 0;
+    if (_addTimeToPrompt) count++;
+    if (_builtinDateMath) count++;
+    if (_builtinLunarCalendar) count++;
+    if (_builtinCalculator) count++;
+    if (_builtinTextTools) count++;
+    if (_builtinUnitConvert) count++;
+    if (_builtinCurrencyConvert) count++;
+    if (_builtinUserProfile) count++;
+    return count;
+  }
 
   List<McpServerConfig> _servers = const [];
   String _activePlatformType = '';
@@ -470,6 +486,26 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
   }
 
   Future<void> _openSkillDetail(AgentSkill skill) async {
+    final l10n = AppLocalizations.of(context)!;
+    final detailNav = SettingsDetailNavScope.maybeOf(context);
+    if (widget.embedded && detailNav != null) {
+      await detailNav.pushSubPage<void>(
+        SettingsPageScaffold(
+          title: skill.name,
+          embedded: true,
+          child: _SkillDetailModal(
+            skill: skill,
+            skillService: _skillService,
+            onDelete: () => _deleteSkill(skill),
+            embeddedInPage: true,
+            onClose: () => detailNav.popSubPage<void>(),
+          ),
+        ),
+        parentTitle: l10n.toolManagement,
+      );
+      return;
+    }
+
     await showAppModalWindow<void>(
       context: context,
       title: skill.name,
@@ -754,23 +790,9 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
       embedded: widget.embedded,
       child: ListView(
         children: [
+          // 1. 核心能力工具（联网搜索、生图、终端、Computer Use）
           SettingsSection(
-            title: l10n.memoryTools,
-            children: [
-              _memoryToolTile(
-                context,
-                title: l10n.memoryNoteToolName,
-                subtitle: l10n.memoryNoteToolDesc,
-              ),
-              _memoryToolTile(
-                context,
-                title: l10n.memoryRecallToolName,
-                subtitle: l10n.memoryRecallToolDesc,
-              ),
-            ],
-          ),
-          SettingsSection(
-            title: l10n.promptTools,
+            title: l10n.coreCapabilityTools,
             children: [
               SettingsSwitchTile(
                 title: l10n.builtinWebSearch,
@@ -831,80 +853,9 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
                         title: l10n.builtinComputerUse,
                         subtitle: l10n.builtinComputerUseUnavailable,
                       ),
-              SettingsSwitchTile(
-                title: l10n.addTimeToPrompt,
-                value: _addTimeToPrompt,
-                subtitle: l10n.addTimeToPromptDesc,
-                onChanged: (v) async {
-                  setState(() => _addTimeToPrompt = v);
-                  await _settingsService.setAddTimeToPrompt(v);
-                },
-              ),
-              SettingsSwitchTile(
-                title: l10n.builtinDateMath,
-                value: _builtinDateMath,
-                subtitle: l10n.builtinDateMathDesc,
-                onChanged: (v) async {
-                  setState(() => _builtinDateMath = v);
-                  await _settingsService.setBuiltinDateMathEnabled(v);
-                },
-              ),
-              SettingsSwitchTile(
-                title: l10n.builtinLunarCalendar,
-                value: _builtinLunarCalendar,
-                subtitle: l10n.builtinLunarCalendarDesc,
-                onChanged: (v) async {
-                  setState(() => _builtinLunarCalendar = v);
-                  await _settingsService.setBuiltinLunarCalendarEnabled(v);
-                },
-              ),
-              SettingsSwitchTile(
-                title: l10n.builtinCalculator,
-                value: _builtinCalculator,
-                subtitle: l10n.builtinCalculatorDesc,
-                onChanged: (v) async {
-                  setState(() => _builtinCalculator = v);
-                  await _settingsService.setBuiltinCalculatorEnabled(v);
-                },
-              ),
-              SettingsSwitchTile(
-                title: l10n.builtinTextTools,
-                value: _builtinTextTools,
-                subtitle: l10n.builtinTextToolsDesc,
-                onChanged: (v) async {
-                  setState(() => _builtinTextTools = v);
-                  await _settingsService.setBuiltinTextToolsEnabled(v);
-                },
-              ),
-              SettingsSwitchTile(
-                title: l10n.builtinUnitConvert,
-                value: _builtinUnitConvert,
-                subtitle: l10n.builtinUnitConvertDesc,
-                onChanged: (v) async {
-                  setState(() => _builtinUnitConvert = v);
-                  await _settingsService.setBuiltinUnitConvertEnabled(v);
-                },
-              ),
-              SettingsSwitchTile(
-                title: l10n.builtinCurrencyConvert,
-                value: _builtinCurrencyConvert,
-                subtitle: l10n.builtinCurrencyConvertDesc,
-                onChanged: (v) async {
-                  setState(() => _builtinCurrencyConvert = v);
-                  await _settingsService.setBuiltinCurrencyConvertEnabled(v);
-                },
-              ),
-              SettingsSwitchTile(
-                title: l10n.builtinUserProfile,
-                value: _builtinUserProfile,
-                subtitle: l10n.builtinUserProfileDesc,
-                onChanged: (v) async {
-                  setState(() => _builtinUserProfile = v);
-                  await _settingsService.setBuiltinUserProfileEnabled(v);
-                },
-              ),
             ],
           ),
+          // 2. AI Skills 扩展
           SettingsSection(
             title: l10n.skillsSectionTitle,
             footer: _platformSupportsTools
@@ -1113,6 +1064,177 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
               ),
             ],
           ),
+          // 3. 基础实用工具（折叠收拢，减少首屏开关噪声）
+          SettingsSection(
+            title: l10n.basicUtilityTools,
+            children: [
+              AppPressable(
+                onPressed: () => setState(
+                  () => _basicUtilitiesExpanded = !_basicUtilitiesExpanded,
+                ),
+                pressedScale: 0.994,
+                radius: 0,
+                enableHaptic: true,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 13,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.basicUtilityTools,
+                        style: AppTypography.body(context).copyWith(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                    AppBadge(
+                      label: l10n.toolsEnabledCount(
+                        _enabledBasicUtilityCount,
+                        8,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Icon(
+                      _basicUtilitiesExpanded
+                          ? CupertinoIcons.chevron_up
+                          : CupertinoIcons.chevron_down,
+                      size: 14,
+                      color: AppColors.labelTertiary(context),
+                    ),
+                  ],
+                ),
+              ),
+              if (_basicUtilitiesExpanded) ...[
+                SettingsSwitchTile(
+                  title: l10n.addTimeToPrompt,
+                  value: _addTimeToPrompt,
+                  subtitle: l10n.addTimeToPromptDesc,
+                  onChanged: (v) async {
+                    setState(() => _addTimeToPrompt = v);
+                    await _settingsService.setAddTimeToPrompt(v);
+                  },
+                ),
+                SettingsSwitchTile(
+                  title: l10n.builtinDateMath,
+                  value: _builtinDateMath,
+                  subtitle: l10n.builtinDateMathDesc,
+                  onChanged: (v) async {
+                    setState(() => _builtinDateMath = v);
+                    await _settingsService.setBuiltinDateMathEnabled(v);
+                  },
+                ),
+                SettingsSwitchTile(
+                  title: l10n.builtinLunarCalendar,
+                  value: _builtinLunarCalendar,
+                  subtitle: l10n.builtinLunarCalendarDesc,
+                  onChanged: (v) async {
+                    setState(() => _builtinLunarCalendar = v);
+                    await _settingsService.setBuiltinLunarCalendarEnabled(v);
+                  },
+                ),
+                SettingsSwitchTile(
+                  title: l10n.builtinCalculator,
+                  value: _builtinCalculator,
+                  subtitle: l10n.builtinCalculatorDesc,
+                  onChanged: (v) async {
+                    setState(() => _builtinCalculator = v);
+                    await _settingsService.setBuiltinCalculatorEnabled(v);
+                  },
+                ),
+                SettingsSwitchTile(
+                  title: l10n.builtinTextTools,
+                  value: _builtinTextTools,
+                  subtitle: l10n.builtinTextToolsDesc,
+                  onChanged: (v) async {
+                    setState(() => _builtinTextTools = v);
+                    await _settingsService.setBuiltinTextToolsEnabled(v);
+                  },
+                ),
+                SettingsSwitchTile(
+                  title: l10n.builtinUnitConvert,
+                  value: _builtinUnitConvert,
+                  subtitle: l10n.builtinUnitConvertDesc,
+                  onChanged: (v) async {
+                    setState(() => _builtinUnitConvert = v);
+                    await _settingsService.setBuiltinUnitConvertEnabled(v);
+                  },
+                ),
+                SettingsSwitchTile(
+                  title: l10n.builtinCurrencyConvert,
+                  value: _builtinCurrencyConvert,
+                  subtitle: l10n.builtinCurrencyConvertDesc,
+                  onChanged: (v) async {
+                    setState(() => _builtinCurrencyConvert = v);
+                    await _settingsService.setBuiltinCurrencyConvertEnabled(v);
+                  },
+                ),
+                SettingsSwitchTile(
+                  title: l10n.builtinUserProfile,
+                  value: _builtinUserProfile,
+                  subtitle: l10n.builtinUserProfileDesc,
+                  onChanged: (v) async {
+                    setState(() => _builtinUserProfile = v);
+                    await _settingsService.setBuiltinUserProfileEnabled(v);
+                  },
+                ),
+              ],
+            ],
+          ),
+          // 4. 记忆工具说明（移至底部折叠，不抢占首屏核心区域）
+          SettingsSection(
+            title: l10n.memoryTools,
+            children: [
+              AppPressable(
+                onPressed: () => setState(
+                  () => _memoryToolsExpanded = !_memoryToolsExpanded,
+                ),
+                pressedScale: 0.994,
+                radius: 0,
+                enableHaptic: true,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 13,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.memoryTools,
+                        style: AppTypography.body(context).copyWith(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                    AppBadge(label: l10n.memoryToolsAuto),
+                    const SizedBox(width: 8),
+                    Icon(
+                      _memoryToolsExpanded
+                          ? CupertinoIcons.chevron_up
+                          : CupertinoIcons.chevron_down,
+                      size: 14,
+                      color: AppColors.labelTertiary(context),
+                    ),
+                  ],
+                ),
+              ),
+              if (_memoryToolsExpanded) ...[
+                _memoryToolTile(
+                  context,
+                  title: l10n.memoryNoteToolName,
+                  subtitle: l10n.memoryNoteToolDesc,
+                ),
+                _memoryToolTile(
+                  context,
+                  title: l10n.memoryRecallToolName,
+                  subtitle: l10n.memoryRecallToolDesc,
+                ),
+              ],
+            ],
+          ),
           const SizedBox(height: 32),
         ],
       ),
@@ -1139,11 +1261,15 @@ class _SkillDetailModal extends StatefulWidget {
     required this.skill,
     required this.skillService,
     required this.onDelete,
+    this.embeddedInPage = false,
+    this.onClose,
   });
 
   final AgentSkill skill;
   final SkillService skillService;
   final Future<bool> Function() onDelete;
+  final bool embeddedInPage;
+  final VoidCallback? onClose;
 
   @override
   State<_SkillDetailModal> createState() => _SkillDetailModalState();
@@ -1200,10 +1326,15 @@ class _SkillDetailModalState extends State<_SkillDetailModal> {
       if (skill.metadata['license'] != null) skill.metadata['license']!,
     ].join(' · ');
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 8, 18, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    final topInset =
+        widget.embeddedInPage ? MediaQuery.paddingOf(context).top : 0.0;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 720),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(18, topInset + 12, 18, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (skill.description.isNotEmpty)
             Text(
@@ -1313,7 +1444,12 @@ class _SkillDetailModalState extends State<_SkillDetailModal> {
                 onPressed: () async {
                   final deleted = await widget.onDelete();
                   if (deleted && context.mounted) {
-                    Navigator.of(context).pop();
+                    final onClose = widget.onClose;
+                    if (onClose != null) {
+                      onClose();
+                    } else {
+                      Navigator.of(context).pop();
+                    }
                   }
                 },
               ),
@@ -1322,11 +1458,20 @@ class _SkillDetailModalState extends State<_SkillDetailModal> {
                 label: l10n.ok,
                 compact: true,
                 style: AppButtonStyle.filled,
-                onPressed: () => Navigator.of(context).pop(),
+                onPressed: () {
+                  final onClose = widget.onClose;
+                  if (onClose != null) {
+                    onClose();
+                  } else {
+                    Navigator.of(context).pop();
+                  }
+                },
               ),
             ],
           ),
         ],
+      ),
+        ),
       ),
     );
   }

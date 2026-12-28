@@ -1758,7 +1758,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appearanceAndLanguage => '外观与语言';
 
   @override
-  String get notificationsDataAbout => '通知、数据与关于';
+  String get notificationsDataAbout => '系统与数据';
 
   @override
   String get characters => '角色预设';
@@ -3846,4 +3846,70 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get importDataDesc => '从完整备份恢复或导入应用设置';
+
+  @override
+  String get settingsSearchPlaceholder => '搜索设置';
+
+  @override
+  String get settingsSearchNoResults => '未找到匹配的设置项';
+
+  @override
+  String get setAsDefaultPlatform => '设为默认平台';
+
+  @override
+  String get currentDefaultPlatform => '当前默认';
+
+  @override
+  String moreBuiltinPlatforms(int count) {
+    return '更多内置平台（$count）';
+  }
+
+  @override
+  String get testConnection => '测试连接';
+
+  @override
+  String get testingConnection => '正在测试连接...';
+
+  @override
+  String connectionSuccess(int latencyMs, int count) {
+    return '连接成功（$latencyMs ms，发现 $count 个模型）';
+  }
+
+  @override
+  String connectionFailed(String error) {
+    return '连接失败：$error';
+  }
+
+  @override
+  String get globalModelParamsSection => '全局默认参数';
+
+  @override
+  String get globalModelParamsFooter => '以上参数全局生效，应用于所有已启用的平台与模型';
+
+  @override
+  String get resetToDefaults => '恢复默认';
+
+  @override
+  String get resetToDefaultsSuccess => '已恢复默认设置';
+
+  @override
+  String get coreCapabilityTools => '核心能力工具';
+
+  @override
+  String get basicUtilityTools => '基础实用工具';
+
+  @override
+  String toolsEnabledCount(int enabled, int total) {
+    return '已启用 $enabled/$total';
+  }
+
+  @override
+  String historyRoundsRangeHint(int min, int max) {
+    return '有效范围：$min–$max 轮';
+  }
+
+  @override
+  String maxTokensRangeHint(int min, int max) {
+    return '有效范围：$min–$max';
+  }
 }

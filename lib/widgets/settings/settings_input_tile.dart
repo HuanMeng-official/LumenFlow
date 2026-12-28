@@ -8,6 +8,7 @@ class SettingsInputTile extends StatefulWidget {
   final TextEditingController controller;
   final String placeholder;
   final String? subtitle;
+  final String? errorText;
   final bool obscureText;
   final bool showVisibilityToggle;
   final bool showHelpButton;
@@ -16,6 +17,8 @@ class SettingsInputTile extends StatefulWidget {
   final VoidCallback? onHelpPressed;
   final int? maxLines;
   final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+  final VoidCallback? onFocusLost;
 
   const SettingsInputTile({
     super.key,
@@ -23,6 +26,7 @@ class SettingsInputTile extends StatefulWidget {
     required this.controller,
     required this.placeholder,
     this.subtitle,
+    this.errorText,
     this.obscureText = false,
     this.showVisibilityToggle = false,
     this.showHelpButton = false,
@@ -31,6 +35,8 @@ class SettingsInputTile extends StatefulWidget {
     this.onHelpPressed,
     this.maxLines = 1,
     this.onChanged,
+    this.onSubmitted,
+    this.onFocusLost,
   });
 
   @override
@@ -41,7 +47,20 @@ class _SettingsInputTileState extends State<SettingsInputTile> {
   final FocusNode _focusNode = FocusNode();
 
   @override
+  void initState() {
+    super.initState();
+    _focusNode.addListener(_handleFocusChange);
+  }
+
+  void _handleFocusChange() {
+    if (!_focusNode.hasFocus) {
+      widget.onFocusLost?.call();
+    }
+  }
+
+  @override
   void dispose() {
+    _focusNode.removeListener(_handleFocusChange);
     _focusNode.dispose();
     super.dispose();
   }
@@ -92,6 +111,7 @@ class _SettingsInputTileState extends State<SettingsInputTile> {
             keyboardType: widget.keyboardType,
             maxLines: widget.obscureText ? 1 : widget.maxLines,
             onChanged: widget.onChanged,
+            onSubmitted: widget.onSubmitted,
             radius: 12,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
             suffixIcon: widget.showVisibilityToggle
@@ -105,6 +125,16 @@ class _SettingsInputTileState extends State<SettingsInputTile> {
                 : null,
             onSuffixTap: widget.onVisibilityToggle,
           ),
+          if (widget.errorText != null && widget.errorText!.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              widget.errorText!,
+              style: AppTypography.caption(
+                context,
+                color: AppColors.red(context),
+              ).copyWith(fontSize: 12),
+            ),
+          ],
         ],
       ),
     );
