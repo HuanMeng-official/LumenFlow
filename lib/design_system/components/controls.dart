@@ -637,6 +637,11 @@ class AppDatePicker extends StatelessWidget {
       final quality = resolveAppMenuMorphQuality(context);
 
       return GlassPopover(
+        settings: appControlGlassSettings(
+          context,
+          elevated: true,
+          quality: quality,
+        ),
         quality: quality,
         popoverWidth: 320,
         popoverHeight: 332,

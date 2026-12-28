@@ -3722,18 +3722,6 @@ abstract class AppLocalizations {
   /// **'Locked'**
   String get growthLockedBadge;
 
-  /// No description provided for @premiumLiquidGlass.
-  ///
-  /// In en, this message translates to:
-  /// **'Premium 3D Liquid Glass'**
-  String get premiumLiquidGlass;
-
-  /// No description provided for @premiumLiquidGlassDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Enable full 3D lens refraction shaders on Windows and Linux. May cause a brief stutter when toggling or warming up after launch.'**
-  String get premiumLiquidGlassDesc;
-
   /// No description provided for @builtinWebSearch.
   ///
   /// In en, this message translates to:

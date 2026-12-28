@@ -1957,12 +1957,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get growthLockedBadge => 'ロック中';
 
   @override
-  String get premiumLiquidGlass => '高度な 3D リキッドガラス屈折';
-
-  @override
-  String get premiumLiquidGlassDesc => 'Windows および Linux でフル 3D レンズ屈折シェーダーを有効にします。有効化時や起動直後の初期化中に一時的な引っかかりが生じる場合があります。';
-
-  @override
   String get builtinWebSearch => 'Web 検索と取得';
 
   @override

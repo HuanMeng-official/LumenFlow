@@ -160,7 +160,6 @@ List<SettingsSearchEntry> buildSettingsSearchCatalog(
       keywords: [
         l10n.appearance,
         l10n.followSystem,
-        if (includeDesktopOnly) l10n.premiumLiquidGlass,
         l10n.language,
         l10n.interfaceLanguage,
         l10n.chatBackground,

@@ -1,13 +1,12 @@
 import 'dart:async';
-import 'dart:ui' show ImageFilter;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/scheduler.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../motion/haptics.dart';
 import '../tokens/tokens.dart';
+import 'surface.dart';
 
 export 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
     show GlassMenuAlignment, GlassMenuController;
@@ -34,16 +33,11 @@ class AppPopoverItem {
 }
 
 /// 瞬态液态菜单/弹出层质量解析：
-/// 真正的双水滴 SDF Metaball 融合剥离（LiquidGlassBlendGroup）仅在 Impeller +
-/// [GlassQuality.premium] 下启用。由于弹出菜单/日历为瞬态单层（同时最多 1 个且关闭即销毁），
-/// 在支持 FragmentShader 的 Impeller 平台（含 Windows / macOS / iOS / Android）
-/// 直接启用 premium，确保默认即可呈现完整的原生液体剥离与回融动效。
+/// 全平台统一使用轻盈流畅的 [GlassQuality.standard]（保留弹性形变展开与收起动效，
+/// 避免触发多通道 3D SDF 着色器预热开销；开启系统减弱透明度时降为 minimal）。
 GlassQuality resolveAppMenuMorphQuality(BuildContext context) {
   if (GlassAccessibilityData.of(context).reduceTransparency) {
     return GlassQuality.minimal;
-  }
-  if (!kIsWeb && ImageFilter.isShaderFilterSupported) {
-    return GlassQuality.premium;
   }
   return GlassQuality.standard;
 }
@@ -133,9 +127,16 @@ class AppGlassMenu extends StatelessWidget {
     final reduceTransparency =
         GlassAccessibilityData.of(context).reduceTransparency;
     final quality = resolveAppMenuMorphQuality(context);
+    final menuSettings = buildAppSurfaceGlassSettings(
+      isDark: isDark,
+      tier: AppSurfaceTier.elevated,
+      quality: quality,
+      showShadow: true,
+    );
 
     return GlassMenu(
       controller: controller,
+      settings: menuSettings,
       quality: quality,
       morphSpeed: MorphSpeed.normal,
       menuWidth: width,
@@ -302,6 +303,12 @@ class _AppGlassMenuHostState extends State<_AppGlassMenuHost>
     final reduceTransparency =
         GlassAccessibilityData.of(context).reduceTransparency;
     final quality = resolveAppMenuMorphQuality(context);
+    final menuSettings = buildAppSurfaceGlassSettings(
+      isDark: isDark,
+      tier: AppSurfaceTier.elevated,
+      quality: quality,
+      showShadow: true,
+    );
     final menuWidgets = _buildAppGlassMenuItems(context, widget.items);
 
     final anchorWidth = widget.anchorRect.width.clamp(32.0, widget.width);
@@ -334,6 +341,7 @@ class _AppGlassMenuHostState extends State<_AppGlassMenuHost>
           height: anchorHeight,
           child: GlassMenu(
             controller: _controller,
+            settings: menuSettings,
             quality: quality,
             morphSpeed: MorphSpeed.normal,
             menuWidth: widget.width,

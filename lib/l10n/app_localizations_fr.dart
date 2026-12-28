@@ -1957,12 +1957,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get growthLockedBadge => 'Verrouillée';
 
   @override
-  String get premiumLiquidGlass => 'Verre liquide 3D avancé';
-
-  @override
-  String get premiumLiquidGlassDesc => 'Activer les shaders complets de réfraction 3D sur Windows et Linux. Un bref ralentissement peut survenir lors de l’activation ou au lancement.';
-
-  @override
   String get builtinWebSearch => 'Recherche et lecture web';
 
   @override

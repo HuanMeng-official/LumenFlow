@@ -1141,8 +1141,6 @@
       }
     }
   },
-  "premiumLiquidGlass": "高级 3D 液态玻璃折射",
-  "premiumLiquidGlassDesc": "在 Windows 与 Linux 平台启用完整 3D 透镜折射着色器；首次开启或启动预热期间可能出现短暂卡顿",
   "builtinWebSearch": "网页搜索与抓取",
   "builtinWebSearchDesc": "通过已配置的搜索引擎检索网页信息并提取页面正文",
   "studioCreateCharacterCard": "新建角色卡",

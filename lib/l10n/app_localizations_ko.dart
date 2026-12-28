@@ -1957,12 +1957,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get growthLockedBadge => '잠금됨';
 
   @override
-  String get premiumLiquidGlass => '고급 3D 리퀴드 글래스 굴절';
-
-  @override
-  String get premiumLiquidGlassDesc => 'Windows 및 Linux에서 전체 3D 렌즈 굴절 셰이더를 활성화합니다. 처음 전환하거나 실행 직후 예열 중 일시적인 끊김이 발생할 수 있습니다.';
-
-  @override
   String get builtinWebSearch => '웹 검색 및 가져오기';
 
   @override

@@ -1957,12 +1957,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get growthLockedBadge => 'Gesperrt';
 
   @override
-  String get premiumLiquidGlass => 'Premium-3D-Flüssigglas';
-
-  @override
-  String get premiumLiquidGlassDesc => 'Vollständige 3D-Linsenbrechungs-Shader unter Windows und Linux aktivieren. Beim Umschalten oder Aufwärmen nach dem Start kann ein kurzes Ruckeln auftreten.';
-
-  @override
   String get builtinWebSearch => 'Websuche & Abruf';
 
   @override

@@ -1957,12 +1957,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get growthLockedBadge => '已锁定';
 
   @override
-  String get premiumLiquidGlass => '高级 3D 液态玻璃折射';
-
-  @override
-  String get premiumLiquidGlassDesc => '在 Windows 与 Linux 平台启用完整 3D 透镜折射着色器；首次开启或启动预热期间可能出现短暂卡顿';
-
-  @override
   String get builtinWebSearch => '网页搜索与抓取';
 
   @override

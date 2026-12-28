@@ -1171,8 +1171,6 @@
       }
     }
   },
-  "premiumLiquidGlass": "Verre liquide 3D avancé",
-  "premiumLiquidGlassDesc": "Activer les shaders complets de réfraction 3D sur Windows et Linux. Un bref ralentissement peut survenir lors de l’activation ou au lancement.",
   "builtinWebSearch": "Recherche et lecture web",
   "builtinWebSearchDesc": "Effectue des recherches sur le Web via les moteurs configurés et extrait le contenu principal",
   "studioCreateCharacterCard": "Nouvelle fiche de personnage",

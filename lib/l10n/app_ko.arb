@@ -1062,8 +1062,6 @@
       }
     }
   },
-  "premiumLiquidGlass": "고급 3D 리퀴드 글래스 굴절",
-  "premiumLiquidGlassDesc": "Windows 및 Linux에서 전체 3D 렌즈 굴절 셰이더를 활성화합니다. 처음 전환하거나 실행 직후 예열 중 일시적인 끊김이 발생할 수 있습니다.",
   "builtinWebSearch": "웹 검색 및 가져오기",
   "builtinWebSearchDesc": "설정한 검색 엔진으로 웹 정보를 검색하고 본문을 추출합니다",
   "studioCreateCharacterCard": "새 캐릭터 카드",

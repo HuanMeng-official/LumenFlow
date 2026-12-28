@@ -1062,8 +1062,6 @@
       }
     }
   },
-  "premiumLiquidGlass": "Vidrio líquido 3D avanzado",
-  "premiumLiquidGlassDesc": "Activa los sombreadores completos de refracción 3D en Windows y Linux. Puede causar una breve pausa al activarlo o justo tras iniciar.",
   "builtinWebSearch": "Búsqueda y obtención web",
   "builtinWebSearchDesc": "Busca en la web mediante los motores configurados y extrae el contenido principal",
   "studioCreateCharacterCard": "Nueva tarjeta de personaje",

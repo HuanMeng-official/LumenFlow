@@ -1171,8 +1171,6 @@
       }
     }
   },
-  "premiumLiquidGlass": "Premium-3D-Flüssigglas",
-  "premiumLiquidGlassDesc": "Vollständige 3D-Linsenbrechungs-Shader unter Windows und Linux aktivieren. Beim Umschalten oder Aufwärmen nach dem Start kann ein kurzes Ruckeln auftreten.",
   "builtinWebSearch": "Websuche & Abruf",
   "builtinWebSearchDesc": "Durchsucht das Web über konfigurierte Suchmaschinen und extrahiert den Hauptinhalt",
   "studioCreateCharacterCard": "Neue Charakterkarte",

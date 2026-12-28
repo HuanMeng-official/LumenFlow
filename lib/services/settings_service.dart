@@ -82,8 +82,6 @@ class SettingsService {
       SettingsDefaults.notificationEnabled;
   static const bool defaultLiveUpdateEnabled =
       SettingsDefaults.liveUpdateEnabled;
-  static const bool defaultPremiumLiquidGlassEnabled =
-      SettingsDefaults.premiumLiquidGlassEnabled;
   static const String defaultBackgroundImagePath =
       SettingsDefaults.backgroundImagePath;
   static const double defaultBackgroundImageOpacity =
@@ -355,37 +353,6 @@ class SettingsService {
 
   Future<void> setLiveUpdateEnabled(bool enabled) =>
       _setBool(SettingsKeys.liveUpdateEnabled, enabled);
-
-  Future<bool> getPremiumLiquidGlassEnabled() => _getBool(
-    SettingsKeys.premiumLiquidGlass,
-    defaultPremiumLiquidGlassEnabled,
-  );
-
-  Future<void> setPremiumLiquidGlassEnabled(bool enabled) =>
-      _setBool(SettingsKeys.premiumLiquidGlass, enabled);
-
-  /// 读取本机缓存的自适应液态玻璃质量档位（7 天 TTL，避免每次冷启动重跑 3 秒测速）。
-  Future<String?> getCachedAdaptiveGlassQuality({
-    Duration maxAge = const Duration(days: 7),
-  }) async {
-    final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getString(SettingsKeys.adaptiveGlassQuality);
-    final savedAt = prefs.getInt(SettingsKeys.adaptiveGlassQualitySavedAt);
-    if (saved == null || savedAt == null) return null;
-    final ageMs = DateTime.now().millisecondsSinceEpoch - savedAt;
-    if (ageMs < 0 || ageMs >= maxAge.inMilliseconds) return null;
-    return saved;
-  }
-
-  /// 缓存本机自适应液态玻璃质量判定结果。
-  Future<void> saveCachedAdaptiveGlassQuality(String qualityName) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(SettingsKeys.adaptiveGlassQuality, qualityName);
-    await prefs.setInt(
-      SettingsKeys.adaptiveGlassQualitySavedAt,
-      DateTime.now().millisecondsSinceEpoch,
-    );
-  }
 
   Future<String> getBackgroundImagePath() =>
       _getString(SettingsKeys.backgroundImagePath, defaultBackgroundImagePath);

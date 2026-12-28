@@ -5,7 +5,6 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     as flutter_l10n;
-import 'package:lumen_flow/design_system/design_system.dart';
 import 'package:lumen_flow/l10n/fallback_localizations.dart';
 import 'package:window_manager/window_manager.dart';
 import 'l10n/app_localizations.dart';
@@ -45,7 +44,6 @@ void main() async {
    * 彻底消除冷启动阻塞。
    */
   final settingsService = SettingsService();
-  GlassQuality? cachedAdaptiveGlassQuality;
   try {
     final bool followSystemTheme = await settingsService.getFollowSystemTheme();
     if (followSystemTheme) {
@@ -59,63 +57,32 @@ void main() async {
     }
     final String accentId = await settingsService.getAppAccentColor();
     appAccentColor.value = AppAccentColor.fromId(accentId);
-    if (!isDesktopAngleGlassPlatform) {
-      final savedQuality =
-          await settingsService.getCachedAdaptiveGlassQuality();
-      if (savedQuality != null) {
-        cachedAdaptiveGlassQuality = GlassQuality.values.asNameMap()[savedQuality];
-      }
-    }
   } catch (e) {
     // 使用默认亮色与默认主题色
   }
 
   runApp(
-    AppGlassQualityScope(
-      child: LiquidGlassWidgets.wrap(
-        theme: const GlassThemeData.ios27(),
-        /*
-         * Windows / Linux 的质量分级由 AppGlassQualityScope 与外观设置中的
-         * 「高级 3D 液态玻璃折射」开关控制，避免 GlassAdaptiveScope 静态锁死 standard。
-         */
-        adaptiveQuality: !isDesktopAngleGlassPlatform,
-        /*
-         * 面向移动端高刷屏（60/90/120/144 Hz）的渐进自适应策略：
-         * 1. adaptToDisplayRefreshRate 按实际屏幕刷新率自动推导帧预算与预热阈值；
-         * 2. GPU 吃紧时优先卸掉滚边模糊与最昂贵的 frost 通道，同时保留 3D 折射与高光；
-         * 3. 持久化 7 天本机性能档位缓存，避免每次冷启动重跑约 3 秒预热测速。
-         */
-        adaptiveConfig: GlassAdaptiveScopeConfig(
-          minQuality: GlassQuality.standard,
-          maxQuality: GlassQuality.premium,
-          initialQuality: cachedAdaptiveGlassQuality,
-          adaptToDisplayRefreshRate: true,
-          frostStep: true,
-          allowStepUp: true,
-          minimalOpacity: 0.72,
-          onDiagnostic: (diagnostic) {
-            if (diagnostic.reason ==
-                GlassQualityChangeReason.restoredFromCache) {
-              return;
-            }
-            unawaited(
-              settingsService
-                  .saveCachedAdaptiveGlassQuality(diagnostic.to.name)
-                  .catchError((Object _) {}),
-            );
-          },
+    LiquidGlassWidgets.wrap(
+      theme: GlassThemeData(
+        style: GlassStyle.ios27,
+        light: GlassThemeVariant.ios27Light.copyWith(
+          quality: GlassQuality.standard,
         ),
-        brightnessResolver: (context) =>
-            CupertinoTheme.maybeBrightnessOf(context),
-        child: const MyApp(),
+        dark: GlassThemeVariant.ios27Dark.copyWith(
+          quality: GlassQuality.standard,
+        ),
       ),
+      adaptiveQuality: false,
+      brightnessResolver: (context) =>
+          CupertinoTheme.maybeBrightnessOf(context),
+      child: const MyApp(),
     ),
   );
 
-  // 首帧上屏后再异步执行非关键初始化与着色器预热，彻底消除启动白屏等待。
+  // 首帧上屏后再异步执行非关键初始化，彻底消除启动白屏等待。
   WidgetsBinding.instance.addPostFrameCallback((_) {
     _initDesktopWindow();
-    unawaited(_warmUpLiquidGlass(settingsService));
+    unawaited(_warmUpLiquidGlass());
     unawaited(
       settingsService.migrateCredentialsIfNeeded().catchError((Object e) {
         debugPrint('凭据加密存储迁移失败: $e');
@@ -134,31 +101,14 @@ void main() async {
   });
 }
 
-Future<void> _warmUpLiquidGlass(SettingsService settingsService) async {
-  bool enableDesktopPremium = false;
-  if (isDesktopAngleGlassPlatform) {
-    try {
-      enableDesktopPremium =
-          await settingsService.getPremiumLiquidGlassEnabled();
-    } catch (_) {
-      enableDesktopPremium = false;
-    }
-  }
+Future<void> _warmUpLiquidGlass() async {
   try {
-    // 桌面端（Windows / Linux）已在首帧上屏后异步预热，显式启用 always 同步预热
-    // blendedGeometry / liquidGlassRender，确保瞬态 GlassMenu 首次点击即可呈现
-    // 完整的双水滴 SDF Metaball 剥离动画而无首帧编译卡顿。
     await LiquidGlassWidgets.initialize(
-      warmUpMode: (isDesktopAngleGlassPlatform || enableDesktopPremium)
-          ? GlassWarmUpMode.always
-          : GlassWarmUpMode.auto,
+      warmUpMode: GlassWarmUpMode.auto,
       enablePerformanceMonitor: false,
     );
   } catch (e) {
-    debugPrint('Liquid Glass 着色器后台预热失败，继续使用磨砂兜底: $e');
-  }
-  if (enableDesktopPremium) {
-    desktopPremiumGlass.value = true;
+    debugPrint('Liquid Glass 初始化失败，继续使用磨砂兜底: $e');
   }
 }
 

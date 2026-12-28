@@ -1171,8 +1171,6 @@
       }
     }
   },
-  "premiumLiquidGlass": "Vidro líquido 3D avançado",
-  "premiumLiquidGlassDesc": "Ativa shaders completos de refração de lente 3D no Windows e Linux. Pode causar um breve travamento ao alternar ou ao inicializar.",
   "builtinWebSearch": "Busca e leitura na web",
   "builtinWebSearchDesc": "Pesquisa na web com os mecanismos configurados e extrai o conteúdo principal",
   "studioCreateCharacterCard": "Nova ficha de personagem",

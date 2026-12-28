@@ -1957,12 +1957,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get growthLockedBadge => 'Locked';
 
   @override
-  String get premiumLiquidGlass => 'Premium 3D Liquid Glass';
-
-  @override
-  String get premiumLiquidGlassDesc => 'Enable full 3D lens refraction shaders on Windows and Linux. May cause a brief stutter when toggling or warming up after launch.';
-
-  @override
   String get builtinWebSearch => 'Web Search & Fetch';
 
   @override

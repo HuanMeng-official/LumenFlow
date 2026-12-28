@@ -1957,12 +1957,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get growthLockedBadge => 'مقفل';
 
   @override
-  String get premiumLiquidGlass => 'الزجاج السائل ثلاثي الأبعاد المتقدم';
-
-  @override
-  String get premiumLiquidGlassDesc => 'تفعيل مظلّلات انكسار العدسة ثلاثية الأبعاد الكاملة على Windows وLinux. قد يسبب تقطعاً وجيزاً عند التبديل أو التهيئة بعد التشغيل.';
-
-  @override
   String get builtinWebSearch => 'البحث في الويب وجلب الصفحات';
 
   @override

@@ -1957,12 +1957,6 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get growthLockedBadge => '已鎖定';
 
   @override
-  String get premiumLiquidGlass => '高階立體琉璃折射';
-
-  @override
-  String get premiumLiquidGlassDesc => '於 Windows 與 Linux 啟全套立體透鏡著色器，初啟或切換時或有須臾遲滯';
-
-  @override
   String get builtinWebSearch => '網頁檢索與擷取';
 
   @override

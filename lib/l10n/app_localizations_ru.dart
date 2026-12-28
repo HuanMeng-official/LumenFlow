@@ -1957,12 +1957,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get growthLockedBadge => 'Закрыто';
 
   @override
-  String get premiumLiquidGlass => 'Премиальное 3D-стекло Liquid Glass';
-
-  @override
-  String get premiumLiquidGlassDesc => 'Включает полноценные шейдеры 3D-преломления на Windows и Linux. Возможна кратковременная задержка при переключении или прогреве после запуска.';
-
-  @override
   String get builtinWebSearch => 'Веб-поиск и чтение страниц';
 
   @override

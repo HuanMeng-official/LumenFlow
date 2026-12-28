@@ -29,10 +29,6 @@ abstract final class SettingsKeys {
   static const String locale = 'locale';
   static const String notificationEnabled = 'notification_enabled';
   static const String liveUpdateEnabled = 'live_update_enabled';
-  static const String premiumLiquidGlass = 'premium_liquid_glass_enabled';
-  static const String adaptiveGlassQuality = 'adaptive_glass_quality_cache';
-  static const String adaptiveGlassQualitySavedAt =
-      'adaptive_glass_quality_saved_at';
 
   // 聊天背景设置
   static const String backgroundImagePath = 'background_image_path';
@@ -97,7 +93,6 @@ abstract final class SettingsDefaults {
   static const String locale = 'zh';
   static const bool notificationEnabled = true;
   static const bool liveUpdateEnabled = true;
-  static const bool premiumLiquidGlassEnabled = false;
 
   // 聊天背景默认值
   static const String backgroundImagePath = '';
@@ -219,10 +214,6 @@ abstract final class SettingsSchema {
     ScalarSettingSpec.bool(
       SettingsKeys.liveUpdateEnabled,
       SettingsDefaults.liveUpdateEnabled,
-    ),
-    ScalarSettingSpec.bool(
-      SettingsKeys.premiumLiquidGlass,
-      SettingsDefaults.premiumLiquidGlassEnabled,
     ),
     ScalarSettingSpec.bool(
       SettingsKeys.addTimeToPrompt,

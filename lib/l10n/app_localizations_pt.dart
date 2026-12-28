@@ -1957,12 +1957,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get growthLockedBadge => 'Bloqueado';
 
   @override
-  String get premiumLiquidGlass => 'Vidro líquido 3D avançado';
-
-  @override
-  String get premiumLiquidGlassDesc => 'Ativa shaders completos de refração de lente 3D no Windows e Linux. Pode causar um breve travamento ao alternar ou ao inicializar.';
-
-  @override
   String get builtinWebSearch => 'Busca e leitura na web';
 
   @override
