@@ -3912,4 +3912,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String maxTokensRangeHint(int min, int max) {
     return '유효 범위: $min–$max';
   }
+
+  @override
+  String manageAvailableModels(int count) {
+    return '사용 가능한 모델 관리 ($count)';
+  }
+
+  @override
+  String get searchModelsPlaceholder => '모델 검색';
+
+  @override
+  String get phoneLinkHostIpLabel => '호스트 IP 주소';
+
+  @override
+  String get phoneLinkManualFieldsRequired => '데스크톱 IP 주소와 6자리 페어링 코드를 입력하세요';
 }

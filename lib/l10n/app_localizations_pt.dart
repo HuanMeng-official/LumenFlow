@@ -3912,4 +3912,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String maxTokensRangeHint(int min, int max) {
     return 'Intervalo válido: $min–$max';
   }
+
+  @override
+  String manageAvailableModels(int count) {
+    return 'Gerenciar modelos disponíveis ($count)';
+  }
+
+  @override
+  String get searchModelsPlaceholder => 'Pesquisar modelos';
+
+  @override
+  String get phoneLinkHostIpLabel => 'Endereço IP do host';
+
+  @override
+  String get phoneLinkManualFieldsRequired => 'Digite o endereço IP do computador e o código de pareamento de 6 dígitos.';
 }

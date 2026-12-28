@@ -46,6 +46,7 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
   bool _isTestingConnection = false;
   bool _isCreatingPlatform = false;
   bool _showAllPlatforms = false;
+  bool _modelsListExpanded = false;
   String? _connectionStatusText;
   bool _connectionStatusSuccess = false;
   int _lastValidMaxTokens = SettingsService.defaultMaxTokens;
@@ -167,6 +168,7 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
     setState(() {
       _selectedPlatformId = platform.id;
       _isAddingPlatform = false;
+      _modelsListExpanded = false;
       _connectionStatusText = null;
       _syncSelectedControllers();
     });
@@ -532,6 +534,24 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
       return;
     }
 
+    if (models.length > 8) {
+      final picked = await showAppSheet<String>(
+        context: context,
+        detents: const [AppSheetDetent.large],
+        builder: (_) => _SearchableModelPickerSheet(
+          title: l10n.defaultModelLabel,
+          searchPlaceholder: l10n.searchModelsPlaceholder,
+          emptyText: l10n.settingsSearchNoResults,
+          models: models,
+          selectedModel: platform.defaultModel,
+        ),
+      );
+      if (picked != null && mounted) {
+        await _setDefaultModel(platform, picked);
+      }
+      return;
+    }
+
     await showAppActionSheet<void>(
       context: context,
       title: l10n.defaultModelLabel,
@@ -718,6 +738,7 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
       previousPageTitle: widget.previousPageTitle,
       embedded: widget.embedded,
       child: ListView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         children: [
           SettingsSection(
             title: l10n.platformAndModel,
@@ -984,45 +1005,83 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                     ],
                   ),
                 ),
-                for (final model in selected.availableModels)
+                if (selected.availableModels.isNotEmpty) ...[
                   AppPressable(
-                    onPressed: () => _setDefaultModel(selected, model),
+                    onPressed: () => setState(
+                      () => _modelsListExpanded = !_modelsListExpanded,
+                    ),
                     pressedScale: 0.994,
                     radius: 0,
                     enableHaptic: true,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
-                      vertical: 10,
+                      vertical: 11,
                     ),
                     child: Row(
                       children: [
                         Expanded(
                           child: Text(
-                            model,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            l10n.manageAvailableModels(
+                              selected.availableModels.length,
+                            ),
                             style: AppTypography.subheadline(
                               context,
-                              color: model == selected.defaultModel
-                                  ? AppColors.accent(context)
-                                  : AppColors.label(context),
-                              weight: model == selected.defaultModel
-                                  ? FontWeight.w600
-                                  : FontWeight.w400,
-                            ).copyWith(fontSize: 14.5),
+                              color: AppColors.labelSecondary(context),
+                              weight: FontWeight.w500,
+                            ),
                           ),
                         ),
-                        if (selected.availableModels.length > 1)
-                          AppButton(
-                            icon: CupertinoIcons.minus_circle,
-                            iconSize: 17.5,
-                            compact: true,
-                            tintColor: AppColors.red(context),
-                            onPressed: () => _removeModel(selected, model),
-                          ),
+                        Icon(
+                          _modelsListExpanded
+                              ? CupertinoIcons.chevron_up
+                              : CupertinoIcons.chevron_down,
+                          size: 14,
+                          color: AppColors.labelTertiary(context),
+                        ),
                       ],
                     ),
                   ),
+                  if (_modelsListExpanded)
+                    for (final model in selected.availableModels)
+                      AppPressable(
+                        onPressed: () => _setDefaultModel(selected, model),
+                        pressedScale: 0.994,
+                        radius: 0,
+                        enableHaptic: true,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                model,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.subheadline(
+                                  context,
+                                  color: model == selected.defaultModel
+                                      ? AppColors.accent(context)
+                                      : AppColors.label(context),
+                                  weight: model == selected.defaultModel
+                                      ? FontWeight.w600
+                                      : FontWeight.w400,
+                                ).copyWith(fontSize: 14.5),
+                              ),
+                            ),
+                            if (selected.availableModels.length > 1)
+                              AppButton(
+                                icon: CupertinoIcons.minus_circle,
+                                iconSize: 17.5,
+                                compact: true,
+                                tintColor: AppColors.red(context),
+                                onPressed: () => _removeModel(selected, model),
+                              ),
+                          ],
+                        ),
+                      ),
+                ],
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
                   child: Column(
@@ -1344,6 +1403,158 @@ class _PlatformGridChip extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _SearchableModelPickerSheet extends StatefulWidget {
+  const _SearchableModelPickerSheet({
+    required this.title,
+    required this.searchPlaceholder,
+    required this.emptyText,
+    required this.models,
+    required this.selectedModel,
+  });
+
+  final String title;
+  final String searchPlaceholder;
+  final String emptyText;
+  final List<String> models;
+  final String selectedModel;
+
+  @override
+  State<_SearchableModelPickerSheet> createState() =>
+      _SearchableModelPickerSheetState();
+}
+
+class _SearchableModelPickerSheetState
+    extends State<_SearchableModelPickerSheet> {
+  final TextEditingController _searchController = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final normalized = _query.trim().toLowerCase();
+    final filtered = normalized.isEmpty
+        ? widget.models
+        : widget.models
+            .where((m) => m.toLowerCase().contains(normalized))
+            .toList(growable: false);
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 12, 10),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  widget.title,
+                  style: AppTypography.headline(context),
+                ),
+              ),
+              AppButton(
+                icon: CupertinoIcons.xmark,
+                iconSize: 15,
+                compact: true,
+                style: AppButtonStyle.glass,
+                radius: AppRadius.pill,
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+          child: AppSearchBar(
+            controller: _searchController,
+            placeholder: widget.searchPlaceholder,
+            height: 36,
+            fontSize: 14.5,
+            elevated: false,
+            onChanged: (value) => setState(() => _query = value),
+          ),
+        ),
+        Container(
+          height: 0.5,
+          color: AppColors.hairline(context),
+        ),
+        Expanded(
+          child: filtered.isEmpty
+              ? Center(
+                  child: Text(
+                    widget.emptyText,
+                    style: AppTypography.subheadline(
+                      context,
+                      color: AppColors.labelSecondary(context),
+                    ),
+                  ),
+                )
+              : ListView.separated(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: EdgeInsets.only(top: 4, bottom: 16 + bottomInset),
+                  itemCount: filtered.length,
+                  separatorBuilder: (_, _) => Container(
+                    height: 0.5,
+                    margin: const EdgeInsets.only(left: 16),
+                    color: AppColors.hairline(context),
+                  ),
+                  itemBuilder: (context, index) {
+                    final model = filtered[index];
+                    final isSelected = model == widget.selectedModel;
+                    return AppPressable(
+                      onPressed: () => Navigator.of(context).pop(model),
+                      radius: 0,
+                      pressedScale: 0.994,
+                      enableHaptic: true,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 13,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              model,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.body(
+                                context,
+                                color: isSelected
+                                    ? AppColors.accent(context)
+                                    : AppColors.label(context),
+                              ).copyWith(
+                                fontSize: 15,
+                                fontWeight: isSelected
+                                    ? FontWeight.w600
+                                    : FontWeight.w400,
+                              ),
+                            ),
+                          ),
+                          if (isSelected) ...[
+                            const SizedBox(width: 8),
+                            Icon(
+                              CupertinoIcons.checkmark_alt,
+                              size: 17,
+                              color: AppColors.accent(context),
+                            ),
+                          ],
+                        ],
+                      ),
+                    );
+                  },
+                ),
+        ),
+      ],
     );
   }
 }

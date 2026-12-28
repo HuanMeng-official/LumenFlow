@@ -360,6 +360,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
             ),
           ),
       ],
+      cancelLabel: l10n.cancel,
     );
   }
 
@@ -394,6 +395,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
           ),
         );
       }),
+      cancelLabel: l10n.cancel,
     );
   }
 
@@ -579,6 +581,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
       previousPageTitle: widget.previousPageTitle,
       embedded: widget.embedded,
       child: ListView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         children: [
           _buildRuntimeSection(context, l10n),
           _buildModelsSection(context, l10n),

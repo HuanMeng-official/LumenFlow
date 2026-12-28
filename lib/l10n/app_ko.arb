@@ -1924,5 +1924,16 @@
   "basicUtilityTools": "기본 유틸리티 도구",
   "toolsEnabledCount": "{enabled}/{total} 활성화됨",
   "historyRoundsRangeHint": "유효 범위: {min}–{max}회",
-  "maxTokensRangeHint": "유효 범위: {min}–{max}"
+  "maxTokensRangeHint": "유효 범위: {min}–{max}",
+  "manageAvailableModels": "사용 가능한 모델 관리 ({count})",
+  "@manageAvailableModels": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchModelsPlaceholder": "모델 검색",
+  "phoneLinkHostIpLabel": "호스트 IP 주소",
+  "phoneLinkManualFieldsRequired": "데스크톱 IP 주소와 6자리 페어링 코드를 입력하세요"
 }

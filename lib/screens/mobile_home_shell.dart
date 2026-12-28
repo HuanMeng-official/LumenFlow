@@ -32,6 +32,17 @@ class _MobileHomeShellState extends State<MobileHomeShell>
   late final ConversationService _conversationService =
       widget.conversationService ?? ConversationService();
   final ValueNotifier<int> _conversationRefreshNotifier = ValueNotifier<int>(0);
+  final List<GlobalKey<NavigatorState>> _tabNavigatorKeys = List.generate(
+    3,
+    (_) => GlobalKey<NavigatorState>(),
+  );
+  final List<int> _tabStackDepths = <int>[0, 0, 0];
+  late final List<_TabNavigatorObserver> _tabObservers = List.generate(
+    3,
+    (index) => _TabNavigatorObserver(
+      onDepthChanged: (depth) => _handleTabDepthChanged(index, depth),
+    ),
+  );
   final Set<int> _mountedTabs = <int>{0};
   int _currentIndex = 0;
   bool _isPushingChat = false;
@@ -109,6 +120,18 @@ class _MobileHomeShellState extends State<MobileHomeShell>
       await _openConversation(event.conversationId);
     }
   }
+
+  void _handleTabDepthChanged(int tabIndex, int depth) {
+    final normalized = depth < 0 ? 0 : depth;
+    if (_tabStackDepths[tabIndex] == normalized) return;
+    _tabStackDepths[tabIndex] = normalized;
+    if (!mounted) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  bool get _activeTabCanPop => _tabStackDepths[_currentIndex] > 0;
 
   @override
   void dispose() {
@@ -235,94 +258,149 @@ class _MobileHomeShellState extends State<MobileHomeShell>
       ),
     );
 
-    return ColoredBox(
-      color: AppColors.canvas(context),
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: MediaQuery(
-              data: tabContentMediaQuery,
-              child: Stack(
-                children: [
-                  _buildTabLayer(
-                    key: const ValueKey<int>(0),
-                    active: _currentIndex == 0,
-                    child: RepaintBoundary(
-                      child: CupertinoTabView(
-                        builder: (_) => ValueListenableBuilder<int>(
-                          valueListenable: _conversationRefreshNotifier,
-                          builder: (_, refreshToken, _) =>
-                              ConversationListScreen(
-                            isRootTab: true,
-                            service: _conversationService,
-                            refreshToken: refreshToken,
-                            onConversationSelected: _openConversation,
+    return PopScope(
+      canPop: !_activeTabCanPop,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        final tabNav = _tabNavigatorKeys[_currentIndex].currentState;
+        if (tabNav != null && tabNav.canPop()) {
+          unawaited(tabNav.maybePop());
+        }
+      },
+      child: ColoredBox(
+        color: AppColors.canvas(context),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: MediaQuery(
+                data: tabContentMediaQuery,
+                child: Stack(
+                  children: [
+                    _buildTabLayer(
+                      key: const ValueKey<int>(0),
+                      active: _currentIndex == 0,
+                      child: RepaintBoundary(
+                        child: CupertinoTabView(
+                          navigatorKey: _tabNavigatorKeys[0],
+                          navigatorObservers: <NavigatorObserver>[
+                            _tabObservers[0],
+                          ],
+                          builder: (_) => ValueListenableBuilder<int>(
+                            valueListenable: _conversationRefreshNotifier,
+                            builder: (_, refreshToken, _) =>
+                                ConversationListScreen(
+                              isRootTab: true,
+                              service: _conversationService,
+                              refreshToken: refreshToken,
+                              onConversationSelected: _openConversation,
+                            ),
                           ),
                         ),
                       ),
                     ),
+                    if (_mountedTabs.contains(1))
+                      _buildTabLayer(
+                        key: const ValueKey<int>(1),
+                        active: _currentIndex == 1,
+                        child: RepaintBoundary(
+                          child: CupertinoTabView(
+                            navigatorKey: _tabNavigatorKeys[1],
+                            navigatorObservers: <NavigatorObserver>[
+                              _tabObservers[1],
+                            ],
+                            builder: (_) => PresetManagementScreen(
+                              onStartChatWithPreset: _startChatWithPreset,
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (_mountedTabs.contains(2))
+                      _buildTabLayer(
+                        key: const ValueKey<int>(2),
+                        active: _currentIndex == 2,
+                        child: RepaintBoundary(
+                          child: CupertinoTabView(
+                            navigatorKey: _tabNavigatorKeys[2],
+                            navigatorObservers: <NavigatorObserver>[
+                              _tabObservers[2],
+                            ],
+                            builder: (_) => const SettingsScreen(),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: AppTabBar(
+                currentIndex: _currentIndex,
+                onTap: (index) {
+                  if (_currentIndex != index) {
+                    setState(() {
+                      _mountedTabs.add(index);
+                      _currentIndex = index;
+                    });
+                  } else {
+                    _tabNavigatorKeys[index].currentState?.popUntil(
+                      (route) => route.isFirst,
+                    );
+                  }
+                },
+                items: [
+                  AppTabItem(
+                    icon: CupertinoIcons.chat_bubble_2,
+                    activeIcon: CupertinoIcons.chat_bubble_2_fill,
+                    label: l10n.conversations,
                   ),
-                  if (_mountedTabs.contains(1))
-                    _buildTabLayer(
-                      key: const ValueKey<int>(1),
-                      active: _currentIndex == 1,
-                      child: RepaintBoundary(
-                        child: CupertinoTabView(
-                          builder: (_) => PresetManagementScreen(
-                            onStartChatWithPreset: _startChatWithPreset,
-                          ),
-                        ),
-                      ),
-                    ),
-                  if (_mountedTabs.contains(2))
-                    _buildTabLayer(
-                      key: const ValueKey<int>(2),
-                      active: _currentIndex == 2,
-                      child: RepaintBoundary(
-                        child: CupertinoTabView(
-                          builder: (_) => const SettingsScreen(),
-                        ),
-                      ),
-                    ),
+                  AppTabItem(
+                    icon: CupertinoIcons.person_2,
+                    activeIcon: CupertinoIcons.person_2_fill,
+                    label: l10n.characters,
+                  ),
+                  AppTabItem(
+                    icon: CupertinoIcons.gear_alt,
+                    activeIcon: CupertinoIcons.gear_alt_fill,
+                    label: l10n.settings,
+                  ),
                 ],
               ),
             ),
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: AppTabBar(
-              currentIndex: _currentIndex,
-              onTap: (index) {
-                if (_currentIndex != index) {
-                  setState(() {
-                    _mountedTabs.add(index);
-                    _currentIndex = index;
-                  });
-                }
-              },
-              items: [
-                AppTabItem(
-                  icon: CupertinoIcons.chat_bubble_2,
-                  activeIcon: CupertinoIcons.chat_bubble_2_fill,
-                  label: l10n.conversations,
-                ),
-                AppTabItem(
-                  icon: CupertinoIcons.person_2,
-                  activeIcon: CupertinoIcons.person_2_fill,
-                  label: l10n.characters,
-                ),
-                AppTabItem(
-                  icon: CupertinoIcons.gear_alt,
-                  activeIcon: CupertinoIcons.gear_alt_fill,
-                  label: l10n.settings,
-                ),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
+  }
+}
+
+class _TabNavigatorObserver extends NavigatorObserver {
+  _TabNavigatorObserver({required this.onDepthChanged});
+
+  final ValueChanged<int> onDepthChanged;
+  int _routeCount = 0;
+
+  void _notify() {
+    onDepthChanged(_routeCount > 1 ? _routeCount - 1 : 0);
+  }
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    _routeCount++;
+    _notify();
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (_routeCount > 0) _routeCount--;
+    _notify();
+  }
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (_routeCount > 0) _routeCount--;
+    _notify();
   }
 }

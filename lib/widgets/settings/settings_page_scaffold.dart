@@ -39,9 +39,13 @@ class SettingsPageScaffold extends StatelessWidget {
           trailing: trailing,
           wrapTrailingInGlass: wrapTrailingInGlass,
         ),
-        child: DecoratedBox(
-          decoration: AppColors.atmosphericDecoration(context),
-          child: child,
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+          child: DecoratedBox(
+            decoration: AppColors.atmosphericDecoration(context),
+            child: child,
+          ),
         ),
       );
     }

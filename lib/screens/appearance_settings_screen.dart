@@ -377,6 +377,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
       previousPageTitle: widget.previousPageTitle,
       embedded: widget.embedded,
       child: ListView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         children: [
           SettingsSection(
             title: l10n.appearance,
@@ -391,68 +392,88 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
                 opacity: _followSystemTheme ? 0.48 : 1.0,
                 child: AbsorbPointer(
                   absorbing: _followSystemTheme,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final inline = constraints.maxWidth >= 420;
+                      final titleColumn = Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.appColor,
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                              color: AppTokens.label(context),
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            _followSystemTheme
+                                ? l10n.followSystemSetting(
+                                    currentMode == 'dark'
+                                        ? l10n.darkMode
+                                        : l10n.lightMode,
+                                  )
+                                : l10n.selectColorMode,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: AppTokens.labelSecondary(context),
+                            ),
+                          ),
+                        ],
+                      );
+                      final segmented = AppSegmentedControl<String>(
+                        selected: currentMode,
+                        height: 34,
+                        radius: AppRadius.pill,
+                        items: [
+                          AppSegmentItem(
+                            value: 'light',
+                            label: l10n.lightMode,
+                          ),
+                          AppSegmentItem(
+                            value: 'dark',
+                            label: l10n.darkMode,
+                          ),
+                        ],
+                        onChanged: (value) {
+                          if (!_followSystemTheme) {
+                            _onAppThemeChanged(value);
+                          }
+                        },
+                      );
+
+                      if (inline) {
+                        return Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 14,
+                          ),
+                          child: Row(
                             children: [
-                              Text(
-                                l10n.appColor,
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w500,
-                                  color: AppTokens.label(context),
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                _followSystemTheme
-                                    ? l10n.followSystemSetting(
-                                        currentMode == 'dark'
-                                            ? l10n.darkMode
-                                            : l10n.lightMode,
-                                      )
-                                    : l10n.selectColorMode,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: AppTokens.labelSecondary(context),
-                                ),
-                              ),
+                              Expanded(child: titleColumn),
+                              const SizedBox(width: 12),
+                              SizedBox(width: 156, child: segmented),
                             ],
                           ),
+                        );
+                      }
+
+                      return Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 14,
                         ),
-                        const SizedBox(width: 12),
-                        SizedBox(
-                          width: 156,
-                          child: AppSegmentedControl<String>(
-                            selected: currentMode,
-                            height: 34,
-                            radius: AppRadius.pill,
-                            items: [
-                              AppSegmentItem(
-                                value: 'light',
-                                label: l10n.lightMode,
-                              ),
-                              AppSegmentItem(
-                                value: 'dark',
-                                label: l10n.darkMode,
-                              ),
-                            ],
-                            onChanged: (value) {
-                              if (!_followSystemTheme) {
-                                _onAppThemeChanged(value);
-                              }
-                            },
-                          ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            titleColumn,
+                            const SizedBox(height: 10),
+                            segmented,
+                          ],
                         ),
-                      ],
-                    ),
+                      );
+                    },
                   ),
                 ),
               ),
@@ -528,7 +549,8 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
     return LayoutBuilder(
       builder: (context, constraints) {
         final inline = constraints.maxWidth >= 440;
-        final dotSize = inline ? 22.0 : 26.0;
+        final dotSize = inline ? 22.0 : 28.0;
+        final swatchPadding = inline ? 3.0 : 6.0;
         final swatches = [
           for (final preset in AppAccentColor.values)
             _buildAccentSwatch(
@@ -538,6 +560,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
               label: _accentColorLabel(l10n, preset),
               selected: preset == _accentColor,
               size: dotSize,
+              hitPadding: swatchPadding,
             ),
         ];
 
@@ -645,6 +668,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
     required String label,
     required bool selected,
     required double size,
+    double hitPadding = 3.0,
   }) {
     final isDark = AppColors.isDark(context);
     final innerDotSize = size * 0.34;
@@ -654,7 +678,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
       pressedScale: 0.88,
       radius: AppRadius.pill,
       enableHaptic: true,
-      padding: const EdgeInsets.all(3),
+      padding: EdgeInsets.all(hitPadding),
       hoverColor: color.withValues(alpha: isDark ? 0.22 : 0.14),
       pressedColor: color.withValues(alpha: isDark ? 0.30 : 0.20),
       onPressed: () => _onAccentColorChanged(preset),

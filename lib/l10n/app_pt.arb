@@ -2033,5 +2033,16 @@
   "basicUtilityTools": "Utilitários básicos",
   "toolsEnabledCount": "{enabled}/{total} ativados",
   "historyRoundsRangeHint": "Intervalo válido: {min}–{max} rodadas",
-  "maxTokensRangeHint": "Intervalo válido: {min}–{max}"
+  "maxTokensRangeHint": "Intervalo válido: {min}–{max}",
+  "manageAvailableModels": "Gerenciar modelos disponíveis ({count})",
+  "@manageAvailableModels": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchModelsPlaceholder": "Pesquisar modelos",
+  "phoneLinkHostIpLabel": "Endereço IP do host",
+  "phoneLinkManualFieldsRequired": "Digite o endereço IP do computador e o código de pareamento de 6 dígitos."
 }

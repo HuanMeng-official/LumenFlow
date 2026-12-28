@@ -34,12 +34,13 @@ Future<T?> showAppSheet<T>({
   bool showGrabber = true,
   bool isDismissible = true,
   bool enableBlur = true,
+  bool useRootNavigator = true,
 }) {
   assert(detents.isNotEmpty);
   final sorted = [...detents]..sort((a, b) => a.fraction.compareTo(b.fraction));
   final initial = initialDetent ?? sorted.first;
 
-  return Navigator.of(context, rootNavigator: false).push<T>(
+  return Navigator.of(context, rootNavigator: useRootNavigator).push<T>(
     _AppSheetRoute<T>(
       builder: builder,
       detents: sorted,
@@ -214,82 +215,97 @@ class _AppSheetContainerState extends State<_AppSheetContainer>
   @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.sizeOf(context).height;
+    final topPadding = MediaQuery.paddingOf(context).top;
+    final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+    final availableHeight = (screenHeight - keyboardInset - topPadding)
+        .clamp(160.0, screenHeight);
     final topCorners = const BorderRadius.only(
       topLeft: Radius.circular(AppRadius.lg),
       topRight: Radius.circular(AppRadius.lg),
     );
 
-    return Align(
-      alignment: Alignment.bottomCenter,
-      child: AnimatedBuilder(
-        animation: Listenable.merge([
-          _fractionController,
-          widget.routeAnimation,
-        ]),
-        builder: (context, child) {
-          final isReversing =
-              widget.routeAnimation.status == AnimationStatus.reverse;
-          final fraction = isReversing
-              ? _fractionController.value *
-                  Curves.easeIn.transform(widget.routeAnimation.value)
-              : _fractionController.value;
-          final visibleHeight =
-              (screenHeight * fraction).clamp(0.0, screenHeight);
-          final minLower = screenHeight < 160.0 ? screenHeight : 160.0;
-          final minLayoutHeight =
-              (screenHeight * widget.detents.first.fraction)
-                  .clamp(minLower, screenHeight);
-          /*
-           * 展开/收起或下拉关闭低于最低档位时保持内部布局高度不变，改为整体向下位移，
-           * 彻底避免高度逼近 0 时内部 Column / Header 出现 RenderFlex overflow。
-           */
-          final layoutHeight =
-              visibleHeight < minLayoutHeight ? minLayoutHeight : visibleHeight;
-          final translateY = (layoutHeight - visibleHeight).clamp(
-            0.0,
-            layoutHeight,
-          );
+    return AnimatedPadding(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOutCubic,
+      padding: EdgeInsets.only(bottom: keyboardInset),
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: AnimatedBuilder(
+          animation: Listenable.merge([
+            _fractionController,
+            widget.routeAnimation,
+          ]),
+          builder: (context, child) {
+            final isReversing =
+                widget.routeAnimation.status == AnimationStatus.reverse;
+            final fraction = isReversing
+                ? _fractionController.value *
+                    Curves.easeIn.transform(widget.routeAnimation.value)
+                : _fractionController.value;
+            final visibleHeight =
+                (screenHeight * fraction).clamp(0.0, availableHeight);
+            final minLower = availableHeight < 160.0 ? availableHeight : 160.0;
+            final minLayoutHeight =
+                (screenHeight * widget.detents.first.fraction)
+                    .clamp(minLower, availableHeight);
+            /*
+             * 展开/收起或下拉关闭低于最低档位时保持内部布局高度不变，改为整体向下位移，
+             * 彻底避免高度逼近 0 时内部 Column / Header 出现 RenderFlex overflow。
+             */
+            final layoutHeight = visibleHeight < minLayoutHeight
+                ? minLayoutHeight
+                : visibleHeight;
+            final translateY = (layoutHeight - visibleHeight).clamp(
+              0.0,
+              layoutHeight,
+            );
 
-          return ClipRect(
-            child: Transform.translate(
-              offset: Offset(0, translateY),
-              child: SizedBox(
-                width: double.infinity,
-                height: layoutHeight,
-                child: child,
+            return ClipRect(
+              child: Transform.translate(
+                offset: Offset(0, translateY),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: layoutHeight,
+                  child: child,
+                ),
               ),
-            ),
-          );
-        },
-        child: AppSurface(
-          tier: AppSurfaceTier.elevated,
-          borderRadius: topCorners,
-          enableBlur: widget.enableBlur,
-          showShadow: true,
-          child: Column(
-            children: [
-              if (widget.showGrabber)
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onVerticalDragUpdate: (d) => _onDragUpdate(d, screenHeight),
-                  onVerticalDragEnd: (d) => _onDragEnd(d, screenHeight),
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.only(top: 10, bottom: 8),
-                    alignment: Alignment.center,
-                    child: Container(
-                      width: 38,
-                      height: 4.5,
-                      decoration: BoxDecoration(
-                        color: AppColors.labelTertiary(context)
-                            .withValues(alpha: 0.55),
-                        borderRadius: BorderRadius.circular(3),
+            );
+          },
+          child: MediaQuery.removeViewInsets(
+            context: context,
+            removeBottom: true,
+            child: AppSurface(
+              tier: AppSurfaceTier.elevated,
+              borderRadius: topCorners,
+              enableBlur: widget.enableBlur,
+              showShadow: true,
+              child: Column(
+                children: [
+                  if (widget.showGrabber)
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onVerticalDragUpdate: (d) =>
+                          _onDragUpdate(d, screenHeight),
+                      onVerticalDragEnd: (d) => _onDragEnd(d, screenHeight),
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.only(top: 10, bottom: 8),
+                        alignment: Alignment.center,
+                        child: Container(
+                          width: 38,
+                          height: 4.5,
+                          decoration: BoxDecoration(
+                            color: AppColors.labelTertiary(context)
+                                .withValues(alpha: 0.55),
+                            borderRadius: BorderRadius.circular(3),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-              Expanded(child: widget.child),
-            ],
+                  Expanded(child: widget.child),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -310,8 +326,9 @@ Future<T?> showAppModalWindow<T>({
   bool showCloseButton = true,
   bool barrierDismissible = true,
   bool enableBlur = true,
+  bool useRootNavigator = true,
 }) {
-  return Navigator.of(context, rootNavigator: false).push<T>(
+  return Navigator.of(context, rootNavigator: useRootNavigator).push<T>(
     _AppModalWindowRoute<T>(
       builder: builder,
       maxWidth: maxWidth,

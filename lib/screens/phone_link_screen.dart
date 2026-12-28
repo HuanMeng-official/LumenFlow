@@ -5,6 +5,7 @@ import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../services/phone_link/phone_link_manager.dart';
 import '../services/phone_link/phone_link_models.dart';
+import '../widgets/settings/settings_action_tile.dart';
 import '../widgets/settings/settings_page_scaffold.dart';
 import '../widgets/settings/settings_section.dart';
 import '../widgets/settings/settings_switch_tile.dart';
@@ -138,7 +139,7 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
   }
 
   Future<void> _scanQrAndPair() async {
-    final raw = await Navigator.of(context).push<String>(
+    final raw = await Navigator.of(context, rootNavigator: true).push<String>(
       CupertinoPageRoute(builder: (_) => const QrScannerScreen()),
     );
     if (!mounted || raw == null || raw.trim().isEmpty) return;
@@ -161,12 +162,19 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
   }
 
   Future<void> _pairManually() async {
+    final l10n = AppLocalizations.of(context)!;
     final host = _hostController.text.trim();
     final port =
         int.tryParse(_portController.text.trim()) ??
         PhoneLinkProtocol.defaultPort;
     final code = _codeController.text.replaceAll(RegExp(r'\s+'), '');
 
+    if (host.isEmpty || code.length != 6) {
+      setState(() => _statusError = l10n.phoneLinkManualFieldsRequired);
+      return;
+    }
+
+    FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       _isBusy = true;
       _statusError = null;
@@ -269,6 +277,7 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
       embedded: widget.embedded,
       child: Builder(
         builder: (innerContext) => ListView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding:
               MediaQuery.paddingOf(innerContext) +
               const EdgeInsets.only(top: 6, bottom: 28),
@@ -564,34 +573,79 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  Text(
+                    l10n.phoneLinkHostIpLabel,
+                    style: AppTypography.footnote(
+                      context,
+                      color: muted,
+                    ).copyWith(fontWeight: FontWeight.w500),
+                  ),
+                  const SizedBox(height: 6),
                   AppTextField(
                     controller: _hostController,
                     placeholder: l10n.phoneLinkHostIpPlaceholder,
                     keyboardType: TextInputType.url,
+                    onChanged: (_) {
+                      if (_statusError != null) {
+                        setState(() => _statusError = null);
+                      }
+                    },
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 12),
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
                         flex: 2,
-                        child: AppTextField(
-                          controller: _portController,
-                          placeholder: l10n.phoneLinkPortPlaceholder,
-                          keyboardType: TextInputType.number,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              l10n.phoneLinkPortPlaceholder,
+                              style: AppTypography.footnote(
+                                context,
+                                color: muted,
+                              ).copyWith(fontWeight: FontWeight.w500),
+                            ),
+                            const SizedBox(height: 6),
+                            AppTextField(
+                              controller: _portController,
+                              placeholder: l10n.phoneLinkPortPlaceholder,
+                              keyboardType: TextInputType.number,
+                            ),
+                          ],
                         ),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
                         flex: 3,
-                        child: AppTextField(
-                          controller: _codeController,
-                          placeholder: l10n.phoneLinkCodePlaceholder,
-                          keyboardType: TextInputType.number,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              l10n.phoneLinkCodePlaceholder,
+                              style: AppTypography.footnote(
+                                context,
+                                color: muted,
+                              ).copyWith(fontWeight: FontWeight.w500),
+                            ),
+                            const SizedBox(height: 6),
+                            AppTextField(
+                              controller: _codeController,
+                              placeholder: l10n.phoneLinkCodePlaceholder,
+                              keyboardType: TextInputType.number,
+                              onChanged: (_) {
+                                if (_statusError != null) {
+                                  setState(() => _statusError = null);
+                                }
+                              },
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 14),
                   AppButton(
                     label: l10n.phoneLinkPairConnect,
                     style: AppButtonStyle.filled,
@@ -734,33 +788,19 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
       SettingsSection(
         title: l10n.phoneLinkSyncSection,
         children: [
-          AppListRow(
-            leading: Icon(
-              CupertinoIcons.arrow_down_circle,
-              size: 20,
-              color: AppColors.accent(context),
-            ),
-            title: Text(l10n.phoneLinkSyncPullTitle),
-            subtitle: Text(
-              l10n.phoneLinkSyncPullDesc,
-              style: AppTypography.footnote(context, color: muted),
-            ),
-            trailing: _isBusy ? const AppLoadingIndicator() : null,
-            onPressed: _isBusy ? null : _syncPullFromHost,
+          SettingsActionTile(
+            icon: CupertinoIcons.arrow_down_circle,
+            title: l10n.phoneLinkSyncPullTitle,
+            subtitle: l10n.phoneLinkSyncPullDesc,
+            trailing: _isBusy ? const AppLoadingIndicator(size: 16) : null,
+            onTap: _isBusy ? null : _syncPullFromHost,
           ),
-          AppListRow(
-            leading: Icon(
-              CupertinoIcons.arrow_up_circle,
-              size: 20,
-              color: AppColors.accent(context),
-            ),
-            title: Text(l10n.phoneLinkSyncPushTitle),
-            subtitle: Text(
-              l10n.phoneLinkSyncPushDesc,
-              style: AppTypography.footnote(context, color: muted),
-            ),
-            trailing: _isBusy ? const AppLoadingIndicator() : null,
-            onPressed: _isBusy ? null : _syncPushToHost,
+          SettingsActionTile(
+            icon: CupertinoIcons.arrow_up_circle,
+            title: l10n.phoneLinkSyncPushTitle,
+            subtitle: l10n.phoneLinkSyncPushDesc,
+            trailing: _isBusy ? const AppLoadingIndicator(size: 16) : null,
+            onTap: _isBusy ? null : _syncPushToHost,
           ),
         ],
       ),

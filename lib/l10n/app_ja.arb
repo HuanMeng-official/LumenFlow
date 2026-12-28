@@ -1924,5 +1924,16 @@
   "basicUtilityTools": "基本ユーティリティツール",
   "toolsEnabledCount": "{enabled}/{total} 有効",
   "historyRoundsRangeHint": "有効範囲: {min}–{max} ターン",
-  "maxTokensRangeHint": "有効範囲: {min}–{max}"
+  "maxTokensRangeHint": "有効範囲: {min}–{max}",
+  "manageAvailableModels": "利用可能なモデルを管理（{count}）",
+  "@manageAvailableModels": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchModelsPlaceholder": "モデルを検索",
+  "phoneLinkHostIpLabel": "ホスト IP アドレス",
+  "phoneLinkManualFieldsRequired": "デスクトップの IP アドレスと 6 桁のペアリングコードを入力してください"
 }

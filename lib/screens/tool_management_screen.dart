@@ -20,6 +20,7 @@ import '../services/skill_service.dart';
 import '../services/version_service.dart';
 import '../utils/app_theme.dart';
 import '../utils/import_file_picker.dart';
+import '../utils/platform_utils.dart';
 import '../widgets/settings/image_generation_config_sheet.dart';
 import '../widgets/settings/settings_detail_nav_scope.dart';
 import '../widgets/settings/settings_page_scaffold.dart';
@@ -506,6 +507,25 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
       return;
     }
 
+    final isWide = useWideLayout(MediaQuery.sizeOf(context));
+    if (!isWide) {
+      await Navigator.of(context, rootNavigator: true).push<void>(
+        CupertinoPageRoute<void>(
+          builder: (pageContext) => SettingsPageScaffold(
+            title: skill.name,
+            child: _SkillDetailModal(
+              skill: skill,
+              skillService: _skillService,
+              onDelete: () => _deleteSkill(skill),
+              embeddedInPage: true,
+              onClose: () => Navigator.of(pageContext).pop(),
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+
     await showAppModalWindow<void>(
       context: context,
       title: skill.name,
@@ -688,50 +708,108 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
             ],
           ),
           for (int i = 0; i < _headerDrafts.length; i++) ...[
-            const SizedBox(height: 6),
-            Row(
+            const SizedBox(height: 8),
+            LayoutBuilder(
               key: ValueKey(_headerDrafts[i]),
-              children: [
-                Expanded(
-                  child: AppTextField(
-                    controller: _headerDrafts[i].keyController,
-                    placeholder: l10n.headerKeyPlaceholder,
-                    radius: 10,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 8,
+              builder: (context, constraints) {
+                void removeHeader() {
+                  late final _HeaderDraft removed;
+                  setState(() {
+                    removed = _headerDrafts.removeAt(i);
+                  });
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    removed.dispose();
+                  });
+                }
+
+                if (constraints.maxWidth < 460) {
+                  return Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: AppShape.decoration(
+                      radius: 10,
+                      color: AppColors.surface(context).withValues(alpha: 0.65),
+                      side: BorderSide(
+                        color: AppColors.hairline(context),
+                        width: 0.5,
+                      ),
                     ),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: AppTextField(
-                    controller: _headerDrafts[i].valueController,
-                    placeholder: l10n.headerValuePlaceholder,
-                    radius: 10,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 8,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: AppTextField(
+                                controller: _headerDrafts[i].keyController,
+                                placeholder: l10n.headerKeyPlaceholder,
+                                radius: 8,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 8,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            AppButton(
+                              icon: CupertinoIcons.minus_circle,
+                              iconSize: 18,
+                              compact: true,
+                              tintColor: AppColors.red(context),
+                              onPressed: removeHeader,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        AppTextField(
+                          controller: _headerDrafts[i].valueController,
+                          placeholder: l10n.headerValuePlaceholder,
+                          radius: 8,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 8,
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ),
-                const SizedBox(width: 4),
-                AppButton(
-                  icon: CupertinoIcons.minus_circle,
-                  iconSize: 17,
-                  compact: true,
-                  tintColor: AppColors.red(context),
-                  onPressed: () {
-                    late final _HeaderDraft removed;
-                    setState(() {
-                      removed = _headerDrafts.removeAt(i);
-                    });
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      removed.dispose();
-                    });
-                  },
-                ),
-              ],
+                  );
+                }
+
+                return Row(
+                  children: [
+                    Expanded(
+                      child: AppTextField(
+                        controller: _headerDrafts[i].keyController,
+                        placeholder: l10n.headerKeyPlaceholder,
+                        radius: 10,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 8,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: AppTextField(
+                        controller: _headerDrafts[i].valueController,
+                        placeholder: l10n.headerValuePlaceholder,
+                        radius: 10,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 8,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    AppButton(
+                      icon: CupertinoIcons.minus_circle,
+                      iconSize: 17,
+                      compact: true,
+                      tintColor: AppColors.red(context),
+                      onPressed: removeHeader,
+                    ),
+                  ],
+                );
+              },
             ),
           ],
           const SizedBox(height: 12),
@@ -789,6 +867,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
       previousPageTitle: widget.previousPageTitle,
       embedded: widget.embedded,
       child: ListView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         children: [
           // 1. 核心能力工具（联网搜索、生图、终端、Computer Use）
           SettingsSection(
@@ -937,14 +1016,18 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
                 ),
                 child: Row(
                   children: [
-                    Text(
-                      '+ ${l10n.skillsImportAction}',
-                      style: AppTypography.body(
-                        context,
-                        color: _isImportingSkill
-                            ? AppColors.labelTertiary(context)
-                            : AppColors.accent(context),
-                      ).copyWith(fontSize: 15, fontWeight: FontWeight.w500),
+                    Flexible(
+                      child: Text(
+                        '+ ${l10n.skillsImportAction}',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.body(
+                          context,
+                          color: _isImportingSkill
+                              ? AppColors.labelTertiary(context)
+                              : AppColors.accent(context),
+                        ).copyWith(fontSize: 15, fontWeight: FontWeight.w500),
+                      ),
                     ),
                     if (_isImportingSkill) ...[
                       const SizedBox(width: 8),
@@ -968,74 +1051,110 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
                     horizontal: 16,
                     vertical: 11,
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onTap: () => _editingServerId == server.id
-                                  ? _cancelEditServer()
-                                  : _beginEditServer(server),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    server.name,
-                                    style: TextStyle(
-                                      fontSize: 15.5,
-                                      fontWeight: FontWeight.w500,
-                                      color: AppTokens.label(context),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    server.url,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 12.5,
-                                      color: AppTokens.labelSecondary(context),
-                                    ),
-                                  ),
-                                ],
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final isNarrow = constraints.maxWidth < 420;
+                      final serverToggle = AppToggle(
+                        value: server.enabled,
+                        onChanged: (value) async {
+                          final updated = _servers
+                              .map(
+                                (item) => item.id == server.id
+                                    ? McpServerConfig(
+                                        id: item.id,
+                                        name: item.name,
+                                        url: item.url,
+                                        headers: item.headers,
+                                        enabled: value,
+                                      )
+                                    : item,
+                              )
+                              .toList();
+                          await _settingsService.saveMcpServers(updated);
+                          if (!mounted) return;
+                          setState(() => _servers = updated);
+                        },
+                      );
+                      final testButton = AppButton(
+                        label: l10n.mcpTestConnection,
+                        compact: true,
+                        style: AppButtonStyle.tinted,
+                        fontSize: 12.5,
+                        onPressed: () => _testConnection(server),
+                      );
+                      final infoWidget = Expanded(
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => _editingServerId == server.id
+                              ? _cancelEditServer()
+                              : _beginEditServer(server),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                server.name,
+                                style: TextStyle(
+                                  fontSize: 15.5,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppTokens.label(context),
+                                ),
                               ),
+                              const SizedBox(height: 2),
+                              Text(
+                                server.url,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  color: AppTokens.labelSecondary(context),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+
+                      if (isNarrow) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              children: [
+                                infoWidget,
+                                const SizedBox(width: 10),
+                                serverToggle,
+                              ],
                             ),
-                          ),
-                          AppButton(
-                            label: l10n.mcpTestConnection,
-                            compact: true,
-                            style: AppButtonStyle.tinted,
-                            fontSize: 12.5,
-                            onPressed: () => _testConnection(server),
-                          ),
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [
+                                testButton,
+                                const SizedBox(width: 8),
+                                AppButton(
+                                  icon: CupertinoIcons.pencil,
+                                  iconSize: 15,
+                                  compact: true,
+                                  style: AppButtonStyle.glass,
+                                  onPressed: () => _editingServerId == server.id
+                                      ? _cancelEditServer()
+                                      : _beginEditServer(server),
+                                ),
+                              ],
+                            ),
+                          ],
+                        );
+                      }
+
+                      return Row(
+                        children: [
+                          infoWidget,
                           const SizedBox(width: 8),
-                          AppToggle(
-                            value: server.enabled,
-                            onChanged: (value) async {
-                              final updated = _servers
-                                  .map(
-                                    (item) => item.id == server.id
-                                        ? McpServerConfig(
-                                            id: item.id,
-                                            name: item.name,
-                                            url: item.url,
-                                            headers: item.headers,
-                                            enabled: value,
-                                          )
-                                        : item,
-                                  )
-                                  .toList();
-                              await _settingsService.saveMcpServers(updated);
-                              if (!mounted) return;
-                              setState(() => _servers = updated);
-                            },
-                          ),
+                          testButton,
+                          const SizedBox(width: 8),
+                          serverToggle,
                         ],
-                      ),
-                    ],
+                      );
+                    },
                   ),
                 ),
                 if (_editingServerId == server.id)
@@ -1328,11 +1447,13 @@ class _SkillDetailModalState extends State<_SkillDetailModal> {
 
     final topInset =
         widget.embeddedInPage ? MediaQuery.paddingOf(context).top : 0.0;
+    final bottomInset =
+        widget.embeddedInPage ? MediaQuery.paddingOf(context).bottom : 0.0;
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 720),
         child: Padding(
-          padding: EdgeInsets.fromLTRB(18, topInset + 12, 18, 16),
+          padding: EdgeInsets.fromLTRB(18, topInset + 12, 18, bottomInset + 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

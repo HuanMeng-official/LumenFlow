@@ -7,7 +7,7 @@ import '../../utils/platform_utils.dart';
 import 'settings_detail_nav_scope.dart';
 import 'settings_page_scaffold.dart';
 
-/// 弹出网页搜索多引擎配置窗口（桌面双栏设置内压入页内返回栈，其余桌面端弹窗，移动端底部抽屉）。
+/// 弹出网页搜索多引擎配置窗口（桌面双栏设置内压入页内返回栈，独立桌面端弹窗，移动端全屏路由页）。
 Future<WebSearchConfig?> showWebSearchConfigPicker(
   BuildContext context, {
   required WebSearchConfig initialConfig,
@@ -44,12 +44,17 @@ Future<WebSearchConfig?> showWebSearchConfigPicker(
       ),
     );
   }
-  return showAppSheet<WebSearchConfig>(
-    context: context,
-    detents: const [AppSheetDetent.medium, AppSheetDetent.large],
-    builder: (sheetContext) => _WebSearchConfigContent(
-      initialConfig: initialConfig,
-      showHeader: true,
+  return Navigator.of(context, rootNavigator: true).push<WebSearchConfig>(
+    CupertinoPageRoute<WebSearchConfig>(
+      builder: (_) => SettingsPageScaffold(
+        title: l10n.webSearchSettingsTitle,
+        child: _WebSearchConfigContent(
+          initialConfig: initialConfig,
+          showHeader: false,
+          embeddedInPage: true,
+          fullScreenPage: true,
+        ),
+      ),
     ),
   );
 }
@@ -59,6 +64,7 @@ class _WebSearchConfigContent extends StatefulWidget {
     required this.initialConfig,
     required this.showHeader,
     this.embeddedInPage = false,
+    this.fullScreenPage = false,
     this.onSaved,
     this.onCancelled,
   });
@@ -66,6 +72,7 @@ class _WebSearchConfigContent extends StatefulWidget {
   final WebSearchConfig initialConfig;
   final bool showHeader;
   final bool embeddedInPage;
+  final bool fullScreenPage;
   final ValueChanged<WebSearchConfig>? onSaved;
   final VoidCallback? onCancelled;
 
@@ -533,9 +540,14 @@ class _WebSearchConfigContentState extends State<_WebSearchConfigContent> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final draft = _buildDraftConfig();
-    final bottomInset = widget.showHeader
+    final keyboardInset = widget.fullScreenPage
+        ? MediaQuery.viewInsetsOf(context).bottom
+        : 0.0;
+    final safeBottom = (widget.showHeader || widget.fullScreenPage)
         ? MediaQuery.paddingOf(context).bottom
         : 0.0;
+    final effectiveBottomInset =
+        keyboardInset > safeBottom ? keyboardInset : safeBottom;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -573,6 +585,7 @@ class _WebSearchConfigContentState extends State<_WebSearchConfigContent> {
           ),
         Expanded(
           child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: EdgeInsets.fromLTRB(
               20,
               (widget.embeddedInPage ? MediaQuery.paddingOf(context).top : 0) +
@@ -609,8 +622,10 @@ class _WebSearchConfigContentState extends State<_WebSearchConfigContent> {
             ),
           ),
         ),
-        Container(
-          padding: EdgeInsets.fromLTRB(20, 10, 20, 14 + bottomInset),
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          curve: Curves.easeOutCubic,
+          padding: EdgeInsets.fromLTRB(20, 10, 20, 14 + effectiveBottomInset),
           decoration: BoxDecoration(
             border: Border(
               top: BorderSide(

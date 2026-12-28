@@ -3912,4 +3912,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String maxTokensRangeHint(int min, int max) {
     return '有効範囲: $min–$max';
   }
+
+  @override
+  String manageAvailableModels(int count) {
+    return '利用可能なモデルを管理（$count）';
+  }
+
+  @override
+  String get searchModelsPlaceholder => 'モデルを検索';
+
+  @override
+  String get phoneLinkHostIpLabel => 'ホスト IP アドレス';
+
+  @override
+  String get phoneLinkManualFieldsRequired => 'デスクトップの IP アドレスと 6 桁のペアリングコードを入力してください';
 }

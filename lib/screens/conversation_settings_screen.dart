@@ -297,6 +297,7 @@ class _ConversationSettingsScreenState
       embeddedTitle: l10n.conversationAndMemory,
       embedded: widget.embedded,
       child: ListView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         children: [
           SettingsSection(
             title: l10n.historyConversation,

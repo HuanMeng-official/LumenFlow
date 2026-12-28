@@ -2108,5 +2108,16 @@
         "type": "int"
       }
     }
-  }
+  },
+  "manageAvailableModels": "Manage Available Models ({count})",
+  "@manageAvailableModels": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchModelsPlaceholder": "Search models",
+  "phoneLinkHostIpLabel": "Host IP Address",
+  "phoneLinkManualFieldsRequired": "Please enter the desktop IP address and 6-digit pairing code."
 }

@@ -3912,4 +3912,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String maxTokensRangeHint(int min, int max) {
     return 'النطاق الصالح: $min–$max';
   }
+
+  @override
+  String manageAvailableModels(int count) {
+    return 'إدارة النماذج المتاحة ($count)';
+  }
+
+  @override
+  String get searchModelsPlaceholder => 'البحث عن النماذج';
+
+  @override
+  String get phoneLinkHostIpLabel => 'عنوان IP للمضيف';
+
+  @override
+  String get phoneLinkManualFieldsRequired => 'يرجى إدخال عنوان IP لسطح المكتب ورمز الاقتران المكون من 6 أرقام.';
 }

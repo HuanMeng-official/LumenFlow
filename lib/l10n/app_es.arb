@@ -1924,5 +1924,16 @@
   "basicUtilityTools": "Utilidades básicas",
   "toolsEnabledCount": "{enabled}/{total} activadas",
   "historyRoundsRangeHint": "Rango válido: {min}–{max} turnos",
-  "maxTokensRangeHint": "Rango válido: {min}–{max}"
+  "maxTokensRangeHint": "Rango válido: {min}–{max}",
+  "manageAvailableModels": "Administrar modelos disponibles ({count})",
+  "@manageAvailableModels": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchModelsPlaceholder": "Buscar modelos",
+  "phoneLinkHostIpLabel": "Dirección IP del host",
+  "phoneLinkManualFieldsRequired": "Introduce la dirección IP del escritorio y el código de emparejamiento de 6 dígitos."
 }

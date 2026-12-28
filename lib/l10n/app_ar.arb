@@ -2033,5 +2033,16 @@
   "basicUtilityTools": "الأدوات المساعدة الأساسية",
   "toolsEnabledCount": "مفعّل {enabled}/{total}",
   "historyRoundsRangeHint": "النطاق الصالح: {min}–{max} جولات",
-  "maxTokensRangeHint": "النطاق الصالح: {min}–{max}"
+  "maxTokensRangeHint": "النطاق الصالح: {min}–{max}",
+  "manageAvailableModels": "إدارة النماذج المتاحة ({count})",
+  "@manageAvailableModels": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchModelsPlaceholder": "البحث عن النماذج",
+  "phoneLinkHostIpLabel": "عنوان IP للمضيف",
+  "phoneLinkManualFieldsRequired": "يرجى إدخال عنوان IP لسطح المكتب ورمز الاقتران المكون من 6 أرقام."
 }

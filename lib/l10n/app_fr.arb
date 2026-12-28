@@ -2033,5 +2033,16 @@
   "basicUtilityTools": "Utilitaires de base",
   "toolsEnabledCount": "{enabled}/{total} activés",
   "historyRoundsRangeHint": "Plage valide : {min}–{max} tours",
-  "maxTokensRangeHint": "Plage valide : {min}–{max}"
+  "maxTokensRangeHint": "Plage valide : {min}–{max}",
+  "manageAvailableModels": "Gérer les modèles disponibles ({count})",
+  "@manageAvailableModels": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchModelsPlaceholder": "Rechercher des modèles",
+  "phoneLinkHostIpLabel": "Adresse IP de l'hôte",
+  "phoneLinkManualFieldsRequired": "Veuillez saisir l'adresse IP du bureau et le code d'appairage à 6 chiffres."
 }

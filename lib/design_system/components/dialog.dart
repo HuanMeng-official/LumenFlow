@@ -548,8 +548,9 @@ Future<T?> showAppAlertDialog<T>({
   Widget? content,
   required List<AppDialogAction> actions,
   bool barrierDismissible = true,
+  bool useRootNavigator = true,
 }) {
-  return Navigator.of(context, rootNavigator: false).push<T>(
+  return Navigator.of(context, rootNavigator: useRootNavigator).push<T>(
     _AppAlertRoute<T>(
       title: title,
       message: message,
@@ -907,8 +908,9 @@ Future<T?> showAppActionSheet<T>({
   String? cancelLabel,
   VoidCallback? onCancel,
   bool barrierDismissible = true,
+  bool useRootNavigator = true,
 }) {
-  return Navigator.of(context, rootNavigator: false).push<T>(
+  return Navigator.of(context, rootNavigator: useRootNavigator).push<T>(
     _AppActionSheetRoute<T>(
       title: title,
       message: message,

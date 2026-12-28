@@ -2033,5 +2033,16 @@
   "basicUtilityTools": "Basis-Hilfsprogramme",
   "toolsEnabledCount": "{enabled}/{total} aktiviert",
   "historyRoundsRangeHint": "Gültiger Bereich: {min}–{max} Runden",
-  "maxTokensRangeHint": "Gültiger Bereich: {min}–{max}"
+  "maxTokensRangeHint": "Gültiger Bereich: {min}–{max}",
+  "manageAvailableModels": "Verfügbare Modelle verwalten ({count})",
+  "@manageAvailableModels": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchModelsPlaceholder": "Modelle suchen",
+  "phoneLinkHostIpLabel": "Host-IP-Adresse",
+  "phoneLinkManualFieldsRequired": "Bitte geben Sie die Desktop-IP-Adresse und den 6-stelligen Kopplungscode ein."
 }

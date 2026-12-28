@@ -3912,4 +3912,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String maxTokensRangeHint(int min, int max) {
     return 'Допустимый диапазон: $min–$max';
   }
+
+  @override
+  String manageAvailableModels(int count) {
+    return 'Управление моделями ($count)';
+  }
+
+  @override
+  String get searchModelsPlaceholder => 'Поиск моделей';
+
+  @override
+  String get phoneLinkHostIpLabel => 'IP-адрес хоста';
+
+  @override
+  String get phoneLinkManualFieldsRequired => 'Введите IP-адрес компьютера и 6-значный код сопряжения.';
 }

@@ -2033,5 +2033,16 @@
   "basicUtilityTools": "Базовые утилиты",
   "toolsEnabledCount": "Включено {enabled}/{total}",
   "historyRoundsRangeHint": "Допустимый диапазон: {min}–{max} раундов",
-  "maxTokensRangeHint": "Допустимый диапазон: {min}–{max}"
+  "maxTokensRangeHint": "Допустимый диапазон: {min}–{max}",
+  "manageAvailableModels": "Управление моделями ({count})",
+  "@manageAvailableModels": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchModelsPlaceholder": "Поиск моделей",
+  "phoneLinkHostIpLabel": "IP-адрес хоста",
+  "phoneLinkManualFieldsRequired": "Введите IP-адрес компьютера и 6-значный код сопряжения."
 }

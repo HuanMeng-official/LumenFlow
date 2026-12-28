@@ -3912,4 +3912,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String maxTokensRangeHint(int min, int max) {
     return 'Plage valide : $min–$max';
   }
+
+  @override
+  String manageAvailableModels(int count) {
+    return 'Gérer les modèles disponibles ($count)';
+  }
+
+  @override
+  String get searchModelsPlaceholder => 'Rechercher des modèles';
+
+  @override
+  String get phoneLinkHostIpLabel => 'Adresse IP de l\'hôte';
+
+  @override
+  String get phoneLinkManualFieldsRequired => 'Veuillez saisir l\'adresse IP du bureau et le code d\'appairage à 6 chiffres.';
 }

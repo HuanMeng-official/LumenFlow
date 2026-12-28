@@ -390,6 +390,8 @@ class _GlobalMemoryScreenState extends State<GlobalMemoryScreen> {
           ? const Center(child: AppLoadingIndicator())
           : Builder(
               builder: (innerCtx) => ListView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
                 padding:
                     MediaQuery.paddingOf(innerCtx) +
                     const EdgeInsets.only(top: 10, bottom: 32),

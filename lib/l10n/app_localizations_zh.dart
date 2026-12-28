@@ -3912,4 +3912,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String maxTokensRangeHint(int min, int max) {
     return '有效范围：$min–$max';
   }
+
+  @override
+  String manageAvailableModels(int count) {
+    return '管理可用模型（$count）';
+  }
+
+  @override
+  String get searchModelsPlaceholder => '搜索模型';
+
+  @override
+  String get phoneLinkHostIpLabel => '主机 IP 地址';
+
+  @override
+  String get phoneLinkManualFieldsRequired => '请输入桌面端 IP 地址与 6 位配对码';
 }

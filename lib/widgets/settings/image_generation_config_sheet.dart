@@ -29,7 +29,7 @@ class ImageGenerationSettingsResult {
   final ComfyUiConfig comfyUiConfig;
 }
 
-/// 弹出统一的图像生成设置窗口（桌面双栏设置内压入页内返回栈，其余桌面端弹窗，移动端底部抽屉）。
+/// 弹出统一的图像生成设置窗口（桌面双栏设置内压入页内返回栈，独立桌面端弹窗，移动端全屏路由页）。
 Future<ImageGenerationSettingsResult?> showImageGenerationConfigPicker(
   BuildContext context, {
   required String initialPlatformId,
@@ -82,16 +82,24 @@ Future<ImageGenerationSettingsResult?> showImageGenerationConfigPicker(
     );
   }
 
-  return showAppSheet<ImageGenerationSettingsResult>(
-    context: context,
-    detents: const [AppSheetDetent.medium, AppSheetDetent.large],
-    builder: (_) => _ImageGenerationConfigContent(
-      initialPlatformId: initialPlatformId,
-      initialModel: initialModel,
-      initialLowModeration: initialLowModeration,
-      initialComfyUiConfig: initialComfyUiConfig,
-      configuredPlatforms: configuredPlatforms,
-      showHeader: true,
+  return Navigator.of(
+    context,
+    rootNavigator: true,
+  ).push<ImageGenerationSettingsResult>(
+    CupertinoPageRoute<ImageGenerationSettingsResult>(
+      builder: (_) => SettingsPageScaffold(
+        title: l10n.imageGenerationSection,
+        child: _ImageGenerationConfigContent(
+          initialPlatformId: initialPlatformId,
+          initialModel: initialModel,
+          initialLowModeration: initialLowModeration,
+          initialComfyUiConfig: initialComfyUiConfig,
+          configuredPlatforms: configuredPlatforms,
+          showHeader: false,
+          embeddedInPage: true,
+          fullScreenPage: true,
+        ),
+      ),
     ),
   );
 }
@@ -105,6 +113,7 @@ class _ImageGenerationConfigContent extends StatefulWidget {
     required this.configuredPlatforms,
     required this.showHeader,
     this.embeddedInPage = false,
+    this.fullScreenPage = false,
     this.onSaved,
     this.onCancelled,
   });
@@ -116,6 +125,7 @@ class _ImageGenerationConfigContent extends StatefulWidget {
   final List<AIPlatform> configuredPlatforms;
   final bool showHeader;
   final bool embeddedInPage;
+  final bool fullScreenPage;
   final ValueChanged<ImageGenerationSettingsResult>? onSaved;
   final VoidCallback? onCancelled;
 
@@ -600,70 +610,90 @@ class _ImageGenerationConfigContentState
             ),
           ],
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
+          LayoutBuilder(
+            builder: (context, constraints) {
+              Widget buildParamField({
+                required String label,
+                required TextEditingController controller,
+                required String placeholder,
+                required TextInputType keyboardType,
+              }) {
+                return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _buildFieldTitle(l10n.comfyUiWidthLabel),
+                    _buildFieldTitle(label),
                     const SizedBox(height: 6),
                     _buildTextField(
-                      controller: _comfyWidthController,
-                      placeholder: '1024',
-                      keyboardType: TextInputType.number,
+                      controller: controller,
+                      placeholder: placeholder,
+                      keyboardType: keyboardType,
                     ),
                   ],
+                );
+              }
+
+              final widthField = buildParamField(
+                label: l10n.comfyUiWidthLabel,
+                controller: _comfyWidthController,
+                placeholder: '1024',
+                keyboardType: TextInputType.number,
+              );
+              final heightField = buildParamField(
+                label: l10n.comfyUiHeightLabel,
+                controller: _comfyHeightController,
+                placeholder: '1024',
+                keyboardType: TextInputType.number,
+              );
+              final stepsField = buildParamField(
+                label: l10n.comfyUiStepsLabel,
+                controller: _comfyStepsController,
+                placeholder: '20',
+                keyboardType: TextInputType.number,
+              );
+              final cfgField = buildParamField(
+                label: l10n.comfyUiCfgLabel,
+                controller: _comfyCfgController,
+                placeholder: '7.0',
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
+              );
+
+              if (constraints.maxWidth < 460) {
+                return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _buildFieldTitle(l10n.comfyUiHeightLabel),
-                    const SizedBox(height: 6),
-                    _buildTextField(
-                      controller: _comfyHeightController,
-                      placeholder: '1024',
-                      keyboardType: TextInputType.number,
+                    Row(
+                      children: [
+                        Expanded(child: widthField),
+                        const SizedBox(width: 10),
+                        Expanded(child: heightField),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(child: stepsField),
+                        const SizedBox(width: 10),
+                        Expanded(child: cfgField),
+                      ],
                     ),
                   ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _buildFieldTitle(l10n.comfyUiStepsLabel),
-                    const SizedBox(height: 6),
-                    _buildTextField(
-                      controller: _comfyStepsController,
-                      placeholder: '20',
-                      keyboardType: TextInputType.number,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _buildFieldTitle(l10n.comfyUiCfgLabel),
-                    const SizedBox(height: 6),
-                    _buildTextField(
-                      controller: _comfyCfgController,
-                      placeholder: '7.0',
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+                );
+              }
+
+              return Row(
+                children: [
+                  Expanded(child: widthField),
+                  const SizedBox(width: 8),
+                  Expanded(child: heightField),
+                  const SizedBox(width: 8),
+                  Expanded(child: stepsField),
+                  const SizedBox(width: 8),
+                  Expanded(child: cfgField),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 12),
           _buildFieldTitle(l10n.comfyUiNegativePromptLabel),
@@ -769,9 +799,14 @@ class _ImageGenerationConfigContentState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final bottomInset = widget.showHeader
+    final keyboardInset = widget.fullScreenPage
+        ? MediaQuery.viewInsetsOf(context).bottom
+        : 0.0;
+    final safeBottom = (widget.showHeader || widget.fullScreenPage)
         ? MediaQuery.paddingOf(context).bottom
         : 0.0;
+    final effectiveBottomInset =
+        keyboardInset > safeBottom ? keyboardInset : safeBottom;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -809,6 +844,7 @@ class _ImageGenerationConfigContentState
           ),
         Expanded(
           child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: EdgeInsets.fromLTRB(
               20,
               (widget.embeddedInPage ? MediaQuery.paddingOf(context).top : 0) +
@@ -875,8 +911,10 @@ class _ImageGenerationConfigContentState
             ),
           ),
         ),
-        Container(
-          padding: EdgeInsets.fromLTRB(20, 10, 20, 14 + bottomInset),
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          curve: Curves.easeOutCubic,
+          padding: EdgeInsets.fromLTRB(20, 10, 20, 14 + effectiveBottomInset),
           decoration: BoxDecoration(
             border: Border(
               top: BorderSide(

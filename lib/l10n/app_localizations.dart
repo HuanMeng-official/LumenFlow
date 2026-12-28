@@ -7411,6 +7411,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Valid range: {min}–{max}'**
   String maxTokensRangeHint(int min, int max);
+
+  /// No description provided for @manageAvailableModels.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Available Models ({count})'**
+  String manageAvailableModels(int count);
+
+  /// No description provided for @searchModelsPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Search models'**
+  String get searchModelsPlaceholder;
+
+  /// No description provided for @phoneLinkHostIpLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Host IP Address'**
+  String get phoneLinkHostIpLabel;
+
+  /// No description provided for @phoneLinkManualFieldsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the desktop IP address and 6-digit pairing code.'**
+  String get phoneLinkManualFieldsRequired;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

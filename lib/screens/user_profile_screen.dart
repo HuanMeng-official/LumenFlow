@@ -426,6 +426,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       previousPageTitle: widget.previousPageTitle,
       embedded: widget.embedded,
       child: ListView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         children: [
           const SizedBox(height: 16),
           Center(
@@ -465,54 +466,74 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 subtitle: l10n.usernameHint,
                 onChanged: (_) => _onUsernameChanged(),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 14,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final inline = constraints.maxWidth >= 420;
+                  final titleColumn = Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.gender,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                          color: AppTokens.label(context),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        l10n.genderHint,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppTokens.labelSecondary(context),
+                        ),
+                      ),
+                    ],
+                  );
+                  final segmented = AppSegmentedControl<String>(
+                    selected: (_gender == 'male' || _gender == 'female')
+                        ? _gender
+                        : null,
+                    height: 34,
+                    radius: AppRadius.pill,
+                    items: [
+                      AppSegmentItem(value: 'male', label: l10n.male),
+                      AppSegmentItem(value: 'female', label: l10n.female),
+                    ],
+                    onChanged: _onGenderChanged,
+                  );
+
+                  if (inline) {
+                    return Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
+                      child: Row(
                         children: [
-                          Text(
-                            l10n.gender,
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
-                              color: AppTokens.label(context),
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            l10n.genderHint,
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: AppTokens.labelSecondary(context),
-                            ),
-                          ),
+                          Expanded(child: titleColumn),
+                          const SizedBox(width: 12),
+                          SizedBox(width: 152, child: segmented),
                         ],
                       ),
+                    );
+                  }
+
+                  return Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
                     ),
-                    const SizedBox(width: 12),
-                    SizedBox(
-                      width: 152,
-                      child: AppSegmentedControl<String>(
-                        selected: (_gender == 'male' || _gender == 'female')
-                            ? _gender
-                            : null,
-                        height: 34,
-                        radius: AppRadius.pill,
-                        items: [
-                          AppSegmentItem(value: 'male', label: l10n.male),
-                          AppSegmentItem(value: 'female', label: l10n.female),
-                        ],
-                        onChanged: _onGenderChanged,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        titleColumn,
+                        const SizedBox(height: 10),
+                        segmented,
+                      ],
                     ),
-                  ],
-                ),
+                  );
+                },
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(

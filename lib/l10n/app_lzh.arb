@@ -1924,5 +1924,16 @@
   "basicUtilityTools": "常用小物",
   "toolsEnabledCount": "已啟 {enabled}/{total}",
   "historyRoundsRangeHint": "可用之界：{min}–{max} 輪",
-  "maxTokensRangeHint": "可用之界：{min}–{max}"
+  "maxTokensRangeHint": "可用之界：{min}–{max}",
+  "manageAvailableModels": "理可用模型（{count}）",
+  "@manageAvailableModels": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchModelsPlaceholder": "尋模型",
+  "phoneLinkHostIpLabel": "主機 IP 址",
+  "phoneLinkManualFieldsRequired": "請填案端 IP 址及六位配對碼"
 }

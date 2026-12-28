@@ -47,7 +47,13 @@ class SettingsSearchEntry {
 }
 
 /// 构建当前语言环境下的全量设置搜索索引。
-List<SettingsSearchEntry> buildSettingsSearchCatalog(AppLocalizations l10n) {
+///
+/// [includeDesktopOnly] 为 false 时过滤桌面专属能力关键词（如 Shell / Computer Use / 3D 液态玻璃），
+/// 避免移动端搜出不存在的开关。
+List<SettingsSearchEntry> buildSettingsSearchCatalog(
+  AppLocalizations l10n, {
+  bool includeDesktopOnly = true,
+}) {
   return [
     SettingsSearchEntry(
       category: SettingsCategoryId.profile,
@@ -114,16 +120,16 @@ List<SettingsSearchEntry> buildSettingsSearchCatalog(AppLocalizations l10n) {
         l10n.basicUtilityTools,
         l10n.builtinWebSearch,
         l10n.builtinImageGeneration,
-        l10n.builtinShell,
-        l10n.builtinComputerUse,
+        if (includeDesktopOnly) l10n.builtinShell,
+        if (includeDesktopOnly) l10n.builtinComputerUse,
         l10n.skillsSectionTitle,
         l10n.mcpServers,
         l10n.memoryTools,
         'ComfyUI',
         'MCP',
         'Skills',
-        'Shell',
-        'Computer Use',
+        if (includeDesktopOnly) 'Shell',
+        if (includeDesktopOnly) 'Computer Use',
         'Search',
       ],
     ),
@@ -154,7 +160,7 @@ List<SettingsSearchEntry> buildSettingsSearchCatalog(AppLocalizations l10n) {
       keywords: [
         l10n.appearance,
         l10n.followSystem,
-        l10n.premiumLiquidGlass,
+        if (includeDesktopOnly) l10n.premiumLiquidGlass,
         l10n.language,
         l10n.interfaceLanguage,
         l10n.chatBackground,
