@@ -2,7 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../../design_system/design_system.dart';
 
-/// 设置页面开关组件（采用 SwiftToggle 按压拉伸物理弹簧开关 + 整行悬停与点击交互）。
+/// 设置页面开关组件（采用 AppToggle 按压拉伸物理弹簧开关 + 整行悬停与点击交互）。
 class SettingsSwitchTile extends StatelessWidget {
   final String title;
   final bool value;
@@ -23,9 +23,9 @@ class SettingsSwitchTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SwiftPressable(
+    return AppPressable(
       onPressed: () {
-        SwiftHaptics.light();
+        AppHaptics.light();
         onChanged(!value);
       },
       pressedScale: 0.995,
@@ -39,7 +39,7 @@ class SettingsSwitchTile extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: SwiftTypography.body(context).copyWith(
+                  style: AppTypography.body(context).copyWith(
                     fontSize: 15.5,
                     fontWeight: FontWeight.w500,
                     height: 1.32,
@@ -49,7 +49,7 @@ class SettingsSwitchTile extends StatelessWidget {
                   const SizedBox(height: 3),
                   Text(
                     subtitle!,
-                    style: SwiftTypography.footnote(context).copyWith(
+                    style: AppTypography.footnote(context).copyWith(
                       fontSize: 12.5,
                     ),
                   ),
@@ -59,24 +59,24 @@ class SettingsSwitchTile extends StatelessWidget {
           ),
           if (onSettingsPressed != null) ...[
             const SizedBox(width: 8),
-            SwiftPressable(
+            AppPressable(
               onPressed: () {
-                SwiftHaptics.light();
+                AppHaptics.light();
                 onSettingsPressed!();
               },
-              radius: SwiftRadius.pill,
+              radius: AppRadius.pill,
               pressedScale: 0.90,
               padding: const EdgeInsets.all(7),
               child: Icon(
                 CupertinoIcons.gear,
                 size: 18,
-                color: SwiftColors.labelSecondary(context),
+                color: AppColors.labelSecondary(context),
               ),
             ),
             const SizedBox(width: 6),
           ] else
             const SizedBox(width: 16),
-          SwiftToggle(
+          AppToggle(
             value: value,
             onChanged: onChanged,
             semanticLabel: title,

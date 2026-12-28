@@ -422,7 +422,7 @@ class _ComputerUsePreviewCardState extends State<ComputerUsePreviewCard> {
     if (_pageController.hasClients) {
       final current = _pageController.page?.round();
       if (current != next) {
-        if (animate && !SwiftMotion.reduced(context)) {
+        if (animate && !AppMotion.reduced(context)) {
           _pageController.animateToPage(
             next,
             duration: const Duration(milliseconds: 240),
@@ -461,7 +461,7 @@ class _ComputerUsePreviewCardState extends State<ComputerUsePreviewCard> {
     final isWide = useWideLayout(size);
 
     if (isWide) {
-      await showSwiftModalWindow<void>(
+      await showAppModalWindow<void>(
         context: context,
         maxWidth: (size.width * 0.86).clamp(640.0, 1120.0),
         maxHeight: (size.height * 0.86).clamp(480.0, 780.0),
@@ -510,10 +510,10 @@ class _ComputerUsePreviewCardState extends State<ComputerUsePreviewCard> {
     }
     final displayBytes = bytes ?? _lastRenderedBytes;
 
-    final isDark = SwiftColors.isDark(context);
-    final label = SwiftColors.label(context);
-    final muted = SwiftColors.labelSecondary(context);
-    final accent = SwiftColors.accent(context);
+    final isDark = AppColors.isDark(context);
+    final label = AppColors.label(context);
+    final muted = AppColors.labelSecondary(context);
+    final accent = AppColors.accent(context);
     final titleText = frame.activeWindow.isNotEmpty
         ? frame.activeWindow
         : l10n.computerUsePreviewTitle;
@@ -534,10 +534,10 @@ class _ComputerUsePreviewCardState extends State<ComputerUsePreviewCard> {
           Row(
             children: [
               Expanded(
-                child: SwiftPressable(
+                child: AppPressable(
                   onPressed: () => _openExpandedViewer(context),
                   padding: const EdgeInsets.symmetric(vertical: 4),
-                  radius: SwiftRadius.sm,
+                  radius: AppRadius.sm,
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -560,7 +560,7 @@ class _ComputerUsePreviewCardState extends State<ComputerUsePreviewCard> {
                           titleText,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: SwiftTypography.footnote(
+                          style: AppTypography.footnote(
                             context,
                             color: label,
                           ).copyWith(
@@ -603,7 +603,7 @@ class _ComputerUsePreviewCardState extends State<ComputerUsePreviewCard> {
               aspectRatio: frame.aspectRatio,
               child: Container(
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(SwiftRadius.lg),
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
                   border: Border.all(
                     color: isDark
                         ? CupertinoColors.white.withValues(alpha: 0.14)
@@ -620,8 +620,8 @@ class _ComputerUsePreviewCardState extends State<ComputerUsePreviewCard> {
                     ),
                   ],
                 ),
-                child: SwiftSquircleClip(
-                  radius: SwiftRadius.lg,
+                child: AppSquircleClip(
+                  radius: AppRadius.lg,
                   child: Listener(
                     onPointerSignal: _handleHorizontalWheel,
                     child: Stack(
@@ -655,7 +655,7 @@ class _ComputerUsePreviewCardState extends State<ComputerUsePreviewCard> {
                                 );
                                 if (pageImage == null) {
                                   return const Center(
-                                    child: SwiftLoadingIndicator(size: 18),
+                                    child: AppLoadingIndicator(size: 18),
                                   );
                                 }
                                 return Stack(
@@ -691,7 +691,7 @@ class _ComputerUsePreviewCardState extends State<ComputerUsePreviewCard> {
                               );
                               if (singleImage == null) {
                                 return const Center(
-                                  child: SwiftLoadingIndicator(size: 18),
+                                  child: AppLoadingIndicator(size: 18),
                                 );
                               }
                               return GestureDetector(
@@ -711,21 +711,21 @@ class _ComputerUsePreviewCardState extends State<ComputerUsePreviewCard> {
                             ),
                         ] else
                           const Center(
-                            child: SwiftLoadingIndicator(size: 18),
+                            child: AppLoadingIndicator(size: 18),
                           ),
 
                         // 左上角 Liquid Glass 展开按钮
                         Positioned(
                           top: 10,
                           left: 10,
-                          child: SwiftMaterialSurface(
-                            tier: SwiftMaterialTier.elevated,
-                            radius: SwiftRadius.pill,
+                          child: AppSurface(
+                            tier: AppSurfaceTier.elevated,
+                            radius: AppRadius.pill,
                             showBorder: true,
                             showShadow: true,
-                            child: SwiftPressable(
+                            child: AppPressable(
                               onPressed: () => _openExpandedViewer(context),
-                              radius: SwiftRadius.pill,
+                              radius: AppRadius.pill,
                               padding: const EdgeInsets.all(7),
                               child: Icon(
                                 CupertinoIcons.arrow_up_left_arrow_down_right,
@@ -763,7 +763,7 @@ class _ComputerUsePreviewCardState extends State<ComputerUsePreviewCard> {
             frame.buildCaption(l10n),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: SwiftTypography.footnote(
+            style: AppTypography.footnote(
               context,
               color: muted,
             ).copyWith(fontSize: 12.5),
@@ -884,18 +884,18 @@ class _TakeControlGlassPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = SwiftColors.accent(context);
-    final isDark = SwiftColors.isDark(context);
-    final fg = isDark ? CupertinoColors.white : SwiftColors.label(context);
+    final accent = AppColors.accent(context);
+    final isDark = AppColors.isDark(context);
+    final fg = isDark ? CupertinoColors.white : AppColors.label(context);
 
-    return SwiftMaterialSurface(
-      tier: SwiftMaterialTier.elevated,
-      radius: SwiftRadius.pill,
+    return AppSurface(
+      tier: AppSurfaceTier.elevated,
+      radius: AppRadius.pill,
       showBorder: true,
       showShadow: true,
-      child: SwiftPressable(
+      child: AppPressable(
         onPressed: onPressed,
-        radius: SwiftRadius.pill,
+        radius: AppRadius.pill,
         backgroundColor: accent.withValues(alpha: isDark ? 0.28 : 0.16),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
         child: Row(
@@ -909,7 +909,7 @@ class _TakeControlGlassPill extends StatelessWidget {
             const SizedBox(width: 6),
             Text(
               label,
-              style: SwiftTypography.footnote(
+              style: AppTypography.footnote(
                 context,
                 color: fg,
               ).copyWith(fontSize: 13.5, fontWeight: FontWeight.w600),
@@ -936,15 +936,15 @@ class _StepPager extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = SwiftColors.labelSecondary(context);
-    final label = SwiftColors.label(context);
+    final muted = AppColors.labelSecondary(context);
+    final label = AppColors.label(context);
 
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SwiftPressable(
+        AppPressable(
           onPressed: onPrevious,
-          radius: SwiftRadius.sm,
+          radius: AppRadius.sm,
           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
           child: Icon(
             CupertinoIcons.chevron_left,
@@ -956,15 +956,15 @@ class _StepPager extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 2),
           child: Text(
             '$current/$total',
-            style: SwiftTypography.caption(context, color: muted).copyWith(
+            style: AppTypography.caption(context, color: muted).copyWith(
               fontSize: 12,
               fontWeight: FontWeight.w500,
             ),
           ),
         ),
-        SwiftPressable(
+        AppPressable(
           onPressed: onNext,
-          radius: SwiftRadius.sm,
+          radius: AppRadius.sm,
           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
           child: Icon(
             CupertinoIcons.chevron_right,
@@ -980,7 +980,7 @@ class _StepPager extends StatelessWidget {
 /*
  * 液态玻璃风格的 Computer Use 展开预览视图。
  *
- * 1. 桌面宽屏嵌入 showSwiftModalWindow 液态玻璃悬浮窗，带弹簧动效与键盘左右键/Esc 快捷操作；
+ * 1. 桌面宽屏嵌入 showAppModalWindow 液态玻璃悬浮窗，带弹簧动效与键盘左右键/Esc 快捷操作；
  * 2. 移动端窄屏采用大气底纹 + 悬浮液态玻璃胶囊顶栏/底栏，与全应用视觉体系完全统一。
  */
 class _ComputerUseExpandedViewer extends StatefulWidget {
@@ -1100,10 +1100,10 @@ class _ComputerUseExpandedViewerState
   Widget build(BuildContext context) {
     final frame = widget.frames[_index];
     final bytes = widget.decodeFrame(frame);
-    final isDark = SwiftColors.isDark(context);
-    final label = SwiftColors.label(context);
-    final muted = SwiftColors.labelSecondary(context);
-    final accent = SwiftColors.accent(context);
+    final isDark = AppColors.isDark(context);
+    final label = AppColors.label(context);
+    final muted = AppColors.labelSecondary(context);
+    final accent = AppColors.accent(context);
     final title = frame.activeWindow.isNotEmpty
         ? frame.activeWindow
         : widget.l10n.computerUsePreviewTitle;
@@ -1134,7 +1134,7 @@ class _ComputerUseExpandedViewerState
               decoration: BoxDecoration(
                 border: Border(
                   bottom: BorderSide(
-                    color: SwiftColors.hairline(context),
+                    color: AppColors.hairline(context),
                     width: 0.5,
                   ),
                 ),
@@ -1164,11 +1164,11 @@ class _ComputerUseExpandedViewerState
                           title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: SwiftTypography.headline(context),
+                          style: AppTypography.headline(context),
                         ),
                         Text(
                           '${frame.imageWidth} × ${frame.imageHeight}',
-                          style: SwiftTypography.caption(
+                          style: AppTypography.caption(
                             context,
                             color: muted,
                           ).copyWith(fontSize: 11.5),
@@ -1176,12 +1176,12 @@ class _ComputerUseExpandedViewerState
                       ],
                     ),
                   ),
-                  SwiftButton(
+                  AppButton(
                     icon: CupertinoIcons.xmark,
                     iconSize: 14.5,
                     compact: true,
-                    style: SwiftButtonStyle.glass,
-                    radius: SwiftRadius.pill,
+                    style: AppButtonStyle.glass,
+                    radius: AppRadius.pill,
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
                 ],
@@ -1222,7 +1222,7 @@ class _ComputerUseExpandedViewerState
                               child: Container(
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(
-                                    SwiftRadius.lg,
+                                    AppRadius.lg,
                                   ),
                                   border: Border.all(
                                     color: isDark
@@ -1244,8 +1244,8 @@ class _ComputerUseExpandedViewerState
                                     ),
                                   ],
                                 ),
-                                child: SwiftSquircleClip(
-                                  radius: SwiftRadius.lg,
+                                child: AppSquircleClip(
+                                  radius: AppRadius.lg,
                                   child: AspectRatio(
                                     aspectRatio: frame.aspectRatio,
                                     child: Stack(
@@ -1306,9 +1306,9 @@ class _ComputerUseExpandedViewerState
                     child: Center(
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 680),
-                        child: SwiftMaterialSurface(
-                          tier: SwiftMaterialTier.elevated,
-                          radius: SwiftRadius.pill,
+                        child: AppSurface(
+                          tier: AppSurfaceTier.elevated,
+                          radius: AppRadius.pill,
                           showBorder: true,
                           showShadow: true,
                           padding: const EdgeInsets.fromLTRB(16, 8, 10, 8),
@@ -1320,7 +1320,7 @@ class _ComputerUseExpandedViewerState
                                   frame.buildCaption(widget.l10n),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: SwiftTypography.footnote(
+                                  style: AppTypography.footnote(
                                     context,
                                     color: label,
                                   ).copyWith(fontWeight: FontWeight.w500),
@@ -1342,13 +1342,13 @@ class _ComputerUseExpandedViewerState
                               if (widget.isActive &&
                                   widget.onTakeControl != null) ...[
                                 const SizedBox(width: 10),
-                                SwiftButton(
+                                AppButton(
                                   label: widget.l10n.computerUseTakeControl,
                                   icon: CupertinoIcons.hand_raised_fill,
                                   iconSize: 13,
                                   compact: true,
-                                  style: SwiftButtonStyle.filled,
-                                  radius: SwiftRadius.pill,
+                                  style: AppButtonStyle.filled,
+                                  radius: AppRadius.pill,
                                   onPressed: () {
                                     widget.onTakeControl!();
                                     Navigator.of(context).maybePop();
@@ -1374,9 +1374,9 @@ class _ComputerUseExpandedViewerState
     }
 
     return CupertinoPageScaffold(
-      backgroundColor: SwiftColors.groupedCanvas(context),
+      backgroundColor: AppColors.groupedCanvas(context),
       child: DecoratedBox(
-        decoration: SwiftColors.atmosphericDecoration(context),
+        decoration: AppColors.atmosphericDecoration(context),
         child: body,
       ),
     );

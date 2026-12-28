@@ -2,7 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../../design_system/design_system.dart';
 
-/// 桌面端就地弹出菜单项定义（委托至 LumenSwift SwiftPopoverItem）。
+/// 桌面端就地弹出菜单项定义（委托至 LumenFlow UI AppPopoverItem）。
 class DesktopPopoverItem {
   final String label;
   final String? subtitle;
@@ -31,14 +31,14 @@ Future<void> showDesktopPopoverMenu({
   bool alignRight = false,
   bool preferAbove = false,
 }) {
-  return showSwiftPopoverMenu(
+  return showAppPopoverMenu(
     anchorContext: anchorContext,
     width: width,
     alignRight: alignRight,
     preferAbove: preferAbove,
     items: [
       for (final item in items)
-        SwiftPopoverItem(
+        AppPopoverItem(
           label: item.label,
           subtitle: item.subtitle,
           icon: item.icon,

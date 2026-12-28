@@ -13,16 +13,16 @@ Future<void> showVoiceModelMissingDialog(
   required VoiceModelSpec missingSpec,
 }) async {
   final l10n = AppLocalizations.of(context)!;
-  final shouldOpen = await showSwiftAlertDialog<bool>(
+  final shouldOpen = await showAppAlertDialog<bool>(
     context: context,
     title: l10n.voiceModelMissingTitle,
     message: l10n.voiceModelMissingMessage(missingSpec.name),
     actions: [
-      SwiftDialogAction(
+      AppDialogAction(
         label: l10n.cancel,
         onPressed: () => Navigator.pop(context, false),
       ),
-      SwiftDialogAction(
+      AppDialogAction(
         label: l10n.voiceGoToSettings,
         isDefault: true,
         onPressed: () => Navigator.pop(context, true),
@@ -32,7 +32,7 @@ Future<void> showVoiceModelMissingDialog(
   if (shouldOpen != true || !context.mounted) return;
 
   if (useWideLayout(MediaQuery.sizeOf(context))) {
-    await showSwiftModalWindow<void>(
+    await showAppModalWindow<void>(
       context: context,
       maxWidth: 940,
       maxHeight: 660,

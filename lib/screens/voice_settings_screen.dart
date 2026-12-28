@@ -158,24 +158,24 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
       await _modelManager.downloadModel(spec, source: _downloadSource);
       await _refreshModels();
       if (!mounted) return;
-      showSwiftToast(
+      showAppToast(
         context,
         message: l10n.voiceModelDownloadComplete(spec.name),
-        tone: SwiftToastTone.success,
+        tone: AppToastTone.success,
       );
     } on VoiceModelCancelledException {
       if (!mounted) return;
-      showSwiftToast(
+      showAppToast(
         context,
         message: l10n.voiceModelDownloadCancelled,
-        tone: SwiftToastTone.info,
+        tone: AppToastTone.info,
       );
     } catch (e) {
       if (!mounted) return;
-      showSwiftToast(
+      showAppToast(
         context,
         message: l10n.voiceModelDownloadFailed(e.toString()),
-        tone: SwiftToastTone.error,
+        tone: AppToastTone.error,
         duration: const Duration(milliseconds: 3600),
       );
     }
@@ -198,17 +198,17 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
       await _modelManager.importLocalArchive(spec, File(filePath));
       await _refreshModels();
       if (!mounted) return;
-      showSwiftToast(
+      showAppToast(
         context,
         message: l10n.voiceModelDownloadComplete(spec.name),
-        tone: SwiftToastTone.success,
+        tone: AppToastTone.success,
       );
     } catch (e) {
       if (!mounted) return;
-      showSwiftToast(
+      showAppToast(
         context,
         message: l10n.voiceModelDownloadFailed(e.toString()),
-        tone: SwiftToastTone.error,
+        tone: AppToastTone.error,
         duration: const Duration(milliseconds: 3600),
       );
     }
@@ -225,17 +225,17 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
       await _modelManager.importLocalDirectory(spec, Directory(dirPath));
       await _refreshModels();
       if (!mounted) return;
-      showSwiftToast(
+      showAppToast(
         context,
         message: l10n.voiceModelDownloadComplete(spec.name),
-        tone: SwiftToastTone.success,
+        tone: AppToastTone.success,
       );
     } catch (e) {
       if (!mounted) return;
-      showSwiftToast(
+      showAppToast(
         context,
         message: l10n.voiceModelDownloadFailed(e.toString()),
-        tone: SwiftToastTone.error,
+        tone: AppToastTone.error,
         duration: const Duration(milliseconds: 3600),
       );
     }
@@ -243,7 +243,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
 
   Future<void> _confirmDeleteModel(VoiceModelInstallStatus status) async {
     final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showSwiftAlertDialog<bool>(
+    final confirmed = await showAppAlertDialog<bool>(
       context: context,
       title: l10n.voiceModelDeleteConfirmTitle,
       message: l10n.voiceModelDeleteConfirmMessage(
@@ -253,11 +253,11 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
         ),
       ),
       actions: [
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.cancel,
           onPressed: () => Navigator.pop(context, false),
         ),
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.voiceModelDelete,
           isDestructive: true,
           onPressed: () => Navigator.pop(context, true),
@@ -274,20 +274,20 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
   void _showModelActions(VoiceModelInstallStatus status) {
     final l10n = AppLocalizations.of(context)!;
     final spec = status.spec;
-    final primaryColor = SwiftColors.accent(context);
-    final destructiveColor = SwiftColors.red(context);
+    final primaryColor = AppColors.accent(context);
+    final destructiveColor = AppColors.red(context);
     final langsText = spec.supportedLanguages.isNotEmpty &&
             spec.supportedLanguages.first != 'all'
         ? spec.supportedLanguages.map((c) => c.toUpperCase()).join(' · ')
         : null;
 
-    showSwiftActionSheet<void>(
+    showAppActionSheet<void>(
       context: context,
       title: spec.name,
       message: langsText,
       actions: [
         if (!status.isInstalled)
-          SwiftActionSheetAction(
+          AppActionSheetAction(
             onPressed: () {
               Navigator.of(context).pop();
               _startDownload(spec);
@@ -305,7 +305,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
               ],
             ),
           ),
-        SwiftActionSheetAction(
+        AppActionSheetAction(
           onPressed: () {
             Navigator.of(context).pop();
             _importArchive(spec);
@@ -321,7 +321,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
         ),
         if (spec.archiveFormat == VoiceArchiveFormat.tarBz2 ||
             spec.extraFiles.isNotEmpty)
-          SwiftActionSheetAction(
+          AppActionSheetAction(
             onPressed: () {
               Navigator.of(context).pop();
               _importDirectory(spec);
@@ -340,7 +340,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
             ),
           ),
         if (status.isInstalled)
-          SwiftActionSheetAction(
+          AppActionSheetAction(
             isDestructive: true,
             onPressed: () {
               Navigator.of(context).pop();
@@ -365,13 +365,13 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
 
   void _showSpeakerPicker() {
     final l10n = AppLocalizations.of(context)!;
-    final accent = SwiftColors.accent(context);
-    showSwiftActionSheet<void>(
+    final accent = AppColors.accent(context);
+    showAppActionSheet<void>(
       context: context,
       title: l10n.voiceTtsSpeakerLabel,
-      actions: List<SwiftActionSheetAction>.generate(10, (idx) {
+      actions: List<AppActionSheetAction>.generate(10, (idx) {
         final selected = _ttsSpeakerId == idx;
-        return SwiftActionSheetAction(
+        return AppActionSheetAction(
           onPressed: () {
             Navigator.of(context).pop();
             setState(() => _ttsSpeakerId = idx);
@@ -425,10 +425,10 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
               'Hello! This is a local offline speech synthesis test in LumenFlow.';
           effectiveLocale = 'en';
           if (mounted) {
-            showSwiftToast(
+            showAppToast(
               context,
               message: l10n.voiceTestTtsSupertonicFallbackHint,
-              tone: SwiftToastTone.info,
+              tone: AppToastTone.info,
               duration: const Duration(milliseconds: 3400),
             );
           }
@@ -441,17 +441,17 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
       );
     } on VoiceModelNotInstalledException catch (e) {
       if (!mounted) return;
-      showSwiftToast(
+      showAppToast(
         context,
         message: l10n.voiceModelMissingMessage(e.spec.name),
-        tone: SwiftToastTone.info,
+        tone: AppToastTone.info,
       );
     } catch (e) {
       if (!mounted) return;
-      showSwiftToast(
+      showAppToast(
         context,
         message: e.toString(),
-        tone: SwiftToastTone.error,
+        tone: AppToastTone.error,
       );
     }
   }
@@ -469,10 +469,10 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
         });
       } catch (e) {
         if (!mounted) return;
-        showSwiftToast(
+        showAppToast(
           context,
           message: e.toString(),
-          tone: SwiftToastTone.error,
+          tone: AppToastTone.error,
         );
       }
       return;
@@ -485,24 +485,24 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
       await _voiceInput.startRecording();
     } on VoiceModelNotInstalledException catch (e) {
       if (!mounted) return;
-      showSwiftToast(
+      showAppToast(
         context,
         message: l10n.voiceModelMissingMessage(e.spec.name),
-        tone: SwiftToastTone.info,
+        tone: AppToastTone.info,
       );
     } on VoicePermissionDeniedException {
       if (!mounted) return;
-      showSwiftToast(
+      showAppToast(
         context,
         message: l10n.voiceMicPermissionDenied,
-        tone: SwiftToastTone.error,
+        tone: AppToastTone.error,
       );
     } catch (e) {
       if (!mounted) return;
-      showSwiftToast(
+      showAppToast(
         context,
         message: e.toString(),
-        tone: SwiftToastTone.error,
+        tone: AppToastTone.error,
       );
     }
   }
@@ -538,7 +538,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
   Color _roleColor(BuildContext context, VoiceModelRole role) {
     switch (role) {
       case VoiceModelRole.asr:
-        return SwiftColors.accent(context);
+        return AppColors.accent(context);
       case VoiceModelRole.tts:
         return const Color(0xFF34C759);
       case VoiceModelRole.vad:
@@ -608,11 +608,11 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
               Container(
                 width: 32,
                 height: 32,
-                decoration: SwiftShape.decoration(
+                decoration: AppShape.decoration(
                   radius: 8,
                   color: (info != null
                           ? const Color(0xFF34C759)
-                          : SwiftColors.red(context))
+                          : AppColors.red(context))
                       .withValues(alpha: 0.14),
                 ),
                 child: Center(
@@ -625,7 +625,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                           size: 17,
                           color: info != null
                               ? const Color(0xFF34C759)
-                              : SwiftColors.red(context),
+                              : AppColors.red(context),
                         ),
                 ),
               ),
@@ -640,7 +640,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                           : info != null
                           ? l10n.voiceRuntimeReady
                           : l10n.voiceRuntimeUnavailable(_runtimeError ?? ''),
-                      style: SwiftTypography.body(context).copyWith(
+                      style: AppTypography.body(context).copyWith(
                         fontSize: 15,
                         fontWeight: FontWeight.w500,
                       ),
@@ -658,7 +658,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                               ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: SwiftTypography.footnote(
+                        style: AppTypography.footnote(
                           context,
                           tabularFigures: true,
                         ).copyWith(fontSize: 12.5),
@@ -677,21 +677,21 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
             children: [
               Text(
                 l10n.voiceDownloadSourceTitle,
-                style: SwiftTypography.footnote(
+                style: AppTypography.footnote(
                   context,
-                  color: SwiftColors.labelSecondary(context),
+                  color: AppColors.labelSecondary(context),
                 ).copyWith(fontSize: 12.5, fontWeight: FontWeight.w500),
               ),
               const SizedBox(height: 8),
-              SwiftSegmentedControl<VoiceDownloadSource>(
+              AppSegmentedControl<VoiceDownloadSource>(
                 selected: _downloadSource,
                 height: 34,
-                items: <SwiftSegmentItem<VoiceDownloadSource>>[
-                  SwiftSegmentItem<VoiceDownloadSource>(
+                items: <AppSegmentItem<VoiceDownloadSource>>[
+                  AppSegmentItem<VoiceDownloadSource>(
                     value: VoiceDownloadSource.modelScope,
                     label: l10n.voiceDownloadSourceModelScope,
                   ),
-                  SwiftSegmentItem<VoiceDownloadSource>(
+                  AppSegmentItem<VoiceDownloadSource>(
                     value: VoiceDownloadSource.github,
                     label: l10n.voiceDownloadSourceGithub,
                   ),
@@ -736,7 +736,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
     final transfer = _modelManager.activeTransferFor(spec.id);
     final isTransferring = transfer != null;
     final roleColor = _roleColor(context, spec.role);
-    final accent = SwiftColors.accent(context);
+    final accent = AppColors.accent(context);
     final green = const Color(0xFF248A3D);
 
     final statusSummary = isTransferring
@@ -745,7 +745,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
         ? l10n.voiceModelInstalled(_formatBytes(status.diskBytes))
         : l10n.voiceModelNotInstalled(_formatBytes(spec.estimatedBytes));
 
-    return SwiftPressable(
+    return AppPressable(
       onPressed: isTransferring ? null : () => _showModelActions(status),
       pressedScale: 0.995,
       radius: 0,
@@ -758,7 +758,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
               Container(
                 width: 32,
                 height: 32,
-                decoration: SwiftShape.decoration(
+                decoration: AppShape.decoration(
                   radius: 8,
                   color: roleColor.withValues(alpha: 0.14),
                 ),
@@ -779,7 +779,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                       spec.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: SwiftTypography.body(context).copyWith(
+                      style: AppTypography.body(context).copyWith(
                         fontSize: 15,
                         fontWeight: FontWeight.w500,
                       ),
@@ -789,13 +789,13 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                       statusSummary,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: SwiftTypography.footnote(
+                      style: AppTypography.footnote(
                         context,
                         color: isTransferring
                             ? accent
                             : (status.isInstalled
                                   ? green
-                                  : SwiftColors.labelSecondary(context)),
+                                  : AppColors.labelSecondary(context)),
                         tabularFigures: true,
                       ).copyWith(fontSize: 12.5),
                     ),
@@ -804,11 +804,11 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
               ),
               const SizedBox(width: 8),
               if (isTransferring)
-                SwiftPressable(
+                AppPressable(
                   onPressed: () => _modelManager.cancelDownload(spec.id),
                   pressedScale: 0.94,
                   radius: 14,
-                  backgroundColor: SwiftColors.red(
+                  backgroundColor: AppColors.red(
                     context,
                   ).withValues(alpha: 0.12),
                   enableHaptic: true,
@@ -818,15 +818,15 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                   ),
                   child: Text(
                     l10n.voiceModelCancelDownload,
-                    style: SwiftTypography.footnote(
+                    style: AppTypography.footnote(
                       context,
-                      color: SwiftColors.red(context),
+                      color: AppColors.red(context),
                     ).copyWith(fontSize: 12, fontWeight: FontWeight.w600),
                   ),
                 )
               else ...[
                 if (!status.isInstalled)
-                  SwiftPressable(
+                  AppPressable(
                     onPressed: () => _startDownload(spec),
                     pressedScale: 0.94,
                     radius: 14,
@@ -838,7 +838,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                     ),
                     child: Text(
                       l10n.voiceModelDownload,
-                      style: SwiftTypography.footnote(
+                      style: AppTypography.footnote(
                         context,
                         color: CupertinoColors.white,
                       ).copyWith(fontSize: 12, fontWeight: FontWeight.w600),
@@ -851,7 +851,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                     color: Color(0xFF34C759),
                   ),
                 const SizedBox(width: 4),
-                SwiftPressable(
+                AppPressable(
                   onPressed: () => _showModelActions(status),
                   pressedScale: 0.90,
                   radius: 14,
@@ -860,7 +860,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                   child: Icon(
                     CupertinoIcons.ellipsis,
                     size: 17,
-                    color: SwiftColors.labelSecondary(context),
+                    color: AppColors.labelSecondary(context),
                   ),
                 ),
               ],
@@ -877,7 +877,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                       borderRadius: BorderRadius.circular(2),
                       child: Container(
                         height: 3.5,
-                        color: SwiftColors.fill(context),
+                        color: AppColors.fill(context),
                         child: transfer.fraction != null
                             ? FractionallySizedBox(
                                 alignment: Alignment.centerLeft,
@@ -903,7 +903,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                     const SizedBox(width: 8),
                     Text(
                       '${(transfer.fraction! * 100).round()}%',
-                      style: SwiftTypography.caption(
+                      style: AppTypography.caption(
                         context,
                         color: accent,
                         tabularFigures: true,
@@ -927,7 +927,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
     return SettingsSection(
       title: l10n.voiceTtsSection,
       children: [
-        SwiftPressable(
+        AppPressable(
           onPressed: _showSpeakerPicker,
           pressedScale: 0.995,
           radius: 0,
@@ -938,7 +938,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
               Expanded(
                 child: Text(
                   l10n.voiceTtsSpeakerLabel,
-                  style: SwiftTypography.body(context).copyWith(
+                  style: AppTypography.body(context).copyWith(
                     fontSize: 15.5,
                     fontWeight: FontWeight.w500,
                   ),
@@ -946,16 +946,16 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
               ),
               Text(
                 l10n.voiceTtsSpeakerValue(_ttsSpeakerId),
-                style: SwiftTypography.body(
+                style: AppTypography.body(
                   context,
-                  color: SwiftColors.labelSecondary(context),
+                  color: AppColors.labelSecondary(context),
                 ).copyWith(fontSize: 14.5),
               ),
               const SizedBox(width: 6),
               Icon(
                 CupertinoIcons.chevron_right,
                 size: 14,
-                color: SwiftColors.labelTertiary(context),
+                color: AppColors.labelTertiary(context),
               ),
             ],
           ),
@@ -978,25 +978,25 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
             children: [
               Text(
                 l10n.voiceTtsQualityLabel,
-                style: SwiftTypography.footnote(
+                style: AppTypography.footnote(
                   context,
-                  color: SwiftColors.labelSecondary(context),
+                  color: AppColors.labelSecondary(context),
                 ).copyWith(fontSize: 12.5, fontWeight: FontWeight.w500),
               ),
               const SizedBox(height: 8),
-              SwiftSegmentedControl<int>(
+              AppSegmentedControl<int>(
                 selected: selectedStepTier,
                 height: 34,
-                items: <SwiftSegmentItem<int>>[
-                  SwiftSegmentItem<int>(
+                items: <AppSegmentItem<int>>[
+                  AppSegmentItem<int>(
                     value: 3,
                     label: l10n.voiceTtsQualityFast,
                   ),
-                  SwiftSegmentItem<int>(
+                  AppSegmentItem<int>(
                     value: 5,
                     label: l10n.voiceTtsQualityBalanced,
                   ),
-                  SwiftSegmentItem<int>(
+                  AppSegmentItem<int>(
                     value: 10,
                     label: l10n.voiceTtsQualityHigh,
                   ),
@@ -1027,14 +1027,14 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
     final ttsActive = ttsState.isActive;
     final ttsSynthesizing = ttsState.phase == VoicePlaybackPhase.synthesizing;
     final recState = _voiceInput.state;
-    final accent = SwiftColors.accent(context);
+    final accent = AppColors.accent(context);
     final green = const Color(0xFF34C759);
-    final red = SwiftColors.red(context);
+    final red = AppColors.red(context);
 
     return SettingsSection(
       title: l10n.voiceTestSection,
       children: [
-        SwiftPressable(
+        AppPressable(
           onPressed: _toggleTestTts,
           pressedScale: 0.995,
           radius: 0,
@@ -1045,7 +1045,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
               Container(
                 width: 32,
                 height: 32,
-                decoration: SwiftShape.decoration(
+                decoration: AppShape.decoration(
                   radius: 8,
                   color: (ttsActive ? red : accent).withValues(alpha: 0.14),
                 ),
@@ -1070,7 +1070,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                       ttsActive
                           ? l10n.voiceTestTtsStop
                           : l10n.voiceTestTtsButton,
-                      style: SwiftTypography.body(context).copyWith(
+                      style: AppTypography.body(context).copyWith(
                         fontSize: 15,
                         fontWeight: FontWeight.w500,
                       ),
@@ -1080,7 +1080,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                       l10n.voiceTestTtsDesc,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: SwiftTypography.footnote(context).copyWith(
+                      style: AppTypography.footnote(context).copyWith(
                         fontSize: 12.5,
                       ),
                     ),
@@ -1093,13 +1093,13 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                   horizontal: 11,
                   vertical: 5,
                 ),
-                decoration: SwiftShape.decoration(
+                decoration: AppShape.decoration(
                   radius: 14,
-                  color: ttsActive ? red : SwiftColors.accentFill(context),
+                  color: ttsActive ? red : AppColors.accentFill(context),
                 ),
                 child: Text(
                   ttsActive ? l10n.voiceTestTtsStop : l10n.voiceReadAloud,
-                  style: SwiftTypography.footnote(
+                  style: AppTypography.footnote(
                     context,
                     color: ttsActive ? CupertinoColors.white : accent,
                   ).copyWith(fontSize: 12, fontWeight: FontWeight.w600),
@@ -1108,7 +1108,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
             ],
           ),
         ),
-        SwiftPressable(
+        AppPressable(
           onPressed: _toggleTestAsr,
           pressedScale: 0.995,
           radius: 0,
@@ -1122,7 +1122,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                   Container(
                     width: 32,
                     height: 32,
-                    decoration: SwiftShape.decoration(
+                    decoration: AppShape.decoration(
                       radius: 8,
                       color: (recState.isRecording ? red : green).withValues(
                         alpha: 0.14,
@@ -1151,7 +1151,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                               : recState.isTranscribing
                               ? l10n.voiceInputTranscribing
                               : l10n.voiceTestAsrStart,
-                          style: SwiftTypography.body(context).copyWith(
+                          style: AppTypography.body(context).copyWith(
                             fontSize: 15,
                             fontWeight: FontWeight.w500,
                           ),
@@ -1165,13 +1165,13 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                               : (_lastAsrTestResult ?? l10n.voiceTestAsrDesc),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: SwiftTypography.footnote(
+                          style: AppTypography.footnote(
                             context,
                             color: recState.isRecording
                                 ? red
                                 : (_lastAsrTestResult != null
-                                      ? SwiftColors.label(context)
-                                      : SwiftColors.labelSecondary(context)),
+                                      ? AppColors.label(context)
+                                      : AppColors.labelSecondary(context)),
                             tabularFigures: recState.isRecording,
                           ).copyWith(fontSize: 12.5),
                         ),
@@ -1184,7 +1184,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                       horizontal: 11,
                       vertical: 5,
                     ),
-                    decoration: SwiftShape.decoration(
+                    decoration: AppShape.decoration(
                       radius: 14,
                       color: recState.isRecording
                           ? red
@@ -1194,7 +1194,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                       recState.isRecording
                           ? l10n.voiceInputTapToFinish
                           : l10n.voiceInputStartTooltip,
-                      style: SwiftTypography.footnote(
+                      style: AppTypography.footnote(
                         context,
                         color: recState.isRecording
                             ? CupertinoColors.white
@@ -1212,7 +1212,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                     borderRadius: BorderRadius.circular(2),
                     child: Container(
                       height: 3.5,
-                      color: SwiftColors.fill(context),
+                      color: AppColors.fill(context),
                       child: AnimatedFractionallySizedBox(
                         duration: const Duration(milliseconds: 80),
                         alignment: Alignment.centerLeft,

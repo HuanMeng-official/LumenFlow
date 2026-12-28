@@ -31,12 +31,12 @@ class PresetUiActions {
   }) async {
     if (!context.mounted) return;
     final l10n = AppLocalizations.of(context)!;
-    await showSwiftAlertDialog<void>(
+    await showAppAlertDialog<void>(
       context: context,
       title: title,
       message: message,
       actions: [
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.ok,
           isDefault: true,
           onPressed: () => Navigator.pop(context),
@@ -173,7 +173,7 @@ class PresetUiActions {
 
       if (!context.mounted) return null;
       if (useWideLayout(MediaQuery.sizeOf(context))) {
-        return await showSwiftModalWindow<PromptPreset?>(
+        return await showAppModalWindow<PromptPreset?>(
           context: context,
           maxWidth: 720,
           maxHeight: 620,
@@ -221,7 +221,7 @@ class PresetUiActions {
     PromptPreset? preset,
   }) async {
     if (useWideLayout(MediaQuery.sizeOf(context))) {
-      return showSwiftModalWindow<PromptPreset>(
+      return showAppModalWindow<PromptPreset>(
         context: context,
         maxWidth: 940,
         maxHeight: 680,
@@ -339,16 +339,16 @@ class PresetUiActions {
     PromptPreset preset,
   ) async {
     final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showSwiftAlertDialog<bool>(
+    final confirmed = await showAppAlertDialog<bool>(
       context: context,
       title: l10n.deletePresetDialogTitle,
       message: l10n.deletePresetConfirm(preset.name),
       actions: [
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.cancel,
           onPressed: () => Navigator.pop(context, false),
         ),
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.delete,
           isDestructive: true,
           onPressed: () => Navigator.pop(context, true),

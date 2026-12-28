@@ -87,13 +87,13 @@ Future<ConversationModelSelection?> showConversationModelPicker({
       return result;
     }
 
-    return showSwiftActionSheet<ConversationModelSelection>(
+    return showAppActionSheet<ConversationModelSelection>(
       context: context,
       title: l10n.conversationModelSelectorTitle,
       message: '${platform.name} · ${l10n.conversationModelBindingHint}',
       actions: [
         for (final model in models)
-          SwiftActionSheetAction(
+          AppActionSheetAction(
             isDefault:
                 platform.id == effectiveConfig.platform.id &&
                 model == effectiveConfig.model,
@@ -114,7 +114,7 @@ Future<ConversationModelSelection?> showConversationModelPicker({
                   const SizedBox(width: 8),
                   Icon(
                     CupertinoIcons.checkmark_alt,
-                    color: SwiftColors.accent(context),
+                    color: AppColors.accent(context),
                     size: 19,
                   ),
                 ],
@@ -131,14 +131,14 @@ Future<ConversationModelSelection?> showConversationModelPicker({
             },
           ),
         if (hasExplicitBinding)
-          SwiftActionSheetAction(
+          AppActionSheetAction(
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(
                   CupertinoIcons.arrow_uturn_left,
                   size: 18,
-                  color: SwiftColors.labelSecondary(context),
+                  color: AppColors.labelSecondary(context),
                 ),
                 const SizedBox(width: 8),
                 Flexible(
@@ -176,7 +176,7 @@ Future<ConversationModelSelection?> showConversationModelPicker({
       );
 
   if (wide) {
-    return showSwiftModalWindow<ConversationModelSelection>(
+    return showAppModalWindow<ConversationModelSelection>(
       context: context,
       title: l10n.conversationModelSelectorTitle,
       maxWidth: 460,
@@ -185,9 +185,9 @@ Future<ConversationModelSelection?> showConversationModelPicker({
     );
   }
 
-  return showSwiftSheet<ConversationModelSelection>(
+  return showAppSheet<ConversationModelSelection>(
     context: context,
-    detents: const [SwiftSheetDetent.medium, SwiftSheetDetent.large],
+    detents: const [AppSheetDetent.medium, AppSheetDetent.large],
     builder: buildPickerBody,
   );
 }
@@ -253,8 +253,8 @@ class _MultiPlatformModelPickerBodyState
     final l10n = AppLocalizations.of(context)!;
     final platform = _activePlatform;
     final models = _modelsForPlatform(platform, widget.effectiveConfig);
-    final isDark = SwiftColors.isDark(context);
-    final accent = SwiftColors.accent(context);
+    final isDark = AppColors.isDark(context);
+    final accent = AppColors.accent(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -272,15 +272,15 @@ class _MultiPlatformModelPickerBodyState
               if (widget.showTitleHeader) ...[
                 Text(
                   l10n.conversationModelSelectorTitle,
-                  style: SwiftTypography.headline(context),
+                  style: AppTypography.headline(context),
                 ),
                 const SizedBox(height: 4),
               ],
               Text(
                 l10n.conversationModelBindingHint,
-                style: SwiftTypography.footnote(
+                style: AppTypography.footnote(
                   context,
-                  color: SwiftColors.labelSecondary(context),
+                  color: AppColors.labelSecondary(context),
                 ),
               ),
             ],
@@ -305,16 +305,16 @@ class _MultiPlatformModelPickerBodyState
                         : const Color(0xFF000000).withValues(alpha: 0.055));
               final fg = isSelectedTab
                   ? CupertinoColors.white
-                  : SwiftColors.label(context);
+                  : AppColors.label(context);
 
-              return SwiftPressable(
+              return AppPressable(
                 key: ValueKey('model_picker_platform_${item.id}'),
                 onPressed: () {
                   if (_selectedPlatformId != item.id) {
                     setState(() => _selectedPlatformId = item.id);
                   }
                 },
-                radius: SwiftRadius.pill,
+                radius: AppRadius.pill,
                 pressedScale: 0.96,
                 backgroundColor: bg,
                 padding: const EdgeInsets.symmetric(
@@ -326,7 +326,7 @@ class _MultiPlatformModelPickerBodyState
                   children: [
                     Text(
                       item.name,
-                      style: SwiftTypography.footnote(
+                      style: AppTypography.footnote(
                         context,
                         color: fg,
                       ).copyWith(fontWeight: FontWeight.w600),
@@ -349,7 +349,7 @@ class _MultiPlatformModelPickerBodyState
           ),
         ),
         const SizedBox(height: 10),
-        Container(height: 0.5, color: SwiftColors.hairline(context)),
+        Container(height: 0.5, color: AppColors.hairline(context)),
         Expanded(
           child: ListView.separated(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
@@ -360,24 +360,24 @@ class _MultiPlatformModelPickerBodyState
               final isSelected =
                   platform.id == widget.effectiveConfig.platform.id &&
                   model == widget.effectiveConfig.model;
-              return SwiftListRow(
+              return AppListRow(
                 key: ValueKey('model_picker_item_${platform.id}_$model'),
-                radius: SwiftRadius.md,
+                radius: AppRadius.md,
                 selected: isSelected,
                 leading: Icon(
                   CupertinoIcons.cube_box,
                   size: 18,
                   color: isSelected
                       ? accent
-                      : SwiftColors.labelSecondary(context),
+                      : AppColors.labelSecondary(context),
                 ),
                 title: Text(
                   model,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: SwiftTypography.body(
+                  style: AppTypography.body(
                     context,
-                    color: isSelected ? accent : SwiftColors.label(context),
+                    color: isSelected ? accent : AppColors.label(context),
                   ).copyWith(
                     fontSize: 14.5,
                     fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
@@ -401,18 +401,18 @@ class _MultiPlatformModelPickerBodyState
           ),
         ),
         if (widget.hasExplicitBinding) ...[
-          Container(height: 0.5, color: SwiftColors.hairline(context)),
+          Container(height: 0.5, color: AppColors.hairline(context)),
           SafeArea(
             top: false,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-              child: SwiftListRow(
+              child: AppListRow(
                 key: const ValueKey('model_picker_follow_global'),
-                radius: SwiftRadius.md,
+                radius: AppRadius.md,
                 leading: Icon(
                   CupertinoIcons.arrow_uturn_left,
                   size: 17,
-                  color: SwiftColors.labelSecondary(context),
+                  color: AppColors.labelSecondary(context),
                 ),
                 title: Text(
                   l10n.conversationModelFollowGlobal(
@@ -421,9 +421,9 @@ class _MultiPlatformModelPickerBodyState
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: SwiftTypography.footnote(
+                  style: AppTypography.footnote(
                     context,
-                    color: SwiftColors.labelSecondary(context),
+                    color: AppColors.labelSecondary(context),
                   ).copyWith(fontSize: 13.5, fontWeight: FontWeight.w500),
                 ),
                 onPressed: () => widget.onSelected(

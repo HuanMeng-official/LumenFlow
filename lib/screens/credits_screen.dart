@@ -75,7 +75,7 @@ class _CreditsScreenState extends State<CreditsScreen> {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               border: Border.all(
-                color: SwiftColors.hairline(context),
+                color: AppColors.hairline(context),
                 width: 0.5,
               ),
             ),
@@ -88,11 +88,11 @@ class _CreditsScreenState extends State<CreditsScreen> {
                 errorBuilder: (_, _, _) => Container(
                   width: 44,
                   height: 44,
-                  color: SwiftColors.fill(context),
+                  color: AppColors.fill(context),
                   child: Icon(
                     CupertinoIcons.person_fill,
                     size: 20,
-                    color: SwiftColors.labelSecondary(context),
+                    color: AppColors.labelSecondary(context),
                   ),
                 ),
               ),
@@ -109,7 +109,7 @@ class _CreditsScreenState extends State<CreditsScreen> {
                     fontSize: 15.5,
                     fontWeight: FontWeight.w600,
                     fontFamilyFallback: fontFallback,
-                    color: SwiftColors.label(context),
+                    color: AppColors.label(context),
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -118,7 +118,7 @@ class _CreditsScreenState extends State<CreditsScreen> {
                   style: TextStyle(
                     fontSize: 13.5,
                     fontFamilyFallback: fontFallback,
-                    color: SwiftColors.labelSecondary(context),
+                    color: AppColors.labelSecondary(context),
                   ),
                 ),
               ],
@@ -149,7 +149,7 @@ class _CreditsScreenState extends State<CreditsScreen> {
                 fontSize: 13.5,
                 height: 1.45,
                 fontFamilyFallback: fontFallback,
-                color: SwiftColors.labelSecondary(context),
+                color: AppColors.labelSecondary(context),
               ),
             ),
           ),

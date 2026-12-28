@@ -40,7 +40,7 @@ Future<ImageGenerationSettingsResult?> showImageGenerationConfigPicker(
   final isWide = useWideLayout(MediaQuery.sizeOf(context));
 
   if (isWide) {
-    return showSwiftModalWindow<ImageGenerationSettingsResult>(
+    return showAppModalWindow<ImageGenerationSettingsResult>(
       context: context,
       title: l10n.imageGenerationSection,
       maxWidth: 520,
@@ -56,9 +56,9 @@ Future<ImageGenerationSettingsResult?> showImageGenerationConfigPicker(
     );
   }
 
-  return showSwiftSheet<ImageGenerationSettingsResult>(
+  return showAppSheet<ImageGenerationSettingsResult>(
     context: context,
-    detents: const [SwiftSheetDetent.medium, SwiftSheetDetent.large],
+    detents: const [AppSheetDetent.medium, AppSheetDetent.large],
     builder: (_) => _ImageGenerationConfigContent(
       initialPlatformId: initialPlatformId,
       initialModel: initialModel,
@@ -325,31 +325,31 @@ class _ImageGenerationConfigContentState
     required bool selected,
     required VoidCallback onTap,
   }) {
-    final accent = SwiftColors.accent(context);
-    return SwiftPressable(
+    final accent = AppColors.accent(context);
+    return AppPressable(
       onPressed: onTap,
-      radius: SwiftRadius.pill,
+      radius: AppRadius.pill,
       pressedScale: 0.96,
       padding: EdgeInsets.zero,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: SwiftShape.decoration(
-          radius: SwiftRadius.pill,
+        decoration: AppShape.decoration(
+          radius: AppRadius.pill,
           color: selected
               ? accent.withValues(alpha: 0.16)
-              : SwiftColors.fillSoft(context),
+              : AppColors.fillSoft(context),
           side: BorderSide(
             color: selected
                 ? accent.withValues(alpha: 0.45)
-                : SwiftColors.hairline(context),
+                : AppColors.hairline(context),
             width: 0.5,
           ),
         ),
         child: Text(
           label,
-          style: SwiftTypography.footnote(
+          style: AppTypography.footnote(
             context,
-            color: selected ? accent : SwiftColors.label(context),
+            color: selected ? accent : AppColors.label(context),
           ).copyWith(
             fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
             height: 1.2,
@@ -381,17 +381,17 @@ class _ImageGenerationConfigContentState
           }
         });
       },
-      style: SwiftTypography.body(context).copyWith(fontSize: 14),
-      placeholderStyle: SwiftTypography.body(
+      style: AppTypography.body(context).copyWith(fontSize: 14),
+      placeholderStyle: AppTypography.body(
         context,
-        color: SwiftColors.labelTertiary(context),
+        color: AppColors.labelTertiary(context),
       ).copyWith(fontSize: 13.5),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(SwiftRadius.md),
-        color: SwiftColors.fillSoft(context),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        color: AppColors.fillSoft(context),
         border: Border.all(
-          color: SwiftColors.hairline(context),
+          color: AppColors.hairline(context),
           width: 0.5,
         ),
       ),
@@ -401,9 +401,9 @@ class _ImageGenerationConfigContentState
   Widget _buildFieldTitle(String label) {
     return Text(
       label,
-      style: SwiftTypography.footnote(
+      style: AppTypography.footnote(
         context,
-        color: SwiftColors.labelSecondary(context),
+        color: AppColors.labelSecondary(context),
       ).copyWith(fontWeight: FontWeight.w600),
     );
   }
@@ -446,13 +446,13 @@ class _ImageGenerationConfigContentState
         ],
         const SizedBox(height: 18),
         Container(
-          decoration: SwiftShape.decoration(
-            radius: SwiftRadius.md,
-            color: SwiftColors.surface(context),
-            side: BorderSide(color: SwiftColors.hairline(context), width: 0.5),
+          decoration: AppShape.decoration(
+            radius: AppRadius.md,
+            color: AppColors.surface(context),
+            side: BorderSide(color: AppColors.hairline(context), width: 0.5),
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(SwiftRadius.md),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             child: SettingsSwitchTile(
               title: l10n.gptImageLowModeration,
               subtitle: l10n.gptImageLowModerationDesc,
@@ -481,12 +481,12 @@ class _ImageGenerationConfigContentState
               ),
             ),
             const SizedBox(width: 8),
-            SwiftButton(
+            AppButton(
               label: _isFetchingCheckpoints
                   ? l10n.comfyUiFetchingModels
                   : l10n.comfyUiFetchModelsButton,
               compact: true,
-              style: SwiftButtonStyle.tinted,
+              style: AppButtonStyle.tinted,
               fontSize: 13,
               onPressed: _isFetchingCheckpoints ? null : _fetchComfyCheckpoints,
             ),
@@ -496,11 +496,11 @@ class _ImageGenerationConfigContentState
           const SizedBox(height: 6),
           Text(
             _comfyStatusMessage!,
-            style: SwiftTypography.caption(
+            style: AppTypography.caption(
               context,
               color: _comfyStatusIsError
-                  ? SwiftColors.red(context)
-                  : SwiftColors.green(context),
+                  ? AppColors.red(context)
+                  : AppColors.green(context),
             ).copyWith(fontSize: 12),
           ),
         ],
@@ -635,10 +635,10 @@ class _ImageGenerationConfigContentState
               Expanded(
                 child: _buildFieldTitle(l10n.comfyUiCustomWorkflowLabel),
               ),
-              SwiftButton(
+              AppButton(
                 label: l10n.comfyUiImportWorkflowButton,
                 compact: true,
-                style: SwiftButtonStyle.tinted,
+                style: AppButtonStyle.tinted,
                 fontSize: 12.5,
                 onPressed: _importWorkflowJson,
               ),
@@ -654,9 +654,9 @@ class _ImageGenerationConfigContentState
           const SizedBox(height: 8),
           Text(
             l10n.comfyUiCustomWorkflowHint(_placeholderSpec),
-            style: SwiftTypography.caption(
+            style: AppTypography.caption(
               context,
-              color: SwiftColors.labelSecondary(context),
+              color: AppColors.labelSecondary(context),
             ).copyWith(fontSize: 12, height: 1.4),
           ),
         ],
@@ -671,13 +671,13 @@ class _ImageGenerationConfigContentState
   }) {
     return Container(
       constraints: const BoxConstraints(maxHeight: 156),
-      decoration: SwiftShape.decoration(
-        radius: SwiftRadius.md,
-        color: SwiftColors.surface(context),
-        side: BorderSide(color: SwiftColors.hairline(context), width: 0.5),
+      decoration: AppShape.decoration(
+        radius: AppRadius.md,
+        color: AppColors.surface(context),
+        side: BorderSide(color: AppColors.hairline(context), width: 0.5),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(SwiftRadius.md),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         child: ListView.separated(
           shrinkWrap: true,
           padding: EdgeInsets.zero,
@@ -685,12 +685,12 @@ class _ImageGenerationConfigContentState
           separatorBuilder: (_, _) => Container(
             height: 0.5,
             margin: const EdgeInsets.only(left: 12),
-            color: SwiftColors.hairline(context),
+            color: AppColors.hairline(context),
           ),
           itemBuilder: (context, index) {
             final item = items[index];
             final isSelected = currentValue == item;
-            return SwiftPressable(
+            return AppPressable(
               onPressed: () => onSelect(item),
               radius: 0,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -699,7 +699,7 @@ class _ImageGenerationConfigContentState
                   Expanded(
                     child: Text(
                       item,
-                      style: SwiftTypography.body(context).copyWith(
+                      style: AppTypography.body(context).copyWith(
                         fontSize: 14,
                       ),
                       maxLines: 1,
@@ -710,7 +710,7 @@ class _ImageGenerationConfigContentState
                     Icon(
                       CupertinoIcons.check_mark,
                       size: 15,
-                      color: SwiftColors.accent(context),
+                      color: AppColors.accent(context),
                     ),
                 ],
               ),
@@ -738,7 +738,7 @@ class _ImageGenerationConfigContentState
             decoration: BoxDecoration(
               border: Border(
                 bottom: BorderSide(
-                  color: SwiftColors.hairline(context),
+                  color: AppColors.hairline(context),
                   width: 0.5,
                 ),
               ),
@@ -748,15 +748,15 @@ class _ImageGenerationConfigContentState
                 Expanded(
                   child: Text(
                     l10n.imageGenerationSection,
-                    style: SwiftTypography.headline(context),
+                    style: AppTypography.headline(context),
                   ),
                 ),
-                SwiftButton(
+                AppButton(
                   icon: CupertinoIcons.xmark,
                   iconSize: 15,
                   compact: true,
-                  style: SwiftButtonStyle.glass,
-                  radius: SwiftRadius.pill,
+                  style: AppButtonStyle.glass,
+                  radius: AppRadius.pill,
                   onPressed: () => Navigator.of(context).maybePop(),
                 ),
               ],
@@ -824,7 +824,7 @@ class _ImageGenerationConfigContentState
           decoration: BoxDecoration(
             border: Border(
               top: BorderSide(
-                color: SwiftColors.hairline(context),
+                color: AppColors.hairline(context),
                 width: 0.5,
               ),
             ),
@@ -838,9 +838,9 @@ class _ImageGenerationConfigContentState
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Text(
                     _validationError!,
-                    style: SwiftTypography.footnote(
+                    style: AppTypography.footnote(
                       context,
-                      color: SwiftColors.red(context),
+                      color: AppColors.red(context),
                     ),
                   ),
                 ),
@@ -848,15 +848,15 @@ class _ImageGenerationConfigContentState
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  SwiftButton(
+                  AppButton(
                     label: l10n.cancel,
-                    style: SwiftButtonStyle.glass,
+                    style: AppButtonStyle.glass,
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                   const SizedBox(width: 8),
-                  SwiftButton(
+                  AppButton(
                     label: l10n.save,
-                    style: SwiftButtonStyle.tinted,
+                    style: AppButtonStyle.tinted,
                     onPressed: _onSave,
                   ),
                 ],

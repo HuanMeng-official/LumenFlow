@@ -2,17 +2,17 @@ import 'dart:math' as math;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 
-import '../motion/swift_haptics.dart';
-import '../motion/swift_spring.dart';
-import '../tokens/swift_shape.dart';
-import '../tokens/swift_tokens.dart';
-import 'swift_pressable.dart';
+import '../motion/haptics.dart';
+import '../motion/spring.dart';
+import '../tokens/shape.dart';
+import '../tokens/tokens.dart';
+import 'pressable.dart';
 
 /// SwiftUI DisclosureGroup 物理弹簧折叠容器。
 ///
 /// 适用于 AI 思考过程（Reasoning）与工具调用（Tool Call）卡片：
 /// 展开/收起时同步驱动高度弹簧过渡、内容柔和淡入以及右侧/左侧箭头旋转。
-class SwiftDisclosureGroup extends StatefulWidget {
+class AppDisclosureGroup extends StatefulWidget {
   final bool isExpanded;
   final ValueChanged<bool> onChanged;
   final Widget header;
@@ -26,14 +26,14 @@ class SwiftDisclosureGroup extends StatefulWidget {
   final bool showChevron;
   final bool chevronOnLeading;
 
-  const SwiftDisclosureGroup({
+  const AppDisclosureGroup({
     super.key,
     required this.isExpanded,
     required this.onChanged,
     required this.header,
     this.content,
     this.contentBuilder,
-    this.radius = SwiftRadius.sm,
+    this.radius = AppRadius.sm,
     this.backgroundColor,
     this.borderColor,
     this.headerPadding =
@@ -47,10 +47,10 @@ class SwiftDisclosureGroup extends StatefulWidget {
        );
 
   @override
-  State<SwiftDisclosureGroup> createState() => _SwiftDisclosureGroupState();
+  State<AppDisclosureGroup> createState() => _AppDisclosureGroupState();
 }
 
-class _SwiftDisclosureGroupState extends State<SwiftDisclosureGroup>
+class _AppDisclosureGroupState extends State<AppDisclosureGroup>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late bool _shouldBuildContent;
@@ -75,7 +75,7 @@ class _SwiftDisclosureGroupState extends State<SwiftDisclosureGroup>
   }
 
   @override
-  void didUpdateWidget(covariant SwiftDisclosureGroup oldWidget) {
+  void didUpdateWidget(covariant AppDisclosureGroup oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.isExpanded != widget.isExpanded) {
       if (widget.isExpanded && !_shouldBuildContent) {
@@ -83,8 +83,8 @@ class _SwiftDisclosureGroupState extends State<SwiftDisclosureGroup>
       }
       _controller.animateSpringTo(
         widget.isExpanded ? 1.0 : 0.0,
-        spring: SwiftSpring.smooth,
-        reducedMotion: SwiftMotion.reduced(context),
+        spring: AppSpring.smooth,
+        reducedMotion: AppMotion.reduced(context),
       );
     }
   }
@@ -98,7 +98,7 @@ class _SwiftDisclosureGroupState extends State<SwiftDisclosureGroup>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = SwiftColors.isDark(context);
+    final isDark = AppColors.isDark(context);
     final bg = widget.backgroundColor ??
         (isDark
             ? const Color(0xFFFFFFFF).withValues(alpha: 0.06)
@@ -120,25 +120,25 @@ class _SwiftDisclosureGroupState extends State<SwiftDisclosureGroup>
       child: Icon(
         CupertinoIcons.chevron_right,
         size: 13,
-        color: SwiftColors.labelTertiary(context),
+        color: AppColors.labelTertiary(context),
       ),
     );
 
     return DecoratedBox(
-      decoration: SwiftShape.decoration(
+      decoration: AppShape.decoration(
         radius: widget.radius,
         color: bg,
         side: BorderSide(color: border, width: 0.5),
       ),
-      child: SwiftSquircleClip(
+      child: AppSquircleClip(
         radius: widget.radius,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SwiftPressable(
+            AppPressable(
               onPressed: () {
-                SwiftHaptics.selection();
+                AppHaptics.selection();
                 widget.onChanged(!widget.isExpanded);
               },
               pressedScale: 0.99,

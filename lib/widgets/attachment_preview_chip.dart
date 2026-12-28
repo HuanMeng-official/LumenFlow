@@ -5,7 +5,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import '../design_system/design_system.dart';
 import '../models/attachment.dart';
 
-/// 输入框上方的待发送附件预览（连续超椭圆卡片 + SwiftButton 关闭交互）。
+/// 输入框上方的待发送附件预览（连续超椭圆卡片 + AppButton 关闭交互）。
 class AttachmentPreviewChip extends StatelessWidget {
   const AttachmentPreviewChip({
     super.key,
@@ -20,9 +20,9 @@ class AttachmentPreviewChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final secondary = SwiftColors.labelSecondary(context);
-    final border = SwiftColors.hairline(context);
-    final label = SwiftColors.label(context);
+    final secondary = AppColors.labelSecondary(context);
+    final border = AppColors.hairline(context);
+    final label = AppColors.label(context);
 
     final isImage = attachment.type == AttachmentType.image;
     final hasLocalFile =
@@ -30,10 +30,10 @@ class AttachmentPreviewChip extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.only(right: 6, bottom: 4),
-      child: SwiftMaterialSurface(
+      child: AppSurface(
         key: const ValueKey('attachment-preview-surface'),
-        tier: SwiftMaterialTier.elevated,
-        radius: SwiftRadius.md,
+        tier: AppSurfaceTier.elevated,
+        radius: AppRadius.md,
         showBorder: true,
         showShadow: true,
         padding: const EdgeInsets.fromLTRB(8, 7, 6, 7),
@@ -46,9 +46,9 @@ class AttachmentPreviewChip extends StatelessWidget {
               Container(
                 width: 32,
                 height: 32,
-                decoration: SwiftShape.decoration(
+                decoration: AppShape.decoration(
                   radius: 8,
-                  color: SwiftColors.fillSoft(context),
+                  color: AppColors.fillSoft(context),
                 ),
                 child: Icon(
                   _getAttachmentIcon(attachment.type),
@@ -72,14 +72,14 @@ class AttachmentPreviewChip extends StatelessWidget {
                     attachment.fileName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: SwiftTypography.footnote(
+                    style: AppTypography.footnote(
                       context,
                       color: label,
                     ).copyWith(fontSize: 12, fontWeight: FontWeight.w500),
                   ),
                   Text(
                     sizeLabel,
-                    style: SwiftTypography.caption(
+                    style: AppTypography.caption(
                       context,
                       color: secondary,
                     ).copyWith(fontSize: 10.5),
@@ -88,11 +88,11 @@ class AttachmentPreviewChip extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 6),
-            SwiftButton(
+            AppButton(
               icon: CupertinoIcons.xmark,
               iconSize: 12.5,
               compact: true,
-              radius: SwiftRadius.pill,
+              radius: AppRadius.pill,
               padding: const EdgeInsets.all(5),
               tintColor: secondary,
               onPressed: onRemove,
@@ -111,11 +111,11 @@ class AttachmentPreviewChip extends StatelessWidget {
     return Container(
       width: 36,
       height: 36,
-      decoration: SwiftShape.decoration(
+      decoration: AppShape.decoration(
         radius: 7,
         side: BorderSide(color: borderColor, width: 0.5),
       ),
-      child: SwiftSquircleClip(
+      child: AppSquircleClip(
         radius: 7,
         child: Image.file(
           File(filePath),

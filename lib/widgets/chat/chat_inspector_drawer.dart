@@ -52,7 +52,7 @@ class ChatInspectorDrawer extends StatelessWidget {
     final hasWorldInfo = worldInfo != null;
     final effectiveTab = hasWorldInfo ? inspectorTab : 0;
 
-    return SwiftGlassScope(
+    return AppGlassScope(
       child: ColoredBox(
         color: CupertinoColors.transparent,
         child: Column(
@@ -63,7 +63,7 @@ class ChatInspectorDrawer extends StatelessWidget {
               decoration: BoxDecoration(
                 border: Border(
                   bottom: BorderSide(
-                    color: SwiftColors.hairline(context),
+                    color: AppColors.hairline(context),
                     width: 0.5,
                   ),
                 ),
@@ -72,16 +72,16 @@ class ChatInspectorDrawer extends StatelessWidget {
                 children: [
                   if (hasWorldInfo)
                     Expanded(
-                      child: SwiftSegmentedControl<int>(
+                      child: AppSegmentedControl<int>(
                         selected: effectiveTab,
                         height: 32,
-                        radius: SwiftRadius.pill,
+                        radius: AppRadius.pill,
                         items: [
-                          SwiftSegmentItem(
+                          AppSegmentItem(
                             value: 0,
                             label: l10n.memoryViewerTitle,
                           ),
-                          SwiftSegmentItem(
+                          AppSegmentItem(
                             value: 1,
                             label: l10n.worldInfo,
                           ),
@@ -97,20 +97,20 @@ class ChatInspectorDrawer extends StatelessWidget {
                             : l10n.memoryViewerTitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: SwiftTypography.headline(context).copyWith(
+                        style: AppTypography.headline(context).copyWith(
                           fontSize: 15.5,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
                   const SizedBox(width: 8),
-                  SwiftButton(
+                  AppButton(
                     icon: CupertinoIcons.xmark,
                     iconSize: 13.5,
                     compact: true,
-                    style: SwiftButtonStyle.glass,
-                    radius: SwiftRadius.pill,
-                    tintColor: SwiftColors.labelSecondary(context),
+                    style: AppButtonStyle.glass,
+                    radius: AppRadius.pill,
+                    tintColor: AppColors.labelSecondary(context),
                     onPressed: onClose,
                   ),
                 ],
@@ -206,7 +206,7 @@ class _InspectorWorldInfoList extends StatelessWidget {
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
               letterSpacing: 0.1,
-              color: SwiftColors.labelSecondary(context),
+              color: AppColors.labelSecondary(context),
             ),
           ),
           const SizedBox(height: 8),
@@ -217,7 +217,7 @@ class _InspectorWorldInfoList extends StatelessWidget {
           const SizedBox(height: 14),
           Container(
             height: 0.5,
-            color: SwiftColors.hairline(context),
+            color: AppColors.hairline(context),
           ),
           const SizedBox(height: 18),
         ],
@@ -268,7 +268,7 @@ class _InspectorWorldInfoList extends StatelessWidget {
             decoration: BoxDecoration(
               border: Border(
                 bottom: BorderSide(
-                  color: SwiftColors.hairline(context),
+                  color: AppColors.hairline(context),
                   width: 0.5,
                 ),
               ),

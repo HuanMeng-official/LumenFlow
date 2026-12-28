@@ -5,7 +5,7 @@ import '../../l10n/app_localizations.dart';
 import '../../utils/platform_utils.dart';
 
 /// 构建桌面端聊天更多选项的液态玻璃菜单项列表。
-List<SwiftPopoverItem> buildChatMoreOptionsPopoverItems({
+List<AppPopoverItem> buildChatMoreOptionsPopoverItems({
   required BuildContext context,
   required bool hasConversation,
   required bool hasWorldInfo,
@@ -21,34 +21,34 @@ List<SwiftPopoverItem> buildChatMoreOptionsPopoverItems({
 }) {
   final l10n = AppLocalizations.of(context)!;
   return [
-    SwiftPopoverItem(
+    AppPopoverItem(
       label: hasWorldInfo ? l10n.inspectorMemoryAndLore : l10n.viewMemory,
       icon: CupertinoIcons.sidebar_right,
       selected: inspectorOpen,
       onTap: onToggleInspector,
     ),
-    SwiftPopoverItem(
+    AppPopoverItem(
       label: l10n.chatBackground,
       icon: CupertinoIcons.photo,
       onTap: onOpenBackgroundAppearance,
     ),
-    SwiftPopoverItem(
+    AppPopoverItem(
       label: l10n.exportConversation,
       icon: CupertinoIcons.arrow_down_doc,
       onTap: onShowExportFormat,
     ),
     if (hasConversation && canSendHandoff)
-      SwiftPopoverItem(
+      AppPopoverItem(
         label: l10n.phoneLinkSendHandoff,
         icon: CupertinoIcons.device_phone_portrait,
         onTap: onSendHandoff,
       ),
-    SwiftPopoverItem(
+    AppPopoverItem(
       label: l10n.settings,
       icon: CupertinoIcons.settings,
       onTap: onOpenSettings,
     ),
-    SwiftPopoverItem(
+    AppPopoverItem(
       label: l10n.clearConversation,
       icon: CupertinoIcons.clear,
       isDestructive: true,
@@ -79,7 +79,7 @@ void showChatMoreOptionsMenu({
   if (anchorContext != null &&
       anchorContext.mounted &&
       useWideLayout(MediaQuery.sizeOf(context))) {
-    showSwiftPopoverMenu(
+    showAppPopoverMenu(
       anchorContext: anchorContext,
       alignRight: true,
       width: 240,
@@ -101,12 +101,12 @@ void showChatMoreOptionsMenu({
     return;
   }
 
-  final primaryColor = SwiftColors.accent(context);
-  final destructiveColor = SwiftColors.red(context);
-  showSwiftActionSheet<void>(
+  final primaryColor = AppColors.accent(context);
+  final destructiveColor = AppColors.red(context);
+  showAppActionSheet<void>(
     context: context,
     actions: [
-      SwiftActionSheetAction(
+      AppActionSheetAction(
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -121,7 +121,7 @@ void showChatMoreOptionsMenu({
         },
       ),
       if (hasConversation)
-        SwiftActionSheetAction(
+        AppActionSheetAction(
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -139,7 +139,7 @@ void showChatMoreOptionsMenu({
             onOpenMemoryViewer();
           },
         ),
-      SwiftActionSheetAction(
+      AppActionSheetAction(
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -153,7 +153,7 @@ void showChatMoreOptionsMenu({
           onOpenBackgroundAppearance();
         },
       ),
-      SwiftActionSheetAction(
+      AppActionSheetAction(
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -172,7 +172,7 @@ void showChatMoreOptionsMenu({
         },
       ),
       if (hasConversation && canSendHandoff)
-        SwiftActionSheetAction(
+        AppActionSheetAction(
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -190,7 +190,7 @@ void showChatMoreOptionsMenu({
             onSendHandoff();
           },
         ),
-      SwiftActionSheetAction(
+      AppActionSheetAction(
         isDestructive: true,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,

@@ -110,7 +110,7 @@ class _MessageToolCallViewState extends State<MessageToolCallView> {
           ),
         ),
         if (call.running)
-          const SwiftLoadingIndicator(size: 12, strokeWidth: 1.8)
+          const AppLoadingIndicator(size: 12, strokeWidth: 1.8)
         else
           Icon(
             call.isError
@@ -127,11 +127,11 @@ class _MessageToolCallViewState extends State<MessageToolCallView> {
         padding: const EdgeInsets.only(bottom: 6),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-          decoration: SwiftShape.decoration(
+          decoration: AppShape.decoration(
             radius: 10,
-            color: SwiftGlassScope.cardFill(context),
+            color: AppGlassScope.cardFill(context),
             side: BorderSide(
-              color: SwiftGlassScope.cardBorder(context),
+              color: AppGlassScope.cardBorder(context),
               width: 0.5,
             ),
           ),
@@ -155,20 +155,20 @@ class _MessageToolCallViewState extends State<MessageToolCallView> {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
-      child: SwiftDisclosureGroup(
+      child: AppDisclosureGroup(
         isExpanded: _expanded,
         onChanged: (v) => setState(() => _expanded = v),
         radius: 10,
-        backgroundColor: SwiftColors.surface(context),
+        backgroundColor: AppColors.surface(context),
         headerPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
         contentPadding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
         header: headerRow,
         content: Container(
           width: double.infinity,
           padding: const EdgeInsets.all(10),
-          decoration: SwiftShape.decoration(
+          decoration: AppShape.decoration(
             radius: 8,
-            color: SwiftColors.fillSoft(context),
+            color: AppColors.fillSoft(context),
           ),
           child: SelectableRegion(
             selectionControls: cupertinoTextSelectionControls,
@@ -244,7 +244,7 @@ class _MessageToolCallViewState extends State<MessageToolCallView> {
                           ),
                           if (preview.truncated) ...[
                             const SizedBox(height: 6),
-                            SwiftPressable(
+                            AppPressable(
                               onPressed: () {
                                 setState(() {
                                   _showFullResult = !_showFullResult;
@@ -265,7 +265,7 @@ class _MessageToolCallViewState extends State<MessageToolCallView> {
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w500,
-                                      color: SwiftColors.accent(context),
+                                      color: AppColors.accent(context),
                                       fontFamilyFallback: widget.fallback,
                                     ),
                                   ),
@@ -275,7 +275,7 @@ class _MessageToolCallViewState extends State<MessageToolCallView> {
                                         ? CupertinoIcons.chevron_up
                                         : CupertinoIcons.chevron_down,
                                     size: 11,
-                                    color: SwiftColors.accent(context),
+                                    color: AppColors.accent(context),
                                   ),
                                 ],
                               ),

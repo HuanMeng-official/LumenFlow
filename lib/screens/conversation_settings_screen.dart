@@ -135,7 +135,7 @@ class _ConversationSettingsScreenState
   Future<void> _openGlobalMemoryManager() async {
     final l10n = AppLocalizations.of(context)!;
     if (widget.embedded) {
-      await showSwiftModalWindow<void>(
+      await showAppModalWindow<void>(
         context: context,
         maxWidth: 720,
         maxHeight: 620,
@@ -199,7 +199,7 @@ class _ConversationSettingsScreenState
         previousPageTitle: widget.previousPageTitle,
         embeddedTitle: l10n.conversationAndMemory,
         embedded: widget.embedded,
-        child: const Center(child: SwiftLoadingIndicator()),
+        child: const Center(child: AppLoadingIndicator()),
       );
     }
 

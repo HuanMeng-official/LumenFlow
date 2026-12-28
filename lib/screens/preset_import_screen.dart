@@ -124,16 +124,16 @@ class _PresetImportScreenState extends State<PresetImportScreen> {
       );
     } on PresetDuplicateException catch (duplicate) {
       if (!mounted) return null;
-      final confirmed = await showSwiftAlertDialog<bool>(
+      final confirmed = await showAppAlertDialog<bool>(
         context: context,
         title: l10n.presetImportDuplicateTitle,
         message: l10n.presetImportDuplicateMessage(duplicate.existing.name),
         actions: [
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.cancel,
             onPressed: () => Navigator.pop(context, false),
           ),
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.presetImportAnyway,
             isDefault: true,
             onPressed: () => Navigator.pop(context, true),
@@ -163,12 +163,12 @@ class _PresetImportScreenState extends State<PresetImportScreen> {
       }
     } catch (error) {
       if (mounted) {
-        await showSwiftAlertDialog<void>(
+        await showAppAlertDialog<void>(
           context: context,
           title: l10n.error,
           message: l10n.importFailedError(lumenflowErrorMessage(error, l10n)),
           actions: [
-            SwiftDialogAction(
+            AppDialogAction(
               label: l10n.ok,
               isDefault: true,
               onPressed: () => Navigator.pop(context),
@@ -210,15 +210,15 @@ class _PresetImportScreenState extends State<PresetImportScreen> {
       title: l10n.importPresetDialogTitle,
       previousPageTitle: widget.previousPageTitle ?? l10n.characters,
       embedded: widget.embedded,
-      trailing: SwiftButton(
+      trailing: AppButton(
         compact: true,
         label: _isImporting ? null : l10n.importButton,
-        style: SwiftButtonStyle.filled,
-        radius: SwiftRadius.pill,
+        style: AppButtonStyle.filled,
+        radius: AppRadius.pill,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         onPressed: _isImporting ? null : _submit,
         child: _isImporting
-            ? const SwiftLoadingIndicator(
+            ? const AppLoadingIndicator(
                 size: 16,
                 strokeWidth: 2,
                 color: CupertinoColors.white,

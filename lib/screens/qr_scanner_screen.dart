@@ -36,7 +36,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
       final parsed = PhoneLinkPairingPayload.tryParse(raw);
       if (parsed != null) {
         _handled = true;
-        SwiftHaptics.selection();
+        AppHaptics.selection();
         if (mounted) {
           Navigator.of(context).pop<String>(raw);
         }

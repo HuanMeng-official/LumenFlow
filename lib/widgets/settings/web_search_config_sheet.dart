@@ -13,7 +13,7 @@ Future<WebSearchConfig?> showWebSearchConfigPicker(
   final l10n = AppLocalizations.of(context)!;
   final isWide = useWideLayout(MediaQuery.sizeOf(context));
   if (isWide) {
-    return showSwiftModalWindow<WebSearchConfig>(
+    return showAppModalWindow<WebSearchConfig>(
       context: context,
       title: l10n.webSearchSettingsTitle,
       maxWidth: 520,
@@ -24,9 +24,9 @@ Future<WebSearchConfig?> showWebSearchConfigPicker(
       ),
     );
   }
-  return showSwiftSheet<WebSearchConfig>(
+  return showAppSheet<WebSearchConfig>(
     context: context,
-    detents: const [SwiftSheetDetent.medium, SwiftSheetDetent.large],
+    detents: const [AppSheetDetent.medium, AppSheetDetent.large],
     builder: (sheetContext) => _WebSearchConfigContent(
       initialConfig: initialConfig,
       showHeader: true,
@@ -175,9 +175,9 @@ class _WebSearchConfigContentState extends State<_WebSearchConfigContent> {
       padding: const EdgeInsets.only(left: 2, bottom: 8),
       child: Text(
         label,
-        style: SwiftTypography.footnote(
+        style: AppTypography.footnote(
           context,
-          color: SwiftColors.labelSecondary(context),
+          color: AppColors.labelSecondary(context),
         ).copyWith(fontWeight: FontWeight.w600),
       ),
     );
@@ -185,13 +185,13 @@ class _WebSearchConfigContentState extends State<_WebSearchConfigContent> {
 
   Widget _buildCardGroup(BuildContext context, List<Widget> rows) {
     return Container(
-      decoration: SwiftShape.decoration(
-        radius: SwiftRadius.md,
-        color: SwiftColors.surface(context),
-        side: BorderSide(color: SwiftColors.hairline(context), width: 0.5),
+      decoration: AppShape.decoration(
+        radius: AppRadius.md,
+        color: AppColors.surface(context),
+        side: BorderSide(color: AppColors.hairline(context), width: 0.5),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(SwiftRadius.md),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -201,7 +201,7 @@ class _WebSearchConfigContentState extends State<_WebSearchConfigContent> {
                 Container(
                   height: 0.5,
                   margin: const EdgeInsets.only(left: 14),
-                  color: SwiftColors.hairline(context),
+                  color: AppColors.hairline(context),
                 ),
             ],
           ],
@@ -226,7 +226,7 @@ class _WebSearchConfigContentState extends State<_WebSearchConfigContent> {
               children: [
                 Text(
                   _engineTitle(l10n, engine),
-                  style: SwiftTypography.body(context).copyWith(
+                  style: AppTypography.body(context).copyWith(
                     fontSize: 15,
                     fontWeight: FontWeight.w500,
                     height: 1.25,
@@ -235,16 +235,16 @@ class _WebSearchConfigContentState extends State<_WebSearchConfigContent> {
                 const SizedBox(height: 2),
                 Text(
                   _engineDesc(l10n, engine),
-                  style: SwiftTypography.footnote(
+                  style: AppTypography.footnote(
                     context,
-                    color: SwiftColors.labelSecondary(context),
+                    color: AppColors.labelSecondary(context),
                   ).copyWith(fontSize: 12.5, height: 1.3),
                 ),
               ],
             ),
           ),
           const SizedBox(width: 12),
-          SwiftToggle(
+          AppToggle(
             value: enabled,
             onChanged: (value) {
               setState(() {
@@ -271,11 +271,11 @@ class _WebSearchConfigContentState extends State<_WebSearchConfigContent> {
     final enabled = _enabledEngines.contains(engine);
     final configured = draft.isEngineConfigured(engine);
     final expanded = _expandedApiEngines.contains(engine);
-    final accent = SwiftColors.accent(context);
+    final accent = AppColors.accent(context);
 
     final badgeColor = configured
-        ? SwiftColors.green(context)
-        : SwiftColors.labelTertiary(context);
+        ? AppColors.green(context)
+        : AppColors.labelTertiary(context);
     final badgeText = configured
         ? l10n.webSearchEngineConfigured
         : l10n.webSearchEngineNeedsConfig;
@@ -309,7 +309,7 @@ class _WebSearchConfigContentState extends State<_WebSearchConfigContent> {
                               _engineTitle(l10n, engine),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: SwiftTypography.body(context).copyWith(
+                              style: AppTypography.body(context).copyWith(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w500,
                                 height: 1.25,
@@ -324,13 +324,13 @@ class _WebSearchConfigContentState extends State<_WebSearchConfigContent> {
                             ),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(
-                                SwiftRadius.pill,
+                                AppRadius.pill,
                               ),
                               color: badgeColor.withValues(alpha: 0.12),
                             ),
                             child: Text(
                               badgeText,
-                              style: SwiftTypography.caption(
+                              style: AppTypography.caption(
                                 context,
                                 color: badgeColor,
                               ).copyWith(
@@ -346,16 +346,16 @@ class _WebSearchConfigContentState extends State<_WebSearchConfigContent> {
                                 ? CupertinoIcons.chevron_up
                                 : CupertinoIcons.chevron_down,
                             size: 13,
-                            color: SwiftColors.labelTertiary(context),
+                            color: AppColors.labelTertiary(context),
                           ),
                         ],
                       ),
                       const SizedBox(height: 2),
                       Text(
                         _engineDesc(l10n, engine),
-                        style: SwiftTypography.footnote(
+                        style: AppTypography.footnote(
                           context,
-                          color: SwiftColors.labelSecondary(context),
+                          color: AppColors.labelSecondary(context),
                         ).copyWith(fontSize: 12.5, height: 1.3),
                       ),
                     ],
@@ -363,7 +363,7 @@ class _WebSearchConfigContentState extends State<_WebSearchConfigContent> {
                 ),
               ),
               const SizedBox(width: 10),
-              SwiftToggle(
+              AppToggle(
                 value: enabled,
                 onChanged: (value) {
                   setState(() {
@@ -450,9 +450,9 @@ class _WebSearchConfigContentState extends State<_WebSearchConfigContent> {
   Widget _buildFieldLabel(BuildContext context, String text) {
     return Text(
       text,
-      style: SwiftTypography.caption(
+      style: AppTypography.caption(
         context,
-        color: SwiftColors.labelSecondary(context),
+        color: AppColors.labelSecondary(context),
       ).copyWith(fontSize: 12, fontWeight: FontWeight.w500),
     );
   }
@@ -473,18 +473,18 @@ class _WebSearchConfigContentState extends State<_WebSearchConfigContent> {
       autocorrect: false,
       enableSuggestions: false,
       onChanged: (_) => setState(() => _validationError = null),
-      style: SwiftTypography.body(context).copyWith(fontSize: 14),
-      placeholderStyle: SwiftTypography.body(
+      style: AppTypography.body(context).copyWith(fontSize: 14),
+      placeholderStyle: AppTypography.body(
         context,
-        color: SwiftColors.labelTertiary(context),
+        color: AppColors.labelTertiary(context),
       ).copyWith(fontSize: 13.5),
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
       suffix: suffix,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(SwiftRadius.sm),
-        color: SwiftColors.fillSoft(context),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        color: AppColors.fillSoft(context),
         border: Border.all(
-          color: SwiftColors.hairline(context),
+          color: AppColors.hairline(context),
           width: 0.5,
         ),
       ),
@@ -509,7 +509,7 @@ class _WebSearchConfigContentState extends State<_WebSearchConfigContent> {
             decoration: BoxDecoration(
               border: Border(
                 bottom: BorderSide(
-                  color: SwiftColors.hairline(context),
+                  color: AppColors.hairline(context),
                   width: 0.5,
                 ),
               ),
@@ -519,15 +519,15 @@ class _WebSearchConfigContentState extends State<_WebSearchConfigContent> {
                 Expanded(
                   child: Text(
                     l10n.webSearchSettingsTitle,
-                    style: SwiftTypography.headline(context),
+                    style: AppTypography.headline(context),
                   ),
                 ),
-                SwiftButton(
+                AppButton(
                   icon: CupertinoIcons.xmark,
                   iconSize: 15,
                   compact: true,
-                  style: SwiftButtonStyle.glass,
-                  radius: SwiftRadius.pill,
+                  style: AppButtonStyle.glass,
+                  radius: AppRadius.pill,
                   onPressed: () => Navigator.of(context).maybePop(),
                 ),
               ],
@@ -562,7 +562,7 @@ class _WebSearchConfigContentState extends State<_WebSearchConfigContent> {
           decoration: BoxDecoration(
             border: Border(
               top: BorderSide(
-                color: SwiftColors.hairline(context),
+                color: AppColors.hairline(context),
                 width: 0.5,
               ),
             ),
@@ -576,9 +576,9 @@ class _WebSearchConfigContentState extends State<_WebSearchConfigContent> {
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Text(
                     _validationError!,
-                    style: SwiftTypography.footnote(
+                    style: AppTypography.footnote(
                       context,
-                      color: SwiftColors.red(context),
+                      color: AppColors.red(context),
                     ),
                   ),
                 ),
@@ -586,15 +586,15 @@ class _WebSearchConfigContentState extends State<_WebSearchConfigContent> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  SwiftButton(
+                  AppButton(
                     label: l10n.cancel,
-                    style: SwiftButtonStyle.glass,
+                    style: AppButtonStyle.glass,
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                   const SizedBox(width: 8),
-                  SwiftButton(
+                  AppButton(
                     label: l10n.save,
-                    style: SwiftButtonStyle.tinted,
+                    style: AppButtonStyle.tinted,
                     onPressed: _onSave,
                   ),
                 ],

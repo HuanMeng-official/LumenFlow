@@ -74,12 +74,12 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
   Future<void> _showNotice(String title, String message) async {
     if (!mounted) return;
     final l10n = AppLocalizations.of(context)!;
-    await showSwiftAlertDialog<void>(
+    await showAppAlertDialog<void>(
       context: context,
       title: title,
       message: message,
       actions: [
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.ok,
           isDefault: true,
           onPressed: () => Navigator.pop(context),
@@ -95,16 +95,16 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
     bool isDestructive = false,
   }) async {
     final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showSwiftAlertDialog<bool>(
+    final confirmed = await showAppAlertDialog<bool>(
       context: context,
       title: title,
       message: message,
       actions: [
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.cancel,
           onPressed: () => Navigator.pop(context, false),
         ),
-        SwiftDialogAction(
+        AppDialogAction(
           label: confirmLabel,
           isDefault: !isDestructive,
           isDestructive: isDestructive,
@@ -279,14 +279,14 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: SwiftColors.red(context).withValues(alpha: 0.12),
+                    color: AppColors.red(context).withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
                     _statusError!,
-                    style: SwiftTypography.footnote(
+                    style: AppTypography.footnote(
                       context,
-                      color: SwiftColors.red(context),
+                      color: AppColors.red(context),
                     ),
                   ),
                 ),
@@ -303,8 +303,8 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
 
   List<Widget> _buildDesktopView(BuildContext context, AppLocalizations l10n) {
     final payload = _manager.pairingPayload;
-    final muted = SwiftColors.labelSecondary(context);
-    final accent = SwiftColors.accent(context);
+    final muted = AppColors.labelSecondary(context);
+    final accent = AppColors.accent(context);
 
     return [
       SettingsSection(
@@ -337,7 +337,7 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
               padding: const EdgeInsets.all(16),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: SwiftButton(
+                child: AppButton(
                   label: l10n.phoneLinkRefreshCode,
                   icon: CupertinoIcons.qrcode,
                   compact: true,
@@ -360,7 +360,7 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
                     color: CupertinoColors.white,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: SwiftColors.hairline(context),
+                      color: AppColors.hairline(context),
                       width: 0.5,
                     ),
                   ),
@@ -379,12 +379,12 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
                   children: [
                     Text(
                       l10n.phoneLinkPairingCodeLabel,
-                      style: SwiftTypography.footnote(context, color: muted),
+                      style: AppTypography.footnote(context, color: muted),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       _formatCode(payload.code),
-                      style: SwiftTypography.title2(context).copyWith(
+                      style: AppTypography.title2(context).copyWith(
                         fontSize: 26,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 3,
@@ -393,7 +393,7 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
                     const SizedBox(height: 4),
                     Text(
                       '${payload.host}:${payload.port}',
-                      style: SwiftTypography.footnote(context, color: muted),
+                      style: AppTypography.footnote(context, color: muted),
                     ),
                     if (_manager.localAddresses.length > 1) ...[
                       const SizedBox(height: 8),
@@ -405,19 +405,19 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
                             : WrapAlignment.center,
                         children: [
                           for (final ip in _manager.localAddresses)
-                            SwiftPressable(
+                            AppPressable(
                               onPressed: () => _manager.selectAddress(ip),
-                              radius: SwiftRadius.pill,
+                              radius: AppRadius.pill,
                               backgroundColor: ip == _manager.selectedAddress
                                   ? accent.withValues(alpha: 0.14)
-                                  : SwiftColors.fillSoft(context),
+                                  : AppColors.fillSoft(context),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 10,
                                 vertical: 4,
                               ),
                               child: Text(
                                 ip,
-                                style: SwiftTypography.caption(
+                                style: AppTypography.caption(
                                   context,
                                   color: ip == _manager.selectedAddress
                                       ? accent
@@ -429,7 +429,7 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
                       ),
                     ],
                     const SizedBox(height: 12),
-                    SwiftButton(
+                    AppButton(
                       label: l10n.phoneLinkRefreshCode,
                       icon: CupertinoIcons.refresh,
                       compact: true,
@@ -469,7 +469,7 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
               child: Text(
                 l10n.phoneLinkNoPairedDevices,
-                style: SwiftTypography.footnote(context, color: muted),
+                style: AppTypography.footnote(context, color: muted),
               ),
             )
           else
@@ -489,7 +489,7 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
                         color: _manager.connectedDeviceIds.contains(
                           device.deviceId,
                         )
-                            ? SwiftColors.green(context)
+                            ? AppColors.green(context)
                             : muted.withValues(alpha: 0.45),
                       ),
                     ),
@@ -500,7 +500,7 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
                         children: [
                           Text(
                             device.deviceName,
-                            style: SwiftTypography.body(context).copyWith(
+                            style: AppTypography.body(context).copyWith(
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -510,7 +510,7 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
                             )
                                 ? l10n.phoneLinkConnected
                                 : l10n.phoneLinkDisconnected,
-                            style: SwiftTypography.caption(
+                            style: AppTypography.caption(
                               context,
                               color: muted,
                             ),
@@ -518,10 +518,10 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
                         ],
                       ),
                     ),
-                    SwiftButton(
+                    AppButton(
                       label: l10n.phoneLinkUnpair,
                       compact: true,
-                      style: SwiftButtonStyle.destructive,
+                      style: AppButtonStyle.destructive,
                       onPressed: () => _manager.revokeDevice(device.deviceId),
                     ),
                   ],
@@ -534,7 +534,7 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
 
   List<Widget> _buildMobileView(BuildContext context, AppLocalizations l10n) {
     final host = _manager.pairedHost;
-    final muted = SwiftColors.labelSecondary(context);
+    final muted = AppColors.labelSecondary(context);
 
     if (host == null) {
       return [
@@ -546,10 +546,10 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
               padding: const EdgeInsets.all(16),
               child: SizedBox(
                 width: double.infinity,
-                child: SwiftButton(
+                child: AppButton(
                   label: l10n.phoneLinkScanQr,
                   icon: CupertinoIcons.qrcode_viewfinder,
-                  style: SwiftButtonStyle.filled,
+                  style: AppButtonStyle.filled,
                   onPressed: _isBusy ? null : _scanQrAndPair,
                 ),
               ),
@@ -564,7 +564,7 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  SwiftTextField(
+                  AppTextField(
                     controller: _hostController,
                     placeholder: l10n.phoneLinkHostIpPlaceholder,
                     keyboardType: TextInputType.url,
@@ -574,7 +574,7 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
                     children: [
                       Expanded(
                         flex: 2,
-                        child: SwiftTextField(
+                        child: AppTextField(
                           controller: _portController,
                           placeholder: l10n.phoneLinkPortPlaceholder,
                           keyboardType: TextInputType.number,
@@ -583,7 +583,7 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
                       const SizedBox(width: 10),
                       Expanded(
                         flex: 3,
-                        child: SwiftTextField(
+                        child: AppTextField(
                           controller: _codeController,
                           placeholder: l10n.phoneLinkCodePlaceholder,
                           keyboardType: TextInputType.number,
@@ -592,9 +592,9 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  SwiftButton(
+                  AppButton(
                     label: l10n.phoneLinkPairConnect,
-                    style: SwiftButtonStyle.filled,
+                    style: AppButtonStyle.filled,
                     onPressed: _isBusy ? null : _pairManually,
                   ),
                 ],
@@ -627,7 +627,7 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: isConnected
-                            ? SwiftColors.green(context)
+                            ? AppColors.green(context)
                             : muted.withValues(alpha: 0.45),
                       ),
                     ),
@@ -635,7 +635,7 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
                     Expanded(
                       child: Text(
                         host.hostName,
-                        style: SwiftTypography.headline(context),
+                        style: AppTypography.headline(context),
                       ),
                     ),
                     Text(
@@ -644,9 +644,9 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
                           : (isConnecting
                                 ? l10n.phoneLinkConnecting
                                 : l10n.phoneLinkDisconnected),
-                      style: SwiftTypography.footnote(
+                      style: AppTypography.footnote(
                         context,
-                        color: isConnected ? SwiftColors.green(context) : muted,
+                        color: isConnected ? AppColors.green(context) : muted,
                       ),
                     ),
                   ],
@@ -654,7 +654,7 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
                 const SizedBox(height: 4),
                 Text(
                   '${host.host}:${host.port}',
-                  style: SwiftTypography.footnote(context, color: muted),
+                  style: AppTypography.footnote(context, color: muted),
                 ),
                 if (caps != null) ...[
                   const SizedBox(height: 8),
@@ -662,21 +662,21 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
                     '${caps.platform}'
                     '${caps.activeModel.isNotEmpty ? ' · ${caps.activeModel}' : ''}'
                     '${caps.availableShells.isNotEmpty ? ' · ${caps.availableShells.join(' / ')}' : ''}',
-                    style: SwiftTypography.caption(context, color: muted),
+                    style: AppTypography.caption(context, color: muted),
                   ),
                 ],
                 const SizedBox(height: 14),
                 Row(
                   children: [
                     Expanded(
-                      child: SwiftButton(
+                      child: AppButton(
                         label: isConnected
                             ? l10n.phoneLinkDisconnect
                             : l10n.phoneLinkConnect,
                         compact: true,
                         style: isConnected
-                            ? SwiftButtonStyle.plain
-                            : SwiftButtonStyle.filled,
+                            ? AppButtonStyle.plain
+                            : AppButtonStyle.filled,
                         onPressed: _isBusy
                             ? null
                             : () async {
@@ -701,10 +701,10 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    SwiftButton(
+                    AppButton(
                       label: l10n.phoneLinkUnpair,
                       compact: true,
-                      style: SwiftButtonStyle.destructive,
+                      style: AppButtonStyle.destructive,
                       onPressed: _isBusy ? null : _manager.unpairHost,
                     ),
                   ],
@@ -734,32 +734,32 @@ class _PhoneLinkScreenState extends State<PhoneLinkScreen> {
       SettingsSection(
         title: l10n.phoneLinkSyncSection,
         children: [
-          SwiftListRow(
+          AppListRow(
             leading: Icon(
               CupertinoIcons.arrow_down_circle,
               size: 20,
-              color: SwiftColors.accent(context),
+              color: AppColors.accent(context),
             ),
             title: Text(l10n.phoneLinkSyncPullTitle),
             subtitle: Text(
               l10n.phoneLinkSyncPullDesc,
-              style: SwiftTypography.footnote(context, color: muted),
+              style: AppTypography.footnote(context, color: muted),
             ),
-            trailing: _isBusy ? const SwiftLoadingIndicator() : null,
+            trailing: _isBusy ? const AppLoadingIndicator() : null,
             onPressed: _isBusy ? null : _syncPullFromHost,
           ),
-          SwiftListRow(
+          AppListRow(
             leading: Icon(
               CupertinoIcons.arrow_up_circle,
               size: 20,
-              color: SwiftColors.accent(context),
+              color: AppColors.accent(context),
             ),
             title: Text(l10n.phoneLinkSyncPushTitle),
             subtitle: Text(
               l10n.phoneLinkSyncPushDesc,
-              style: SwiftTypography.footnote(context, color: muted),
+              style: AppTypography.footnote(context, color: muted),
             ),
-            trailing: _isBusy ? const SwiftLoadingIndicator() : null,
+            trailing: _isBusy ? const AppLoadingIndicator() : null,
             onPressed: _isBusy ? null : _syncPushToHost,
           ),
         ],

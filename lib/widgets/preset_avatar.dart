@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 
-import '../design_system/tokens/swift_tokens.dart';
+import '../design_system/tokens/tokens.dart';
 import '../models/prompt_preset.dart';
 import '../utils/preset_icons.dart';
 
@@ -132,7 +132,7 @@ class PresetAvatar extends StatelessWidget {
     final icon = Icon(
       presetIconForName(preset.icon),
       size: size * 0.56,
-      color: iconColor ?? SwiftColors.accent(context),
+      color: iconColor ?? AppColors.accent(context),
     );
     if (withBackground && backgroundColor != null) {
       return Container(

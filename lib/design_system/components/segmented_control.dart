@@ -1,17 +1,17 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
-import '../motion/swift_haptics.dart';
-import '../tokens/swift_tokens.dart';
-import 'swift_material_surface.dart';
+import '../motion/haptics.dart';
+import '../tokens/tokens.dart';
+import 'surface.dart';
 
 /// 分段控件单项描述
-class SwiftSegmentItem<T> {
+class AppSegmentItem<T> {
   final T value;
   final String label;
   final IconData? icon;
 
-  const SwiftSegmentItem({
+  const AppSegmentItem({
     required this.value,
     required this.label,
     this.icon,
@@ -21,14 +21,14 @@ class SwiftSegmentItem<T> {
 /// iOS 27 Liquid Glass 分段控制器（底层委托至 liquid_glass_widgets GlassSegmentedControl）。
 ///
 /// 支持拖拽滑动切换、真实果冻形变物理指示器与按压抬升折射透镜。
-class SwiftSegmentedControl<T> extends StatelessWidget {
-  final List<SwiftSegmentItem<T>> items;
+class AppSegmentedControl<T> extends StatelessWidget {
+  final List<AppSegmentItem<T>> items;
   final T? selected;
   final ValueChanged<T> onChanged;
   final double height;
   final double radius;
 
-  const SwiftSegmentedControl({
+  const AppSegmentedControl({
     super.key,
     required this.items,
     required this.selected,
@@ -47,7 +47,7 @@ class SwiftSegmentedControl<T> extends StatelessWidget {
     // 未选择任何项（selected == null）时直接渲染中性未选中胶囊，避免被强行映射到索引 0
     // 导致第 0 项看似已选中且点击无响应。
     if (idx < 0) {
-      final isDark = SwiftColors.isDark(context);
+      final isDark = AppColors.isDark(context);
       final effectiveRadius = radius >= 900 ? height / 2 : radius;
       return SizedBox(
         height: height,
@@ -73,7 +73,7 @@ class SwiftSegmentedControl<T> extends StatelessWidget {
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: () {
-                      SwiftHaptics.selection();
+                      AppHaptics.selection();
                       onChanged(item.value);
                     },
                     child: Center(
@@ -84,7 +84,7 @@ class SwiftSegmentedControl<T> extends StatelessWidget {
                             Icon(
                               item.icon,
                               size: 14,
-                              color: SwiftColors.labelSecondary(context),
+                              color: AppColors.labelSecondary(context),
                             ),
                             const SizedBox(width: 4),
                           ],
@@ -92,9 +92,9 @@ class SwiftSegmentedControl<T> extends StatelessWidget {
                             item.label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: SwiftTypography.subheadline(
+                            style: AppTypography.subheadline(
                               context,
-                              color: SwiftColors.labelSecondary(context),
+                              color: AppColors.labelSecondary(context),
                               weight: FontWeight.w500,
                             ).copyWith(fontSize: 13),
                           ),
@@ -122,7 +122,7 @@ class SwiftSegmentedControl<T> extends StatelessWidget {
         if (newIndex >= 0 && newIndex < items.length) {
           final target = items[newIndex].value;
           if (target != selected) {
-            SwiftHaptics.selection();
+            AppHaptics.selection();
             onChanged(target);
           }
         }
@@ -130,18 +130,18 @@ class SwiftSegmentedControl<T> extends StatelessWidget {
       height: height,
       borderRadius: radius >= 900 ? GlassDefaults.capsuleRadius : radius,
       useOwnLayer: true,
-      quality: resolveSwiftGlassQuality(
+      quality: resolveAppGlassQuality(
         context,
         desired: GlassQuality.standard,
       ),
-      selectedTextStyle: SwiftTypography.subheadline(
+      selectedTextStyle: AppTypography.subheadline(
         context,
-        color: SwiftColors.label(context),
+        color: AppColors.label(context),
         weight: FontWeight.w600,
       ).copyWith(fontSize: 13),
-      unselectedTextStyle: SwiftTypography.subheadline(
+      unselectedTextStyle: AppTypography.subheadline(
         context,
-        color: SwiftColors.labelSecondary(context),
+        color: AppColors.labelSecondary(context),
         weight: FontWeight.w500,
       ).copyWith(fontSize: 13),
     );

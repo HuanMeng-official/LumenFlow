@@ -79,12 +79,12 @@ class _StudioPreviewTabState extends State<StudioPreviewTab> {
       height: 64,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: SwiftColors.fillSoft(context),
+        color: AppColors.fillSoft(context),
       ),
       child: Icon(
         CupertinoIcons.person_fill,
         size: 28,
-        color: SwiftColors.labelTertiary(context),
+        color: AppColors.labelTertiary(context),
       ),
     );
   }
@@ -133,7 +133,7 @@ class _StudioPreviewTabState extends State<StudioPreviewTab> {
                           widget.name.trim().isEmpty
                               ? l10n.studioUnnamedCharacter
                               : widget.name.trim(),
-                          style: SwiftTypography.headline(context).copyWith(
+                          style: AppTypography.headline(context).copyWith(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
                           ),
@@ -141,9 +141,9 @@ class _StudioPreviewTabState extends State<StudioPreviewTab> {
                         const SizedBox(height: 3),
                         Text(
                           '${widget.author.trim().isEmpty ? l10n.studioAnonymousAuthor : widget.author.trim()} · ${widget.version.trim().isEmpty ? 'v1.0' : widget.version.trim()}${widget.language != null ? ' · ${widget.language!.toUpperCase()}' : ''}',
-                          style: SwiftTypography.caption(
+                          style: AppTypography.caption(
                             context,
-                            color: SwiftColors.labelSecondary(context),
+                            color: AppColors.labelSecondary(context),
                           ),
                         ),
                         if (widget.description.trim().isNotEmpty) ...[
@@ -152,9 +152,9 @@ class _StudioPreviewTabState extends State<StudioPreviewTab> {
                             widget.description.trim(),
                             maxLines: 3,
                             overflow: TextOverflow.ellipsis,
-                            style: SwiftTypography.footnote(
+                            style: AppTypography.footnote(
                               context,
-                              color: SwiftColors.labelSecondary(context),
+                              color: AppColors.labelSecondary(context),
                             ),
                           ),
                         ],
@@ -171,16 +171,16 @@ class _StudioPreviewTabState extends State<StudioPreviewTab> {
                                     vertical: 3,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: SwiftColors.accentFill(context),
+                                    color: AppColors.accentFill(context),
                                     borderRadius: BorderRadius.circular(
-                                      SwiftRadius.pill,
+                                      AppRadius.pill,
                                     ),
                                   ),
                                   child: Text(
                                     '#$tag',
-                                    style: SwiftTypography.caption(
+                                    style: AppTypography.caption(
                                       context,
-                                      color: SwiftColors.accent(context),
+                                      color: AppColors.accent(context),
                                     ),
                                   ),
                                 ),
@@ -239,23 +239,23 @@ class _StudioPreviewTabState extends State<StudioPreviewTab> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  SwiftButton(
+                  AppButton(
                     label: widget.isEditingExisting
                         ? l10n.studioPreviewSaveUpdate
                         : l10n.studioPreviewSaveCreate,
                     icon: CupertinoIcons.checkmark_circle_fill,
-                    style: SwiftButtonStyle.filled,
-                    radius: SwiftRadius.pill,
+                    style: AppButtonStyle.filled,
+                    radius: AppRadius.pill,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     onPressed: widget.isSaving ? null : widget.onSaveToLibrary,
                   ),
                   if (widget.isXml) ...[
                     const SizedBox(height: 10),
-                    SwiftButton(
+                    AppButton(
                       label: l10n.studioPreviewExportArchive,
                       icon: CupertinoIcons.share,
-                      style: SwiftButtonStyle.tinted,
-                      radius: SwiftRadius.pill,
+                      style: AppButtonStyle.tinted,
+                      radius: AppRadius.pill,
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       onPressed: widget.isSaving ? null : widget.onExportArchive,
                     ),
@@ -265,25 +265,25 @@ class _StudioPreviewTabState extends State<StudioPreviewTab> {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      SwiftButton(
+                      AppButton(
                         compact: true,
                         label: l10n.studioImportFileAction,
                         icon: CupertinoIcons.folder_open,
-                        style: SwiftButtonStyle.tinted,
-                        radius: SwiftRadius.pill,
+                        style: AppButtonStyle.tinted,
+                        radius: AppRadius.pill,
                         onPressed: widget.isSaving ? null : widget.onImportFile,
                       ),
                       if (widget.isXml)
-                        SwiftButton(
+                        AppButton(
                           compact: true,
                           label: l10n.studioDownloadXml,
                           icon: CupertinoIcons.arrow_down_doc,
-                          style: SwiftButtonStyle.tinted,
-                          radius: SwiftRadius.pill,
+                          style: AppButtonStyle.tinted,
+                          radius: AppRadius.pill,
                           onPressed:
                               widget.isSaving ? null : widget.onDownloadXml,
                         ),
-                      SwiftButton(
+                      AppButton(
                         compact: true,
                         label: _copiedFeedback
                             ? l10n.studioCopied
@@ -291,17 +291,17 @@ class _StudioPreviewTabState extends State<StudioPreviewTab> {
                         icon: _copiedFeedback
                             ? CupertinoIcons.checkmark
                             : CupertinoIcons.doc_on_doc,
-                        style: SwiftButtonStyle.tinted,
-                        radius: SwiftRadius.pill,
+                        style: AppButtonStyle.tinted,
+                        radius: AppRadius.pill,
                         onPressed: _copyContent,
                       ),
-                      SwiftButton(
+                      AppButton(
                         compact: true,
                         label: l10n.studioClearForm,
                         icon: CupertinoIcons.trash,
-                        style: SwiftButtonStyle.tinted,
-                        tintColor: SwiftColors.red(context),
-                        radius: SwiftRadius.pill,
+                        style: AppButtonStyle.tinted,
+                        tintColor: AppColors.red(context),
+                        radius: AppRadius.pill,
                         onPressed: widget.isSaving ? null : widget.onClearForm,
                       ),
                     ],
@@ -316,16 +316,16 @@ class _StudioPreviewTabState extends State<StudioPreviewTab> {
           children: [
             Padding(
               padding: const EdgeInsets.all(10),
-              child: SwiftDisclosureGroup(
+              child: AppDisclosureGroup(
                 isExpanded: _showRaw,
                 onChanged: (v) => setState(() => _showRaw = v),
                 header: Text(
                   _showRaw
                       ? l10n.studioPreviewSourceCollapse
                       : l10n.studioPreviewSourceExpand,
-                  style: SwiftTypography.subheadline(
+                  style: AppTypography.subheadline(
                     context,
-                    color: SwiftColors.accent(context),
+                    color: AppColors.accent(context),
                     weight: FontWeight.w500,
                   ),
                 ),
@@ -333,12 +333,12 @@ class _StudioPreviewTabState extends State<StudioPreviewTab> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: SwiftColors.fillSoft(context),
-                    borderRadius: BorderRadius.circular(SwiftRadius.sm),
+                    color: AppColors.fillSoft(context),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                   child: SelectableText(
                     widget.effectiveContent,
-                    style: SwiftTypography.caption(context).copyWith(
+                    style: AppTypography.caption(context).copyWith(
                       fontFamily: 'monospace',
                       height: 1.45,
                     ),
@@ -360,7 +360,7 @@ class _StudioPreviewTabState extends State<StudioPreviewTab> {
         children: [
           Text(
             label,
-            style: SwiftTypography.subheadline(context),
+            style: AppTypography.subheadline(context),
           ),
           const SizedBox(width: 12),
           Flexible(
@@ -369,9 +369,9 @@ class _StudioPreviewTabState extends State<StudioPreviewTab> {
               textAlign: TextAlign.end,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: SwiftTypography.subheadline(
+              style: AppTypography.subheadline(
                 context,
-                color: SwiftColors.labelSecondary(context),
+                color: AppColors.labelSecondary(context),
               ),
             ),
           ),

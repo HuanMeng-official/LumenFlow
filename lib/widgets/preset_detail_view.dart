@@ -124,7 +124,7 @@ class _PresetDetailViewState extends State<PresetDetailView> {
     }
 
     final topInset = widget.showHeaderActions ? 68.0 : 16.0;
-    final topFadeColor = SwiftColors.isDark(context)
+    final topFadeColor = AppColors.isDark(context)
         ? const Color(0xFF0A0B10)
         : const Color(0xFFF2F4FA);
 
@@ -191,17 +191,17 @@ class _PresetDetailViewState extends State<PresetDetailView> {
     final fontFallback =
         cjkFontFallbackForLocale(Localizations.maybeLocaleOf(context));
 
-    return SwiftGlassLayer(
-      tier: SwiftMaterialTier.elevated,
+    return AppGlassLayer(
+      tier: AppSurfaceTier.elevated,
       showShadow: true,
       child: Row(
         children: [
         Expanded(
           child: Align(
             alignment: Alignment.centerLeft,
-            child: SwiftMaterialSurface(
-              tier: SwiftMaterialTier.elevated,
-              radius: SwiftRadius.pill,
+            child: AppSurface(
+              tier: AppSurfaceTier.elevated,
+              radius: AppRadius.pill,
               showBorder: true,
               showShadow: true,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -227,7 +227,7 @@ class _PresetDetailViewState extends State<PresetDetailView> {
                         fontSize: 14.5,
                         fontWeight: FontWeight.w600,
                         fontFamilyFallback: fontFallback,
-                        color: SwiftColors.label(context),
+                        color: AppColors.label(context),
                       ),
                     ),
                   ),
@@ -238,7 +238,7 @@ class _PresetDetailViewState extends State<PresetDetailView> {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
-                        color: SwiftColors.labelSecondary(context),
+                        color: AppColors.labelSecondary(context),
                       ),
                     ),
                   ],
@@ -252,9 +252,9 @@ class _PresetDetailViewState extends State<PresetDetailView> {
             widget.onDuplicate != null ||
             widget.onExport != null ||
             widget.onDelete != null)
-          SwiftMaterialSurface(
-            tier: SwiftMaterialTier.elevated,
-            radius: SwiftRadius.pill,
+          AppSurface(
+            tier: AppSurfaceTier.elevated,
+            radius: AppRadius.pill,
             showBorder: true,
             showShadow: true,
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
@@ -281,11 +281,11 @@ class _PresetDetailViewState extends State<PresetDetailView> {
                   ),
                 if (widget.onDelete != null) ...[
                   const SizedBox(width: 2),
-                  SwiftButton(
+                  AppButton(
                     label: l10n.delete,
                     compact: true,
-                    radius: SwiftRadius.pill,
-                    style: SwiftButtonStyle.destructive,
+                    radius: AppRadius.pill,
+                    style: AppButtonStyle.destructive,
                     fontSize: 13,
                     onPressed: widget.onDelete,
                   ),
@@ -295,14 +295,14 @@ class _PresetDetailViewState extends State<PresetDetailView> {
           ),
         if (widget.onStartChat != null) ...[
           const SizedBox(width: 8),
-          SwiftButton(
+          AppButton(
             label: l10n.startChat,
             icon: CupertinoIcons.chat_bubble_text_fill,
             iconSize: 13,
             fontSize: 13,
             compact: true,
-            radius: SwiftRadius.pill,
-            style: SwiftButtonStyle.filled,
+            radius: AppRadius.pill,
+            style: AppButtonStyle.filled,
             padding: const EdgeInsets.symmetric(
               horizontal: 15,
               vertical: 9,
@@ -320,12 +320,12 @@ class _PresetDetailViewState extends State<PresetDetailView> {
     required String label,
     required VoidCallback onPressed,
   }) {
-    return SwiftButton(
+    return AppButton(
       label: label,
       compact: true,
-      radius: SwiftRadius.pill,
+      radius: AppRadius.pill,
       fontSize: 13,
-      tintColor: SwiftColors.accent(context),
+      tintColor: AppColors.accent(context),
       onPressed: onPressed,
     );
   }
@@ -360,14 +360,14 @@ class _PresetDetailViewState extends State<PresetDetailView> {
           Positioned(
             right: 12,
             bottom: 12,
-            child: SwiftMaterialSurface(
-              tier: SwiftMaterialTier.elevated,
-              radius: SwiftRadius.pill,
+            child: AppSurface(
+              tier: AppSurfaceTier.elevated,
+              radius: AppRadius.pill,
               showBorder: true,
               showShadow: true,
-              child: SwiftPressable(
+              child: AppPressable(
                 onPressed: () => _showFullIllustration(context, provider),
-                radius: SwiftRadius.pill,
+                radius: AppRadius.pill,
                 pressedScale: 0.90,
                 child: SizedBox(
                   width: 36,
@@ -375,7 +375,7 @@ class _PresetDetailViewState extends State<PresetDetailView> {
                   child: Icon(
                     CupertinoIcons.fullscreen,
                     size: 16.5,
-                    color: SwiftColors.label(context),
+                    color: AppColors.label(context),
                   ),
                 ),
               ),
@@ -384,7 +384,7 @@ class _PresetDetailViewState extends State<PresetDetailView> {
       ],
     );
 
-    final isDark = SwiftColors.isDark(context);
+    final isDark = AppColors.isDark(context);
     /*
      * 立绘框采用零离屏开销的超椭圆表面容器 + RepaintBoundary，避免外层 sidebar 玻璃与
      * 右下角 elevated 全屏液态玻璃胶囊形成双层嵌套 BackdropFilter 导致卡顿。
@@ -392,9 +392,9 @@ class _PresetDetailViewState extends State<PresetDetailView> {
     final panel = RepaintBoundary(
       child: DecoratedBox(
         decoration: ShapeDecoration(
-          color: SwiftColors.surface(context),
+          color: AppColors.surface(context),
           shape: RoundedSuperellipseBorder(
-            borderRadius: BorderRadius.circular(SwiftRadius.lg),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
             side: BorderSide(
               color: isDark
                   ? const Color(0xFFFFFFFF).withValues(alpha: 0.12)
@@ -413,7 +413,7 @@ class _PresetDetailViewState extends State<PresetDetailView> {
               : const [],
         ),
         child: ClipRSuperellipse(
-          borderRadius: BorderRadius.circular(SwiftRadius.lg),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           child: innerStack,
         ),
       ),
@@ -471,7 +471,7 @@ class _PresetDetailViewState extends State<PresetDetailView> {
       pageBuilder: (dialogContext, _, _) {
         return SizedBox.expand(
           child: DecoratedBox(
-            decoration: SwiftColors.atmosphericDecoration(dialogContext),
+            decoration: AppColors.atmosphericDecoration(dialogContext),
             child: Stack(
               children: [
                 Positioned.fill(
@@ -487,14 +487,14 @@ class _PresetDetailViewState extends State<PresetDetailView> {
                 Positioned(
                   top: MediaQuery.paddingOf(dialogContext).top + 14,
                   right: 18,
-                  child: SwiftMaterialSurface(
-                    tier: SwiftMaterialTier.elevated,
-                    radius: SwiftRadius.pill,
+                  child: AppSurface(
+                    tier: AppSurfaceTier.elevated,
+                    radius: AppRadius.pill,
                     showBorder: true,
                     showShadow: true,
-                    child: SwiftPressable(
+                    child: AppPressable(
                       onPressed: () => Navigator.of(dialogContext).pop(),
-                      radius: SwiftRadius.pill,
+                      radius: AppRadius.pill,
                       pressedScale: 0.90,
                       child: SizedBox(
                         width: 40,
@@ -502,7 +502,7 @@ class _PresetDetailViewState extends State<PresetDetailView> {
                         child: Icon(
                           CupertinoIcons.xmark,
                           size: 18,
-                          color: SwiftColors.label(dialogContext),
+                          color: AppColors.label(dialogContext),
                         ),
                       ),
                     ),
@@ -567,20 +567,20 @@ class _PresetDetailViewState extends State<PresetDetailView> {
           ),
         ],
         const SizedBox(height: 18),
-        SwiftSegmentedControl<int>(
+        AppSegmentedControl<int>(
           selected: _tabIndex,
           height: 36,
-          radius: SwiftRadius.pill,
+          radius: AppRadius.pill,
           items: [
-            SwiftSegmentItem(value: 0, label: l10n.presetOverview),
-            SwiftSegmentItem(value: 1, label: l10n.worldInfo),
-            SwiftSegmentItem(value: 2, label: l10n.worldInfoTriggerTest),
+            AppSegmentItem(value: 0, label: l10n.presetOverview),
+            AppSegmentItem(value: 1, label: l10n.worldInfo),
+            AppSegmentItem(value: 2, label: l10n.worldInfoTriggerTest),
           ],
           onChanged: (value) => setState(() => _tabIndex = value),
         ),
         const SizedBox(height: 16),
         AnimatedSwitcher(
-          duration: SwiftMotion.reduced(context)
+          duration: AppMotion.reduced(context)
               ? Duration.zero
               : const Duration(milliseconds: 180),
           child: KeyedSubtree(
@@ -644,8 +644,8 @@ class _PresetDetailViewState extends State<PresetDetailView> {
         ),
     ];
 
-    return SwiftCard(
-      radius: SwiftRadius.md,
+    return AppCard(
+      radius: AppRadius.md,
       child: Column(
         children: [
           for (var i = 0; i < rows.length; i++) ...[
@@ -690,8 +690,8 @@ class _PresetDetailViewState extends State<PresetDetailView> {
     AppLocalizations l10n,
     List<String> fallback,
   ) {
-    return SwiftCard(
-      radius: SwiftRadius.md,
+    return AppCard(
+      radius: AppRadius.md,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       child: Row(
         children: [
@@ -706,7 +706,7 @@ class _PresetDetailViewState extends State<PresetDetailView> {
             ),
           ),
           const SizedBox(width: 12),
-          SwiftToggle(
+          AppToggle(
             value: _revealSpoilers,
             onChanged: (value) => setState(() {
               _revealSpoilers = value;
@@ -751,8 +751,8 @@ class _PresetDetailViewState extends State<PresetDetailView> {
         ? growth.stages
         : <GrowthStage>[growth.initialStage];
 
-    return SwiftCard(
-      radius: SwiftRadius.md,
+    return AppCard(
+      radius: AppRadius.md,
       padding: const EdgeInsets.all(14),
       child: SizedBox(
         width: double.infinity,
@@ -1093,11 +1093,11 @@ class _PresetDetailPageState extends State<PresetDetailPage> {
 
   Future<void> _showMoreMenu() async {
     final l10n = AppLocalizations.of(context)!;
-    await showSwiftActionSheet<void>(
+    await showAppActionSheet<void>(
       context: context,
       actions: [
         if (_preset.isUserPreset && widget.onEdit != null)
-          SwiftActionSheetAction(
+          AppActionSheetAction(
             label: l10n.editPreset,
             onPressed: () {
               Navigator.pop(context);
@@ -1105,7 +1105,7 @@ class _PresetDetailPageState extends State<PresetDetailPage> {
             },
           ),
         if (widget.onDuplicate != null)
-          SwiftActionSheetAction(
+          AppActionSheetAction(
             label: l10n.presetDuplicate,
             onPressed: () {
               Navigator.pop(context);
@@ -1113,7 +1113,7 @@ class _PresetDetailPageState extends State<PresetDetailPage> {
             },
           ),
         if (widget.onExport != null)
-          SwiftActionSheetAction(
+          AppActionSheetAction(
             label: l10n.presetExport,
             onPressed: () {
               Navigator.pop(context);
@@ -1121,7 +1121,7 @@ class _PresetDetailPageState extends State<PresetDetailPage> {
             },
           ),
         if (_preset.isUserPreset && widget.onDelete != null)
-          SwiftActionSheetAction(
+          AppActionSheetAction(
             label: l10n.delete,
             isDestructive: true,
             onPressed: () async {
@@ -1142,8 +1142,8 @@ class _PresetDetailPageState extends State<PresetDetailPage> {
     final l10n = AppLocalizations.of(context)!;
 
     return CupertinoPageScaffold(
-      backgroundColor: SwiftColors.canvas(context),
-      navigationBar: buildSwiftNavigationBar(
+      backgroundColor: AppColors.canvas(context),
+      navigationBar: buildAppNavigationBar(
         context,
         previousPageTitle: l10n.characters,
         middle: Text(
@@ -1151,16 +1151,16 @@ class _PresetDetailPageState extends State<PresetDetailPage> {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        trailing: SwiftButton(
+        trailing: AppButton(
           icon: CupertinoIcons.ellipsis,
           iconSize: 18,
           compact: true,
-          tintColor: SwiftColors.labelSecondary(context),
+          tintColor: AppColors.labelSecondary(context),
           onPressed: _showMoreMenu,
         ),
       ),
       child: DecoratedBox(
-        decoration: SwiftColors.atmosphericDecoration(context),
+        decoration: AppColors.atmosphericDecoration(context),
         child: Builder(
           builder: (innerContext) {
             final mq = MediaQuery.of(innerContext);
@@ -1194,10 +1194,10 @@ class _PresetDetailPageState extends State<PresetDetailPage> {
                         padding: const EdgeInsets.only(bottom: 12),
                         child: DecoratedBox(
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(SwiftRadius.pill),
+                            borderRadius: BorderRadius.circular(AppRadius.pill),
                             boxShadow: [
                               BoxShadow(
-                                color: SwiftColors.accent(context)
+                                color: AppColors.accent(context)
                                     .withValues(alpha: 0.28),
                                 blurRadius: 16,
                                 offset: const Offset(0, 6),
@@ -1206,11 +1206,11 @@ class _PresetDetailPageState extends State<PresetDetailPage> {
                           ),
                           child: SizedBox(
                             width: double.infinity,
-                            child: SwiftButton(
+                            child: AppButton(
                               label: l10n.startChat,
                               icon: CupertinoIcons.chat_bubble_text_fill,
-                              style: SwiftButtonStyle.filled,
-                              radius: SwiftRadius.pill,
+                              style: AppButtonStyle.filled,
+                              radius: AppRadius.pill,
                               enableHaptic: true,
                               padding: const EdgeInsets.symmetric(vertical: 13),
                               onPressed: () {

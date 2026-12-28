@@ -91,7 +91,7 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
     final rootNavigator = Navigator.of(context, rootNavigator: true);
     final dialogContext = rootNavigator.context;
     final l10n = AppLocalizations.of(context)!;
-    final openNow = await showSwiftAlertDialog<bool>(
+    final openNow = await showAppAlertDialog<bool>(
       context: dialogContext,
       title: l10n.phoneLinkHandoffReceivedTitle,
       message: l10n.phoneLinkHandoffReceivedMessage(
@@ -99,11 +99,11 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
         event.title,
       ),
       actions: [
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.cancel,
           onPressed: () => rootNavigator.pop(false),
         ),
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.phoneLinkHandoffOpenNow,
           isDefault: true,
           onPressed: () => rootNavigator.pop(true),
@@ -160,8 +160,8 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
     setState(() => _sidebarOpen = !_sidebarOpen);
     _sidebarController.animateSpringTo(
       _sidebarOpen ? 1.0 : 0.0,
-      spring: SwiftSpring.smooth,
-      reducedMotion: SwiftMotion.reduced(context),
+      spring: AppSpring.smooth,
+      reducedMotion: AppMotion.reduced(context),
     );
   }
 
@@ -261,7 +261,7 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
   Future<void> _openSettings({
     DesktopSettingsCategory initialCategory = DesktopSettingsCategory.providers,
   }) async {
-    await showSwiftModalWindow<void>(
+    await showAppModalWindow<void>(
       context: context,
       maxWidth: 940,
       maxHeight: 660,
@@ -290,18 +290,18 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
-                color: SwiftColors.hairline(context),
+                color: AppColors.hairline(context),
                 width: 0.5,
               ),
             ),
           ),
           child: Row(
             children: [
-              SwiftButton(
+              AppButton(
                 icon: CupertinoIcons.sidebar_left,
                 iconSize: 16.5,
                 compact: true,
-                tintColor: SwiftColors.labelSecondary(context),
+                tintColor: AppColors.labelSecondary(context),
                 onPressed: _toggleSidebar,
               ),
               const SizedBox(width: 6),
@@ -310,44 +310,44 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
                   'LumenFlow',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: SwiftTypography.headline(context).copyWith(
+                  style: AppTypography.headline(context).copyWith(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
               if (_sidebarTab == 0) ...[
-                SwiftButton(
+                AppButton(
                   icon: CupertinoIcons.folder_open,
                   iconSize: 16,
                   compact: true,
-                  tintColor: SwiftColors.labelSecondary(context),
+                  tintColor: AppColors.labelSecondary(context),
                   onPressed: () =>
                       _conversationListController.importConversation(),
                 ),
                 const SizedBox(width: 2),
-                SwiftButton(
+                AppButton(
                   icon: CupertinoIcons.square_pencil,
                   iconSize: 17,
                   compact: true,
-                  tintColor: SwiftColors.accent(context),
+                  tintColor: AppColors.accent(context),
                   onPressed: () =>
                       _conversationListController.createNewConversation(),
                 ),
               ] else ...[
-                SwiftButton(
+                AppButton(
                   icon: CupertinoIcons.folder_open,
                   iconSize: 16,
                   compact: true,
-                  tintColor: SwiftColors.labelSecondary(context),
+                  tintColor: AppColors.labelSecondary(context),
                   onPressed: _importPreset,
                 ),
                 const SizedBox(width: 2),
-                SwiftButton(
+                AppButton(
                   icon: CupertinoIcons.square_pencil,
                   iconSize: 17,
                   compact: true,
-                  tintColor: SwiftColors.accent(context),
+                  tintColor: AppColors.accent(context),
                   onPressed: _createCharacterCard,
                 ),
               ],
@@ -356,16 +356,16 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(10, 10, 10, 4),
-          child: SwiftSegmentedControl<int>(
+          child: AppSegmentedControl<int>(
             selected: _sidebarTab,
             height: 34,
-            radius: SwiftRadius.pill,
+            radius: AppRadius.pill,
             items: [
-              SwiftSegmentItem(
+              AppSegmentItem(
                 value: 0,
                 label: l10n.conversations,
               ),
-              SwiftSegmentItem(
+              AppSegmentItem(
                 value: 1,
                 label: l10n.characters,
               ),
@@ -383,14 +383,14 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
   }
 
   Widget _buildPresetMainStage(BuildContext context, AppLocalizations l10n) {
-    final stageBackdrop = SwiftColors.atmosphericDecoration(context);
+    final stageBackdrop = AppColors.atmosphericDecoration(context);
     final leadingToggle = _sidebarOpen
         ? null
-        : SwiftButton(
+        : AppButton(
             icon: CupertinoIcons.sidebar_left,
             iconSize: 16.5,
             compact: true,
-            tintColor: SwiftColors.labelSecondary(context),
+            tintColor: AppColors.labelSecondary(context),
             onPressed: _toggleSidebar,
           );
 
@@ -407,22 +407,22 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
                   Icon(
                     CupertinoIcons.person_2,
                     size: 48,
-                    color: SwiftColors.labelTertiary(context),
+                    color: AppColors.labelTertiary(context),
                   ),
                   const SizedBox(height: 12),
                   Text(
                     l10n.noPresetsAvailable,
-                    style: SwiftTypography.subheadline(
+                    style: AppTypography.subheadline(
                       context,
-                      color: SwiftColors.labelSecondary(context),
+                      color: AppColors.labelSecondary(context),
                     ),
                   ),
                   const SizedBox(height: 16),
-                  SwiftButton(
+                  AppButton(
                     label: l10n.importButton,
                     icon: CupertinoIcons.plus,
-                    style: SwiftButtonStyle.filled,
-                    radius: SwiftRadius.pill,
+                    style: AppButtonStyle.filled,
+                    radius: AppRadius.pill,
                     onPressed: _importPreset,
                   ),
                 ],
@@ -432,9 +432,9 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
               Positioned(
                 top: 10,
                 left: 16,
-                child: SwiftMaterialSurface(
-                  tier: SwiftMaterialTier.elevated,
-                  radius: SwiftRadius.pill,
+                child: AppSurface(
+                  tier: AppSurfaceTier.elevated,
+                  radius: AppRadius.pill,
                   showBorder: true,
                   showShadow: true,
                   padding: const EdgeInsets.all(4),
@@ -491,12 +491,12 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
       width: _sidebarWidth + 14,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(10, 10, 4, 10),
-        child: SwiftMaterialSurface(
-          tier: SwiftMaterialTier.sidebar,
-          radius: SwiftRadius.lg,
+        child: AppSurface(
+          tier: AppSurfaceTier.sidebar,
+          radius: AppRadius.lg,
           showBorder: true,
           showShadow: true,
-          child: SwiftGlassScope(
+          child: AppGlassScope(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -545,7 +545,7 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
     );
 
     return DecoratedBox(
-      decoration: SwiftColors.atmosphericDecoration(context),
+      decoration: AppColors.atmosphericDecoration(context),
       child: Row(
         children: [
           AnimatedBuilder(
@@ -585,11 +585,11 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
                           controller: _chatController,
                           leadingDesktopWidget: _sidebarOpen
                               ? null
-                              : SwiftButton(
+                              : AppButton(
                                   icon: CupertinoIcons.sidebar_left,
                                   iconSize: 16.5,
                                   compact: true,
-                                  tintColor: SwiftColors.labelSecondary(
+                                  tintColor: AppColors.labelSecondary(
                                     context,
                                   ),
                                   onPressed: _toggleSidebar,

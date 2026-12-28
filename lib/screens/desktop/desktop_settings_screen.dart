@@ -41,7 +41,7 @@ class _SettingsNavItem {
 class DesktopSettingsScreen extends StatefulWidget {
   final DesktopSettingsCategory initialCategory;
 
-  /// 是否以内嵌于 showSwiftModalWindow 模态窗口的方式展示。
+  /// 是否以内嵌于 showAppModalWindow 模态窗口的方式展示。
   final bool inModal;
 
   const DesktopSettingsScreen({
@@ -163,8 +163,8 @@ class _DesktopSettingsScreenState extends State<DesktopSettingsScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final items = _buildNavItems(l10n);
-    final reduced = SwiftMotion.reduced(context);
-    final isDark = SwiftColors.isDark(context);
+    final reduced = AppMotion.reduced(context);
+    final isDark = AppColors.isDark(context);
 
     final sidebarInner = SafeArea(
       right: false,
@@ -183,11 +183,11 @@ class _DesktopSettingsScreenState extends State<DesktopSettingsScreen> {
             child: Row(
               children: [
                 if (!widget.inModal) ...[
-                  SwiftButton(
+                  AppButton(
                     icon: CupertinoIcons.back,
                     iconSize: 18,
                     compact: true,
-                    tintColor: SwiftColors.accent(context),
+                    tintColor: AppColors.accent(context),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                   const SizedBox(width: 4),
@@ -195,7 +195,7 @@ class _DesktopSettingsScreenState extends State<DesktopSettingsScreen> {
                 Expanded(
                   child: Text(
                     l10n.settings,
-                    style: SwiftTypography.title2(context).copyWith(
+                    style: AppTypography.title2(context).copyWith(
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
                       letterSpacing: -0.4,
@@ -253,7 +253,7 @@ class _DesktopSettingsScreenState extends State<DesktopSettingsScreen> {
                               ),
                               child: SizedBox(
                                 height: itemHeight,
-                                child: SwiftPressable(
+                                child: AppPressable(
                                   onPressed: () {
                                     if (_selected != items[i].category) {
                                       setState(
@@ -261,7 +261,7 @@ class _DesktopSettingsScreenState extends State<DesktopSettingsScreen> {
                                       );
                                     }
                                   },
-                                  radius: SwiftRadius.pill,
+                                  radius: AppRadius.pill,
                                   pressedScale: 0.98,
                                   backgroundColor: CupertinoColors.transparent,
                                   hoverColor: items[i].category == _selected
@@ -275,7 +275,7 @@ class _DesktopSettingsScreenState extends State<DesktopSettingsScreen> {
                                       Container(
                                         width: 26,
                                         height: 26,
-                                        decoration: SwiftShape.decoration(
+                                        decoration: AppShape.decoration(
                                           radius: 7.5,
                                           color: items[i].badgeColor,
                                           shadows: [
@@ -299,9 +299,9 @@ class _DesktopSettingsScreenState extends State<DesktopSettingsScreen> {
                                           items[i].label,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: SwiftTypography.subheadline(
+                                          style: AppTypography.subheadline(
                                             context,
-                                            color: SwiftColors.label(context),
+                                            color: AppColors.label(context),
                                             weight:
                                                 items[i].category == _selected
                                                     ? FontWeight.w600
@@ -346,21 +346,21 @@ class _DesktopSettingsScreenState extends State<DesktopSettingsScreen> {
         else
           Container(
             width: 228,
-            color: SwiftColors.sidebarOpaque(context),
+            color: AppColors.sidebarOpaque(context),
             child: sidebarInner,
           ),
         Container(
           width: 0.5,
-          color: SwiftColors.hairline(context),
+          color: AppColors.hairline(context),
         ),
         Expanded(
-          child: SwiftGlassScope(
+          child: AppGlassScope(
             enabled: false,
             child: ColoredBox(
-              color: SwiftColors.groupedCanvas(context),
+              color: AppColors.groupedCanvas(context),
               child: AnimatedSwitcher(
                 duration: reduced
-                    ? SwiftMotion.reducedDuration
+                    ? AppMotion.reducedDuration
                     : const Duration(milliseconds: 200),
                 switchInCurve: Curves.easeOutCubic,
                 switchOutCurve: Curves.easeIn,
@@ -383,7 +383,7 @@ class _DesktopSettingsScreenState extends State<DesktopSettingsScreen> {
     }
 
     return CupertinoPageScaffold(
-      backgroundColor: SwiftColors.groupedCanvas(context),
+      backgroundColor: AppColors.groupedCanvas(context),
       child: body,
     );
   }

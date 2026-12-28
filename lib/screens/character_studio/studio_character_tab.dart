@@ -218,26 +218,26 @@ class _StudioCharacterTabState extends State<StudioCharacterTab> {
         children: [
           Text(
             label,
-            style: SwiftTypography.footnote(
+            style: AppTypography.footnote(
               context,
-              color: SwiftColors.labelSecondary(context),
+              color: AppColors.labelSecondary(context),
             ).copyWith(fontWeight: FontWeight.w500),
           ),
           const SizedBox(height: 6),
-          SwiftTextField(
+          AppTextField(
             controller: controller,
             placeholder: placeholder,
             minLines: minLines,
             maxLines: maxLines,
             radius: 12,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            style: SwiftTypography.body(context).copyWith(
+            style: AppTypography.body(context).copyWith(
               fontSize: monospace ? 13 : 14.5,
               fontFamily: monospace ? 'monospace' : null,
             ),
-            placeholderStyle: SwiftTypography.body(
+            placeholderStyle: AppTypography.body(
               context,
-              color: SwiftColors.labelTertiary(context),
+              color: AppColors.labelTertiary(context),
             ).copyWith(fontSize: 14),
             onChanged: onChanged ?? (_) => _emitFields(),
           ),
@@ -262,13 +262,13 @@ class _StudioCharacterTabState extends State<StudioCharacterTab> {
               child: Row(
                 children: [
                   Expanded(
-                    child: SwiftSegmentedControl<bool>(
+                    child: AppSegmentedControl<bool>(
                       items: [
-                        SwiftSegmentItem(
+                        AppSegmentItem(
                           value: false,
                           label: l10n.studioModeStructured,
                         ),
-                        SwiftSegmentItem(value: true, label: l10n.studioModeRaw),
+                        AppSegmentItem(value: true, label: l10n.studioModeRaw),
                       ],
                       selected: widget.rawMode,
                       onChanged: widget.onRawModeChanged,
@@ -281,16 +281,16 @@ class _StudioCharacterTabState extends State<StudioCharacterTab> {
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      color: SwiftColors.accentFill(context),
-                      borderRadius: BorderRadius.circular(SwiftRadius.pill),
+                      color: AppColors.accentFill(context),
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
                     ),
                     child: ValueListenableBuilder<int>(
                       valueListenable: _tokenCountNotifier,
                       builder: (context, tokens, _) => Text(
                         '~$tokens tokens',
-                        style: SwiftTypography.caption(
+                        style: AppTypography.caption(
                           context,
-                          color: SwiftColors.accent(context),
+                          color: AppColors.accent(context),
                           tabularFigures: true,
                         ).copyWith(fontWeight: FontWeight.w600),
                       ),
@@ -419,16 +419,16 @@ class _StudioCharacterTabState extends State<StudioCharacterTab> {
             children: [
               Padding(
                 padding: const EdgeInsets.all(8),
-                child: SwiftDisclosureGroup(
+                child: AppDisclosureGroup(
                   isExpanded: _advancedExpanded,
                   onChanged: (v) => setState(() => _advancedExpanded = v),
                   header: Text(
                     _advancedExpanded
                         ? l10n.studioAdvancedCollapse
                         : l10n.studioAdvancedExpand,
-                    style: SwiftTypography.subheadline(
+                    style: AppTypography.subheadline(
                       context,
-                      color: SwiftColors.accent(context),
+                      color: AppColors.accent(context),
                       weight: FontWeight.w500,
                     ),
                   ),

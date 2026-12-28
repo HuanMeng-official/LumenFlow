@@ -25,23 +25,23 @@ class SettingsActionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final isEnabled = onTap != null;
     final accentColor = isDestructive
-        ? SwiftColors.red(context)
+        ? AppColors.red(context)
         : (isEnabled
-            ? SwiftColors.accent(context)
-            : SwiftColors.labelTertiary(context));
+            ? AppColors.accent(context)
+            : AppColors.labelTertiary(context));
     final titleColor = isDestructive
-        ? SwiftColors.red(context)
+        ? AppColors.red(context)
         : (isEnabled
-            ? SwiftColors.label(context)
-            : SwiftColors.labelTertiary(context));
+            ? AppColors.label(context)
+            : AppColors.labelTertiary(context));
 
-    return SwiftPressable(
+    return AppPressable(
       onPressed: onTap,
       pressedScale: 0.992,
       radius: 0,
       enableHaptic: true,
       hoverColor: isDestructive
-          ? SwiftColors.red(context).withValues(alpha: 0.08)
+          ? AppColors.red(context).withValues(alpha: 0.08)
           : null,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
@@ -54,18 +54,18 @@ class SettingsActionTile extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: SwiftTypography.body(context, color: titleColor)
+                  style: AppTypography.body(context, color: titleColor)
                       .copyWith(fontSize: 15.5, height: 1.32),
                 ),
                 if (subtitle != null) ...[
                   const SizedBox(height: 2),
                   Text(
                     subtitle!,
-                    style: SwiftTypography.footnote(
+                    style: AppTypography.footnote(
                       context,
                       color: isEnabled
-                          ? SwiftColors.labelSecondary(context)
-                          : SwiftColors.labelTertiary(context),
+                          ? AppColors.labelSecondary(context)
+                          : AppColors.labelTertiary(context),
                     ).copyWith(fontSize: 12.5),
                   ),
                 ],
@@ -77,7 +77,7 @@ class SettingsActionTile extends StatelessWidget {
               Icon(
                 CupertinoIcons.chevron_right,
                 size: 15,
-                color: SwiftColors.labelTertiary(context),
+                color: AppColors.labelTertiary(context),
               ),
         ],
       ),

@@ -16,7 +16,7 @@ import 'settings_screen.dart';
 
 /// 移动端三栏底部 Tab 根外壳（对话 · 角色 · 设置）。
 ///
-/// 采用半透明磨砂 SwiftTabBar + SwiftSpring.bouncy 图标轻弹与触觉反馈，
+/// 采用半透明磨砂 AppTabBar + AppSpring.bouncy 图标轻弹与触觉反馈，
 /// 列表滚动可自然透出底栏下方；进入聊天线程后推入根导航栈自动隐藏底部 Tab 栏。
 class MobileHomeShell extends StatefulWidget {
   const MobileHomeShell({super.key, this.conversationService});
@@ -79,7 +79,7 @@ class _MobileHomeShellState extends State<MobileHomeShell>
     final rootNavigator = Navigator.of(context, rootNavigator: true);
     final dialogContext = rootNavigator.context;
     final l10n = AppLocalizations.of(context)!;
-    final openNow = await showSwiftAlertDialog<bool>(
+    final openNow = await showAppAlertDialog<bool>(
       context: dialogContext,
       title: l10n.phoneLinkHandoffReceivedTitle,
       message: l10n.phoneLinkHandoffReceivedMessage(
@@ -87,11 +87,11 @@ class _MobileHomeShellState extends State<MobileHomeShell>
         event.title,
       ),
       actions: [
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.cancel,
           onPressed: () => rootNavigator.pop(false),
         ),
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.phoneLinkHandoffOpenNow,
           isDefault: true,
           onPressed: () => rootNavigator.pop(true),
@@ -235,7 +235,7 @@ class _MobileHomeShellState extends State<MobileHomeShell>
     );
 
     return ColoredBox(
-      color: SwiftColors.canvas(context),
+      color: AppColors.canvas(context),
       child: Stack(
         children: [
           Positioned.fill(
@@ -291,7 +291,7 @@ class _MobileHomeShellState extends State<MobileHomeShell>
             left: 0,
             right: 0,
             bottom: 0,
-            child: SwiftTabBar(
+            child: AppTabBar(
               currentIndex: _currentIndex,
               onTap: (index) {
                 if (_currentIndex != index) {
@@ -302,17 +302,17 @@ class _MobileHomeShellState extends State<MobileHomeShell>
                 }
               },
               items: [
-                SwiftTabItem(
+                AppTabItem(
                   icon: CupertinoIcons.chat_bubble_2,
                   activeIcon: CupertinoIcons.chat_bubble_2_fill,
                   label: l10n.conversations,
                 ),
-                SwiftTabItem(
+                AppTabItem(
                   icon: CupertinoIcons.person_2,
                   activeIcon: CupertinoIcons.person_2_fill,
                   label: l10n.characters,
                 ),
-                SwiftTabItem(
+                AppTabItem(
                   icon: CupertinoIcons.gear_alt,
                   activeIcon: CupertinoIcons.gear_alt_fill,
                   label: l10n.settings,

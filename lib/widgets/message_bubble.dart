@@ -124,18 +124,18 @@ class _MessageBubbleState extends State<MessageBubble>
       await Clipboard.setData(ClipboardData(text: textToCopy));
 
       if (mounted) {
-        showSwiftToast(
+        showAppToast(
           context,
           message: l10n.copySuccess,
-          tone: SwiftToastTone.success,
+          tone: AppToastTone.success,
         );
       }
     } catch (error) {
       if (mounted) {
-        showSwiftToast(
+        showAppToast(
           context,
           message: l10n.copyError(error.toString()),
-          tone: SwiftToastTone.error,
+          tone: AppToastTone.error,
           duration: const Duration(milliseconds: 2600),
         );
       }
@@ -162,10 +162,10 @@ class _MessageBubbleState extends State<MessageBubble>
       await showVoiceModelMissingDialog(context, missingSpec: e.spec);
     } catch (e) {
       if (!mounted) return;
-      showSwiftToast(
+      showAppToast(
         context,
         message: e.toString(),
-        tone: SwiftToastTone.error,
+        tone: AppToastTone.error,
       );
     }
   }
@@ -204,13 +204,13 @@ class _MessageBubbleState extends State<MessageBubble>
         final isSynthesizing =
             isActive && state.phase == VoicePlaybackPhase.synthesizing;
         final color = isActive
-            ? SwiftColors.accent(context)
-            : SwiftColors.labelSecondary(context);
+            ? AppColors.accent(context)
+            : AppColors.labelSecondary(context);
 
         return Semantics(
           button: true,
           label: isActive ? l10n.voiceStopReading : l10n.voiceReadAloud,
-          child: SwiftPressable(
+          child: AppPressable(
             onPressed: _toggleReadAloud,
             pressedScale: 0.90,
             radius: 6,
@@ -274,9 +274,9 @@ class _MessageBubbleState extends State<MessageBubble>
   Widget _buildMessageOptionsButton() {
     final color = widget.message.isUser
         ? CupertinoColors.white.withValues(alpha: 0.85)
-        : SwiftColors.labelSecondary(context);
+        : AppColors.labelSecondary(context);
 
-    return SwiftPressable(
+    return AppPressable(
       onPressed: _showMessageMenu,
       pressedScale: 0.90,
       radius: 6,
@@ -300,7 +300,7 @@ class _MessageBubbleState extends State<MessageBubble>
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: SwiftDisclosureGroup(
+      child: AppDisclosureGroup(
         isExpanded: _isReasoningExpanded,
         onChanged: (expanded) {
           setState(() {
@@ -309,14 +309,14 @@ class _MessageBubbleState extends State<MessageBubble>
           });
           updateKeepAlive();
         },
-        radius: SwiftRadius.md,
+        radius: AppRadius.md,
         header: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               hasReasoning ? CupertinoIcons.lightbulb : CupertinoIcons.wrench,
               size: 14.5,
-              color: SwiftColors.accent(context),
+              color: AppColors.accent(context),
             ),
             const SizedBox(width: 6),
             Flexible(
@@ -330,16 +330,16 @@ class _MessageBubbleState extends State<MessageBubble>
                     : l10n.toolCallsLabel,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: SwiftTypography.subheadline(
+                style: AppTypography.subheadline(
                   context,
-                  color: SwiftColors.labelSecondary(context),
+                  color: AppColors.labelSecondary(context),
                   weight: FontWeight.w500,
                 ),
               ),
             ),
             if (hasRunningToolCalls || isActivelyReasoning) ...[
               const SizedBox(width: 8),
-              const SwiftLoadingIndicator(
+              const AppLoadingIndicator(
                 size: 12,
                 strokeWidth: 1.8,
               ),
@@ -371,7 +371,7 @@ class _MessageBubbleState extends State<MessageBubble>
                 decoration: BoxDecoration(
                   border: Border(
                     left: BorderSide(
-                      color: SwiftColors.hairline(context),
+                      color: AppColors.hairline(context),
                       width: 1.5,
                     ),
                   ),
@@ -513,7 +513,7 @@ class _MessageBubbleState extends State<MessageBubble>
 
     final selectionColor = widget.message.isUser
         ? CupertinoColors.white.withValues(alpha: 0.4)
-        : SwiftColors.accent(context).withValues(alpha: 0.35);
+        : AppColors.accent(context).withValues(alpha: 0.35);
 
     return Center(
       child: ConstrainedBox(
@@ -567,15 +567,15 @@ class _MessageBubbleState extends State<MessageBubble>
                                     )
                                   : EdgeInsets.zero,
                               decoration: widget.message.isUser
-                                  ? SwiftShape.decoration(
+                                  ? AppShape.decoration(
                                       radius: AppTokens.radiusBubble,
                                       gradient: LinearGradient(
                                         begin: Alignment.topCenter,
                                         end: Alignment.bottomCenter,
                                         colors: [
-                                          SwiftColors.accent(context),
+                                          AppColors.accent(context),
                                           Color.lerp(
-                                            SwiftColors.accent(context),
+                                            AppColors.accent(context),
                                             const Color(0xFF000000),
                                             0.16,
                                           )!,
@@ -583,7 +583,7 @@ class _MessageBubbleState extends State<MessageBubble>
                                       ),
                                       shadows: [
                                         BoxShadow(
-                                          color: SwiftColors.accent(context)
+                                          color: AppColors.accent(context)
                                               .withValues(alpha: 0.22),
                                           blurRadius: 12,
                                           offset: const Offset(0, 4),

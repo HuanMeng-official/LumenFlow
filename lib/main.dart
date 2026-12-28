@@ -71,11 +71,11 @@ void main() async {
   }
 
   runApp(
-    SwiftGlassQualityScope(
+    AppGlassQualityScope(
       child: LiquidGlassWidgets.wrap(
         theme: const GlassThemeData.ios27(),
         /*
-         * Windows / Linux 的质量分级由 SwiftGlassQualityScope 与外观设置中的
+         * Windows / Linux 的质量分级由 AppGlassQualityScope 与外观设置中的
          * 「高级 3D 液态玻璃折射」开关控制，避免 GlassAdaptiveScope 静态锁死 standard。
          */
         adaptiveQuality: !isDesktopAngleGlassPlatform,

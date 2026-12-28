@@ -81,15 +81,15 @@ class TypingIndicator extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Row(
             children: [
-              SwiftMaterialSurface(
-                tier: SwiftMaterialTier.thin,
-                radius: SwiftRadius.pill,
+              AppSurface(
+                tier: AppSurfaceTier.thin,
+                radius: AppRadius.pill,
                 showBorder: true,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 10,
                 ),
-                child: const SwiftLoadingIndicator(size: 16, strokeWidth: 2.2),
+                child: const AppLoadingIndicator(size: 16, strokeWidth: 2.2),
               ),
             ],
           ),

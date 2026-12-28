@@ -286,12 +286,12 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
   Future<void> _showDialog(String title, String message) async {
     if (!mounted) return;
     final l10n = AppLocalizations.of(context)!;
-    await showSwiftAlertDialog<void>(
+    await showAppAlertDialog<void>(
       context: context,
       title: title,
       message: message,
       actions: [
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.ok,
           isDefault: true,
           onPressed: () => Navigator.pop(context),
@@ -457,18 +457,18 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
       children: [
         Text(
           label,
-          style: SwiftTypography.caption(
+          style: AppTypography.caption(
             context,
-            color: SwiftColors.labelSecondary(context),
+            color: AppColors.labelSecondary(context),
           ),
         ),
         const SizedBox(height: 4),
-        SwiftTextField(
+        AppTextField(
           controller: controller,
           keyboardType: TextInputType.number,
           radius: 10,
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          style: SwiftTypography.body(context).copyWith(fontSize: 13.5),
+          style: AppTypography.body(context).copyWith(fontSize: 13.5),
           onChanged: (_) => _emitSettings(),
         ),
       ],
@@ -512,29 +512,29 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  SwiftButton(
+                  AppButton(
                     compact: true,
                     label: l10n.studioWorldInfoImportJson,
                     icon: CupertinoIcons.folder_open,
-                    style: SwiftButtonStyle.tinted,
-                    radius: SwiftRadius.pill,
+                    style: AppButtonStyle.tinted,
+                    radius: AppRadius.pill,
                     onPressed: () => _importWorldInfoJson(merge: false),
                   ),
                   if (widget.enabled) ...[
-                    SwiftButton(
+                    AppButton(
                       compact: true,
                       label: l10n.studioWiMerge,
                       icon: CupertinoIcons.plus_square_on_square,
-                      style: SwiftButtonStyle.tinted,
-                      radius: SwiftRadius.pill,
+                      style: AppButtonStyle.tinted,
+                      radius: AppRadius.pill,
                       onPressed: () => _importWorldInfoJson(merge: true),
                     ),
-                    SwiftButton(
+                    AppButton(
                       compact: true,
                       label: l10n.studioWorldInfoExportJson,
                       icon: CupertinoIcons.share,
-                      style: SwiftButtonStyle.tinted,
-                      radius: SwiftRadius.pill,
+                      style: AppButtonStyle.tinted,
+                      radius: AppRadius.pill,
                       onPressed: _exportWorldInfoJson,
                     ),
                   ],
@@ -554,13 +554,13 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
                   children: [
                     Text(
                       l10n.studioWorldInfoNameLabel,
-                      style: SwiftTypography.footnote(
+                      style: AppTypography.footnote(
                         context,
-                        color: SwiftColors.labelSecondary(context),
+                        color: AppColors.labelSecondary(context),
                       ),
                     ),
                     const SizedBox(height: 6),
-                    SwiftTextField(
+                    AppTextField(
                       controller: _nameCtrl,
                       placeholder: l10n.studioWorldInfoNamePlaceholder,
                       radius: 11,
@@ -573,13 +573,13 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
                     const SizedBox(height: 10),
                     Text(
                       l10n.studioWorldInfoDescLabel,
-                      style: SwiftTypography.footnote(
+                      style: AppTypography.footnote(
                         context,
-                        color: SwiftColors.labelSecondary(context),
+                        color: AppColors.labelSecondary(context),
                       ),
                     ),
                     const SizedBox(height: 6),
-                    SwiftTextField(
+                    AppTextField(
                       controller: _descCtrl,
                       placeholder: l10n.studioWorldInfoDescPlaceholder,
                       radius: 11,
@@ -592,13 +592,13 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
                     const SizedBox(height: 10),
                     Text(
                       l10n.studioWorldInfoBgLabel,
-                      style: SwiftTypography.footnote(
+                      style: AppTypography.footnote(
                         context,
-                        color: SwiftColors.labelSecondary(context),
+                        color: AppColors.labelSecondary(context),
                       ),
                     ),
                     const SizedBox(height: 6),
-                    SwiftTextField(
+                    AppTextField(
                       controller: _backgroundCtrl,
                       placeholder: l10n.studioWorldInfoBgPlaceholder,
                       minLines: 3,
@@ -712,7 +712,7 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: SwiftTextField(
+                      child: AppTextField(
                         controller: _searchCtrl,
                         placeholder: l10n.studioWorldInfoSearchPlaceholder,
                         radius: 10,
@@ -724,12 +724,12 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    SwiftButton(
+                    AppButton(
                       compact: true,
                       label: l10n.studioWorldInfoAddEntry,
                       icon: CupertinoIcons.plus,
-                      style: SwiftButtonStyle.filled,
-                      radius: SwiftRadius.pill,
+                      style: AppButtonStyle.filled,
+                      radius: AppRadius.pill,
                       onPressed: () => _addOrEditEntry(),
                     ),
                   ],
@@ -763,11 +763,11 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
                     runSpacing: 6,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      SwiftButton(
+                      AppButton(
                         compact: true,
                         label: l10n.studioWiSelectVisible,
-                        style: SwiftButtonStyle.tinted,
-                        radius: SwiftRadius.pill,
+                        style: AppButtonStyle.tinted,
+                        radius: AppRadius.pill,
                         onPressed: () => setState(() {
                           for (final (_, entry) in indexedEntries) {
                             _selectedIds.add(entry.id);
@@ -775,50 +775,50 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
                         }),
                       ),
                       if (_selectedIds.isNotEmpty)
-                        SwiftButton(
+                        AppButton(
                           compact: true,
                           label: l10n.studioWiClearSelection,
-                          style: SwiftButtonStyle.tinted,
-                          radius: SwiftRadius.pill,
+                          style: AppButtonStyle.tinted,
+                          radius: AppRadius.pill,
                           onPressed: () =>
                               setState(() => _selectedIds.clear()),
                         ),
-                      SwiftButton(
+                      AppButton(
                         compact: true,
                         label: _selectedIds.isEmpty
                             ? l10n.studioWorldInfoEnableAll
                             : l10n.studioWiEnableSelected,
-                        style: SwiftButtonStyle.tinted,
-                        radius: SwiftRadius.pill,
+                        style: AppButtonStyle.tinted,
+                        radius: AppRadius.pill,
                         onPressed: () => _selectedIds.isEmpty
                             ? _setAllEntriesEnabled(true)
                             : _setSelectedEntriesEnabled(true),
                       ),
-                      SwiftButton(
+                      AppButton(
                         compact: true,
                         label: _selectedIds.isEmpty
                             ? l10n.studioWorldInfoDisableAll
                             : l10n.studioWiDisableSelected,
-                        style: SwiftButtonStyle.tinted,
-                        radius: SwiftRadius.pill,
+                        style: AppButtonStyle.tinted,
+                        radius: AppRadius.pill,
                         onPressed: () => _selectedIds.isEmpty
                             ? _setAllEntriesEnabled(false)
                             : _setSelectedEntriesEnabled(false),
                       ),
                       if (_selectedIds.isNotEmpty) ...[
-                        SwiftButton(
+                        AppButton(
                           compact: true,
                           label: l10n.studioWiDeleteSelected,
-                          style: SwiftButtonStyle.tinted,
-                          tintColor: SwiftColors.red(context),
-                          radius: SwiftRadius.pill,
+                          style: AppButtonStyle.tinted,
+                          tintColor: AppColors.red(context),
+                          radius: AppRadius.pill,
                           onPressed: _deleteSelectedEntries,
                         ),
                         Text(
                           l10n.studioWiSelectedCount(_selectedIds.length),
-                          style: SwiftTypography.caption(
+                          style: AppTypography.caption(
                             context,
-                            color: SwiftColors.labelSecondary(context),
+                            color: AppColors.labelSecondary(context),
                           ),
                         ),
                       ],
@@ -834,9 +834,9 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
                         ? l10n.studioWorldInfoEmptyEntries
                         : l10n.studioWorldInfoNoMatch,
                     textAlign: TextAlign.center,
-                    style: SwiftTypography.footnote(
+                    style: AppTypography.footnote(
                       context,
-                      color: SwiftColors.labelSecondary(context),
+                      color: AppColors.labelSecondary(context),
                     ),
                   ),
                 )
@@ -850,7 +850,7 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SwiftPressable(
+                        AppPressable(
                           onPressed: () => setState(() {
                             if (_selectedIds.contains(entry.id)) {
                               _selectedIds.remove(entry.id);
@@ -858,7 +858,7 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
                               _selectedIds.add(entry.id);
                             }
                           }),
-                          radius: SwiftRadius.pill,
+                          radius: AppRadius.pill,
                           child: Padding(
                             padding: const EdgeInsets.only(top: 5, right: 6),
                             child: Icon(
@@ -867,20 +867,20 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
                                   : CupertinoIcons.circle,
                               size: 18,
                               color: _selectedIds.contains(entry.id)
-                                  ? SwiftColors.accent(context)
-                                  : SwiftColors.labelTertiary(context),
+                                  ? AppColors.accent(context)
+                                  : AppColors.labelTertiary(context),
                             ),
                           ),
                         ),
-                        SwiftToggle(
+                        AppToggle(
                           value: entry.enabled,
                           onChanged: (v) => _toggleEntry(idx, v),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: SwiftPressable(
+                          child: AppPressable(
                             onPressed: () => _addOrEditEntry(entry, idx),
-                            radius: SwiftRadius.sm,
+                            radius: AppRadius.sm,
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -891,7 +891,7 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
                                         entry.title,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: SwiftTypography.subheadline(
+                                        style: AppTypography.subheadline(
                                           context,
                                           weight: FontWeight.w600,
                                         ),
@@ -904,9 +904,9 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
                                         vertical: 1.5,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: SwiftColors.fillSoft(context),
+                                        color: AppColors.fillSoft(context),
                                         borderRadius: BorderRadius.circular(
-                                          SwiftRadius.pill,
+                                          AppRadius.pill,
                                         ),
                                       ),
                                       child: Text(
@@ -914,9 +914,9 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
                                           entry.category,
                                           l10n,
                                         ),
-                                        style: SwiftTypography.caption(
+                                        style: AppTypography.caption(
                                           context,
-                                          color: SwiftColors.labelSecondary(
+                                          color: AppColors.labelSecondary(
                                             context,
                                           ),
                                         ).copyWith(fontSize: 10.5),
@@ -932,9 +932,9 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
                                   ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: SwiftTypography.caption(
+                                  style: AppTypography.caption(
                                     context,
-                                    color: SwiftColors.labelSecondary(context),
+                                    color: AppColors.labelSecondary(context),
                                   ),
                                 ),
                                 const SizedBox(height: 2),
@@ -942,35 +942,35 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
                                   entry.content,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style: SwiftTypography.caption(
+                                  style: AppTypography.caption(
                                     context,
-                                    color: SwiftColors.labelTertiary(context),
+                                    color: AppColors.labelTertiary(context),
                                   ),
                                 ),
                               ],
                             ),
                           ),
                         ),
-                        SwiftButton(
+                        AppButton(
                           compact: true,
                           icon: CupertinoIcons.doc_on_doc,
                           iconSize: 15,
                           semanticLabel: l10n.studioWorldInfoDuplicate,
-                          tintColor: SwiftColors.labelSecondary(context),
+                          tintColor: AppColors.labelSecondary(context),
                           onPressed: () => _duplicateEntry(idx),
                         ),
-                        SwiftButton(
+                        AppButton(
                           compact: true,
                           icon: CupertinoIcons.pencil,
                           iconSize: 15,
-                          tintColor: SwiftColors.accent(context),
+                          tintColor: AppColors.accent(context),
                           onPressed: () => _addOrEditEntry(entry, idx),
                         ),
-                        SwiftButton(
+                        AppButton(
                           compact: true,
                           icon: CupertinoIcons.trash,
                           iconSize: 15,
-                          tintColor: SwiftColors.red(context),
+                          tintColor: AppColors.red(context),
                           onPressed: () {
                             final list = List<WorldInfoEntry>.from(
                               widget.worldInfo.entries,
@@ -993,9 +993,9 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
                   children: [
                     Text(
                       l10n.studioWiTestHint,
-                      style: SwiftTypography.caption(
+                      style: AppTypography.caption(
                         context,
-                        color: SwiftColors.labelSecondary(context),
+                        color: AppColors.labelSecondary(context),
                       ),
                     ),
                     if (widget.availableStages.isNotEmpty) ...[
@@ -1009,9 +1009,9 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
                             padding: const EdgeInsets.only(right: 6),
                             child: Text(
                               l10n.studioWiTestStageLabel,
-                              style: SwiftTypography.caption(
+                              style: AppTypography.caption(
                                 context,
-                                color: SwiftColors.labelSecondary(context),
+                                color: AppColors.labelSecondary(context),
                               ),
                             ),
                           ),
@@ -1037,15 +1037,15 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
                         children: [
                           Text(
                             l10n.studioWiTestIntimacyLabel,
-                            style: SwiftTypography.caption(
+                            style: AppTypography.caption(
                               context,
-                              color: SwiftColors.labelSecondary(context),
+                              color: AppColors.labelSecondary(context),
                             ),
                           ),
                           const SizedBox(width: 8),
                           SizedBox(
                             width: 72,
-                            child: SwiftTextField(
+                            child: AppTextField(
                               controller: _testIntimacyCtrl,
                               keyboardType: TextInputType.number,
                               radius: 8,
@@ -1053,7 +1053,7 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
                                 horizontal: 8,
                                 vertical: 5,
                               ),
-                              style: SwiftTypography.caption(context),
+                              style: AppTypography.caption(context),
                             ),
                           ),
                         ],
@@ -1064,7 +1064,7 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Expanded(
-                          child: SwiftTextField(
+                          child: AppTextField(
                             controller: _testInputCtrl,
                             placeholder: l10n.studioWorldInfoTestPlaceholder,
                             minLines: 2,
@@ -1077,11 +1077,11 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        SwiftButton(
+                        AppButton(
                           compact: true,
                           label: l10n.studioWorldInfoTestRun,
-                          style: SwiftButtonStyle.tinted,
-                          radius: SwiftRadius.pill,
+                          style: AppButtonStyle.tinted,
+                          radius: AppRadius.pill,
                           onPressed: _runActivationTest,
                         ),
                       ],
@@ -1093,9 +1093,9 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
                           _lastTestResult!.matched.length,
                           _lastTestResult!.totalTokens,
                         ),
-                        style: SwiftTypography.footnote(
+                        style: AppTypography.footnote(
                           context,
-                          color: SwiftColors.accent(context),
+                          color: AppColors.accent(context),
                         ).copyWith(fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: 2),
@@ -1105,9 +1105,9 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
                           _lastTestResult!.entryTokens,
                           _lastTestResult!.totalTokens,
                         ),
-                        style: SwiftTypography.caption(
+                        style: AppTypography.caption(
                           context,
-                          color: SwiftColors.labelSecondary(context),
+                          color: AppColors.labelSecondary(context),
                         ),
                       ),
                       if (_lastTestResult!.matched.isNotEmpty) ...[
@@ -1123,16 +1123,16 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: SwiftColors.accentFill(context),
+                                  color: AppColors.accentFill(context),
                                   borderRadius: BorderRadius.circular(
-                                    SwiftRadius.pill,
+                                    AppRadius.pill,
                                   ),
                                 ),
                                 child: Text(
                                   '${hit.entry.title} (~${hit.tokens}t)',
-                                  style: SwiftTypography.caption(
+                                  style: AppTypography.caption(
                                     context,
-                                    color: SwiftColors.accent(context),
+                                    color: AppColors.accent(context),
                                   ),
                                 ),
                               ),
@@ -1152,9 +1152,9 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
                                 )
                                 .join('; '),
                           ),
-                          style: SwiftTypography.caption(
+                          style: AppTypography.caption(
                             context,
-                            color: SwiftColors.labelTertiary(context),
+                            color: AppColors.labelTertiary(context),
                           ),
                         ),
                       ],
@@ -1185,28 +1185,28 @@ class _FilterChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(right: 6),
-      child: SwiftPressable(
+      child: AppPressable(
         onPressed: onTap,
         pressedScale: 0.94,
-        radius: SwiftRadius.pill,
+        radius: AppRadius.pill,
         backgroundColor: selected
-            ? SwiftColors.accentFill(context)
-            : SwiftColors.fillSoft(context),
+            ? AppColors.accentFill(context)
+            : AppColors.fillSoft(context),
         borderSide: BorderSide(
           color: selected
-              ? SwiftColors.accent(context)
-              : SwiftColors.hairline(context),
+              ? AppColors.accent(context)
+              : AppColors.hairline(context),
           width: selected ? 1.0 : 0.5,
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           child: Text(
             label,
-            style: SwiftTypography.caption(
+            style: AppTypography.caption(
               context,
               color: selected
-                  ? SwiftColors.accent(context)
-                  : SwiftColors.labelSecondary(context),
+                  ? AppColors.accent(context)
+                  : AppColors.labelSecondary(context),
             ).copyWith(fontWeight: selected ? FontWeight.w600 : FontWeight.w400),
           ),
         ),

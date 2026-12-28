@@ -76,7 +76,7 @@ class WorldInfoEntryPreviewCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final secondary = AppTokens.labelSecondary(context);
     final title = entry.title.trim().isEmpty ? entry.id : entry.title;
-    final inGlass = SwiftGlassScope.of(context);
+    final inGlass = AppGlassScope.of(context);
 
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -123,7 +123,7 @@ class WorldInfoEntryPreviewCard extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              color: SwiftColors.hairline(context),
+              color: AppColors.hairline(context),
               width: 0.5,
             ),
           ),
@@ -132,8 +132,8 @@ class WorldInfoEntryPreviewCard extends StatelessWidget {
       );
     }
 
-    return SwiftCard(
-      radius: SwiftRadius.sm,
+    return AppCard(
+      radius: AppRadius.sm,
       padding: EdgeInsets.all(compact ? 11 : 13),
       child: content,
     );
@@ -170,10 +170,10 @@ class ActivatedWorldInfoEntryCard extends StatelessWidget {
         '${l10n.worldInfoEntryRecursionLabel} ${item.recursionLevel}',
     ];
 
-    return SwiftCard(
-      radius: SwiftRadius.sm,
+    return AppCard(
+      radius: AppRadius.sm,
       padding: const EdgeInsets.all(13),
-      borderColor: SwiftColors.accent(context).withValues(alpha: 0.28),
+      borderColor: AppColors.accent(context).withValues(alpha: 0.28),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -185,11 +185,11 @@ class ActivatedWorldInfoEntryCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 14.5,
                     fontWeight: FontWeight.w600,
-                    color: SwiftColors.label(context),
+                    color: AppColors.label(context),
                   ),
                 ),
               ),
-              SwiftBadge(label: '${item.tokens} tokens'),
+              AppBadge(label: '${item.tokens} tokens'),
             ],
           ),
           const SizedBox(height: 4),
@@ -323,12 +323,12 @@ class _WorldInfoTriggerTesterState extends State<WorldInfoTriggerTester> {
       return;
     }
 
-    await showSwiftActionSheet<void>(
+    await showAppActionSheet<void>(
       context: context,
       title: l10n.growthSimulatorStage,
       actions: [
         for (final stage in growth.stages)
-          SwiftActionSheetAction(
+          AppActionSheetAction(
             isDefault: stage.id == _simStageId,
             label: '${stage.name}'
                 '${stage.isEnding ? ' · ${l10n.growthEndingBadge}' : ''}'
@@ -356,15 +356,15 @@ class _WorldInfoTriggerTesterState extends State<WorldInfoTriggerTester> {
         : l10n.memoryViewerRoleplayIntimacy;
     final secondary = AppTokens.labelSecondary(context);
 
-    return SwiftCard(
-      radius: SwiftRadius.sm,
+    return AppCard(
+      radius: AppRadius.sm,
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Builder(
-            builder: (anchorContext) => SwiftPressable(
+            builder: (anchorContext) => AppPressable(
               onPressed: () => _pickSimulatedStage(
                 context,
                 l10n,
@@ -372,7 +372,7 @@ class _WorldInfoTriggerTesterState extends State<WorldInfoTriggerTester> {
                 anchorContext: anchorContext,
               ),
               pressedScale: 0.99,
-              radius: SwiftRadius.xs,
+              radius: AppRadius.xs,
               enableHaptic: true,
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
               child: Row(
@@ -383,7 +383,7 @@ class _WorldInfoTriggerTesterState extends State<WorldInfoTriggerTester> {
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
-                        color: SwiftColors.label(context),
+                        color: AppColors.label(context),
                         fontFamilyFallback: fontFallback,
                       ),
                     ),
@@ -392,7 +392,7 @@ class _WorldInfoTriggerTesterState extends State<WorldInfoTriggerTester> {
                     currentStage.name,
                     style: TextStyle(
                       fontSize: 13,
-                      color: SwiftColors.accent(context),
+                      color: AppColors.accent(context),
                       fontWeight: FontWeight.w600,
                       fontFamilyFallback: fontFallback,
                     ),
@@ -401,7 +401,7 @@ class _WorldInfoTriggerTesterState extends State<WorldInfoTriggerTester> {
                   Icon(
                     CupertinoIcons.chevron_up_chevron_down,
                     size: 13,
-                    color: SwiftColors.accent(context),
+                    color: AppColors.accent(context),
                   ),
                 ],
               ),
@@ -478,7 +478,7 @@ class _WorldInfoTriggerTesterState extends State<WorldInfoTriggerTester> {
           ),
         ),
         Expanded(
-          child: SwiftSlider(
+          child: AppSlider(
             value: value.toDouble().clamp(min.toDouble(), max.toDouble()),
             min: min.toDouble(),
             max: max.toDouble(),
@@ -518,17 +518,17 @@ class _WorldInfoTriggerTesterState extends State<WorldInfoTriggerTester> {
             widget.growthConfig!,
             fontFallback,
           ),
-        SwiftTextField(
+        AppTextField(
           controller: _controller,
           placeholder: l10n.worldInfoTestText,
           minLines: widget.compact ? 2 : 3,
           maxLines: widget.compact ? 4 : 5,
-          radius: SwiftRadius.md,
+          radius: AppRadius.md,
           padding: const EdgeInsets.all(12),
           style: TextStyle(
             fontSize: 14,
             fontFamilyFallback: fontFallback,
-            color: SwiftColors.label(context),
+            color: AppColors.label(context),
           ),
           onChanged: (_) => setState(_runActivation),
         ),
@@ -580,8 +580,8 @@ class _WorldInfoTriggerTesterState extends State<WorldInfoTriggerTester> {
             ),
           ),
           const SizedBox(height: 8),
-          SwiftCard(
-            radius: SwiftRadius.sm,
+          AppCard(
+            radius: AppRadius.sm,
             child: Column(
               children: [
                 for (var i = 0; i < _activation.skipDetails.length; i++) ...[

@@ -26,7 +26,7 @@ void showChatExportFormatSheet({
     );
   }
 
-  showSwiftActionSheet<void>(
+  showAppActionSheet<void>(
     context: context,
     title: l10n.exportFormat,
     message: l10n.includePresetCardHint,
@@ -38,10 +38,10 @@ void showChatExportFormatSheet({
             Expanded(
               child: Text(
                 l10n.includePresetCard,
-                style: SwiftTypography.subheadline(headerContext),
+                style: AppTypography.subheadline(headerContext),
               ),
             ),
-            SwiftToggle(
+            AppToggle(
               value: includePresetCard,
               onChanged: (value) =>
                   setSheetState(() => includePresetCard = value),
@@ -51,19 +51,19 @@ void showChatExportFormatSheet({
       ),
     ),
     actions: [
-      SwiftActionSheetAction(
+      AppActionSheetAction(
         label: l10n.exportFormatTxt,
         onPressed: () => export('txt'),
       ),
-      SwiftActionSheetAction(
+      AppActionSheetAction(
         label: l10n.exportFormatJson,
         onPressed: () => export('json'),
       ),
-      SwiftActionSheetAction(
+      AppActionSheetAction(
         label: l10n.exportFormatLumenflow,
         onPressed: () => export('lumenflow'),
       ),
-      SwiftActionSheetAction(
+      AppActionSheetAction(
         label: l10n.exportFormatPdf,
         onPressed: () => export('pdf'),
       ),
@@ -82,12 +82,12 @@ Future<void> exportChatConversation({
 }) async {
   final l10n = AppLocalizations.of(context)!;
   if (conversation == null) {
-    showSwiftAlertDialog<void>(
+    showAppAlertDialog<void>(
       context: context,
       title: l10n.exportConversationFailed,
       message: '当前暂无可导出的对话',
       actions: [
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.ok,
           isDefault: true,
           onPressed: () => Navigator.pop(context),
@@ -160,12 +160,12 @@ Future<void> exportChatConversation({
         content = l10n.exportLocation(locationName, filePath);
       }
 
-      showSwiftAlertDialog<void>(
+      showAppAlertDialog<void>(
         context: context,
         title: l10n.exportConversationSuccess,
         message: content,
         actions: [
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.ok,
             isDefault: true,
             onPressed: () => Navigator.pop(context),
@@ -175,12 +175,12 @@ Future<void> exportChatConversation({
     }
   } catch (e) {
     if (context.mounted) {
-      showSwiftAlertDialog<void>(
+      showAppAlertDialog<void>(
         context: context,
         title: l10n.exportConversationFailed,
         message: l10n.exportConversationError(e.toString()),
         actions: [
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.ok,
             isDefault: true,
             onPressed: () => Navigator.pop(context),

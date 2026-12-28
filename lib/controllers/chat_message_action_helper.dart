@@ -241,10 +241,10 @@ class ChatMessageActionHelper {
     final l10n = AppLocalizations.of(context)!;
     final textController = TextEditingController(text: message.content);
     try {
-      return await showSwiftAlertDialog<String>(
+      return await showAppAlertDialog<String>(
         context: context,
         title: l10n.editMessageDialogTitle,
-        content: SwiftDialogTextField(
+        content: AppDialogTextField(
           controller: textController,
           placeholder: l10n.editMessageHint,
           maxLines: 5,
@@ -252,11 +252,11 @@ class ChatMessageActionHelper {
           autofocus: true,
         ),
         actions: [
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.cancel,
             onPressed: () => Navigator.of(context).pop(),
           ),
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.confirmEdit,
             isDefault: true,
             onPressed: () {
@@ -283,16 +283,16 @@ class ChatMessageActionHelper {
     required String confirmLabel,
     bool isDestructive = false,
   }) async {
-    final confirmed = await showSwiftAlertDialog<bool>(
+    final confirmed = await showAppAlertDialog<bool>(
       context: context,
       title: title,
       message: message,
       actions: [
-        SwiftDialogAction(
+        AppDialogAction(
           label: cancelLabel,
           onPressed: () => Navigator.of(context).pop(false),
         ),
-        SwiftDialogAction(
+        AppDialogAction(
           label: confirmLabel,
           isDefault: !isDestructive,
           isDestructive: isDestructive,

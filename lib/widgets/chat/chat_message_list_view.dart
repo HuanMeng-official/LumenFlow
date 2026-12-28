@@ -25,7 +25,7 @@ class ChatBackgroundLayer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = SwiftColors.isDark(context);
+    final isDark = AppColors.isDark(context);
 
     if (backgroundImagePath.isNotEmpty) {
       return RepaintBoundary(
@@ -83,7 +83,7 @@ class ChatTopFadeMask extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = SwiftColors.isDark(context);
+    final isDark = AppColors.isDark(context);
     final mediaPadding = MediaQuery.paddingOf(context);
 
     return SizedBox(
@@ -201,7 +201,7 @@ class ChatMessageListView extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     child: Center(
                       child: isLoadingOlderMessages
-                          ? const SwiftLoadingIndicator(size: 16)
+                          ? const AppLoadingIndicator(size: 16)
                           : const SizedBox(height: 16),
                     ),
                   );

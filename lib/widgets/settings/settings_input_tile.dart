@@ -2,7 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../../design_system/design_system.dart';
 
-/// 设置页面输入框组件（超椭圆输入底衬 + 语义聚焦边环 + SwiftButton 辅助操作）。
+/// 设置页面输入框组件（超椭圆输入底衬 + 语义聚焦边环 + AppButton 辅助操作）。
 class SettingsInputTile extends StatefulWidget {
   final String title;
   final TextEditingController controller;
@@ -58,7 +58,7 @@ class _SettingsInputTileState extends State<SettingsInputTile> {
               Expanded(
                 child: Text(
                   widget.title,
-                  style: SwiftTypography.body(context).copyWith(
+                  style: AppTypography.body(context).copyWith(
                     fontSize: 15,
                     fontWeight: FontWeight.w500,
                     height: 1.28,
@@ -66,12 +66,12 @@ class _SettingsInputTileState extends State<SettingsInputTile> {
                 ),
               ),
               if (widget.showHelpButton)
-                SwiftButton(
+                AppButton(
                   icon: CupertinoIcons.question_circle,
                   iconSize: 17,
                   compact: true,
                   padding: const EdgeInsets.all(3),
-                  tintColor: SwiftColors.accent(context),
+                  tintColor: AppColors.accent(context),
                   onPressed: widget.onHelpPressed,
                 ),
             ],
@@ -80,11 +80,11 @@ class _SettingsInputTileState extends State<SettingsInputTile> {
             const SizedBox(height: 3),
             Text(
               widget.subtitle!,
-              style: SwiftTypography.footnote(context).copyWith(fontSize: 12.5),
+              style: AppTypography.footnote(context).copyWith(fontSize: 12.5),
             ),
           ],
           const SizedBox(height: 8),
-          SwiftTextField(
+          AppTextField(
             focusNode: _focusNode,
             controller: widget.controller,
             placeholder: widget.placeholder,
@@ -100,7 +100,7 @@ class _SettingsInputTileState extends State<SettingsInputTile> {
                         ? CupertinoIcons.eye
                         : CupertinoIcons.eye_slash,
                     size: 17,
-                    color: SwiftColors.labelSecondary(context),
+                    color: AppColors.labelSecondary(context),
                   )
                 : null,
             onSuffixTap: widget.onVisibilityToggle,

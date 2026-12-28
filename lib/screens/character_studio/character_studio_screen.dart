@@ -725,16 +725,16 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
 
   Future<void> _confirmClearForm() async {
     final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showSwiftAlertDialog<bool>(
+    final confirmed = await showAppAlertDialog<bool>(
       context: context,
       title: l10n.studioClearForm,
       message: l10n.studioClearFormConfirm,
       actions: [
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.cancel,
           onPressed: () => Navigator.pop(context, false),
         ),
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.studioClearForm,
           isDestructive: true,
           onPressed: () => Navigator.pop(context, true),
@@ -926,12 +926,12 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
     );
     String? newName;
     try {
-      newName = await showSwiftAlertDialog<String>(
+      newName = await showAppAlertDialog<String>(
         context: context,
         title: l10n.studioDraftRename,
         content: Padding(
           padding: const EdgeInsets.only(top: 10),
-          child: SwiftTextField(
+          child: AppTextField(
             controller: ctrl,
             placeholder: l10n.studioDraftRenameHint,
             radius: 10,
@@ -939,11 +939,11 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
           ),
         ),
         actions: [
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.cancel,
             onPressed: () => Navigator.pop(context),
           ),
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.save,
             isDefault: true,
             onPressed: () => Navigator.pop(context, ctrl.text.trim()),
@@ -970,7 +970,7 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
     await _flushAutoSave();
     final drafts = await _draftService.listDrafts();
     if (!mounted) return;
-    await showSwiftSheet<void>(
+    await showAppSheet<void>(
       context: context,
       builder: (sheetCtx) {
         return SafeArea(
@@ -985,14 +985,14 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
                   children: [
                     Text(
                       l10n.studioDraftsTitle(drafts.length),
-                      style: SwiftTypography.headline(sheetCtx),
+                      style: AppTypography.headline(sheetCtx),
                     ),
-                    SwiftButton(
+                    AppButton(
                       compact: true,
                       label: l10n.studioNewBlankCard,
                       icon: CupertinoIcons.plus,
-                      style: SwiftButtonStyle.tinted,
-                      radius: SwiftRadius.pill,
+                      style: AppButtonStyle.tinted,
+                      radius: AppRadius.pill,
                       onPressed: () {
                         Navigator.pop(sheetCtx);
                         setState(() {
@@ -1015,9 +1015,9 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
                     child: Text(
                       l10n.studioNoDrafts,
                       textAlign: TextAlign.center,
-                      style: SwiftTypography.footnote(
+                      style: AppTypography.footnote(
                         sheetCtx,
-                        color: SwiftColors.labelSecondary(sheetCtx),
+                        color: AppColors.labelSecondary(sheetCtx),
                       ),
                     ),
                   )
@@ -1029,7 +1029,7 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
                       itemCount: drafts.length,
                       separatorBuilder: (_, _) => Container(
                         height: 0.5,
-                        color: SwiftColors.hairline(sheetCtx),
+                        color: AppColors.hairline(sheetCtx),
                       ),
                       itemBuilder: (_, i) {
                         final d = drafts[i];
@@ -1041,7 +1041,7 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
                           child: Row(
                             children: [
                               Expanded(
-                                child: SwiftPressable(
+                                child: AppPressable(
                                   onPressed: () {
                                     Navigator.pop(sheetCtx);
                                     setState(() => _applyDraft(d, l10n: l10n));
@@ -1055,7 +1055,7 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
                                             (isCurrent
                                                 ? l10n.studioCurrentDraftSuffix
                                                 : ''),
-                                        style: SwiftTypography.subheadline(
+                                        style: AppTypography.subheadline(
                                           sheetCtx,
                                           weight: FontWeight.w600,
                                         ),
@@ -1066,9 +1066,9 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
                                           d.updatedAt.day,
                                           time,
                                         ),
-                                        style: SwiftTypography.caption(
+                                        style: AppTypography.caption(
                                           sheetCtx,
-                                          color: SwiftColors.labelSecondary(
+                                          color: AppColors.labelSecondary(
                                             sheetCtx,
                                           ),
                                         ),
@@ -1077,12 +1077,12 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
                                   ),
                                 ),
                               ),
-                              SwiftButton(
+                              AppButton(
                                 compact: true,
                                 icon: CupertinoIcons.doc_on_doc,
                                 iconSize: 14,
                                 semanticLabel: l10n.studioDraftDuplicate,
-                                tintColor: SwiftColors.labelSecondary(sheetCtx),
+                                tintColor: AppColors.labelSecondary(sheetCtx),
                                 onPressed: () async {
                                   final copy = d.copyWith(
                                     id: 'draft_${DateTime.now().microsecondsSinceEpoch}',
@@ -1102,22 +1102,22 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
                                   }
                                 },
                               ),
-                              SwiftButton(
+                              AppButton(
                                 compact: true,
                                 icon: CupertinoIcons.pencil,
                                 iconSize: 14,
                                 semanticLabel: l10n.studioDraftRename,
-                                tintColor: SwiftColors.accent(sheetCtx),
+                                tintColor: AppColors.accent(sheetCtx),
                                 onPressed: () {
                                   Navigator.pop(sheetCtx);
                                   _renameDraft(d);
                                 },
                               ),
-                              SwiftButton(
+                              AppButton(
                                 compact: true,
                                 icon: CupertinoIcons.trash,
                                 iconSize: 15,
-                                tintColor: SwiftColors.red(sheetCtx),
+                                tintColor: AppColors.red(sheetCtx),
                                 onPressed: () async {
                                   try {
                                     if (d.id == _draftId) {
@@ -1151,12 +1151,12 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
 
   Future<void> _showAlert(String title, String message) {
     final l10n = AppLocalizations.of(context)!;
-    return showSwiftAlertDialog<void>(
+    return showAppAlertDialog<void>(
       context: context,
       title: title,
       message: message,
       actions: [
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.ok,
           isDefault: true,
           onPressed: () => Navigator.pop(context),
@@ -1221,16 +1221,16 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
 
     if (_rawContent.trim().isNotEmpty) {
       final l10n = AppLocalizations.of(context)!;
-      final confirmed = await showSwiftAlertDialog<bool>(
+      final confirmed = await showAppAlertDialog<bool>(
         context: context,
         title: l10n.studioRawToStructuredConfirmTitle,
         message: l10n.studioRawToStructuredConfirmMessage,
         actions: [
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.cancel,
             onPressed: () => Navigator.pop(context, false),
           ),
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.studioRawToStructuredConfirmAction,
             isDestructive: true,
             onPressed: () => Navigator.pop(context, true),
@@ -1443,7 +1443,7 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
     String title,
   ) {
     final items = _navItems(l10n);
-    final isDark = SwiftColors.isDark(context);
+    final isDark = AppColors.isDark(context);
     final inModal = ModalRoute.of(context) is PopupRoute;
     final activeItem = items.firstWhere((item) => item.tab == _activeTab);
 
@@ -1464,11 +1464,11 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
             child: Row(
               children: [
                 if (!widget.embedded) ...[
-                  SwiftButton(
+                  AppButton(
                     icon: CupertinoIcons.back,
                     iconSize: 18,
                     compact: true,
-                    tintColor: SwiftColors.accent(context),
+                    tintColor: AppColors.accent(context),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                   const SizedBox(width: 4),
@@ -1478,7 +1478,7 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: SwiftTypography.title2(context).copyWith(
+                    style: AppTypography.title2(context).copyWith(
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
                       letterSpacing: -0.4,
@@ -1496,11 +1496,11 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
                 final item = items[index];
                 final selected = item.tab == _activeTab;
                 final selectedBg = isDark
-                    ? SwiftColors.accent(context).withValues(alpha: 0.24)
-                    : SwiftColors.accent(context).withValues(alpha: 0.14);
+                    ? AppColors.accent(context).withValues(alpha: 0.24)
+                    : AppColors.accent(context).withValues(alpha: 0.14);
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 4),
-                  child: SwiftPressable(
+                  child: AppPressable(
                     onPressed: () {
                       if (_activeTab != item.tab) {
                         setState(() {
@@ -1514,10 +1514,10 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
                     backgroundColor:
                         selected ? selectedBg : CupertinoColors.transparent,
                     hoverColor:
-                        selected ? selectedBg : SwiftColors.hoverFill(context),
+                        selected ? selectedBg : AppColors.hoverFill(context),
                     borderSide: selected
                         ? BorderSide(
-                            color: SwiftColors.accent(context).withValues(
+                            color: AppColors.accent(context).withValues(
                               alpha: isDark ? 0.36 : 0.22,
                             ),
                             width: 0.5,
@@ -1532,7 +1532,7 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
                         Container(
                           width: 26,
                           height: 26,
-                          decoration: SwiftShape.decoration(
+                          decoration: AppShape.decoration(
                             radius: 7.5,
                             color: item.badgeColor,
                             shadows: [
@@ -1555,11 +1555,11 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
                             item.label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: SwiftTypography.subheadline(
+                            style: AppTypography.subheadline(
                               context,
                               color: selected
-                                  ? SwiftColors.accent(context)
-                                  : SwiftColors.label(context),
+                                  ? AppColors.accent(context)
+                                  : AppColors.label(context),
                               weight: selected
                                   ? FontWeight.w600
                                   : FontWeight.w500,
@@ -1578,7 +1578,7 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
             decoration: BoxDecoration(
               border: Border(
                 top: BorderSide(
-                  color: SwiftColors.hairline(context),
+                  color: AppColors.hairline(context),
                   width: 0.5,
                 ),
               ),
@@ -1586,25 +1586,25 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SwiftButton(
+                AppButton(
                   compact: true,
                   label: l10n.studioDraftsButton,
                   icon: CupertinoIcons.doc_text,
-                  style: SwiftButtonStyle.tinted,
-                  radius: SwiftRadius.pill,
+                  style: AppButtonStyle.tinted,
+                  radius: AppRadius.pill,
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   onPressed: (_isLoading || _isSaving) ? null : _openDraftsSheet,
                 ),
                 const SizedBox(height: 8),
-                SwiftButton(
+                AppButton(
                   compact: true,
                   label: _isSaving ? null : l10n.save,
-                  style: SwiftButtonStyle.filled,
-                  radius: SwiftRadius.pill,
+                  style: AppButtonStyle.filled,
+                  radius: AppRadius.pill,
                   padding: const EdgeInsets.symmetric(vertical: 9),
                   onPressed: (_isLoading || _isSaving) ? null : _saveToLibrary,
                   child: _isSaving
-                      ? const SwiftLoadingIndicator(
+                      ? const AppLoadingIndicator(
                           size: 16,
                           strokeWidth: 2,
                           color: CupertinoColors.white,
@@ -1633,18 +1633,18 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
         else
           Container(
             width: 228,
-            color: SwiftColors.sidebarOpaque(context),
+            color: AppColors.sidebarOpaque(context),
             child: sidebarInner,
           ),
         Container(
           width: 0.5,
-          color: SwiftColors.hairline(context),
+          color: AppColors.hairline(context),
         ),
         Expanded(
-          child: SwiftGlassScope(
+          child: AppGlassScope(
             enabled: false,
             child: ColoredBox(
-              color: SwiftColors.groupedCanvas(context),
+              color: AppColors.groupedCanvas(context),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -1659,7 +1659,7 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
                     decoration: BoxDecoration(
                       border: Border(
                         bottom: BorderSide(
-                          color: SwiftColors.hairline(context),
+                          color: AppColors.hairline(context),
                           width: 0.5,
                         ),
                       ),
@@ -1670,7 +1670,7 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
                         activeItem.label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: SwiftTypography.headline(context).copyWith(
+                        style: AppTypography.headline(context).copyWith(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),
@@ -1679,7 +1679,7 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
                   ),
                   Expanded(
                     child: _isLoading
-                        ? const Center(child: SwiftLoadingIndicator())
+                        ? const Center(child: AppLoadingIndicator())
                         : _buildTabStack(),
                   ),
                 ],
@@ -1695,7 +1695,7 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
     }
 
     return CupertinoPageScaffold(
-      backgroundColor: SwiftColors.groupedCanvas(context),
+      backgroundColor: AppColors.groupedCanvas(context),
       child: body,
     );
   }
@@ -1718,22 +1718,22 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SwiftMaterialSurface(
-            tier: SwiftMaterialTier.elevated,
-            radius: SwiftRadius.pill,
+          AppSurface(
+            tier: AppSurfaceTier.elevated,
+            radius: AppRadius.pill,
             showBorder: true,
             showShadow: true,
             child: SizedBox(
               width: 38,
               height: 38,
               child: Center(
-                child: SwiftButton(
+                child: AppButton(
                   compact: true,
                   icon: CupertinoIcons.doc_text,
                   iconSize: 17,
                   semanticLabel: l10n.studioDraftsButton,
-                  tintColor: SwiftColors.accent(context),
-                  radius: SwiftRadius.pill,
+                  tintColor: AppColors.accent(context),
+                  radius: AppRadius.pill,
                   padding: const EdgeInsets.all(7),
                   onPressed: (_isLoading || _isSaving) ? null : _openDraftsSheet,
                 ),
@@ -1741,15 +1741,15 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
             ),
           ),
           const SizedBox(width: 8),
-          SwiftButton(
+          AppButton(
             compact: true,
             label: _isSaving ? null : l10n.save,
-            style: SwiftButtonStyle.filled,
-            radius: SwiftRadius.pill,
+            style: AppButtonStyle.filled,
+            radius: AppRadius.pill,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             onPressed: (_isLoading || _isSaving) ? null : _saveToLibrary,
             child: _isSaving
-                ? const SwiftLoadingIndicator(
+                ? const AppLoadingIndicator(
                     size: 16,
                     strokeWidth: 2,
                     color: CupertinoColors.white,
@@ -1759,11 +1759,11 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
         ],
       ),
       child: _isLoading
-          ? const Center(child: SwiftLoadingIndicator())
-          : SwiftGlassScope(
+          ? const Center(child: AppLoadingIndicator())
+          : AppGlassScope(
               enabled: false,
               child: ColoredBox(
-                color: SwiftColors.groupedCanvas(context),
+                color: AppColors.groupedCanvas(context),
                 child: Builder(
                   builder: (innerCtx) => Column(
                     children: [
@@ -1777,10 +1777,10 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
                         child: Center(
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 720),
-                            child: SwiftSegmentedControl<_StudioTab>(
+                            child: AppSegmentedControl<_StudioTab>(
                               items: [
                                 for (final item in _navItems(l10n))
-                                  SwiftSegmentItem(
+                                  AppSegmentItem(
                                     value: item.tab,
                                     label: item.label,
                                   ),

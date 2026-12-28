@@ -25,12 +25,12 @@ class PresetSectionsView extends StatelessWidget {
     final fallback = cjkFontFallbackForLocale(
       Localizations.maybeLocaleOf(context),
     );
-    final labelColor = SwiftColors.label(context);
+    final labelColor = AppColors.label(context);
 
     if (sections.isEmpty) {
-      return SwiftCard(
-        radius: SwiftRadius.sm,
-        color: SwiftColors.fillSoft(context),
+      return AppCard(
+        radius: AppRadius.sm,
+        color: AppColors.fillSoft(context),
         showBorder: false,
         padding: const EdgeInsets.all(12),
         child: Text(emptyText),
@@ -40,8 +40,8 @@ class PresetSectionsView extends StatelessWidget {
     return Column(
       children: [
         for (final section in sections)
-          SwiftCard(
-            radius: SwiftRadius.sm,
+          AppCard(
+            radius: AppRadius.sm,
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.all(13),
             child: Column(

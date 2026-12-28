@@ -196,17 +196,17 @@ class _RichMediaCodeBlockState extends State<RichMediaCodeBlock> {
       _copiedResetTimer = Timer(const Duration(seconds: 3), () {
         if (mounted) setState(() => _isCopied = false);
       });
-      showSwiftToast(
+      showAppToast(
         context,
         message: l10n.copySuccess,
-        tone: SwiftToastTone.success,
+        tone: AppToastTone.success,
       );
     } catch (error) {
       if (!mounted) return;
-      showSwiftToast(
+      showAppToast(
         context,
         message: l10n.copyError(error.toString()),
-        tone: SwiftToastTone.error,
+        tone: AppToastTone.error,
         duration: const Duration(milliseconds: 2600),
       );
     }
@@ -226,17 +226,17 @@ class _RichMediaCodeBlockState extends State<RichMediaCodeBlock> {
         bytes: utf8.encode(widget.codeContent),
       );
       if (result.isCancelled || !mounted) return;
-      showSwiftToast(
+      showAppToast(
         context,
         message: l10n.exportSaved,
-        tone: SwiftToastTone.success,
+        tone: AppToastTone.success,
       );
     } catch (_) {
       if (!mounted) return;
-      showSwiftToast(
+      showAppToast(
         context,
         message: l10n.downloadCodeFailed,
-        tone: SwiftToastTone.error,
+        tone: AppToastTone.error,
       );
     }
   }
@@ -286,16 +286,16 @@ class _RichMediaCodeBlockState extends State<RichMediaCodeBlock> {
     required VoidCallback onTap,
     Color? color,
   }) {
-    final foreground = color ?? SwiftColors.labelSecondary(context);
+    final foreground = color ?? AppColors.labelSecondary(context);
     return Tooltip(
       message: tooltip,
       waitDuration: const Duration(milliseconds: 500),
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
-        child: SwiftPressable(
+        child: AppPressable(
           onPressed: onTap,
           pressedScale: 0.94,
-          radius: SwiftRadius.pill,
+          radius: AppRadius.pill,
           enableHaptic: true,
           padding: EdgeInsets.symmetric(
             horizontal: label == null ? 7 : 8,
@@ -309,7 +309,7 @@ class _RichMediaCodeBlockState extends State<RichMediaCodeBlock> {
                 const SizedBox(width: 4),
                 Text(
                   label,
-                  style: SwiftTypography.caption(
+                  style: AppTypography.caption(
                     context,
                     color: foreground,
                     tabularFigures: false,
@@ -339,10 +339,10 @@ class _RichMediaCodeBlockState extends State<RichMediaCodeBlock> {
     }) {
       return MouseRegion(
         cursor: SystemMouseCursors.click,
-        child: SwiftPressable(
+        child: AppPressable(
           onPressed: onTap,
           pressedScale: 0.96,
-          radius: SwiftRadius.pill,
+          radius: AppRadius.pill,
           enableHaptic: true,
           padding: EdgeInsets.zero,
           child: AnimatedContainer(
@@ -350,7 +350,7 @@ class _RichMediaCodeBlockState extends State<RichMediaCodeBlock> {
             padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
             decoration: BoxDecoration(
               color: selected ? activeBg : const Color(0x00000000),
-              borderRadius: BorderRadius.circular(SwiftRadius.pill),
+              borderRadius: BorderRadius.circular(AppRadius.pill),
               boxShadow: selected && !isDark
                   ? const [
                       BoxShadow(
@@ -363,11 +363,11 @@ class _RichMediaCodeBlockState extends State<RichMediaCodeBlock> {
             ),
             child: Text(
               label,
-              style: SwiftTypography.caption(
+              style: AppTypography.caption(
                 context,
                 color: selected
-                    ? SwiftColors.label(context)
-                    : SwiftColors.labelSecondary(context),
+                    ? AppColors.label(context)
+                    : AppColors.labelSecondary(context),
                 tabularFigures: false,
               ).copyWith(
                 fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
@@ -382,7 +382,7 @@ class _RichMediaCodeBlockState extends State<RichMediaCodeBlock> {
       padding: const EdgeInsets.all(2),
       decoration: BoxDecoration(
         color: trackBg,
-        borderRadius: BorderRadius.circular(SwiftRadius.pill),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -414,7 +414,7 @@ class _RichMediaCodeBlockState extends State<RichMediaCodeBlock> {
   ) {
     if (widget.kind == RichMediaKind.mermaid) {
       final diagram = _parsedMermaid!;
-      final accent = SwiftColors.accent(context);
+      final accent = AppColors.accent(context);
       _ensureMermaidLayout(diagram, brightness, accent, locale, cjkFallback);
       final palette = _cachedPalette!;
 
@@ -539,7 +539,7 @@ class _RichMediaCodeBlockState extends State<RichMediaCodeBlock> {
                       svgData.svg,
                       fit: BoxFit.contain,
                       placeholderBuilder: (_) => const Center(
-                        child: SwiftLoadingIndicator(size: 16, strokeWidth: 2),
+                        child: AppLoadingIndicator(size: 16, strokeWidth: 2),
                       ),
                     ),
                   ),
@@ -599,11 +599,11 @@ class _RichMediaCodeBlockState extends State<RichMediaCodeBlock> {
     final canPreview = _hasRenderablePreview;
     final showingPreview = canPreview && !_showSource;
 
-    return SwiftSquircleClip(
-      radius: SwiftRadius.md,
+    return AppSquircleClip(
+      radius: AppRadius.md,
       child: DecoratedBox(
-        decoration: SwiftShape.decoration(
-          radius: SwiftRadius.md,
+        decoration: AppShape.decoration(
+          radius: AppRadius.md,
           color: isDark
               ? const Color(0xFF161822).withValues(alpha: 0.78)
               : const Color(0xFFFFFFFF).withValues(alpha: 0.74),
@@ -624,7 +624,7 @@ class _RichMediaCodeBlockState extends State<RichMediaCodeBlock> {
                 decoration: BoxDecoration(
                   border: Border(
                     bottom: BorderSide(
-                      color: SwiftColors.hairline(context),
+                      color: AppColors.hairline(context),
                       width: 0.5,
                     ),
                   ),
@@ -640,7 +640,7 @@ class _RichMediaCodeBlockState extends State<RichMediaCodeBlock> {
                               Icon(
                                 _resolveHeaderIcon(),
                                 size: 13.5,
-                                color: SwiftColors.accent(context),
+                                color: AppColors.accent(context),
                               ),
                               const SizedBox(width: 6),
                               Flexible(
@@ -648,9 +648,9 @@ class _RichMediaCodeBlockState extends State<RichMediaCodeBlock> {
                                   _resolveTitle(l10n),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: SwiftTypography.caption(
+                                  style: AppTypography.caption(
                                     context,
-                                    color: SwiftColors.labelSecondary(context),
+                                    color: AppColors.labelSecondary(context),
                                     tabularFigures: false,
                                   ).copyWith(fontWeight: FontWeight.w500),
                                 ),
@@ -691,7 +691,7 @@ class _RichMediaCodeBlockState extends State<RichMediaCodeBlock> {
                               : null,
                           tooltip: _isCopied ? l10n.copied : l10n.copyCode,
                           onTap: _copySource,
-                          color: _isCopied ? SwiftColors.green(context) : null,
+                          color: _isCopied ? AppColors.green(context) : null,
                         ),
                         _buildHeaderAction(
                           icon: CupertinoIcons.arrow_down_to_line,
@@ -786,20 +786,20 @@ class _RichMediaFullscreenViewerState extends State<RichMediaFullscreenViewer> {
           bytes: pngBytes,
         );
         if (!mounted || result.isCancelled) return;
-        showSwiftToast(
+        showAppToast(
           context,
           message: l10n.exportSaved,
-          tone: SwiftToastTone.success,
+          tone: AppToastTone.success,
         );
       } finally {
         image.dispose();
       }
     } catch (_) {
       if (!mounted) return;
-      showSwiftToast(
+      showAppToast(
         context,
         message: l10n.saveFailed,
-        tone: SwiftToastTone.error,
+        tone: AppToastTone.error,
       );
     } finally {
       if (mounted) setState(() => _isExporting = false);
@@ -823,7 +823,7 @@ class _RichMediaFullscreenViewerState extends State<RichMediaFullscreenViewer> {
     final brightness = CupertinoTheme.brightnessOf(context);
     final locale = Localizations.maybeLocaleOf(context);
     final cjkFallback = cjkFontFallbackForLocale(locale);
-    final accent = SwiftColors.accent(context);
+    final accent = AppColors.accent(context);
 
     Widget content;
     Color surfaceBg;
@@ -892,42 +892,42 @@ class _RichMediaFullscreenViewerState extends State<RichMediaFullscreenViewer> {
 
     return CupertinoPageScaffold(
       backgroundColor: surfaceBg,
-      navigationBar: buildSwiftNavigationBar(
+      navigationBar: buildAppNavigationBar(
         context,
         middle: Text(_title(l10n)),
-        leading: SwiftButton(
+        leading: AppButton(
           icon: CupertinoIcons.xmark,
           iconSize: 16,
           compact: true,
-          tintColor: SwiftColors.label(context),
+          tintColor: AppColors.label(context),
           onPressed: () => Navigator.of(context).pop(),
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (widget.kind == RichMediaKind.svg)
-              SwiftButton(
+              AppButton(
                 icon: _svgDarkBackdrop
                     ? CupertinoIcons.sun_max
                     : CupertinoIcons.moon,
                 iconSize: 16,
                 compact: true,
-                tintColor: SwiftColors.label(context),
+                tintColor: AppColors.label(context),
                 onPressed: () =>
                     setState(() => _svgDarkBackdrop = !_svgDarkBackdrop),
               ),
-            SwiftButton(
+            AppButton(
               icon: CupertinoIcons.arrow_counterclockwise,
               iconSize: 15.5,
               compact: true,
-              tintColor: SwiftColors.label(context),
+              tintColor: AppColors.label(context),
               onPressed: _resetZoom,
             ),
-            SwiftButton(
+            AppButton(
               icon: CupertinoIcons.arrow_down_to_line,
               iconSize: 16,
               compact: true,
-              tintColor: SwiftColors.label(context),
+              tintColor: AppColors.label(context),
               onPressed: _isExporting ? null : _exportPng,
             ),
           ],

@@ -36,8 +36,8 @@ class MessageAttachmentCard extends StatelessWidget {
     final card = Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(11),
-      decoration: SwiftShape.decoration(
-        radius: SwiftRadius.md,
+      decoration: AppShape.decoration(
+        radius: AppRadius.md,
         color: isUser
             ? CupertinoColors.white.withValues(alpha: 0.18)
             : (isDark
@@ -60,18 +60,18 @@ class MessageAttachmentCard extends StatelessWidget {
             Container(
               width: 36,
               height: 36,
-              decoration: SwiftShape.decoration(
+              decoration: AppShape.decoration(
                 radius: 9,
                 color: isUser
                     ? CupertinoColors.white.withValues(alpha: 0.16)
-                    : SwiftColors.fillSoft(context),
+                    : AppColors.fillSoft(context),
               ),
               child: Icon(
                 _getAttachmentIcon(attachment.type),
                 size: 18,
                 color: isUser
                     ? CupertinoColors.white
-                    : SwiftColors.labelSecondary(context),
+                    : AppColors.labelSecondary(context),
               ),
             ),
           const SizedBox(width: 12),
@@ -86,7 +86,7 @@ class MessageAttachmentCard extends StatelessWidget {
                     fontWeight: FontWeight.w500,
                     color: isUser
                         ? CupertinoColors.white
-                        : SwiftColors.label(context),
+                        : AppColors.label(context),
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -98,7 +98,7 @@ class MessageAttachmentCard extends StatelessWidget {
                       fontSize: 12,
                       color: isUser
                           ? CupertinoColors.white.withValues(alpha: 0.78)
-                          : SwiftColors.labelSecondary(context),
+                          : AppColors.labelSecondary(context),
                     ),
                   ),
               ],
@@ -109,9 +109,9 @@ class MessageAttachmentCard extends StatelessWidget {
     );
 
     if (isImage && hasLocalFile) {
-      return SwiftPressable(
+      return AppPressable(
         onPressed: () => _showImagePreview(context, attachment.filePath!),
-        radius: SwiftRadius.md,
+        radius: AppRadius.md,
         pressedScale: 0.98,
         child: card,
       );
@@ -131,7 +131,7 @@ class MessageAttachmentCard extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 380, maxHeight: 420),
         child: Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(SwiftRadius.lg),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
             border: Border.all(
               color: isDark
                   ? CupertinoColors.white.withValues(alpha: 0.14)
@@ -148,8 +148,8 @@ class MessageAttachmentCard extends StatelessWidget {
               ),
             ],
           ),
-          child: SwiftSquircleClip(
-            radius: SwiftRadius.lg,
+          child: AppSquircleClip(
+            radius: AppRadius.lg,
             child: Stack(
               children: [
                 GestureDetector(
@@ -166,11 +166,11 @@ class MessageAttachmentCard extends StatelessWidget {
                         width: 240,
                         height: 160,
                         alignment: Alignment.center,
-                        color: SwiftColors.fillSoft(context),
+                        color: AppColors.fillSoft(context),
                         child: Icon(
                           CupertinoIcons.photo,
                           size: 28,
-                          color: SwiftColors.labelSecondary(context),
+                          color: AppColors.labelSecondary(context),
                         ),
                       );
                     },
@@ -179,19 +179,19 @@ class MessageAttachmentCard extends StatelessWidget {
                 Positioned(
                   right: 10,
                   bottom: 10,
-                  child: SwiftMaterialSurface(
-                    tier: SwiftMaterialTier.elevated,
-                    radius: SwiftRadius.pill,
+                  child: AppSurface(
+                    tier: AppSurfaceTier.elevated,
+                    radius: AppRadius.pill,
                     showBorder: true,
                     showShadow: true,
-                    child: SwiftPressable(
+                    child: AppPressable(
                       onPressed: () => _saveGeneratedImage(context),
-                      radius: SwiftRadius.pill,
+                      radius: AppRadius.pill,
                       padding: const EdgeInsets.all(8),
                       child: Icon(
                         CupertinoIcons.arrow_down_to_line,
                         size: 14.5,
-                        color: SwiftColors.label(context),
+                        color: AppColors.label(context),
                       ),
                     ),
                   ),
@@ -215,17 +215,17 @@ class MessageAttachmentCard extends StatelessWidget {
         bytes: bytes,
       );
       if (!context.mounted || result.isCancelled) return;
-      showSwiftToast(
+      showAppToast(
         context,
         message: l10n.exportSaved,
-        tone: SwiftToastTone.success,
+        tone: AppToastTone.success,
       );
     } catch (_) {
       if (!context.mounted) return;
-      showSwiftToast(
+      showAppToast(
         context,
         message: l10n.saveFailed,
-        tone: SwiftToastTone.error,
+        tone: AppToastTone.error,
       );
     }
   }
@@ -238,7 +238,7 @@ class MessageAttachmentCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
           color: isUser
-              ? SwiftColors.accent(context).withValues(alpha: 0.3)
+              ? AppColors.accent(context).withValues(alpha: 0.3)
               : (brightness == Brightness.dark
                     ? CupertinoColors.systemGrey4.darkColor
                     : CupertinoColors.systemGrey4.color),
@@ -259,7 +259,7 @@ class MessageAttachmentCard extends StatelessWidget {
                 _getAttachmentIcon(AttachmentType.image),
                 size: 20,
                 color: isUser
-                    ? SwiftColors.accent(context)
+                    ? AppColors.accent(context)
                     : (brightness == Brightness.dark
                           ? CupertinoColors.systemGrey.darkColor
                           : CupertinoColors.systemGrey.color),
@@ -274,7 +274,7 @@ class MessageAttachmentCard extends StatelessWidget {
   void _showImagePreview(BuildContext context, String filePath) {
     if (useWideLayout(MediaQuery.sizeOf(context))) {
       final l10n = AppLocalizations.of(context)!;
-      showSwiftModalWindow<void>(
+      showAppModalWindow<void>(
         context: context,
         title: l10n.imagePreview,
         maxWidth: 860,

@@ -3,7 +3,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import '../../utils/app_theme.dart';
 
 /// 半透明材质层级（对齐 Apple HIG Material 分级）
-enum SwiftMaterialTier {
+enum AppSurfaceTier {
   /// 极轻通透层：悬浮小胶囊、代码复制浮标
   ultraThin,
 
@@ -20,8 +20,8 @@ enum SwiftMaterialTier {
   elevated,
 }
 
-/// LumenSwift 间距比例尺（4px 基准）
-abstract final class SwiftSpacing {
+/// LumenFlow UI 间距比例尺（4px 基准）
+abstract final class AppSpacing {
   static const double xxs = 2;
   static const double xs = 4;
   static const double sm = 8;
@@ -32,8 +32,8 @@ abstract final class SwiftSpacing {
   static const double xxxl = 32;
 }
 
-/// LumenSwift 超椭圆圆角刻度与同心圆角换算
-abstract final class SwiftRadius {
+/// LumenFlow UI 超椭圆圆角刻度与同心圆角换算
+abstract final class AppRadius {
   static const double xs = 8;
   static const double sm = 12;
   static const double md = 16;
@@ -52,8 +52,8 @@ abstract final class SwiftRadius {
   }
 }
 
-/// LumenSwift 语义色板与材质参数（Light / Dark）
-abstract final class SwiftColors {
+/// LumenFlow UI 语义色板与材质参数（Light / Dark）
+abstract final class AppColors {
   static bool isDark(BuildContext context) =>
       CupertinoTheme.of(context).brightness == Brightness.dark;
 
@@ -103,26 +103,26 @@ abstract final class SwiftColors {
 
   // 材质半透明填充与模糊半径
 
-  static Color materialFill(BuildContext context, SwiftMaterialTier tier) {
+  static Color materialFill(BuildContext context, AppSurfaceTier tier) {
     final dark = isDark(context);
     switch (tier) {
-      case SwiftMaterialTier.ultraThin:
+      case AppSurfaceTier.ultraThin:
         return dark
             ? const Color(0xFF1E1E24).withValues(alpha: 0.30)
             : const Color(0xFFFFFFFF).withValues(alpha: 0.26);
-      case SwiftMaterialTier.thin:
+      case AppSurfaceTier.thin:
         return dark
             ? const Color(0xFF1D1D23).withValues(alpha: 0.38)
             : const Color(0xFFFFFFFF).withValues(alpha: 0.34);
-      case SwiftMaterialTier.regular:
+      case AppSurfaceTier.regular:
         return dark
             ? const Color(0xFF1C1C22).withValues(alpha: 0.44)
             : const Color(0xFFFFFFFF).withValues(alpha: 0.40);
-      case SwiftMaterialTier.sidebar:
+      case AppSurfaceTier.sidebar:
         return dark
             ? const Color(0xFF1A1A22).withValues(alpha: 0.54)
             : const Color(0xFFFFFFFF).withValues(alpha: 0.56);
-      case SwiftMaterialTier.elevated:
+      case AppSurfaceTier.elevated:
         return dark
             ? const Color(0xFF24242D).withValues(alpha: 0.50)
             : const Color(0xFFFFFFFF).withValues(alpha: 0.44);
@@ -131,19 +131,19 @@ abstract final class SwiftColors {
 
   static double materialBlurSigma(
     BuildContext context,
-    SwiftMaterialTier tier,
+    AppSurfaceTier tier,
   ) {
     final dark = isDark(context);
     switch (tier) {
-      case SwiftMaterialTier.ultraThin:
+      case AppSurfaceTier.ultraThin:
         return dark ? 10 : 9;
-      case SwiftMaterialTier.thin:
+      case AppSurfaceTier.thin:
         return dark ? 12 : 11;
-      case SwiftMaterialTier.regular:
+      case AppSurfaceTier.regular:
         return dark ? 14 : 12;
-      case SwiftMaterialTier.sidebar:
+      case AppSurfaceTier.sidebar:
         return dark ? 16 : 14;
-      case SwiftMaterialTier.elevated:
+      case AppSurfaceTier.elevated:
         return dark ? 15 : 13;
     }
   }
@@ -221,8 +221,8 @@ abstract final class SwiftColors {
       isDark(context) ? const Color(0xFF5E5CE6) : const Color(0xFF5856D6);
 }
 
-/// LumenSwift 排版比例尺（内置 NotoSansSC + CJK 回退与等宽数字支持）
-abstract final class SwiftTypography {
+/// LumenFlow UI 排版比例尺（内置 NotoSansSC + CJK 回退与等宽数字支持）
+abstract final class AppTypography {
   static List<String> _fallback(BuildContext context) =>
       cjkFontFallbackForLocale(Localizations.maybeLocaleOf(context));
 
@@ -245,7 +245,7 @@ abstract final class SwiftTypography {
       fontWeight: weight,
       height: height,
       letterSpacing: letterSpacing,
-      color: color ?? SwiftColors.label(context),
+      color: color ?? AppColors.label(context),
       fontFeatures: tabularFigures ? const [FontFeature.tabularFigures()] : null,
     );
   }
@@ -306,7 +306,7 @@ abstract final class SwiftTypography {
     size: 12.5,
     weight: FontWeight.w400,
     height: 1.36,
-    color: color ?? SwiftColors.labelSecondary(context),
+    color: color ?? AppColors.labelSecondary(context),
     tabularFigures: tabularFigures,
   );
 
@@ -320,7 +320,7 @@ abstract final class SwiftTypography {
     weight: FontWeight.w500,
     height: 1.25,
     letterSpacing: 0.1,
-    color: color ?? SwiftColors.labelSecondary(context),
+    color: color ?? AppColors.labelSecondary(context),
     tabularFigures: tabularFigures,
   );
 }

@@ -8,16 +8,16 @@ Future<bool> showPresetUnavailableDialog(
   BuildContext context,
   AppLocalizations l10n,
 ) async {
-  final result = await showSwiftAlertDialog<bool>(
+  final result = await showAppAlertDialog<bool>(
     context: context,
     title: l10n.presetUnavailableTitle,
     message: l10n.presetUnavailableMessage,
     actions: [
-      SwiftDialogAction(
+      AppDialogAction(
         label: l10n.cancel,
         onPressed: () => Navigator.pop(context, false),
       ),
-      SwiftDialogAction(
+      AppDialogAction(
         label: l10n.presetDisableAndSend,
         isDefault: true,
         onPressed: () => Navigator.pop(context, true),

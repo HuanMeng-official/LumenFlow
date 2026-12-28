@@ -7,37 +7,37 @@ import 'package:flutter/physics.dart';
 ///
 /// 使用 Apple SwiftUI 同源参数 (response, dampingFraction) 换算真实物理刚度与阻尼：
 /// stiffness = (2π / response)^2，damping = 4π * dampingFraction / response（质量 m = 1）。
-final class SwiftSpring {
+final class AppSpring {
   final double response;
   final double dampingFraction;
   final double mass;
 
-  const SwiftSpring({
+  const AppSpring({
     required this.response,
     required this.dampingFraction,
     this.mass = 1.0,
   });
 
   /// .snappy：利落、几乎无过冲——按钮回弹、开关、分段滑块、Popover 弹出、选中指示器
-  static const SwiftSpring snappy = SwiftSpring(
+  static const AppSpring snappy = AppSpring(
     response: 0.26,
     dampingFraction: 0.86,
   );
 
   /// .smooth：丝滑、克制零弹跳——折叠面板、侧栏展开收起、Modal Sheet、页面转场
-  static const SwiftSpring smooth = SwiftSpring(
+  static const AppSpring smooth = AppSpring(
     response: 0.38,
     dampingFraction: 0.94,
   );
 
   /// .bouncy：轻快有弹性——Tab 图标轻弹、发送↔停止按钮变形、附件 Chip 弹入
-  static const SwiftSpring bouncy = SwiftSpring(
+  static const AppSpring bouncy = AppSpring(
     response: 0.42,
     dampingFraction: 0.72,
   );
 
   /// .interactiveSpring：极低延迟跟手——可拖拽 Sheet 吸附、滑动返回、Slider 拖拽
-  static const SwiftSpring interactive = SwiftSpring(
+  static const AppSpring interactive = AppSpring(
     response: 0.18,
     dampingFraction: 0.86,
   );
@@ -89,7 +89,7 @@ final class SwiftSpring {
 }
 
 /// 辅助读取系统无障碍「减弱动态效果」设置。
-abstract final class SwiftMotion {
+abstract final class AppMotion {
   static bool reduced(BuildContext context) {
     if (!context.mounted) return false;
     final mq = MediaQuery.maybeOf(context);
@@ -103,17 +103,17 @@ abstract final class SwiftMotion {
 ///
 /// 控制器建议以 AnimationController.unbounded 或包含过冲余量的范围初始化，
 /// 从而完整保留 .bouncy 的微过冲质感。
-extension SwiftSpringControllerX on AnimationController {
+extension AppSpringControllerX on AnimationController {
   TickerFuture animateSpringTo(
     double target, {
-    SwiftSpring spring = SwiftSpring.snappy,
+    AppSpring spring = AppSpring.snappy,
     double? velocity,
     bool reducedMotion = false,
   }) {
     if (reducedMotion) {
       return animateTo(
         target,
-        duration: SwiftMotion.reducedDuration,
+        duration: AppMotion.reducedDuration,
         curve: Curves.easeOut,
       );
     }

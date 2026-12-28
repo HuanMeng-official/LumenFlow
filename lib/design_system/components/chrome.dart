@@ -1,17 +1,17 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
-import '../motion/swift_spring.dart';
-import '../tokens/swift_tokens.dart';
-import 'swift_material_surface.dart';
+import '../motion/spring.dart';
+import '../tokens/tokens.dart';
+import 'surface.dart';
 
 /// 移动端 TabBar 单项配置
-class SwiftTabItem {
+class AppTabItem {
   final IconData icon;
   final IconData activeIcon;
   final String label;
 
-  const SwiftTabItem({
+  const AppTabItem({
     required this.icon,
     required this.activeIcon,
     required this.label,
@@ -23,13 +23,13 @@ class SwiftTabItem {
 /// 具备苹果原生 iOS 27 完整物理与光学特性：
 /// 1. 真实 Fragment Shader 边缘折射、定向镜面高光与悬浮玻璃胶囊；
 /// 2. 选中项配备可拖拽、带果冻形变与放大透镜效果的物理指示器（IndicatorJelly + IndicatorLens）。
-class SwiftTabBar extends StatelessWidget {
-  final List<SwiftTabItem> items;
+class AppTabBar extends StatelessWidget {
+  final List<AppTabItem> items;
   final int currentIndex;
   final ValueChanged<int> onTap;
   final bool enableBlur;
 
-  const SwiftTabBar({
+  const AppTabBar({
     super.key,
     required this.items,
     required this.currentIndex,
@@ -54,12 +54,12 @@ class SwiftTabBar extends StatelessWidget {
       selectedIndex: safeIndex,
       onTabSelected: onTap,
       quality: enableBlur
-          ? resolveSwiftGlassQuality(context)
+          ? resolveAppGlassQuality(context)
           : GlassQuality.minimal,
-      selectedIconColor: SwiftColors.accent(context),
-      selectedLabelColor: SwiftColors.accent(context),
-      unselectedIconColor: SwiftColors.labelSecondary(context),
-      unselectedLabelColor: SwiftColors.labelSecondary(context),
+      selectedIconColor: AppColors.accent(context),
+      selectedLabelColor: AppColors.accent(context),
+      unselectedIconColor: AppColors.labelSecondary(context),
+      unselectedLabelColor: AppColors.labelSecondary(context),
       horizontalPadding: 18,
       verticalPadding: 10,
       barHeight: 62,
@@ -72,7 +72,7 @@ class SwiftTabBar extends StatelessWidget {
 ///
 /// 当 scrolledUnder == false 时，背景克制通透且隐藏底部分割线；
 /// 当列表内容滚入顶栏下方（scrolledUnder == true）时，平滑浮现磨砂材质与 0.5px 发丝线。
-class SwiftNavigationBar extends StatelessWidget {
+class AppNavigationBar extends StatelessWidget {
   final Widget? leading;
   final Widget? title;
   final Widget? trailing;
@@ -81,7 +81,7 @@ class SwiftNavigationBar extends StatelessWidget {
   final double height;
   final EdgeInsetsGeometry padding;
 
-  const SwiftNavigationBar({
+  const AppNavigationBar({
     super.key,
     this.leading,
     this.title,
@@ -98,18 +98,18 @@ class SwiftNavigationBar extends StatelessWidget {
     final reduceTransparency =
         GlassAccessibilityData.of(context).reduceTransparency;
     final effectiveBlur = enableBlur && !reduceTransparency;
-    final sigma = SwiftColors.materialBlurSigma(
+    final sigma = AppColors.materialBlurSigma(
       context,
-      SwiftMaterialTier.regular,
+      AppSurfaceTier.regular,
     );
     final bg = scrolledUnder
         ? (effectiveBlur
-            ? SwiftColors.materialFill(context, SwiftMaterialTier.regular)
-            : SwiftColors.sidebarOpaque(context))
+            ? AppColors.materialFill(context, AppSurfaceTier.regular)
+            : AppColors.sidebarOpaque(context))
         : CupertinoColors.transparent;
 
     Widget bar = AnimatedContainer(
-      duration: SwiftMotion.reduced(context)
+      duration: AppMotion.reduced(context)
           ? Duration.zero
           : const Duration(milliseconds: 180),
       curve: Curves.easeOut,
@@ -119,7 +119,7 @@ class SwiftNavigationBar extends StatelessWidget {
         border: Border(
           bottom: BorderSide(
             color: scrolledUnder
-                ? SwiftColors.hairline(context)
+                ? AppColors.hairline(context)
                 : CupertinoColors.transparent,
             width: 0.5,
           ),
@@ -142,9 +142,9 @@ class SwiftNavigationBar extends StatelessWidget {
     if (effectiveBlur && scrolledUnder) {
       bar = ClipRect(
         child: BackdropFilter(
-          filter: buildSwiftGlassFilter(
+          filter: buildAppGlassFilter(
             sigma,
-            isDark: SwiftColors.isDark(context),
+            isDark: AppColors.isDark(context),
           ),
           child: bar,
         ),

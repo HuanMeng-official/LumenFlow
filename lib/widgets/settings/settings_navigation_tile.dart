@@ -25,7 +25,7 @@ class SettingsNavigationTile extends StatelessWidget {
         ? Container(
             width: 28,
             height: 28,
-            decoration: SwiftShape.decoration(
+            decoration: AppShape.decoration(
               radius: 7.5,
               color: badgeColor,
             ),
@@ -38,10 +38,10 @@ class SettingsNavigationTile extends StatelessWidget {
         : Icon(
             icon,
             size: 20,
-            color: SwiftColors.accent(context),
+            color: AppColors.accent(context),
           );
 
-    return SwiftPressable(
+    return AppPressable(
       onPressed: onTap,
       pressedScale: 0.992,
       radius: 0,
@@ -57,7 +57,7 @@ class SettingsNavigationTile extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: SwiftTypography.body(context).copyWith(
+                  style: AppTypography.body(context).copyWith(
                     fontSize: 15.5,
                     height: 1.32,
                   ),
@@ -68,7 +68,7 @@ class SettingsNavigationTile extends StatelessWidget {
                     subtitle!,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: SwiftTypography.footnote(context).copyWith(
+                    style: AppTypography.footnote(context).copyWith(
                       fontSize: 12.5,
                     ),
                   ),
@@ -80,7 +80,7 @@ class SettingsNavigationTile extends StatelessWidget {
           Icon(
             CupertinoIcons.chevron_right,
             size: 15,
-            color: SwiftColors.labelTertiary(context),
+            color: AppColors.labelTertiary(context),
           ),
         ],
       ),

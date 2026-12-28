@@ -2,7 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../../design_system/design_system.dart';
 
-/// 设置页面滑块组件（采用 SwiftSlider 物理拖拽滑块与等宽数字数值徽标）。
+/// 设置页面滑块组件（采用 AppSlider 物理拖拽滑块与等宽数字数值徽标）。
 class SettingsSliderTile extends StatelessWidget {
   final String title;
   final double value;
@@ -45,7 +45,7 @@ class SettingsSliderTile extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: SwiftTypography.body(context).copyWith(
+                  style: AppTypography.body(context).copyWith(
                     fontSize: 15.5,
                     fontWeight: FontWeight.w500,
                     height: 1.32,
@@ -55,15 +55,15 @@ class SettingsSliderTile extends StatelessWidget {
               const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: SwiftShape.decoration(
+                decoration: AppShape.decoration(
                   radius: 7,
-                  color: SwiftColors.accentFill(context),
+                  color: AppColors.accentFill(context),
                 ),
                 child: Text(
                   valueText,
-                  style: SwiftTypography.caption(
+                  style: AppTypography.caption(
                     context,
-                    color: SwiftColors.accent(context),
+                    color: AppColors.accent(context),
                     tabularFigures: true,
                   ).copyWith(fontSize: 12, fontWeight: FontWeight.w600),
                 ),
@@ -74,11 +74,11 @@ class SettingsSliderTile extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               subtitle!,
-              style: SwiftTypography.footnote(context).copyWith(fontSize: 12.5),
+              style: AppTypography.footnote(context).copyWith(fontSize: 12.5),
             ),
           ],
           const SizedBox(height: 10),
-          SwiftSlider(
+          AppSlider(
             value: value.clamp(min, max),
             min: min,
             max: max,

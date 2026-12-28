@@ -271,16 +271,16 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
 
   Future<void> _deleteServer(McpServerConfig server) async {
     final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showSwiftAlertDialog<bool>(
+    final confirmed = await showAppAlertDialog<bool>(
       context: context,
       title: l10n.deleteMcpServer,
       message: server.name,
       actions: [
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.cancel,
           onPressed: () => Navigator.pop(context, false),
         ),
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.delete,
           isDestructive: true,
           onPressed: () => Navigator.pop(context, true),
@@ -330,12 +330,12 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
 
   void _showNotice(String title, String message) {
     final l10n = AppLocalizations.of(context)!;
-    showSwiftAlertDialog<void>(
+    showAppAlertDialog<void>(
       context: context,
       title: title,
       message: message,
       actions: [
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.ok,
           isDefault: true,
           onPressed: () => Navigator.pop(context),
@@ -394,16 +394,16 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
         );
       } on SkillAlreadyExistsException catch (duplicate) {
         if (!mounted) return;
-        final overwrite = await showSwiftAlertDialog<bool>(
+        final overwrite = await showAppAlertDialog<bool>(
           context: context,
           title: l10n.skillsOverwriteTitle,
           message: l10n.skillsOverwriteConfirm(duplicate.skillName),
           actions: [
-            SwiftDialogAction(
+            AppDialogAction(
               label: l10n.cancel,
               onPressed: () => Navigator.pop(context, false),
             ),
-            SwiftDialogAction(
+            AppDialogAction(
               label: l10n.skillsOverwriteAction,
               isDefault: true,
               onPressed: () => Navigator.pop(context, true),
@@ -444,16 +444,16 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
 
   Future<bool> _deleteSkill(AgentSkill skill) async {
     final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showSwiftAlertDialog<bool>(
+    final confirmed = await showAppAlertDialog<bool>(
       context: context,
       title: l10n.skillsDeleteTitle,
       message: l10n.skillsDeleteConfirm(skill.name),
       actions: [
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.cancel,
           onPressed: () => Navigator.pop(context, false),
         ),
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.delete,
           isDestructive: true,
           onPressed: () => Navigator.pop(context, true),
@@ -470,7 +470,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
   }
 
   Future<void> _openSkillDetail(AgentSkill skill) async {
-    await showSwiftModalWindow<void>(
+    await showAppModalWindow<void>(
       context: context,
       title: skill.name,
       maxWidth: 560,
@@ -537,9 +537,9 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
               children: [
                 Text(
                   title,
-                  style: SwiftTypography.body(
+                  style: AppTypography.body(
                     context,
-                    color: SwiftColors.labelSecondary(context),
+                    color: AppColors.labelSecondary(context),
                   ).copyWith(
                     fontSize: 15.5,
                     fontWeight: FontWeight.w500,
@@ -549,7 +549,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
                 const SizedBox(height: 3),
                 Text(
                   subtitle,
-                  style: SwiftTypography.footnote(context).copyWith(
+                  style: AppTypography.footnote(context).copyWith(
                     fontSize: 12.5,
                   ),
                 ),
@@ -596,7 +596,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
             ),
           ),
           const SizedBox(width: 12),
-          SwiftBadge(label: l10n.memoryToolsAuto),
+          AppBadge(label: l10n.memoryToolsAuto),
         ],
       ),
     );
@@ -607,22 +607,22 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 6, 12, 12),
       padding: const EdgeInsets.all(12),
-      decoration: SwiftShape.decoration(
+      decoration: AppShape.decoration(
         radius: 12,
-        color: SwiftColors.fillSoft(context),
-        side: BorderSide(color: SwiftColors.hairline(context), width: 0.5),
+        color: AppColors.fillSoft(context),
+        side: BorderSide(color: AppColors.hairline(context), width: 0.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SwiftTextField(
+          AppTextField(
             controller: _mcpNameController,
             placeholder: l10n.mcpServerName,
             radius: 10,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
           ),
           const SizedBox(height: 8),
-          SwiftTextField(
+          AppTextField(
             controller: _mcpUrlController,
             placeholder: l10n.mcpServerUrl,
             keyboardType: TextInputType.url,
@@ -635,15 +635,15 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
             children: [
               Text(
                 l10n.mcpHeadersTitle,
-                style: SwiftTypography.footnote(context).copyWith(
+                style: AppTypography.footnote(context).copyWith(
                   fontWeight: FontWeight.w500,
                 ),
               ),
-              SwiftButton(
+              AppButton(
                 label: '+ ${l10n.addHeader}',
                 compact: true,
-                radius: SwiftRadius.pill,
-                style: SwiftButtonStyle.tinted,
+                radius: AppRadius.pill,
+                style: AppButtonStyle.tinted,
                 fontSize: 12,
                 onPressed: () {
                   setState(() => _headerDrafts.add(_HeaderDraft('', '')));
@@ -657,7 +657,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
               key: ValueKey(_headerDrafts[i]),
               children: [
                 Expanded(
-                  child: SwiftTextField(
+                  child: AppTextField(
                     controller: _headerDrafts[i].keyController,
                     placeholder: l10n.headerKeyPlaceholder,
                     radius: 10,
@@ -669,7 +669,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
                 ),
                 const SizedBox(width: 6),
                 Expanded(
-                  child: SwiftTextField(
+                  child: AppTextField(
                     controller: _headerDrafts[i].valueController,
                     placeholder: l10n.headerValuePlaceholder,
                     radius: 10,
@@ -680,11 +680,11 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
                   ),
                 ),
                 const SizedBox(width: 4),
-                SwiftButton(
+                AppButton(
                   icon: CupertinoIcons.minus_circle,
                   iconSize: 17,
                   compact: true,
-                  tintColor: SwiftColors.red(context),
+                  tintColor: AppColors.red(context),
                   onPressed: () {
                     late final _HeaderDraft removed;
                     setState(() {
@@ -702,24 +702,24 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
           Row(
             children: [
               if (original != null)
-                SwiftButton(
+                AppButton(
                   label: l10n.delete,
                   compact: true,
-                  style: SwiftButtonStyle.destructive,
+                  style: AppButtonStyle.destructive,
                   onPressed: () => _deleteServer(original),
                 ),
               const Spacer(),
-              SwiftButton(
+              AppButton(
                 label: l10n.cancel,
                 compact: true,
-                tintColor: SwiftColors.labelSecondary(context),
+                tintColor: AppColors.labelSecondary(context),
                 onPressed: _cancelEditServer,
               ),
               const SizedBox(width: 6),
-              SwiftButton(
+              AppButton(
                 label: l10n.save,
                 compact: true,
-                style: SwiftButtonStyle.filled,
+                style: AppButtonStyle.filled,
                 onPressed: () => _saveDraftServer(original: original),
               ),
             ],
@@ -738,7 +738,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
         title: l10n.toolManagement,
         previousPageTitle: widget.previousPageTitle,
         embedded: widget.embedded,
-        child: const Center(child: SwiftLoadingIndicator()),
+        child: const Center(child: AppLoadingIndicator()),
       );
     }
 
@@ -942,7 +942,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
                                   ),
                                   if (skill.resourcePaths.isNotEmpty) ...[
                                     const SizedBox(width: 8),
-                                    SwiftBadge(
+                                    AppBadge(
                                       label: l10n.skillsResourceCount(
                                         skill.resourcePaths.length,
                                       ),
@@ -968,14 +968,14 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      SwiftToggle(
+                      AppToggle(
                         value: skill.enabled,
                         onChanged: (value) => _toggleSkill(skill, value),
                       ),
                     ],
                   ),
                 ),
-              SwiftPressable(
+              AppPressable(
                 onPressed: _isImportingSkill ? null : _importSkill,
                 pressedScale: 0.992,
                 radius: 0,
@@ -988,16 +988,16 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
                   children: [
                     Text(
                       '+ ${l10n.skillsImportAction}',
-                      style: SwiftTypography.body(
+                      style: AppTypography.body(
                         context,
                         color: _isImportingSkill
-                            ? SwiftColors.labelTertiary(context)
-                            : SwiftColors.accent(context),
+                            ? AppColors.labelTertiary(context)
+                            : AppColors.accent(context),
                       ).copyWith(fontSize: 15, fontWeight: FontWeight.w500),
                     ),
                     if (_isImportingSkill) ...[
                       const SizedBox(width: 8),
-                      const SwiftLoadingIndicator(size: 14),
+                      const AppLoadingIndicator(size: 14),
                     ],
                   ],
                 ),
@@ -1053,15 +1053,15 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
                               ),
                             ),
                           ),
-                          SwiftButton(
+                          AppButton(
                             label: l10n.mcpTestConnection,
                             compact: true,
-                            style: SwiftButtonStyle.tinted,
+                            style: AppButtonStyle.tinted,
                             fontSize: 12.5,
                             onPressed: () => _testConnection(server),
                           ),
                           const SizedBox(width: 8),
-                          SwiftToggle(
+                          AppToggle(
                             value: server.enabled,
                             onChanged: (value) async {
                               final updated = _servers
@@ -1091,7 +1091,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
                   _buildMcpEditor(context, original: server),
               ],
               if (_isCreatingNew) _buildMcpEditor(context),
-              SwiftPressable(
+              AppPressable(
                 onPressed: () => _beginEditServer(null),
                 pressedScale: 0.992,
                 radius: 0,
@@ -1104,9 +1104,9 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     '+ ${l10n.addMcpServer}',
-                    style: SwiftTypography.body(
+                    style: AppTypography.body(
                       context,
-                      color: SwiftColors.accent(context),
+                      color: AppColors.accent(context),
                     ).copyWith(fontSize: 15, fontWeight: FontWeight.w500),
                   ),
                 ),
@@ -1220,7 +1220,7 @@ class _SkillDetailModalState extends State<_SkillDetailModal> {
               metaSummary,
               style: TextStyle(
                 fontSize: 12,
-                color: SwiftColors.labelTertiary(context),
+                color: AppColors.labelTertiary(context),
               ),
             ),
           ],
@@ -1239,24 +1239,24 @@ class _SkillDetailModalState extends State<_SkillDetailModal> {
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  SwiftButton(
+                  AppButton(
                     label: SkillParser.skillFileName,
                     compact: true,
                     fontSize: 12.5,
                     style: _selectedResource == null
-                        ? SwiftButtonStyle.filled
-                        : SwiftButtonStyle.tinted,
+                        ? AppButtonStyle.filled
+                        : AppButtonStyle.tinted,
                     onPressed: () => _loadContent(null),
                   ),
                   for (final res in skill.resourcePaths) ...[
                     const SizedBox(width: 6),
-                    SwiftButton(
+                    AppButton(
                       label: res,
                       compact: true,
                       fontSize: 12.5,
                       style: _selectedResource == res
-                          ? SwiftButtonStyle.filled
-                          : SwiftButtonStyle.tinted,
+                          ? AppButtonStyle.filled
+                          : AppButtonStyle.tinted,
                       onPressed: () => _loadContent(res),
                     ),
                   ],
@@ -1276,18 +1276,18 @@ class _SkillDetailModalState extends State<_SkillDetailModal> {
           ],
           const SizedBox(height: 8),
           Expanded(
-            child: SwiftCard(
+            child: AppCard(
               radius: 12,
               padding: const EdgeInsets.all(12),
               child: _loading
-                  ? const Center(child: SwiftLoadingIndicator())
+                  ? const Center(child: AppLoadingIndicator())
                   : _loadError != null
                       ? Center(
                           child: Text(
                             _loadError!,
                             style: TextStyle(
                               fontSize: 13,
-                              color: SwiftColors.red(context),
+                              color: AppColors.red(context),
                             ),
                           ),
                         )
@@ -1306,10 +1306,10 @@ class _SkillDetailModalState extends State<_SkillDetailModal> {
           const SizedBox(height: 12),
           Row(
             children: [
-              SwiftButton(
+              AppButton(
                 label: l10n.delete,
                 compact: true,
-                style: SwiftButtonStyle.destructive,
+                style: AppButtonStyle.destructive,
                 onPressed: () async {
                   final deleted = await widget.onDelete();
                   if (deleted && context.mounted) {
@@ -1318,10 +1318,10 @@ class _SkillDetailModalState extends State<_SkillDetailModal> {
                 },
               ),
               const Spacer(),
-              SwiftButton(
+              AppButton(
                 label: l10n.ok,
                 compact: true,
-                style: SwiftButtonStyle.filled,
+                style: AppButtonStyle.filled,
                 onPressed: () => Navigator.of(context).pop(),
               ),
             ],

@@ -27,9 +27,9 @@ class ChatUnconfiguredBanner extends StatelessWidget {
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: AppTokens.chatMaxWidth),
-        child: SwiftMaterialSurface(
-          tier: SwiftMaterialTier.elevated,
-          radius: SwiftRadius.pill,
+        child: AppSurface(
+          tier: AppSurfaceTier.elevated,
+          radius: AppRadius.pill,
           showBorder: true,
           showShadow: true,
           backerColor: backerColor,
@@ -59,16 +59,16 @@ class ChatUnconfiguredBanner extends StatelessWidget {
                     fontSize: 13.5,
                     fontWeight: FontWeight.w500,
                     fontFamilyFallback: cjkFallback,
-                    color: SwiftColors.label(context),
+                    color: AppColors.label(context),
                   ),
                 ),
               ),
               const SizedBox(width: 8),
-              SwiftButton(
+              AppButton(
                 label: l10n.settingsButton,
                 compact: true,
-                radius: SwiftRadius.pill,
-                style: SwiftButtonStyle.filled,
+                radius: AppRadius.pill,
+                style: AppButtonStyle.filled,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
                   vertical: 6,
@@ -109,9 +109,9 @@ class ChatStageTransitionBanner extends StatelessWidget {
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: AppTokens.chatMaxWidth),
-          child: SwiftMaterialSurface(
-            tier: SwiftMaterialTier.elevated,
-            radius: SwiftRadius.pill,
+          child: AppSurface(
+            tier: AppSurfaceTier.elevated,
+            radius: AppRadius.pill,
             showBorder: true,
             showShadow: true,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -120,7 +120,7 @@ class ChatStageTransitionBanner extends StatelessWidget {
                 Icon(
                   CupertinoIcons.flag_fill,
                   size: 14,
-                  color: SwiftColors.accent(context),
+                  color: AppColors.accent(context),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -137,7 +137,7 @@ class ChatStageTransitionBanner extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w500,
-                              color: SwiftColors.accent(context),
+                              color: AppColors.accent(context),
                               fontFamilyFallback: cjkFallback,
                             ),
                           ),
@@ -146,19 +146,19 @@ class ChatStageTransitionBanner extends StatelessWidget {
                         Icon(
                           CupertinoIcons.chevron_right,
                           size: 13,
-                          color: SwiftColors.accent(context),
+                          color: AppColors.accent(context),
                         ),
                       ],
                     ),
                   ),
                 ),
                 const SizedBox(width: 6),
-                SwiftButton(
+                AppButton(
                   icon: CupertinoIcons.xmark,
                   iconSize: 12.5,
                   compact: true,
                   padding: const EdgeInsets.all(3),
-                  tintColor: SwiftColors.labelSecondary(context),
+                  tintColor: AppColors.labelSecondary(context),
                   onPressed: onDismiss,
                 ),
               ],
@@ -192,15 +192,15 @@ class ChatMemoryStatusBanner extends StatelessWidget {
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: AppTokens.chatMaxWidth),
-          child: SwiftMaterialSurface(
-            tier: SwiftMaterialTier.elevated,
-            radius: SwiftRadius.pill,
+          child: AppSurface(
+            tier: AppSurfaceTier.elevated,
+            radius: AppRadius.pill,
             showBorder: true,
             showShadow: true,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
             child: Row(
               children: [
-                const SwiftLoadingIndicator(size: 14, strokeWidth: 2),
+                const AppLoadingIndicator(size: 14, strokeWidth: 2),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -209,7 +209,7 @@ class ChatMemoryStatusBanner extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 12.5,
-                      color: SwiftColors.labelSecondary(context),
+                      color: AppColors.labelSecondary(context),
                       fontFamilyFallback: cjkFallback,
                     ),
                   ),
@@ -246,7 +246,7 @@ class ChatScrollToBottomButton extends StatelessWidget {
       valueListenable: showNotifier,
       builder: (context, visible, child) {
         final show = visible && hasMessages;
-        final reduced = SwiftMotion.reduced(context);
+        final reduced = AppMotion.reduced(context);
         return IgnorePointer(
           ignoring: !show,
           child: AnimatedSlide(
@@ -267,9 +267,9 @@ class ChatScrollToBottomButton extends StatelessWidget {
       },
       child: Padding(
         padding: const EdgeInsets.only(bottom: 10),
-        child: SwiftMaterialSurface(
-          tier: SwiftMaterialTier.elevated,
-          radius: SwiftRadius.pill,
+        child: AppSurface(
+          tier: AppSurfaceTier.elevated,
+          radius: AppRadius.pill,
           showBorder: true,
           showShadow: true,
           backerColor: backerColor,
@@ -277,15 +277,15 @@ class ChatScrollToBottomButton extends StatelessWidget {
             width: 36,
             height: 36,
             child: Center(
-              child: SwiftButton(
+              child: AppButton(
                 key: const ValueKey('chat_scroll_to_bottom_btn'),
                 icon: CupertinoIcons.arrow_down,
                 iconSize: 16,
                 compact: true,
-                radius: SwiftRadius.pill,
+                radius: AppRadius.pill,
                 enableHaptic: true,
                 semanticLabel: l10n.scrollToBottom,
-                tintColor: SwiftColors.label(context),
+                tintColor: AppColors.label(context),
                 onPressed: onPressed,
               ),
             ),

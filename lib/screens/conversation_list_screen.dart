@@ -199,16 +199,16 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
 
       Future<bool> confirmPresetImport(String name) async {
         if (!mounted) return false;
-        final confirmed = await showSwiftAlertDialog<bool>(
+        final confirmed = await showAppAlertDialog<bool>(
           context: context,
           title: l10n.importPresetSnapshotTitle,
           message: l10n.importPresetSnapshotMessage(name),
           actions: [
-            SwiftDialogAction(
+            AppDialogAction(
               label: l10n.cancel,
               onPressed: () => Navigator.pop(context, false),
             ),
-            SwiftDialogAction(
+            AppDialogAction(
               label: l10n.importButton,
               isDefault: true,
               onPressed: () => Navigator.pop(context, true),
@@ -243,12 +243,12 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
       await _loadConversations();
 
       if (!mounted) return;
-      showSwiftAlertDialog<void>(
+      showAppAlertDialog<void>(
         context: context,
         title: l10n.importSuccess,
         message: l10n.conversationImportSuccess,
         actions: [
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.ok,
             isDefault: true,
             onPressed: () => Navigator.pop(context),
@@ -257,12 +257,12 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
       );
     } catch (e) {
       if (!mounted) return;
-      showSwiftAlertDialog<void>(
+      showAppAlertDialog<void>(
         context: context,
         title: l10n.conversationImportFailed,
         message: lumenflowErrorMessage(e, l10n),
         actions: [
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.ok,
             isDefault: true,
             onPressed: () => Navigator.pop(context),
@@ -302,16 +302,16 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
 
   Future<void> _deleteConversation(Conversation conversation) async {
     final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showSwiftAlertDialog<bool>(
+    final confirmed = await showAppAlertDialog<bool>(
       context: context,
       title: l10n.deleteConversation,
       message: l10n.deleteConversationConfirm(conversation.title),
       actions: [
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.cancel,
           onPressed: () => Navigator.pop(context, false),
         ),
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.delete,
           isDestructive: true,
           onPressed: () => Navigator.pop(context, true),
@@ -349,21 +349,21 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
     );
 
     try {
-      final saved = await showSwiftAlertDialog<bool>(
+      final saved = await showAppAlertDialog<bool>(
         context: context,
         title: l10n.editConversationTitle,
-        content: SwiftDialogTextField(
+        content: AppDialogTextField(
           controller: controller,
           autofocus: true,
           placeholder: l10n.enterConversationTitle,
           onSubmitted: (_) => Navigator.pop(context, true),
         ),
         actions: [
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.cancel,
             onPressed: () => Navigator.pop(context, false),
           ),
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.save,
             isDefault: true,
             onPressed: () => Navigator.pop(context, true),
@@ -405,9 +405,9 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
     }
 
     return CupertinoPageScaffold(
-      backgroundColor: SwiftColors.groupedCanvas(context),
+      backgroundColor: AppColors.groupedCanvas(context),
       child: DecoratedBox(
-        decoration: SwiftColors.atmosphericDecoration(context),
+        decoration: AppColors.atmosphericDecoration(context),
         child: Builder(
           builder: (innerContext) {
             final topPadding = MediaQuery.paddingOf(innerContext).top;
@@ -419,9 +419,9 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
                 Positioned(
                   top: topPadding + 8,
                   right: 16,
-                  child: SwiftMaterialSurface(
-                    tier: SwiftMaterialTier.elevated,
-                    radius: SwiftRadius.pill,
+                  child: AppSurface(
+                    tier: AppSurfaceTier.elevated,
+                    radius: AppRadius.pill,
                     showBorder: true,
                     showShadow: true,
                     padding: const EdgeInsets.symmetric(
@@ -431,19 +431,19 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        SwiftButton(
+                        AppButton(
                           icon: CupertinoIcons.folder_open,
                           iconSize: 18,
                           compact: true,
-                          tintColor: SwiftColors.label(innerContext),
+                          tintColor: AppColors.label(innerContext),
                           onPressed: _importConversation,
                         ),
                         const SizedBox(width: 2),
-                        SwiftButton(
+                        AppButton(
                           icon: CupertinoIcons.square_pencil,
                           iconSize: 18.5,
                           compact: true,
-                          tintColor: SwiftColors.accent(innerContext),
+                          tintColor: AppColors.accent(innerContext),
                           onPressed: _createNewConversation,
                         ),
                       ],
@@ -478,19 +478,19 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
             ),
           ),
-          SwiftButton(
+          AppButton(
             icon: CupertinoIcons.folder_open,
             iconSize: 17,
             compact: true,
-            tintColor: SwiftColors.labelSecondary(context),
+            tintColor: AppColors.labelSecondary(context),
             onPressed: _importConversation,
           ),
           const SizedBox(width: 4),
-          SwiftButton(
+          AppButton(
             icon: CupertinoIcons.square_pencil,
             iconSize: 18,
             compact: true,
-            tintColor: SwiftColors.accent(context),
+            tintColor: AppColors.accent(context),
             onPressed: _createNewConversation,
           ),
         ],
@@ -520,7 +520,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
             padding: const EdgeInsets.fromLTRB(20, 10, 108, 4),
             child: Text(
               l10n.conversations,
-              style: SwiftTypography.largeTitle(context).copyWith(
+              style: AppTypography.largeTitle(context).copyWith(
                 fontSize: 32,
                 letterSpacing: -0.6,
               ),
@@ -529,7 +529,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
           if (!_isLoading)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-              child: SwiftSearchBar(
+              child: AppSearchBar(
                 controller: _searchController,
                 onChanged: _onSearchChanged,
                 placeholder: l10n.searchConversations,
@@ -542,7 +542,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
       );
 
       if (_isLoading) {
-        return const Center(child: SwiftLoadingIndicator());
+        return const Center(child: AppLoadingIndicator());
       }
       if (_conversations.isEmpty) {
         return Padding(
@@ -572,7 +572,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
             padding: widget.embedded
                 ? const EdgeInsets.fromLTRB(10, 10, 10, 6)
                 : const EdgeInsets.fromLTRB(16, 12, 16, 6),
-            child: SwiftSearchBar(
+            child: AppSearchBar(
               controller: _searchController,
               onChanged: _onSearchChanged,
               placeholder: l10n.searchConversations,
@@ -583,7 +583,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
           ),
         Expanded(
           child: _isLoading
-              ? const Center(child: SwiftLoadingIndicator())
+              ? const Center(child: AppLoadingIndicator())
               : _conversations.isEmpty
               ? _buildEmptyState()
               : widget.compact
@@ -670,16 +670,16 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 1.5),
-      child: SwiftPressable(
+      child: AppPressable(
         onPressed: () => _selectConversation(conversation),
-        radius: SwiftRadius.xs,
+        radius: AppRadius.xs,
         pressedScale: 0.985,
         backgroundColor: isSelected
-            ? SwiftColors.accentFill(context)
+            ? AppColors.accentFill(context)
             : CupertinoColors.transparent,
         hoverColor: isSelected
-            ? SwiftColors.accentFill(context)
-            : SwiftColors.hoverFill(context),
+            ? AppColors.accentFill(context)
+            : AppColors.hoverFill(context),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         child: Row(
           children: [
@@ -697,8 +697,8 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
                           isSelected ? FontWeight.w600 : FontWeight.w500,
                       fontFamilyFallback: fontFallback,
                       color: isSelected
-                          ? SwiftColors.accent(context)
-                          : SwiftColors.label(context),
+                          ? AppColors.accent(context)
+                          : AppColors.label(context),
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -708,9 +708,9 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
                         : _formatDate(conversation.updatedAt),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: SwiftTypography.caption(
+                    style: AppTypography.caption(
                       context,
-                      color: SwiftColors.labelTertiary(context),
+                      color: AppColors.labelTertiary(context),
                     ),
                   ),
                 ],
@@ -722,22 +722,22 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
                 child: Icon(
                   CupertinoIcons.pin_fill,
                   size: 12,
-                  color: SwiftColors.accent(context),
+                  color: AppColors.accent(context),
                 ),
               ),
-            SwiftGlassMenu(
+            AppGlassMenu(
               width: 236,
               alignment: GlassMenuAlignment.none,
               items: _buildConversationPopoverItems(
                 AppLocalizations.of(context)!,
                 conversation,
               ),
-              triggerBuilder: (menuContext, toggle) => SwiftButton(
+              triggerBuilder: (menuContext, toggle) => AppButton(
                 icon: CupertinoIcons.ellipsis,
                 iconSize: 14.5,
                 compact: true,
                 padding: const EdgeInsets.all(4),
-                tintColor: SwiftColors.labelSecondary(menuContext),
+                tintColor: AppColors.labelSecondary(menuContext),
                 onPressed: toggle,
               ),
             ),
@@ -756,8 +756,8 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
     Widget? header,
   }) {
     final mediaPadding = MediaQuery.paddingOf(context);
-    final surfaceColor = SwiftColors.surface(context);
-    final hairlineColor = SwiftColors.hairline(context);
+    final surfaceColor = AppColors.surface(context);
+    final hairlineColor = AppColors.hairline(context);
     final separatorColor = AppTokens.separator(context);
 
     Widget buildGroupedSliver(List<Conversation> items) {
@@ -774,9 +774,9 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
             final isFirst = index == 0;
             final isLast = index == items.length - 1;
             final radius = BorderRadius.vertical(
-              top: isFirst ? const Radius.circular(SwiftRadius.sm) : Radius.zero,
+              top: isFirst ? const Radius.circular(AppRadius.sm) : Radius.zero,
               bottom: isLast
-                  ? const Radius.circular(SwiftRadius.sm)
+                  ? const Radius.circular(AppRadius.sm)
                   : Radius.zero,
             );
             final row = Column(
@@ -880,14 +880,14 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
         conversation.promptPresetEnabled &&
         conversation.promptPresetId.isNotEmpty;
 
-    return SwiftPressable(
+    return AppPressable(
       onPressed: () => _selectConversation(conversation),
       onLongPress: () => _showConversationOptions(conversation),
       pressedScale: 0.992,
       radius: 0,
       enableHaptic: true,
       backgroundColor: isSelected
-          ? SwiftColors.accentFill(context)
+          ? AppColors.accentFill(context)
           : CupertinoColors.transparent,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
       child: Row(
@@ -971,19 +971,19 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
                 ],
               ),
             ),
-            SwiftButton(
+            AppButton(
               icon: CupertinoIcons.ellipsis,
               iconSize: 17,
               compact: true,
-              radius: SwiftRadius.pill,
-              tintColor: SwiftColors.labelSecondary(context),
+              radius: AppRadius.pill,
+              tintColor: AppColors.labelSecondary(context),
               onPressed: () => _showConversationOptions(conversation),
             ),
             if (widget.isRootTab)
               Icon(
                 CupertinoIcons.chevron_right,
                 size: 15,
-                color: SwiftColors.labelTertiary(context),
+                color: AppColors.labelTertiary(context),
               ),
           ],
         ),
@@ -1024,10 +1024,10 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
                 ),
               ),
               const SizedBox(height: 20),
-              SwiftButton(
+              AppButton(
                 label: l10n.newConversation,
-                style: SwiftButtonStyle.filled,
-                radius: SwiftRadius.pill,
+                style: AppButtonStyle.filled,
+                radius: AppRadius.pill,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 20,
                   vertical: 11,
@@ -1041,17 +1041,17 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
     );
   }
 
-  List<SwiftPopoverItem> _buildConversationPopoverItems(
+  List<AppPopoverItem> _buildConversationPopoverItems(
     AppLocalizations l10n,
     Conversation conversation,
   ) {
     return [
-      SwiftPopoverItem(
+      AppPopoverItem(
         label: l10n.editTitle,
         icon: CupertinoIcons.pencil,
         onTap: () => _editConversationTitle(conversation),
       ),
-      SwiftPopoverItem(
+      AppPopoverItem(
         label: conversation.isPinned
             ? l10n.unpinConversation
             : l10n.pinConversation,
@@ -1060,12 +1060,12 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
             : CupertinoIcons.pin,
         onTap: () => _togglePinned(conversation),
       ),
-      SwiftPopoverItem(
+      AppPopoverItem(
         label: l10n.exportConversation,
         icon: CupertinoIcons.arrow_down_doc,
         onTap: () => _showExportFormatDialog(conversation),
       ),
-      SwiftPopoverItem(
+      AppPopoverItem(
         label: l10n.deleteConversation2,
         icon: CupertinoIcons.delete,
         isDestructive: true,
@@ -1081,20 +1081,20 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
   }) {
     final l10n = AppLocalizations.of(context)!;
     if (anchorContext != null && useWideLayout(MediaQuery.sizeOf(context))) {
-      showSwiftPopoverMenu(
+      showAppPopoverMenu(
         anchorContext: anchorContext,
         items: _buildConversationPopoverItems(l10n, conversation),
       );
       return;
     }
 
-    final primaryColor = SwiftColors.accent(context);
-    final destructiveColor = SwiftColors.red(context);
-    showSwiftActionSheet<void>(
+    final primaryColor = AppColors.accent(context);
+    final destructiveColor = AppColors.red(context);
+    showAppActionSheet<void>(
       context: context,
       title: conversation.title,
       actions: [
-        SwiftActionSheetAction(
+        AppActionSheetAction(
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -1108,7 +1108,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
             _editConversationTitle(conversation);
           },
         ),
-        SwiftActionSheetAction(
+        AppActionSheetAction(
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -1132,7 +1132,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
             _togglePinned(conversation);
           },
         ),
-        SwiftActionSheetAction(
+        AppActionSheetAction(
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -1150,7 +1150,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
             _showExportFormatDialog(conversation);
           },
         ),
-        SwiftActionSheetAction(
+        AppActionSheetAction(
           isDestructive: true,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -1187,7 +1187,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
       );
     }
 
-    showSwiftActionSheet<void>(
+    showAppActionSheet<void>(
       context: context,
       title: l10n.exportFormat,
       message: l10n.includePresetCardHint,
@@ -1199,10 +1199,10 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
               Expanded(
                 child: Text(
                   l10n.includePresetCard,
-                  style: SwiftTypography.subheadline(headerContext),
+                  style: AppTypography.subheadline(headerContext),
                 ),
               ),
-              SwiftToggle(
+              AppToggle(
                 value: includePresetCard,
                 onChanged: (value) =>
                     setSheetState(() => includePresetCard = value),
@@ -1212,19 +1212,19 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
         ),
       ),
       actions: [
-        SwiftActionSheetAction(
+        AppActionSheetAction(
           label: l10n.exportFormatTxt,
           onPressed: () => export('txt'),
         ),
-        SwiftActionSheetAction(
+        AppActionSheetAction(
           label: l10n.exportFormatJson,
           onPressed: () => export('json'),
         ),
-        SwiftActionSheetAction(
+        AppActionSheetAction(
           label: l10n.exportFormatLumenflow,
           onPressed: () => export('lumenflow'),
         ),
-        SwiftActionSheetAction(
+        AppActionSheetAction(
           label: l10n.exportFormatPdf,
           onPressed: () => export('pdf'),
         ),
@@ -1320,12 +1320,12 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
           content = l10n.exportLocation(locationName, filePath);
         }
 
-        showSwiftAlertDialog<void>(
+        showAppAlertDialog<void>(
           context: context,
           title: l10n.exportConversationSuccess,
           message: content,
           actions: [
-            SwiftDialogAction(
+            AppDialogAction(
               label: l10n.ok,
               isDefault: true,
               onPressed: () => Navigator.pop(context),
@@ -1335,12 +1335,12 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
       }
     } catch (e) {
       if (mounted) {
-        showSwiftAlertDialog<void>(
+        showAppAlertDialog<void>(
           context: context,
           title: l10n.exportConversationFailed,
           message: l10n.exportConversationError(e.toString()),
           actions: [
-            SwiftDialogAction(
+            AppDialogAction(
               label: l10n.ok,
               isDefault: true,
               onPressed: () => Navigator.pop(context),

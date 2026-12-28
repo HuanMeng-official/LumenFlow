@@ -126,7 +126,7 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
   void _openAbout() {
     final l10n = AppLocalizations.of(context)!;
     if (widget.embedded) {
-      showSwiftModalWindow<void>(
+      showAppModalWindow<void>(
         context: context,
         maxWidth: 680,
         maxHeight: 600,
@@ -148,7 +148,7 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
   void _openCredits() {
     final l10n = AppLocalizations.of(context)!;
     if (widget.embedded) {
-      showSwiftModalWindow<void>(
+      showAppModalWindow<void>(
         context: context,
         maxWidth: 600,
         maxHeight: 460,
@@ -189,7 +189,7 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
     }
 
     try {
-      return await showSwiftAlertDialog<String>(
+      return await showAppAlertDialog<String>(
         context: context,
         title: l10n.backupPassphraseSetTitle,
         message: l10n.backupPassphraseSetMessage,
@@ -202,11 +202,11 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
           onSubmit: submit,
         ),
         actions: [
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.cancel,
             onPressed: () => Navigator.pop(context),
           ),
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.backupPassphraseEncryptAndExport,
             isDefault: true,
             onPressed: submit,
@@ -241,7 +241,7 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
     }
 
     try {
-      return await showSwiftAlertDialog<String>(
+      return await showAppAlertDialog<String>(
         context: context,
         title: l10n.backupPassphraseEnterTitle,
         message: l10n.backupPassphraseEnterMessage,
@@ -252,11 +252,11 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
           onSubmit: submit,
         ),
         actions: [
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.cancel,
             onPressed: () => Navigator.pop(context),
           ),
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.backupPassphraseUnlock,
             isDefault: true,
             onPressed: submit,
@@ -318,12 +318,12 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
           content = l10n.exportLocation(locationName, result.filePath);
         }
 
-        showSwiftAlertDialog<void>(
+        showAppAlertDialog<void>(
           context: context,
           title: l10n.exportSuccess,
           message: content,
           actions: [
-            SwiftDialogAction(
+            AppDialogAction(
               label: l10n.ok,
               isDefault: true,
               onPressed: () => Navigator.pop(context),
@@ -333,12 +333,12 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
       }
     } catch (e) {
       if (mounted) {
-        showSwiftAlertDialog<void>(
+        showAppAlertDialog<void>(
           context: context,
           title: l10n.exportFailed,
           message: l10n.exportError(e.toString()),
           actions: [
-            SwiftDialogAction(
+            AppDialogAction(
               label: l10n.ok,
               isDefault: true,
               onPressed: () => Navigator.pop(context),
@@ -380,16 +380,16 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
 
       if (!mounted) return;
       final l10n = AppLocalizations.of(context)!;
-      final bool? confirmed = await showSwiftAlertDialog<bool>(
+      final bool? confirmed = await showAppAlertDialog<bool>(
         context: context,
         title: l10n.importFullBackup,
         message: l10n.importFullBackupConfirm,
         actions: [
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.cancel,
             onPressed: () => Navigator.pop(context, false),
           ),
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.importFullBackup,
             isDestructive: true,
             onPressed: () => Navigator.pop(context, true),
@@ -418,7 +418,7 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
           await _loadSettings();
 
           if (mounted) {
-            showSwiftAlertDialog<void>(
+            showAppAlertDialog<void>(
               context: context,
               title: l10n.importSuccess,
               message: l10n.fullBackupRestored(
@@ -426,7 +426,7 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
                 summary.globalMemoryCount,
               ),
               actions: [
-                SwiftDialogAction(
+                AppDialogAction(
                   label: l10n.ok,
                   isDefault: true,
                   onPressed: () => Navigator.pop(context),
@@ -443,12 +443,12 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
     } catch (e) {
       if (mounted) {
         final l10n = AppLocalizations.of(context)!;
-        showSwiftAlertDialog<void>(
+        showAppAlertDialog<void>(
           context: context,
           title: l10n.importFailed,
           message: l10n.importError(lumenflowErrorMessage(e, l10n)),
           actions: [
-            SwiftDialogAction(
+            AppDialogAction(
               label: l10n.ok,
               isDefault: true,
               onPressed: () => Navigator.pop(context),
@@ -508,12 +508,12 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
           content = l10n.exportLocation(locationName, result.filePath);
         }
 
-        showSwiftAlertDialog<void>(
+        showAppAlertDialog<void>(
           context: context,
           title: l10n.exportSuccess,
           message: content,
           actions: [
-            SwiftDialogAction(
+            AppDialogAction(
               label: l10n.ok,
               isDefault: true,
               onPressed: () => Navigator.pop(context),
@@ -523,12 +523,12 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
       }
     } catch (e) {
       if (mounted) {
-        showSwiftAlertDialog<void>(
+        showAppAlertDialog<void>(
           context: context,
           title: l10n.exportFailed,
           message: l10n.exportError(e.toString()),
           actions: [
-            SwiftDialogAction(
+            AppDialogAction(
               label: l10n.ok,
               isDefault: true,
               onPressed: () => Navigator.pop(context),
@@ -570,16 +570,16 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
 
         if (!mounted) return;
         final l10n = AppLocalizations.of(context)!;
-        final bool? confirmed = await showSwiftAlertDialog<bool>(
+        final bool? confirmed = await showAppAlertDialog<bool>(
           context: context,
           title: l10n.importSettings,
           message: l10n.importSettingsConfirm,
           actions: [
-            SwiftDialogAction(
+            AppDialogAction(
               label: l10n.cancel,
               onPressed: () => Navigator.pop(context, false),
             ),
-            SwiftDialogAction(
+            AppDialogAction(
               label: l10n.importSettings,
               isDestructive: true,
               onPressed: () => Navigator.pop(context, true),
@@ -608,12 +608,12 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
             await _loadSettings();
 
             if (mounted) {
-              showSwiftAlertDialog<void>(
+              showAppAlertDialog<void>(
                 context: context,
                 title: l10n.importSuccess,
                 message: l10n.settingsImported,
                 actions: [
-                  SwiftDialogAction(
+                  AppDialogAction(
                     label: l10n.ok,
                     isDefault: true,
                     onPressed: () => Navigator.pop(context),
@@ -631,12 +631,12 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
     } catch (e) {
       if (mounted) {
         final l10n = AppLocalizations.of(context)!;
-        showSwiftAlertDialog<void>(
+        showAppAlertDialog<void>(
           context: context,
           title: l10n.importFailed,
           message: l10n.importError(lumenflowErrorMessage(e, l10n)),
           actions: [
-            SwiftDialogAction(
+            AppDialogAction(
               label: l10n.ok,
               isDefault: true,
               onPressed: () => Navigator.pop(context),
@@ -776,12 +776,12 @@ class _SetPassphraseDialogBodyState extends State<_SetPassphraseDialogBody> {
 
   @override
   Widget build(BuildContext context) {
-    final secondaryColor = SwiftColors.labelSecondary(context);
+    final secondaryColor = AppColors.labelSecondary(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SwiftDialogTextField(
+        AppDialogTextField(
           controller: widget.passController,
           placeholder: widget.passPlaceholder,
           autofocus: true,
@@ -796,7 +796,7 @@ class _SetPassphraseDialogBodyState extends State<_SetPassphraseDialogBody> {
           onSuffixTap: () => setState(() => _obscurePass = !_obscurePass),
         ),
         const SizedBox(height: 10),
-        SwiftDialogTextField(
+        AppDialogTextField(
           controller: widget.confirmController,
           placeholder: widget.confirmPlaceholder,
           obscureText: _obscureConfirm,
@@ -820,9 +820,9 @@ class _SetPassphraseDialogBodyState extends State<_SetPassphraseDialogBody> {
               padding: const EdgeInsets.only(top: 8),
               child: Text(
                 error,
-                style: SwiftTypography.caption(
+                style: AppTypography.caption(
                   context,
-                  color: SwiftColors.red(context),
+                  color: AppColors.red(context),
                 ).copyWith(fontSize: 12.5),
               ),
             );
@@ -861,7 +861,7 @@ class _EnterPassphraseDialogBodyState
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SwiftDialogTextField(
+        AppDialogTextField(
           controller: widget.passController,
           placeholder: widget.placeholder,
           autofocus: true,
@@ -876,7 +876,7 @@ class _EnterPassphraseDialogBodyState
           suffixIcon: Icon(
             _obscure ? CupertinoIcons.eye : CupertinoIcons.eye_slash,
             size: 18,
-            color: SwiftColors.labelSecondary(context),
+            color: AppColors.labelSecondary(context),
           ),
           onSuffixTap: () => setState(() => _obscure = !_obscure),
         ),
@@ -890,9 +890,9 @@ class _EnterPassphraseDialogBodyState
               padding: const EdgeInsets.only(top: 8),
               child: Text(
                 error,
-                style: SwiftTypography.caption(
+                style: AppTypography.caption(
                   context,
-                  color: SwiftColors.red(context),
+                  color: AppColors.red(context),
                 ).copyWith(fontSize: 12.5),
               ),
             );

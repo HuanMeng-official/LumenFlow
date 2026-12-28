@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
-import '../tokens/swift_tokens.dart';
+import '../tokens/tokens.dart';
 
 /// 当前是否为默认使用 ANGLE/OpenGLES 后端的桌面平台（Windows / Linux）。
 ///
@@ -24,8 +24,8 @@ bool get isDesktopAngleGlassPlatform =>
 final ValueNotifier<bool> desktopPremiumGlass = ValueNotifier<bool>(false);
 
 /// 将 [desktopPremiumGlass] 注入整棵组件树，使切换 2D/3D 液态玻璃时无需重建应用根节点。
-class SwiftGlassQualityScope extends InheritedNotifier<ValueNotifier<bool>> {
-  SwiftGlassQualityScope({
+class AppGlassQualityScope extends InheritedNotifier<ValueNotifier<bool>> {
+  AppGlassQualityScope({
     super.key,
     ValueNotifier<bool>? notifier,
     required super.child,
@@ -33,7 +33,7 @@ class SwiftGlassQualityScope extends InheritedNotifier<ValueNotifier<bool>> {
 
   static bool premiumOverrideOf(BuildContext context) {
     final scope =
-        context.dependOnInheritedWidgetOfExactType<SwiftGlassQualityScope>();
+        context.dependOnInheritedWidgetOfExactType<AppGlassQualityScope>();
     return scope?.notifier?.value ?? desktopPremiumGlass.value;
   }
 }
@@ -45,14 +45,14 @@ class SwiftGlassQualityScope extends InheritedNotifier<ValueNotifier<bool>> {
 ///   当用户通过 [desktopPremiumGlass] 主动开启高级 3D 折射时返回 GlassQuality.premium；
 /// 3. Web 始终限制在 GlassQuality.standard；
 /// 4. 若上层存在 GlassAdaptiveScope 且未处于桌面手动高级覆盖模式，则进一步受限于自适应帧率上限。
-GlassQuality resolveSwiftGlassQuality(
+GlassQuality resolveAppGlassQuality(
   BuildContext context, {
   GlassQuality desired = GlassQuality.premium,
 }) {
   if (desired == GlassQuality.minimal) return GlassQuality.minimal;
 
   if (isDesktopAngleGlassPlatform) {
-    final premiumEnabled = SwiftGlassQualityScope.premiumOverrideOf(context);
+    final premiumEnabled = AppGlassQualityScope.premiumOverrideOf(context);
     if (premiumEnabled) {
       return desired;
     }
@@ -79,12 +79,12 @@ GlassQuality resolveSwiftGlassQuality(
 
 /// 标识当前子树直接承载在半透明 Liquid Glass 表面之上（如侧栏检视器、独立悬浮模态窗等）。
 ///
-/// 在该作用域内，SwiftCard 与 SettingsSection 自动切换为半透明磨砂玻璃凹槽底色，
+/// 在该作用域内，AppCard 与 SettingsSection 自动切换为半透明磨砂玻璃凹槽底色，
 /// 与外层液态玻璃融为一体，避免出现“透明玻璃上突兀贴纯白实心块”的割裂感。
-class SwiftGlassScope extends InheritedWidget {
+class AppGlassScope extends InheritedWidget {
   final bool enabled;
 
-  const SwiftGlassScope({
+  const AppGlassScope({
     super.key,
     this.enabled = true,
     required super.child,
@@ -92,14 +92,14 @@ class SwiftGlassScope extends InheritedWidget {
 
   static bool of(BuildContext context) {
     return context
-            .dependOnInheritedWidgetOfExactType<SwiftGlassScope>()
+            .dependOnInheritedWidgetOfExactType<AppGlassScope>()
             ?.enabled ??
         false;
   }
 
   /// 位于 Liquid Glass 容器内部的卡片填充色。
   static Color cardFill(BuildContext context) {
-    final isDark = SwiftColors.isDark(context);
+    final isDark = AppColors.isDark(context);
     return isDark
         ? const Color(0xFFFFFFFF).withValues(alpha: 0.075)
         : const Color(0xFFFFFFFF).withValues(alpha: 0.56);
@@ -107,21 +107,21 @@ class SwiftGlassScope extends InheritedWidget {
 
   /// 位于 Liquid Glass 容器内部的卡片镜面描边色。
   static Color cardBorder(BuildContext context) {
-    final isDark = SwiftColors.isDark(context);
+    final isDark = AppColors.isDark(context);
     return isDark
         ? const Color(0xFFFFFFFF).withValues(alpha: 0.14)
         : const Color(0xFFFFFFFF).withValues(alpha: 0.78);
   }
 
   @override
-  bool updateShouldNotify(SwiftGlassScope oldWidget) =>
+  bool updateShouldNotify(AppGlassScope oldWidget) =>
       enabled != oldWidget.enabled;
 }
 
 /// 构造 Apple UIVisualEffectView 风格的高斯模糊 + 鲜活度（Vibrancy）滤镜。
 ///
 /// 用于全宽贴边条状表面（无倒角玻璃边）的实时磨砂渲染。
-ImageFilter buildSwiftGlassFilter(
+ImageFilter buildAppGlassFilter(
   double sigma, {
   double saturation = 1.50,
   bool isDark = false,
@@ -143,30 +143,30 @@ ImageFilter buildSwiftGlassFilter(
   );
 }
 
-class _SwiftSharedGlassLayerScope extends InheritedWidget {
-  final SwiftMaterialTier tier;
+class _AppSharedGlassLayerScope extends InheritedWidget {
+  final AppSurfaceTier tier;
   final bool showShadow;
 
-  const _SwiftSharedGlassLayerScope({
+  const _AppSharedGlassLayerScope({
     required this.tier,
     required this.showShadow,
     required super.child,
   });
 
-  static _SwiftSharedGlassLayerScope? maybeOf(BuildContext context) {
+  static _AppSharedGlassLayerScope? maybeOf(BuildContext context) {
     return context
-        .dependOnInheritedWidgetOfExactType<_SwiftSharedGlassLayerScope>();
+        .dependOnInheritedWidgetOfExactType<_AppSharedGlassLayerScope>();
   }
 
   @override
-  bool updateShouldNotify(_SwiftSharedGlassLayerScope oldWidget) =>
+  bool updateShouldNotify(_AppSharedGlassLayerScope oldWidget) =>
       tier != oldWidget.tier || showShadow != oldWidget.showShadow;
 }
 
 /// 构造指定材质层级与渲染质量对应的 LiquidGlassSettings 光学配方。
-LiquidGlassSettings buildSwiftMaterialGlassSettings({
+LiquidGlassSettings buildAppSurfaceGlassSettings({
   required bool isDark,
-  required SwiftMaterialTier tier,
+  required AppSurfaceTier tier,
   required GlassQuality quality,
   bool showShadow = false,
   bool frostEnabled = true,
@@ -191,7 +191,7 @@ LiquidGlassSettings buildSwiftMaterialGlassSettings({
   if (quality != GlassQuality.premium) {
     LiquidGlassSettings tuned;
     switch (tier) {
-      case SwiftMaterialTier.ultraThin:
+      case AppSurfaceTier.ultraThin:
         tuned = LiquidGlassSettings(
           glassColor: isDark
               ? const Color(0x16FFFFFF)
@@ -210,7 +210,7 @@ LiquidGlassSettings buildSwiftMaterialGlassSettings({
           shadow: showShadow ? baseShadows : const <BoxShadow>[],
           backerColor: backerColor,
         );
-      case SwiftMaterialTier.thin:
+      case AppSurfaceTier.thin:
         tuned = LiquidGlassSettings(
           glassColor: isDark
               ? const Color(0x1CFFFFFF)
@@ -229,7 +229,7 @@ LiquidGlassSettings buildSwiftMaterialGlassSettings({
           shadow: showShadow ? baseShadows : const <BoxShadow>[],
           backerColor: backerColor,
         );
-      case SwiftMaterialTier.regular:
+      case AppSurfaceTier.regular:
         tuned = LiquidGlassSettings(
           glassColor: isDark
               ? const Color(0x20FFFFFF)
@@ -248,7 +248,7 @@ LiquidGlassSettings buildSwiftMaterialGlassSettings({
           shadow: showShadow ? baseShadows : const <BoxShadow>[],
           backerColor: backerColor,
         );
-      case SwiftMaterialTier.sidebar:
+      case AppSurfaceTier.sidebar:
         tuned = LiquidGlassSettings(
           glassColor: isDark
               ? const Color(0x2C1A1B22)
@@ -267,7 +267,7 @@ LiquidGlassSettings buildSwiftMaterialGlassSettings({
           shadow: showShadow ? baseShadows : const <BoxShadow>[],
           backerColor: backerColor,
         );
-      case SwiftMaterialTier.elevated:
+      case AppSurfaceTier.elevated:
         tuned = LiquidGlassSettings(
           glassColor: isDark
               ? const Color(0x241E2028)
@@ -305,7 +305,7 @@ LiquidGlassSettings buildSwiftMaterialGlassSettings({
   const double bottomLit = -math.pi / 2;
   LiquidGlassSettings tuned;
   switch (tier) {
-    case SwiftMaterialTier.ultraThin:
+    case AppSurfaceTier.ultraThin:
       tuned = LiquidGlassSettings(
         glassColor: isDark
             ? const Color(0x14FFFFFF)
@@ -331,7 +331,7 @@ LiquidGlassSettings buildSwiftMaterialGlassSettings({
         backerColor: backerColor,
         sizeAdaptive: true,
       );
-    case SwiftMaterialTier.thin:
+    case AppSurfaceTier.thin:
       tuned = LiquidGlassSettings(
         glassColor: isDark
             ? const Color(0x18FFFFFF)
@@ -357,7 +357,7 @@ LiquidGlassSettings buildSwiftMaterialGlassSettings({
         backerColor: backerColor,
         sizeAdaptive: true,
       );
-    case SwiftMaterialTier.regular:
+    case AppSurfaceTier.regular:
       tuned = LiquidGlassSettings(
         glassColor: isDark
             ? const Color(0x1CFFFFFF)
@@ -387,7 +387,7 @@ LiquidGlassSettings buildSwiftMaterialGlassSettings({
         backerColor: backerColor,
         sizeAdaptive: true,
       );
-    case SwiftMaterialTier.sidebar:
+    case AppSurfaceTier.sidebar:
       tuned = LiquidGlassSettings(
         glassColor: isDark
             ? const Color(0x261A1B22)
@@ -417,7 +417,7 @@ LiquidGlassSettings buildSwiftMaterialGlassSettings({
         backerColor: backerColor,
         sizeAdaptive: true,
       );
-    case SwiftMaterialTier.elevated:
+    case AppSurfaceTier.elevated:
       tuned = LiquidGlassSettings(
         glassColor: isDark
             ? const Color(0x201E2028)
@@ -457,20 +457,20 @@ LiquidGlassSettings buildSwiftMaterialGlassSettings({
 
 /// 共享液态玻璃合批渲染层。
 ///
-/// 将同一区域内多个相邻的 [SwiftMaterialSurface]（例如顶栏的 3 个悬浮胶囊）包裹在
+/// 将同一区域内多个相邻的 [AppSurface]（例如顶栏的 3 个悬浮胶囊）包裹在
 /// 单个 AdaptiveLiquidGlassLayer 中，使它们共享一次背景采样与离屏渲染管线，
 /// 大幅降低移动端高刷屏的 GPU 显存带宽开销。
-class SwiftGlassLayer extends StatelessWidget {
+class AppGlassLayer extends StatelessWidget {
   final Widget child;
-  final SwiftMaterialTier tier;
+  final AppSurfaceTier tier;
   final bool showShadow;
   final double blendAmount;
   final Color? backerColor;
 
-  const SwiftGlassLayer({
+  const AppGlassLayer({
     super.key,
     required this.child,
-    this.tier = SwiftMaterialTier.elevated,
+    this.tier = AppSurfaceTier.elevated,
     this.showShadow = true,
     this.blendAmount = 0.0,
     this.backerColor,
@@ -478,11 +478,11 @@ class SwiftGlassLayer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = SwiftColors.isDark(context);
-    final glassQuality = resolveSwiftGlassQuality(context);
+    final isDark = AppColors.isDark(context);
+    final glassQuality = resolveAppGlassQuality(context);
     final frostEnabled =
         GlassAdaptiveScopeData.maybeOf(context)?.frostEnabled ?? true;
-    final settings = buildSwiftMaterialGlassSettings(
+    final settings = buildAppSurfaceGlassSettings(
       isDark: isDark,
       tier: tier,
       quality: glassQuality,
@@ -495,7 +495,7 @@ class SwiftGlassLayer extends StatelessWidget {
       settings: settings,
       quality: glassQuality,
       blendAmount: blendAmount,
-      child: _SwiftSharedGlassLayerScope(
+      child: _AppSharedGlassLayerScope(
         tier: tier,
         showShadow: showShadow,
         child: child,
@@ -509,12 +509,12 @@ class SwiftGlassLayer extends StatelessWidget {
 /// 底层接入 liquid_glass_widgets 的真实 Fragment Shader 折射引擎（AdaptiveGlass）：
 /// 1. 在 Impeller 平台（Windows / macOS / iOS / Android）自动启用 GlassQuality.premium
 ///   真实 3D 倒角折射、边缘透镜弯曲与定向镜面高光；
-/// 2. 处于同层级 [SwiftGlassLayer] 内时自动合批渲染（useOwnLayer: false），避免重复采样；
+/// 2. 处于同层级 [AppGlassLayer] 内时自动合批渲染（useOwnLayer: false），避免重复采样；
 /// 3. 在 Skia / Web / 测试环境中无缝降级为轻量着色器或磨砂模糊，零崩溃；
 /// 4. radius == 0 的全宽平条自动走实时 Vibrancy BackdropFilter 通道。
-class SwiftMaterialSurface extends StatefulWidget {
+class AppSurface extends StatefulWidget {
   final Widget child;
-  final SwiftMaterialTier tier;
+  final AppSurfaceTier tier;
   final double radius;
   final BorderRadiusGeometry? borderRadius;
   final EdgeInsetsGeometry? padding;
@@ -529,11 +529,11 @@ class SwiftMaterialSurface extends StatefulWidget {
   final double borderWidth;
   final EdgeInsets clipExpansion;
 
-  const SwiftMaterialSurface({
+  const AppSurface({
     super.key,
     required this.child,
-    this.tier = SwiftMaterialTier.regular,
-    this.radius = SwiftRadius.md,
+    this.tier = AppSurfaceTier.regular,
+    this.radius = AppRadius.md,
     this.borderRadius,
     this.padding,
     this.margin,
@@ -549,10 +549,10 @@ class SwiftMaterialSurface extends StatefulWidget {
   });
 
   @override
-  State<SwiftMaterialSurface> createState() => _SwiftMaterialSurfaceState();
+  State<AppSurface> createState() => _AppSurfaceState();
 }
 
-class _SwiftMaterialSurfaceState extends State<SwiftMaterialSurface> {
+class _AppSurfaceState extends State<AppSurface> {
   /*
    * 为子组件树提供稳定身份：当 AdaptiveGlass 在 standard / premium / minimal
    * 或 enableBlur 等渲染分支间切换外层包装类型时，Flutter 会直接 reparent 子树，
@@ -588,7 +588,7 @@ class _SwiftMaterialSurfaceState extends State<SwiftMaterialSurface> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = SwiftColors.isDark(context);
+    final isDark = AppColors.isDark(context);
     final effectiveBorderRadius =
         widget.borderRadius ?? BorderRadius.circular(widget.radius);
     final Widget keyedChild = KeyedSubtree(
@@ -599,11 +599,11 @@ class _SwiftMaterialSurfaceState extends State<SwiftMaterialSurface> {
     // 不启用模糊：直接走实心超椭圆表面
     if (!widget.enableBlur) {
       final opaqueFill = widget.colorOverride ??
-          (widget.tier == SwiftMaterialTier.sidebar
-              ? SwiftColors.sidebarOpaque(context)
-              : SwiftColors.elevatedOpaque(context));
+          (widget.tier == AppSurfaceTier.sidebar
+              ? AppColors.sidebarOpaque(context)
+              : AppColors.elevatedOpaque(context));
       final borderColor =
-          widget.borderColorOverride ?? SwiftColors.hairline(context);
+          widget.borderColorOverride ?? AppColors.hairline(context);
       Widget result = ClipRSuperellipse(
         borderRadius: effectiveBorderRadius,
         child: Container(
@@ -632,12 +632,12 @@ class _SwiftMaterialSurfaceState extends State<SwiftMaterialSurface> {
       final reduceTransparency =
           GlassAccessibilityData.of(context).reduceTransparency;
       final fillColor = reduceTransparency
-          ? (widget.tier == SwiftMaterialTier.sidebar
-              ? SwiftColors.sidebarOpaque(context)
-              : SwiftColors.elevatedOpaque(context))
+          ? (widget.tier == AppSurfaceTier.sidebar
+              ? AppColors.sidebarOpaque(context)
+              : AppColors.elevatedOpaque(context))
           : (widget.colorOverride ??
-              SwiftColors.materialFill(context, widget.tier));
-      final sigma = SwiftColors.materialBlurSigma(context, widget.tier);
+              AppColors.materialFill(context, widget.tier));
+      final sigma = AppColors.materialBlurSigma(context, widget.tier);
       Widget bar = reduceTransparency
           ? Container(
               padding: widget.padding,
@@ -646,7 +646,7 @@ class _SwiftMaterialSurfaceState extends State<SwiftMaterialSurface> {
             )
           : ClipRect(
               child: BackdropFilter(
-                filter: buildSwiftGlassFilter(sigma, isDark: isDark),
+                filter: buildAppGlassFilter(sigma, isDark: isDark),
                 child: Container(
                   padding: widget.padding,
                   color: fillColor,
@@ -688,16 +688,16 @@ class _SwiftMaterialSurfaceState extends State<SwiftMaterialSurface> {
       ),
     );
 
-    final glassQuality = resolveSwiftGlassQuality(context);
+    final glassQuality = resolveAppGlassQuality(context);
     final frostEnabled =
         GlassAdaptiveScopeData.maybeOf(context)?.frostEnabled ?? true;
-    final sharedScope = _SwiftSharedGlassLayerScope.maybeOf(context);
+    final sharedScope = _AppSharedGlassLayerScope.maybeOf(context);
     final canShareLayer = sharedScope != null &&
         sharedScope.tier == widget.tier &&
         sharedScope.showShadow == widget.showShadow &&
         widget.colorOverride == null &&
         widget.backerColor == null;
-    final settings = buildSwiftMaterialGlassSettings(
+    final settings = buildAppSurfaceGlassSettings(
       isDark: isDark,
       tier: widget.tier,
       quality: glassQuality,
@@ -708,12 +708,12 @@ class _SwiftMaterialSurfaceState extends State<SwiftMaterialSurface> {
     );
 
     /*
-     * 嵌套在父级液态玻璃表面内部（SwiftGlassScope == true）且未显式要求独立层的子玻璃控件，
+     * 嵌套在父级液态玻璃表面内部（AppGlassScope == true）且未显式要求独立层的子玻璃控件，
      * 自动走 AdaptiveGlass.vibrancy（对齐 UIKit UIVibrancyEffect）：保留半透明填充与镜面高光，
      * 彻底避免双层 BackdropFilter 递归采样导致的 GPU tile-memory 抖动与视觉发脏。
      */
     final useNestedVibrancy =
-        widget.useOwnLayer == null && !canShareLayer && SwiftGlassScope.of(context);
+        widget.useOwnLayer == null && !canShareLayer && AppGlassScope.of(context);
     if (useNestedVibrancy) {
       Widget nested = AdaptiveGlass.vibrancy(
         shape: shape,
@@ -735,7 +735,7 @@ class _SwiftMaterialSurfaceState extends State<SwiftMaterialSurface> {
       useOwnLayer: effectiveUseOwnLayer,
       clipBehavior: Clip.antiAlias,
       clipExpansion: widget.clipExpansion,
-      allowElevation: widget.tier == SwiftMaterialTier.elevated,
+      allowElevation: widget.tier == AppSurfaceTier.elevated,
       child: content,
     );
 

@@ -23,15 +23,15 @@ class SettingsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final horizontalMargin =
         margin ?? const EdgeInsets.symmetric(horizontal: 16);
-    final isDark = SwiftColors.isDark(context);
-    final inGlass = SwiftGlassScope.of(context);
+    final isDark = AppColors.isDark(context);
+    final inGlass = AppGlassScope.of(context);
     final cardColor =
-        inGlass ? SwiftGlassScope.cardFill(context) : SwiftColors.surface(context);
+        inGlass ? AppGlassScope.cardFill(context) : AppColors.surface(context);
     final cardBorderColor = inGlass
-        ? SwiftGlassScope.cardBorder(context)
+        ? AppGlassScope.cardBorder(context)
         : (isDark
-            ? SwiftColors.specularRim(context)
-            : SwiftColors.hairline(context));
+            ? AppColors.specularRim(context)
+            : AppColors.hairline(context));
 
     return Center(
       child: ConstrainedBox(
@@ -44,9 +44,9 @@ class SettingsSection extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(28, 18, 20, 6),
                 child: Text(
                   title,
-                  style: SwiftTypography.footnote(
+                  style: AppTypography.footnote(
                     context,
-                    color: SwiftColors.labelSecondary(context),
+                    color: AppColors.labelSecondary(context),
                   ).copyWith(fontWeight: FontWeight.w500),
                 ),
               )
@@ -56,8 +56,8 @@ class SettingsSection extends StatelessWidget {
               padding: horizontalMargin,
               child: RepaintBoundary(
                 child: DecoratedBox(
-                  decoration: SwiftShape.decoration(
-                    radius: SwiftRadius.md,
+                  decoration: AppShape.decoration(
+                    radius: AppRadius.md,
                     color: cardColor,
                     side: BorderSide(
                       color: cardBorderColor,
@@ -72,8 +72,8 @@ class SettingsSection extends StatelessWidget {
                         ),
                     ],
                   ),
-                  child: SwiftSquircleClip(
-                    radius: SwiftRadius.md,
+                  child: AppSquircleClip(
+                    radius: AppRadius.md,
                     child: Padding(
                       padding: padding ?? EdgeInsets.zero,
                       child: Column(
@@ -89,9 +89,9 @@ class SettingsSection extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(28, 6, 20, 2),
                 child: Text(
                   footer!,
-                  style: SwiftTypography.footnote(
+                  style: AppTypography.footnote(
                     context,
-                    color: SwiftColors.labelSecondary(context),
+                    color: AppColors.labelSecondary(context),
                   ).copyWith(fontSize: 12, height: 1.4),
                 ),
               ),
@@ -110,7 +110,7 @@ class SettingsSection extends StatelessWidget {
           Container(
             margin: const EdgeInsets.only(left: 16),
             height: 0.5,
-            color: SwiftColors.hairline(context),
+            color: AppColors.hairline(context),
           ),
         );
       }

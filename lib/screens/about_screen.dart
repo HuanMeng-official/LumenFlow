@@ -138,21 +138,21 @@ class _AboutScreenState extends State<AboutScreen> {
       child: Column(
         children: [
           DecoratedBox(
-            decoration: SwiftShape.decoration(
+            decoration: AppShape.decoration(
               radius: 18,
               side: BorderSide(
-                color: SwiftColors.hairline(context),
+                color: AppColors.hairline(context),
                 width: 0.5,
               ),
               shadows: [
                 BoxShadow(
-                  color: SwiftColors.ambientShadow(context),
+                  color: AppColors.ambientShadow(context),
                   blurRadius: 16,
                   offset: const Offset(0, 6),
                 ),
               ],
             ),
-            child: SwiftSquircleClip(
+            child: AppSquircleClip(
               radius: 18,
               child: Image.asset(
                 'assets/logo.png',
@@ -162,11 +162,11 @@ class _AboutScreenState extends State<AboutScreen> {
                 errorBuilder: (_, _, _) => Container(
                   width: 76,
                   height: 76,
-                  color: SwiftColors.accentFill(context),
+                  color: AppColors.accentFill(context),
                   child: Icon(
                     CupertinoIcons.chat_bubble_2_fill,
                     size: 36,
-                    color: SwiftColors.accent(context),
+                    color: AppColors.accent(context),
                   ),
                 ),
               ),
@@ -179,7 +179,7 @@ class _AboutScreenState extends State<AboutScreen> {
               fontSize: 24,
               fontWeight: FontWeight.w700,
               fontFamilyFallback: fontFallback,
-              color: SwiftColors.label(context),
+              color: AppColors.label(context),
             ),
           ),
           const SizedBox(height: 4),
@@ -189,14 +189,14 @@ class _AboutScreenState extends State<AboutScreen> {
             style: TextStyle(
               fontSize: 13.5,
               fontFamilyFallback: fontFallback,
-              color: SwiftColors.labelSecondary(context),
+              color: AppColors.labelSecondary(context),
             ),
           ),
           const SizedBox(height: 10),
-          SwiftBadge(
+          AppBadge(
             label: 'v$version',
-            color: SwiftColors.labelSecondary(context),
-            backgroundColor: SwiftColors.fill(context),
+            color: AppColors.labelSecondary(context),
+            backgroundColor: AppColors.fill(context),
           ),
         ],
       ),
@@ -243,7 +243,7 @@ class _AboutScreenState extends State<AboutScreen> {
         cjkFontFallbackForLocale(Localizations.maybeLocaleOf(context));
     final accent = AppTokens.accent(context);
 
-    return SwiftPressable(
+    return AppPressable(
       onPressed: _openDeveloperLink,
       pressedScale: 0.992,
       radius: 0,
@@ -258,7 +258,7 @@ class _AboutScreenState extends State<AboutScreen> {
               fontSize: 15.5,
               fontWeight: FontWeight.w500,
               fontFamilyFallback: fontFallback,
-              color: SwiftColors.label(context),
+              color: AppColors.label(context),
             ),
           ),
           const SizedBox(width: 12),
@@ -304,11 +304,11 @@ class _AboutScreenState extends State<AboutScreen> {
           Container(
             width: 28,
             height: 28,
-            decoration: SwiftShape.decoration(
+            decoration: AppShape.decoration(
               radius: 7.5,
-              color: SwiftColors.accentFill(context),
+              color: AppColors.accentFill(context),
             ),
-            child: Icon(icon, size: 15, color: SwiftColors.accent(context)),
+            child: Icon(icon, size: 15, color: AppColors.accent(context)),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -382,8 +382,8 @@ class _AboutScreenState extends State<AboutScreen> {
       child: Column(
         children: [
           Center(
-            child: SwiftCard(
-              radius: SwiftRadius.sm,
+            child: AppCard(
+              radius: AppRadius.sm,
               color: CupertinoColors.white,
               padding: const EdgeInsets.all(10),
               child: Image.asset(

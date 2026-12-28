@@ -241,17 +241,17 @@ class _CodeBlockWithCopyButtonState extends State<_CodeBlockWithCopyButton> {
         }
       });
 
-      showSwiftToast(
+      showAppToast(
         context,
         message: l10n.copySuccess,
-        tone: SwiftToastTone.success,
+        tone: AppToastTone.success,
       );
     } catch (error) {
       if (!mounted) return;
-      showSwiftToast(
+      showAppToast(
         context,
         message: l10n.copyError(error.toString()),
-        tone: SwiftToastTone.error,
+        tone: AppToastTone.error,
         duration: const Duration(milliseconds: 2600),
       );
     }
@@ -277,12 +277,12 @@ class _CodeBlockWithCopyButtonState extends State<_CodeBlockWithCopyButton> {
 
   void _showActionAlert(String title, String message) {
     if (!mounted) return;
-    showSwiftAlertDialog<void>(
+    showAppAlertDialog<void>(
       context: context,
       title: title,
       message: message,
       actions: [
-        SwiftDialogAction(
+        AppDialogAction(
           label: AppLocalizations.of(context)!.ok,
           isDefault: true,
           onPressed: () => Navigator.of(context).pop(),
@@ -297,11 +297,11 @@ class _CodeBlockWithCopyButtonState extends State<_CodeBlockWithCopyButton> {
     required VoidCallback onTap,
     Color? color,
   }) {
-    final foreground = color ?? SwiftColors.labelSecondary(context);
-    return SwiftPressable(
+    final foreground = color ?? AppColors.labelSecondary(context);
+    return AppPressable(
       onPressed: onTap,
       pressedScale: 0.94,
-      radius: SwiftRadius.pill,
+      radius: AppRadius.pill,
       enableHaptic: true,
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       child: Row(
@@ -321,7 +321,7 @@ class _CodeBlockWithCopyButtonState extends State<_CodeBlockWithCopyButton> {
           const SizedBox(width: 4),
           Text(
             label,
-            style: SwiftTypography.caption(
+            style: AppTypography.caption(
               context,
               color: foreground,
               tabularFigures: false,
@@ -340,11 +340,11 @@ class _CodeBlockWithCopyButtonState extends State<_CodeBlockWithCopyButton> {
     final cjkFallback = cjkFontFallbackForLocale(locale);
 
     final isDark = brightness == Brightness.dark;
-    return SwiftSquircleClip(
-      radius: SwiftRadius.md,
+    return AppSquircleClip(
+      radius: AppRadius.md,
       child: DecoratedBox(
-        decoration: SwiftShape.decoration(
-          radius: SwiftRadius.md,
+        decoration: AppShape.decoration(
+          radius: AppRadius.md,
           color: isDark
               ? const Color(0xFF161822).withValues(alpha: 0.76)
               : const Color(0xFFFFFFFF).withValues(alpha: 0.68),
@@ -365,7 +365,7 @@ class _CodeBlockWithCopyButtonState extends State<_CodeBlockWithCopyButton> {
                 decoration: BoxDecoration(
                   border: Border(
                     bottom: BorderSide(
-                      color: SwiftColors.hairline(context),
+                      color: AppColors.hairline(context),
                       width: 0.5,
                     ),
                   ),
@@ -374,9 +374,9 @@ class _CodeBlockWithCopyButtonState extends State<_CodeBlockWithCopyButton> {
                   children: [
                     Text(
                       widget.language == 'plaintext' ? 'text' : widget.language,
-                      style: SwiftTypography.caption(
+                      style: AppTypography.caption(
                         context,
-                        color: SwiftColors.labelSecondary(context),
+                        color: AppColors.labelSecondary(context),
                         tabularFigures: false,
                       ),
                     ),
@@ -387,7 +387,7 @@ class _CodeBlockWithCopyButtonState extends State<_CodeBlockWithCopyButton> {
                           : CupertinoIcons.doc_on_clipboard,
                       label: _isCopied ? l10n.copied : l10n.copyCode,
                       onTap: _copyCodeToClipboard,
-                      color: _isCopied ? SwiftColors.green(context) : null,
+                      color: _isCopied ? AppColors.green(context) : null,
                     ),
                     const SizedBox(width: 2),
                     _buildAction(

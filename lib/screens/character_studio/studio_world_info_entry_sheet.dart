@@ -19,7 +19,7 @@ Future<WorldInfoEntry?> showWorldInfoEntryEditor(
   Set<String>? validMetricIds,
 }) async {
   if (useWideLayout(MediaQuery.sizeOf(context))) {
-    return showSwiftModalWindow<WorldInfoEntry>(
+    return showAppModalWindow<WorldInfoEntry>(
       context: context,
       maxWidth: 680,
       maxHeight: 650,
@@ -220,12 +220,12 @@ class _WorldInfoEntryEditorPageState extends State<_WorldInfoEntryEditorPage> {
 
   void _showValidationError(String title, String message) {
     final l10n = AppLocalizations.of(context)!;
-    showSwiftAlertDialog<void>(
+    showAppAlertDialog<void>(
       context: context,
       title: title,
       message: message,
       actions: [
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.ok,
           isDefault: true,
           onPressed: () => Navigator.pop(context),
@@ -406,13 +406,13 @@ class _WorldInfoEntryEditorPageState extends State<_WorldInfoEntryEditorPage> {
         children: [
           Text(
             label,
-            style: SwiftTypography.footnote(
+            style: AppTypography.footnote(
               context,
-              color: SwiftColors.labelSecondary(context),
+              color: AppColors.labelSecondary(context),
             ).copyWith(fontWeight: FontWeight.w500),
           ),
           const SizedBox(height: 6),
-          SwiftTextField(
+          AppTextField(
             controller: controller,
             placeholder: placeholder,
             minLines: minLines,
@@ -421,7 +421,7 @@ class _WorldInfoEntryEditorPageState extends State<_WorldInfoEntryEditorPage> {
             onChanged: onChanged,
             radius: 11,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-            style: SwiftTypography.body(context).copyWith(fontSize: 14),
+            style: AppTypography.body(context).copyWith(fontSize: 14),
           ),
         ],
       ),
@@ -438,11 +438,11 @@ class _WorldInfoEntryEditorPageState extends State<_WorldInfoEntryEditorPage> {
           ? l10n.studioWiEntryNewTitle
           : l10n.studioWiEntryEditTitle,
       embedded: widget.embedded,
-      trailing: SwiftButton(
+      trailing: AppButton(
         compact: true,
         label: l10n.save,
-        style: SwiftButtonStyle.filled,
-        radius: SwiftRadius.pill,
+        style: AppButtonStyle.filled,
+        radius: AppRadius.pill,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         onPressed: _save,
       ),
@@ -518,9 +518,9 @@ class _WorldInfoEntryEditorPageState extends State<_WorldInfoEntryEditorPage> {
                     children: [
                       Text(
                         l10n.studioWiEntryCategory,
-                        style: SwiftTypography.footnote(
+                        style: AppTypography.footnote(
                           context,
-                          color: SwiftColors.labelSecondary(context),
+                          color: AppColors.labelSecondary(context),
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -539,23 +539,23 @@ class _WorldInfoEntryEditorPageState extends State<_WorldInfoEntryEditorPage> {
                       const SizedBox(height: 12),
                       Text(
                         l10n.studioWiEntryMatchMode,
-                        style: SwiftTypography.footnote(
+                        style: AppTypography.footnote(
                           context,
-                          color: SwiftColors.labelSecondary(context),
+                          color: AppColors.labelSecondary(context),
                         ),
                       ),
                       const SizedBox(height: 6),
-                      SwiftSegmentedControl<WorldInfoMatchMode>(
+                      AppSegmentedControl<WorldInfoMatchMode>(
                         items: [
-                          SwiftSegmentItem(
+                          AppSegmentItem(
                             value: WorldInfoMatchMode.substring,
                             label: l10n.studioWiMatchSubstring,
                           ),
-                          SwiftSegmentItem(
+                          AppSegmentItem(
                             value: WorldInfoMatchMode.word,
                             label: l10n.studioWiMatchWord,
                           ),
-                          SwiftSegmentItem(
+                          AppSegmentItem(
                             value: WorldInfoMatchMode.regex,
                             label: l10n.studioWiMatchRegex,
                           ),
@@ -566,9 +566,9 @@ class _WorldInfoEntryEditorPageState extends State<_WorldInfoEntryEditorPage> {
                       const SizedBox(height: 12),
                       Text(
                         l10n.studioWiEntryPosition,
-                        style: SwiftTypography.footnote(
+                        style: AppTypography.footnote(
                           context,
-                          color: SwiftColors.labelSecondary(context),
+                          color: AppColors.labelSecondary(context),
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -609,14 +609,14 @@ class _WorldInfoEntryEditorPageState extends State<_WorldInfoEntryEditorPage> {
               children: [
                 Padding(
                   padding: const EdgeInsets.all(8),
-                  child: SwiftDisclosureGroup(
+                  child: AppDisclosureGroup(
                     isExpanded: _unlockExpanded,
                     onChanged: (v) => setState(() => _unlockExpanded = v),
                     header: Text(
                       l10n.studioWiUnlockSection,
-                      style: SwiftTypography.subheadline(
+                      style: AppTypography.subheadline(
                         context,
-                        color: SwiftColors.accent(context),
+                        color: AppColors.accent(context),
                         weight: FontWeight.w500,
                       ),
                     ),
@@ -661,15 +661,15 @@ class _WorldInfoEntryEditorPageState extends State<_WorldInfoEntryEditorPage> {
                                   children: [
                                     Text(
                                       l10n.studioWiUnlockMinIntimacy,
-                                      style: SwiftTypography.caption(
+                                      style: AppTypography.caption(
                                         context,
-                                        color: SwiftColors.labelSecondary(
+                                        color: AppColors.labelSecondary(
                                           context,
                                         ),
                                       ),
                                     ),
                                     const SizedBox(height: 4),
-                                    SwiftTextField(
+                                    AppTextField(
                                       controller: _unlockMinIntimacyCtrl,
                                       placeholder: '0-100',
                                       keyboardType: TextInputType.number,
@@ -689,15 +689,15 @@ class _WorldInfoEntryEditorPageState extends State<_WorldInfoEntryEditorPage> {
                                   children: [
                                     Text(
                                       l10n.studioWiUnlockMaxIntimacy,
-                                      style: SwiftTypography.caption(
+                                      style: AppTypography.caption(
                                         context,
-                                        color: SwiftColors.labelSecondary(
+                                        color: AppColors.labelSecondary(
                                           context,
                                         ),
                                       ),
                                     ),
                                     const SizedBox(height: 4),
-                                    SwiftTextField(
+                                    AppTextField(
                                       controller: _unlockMaxIntimacyCtrl,
                                       placeholder: '0-100',
                                       keyboardType: TextInputType.number,
@@ -810,28 +810,28 @@ class _ChoiceChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SwiftPressable(
+    return AppPressable(
       onPressed: onTap,
       pressedScale: 0.94,
-      radius: SwiftRadius.pill,
+      radius: AppRadius.pill,
       backgroundColor: selected
-          ? SwiftColors.accentFill(context)
-          : SwiftColors.fillSoft(context),
+          ? AppColors.accentFill(context)
+          : AppColors.fillSoft(context),
       borderSide: BorderSide(
         color: selected
-            ? SwiftColors.accent(context)
-            : SwiftColors.hairline(context),
+            ? AppColors.accent(context)
+            : AppColors.hairline(context),
         width: selected ? 1.0 : 0.5,
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
         child: Text(
           label,
-          style: SwiftTypography.caption(
+          style: AppTypography.caption(
             context,
             color: selected
-                ? SwiftColors.accent(context)
-                : SwiftColors.labelSecondary(context),
+                ? AppColors.accent(context)
+                : AppColors.labelSecondary(context),
           ).copyWith(
             fontSize: 12.5,
             fontWeight: selected ? FontWeight.w600 : FontWeight.w400,

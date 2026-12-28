@@ -38,7 +38,7 @@ MarkdownStyleSheet buildReasoningMarkdownStyleSheet({
     p: bodyStyle.copyWith(
       fontSize: 13,
       height: 1.6,
-      color: SwiftColors.labelSecondary(context),
+      color: AppColors.labelSecondary(context),
     ),
     code: _codeFallback(
       inlineCodeStyle(brightness: brightness, fontSize: 12),
@@ -51,14 +51,14 @@ MarkdownStyleSheet buildReasoningMarkdownStyleSheet({
           : const Color(0xFFF6F7FA),
       borderRadius: BorderRadius.circular(10),
       border: Border.all(
-        color: SwiftColors.hairline(context),
+        color: AppColors.hairline(context),
         width: 0.5,
       ),
     ),
     blockquote: bodyStyle.copyWith(
       fontSize: 13,
       fontStyle: FontStyle.italic,
-      color: SwiftColors.labelSecondary(context),
+      color: AppColors.labelSecondary(context),
     ),
     tableHead: bodyStyle.copyWith(
       fontSize: 13,
@@ -71,11 +71,11 @@ MarkdownStyleSheet buildReasoningMarkdownStyleSheet({
     ),
     tableBorder: _markdownTableBorder(brightness),
     blockquoteDecoration: BoxDecoration(
-      color: SwiftColors.fillSoft(context),
+      color: AppColors.fillSoft(context),
       borderRadius: BorderRadius.circular(6),
       border: Border(
         left: BorderSide(
-          color: SwiftColors.accent(context),
+          color: AppColors.accent(context),
           width: 2.5,
         ),
       ),
@@ -159,7 +159,7 @@ MarkdownStyleSheet buildMessageMarkdownStyleSheet({
     h5: headingStyle(16),
     h6: headingStyle(16),
     a: bodyStyle.copyWith(
-      color: isUser ? CupertinoColors.white : SwiftColors.accent(context),
+      color: isUser ? CupertinoColors.white : AppColors.accent(context),
       fontSize: 16,
       decoration: TextDecoration.underline,
       height: 1.5,

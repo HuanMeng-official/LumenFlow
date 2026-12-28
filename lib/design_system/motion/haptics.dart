@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 
 /// 移动端触觉反馈编排（桌面端与 Web 自动静默，避免报错或多余调用）。
-abstract final class SwiftHaptics {
+abstract final class AppHaptics {
   static bool get _supported =>
       !kIsWeb && (Platform.isIOS || Platform.isAndroid);
 

@@ -1,16 +1,16 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
-import '../motion/swift_haptics.dart';
-import '../motion/swift_spring.dart';
-import '../tokens/swift_shape.dart';
-import '../tokens/swift_tokens.dart';
-import 'swift_material_surface.dart';
+import '../motion/haptics.dart';
+import '../motion/spring.dart';
+import '../tokens/shape.dart';
+import '../tokens/tokens.dart';
+import 'surface.dart';
 
 /// 替代生硬 CupertinoButton 透明度硬闪的物理按压原语。
 ///
-/// 按下时触发 SwiftSpring.snappy 微缩放 + 柔和底色高亮，
+/// 按下时触发 AppSpring.snappy 微缩放 + 柔和底色高亮，
 /// 桌面端附带丝滑 Hover 底色与指针光标，移动端附带可选触觉反馈。
-class SwiftPressable extends StatefulWidget {
+class AppPressable extends StatefulWidget {
   final Widget child;
   final VoidCallback? onPressed;
   final VoidCallback? onLongPress;
@@ -25,13 +25,13 @@ class SwiftPressable extends StatefulWidget {
   final String? semanticLabel;
   final HitTestBehavior behavior;
 
-  const SwiftPressable({
+  const AppPressable({
     super.key,
     required this.child,
     this.onPressed,
     this.onLongPress,
     this.pressedScale = 0.965,
-    this.radius = SwiftRadius.xs,
+    this.radius = AppRadius.xs,
     this.padding,
     this.backgroundColor,
     this.hoverColor,
@@ -43,10 +43,10 @@ class SwiftPressable extends StatefulWidget {
   });
 
   @override
-  State<SwiftPressable> createState() => _SwiftPressableState();
+  State<AppPressable> createState() => _AppPressableState();
 }
 
-class _SwiftPressableState extends State<SwiftPressable>
+class _AppPressableState extends State<AppPressable>
     with SingleTickerProviderStateMixin {
   late final AnimationController _scaleController;
   bool _hovered = false;
@@ -68,18 +68,18 @@ class _SwiftPressableState extends State<SwiftPressable>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _reducedMotion = SwiftMotion.reduced(context);
+    _reducedMotion = AppMotion.reduced(context);
   }
 
   @override
-  void didUpdateWidget(covariant SwiftPressable oldWidget) {
+  void didUpdateWidget(covariant AppPressable oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!_enabled && (_pressed || _hovered)) {
       _pressed = false;
       _hovered = false;
       _scaleController.animateSpringTo(
         1.0,
-        spring: SwiftSpring.snappy,
+        spring: AppSpring.snappy,
         reducedMotion: _reducedMotion,
       );
     }
@@ -115,7 +115,7 @@ class _SwiftPressableState extends State<SwiftPressable>
     setState(() {});
     _scaleController.animateSpringTo(
       value ? widget.pressedScale : 1.0,
-      spring: SwiftSpring.snappy,
+      spring: AppSpring.snappy,
       reducedMotion: _reducedMotion,
     );
   }
@@ -129,13 +129,13 @@ class _SwiftPressableState extends State<SwiftPressable>
     } else if (_pressed) {
       effectiveColor = widget.pressedColor ??
           (baseColor == CupertinoColors.transparent
-              ? SwiftColors.pressFill(context)
-              : Color.alphaBlend(SwiftColors.pressFill(context), baseColor));
+              ? AppColors.pressFill(context)
+              : Color.alphaBlend(AppColors.pressFill(context), baseColor));
     } else if (_hovered) {
       effectiveColor = widget.hoverColor ??
           (baseColor == CupertinoColors.transparent
-              ? SwiftColors.hoverFill(context)
-              : Color.alphaBlend(SwiftColors.hoverFill(context), baseColor));
+              ? AppColors.hoverFill(context)
+              : Color.alphaBlend(AppColors.hoverFill(context), baseColor));
     } else {
       effectiveColor = baseColor;
     }
@@ -146,7 +146,7 @@ class _SwiftPressableState extends State<SwiftPressable>
           : const Duration(milliseconds: 140),
       curve: Curves.easeOut,
       padding: widget.padding,
-      decoration: SwiftShape.decoration(
+      decoration: AppShape.decoration(
         radius: widget.radius,
         color: effectiveColor,
         side: widget.borderSide ?? BorderSide.none,
@@ -193,14 +193,14 @@ class _SwiftPressableState extends State<SwiftPressable>
             ? null
             : () {
                 if (widget.enableHaptic) {
-                  SwiftHaptics.selection();
+                  AppHaptics.selection();
                 }
                 widget.onPressed!();
               },
         onLongPress: widget.onLongPress == null
             ? null
             : () {
-                SwiftHaptics.light();
+                AppHaptics.light();
                 widget.onLongPress!();
               },
         child: content,
@@ -210,7 +210,7 @@ class _SwiftPressableState extends State<SwiftPressable>
 }
 
 /// SwiftUI 按钮视觉变体
-enum SwiftButtonStyle {
+enum AppButtonStyle {
   plain,
   tinted,
   filled,
@@ -219,13 +219,13 @@ enum SwiftButtonStyle {
 }
 
 /// SwiftUI 风格通用按钮，支持纯图标、图文胶囊与主要操作按钮。
-class SwiftButton extends StatelessWidget {
+class AppButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final String? label;
   final IconData? icon;
   final IconData? trailingIcon;
   final Widget? child;
-  final SwiftButtonStyle style;
+  final AppButtonStyle style;
   final double? radius;
   final EdgeInsetsGeometry? padding;
   final double iconSize;
@@ -235,14 +235,14 @@ class SwiftButton extends StatelessWidget {
   final bool enableHaptic;
   final String? semanticLabel;
 
-  const SwiftButton({
+  const AppButton({
     super.key,
     required this.onPressed,
     this.label,
     this.icon,
     this.trailingIcon,
     this.child,
-    this.style = SwiftButtonStyle.plain,
+    this.style = AppButtonStyle.plain,
     this.radius,
     this.padding,
     this.iconSize = 16,
@@ -255,28 +255,28 @@ class SwiftButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = tintColor ?? SwiftColors.accent(context);
-    final isDark = SwiftColors.isDark(context);
+    final accent = tintColor ?? AppColors.accent(context);
+    final isDark = AppColors.isDark(context);
 
     Color bg;
     Color fg;
     BorderSide border = BorderSide.none;
 
     switch (style) {
-      case SwiftButtonStyle.plain:
+      case AppButtonStyle.plain:
         bg = CupertinoColors.transparent;
-        fg = tintColor ?? SwiftColors.label(context);
-      case SwiftButtonStyle.tinted:
+        fg = tintColor ?? AppColors.label(context);
+      case AppButtonStyle.tinted:
         bg = accent.withValues(alpha: isDark ? 0.18 : 0.11);
         fg = accent;
-      case SwiftButtonStyle.filled:
+      case AppButtonStyle.filled:
         bg = accent;
         fg = CupertinoColors.white;
-      case SwiftButtonStyle.glass:
+      case AppButtonStyle.glass:
         bg = CupertinoColors.transparent;
-        fg = tintColor ?? SwiftColors.label(context);
-      case SwiftButtonStyle.destructive:
-        final red = SwiftColors.red(context);
+        fg = tintColor ?? AppColors.label(context);
+      case AppButtonStyle.destructive:
+        final red = AppColors.red(context);
         bg = red.withValues(alpha: isDark ? 0.18 : 0.10);
         fg = red;
     }
@@ -290,7 +290,7 @@ class SwiftButton extends StatelessWidget {
                 vertical: compact ? 6 : 9,
               ));
     final effectiveRadius =
-        radius ?? (isIconOnly ? SwiftRadius.xs : SwiftRadius.sm);
+        radius ?? (isIconOnly ? AppRadius.xs : AppRadius.sm);
 
     final Widget inner = Align(
       alignment: Alignment.center,
@@ -310,10 +310,10 @@ class SwiftButton extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
-                    style: SwiftTypography.subheadline(
+                    style: AppTypography.subheadline(
                       context,
                       color: fg,
-                      weight: style == SwiftButtonStyle.filled
+                      weight: style == AppButtonStyle.filled
                           ? FontWeight.w600
                           : FontWeight.w500,
                     ).copyWith(fontSize: fontSize),
@@ -331,7 +331,7 @@ class SwiftButton extends StatelessWidget {
           ),
     );
 
-    final pressable = SwiftPressable(
+    final pressable = AppPressable(
       onPressed: onPressed,
       pressedScale: isIconOnly ? 0.91 : 0.965,
       radius: effectiveRadius,
@@ -343,9 +343,9 @@ class SwiftButton extends StatelessWidget {
       child: inner,
     );
 
-    if (style == SwiftButtonStyle.glass) {
-      return SwiftMaterialSurface(
-        tier: SwiftMaterialTier.thin,
+    if (style == AppButtonStyle.glass) {
+      return AppSurface(
+        tier: AppSurfaceTier.thin,
         radius: effectiveRadius,
         showBorder: true,
         showShadow: false,

@@ -2,25 +2,25 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
-import '../motion/swift_haptics.dart';
-import '../tokens/swift_tokens.dart';
-import 'swift_material_surface.dart';
-import 'swift_popover_menu.dart';
-import 'swift_pressable.dart';
+import '../motion/haptics.dart';
+import '../tokens/tokens.dart';
+import 'surface.dart';
+import 'popover_menu.dart';
+import 'pressable.dart';
 
-/// 交互控件通用晶透 Liquid Glass 光学配方（与 SwiftMaterialSurface 一脉相承，通透无乳白塑料感）。
-LiquidGlassSettings swiftControlGlassSettings(
+/// 交互控件通用晶透 Liquid Glass 光学配方（与 AppSurface 一脉相承，通透无乳白塑料感）。
+LiquidGlassSettings appControlGlassSettings(
   BuildContext context, {
   bool elevated = false,
   GlassQuality? quality,
 }) {
-  final isDark = SwiftColors.isDark(context);
-  final resolvedQuality = quality ?? resolveSwiftGlassQuality(context);
+  final isDark = AppColors.isDark(context);
+  final resolvedQuality = quality ?? resolveAppGlassQuality(context);
   final frostEnabled =
       GlassAdaptiveScopeData.maybeOf(context)?.frostEnabled ?? true;
-  return buildSwiftMaterialGlassSettings(
+  return buildAppSurfaceGlassSettings(
     isDark: isDark,
-    tier: elevated ? SwiftMaterialTier.elevated : SwiftMaterialTier.regular,
+    tier: elevated ? AppSurfaceTier.elevated : AppSurfaceTier.regular,
     quality: resolvedQuality,
     showShadow: elevated,
     frostEnabled: frostEnabled,
@@ -30,13 +30,13 @@ LiquidGlassSettings swiftControlGlassSettings(
 /// iOS 27 Liquid Glass 物理弹簧开关（底层委托至 liquid_glass_widgets GlassSwitch）。
 ///
 /// 还原苹果原生 iOS 27 开关按压抬升放大透镜与果冻弹性跳转手感。
-class SwiftToggle extends StatelessWidget {
+class AppToggle extends StatelessWidget {
   final bool value;
   final ValueChanged<bool>? onChanged;
   final Color? activeColor;
   final String? semanticLabel;
 
-  const SwiftToggle({
+  const AppToggle({
     super.key,
     required this.value,
     required this.onChanged,
@@ -49,12 +49,12 @@ class SwiftToggle extends StatelessWidget {
     return GlassSwitch(
       value: value,
       onChanged: onChanged,
-      activeColor: activeColor ?? SwiftColors.green(context),
+      activeColor: activeColor ?? AppColors.green(context),
       semanticLabel: semanticLabel,
       width: 56,
       height: 28,
       useOwnLayer: true,
-      quality: resolveSwiftGlassQuality(
+      quality: resolveAppGlassQuality(
         context,
         desired: GlassQuality.standard,
       ),
@@ -65,7 +65,7 @@ class SwiftToggle extends StatelessWidget {
 /// iOS 27 Liquid Glass 物理交互滑块（底层委托至 liquid_glass_widgets GlassSlider）。
 ///
 /// 拖拽时浮起晶透液态玻璃透镜拇指，带果冻弹性与分段轻震动反馈。
-class SwiftSlider extends StatelessWidget {
+class AppSlider extends StatelessWidget {
   final double value;
   final double min;
   final double max;
@@ -74,7 +74,7 @@ class SwiftSlider extends StatelessWidget {
   final ValueChanged<double>? onChangeEnd;
   final Color? activeColor;
 
-  const SwiftSlider({
+  const AppSlider({
     super.key,
     required this.value,
     this.min = 0.0,
@@ -94,9 +94,9 @@ class SwiftSlider extends StatelessWidget {
       divisions: divisions,
       onChanged: onChanged,
       onChangeEnd: onChangeEnd,
-      activeColor: activeColor ?? SwiftColors.accent(context),
+      activeColor: activeColor ?? AppColors.accent(context),
       useOwnLayer: true,
-      quality: resolveSwiftGlassQuality(
+      quality: resolveAppGlassQuality(
         context,
         desired: GlassQuality.standard,
       ),
@@ -104,9 +104,9 @@ class SwiftSlider extends StatelessWidget {
   }
 }
 
-/// iOS 26/27 Liquid Glass 搜索栏（底层使用 SwiftMaterialSurface 真着色器折射胶囊，
+/// iOS 26/27 Liquid Glass 搜索栏（底层使用 AppSurface 真着色器折射胶囊，
 /// 克制细边聚焦高亮，避免刺眼蓝色外发光光晕）。
-class SwiftSearchBar extends StatefulWidget {
+class AppSearchBar extends StatefulWidget {
   final TextEditingController? controller;
   final FocusNode? focusNode;
   final String placeholder;
@@ -118,7 +118,7 @@ class SwiftSearchBar extends StatefulWidget {
   final List<String>? fontFamilyFallback;
   final bool elevated;
 
-  const SwiftSearchBar({
+  const AppSearchBar({
     super.key,
     this.controller,
     this.focusNode,
@@ -133,10 +133,10 @@ class SwiftSearchBar extends StatefulWidget {
   });
 
   @override
-  State<SwiftSearchBar> createState() => _SwiftSearchBarState();
+  State<AppSearchBar> createState() => _AppSearchBarState();
 }
 
-class _SwiftSearchBarState extends State<SwiftSearchBar> {
+class _AppSearchBarState extends State<AppSearchBar> {
   TextEditingController? _internalController;
   FocusNode? _internalFocusNode;
   bool _focused = false;
@@ -157,7 +157,7 @@ class _SwiftSearchBarState extends State<SwiftSearchBar> {
   }
 
   @override
-  void didUpdateWidget(covariant SwiftSearchBar oldWidget) {
+  void didUpdateWidget(covariant AppSearchBar oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.controller != widget.controller) {
       (oldWidget.controller ?? _internalController)
@@ -197,8 +197,8 @@ class _SwiftSearchBarState extends State<SwiftSearchBar> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = SwiftColors.isDark(context);
-    final inGlass = SwiftGlassScope.of(context);
+    final isDark = AppColors.isDark(context);
+    final inGlass = AppGlassScope.of(context);
     final Color? fillOverride = widget.elevated
         ? null
         : (inGlass
@@ -217,7 +217,7 @@ class _SwiftSearchBarState extends State<SwiftSearchBar> {
           Icon(
             CupertinoIcons.search,
             size: widget.fontSize + 1,
-            color: SwiftColors.labelSecondary(context),
+            color: AppColors.labelSecondary(context),
           ),
           const SizedBox(width: 6),
           Expanded(
@@ -228,7 +228,7 @@ class _SwiftSearchBarState extends State<SwiftSearchBar> {
               placeholder: widget.placeholder,
               onChanged: widget.onChanged,
               onSubmitted: widget.onSubmitted,
-              cursorColor: SwiftColors.accent(context),
+              cursorColor: AppColors.accent(context),
               padding: const EdgeInsets.symmetric(vertical: 6),
               decoration: const BoxDecoration(
                 color: CupertinoColors.transparent,
@@ -236,24 +236,24 @@ class _SwiftSearchBarState extends State<SwiftSearchBar> {
               style: TextStyle(
                 fontSize: widget.fontSize,
                 fontFamilyFallback: widget.fontFamilyFallback,
-                color: SwiftColors.label(context),
+                color: AppColors.label(context),
               ),
               placeholderStyle: TextStyle(
                 fontSize: widget.fontSize,
                 fontFamilyFallback: widget.fontFamilyFallback,
-                color: SwiftColors.labelTertiary(context),
+                color: AppColors.labelTertiary(context),
               ),
             ),
           ),
           if (_hasText)
             Padding(
               padding: const EdgeInsets.only(right: 6),
-              child: SwiftButton(
+              child: AppButton(
                 icon: CupertinoIcons.xmark_circle_fill,
                 iconSize: 16,
                 compact: true,
                 padding: const EdgeInsets.all(4),
-                tintColor: SwiftColors.labelTertiary(context),
+                tintColor: AppColors.labelTertiary(context),
                 onPressed: () {
                   _controller.clear();
                   widget.onChanged?.call('');
@@ -271,12 +271,12 @@ class _SwiftSearchBarState extends State<SwiftSearchBar> {
         decoration: ShapeDecoration(
           color: fillOverride,
           shape: RoundedSuperellipseBorder(
-            borderRadius: BorderRadius.circular(SwiftRadius.pill),
+            borderRadius: BorderRadius.circular(AppRadius.pill),
             side: BorderSide(
               color: _focused
-                  ? SwiftColors.accent(context)
+                  ? AppColors.accent(context)
                       .withValues(alpha: isDark ? 0.65 : 0.55)
-                  : SwiftColors.hairline(context),
+                  : AppColors.hairline(context),
               width: _focused ? 1.15 : 0.6,
             ),
           ),
@@ -285,24 +285,24 @@ class _SwiftSearchBarState extends State<SwiftSearchBar> {
       );
     }
 
-    return SwiftMaterialSurface(
-      tier: SwiftMaterialTier.elevated,
-      radius: SwiftRadius.pill,
+    return AppSurface(
+      tier: AppSurfaceTier.elevated,
+      radius: AppRadius.pill,
       showBorder: true,
       showShadow: true,
       colorOverride: fillOverride,
       borderWidth: _focused ? 1.15 : 0.6,
       borderColorOverride: _focused
-          ? SwiftColors.accent(context).withValues(alpha: isDark ? 0.65 : 0.55)
+          ? AppColors.accent(context).withValues(alpha: isDark ? 0.65 : 0.55)
           : null,
       child: innerRow,
     );
   }
 }
 
-/// iOS 26/27 Liquid Glass 文本输入框（基于 SwiftMaterialSurface 真折射玻璃容器 +
+/// iOS 26/27 Liquid Glass 文本输入框（基于 AppSurface 真折射玻璃容器 +
 /// 清晰未聚焦凹槽对比度 + 克制 1.15px 聚焦细边，彻底告别夸张发光光晕与白底隐身）。
-class SwiftTextField extends StatefulWidget {
+class AppTextField extends StatefulWidget {
   final TextEditingController? controller;
   final FocusNode? focusNode;
   final String? placeholder;
@@ -324,7 +324,7 @@ class SwiftTextField extends StatefulWidget {
   final EdgeInsetsGeometry padding;
   final double radius;
 
-  const SwiftTextField({
+  const AppTextField({
     super.key,
     this.controller,
     this.focusNode,
@@ -349,10 +349,10 @@ class SwiftTextField extends StatefulWidget {
   });
 
   @override
-  State<SwiftTextField> createState() => _SwiftTextFieldState();
+  State<AppTextField> createState() => _AppTextFieldState();
 }
 
-class _SwiftTextFieldState extends State<SwiftTextField> {
+class _AppTextFieldState extends State<AppTextField> {
   FocusNode? _internalFocusNode;
   bool _focused = false;
 
@@ -367,7 +367,7 @@ class _SwiftTextFieldState extends State<SwiftTextField> {
   }
 
   @override
-  void didUpdateWidget(covariant SwiftTextField oldWidget) {
+  void didUpdateWidget(covariant AppTextField oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.focusNode != widget.focusNode) {
       (oldWidget.focusNode ?? _internalFocusNode)
@@ -392,14 +392,14 @@ class _SwiftTextFieldState extends State<SwiftTextField> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = SwiftColors.isDark(context);
-    final inGlass = SwiftGlassScope.of(context);
+    final isDark = AppColors.isDark(context);
+    final inGlass = AppGlassScope.of(context);
     final effectiveStyle = widget.style ??
-        SwiftTypography.body(context).copyWith(fontSize: 15, height: 1.35);
+        AppTypography.body(context).copyWith(fontSize: 15, height: 1.35);
     final effectivePlaceholderStyle = widget.placeholderStyle ??
-        SwiftTypography.body(
+        AppTypography.body(
           context,
-          color: SwiftColors.labelTertiary(context),
+          color: AppColors.labelTertiary(context),
         ).copyWith(fontSize: effectiveStyle.fontSize ?? 15, height: 1.35);
 
     // 亮色白卡片上用柔和冷灰半透明玻璃凹槽确保清晰可见；深色或外层玻璃上用通透微亮玻璃层。
@@ -411,11 +411,11 @@ class _SwiftTextFieldState extends State<SwiftTextField> {
             ? const Color(0x16FFFFFF)
             : const Color(0x0F111827));
     final Color idleBorder = inGlass
-        ? SwiftGlassScope.cardBorder(context)
+        ? AppGlassScope.cardBorder(context)
         : (isDark
             ? const Color(0x20FFFFFF)
             : const Color(0x180F172A));
-    final Color activeBorder = SwiftColors.accent(context).withValues(
+    final Color activeBorder = AppColors.accent(context).withValues(
       alpha: isDark ? 0.70 : 0.58,
     );
 
@@ -460,7 +460,7 @@ class _SwiftTextFieldState extends State<SwiftTextField> {
               autofocus: widget.autofocus,
               onChanged: widget.onChanged,
               onSubmitted: widget.onSubmitted,
-              cursorColor: SwiftColors.accent(context),
+              cursorColor: AppColors.accent(context),
               style: effectiveStyle,
               placeholderStyle: effectivePlaceholderStyle,
               padding: widget.padding,
@@ -473,9 +473,9 @@ class _SwiftTextFieldState extends State<SwiftTextField> {
             Padding(
               padding: const EdgeInsets.only(right: 6),
               child: widget.onSuffixTap != null
-                  ? SwiftPressable(
+                  ? AppPressable(
                       onPressed: widget.onSuffixTap,
-                      radius: SwiftRadius.pill,
+                      radius: AppRadius.pill,
                       pressedScale: 0.90,
                       padding: const EdgeInsets.all(6),
                       child: widget.suffixIcon!,
@@ -492,12 +492,12 @@ class _SwiftTextFieldState extends State<SwiftTextField> {
 }
 
 /// iOS 26/27 Liquid Glass 环形加载指示器（底层委托至 liquid_glass_widgets GlassProgressIndicator）。
-class SwiftLoadingIndicator extends StatelessWidget {
+class AppLoadingIndicator extends StatelessWidget {
   final double size;
   final double strokeWidth;
   final Color? color;
 
-  const SwiftLoadingIndicator({
+  const AppLoadingIndicator({
     super.key,
     this.size = 20.0,
     this.strokeWidth = 2.4,
@@ -506,18 +506,18 @@ class SwiftLoadingIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final indicatorQuality = resolveSwiftGlassQuality(
+    final indicatorQuality = resolveAppGlassQuality(
       context,
       desired: GlassQuality.standard,
     );
     return GlassProgressIndicator.circular(
       size: size,
       strokeWidth: strokeWidth,
-      color: color ?? SwiftColors.accent(context),
+      color: color ?? AppColors.accent(context),
       // 底层为纯矢量环形绘制，无需单独分配 AdaptiveLiquidGlassLayer 避免与外层玻璃胶囊嵌套。
       useOwnLayer: false,
       quality: indicatorQuality,
-      settings: swiftControlGlassSettings(context, quality: indicatorQuality),
+      settings: appControlGlassSettings(context, quality: indicatorQuality),
     );
   }
 }
@@ -528,7 +528,7 @@ class SwiftLoadingIndicator extends StatelessWidget {
 /// 1. 默认渲染为行内 36pt 紧凑日期胶囊，点击后在胶囊就近位置弹出 34pt 超椭圆毛玻璃月历；
 /// 2. 顶部年月支持一键切换为年月双滚轮快速跳年份，自动按当前 Locale 本地化月份、星期与日期格式；
 /// 3. 也可通过 [style] 切换为内联月历（graphical）或滚轮（wheel）。
-class SwiftDatePicker extends StatelessWidget {
+class AppDatePicker extends StatelessWidget {
   final DateTime initialDateTime;
   final DateTime? minimumDate;
   final DateTime? maximumDate;
@@ -539,7 +539,7 @@ class SwiftDatePicker extends StatelessWidget {
   final String? placeholder;
   final bool hasSelection;
 
-  const SwiftDatePicker({
+  const AppDatePicker({
     super.key,
     required this.initialDateTime,
     this.minimumDate,
@@ -634,7 +634,7 @@ class SwiftDatePicker extends StatelessWidget {
       final label = (!hasSelection && placeholder != null)
           ? placeholder!
           : _formatLocalizedDate(initialDateTime, locale);
-      final quality = resolveSwiftMenuMorphQuality(context);
+      final quality = resolveAppMenuMorphQuality(context);
 
       return GlassPopover(
         quality: quality,
@@ -668,13 +668,13 @@ class SwiftDatePicker extends StatelessWidget {
                   fontSize: 16,
                   fontWeight: FontWeight.w400,
                   letterSpacing: -0.35,
-                  color: SwiftColors.label(triggerContext),
+                  color: AppColors.label(triggerContext),
                 ),
               ),
             ),
           ),
         ),
-        contentBuilder: (popoverContext, close) => _SwiftCompactCalendarContent(
+        contentBuilder: (popoverContext, close) => _AppCompactCalendarContent(
           initialDateTime: initialDateTime,
           minimumDate: minimumDate,
           maximumDate: maximumDate,
@@ -696,14 +696,14 @@ class SwiftDatePicker extends StatelessWidget {
       onDateTimeChanged: onDateTimeChanged,
       mode: GlassDatePickerMode.date,
       style: style,
-      tintColor: SwiftColors.accent(context),
+      tintColor: AppColors.accent(context),
       monthNames: monthNames,
       weekdayNames: weekdayNames,
       dateFormatter: (date) => (!hasSelection && placeholder != null)
           ? placeholder!
           : _formatLocalizedDate(date, locale),
-      settings: swiftControlGlassSettings(context),
-      quality: resolveSwiftGlassQuality(context),
+      settings: appControlGlassSettings(context),
+      quality: resolveAppGlassQuality(context),
     );
   }
 }
@@ -711,8 +711,8 @@ class SwiftDatePicker extends StatelessWidget {
 /// 渲染在 [GlassPopover] 液态玻璃弹出层内的原生 iOS 26/27 月历视图。
 ///
 /// 触发胶囊文字保持默认标签色，月历内部所有交互强调元素（`>` 展开箭头、
-/// `<` `>` 翻月箭头、选中日期圆圈与“今天”高亮）统一跟随当前主题色 [SwiftColors.accent]。
-class _SwiftCompactCalendarContent extends StatefulWidget {
+/// `<` `>` 翻月箭头、选中日期圆圈与“今天”高亮）统一跟随当前主题色 [AppColors.accent]。
+class _AppCompactCalendarContent extends StatefulWidget {
   final DateTime initialDateTime;
   final DateTime? minimumDate;
   final DateTime? maximumDate;
@@ -722,7 +722,7 @@ class _SwiftCompactCalendarContent extends StatefulWidget {
   final List<String> weekdayNames;
   final ValueChanged<DateTime>? onDateTimeChanged;
 
-  const _SwiftCompactCalendarContent({
+  const _AppCompactCalendarContent({
     required this.initialDateTime,
     required this.minimumDate,
     required this.maximumDate,
@@ -734,12 +734,12 @@ class _SwiftCompactCalendarContent extends StatefulWidget {
   });
 
   @override
-  State<_SwiftCompactCalendarContent> createState() =>
-      _SwiftCompactCalendarContentState();
+  State<_AppCompactCalendarContent> createState() =>
+      _AppCompactCalendarContentState();
 }
 
-class _SwiftCompactCalendarContentState
-    extends State<_SwiftCompactCalendarContent> {
+class _AppCompactCalendarContentState
+    extends State<_AppCompactCalendarContent> {
   late DateTime _selectedDate;
   late DateTime _displayedMonth;
   late PageController _pageController;
@@ -759,7 +759,7 @@ class _SwiftCompactCalendarContentState
   }
 
   @override
-  void didUpdateWidget(covariant _SwiftCompactCalendarContent oldWidget) {
+  void didUpdateWidget(covariant _AppCompactCalendarContent oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.initialDateTime != widget.initialDateTime) {
       _selectedDate = widget.initialDateTime;
@@ -821,7 +821,7 @@ class _SwiftCompactCalendarContentState
     if (widget.maximumYear != null && nextMonth.year > widget.maximumYear!) {
       return;
     }
-    SwiftHaptics.selection();
+    AppHaptics.selection();
     setState(() => _displayedMonth = nextMonth);
     if (_pageController.hasClients) {
       _pageController.animateToPage(
@@ -841,17 +841,17 @@ class _SwiftCompactCalendarContentState
       _selectedDate.hour,
       _selectedDate.minute,
     );
-    SwiftHaptics.selection();
+    AppHaptics.selection();
     setState(() => _selectedDate = updated);
     widget.onDateTimeChanged?.call(updated);
   }
 
   @override
   Widget build(BuildContext context) {
-    final accent = SwiftColors.accent(context);
-    final labelColor = SwiftColors.label(context);
-    final secondaryColor = SwiftColors.labelSecondary(context);
-    final disabledColor = SwiftColors.labelTertiary(context);
+    final accent = AppColors.accent(context);
+    final labelColor = AppColors.label(context);
+    final secondaryColor = AppColors.labelSecondary(context);
+    final disabledColor = AppColors.labelTertiary(context);
     final headerText =
         '${widget.monthNames[_displayedMonth.month - 1]} ${_displayedMonth.year}';
 
@@ -871,7 +871,7 @@ class _SwiftCompactCalendarContentState
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: () {
-                        SwiftHaptics.selection();
+                        AppHaptics.selection();
                         setState(() {
                           _showMonthYear = !_showMonthYear;
                           if (!_showMonthYear) {
@@ -944,7 +944,7 @@ class _SwiftCompactCalendarContentState
           ),
           if (_showMonthYear)
             Expanded(
-              child: _SwiftMonthYearWheel(
+              child: _AppMonthYearWheel(
                 displayedMonth: _displayedMonth,
                 monthNames: widget.monthNames,
                 minimumYear: widget.minimumYear,
@@ -1094,7 +1094,7 @@ class _SwiftCompactCalendarContentState
   }
 }
 
-class _SwiftMonthYearWheel extends StatefulWidget {
+class _AppMonthYearWheel extends StatefulWidget {
   final DateTime displayedMonth;
   final List<String> monthNames;
   final int minimumYear;
@@ -1103,7 +1103,7 @@ class _SwiftMonthYearWheel extends StatefulWidget {
   final DateTime? maximumDate;
   final ValueChanged<DateTime> onChanged;
 
-  const _SwiftMonthYearWheel({
+  const _AppMonthYearWheel({
     required this.displayedMonth,
     required this.monthNames,
     required this.minimumYear,
@@ -1114,10 +1114,10 @@ class _SwiftMonthYearWheel extends StatefulWidget {
   });
 
   @override
-  State<_SwiftMonthYearWheel> createState() => _SwiftMonthYearWheelState();
+  State<_AppMonthYearWheel> createState() => _AppMonthYearWheelState();
 }
 
-class _SwiftMonthYearWheelState extends State<_SwiftMonthYearWheel> {
+class _AppMonthYearWheelState extends State<_AppMonthYearWheel> {
   late final int _firstYear;
   late final int _yearCount;
   late final FixedExtentScrollController _monthController;
@@ -1155,7 +1155,7 @@ class _SwiftMonthYearWheelState extends State<_SwiftMonthYearWheel> {
   }
 
   void _emit() {
-    SwiftHaptics.selection();
+    AppHaptics.selection();
     widget.onChanged(DateTime(_year, _month, 1));
   }
 
@@ -1164,7 +1164,7 @@ class _SwiftMonthYearWheelState extends State<_SwiftMonthYearWheel> {
     final style = TextStyle(
       fontSize: 20,
       letterSpacing: -0.4,
-      color: SwiftColors.label(context),
+      color: AppColors.label(context),
     );
     final overlayColor = CupertinoColors.tertiarySystemFill.resolveFrom(context);
 

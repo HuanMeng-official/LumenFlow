@@ -167,12 +167,12 @@ class _StudioGrowthTabState extends State<StudioGrowthTab> {
       widget.onConfigChanged(parsed);
     } catch (e) {
       if (!mounted) return;
-      await showSwiftAlertDialog<void>(
+      await showAppAlertDialog<void>(
         context: context,
         title: l10n.error,
         message: e.toString(),
         actions: [
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.ok,
             isDefault: true,
             onPressed: () => Navigator.pop(context),
@@ -194,12 +194,12 @@ class _StudioGrowthTabState extends State<StudioGrowthTab> {
         bytes: utf8.encode(jsonText),
       );
       if (result.isCancelled || !mounted) return;
-      await showSwiftAlertDialog<void>(
+      await showAppAlertDialog<void>(
         context: context,
         title: l10n.presetExportSuccess,
         message: result.filePath,
         actions: [
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.ok,
             isDefault: true,
             onPressed: () => Navigator.pop(context),
@@ -208,12 +208,12 @@ class _StudioGrowthTabState extends State<StudioGrowthTab> {
       );
     } catch (e) {
       if (!mounted) return;
-      await showSwiftAlertDialog<void>(
+      await showAppAlertDialog<void>(
         context: context,
         title: l10n.error,
         message: e.toString(),
         actions: [
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.ok,
             isDefault: true,
             onPressed: () => Navigator.pop(context),
@@ -455,24 +455,24 @@ class _StudioGrowthTabState extends State<StudioGrowthTab> {
               child: Row(
                 children: [
                   Expanded(
-                    child: SwiftButton(
+                    child: AppButton(
                       compact: true,
                       label: l10n.studioGrowthImportJson,
                       icon: CupertinoIcons.folder_open,
-                      style: SwiftButtonStyle.tinted,
-                      radius: SwiftRadius.pill,
+                      style: AppButtonStyle.tinted,
+                      radius: AppRadius.pill,
                       onPressed: _importGrowthJson,
                     ),
                   ),
                   if (widget.enabled) ...[
                     const SizedBox(width: 8),
                     Expanded(
-                      child: SwiftButton(
+                      child: AppButton(
                         compact: true,
                         label: l10n.studioGrowthExportJson,
                         icon: CupertinoIcons.share,
-                        style: SwiftButtonStyle.tinted,
-                        radius: SwiftRadius.pill,
+                        style: AppButtonStyle.tinted,
+                        radius: AppRadius.pill,
                         onPressed: _exportGrowthJson,
                       ),
                     ),
@@ -494,15 +494,15 @@ class _StudioGrowthTabState extends State<StudioGrowthTab> {
                     Icon(
                       CupertinoIcons.exclamationmark_triangle_fill,
                       size: 17,
-                      color: SwiftColors.red(context),
+                      color: AppColors.red(context),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         validationError,
-                        style: SwiftTypography.footnote(
+                        style: AppTypography.footnote(
                           context,
-                          color: SwiftColors.red(context),
+                          color: AppColors.red(context),
                         ),
                       ),
                     ),
@@ -577,11 +577,11 @@ class _StudioGrowthTabState extends State<StudioGrowthTab> {
               if (widget.config.metrics.length < maxGrowthMetrics)
                 Padding(
                   padding: const EdgeInsets.all(12),
-                  child: SwiftButton(
+                  child: AppButton(
                     label: l10n.studioGrowthAddMetric,
                     icon: CupertinoIcons.plus,
-                    style: SwiftButtonStyle.tinted,
-                    radius: SwiftRadius.pill,
+                    style: AppButtonStyle.tinted,
+                    radius: AppRadius.pill,
                     onPressed: () => _editMetric(),
                   ),
                 ),
@@ -610,11 +610,11 @@ class _StudioGrowthTabState extends State<StudioGrowthTab> {
               if (widget.config.stages.length < maxGrowthStages)
                 Padding(
                   padding: const EdgeInsets.all(12),
-                  child: SwiftButton(
+                  child: AppButton(
                     label: l10n.studioGrowthAddStage,
                     icon: CupertinoIcons.plus,
-                    style: SwiftButtonStyle.filled,
-                    radius: SwiftRadius.pill,
+                    style: AppButtonStyle.filled,
+                    radius: AppRadius.pill,
                     onPressed: () => _editStage(),
                   ),
                 ),
@@ -640,13 +640,13 @@ class _StudioGrowthTabState extends State<StudioGrowthTab> {
         children: [
           Text(
             label,
-            style: SwiftTypography.footnote(
+            style: AppTypography.footnote(
               context,
-              color: SwiftColors.labelSecondary(context),
+              color: AppColors.labelSecondary(context),
             ),
           ),
           const SizedBox(height: 6),
-          SwiftTextField(
+          AppTextField(
             controller: controller,
             placeholder: placeholder,
             maxLines: maxLines,
@@ -669,13 +669,13 @@ class _StudioGrowthTabState extends State<StudioGrowthTab> {
       children: [
         Text(
           label,
-          style: SwiftTypography.caption(
+          style: AppTypography.caption(
             context,
-            color: SwiftColors.labelSecondary(context),
+            color: AppColors.labelSecondary(context),
           ),
         ),
         const SizedBox(height: 4),
-        SwiftTextField(
+        AppTextField(
           controller: controller,
           radius: 10,
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -705,14 +705,14 @@ class _MetricRow extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: SwiftPressable(
+            child: AppPressable(
               onPressed: onEdit,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     '${metric.name} (${metric.id})',
-                    style: SwiftTypography.subheadline(
+                    style: AppTypography.subheadline(
                       context,
                       weight: FontWeight.w600,
                     ),
@@ -725,27 +725,27 @@ class _MetricRow extends StatelessWidget {
                       metric.initial,
                       metric.hidden ? l10n.studioGrowthMetricHiddenTag : '',
                     ),
-                    style: SwiftTypography.caption(
+                    style: AppTypography.caption(
                       context,
-                      color: SwiftColors.labelSecondary(context),
+                      color: AppColors.labelSecondary(context),
                     ),
                   ),
                 ],
               ),
             ),
           ),
-          SwiftButton(
+          AppButton(
             compact: true,
             icon: CupertinoIcons.pencil,
             iconSize: 15,
-            tintColor: SwiftColors.accent(context),
+            tintColor: AppColors.accent(context),
             onPressed: onEdit,
           ),
-          SwiftButton(
+          AppButton(
             compact: true,
             icon: CupertinoIcons.trash,
             iconSize: 15,
-            tintColor: SwiftColors.red(context),
+            tintColor: AppColors.red(context),
             onPressed: onDelete,
           ),
         ],
@@ -777,7 +777,7 @@ class _StageRow extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: SwiftPressable(
+            child: AppPressable(
               onPressed: onEdit,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -789,7 +789,7 @@ class _StageRow extends StatelessWidget {
                           stage.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: SwiftTypography.subheadline(
+                          style: AppTypography.subheadline(
                             context,
                             weight: FontWeight.w600,
                           ),
@@ -815,28 +815,28 @@ class _StageRow extends StatelessWidget {
                           ? l10n.studioGrowthStageIllustrationTag
                           : '',
                     ),
-                    style: SwiftTypography.caption(
+                    style: AppTypography.caption(
                       context,
-                      color: SwiftColors.labelSecondary(context),
+                      color: AppColors.labelSecondary(context),
                     ),
                   ),
                 ],
               ),
             ),
           ),
-          SwiftButton(
+          AppButton(
             compact: true,
             icon: CupertinoIcons.pencil,
             iconSize: 15,
-            tintColor: SwiftColors.accent(context),
+            tintColor: AppColors.accent(context),
             onPressed: onEdit,
           ),
           if (onDelete != null)
-            SwiftButton(
+            AppButton(
               compact: true,
               icon: CupertinoIcons.trash,
               iconSize: 15,
-              tintColor: SwiftColors.red(context),
+              tintColor: AppColors.red(context),
               onPressed: onDelete,
             ),
         ],
@@ -848,14 +848,14 @@ class _StageRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(
-        color: SwiftColors.accentFill(context),
-        borderRadius: BorderRadius.circular(SwiftRadius.pill),
+        color: AppColors.accentFill(context),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
       child: Text(
         text,
-        style: SwiftTypography.caption(
+        style: AppTypography.caption(
           context,
-          color: SwiftColors.accent(context),
+          color: AppColors.accent(context),
         ).copyWith(fontSize: 10.5, fontWeight: FontWeight.w600),
       ),
     );
@@ -868,7 +868,7 @@ Future<GrowthMetricDefinition?> _showMetricEditor(
   required Set<String> existingMetricIds,
 }) {
   if (useWideLayout(MediaQuery.sizeOf(context))) {
-    return showSwiftModalWindow<GrowthMetricDefinition>(
+    return showAppModalWindow<GrowthMetricDefinition>(
       context: context,
       maxWidth: 560,
       maxHeight: 580,
@@ -953,12 +953,12 @@ class _MetricEditorPageState extends State<_MetricEditorPage> {
 
   void _showError(String message) {
     final l10n = AppLocalizations.of(context)!;
-    showSwiftAlertDialog<void>(
+    showAppAlertDialog<void>(
       context: context,
       title: l10n.studioInvalidFormatTitle,
       message: message,
       actions: [
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.ok,
           isDefault: true,
           onPressed: () => Navigator.pop(context),
@@ -1025,11 +1025,11 @@ class _MetricEditorPageState extends State<_MetricEditorPage> {
           ? l10n.studioGrowthMetricNewTitle
           : l10n.studioGrowthMetricEditTitle,
       embedded: widget.embedded,
-      trailing: SwiftButton(
+      trailing: AppButton(
         compact: true,
         label: l10n.save,
-        style: SwiftButtonStyle.filled,
-        radius: SwiftRadius.pill,
+        style: AppButtonStyle.filled,
+        radius: AppRadius.pill,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         onPressed: _save,
       ),
@@ -1133,13 +1133,13 @@ class _MetricEditorPageState extends State<_MetricEditorPage> {
       children: [
         Text(
           label,
-          style: SwiftTypography.caption(
+          style: AppTypography.caption(
             context,
-            color: SwiftColors.labelSecondary(context),
+            color: AppColors.labelSecondary(context),
           ),
         ),
         const SizedBox(height: 4),
-        SwiftTextField(
+        AppTextField(
           controller: ctrl,
           placeholder: ph,
           radius: 10,
@@ -1157,13 +1157,13 @@ class _MetricEditorPageState extends State<_MetricEditorPage> {
         children: [
           Text(
             label,
-            style: SwiftTypography.footnote(
+            style: AppTypography.footnote(
               context,
-              color: SwiftColors.labelSecondary(context),
+              color: AppColors.labelSecondary(context),
             ),
           ),
           const SizedBox(height: 5),
-          SwiftTextField(
+          AppTextField(
             controller: ctrl,
             placeholder: ph,
             radius: 10,
@@ -1199,7 +1199,7 @@ Future<_StageEditorResult?> _showStageEditor(
   Uint8List? initialIllustration,
 }) {
   if (useWideLayout(MediaQuery.sizeOf(context))) {
-    return showSwiftModalWindow<_StageEditorResult>(
+    return showAppModalWindow<_StageEditorResult>(
       context: context,
       maxWidth: 640,
       maxHeight: 640,
@@ -1316,12 +1316,12 @@ class _StageEditorPageState extends State<_StageEditorPage> {
     } catch (e) {
       if (!mounted) return;
       final l10n = AppLocalizations.of(context)!;
-      await showSwiftAlertDialog<void>(
+      await showAppAlertDialog<void>(
         context: context,
         title: l10n.error,
         message: e.toString(),
         actions: [
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.ok,
             isDefault: true,
             onPressed: () => Navigator.pop(context),
@@ -1341,12 +1341,12 @@ class _StageEditorPageState extends State<_StageEditorPage> {
         .where((s) => s.id != selfId && s.id != widget.stage?.id)
         .toList();
     if (targetStages.isEmpty) {
-      await showSwiftAlertDialog<void>(
+      await showAppAlertDialog<void>(
         context: context,
         title: l10n.studioInvalidFormatTitle,
         message: l10n.studioGrowthTransitionNoTarget,
         actions: [
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.ok,
             isDefault: true,
             onPressed: () => Navigator.pop(context),
@@ -1393,12 +1393,12 @@ class _StageEditorPageState extends State<_StageEditorPage> {
     if (!RegExp(r'^[a-z][a-z0-9_]{0,31}$').hasMatch(id) ||
         widget.otherStageIds.contains(id) ||
         name.isEmpty) {
-      showSwiftAlertDialog<void>(
+      showAppAlertDialog<void>(
         context: context,
         title: l10n.studioInvalidFormatTitle,
         message: l10n.studioGrowthStageInvalid,
         actions: [
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.ok,
             isDefault: true,
             onPressed: () => Navigator.pop(context),
@@ -1413,12 +1413,12 @@ class _StageEditorPageState extends State<_StageEditorPage> {
     if (name.runes.length > 80 ||
         summary.runes.length > maxGrowthTextRunes ||
         overlay.runes.length > maxGrowthOverlayRunes) {
-      showSwiftAlertDialog<void>(
+      showAppAlertDialog<void>(
         context: context,
         title: l10n.studioInvalidFormatTitle,
         message: l10n.studioGrowthTextTooLong,
         actions: [
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.ok,
             isDefault: true,
             onPressed: () => Navigator.pop(context),
@@ -1454,11 +1454,11 @@ class _StageEditorPageState extends State<_StageEditorPage> {
           ? l10n.studioGrowthStageNewTitle
           : l10n.studioGrowthStageEditTitle,
       embedded: widget.embedded,
-      trailing: SwiftButton(
+      trailing: AppButton(
         compact: true,
         label: l10n.save,
-        style: SwiftButtonStyle.filled,
-        radius: SwiftRadius.pill,
+        style: AppButtonStyle.filled,
+        radius: AppRadius.pill,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         onPressed: _save,
       ),
@@ -1502,12 +1502,12 @@ class _StageEditorPageState extends State<_StageEditorPage> {
                         (s) => s.id != widget.stage?.id && s.isInitial,
                       );
                       if (!hasOtherInitial) {
-                        showSwiftAlertDialog<void>(
+                        showAppAlertDialog<void>(
                           context: context,
                           title: l10n.studioInvalidFormatTitle,
                           message: l10n.studioGrowthStageInitialRequired,
                           actions: [
-                            SwiftDialogAction(
+                            AppDialogAction(
                               label: l10n.ok,
                               isDefault: true,
                               onPressed: () => Navigator.pop(context),
@@ -1553,7 +1553,7 @@ class _StageEditorPageState extends State<_StageEditorPage> {
                               if (_illustrationBytes != null)
                                 ClipRRect(
                                   borderRadius: BorderRadius.circular(
-                                    SwiftRadius.sm,
+                                    AppRadius.sm,
                                   ),
                                   child: Image.memory(
                                     _illustrationBytes!,
@@ -1568,44 +1568,44 @@ class _StageEditorPageState extends State<_StageEditorPage> {
                       Row(
                         children: [
                           Expanded(
-                            child: SwiftButton(
+                            child: AppButton(
                               label: _avatarBytes == null
                                   ? l10n.studioGrowthStagePickAvatar
                                   : l10n.studioGrowthStageChangeAvatar,
-                              style: SwiftButtonStyle.tinted,
-                              radius: SwiftRadius.pill,
+                              style: AppButtonStyle.tinted,
+                              radius: AppRadius.pill,
                               onPressed: () =>
                                   _pickStageImage(isIllustration: false),
                             ),
                           ),
                           if (_avatarBytes != null) ...[
                             const SizedBox(width: 6),
-                            SwiftButton(
+                            AppButton(
                               compact: true,
                               icon: CupertinoIcons.trash,
-                              tintColor: SwiftColors.red(context),
+                              tintColor: AppColors.red(context),
                               onPressed: () =>
                                   setState(() => _avatarBytes = null),
                             ),
                           ],
                           const SizedBox(width: 10),
                           Expanded(
-                            child: SwiftButton(
+                            child: AppButton(
                               label: _illustrationBytes == null
                                   ? l10n.studioGrowthStagePickIllustration
                                   : l10n.studioGrowthStageChangeIllustration,
-                              style: SwiftButtonStyle.tinted,
-                              radius: SwiftRadius.pill,
+                              style: AppButtonStyle.tinted,
+                              radius: AppRadius.pill,
                               onPressed: () =>
                                   _pickStageImage(isIllustration: true),
                             ),
                           ),
                           if (_illustrationBytes != null) ...[
                             const SizedBox(width: 6),
-                            SwiftButton(
+                            AppButton(
                               compact: true,
                               icon: CupertinoIcons.trash,
-                              tintColor: SwiftColors.red(context),
+                              tintColor: AppColors.red(context),
                               onPressed: () =>
                                   setState(() => _illustrationBytes = null),
                             ),
@@ -1631,7 +1631,7 @@ class _StageEditorPageState extends State<_StageEditorPage> {
                     child: Row(
                       children: [
                         Expanded(
-                          child: SwiftPressable(
+                          child: AppPressable(
                             onPressed: () =>
                                 _addOrEditTransition(_transitions[i], i),
                             child: Column(
@@ -1640,7 +1640,7 @@ class _StageEditorPageState extends State<_StageEditorPage> {
                                 Text(
                                   '→ ${_transitions[i].toStageId}'
                                   '${_transitions[i].milestoneTitle.isNotEmpty ? ' · ${_transitions[i].milestoneTitle}' : ''}',
-                                  style: SwiftTypography.subheadline(
+                                  style: AppTypography.subheadline(
                                     context,
                                     weight: FontWeight.w600,
                                   ),
@@ -1658,28 +1658,28 @@ class _StageEditorPageState extends State<_StageEditorPage> {
                                             : l10n.studioGrowthStageTransitionDefault),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style: SwiftTypography.caption(
+                                  style: AppTypography.caption(
                                     context,
-                                    color: SwiftColors.labelSecondary(context),
+                                    color: AppColors.labelSecondary(context),
                                   ),
                                 ),
                               ],
                             ),
                           ),
                         ),
-                        SwiftButton(
+                        AppButton(
                           compact: true,
                           icon: CupertinoIcons.pencil,
                           iconSize: 15,
-                          tintColor: SwiftColors.accent(context),
+                          tintColor: AppColors.accent(context),
                           onPressed: () =>
                               _addOrEditTransition(_transitions[i], i),
                         ),
-                        SwiftButton(
+                        AppButton(
                           compact: true,
                           icon: CupertinoIcons.trash,
                           iconSize: 15,
-                          tintColor: SwiftColors.red(context),
+                          tintColor: AppColors.red(context),
                           onPressed: () =>
                               setState(() => _transitions.removeAt(i)),
                         ),
@@ -1689,11 +1689,11 @@ class _StageEditorPageState extends State<_StageEditorPage> {
                 if (_transitions.length < maxGrowthTransitionsPerStage)
                   Padding(
                     padding: const EdgeInsets.all(12),
-                    child: SwiftButton(
+                    child: AppButton(
                       label: l10n.studioGrowthStageAddTransition,
                       icon: CupertinoIcons.arrow_branch,
-                      style: SwiftButtonStyle.tinted,
-                      radius: SwiftRadius.pill,
+                      style: AppButtonStyle.tinted,
+                      radius: AppRadius.pill,
                       onPressed: () => _addOrEditTransition(),
                     ),
                   ),
@@ -1718,13 +1718,13 @@ class _StageEditorPageState extends State<_StageEditorPage> {
         children: [
           Text(
             label,
-            style: SwiftTypography.footnote(
+            style: AppTypography.footnote(
               context,
-              color: SwiftColors.labelSecondary(context),
+              color: AppColors.labelSecondary(context),
             ),
           ),
           const SizedBox(height: 5),
-          SwiftTextField(
+          AppTextField(
             controller: ctrl,
             placeholder: ph,
             maxLines: maxLines,
@@ -1746,7 +1746,7 @@ Future<GrowthTransition?> _showTransitionEditor(
   required Set<String> validMetricIds,
 }) {
   if (useWideLayout(MediaQuery.sizeOf(context))) {
-    return showSwiftModalWindow<GrowthTransition>(
+    return showAppModalWindow<GrowthTransition>(
       context: context,
       maxWidth: 560,
       maxHeight: 600,
@@ -1852,12 +1852,12 @@ class _TransitionEditorPageState extends State<_TransitionEditorPage> {
     if (narrative.runes.length > maxGrowthTextRunes ||
         beat.runes.length > maxGrowthTextRunes ||
         milestone.runes.length > 80) {
-      showSwiftAlertDialog<void>(
+      showAppAlertDialog<void>(
         context: context,
         title: l10n.studioInvalidFormatTitle,
         message: l10n.studioGrowthTextTooLong,
         actions: [
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.ok,
             isDefault: true,
             onPressed: () => Navigator.pop(context),
@@ -1868,14 +1868,14 @@ class _TransitionEditorPageState extends State<_TransitionEditorPage> {
     }
 
     if (parsed.errors.isNotEmpty) {
-      showSwiftAlertDialog<void>(
+      showAppAlertDialog<void>(
         context: context,
         title: l10n.studioInvalidFormatTitle,
         message: l10n.studioWiUnlockConditionSyntaxError(
           parsed.errors.join(', '),
         ),
         actions: [
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.ok,
             isDefault: true,
             onPressed: () => Navigator.pop(context),
@@ -1888,12 +1888,12 @@ class _TransitionEditorPageState extends State<_TransitionEditorPage> {
     if (!RegExp(r'^[a-z][a-z0-9_]{0,31}$').hasMatch(id) ||
         widget.forbiddenIds.contains(id) ||
         (parsed.conditions.isEmpty && narrative.isEmpty)) {
-      showSwiftAlertDialog<void>(
+      showAppAlertDialog<void>(
         context: context,
         title: l10n.studioInvalidFormatTitle,
         message: l10n.studioGrowthTransitionInvalid,
         actions: [
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.ok,
             isDefault: true,
             onPressed: () => Navigator.pop(context),
@@ -1926,11 +1926,11 @@ class _TransitionEditorPageState extends State<_TransitionEditorPage> {
           ? l10n.studioGrowthTransitionNewTitle
           : l10n.studioGrowthTransitionEditTitle,
       embedded: widget.embedded,
-      trailing: SwiftButton(
+      trailing: AppButton(
         compact: true,
         label: l10n.save,
-        style: SwiftButtonStyle.filled,
-        radius: SwiftRadius.pill,
+        style: AppButtonStyle.filled,
+        radius: AppRadius.pill,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         onPressed: _save,
       ),
@@ -1953,18 +1953,18 @@ class _TransitionEditorPageState extends State<_TransitionEditorPage> {
                     runSpacing: 8,
                     children: [
                       for (final stage in widget.targetStages)
-                        SwiftPressable(
+                        AppPressable(
                           onPressed: () =>
                               setState(() => _toStageId = stage.id),
                           pressedScale: 0.94,
-                          radius: SwiftRadius.pill,
+                          radius: AppRadius.pill,
                           backgroundColor: _toStageId == stage.id
-                              ? SwiftColors.accentFill(context)
-                              : SwiftColors.fillSoft(context),
+                              ? AppColors.accentFill(context)
+                              : AppColors.fillSoft(context),
                           borderSide: BorderSide(
                             color: _toStageId == stage.id
-                                ? SwiftColors.accent(context)
-                                : SwiftColors.hairline(context),
+                                ? AppColors.accent(context)
+                                : AppColors.hairline(context),
                             width: _toStageId == stage.id ? 1.0 : 0.5,
                           ),
                           child: Padding(
@@ -1974,11 +1974,11 @@ class _TransitionEditorPageState extends State<_TransitionEditorPage> {
                             ),
                             child: Text(
                               '${stage.name} (${stage.id})',
-                              style: SwiftTypography.caption(
+                              style: AppTypography.caption(
                                 context,
                                 color: _toStageId == stage.id
-                                    ? SwiftColors.accent(context)
-                                    : SwiftColors.labelSecondary(context),
+                                    ? AppColors.accent(context)
+                                    : AppColors.labelSecondary(context),
                               ).copyWith(
                                 fontWeight: _toStageId == stage.id
                                     ? FontWeight.w600
@@ -2054,13 +2054,13 @@ class _TransitionEditorPageState extends State<_TransitionEditorPage> {
         children: [
           Text(
             label,
-            style: SwiftTypography.footnote(
+            style: AppTypography.footnote(
               context,
-              color: SwiftColors.labelSecondary(context),
+              color: AppColors.labelSecondary(context),
             ),
           ),
           const SizedBox(height: 5),
-          SwiftTextField(
+          AppTextField(
             controller: ctrl,
             placeholder: ph,
             maxLines: maxLines,

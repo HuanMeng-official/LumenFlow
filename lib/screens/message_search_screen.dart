@@ -85,7 +85,7 @@ class _MessageSearchScreenState extends State<MessageSearchScreen> {
     AppLocalizations l10n,
     List<String> fontFallback,
   ) {
-    return SwiftSearchBar(
+    return AppSearchBar(
       controller: _controller,
       autofocus: true,
       placeholder: l10n.searchMessages,
@@ -116,13 +116,13 @@ class _MessageSearchScreenState extends State<MessageSearchScreen> {
     }
 
     return CupertinoPageScaffold(
-      backgroundColor: SwiftColors.groupedCanvas(context),
-      navigationBar: buildSwiftNavigationBar(
+      backgroundColor: AppColors.groupedCanvas(context),
+      navigationBar: buildAppNavigationBar(
         context,
         middle: Text(l10n.searchMessages),
       ),
       child: DecoratedBox(
-        decoration: SwiftColors.atmosphericDecoration(context),
+        decoration: AppColors.atmosphericDecoration(context),
         child: Builder(
           builder: (innerContext) {
             final topInset = MediaQuery.paddingOf(innerContext).top;
@@ -211,9 +211,9 @@ class _MessageSearchScreenState extends State<MessageSearchScreen> {
         return Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: AppTokens.chatMaxWidth),
-            child: SwiftPressable(
+            child: AppPressable(
               onPressed: () => Navigator.pop(context, message.id),
-              radius: SwiftRadius.sm,
+              radius: AppRadius.sm,
               pressedScale: 0.985,
               enableHaptic: true,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -225,8 +225,8 @@ class _MessageSearchScreenState extends State<MessageSearchScreen> {
                     height: 32,
                     decoration: BoxDecoration(
                       color: message.isUser
-                          ? SwiftColors.accentFill(context)
-                          : SwiftColors.fill(context),
+                          ? AppColors.accentFill(context)
+                          : AppColors.fill(context),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -235,8 +235,8 @@ class _MessageSearchScreenState extends State<MessageSearchScreen> {
                           : CupertinoIcons.chat_bubble_text,
                       size: 15,
                       color: message.isUser
-                          ? SwiftColors.accent(context)
-                          : SwiftColors.labelSecondary(context),
+                          ? AppColors.accent(context)
+                          : AppColors.labelSecondary(context),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -252,16 +252,16 @@ class _MessageSearchScreenState extends State<MessageSearchScreen> {
                             fontSize: 14.5,
                             height: 1.4,
                             fontFamilyFallback: fontFallback,
-                            color: SwiftColors.label(context),
+                            color: AppColors.label(context),
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           '${message.isUser ? l10n.user : l10n.aiAssistant} · '
                           '${DateFormat('MM-dd HH:mm').format(message.timestamp)}',
-                          style: SwiftTypography.caption(
+                          style: AppTypography.caption(
                             context,
-                            color: SwiftColors.labelTertiary(context),
+                            color: AppColors.labelTertiary(context),
                           ),
                         ),
                       ],

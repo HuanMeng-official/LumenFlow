@@ -56,12 +56,12 @@ Future<ConversationModelSelection?> pickConversationModelBinding({
   }
 
   if (selectable.isEmpty) {
-    await showSwiftAlertDialog<void>(
+    await showAppAlertDialog<void>(
       context: context,
       title: l10n.noModelsAvailable,
       message: l10n.configureAPIPrompt,
       actions: [
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.ok,
           isDefault: true,
           onPressed: () => Navigator.pop(context),

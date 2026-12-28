@@ -24,9 +24,9 @@ void showMessageActionSheet({
   final l10n = AppLocalizations.of(context)!;
   final displayUsage = resolveDisplayTokenUsage(message);
 
-  final primaryColor = SwiftColors.accent(context);
-  final destructiveColor = SwiftColors.red(context);
-  showSwiftActionSheet<void>(
+  final primaryColor = AppColors.accent(context);
+  final destructiveColor = AppColors.red(context);
+  showAppActionSheet<void>(
     context: context,
     title: l10n.messageOptions,
     message: message.isUser ? l10n.editMessageHint : null,
@@ -34,7 +34,7 @@ void showMessageActionSheet({
         ? MessageTokenUsageSheetHeader(usage: displayUsage)
         : null,
     actions: [
-      SwiftActionSheetAction(
+      AppActionSheetAction(
         onPressed: () {
           Navigator.of(context).pop();
           onCopy();
@@ -53,7 +53,7 @@ void showMessageActionSheet({
         ),
       ),
       if (!message.isUser && onToggleReadAloud != null)
-        SwiftActionSheetAction(
+        AppActionSheetAction(
           onPressed: () {
             Navigator.of(context).pop();
             onToggleReadAloud();
@@ -76,7 +76,7 @@ void showMessageActionSheet({
           ),
         ),
       if (message.isUser && onEdit != null)
-        SwiftActionSheetAction(
+        AppActionSheetAction(
           onPressed: () {
             Navigator.of(context).pop();
             onEdit(message);
@@ -91,7 +91,7 @@ void showMessageActionSheet({
           ),
         ),
       if (message.isUser && onResubmit != null)
-        SwiftActionSheetAction(
+        AppActionSheetAction(
           onPressed: () {
             Navigator.of(context).pop();
             onResubmit(message);
@@ -106,7 +106,7 @@ void showMessageActionSheet({
           ),
         ),
       if (!message.isUser && onRegenerate != null)
-        SwiftActionSheetAction(
+        AppActionSheetAction(
           onPressed: () {
             Navigator.of(context).pop();
             onRegenerate(message);
@@ -125,7 +125,7 @@ void showMessageActionSheet({
           ),
         ),
       if (!message.isUser && onContinue != null)
-        SwiftActionSheetAction(
+        AppActionSheetAction(
           onPressed: () {
             Navigator.of(context).pop();
             onContinue(message);
@@ -144,7 +144,7 @@ void showMessageActionSheet({
           ),
         ),
       if (onFork != null)
-        SwiftActionSheetAction(
+        AppActionSheetAction(
           onPressed: () {
             Navigator.of(context).pop();
             onFork(message);
@@ -163,7 +163,7 @@ void showMessageActionSheet({
           ),
         ),
       if (onDelete != null)
-        SwiftActionSheetAction(
+        AppActionSheetAction(
           isDestructive: true,
           onPressed: () {
             Navigator.of(context).pop();
@@ -256,7 +256,7 @@ class MessageTokenUsageSheetHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = SwiftColors.isDark(context);
+    final isDark = AppColors.isDark(context);
     final fill = isDark
         ? const Color(0xFFFFFFFF).withValues(alpha: 0.08)
         : const Color(0xFF000000).withValues(alpha: 0.045);
@@ -269,8 +269,8 @@ class MessageTokenUsageSheetHeader extends StatelessWidget {
         key: const ValueKey('message_sheet_token_usage'),
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-        decoration: SwiftShape.decoration(
-          radius: SwiftRadius.md,
+        decoration: AppShape.decoration(
+          radius: AppRadius.md,
           color: fill,
           side: BorderSide(color: border, width: 0.5),
         ),
@@ -279,15 +279,15 @@ class MessageTokenUsageSheetHeader extends StatelessWidget {
             Icon(
               CupertinoIcons.chart_bar,
               size: 14,
-              color: SwiftColors.labelSecondary(context),
+              color: AppColors.labelSecondary(context),
             ),
             const SizedBox(width: 6),
             Expanded(
               child: Text(
                 l10n.tokenUsageEstimatedTitle,
-                style: SwiftTypography.footnote(
+                style: AppTypography.footnote(
                   context,
-                  color: SwiftColors.labelSecondary(context),
+                  color: AppColors.labelSecondary(context),
                 ).copyWith(fontSize: 12.5, fontWeight: FontWeight.w500),
               ),
             ),
@@ -295,9 +295,9 @@ class MessageTokenUsageSheetHeader extends StatelessWidget {
               l10n.tokenUsageEstimatedCompact(
                 formatTokenCount(usage.totalTokens),
               ),
-              style: SwiftTypography.footnote(
+              style: AppTypography.footnote(
                 context,
-                color: SwiftColors.label(context),
+                color: AppColors.label(context),
                 tabularFigures: true,
               ).copyWith(fontSize: 13, fontWeight: FontWeight.w600),
             ),
@@ -312,8 +312,8 @@ class MessageTokenUsageSheetHeader extends StatelessWidget {
       key: const ValueKey('message_sheet_token_usage'),
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: SwiftShape.decoration(
-        radius: SwiftRadius.md,
+      decoration: AppShape.decoration(
+        radius: AppRadius.md,
         color: fill,
         side: BorderSide(color: border, width: 0.5),
       ),
@@ -326,14 +326,14 @@ class MessageTokenUsageSheetHeader extends StatelessWidget {
               Icon(
                 CupertinoIcons.chart_bar,
                 size: 13.5,
-                color: SwiftColors.labelSecondary(context),
+                color: AppColors.labelSecondary(context),
               ),
               const SizedBox(width: 5),
               Text(
                 l10n.tokenUsageTitle,
-                style: SwiftTypography.caption(
+                style: AppTypography.caption(
                   context,
-                  color: SwiftColors.labelSecondary(context),
+                  color: AppColors.labelSecondary(context),
                 ).copyWith(fontSize: 11.5, fontWeight: FontWeight.w600),
               ),
             ],
@@ -350,7 +350,7 @@ class MessageTokenUsageSheetHeader extends StatelessWidget {
               Container(
                 width: 0.5,
                 height: 24,
-                color: SwiftColors.hairline(context),
+                color: AppColors.hairline(context),
               ),
               Expanded(
                 child: _TokenMetricColumn(
@@ -361,7 +361,7 @@ class MessageTokenUsageSheetHeader extends StatelessWidget {
               Container(
                 width: 0.5,
                 height: 24,
-                color: SwiftColors.hairline(context),
+                color: AppColors.hairline(context),
               ),
               Expanded(
                 child: _TokenMetricColumn(
@@ -377,9 +377,9 @@ class MessageTokenUsageSheetHeader extends StatelessWidget {
             Text(
               subdetails,
               textAlign: TextAlign.center,
-              style: SwiftTypography.caption(
+              style: AppTypography.caption(
                 context,
-                color: SwiftColors.labelSecondary(context),
+                color: AppColors.labelSecondary(context),
                 tabularFigures: true,
               ).copyWith(fontSize: 11),
             ),
@@ -410,11 +410,11 @@ class _TokenMetricColumn extends StatelessWidget {
           value,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: SwiftTypography.subheadline(
+          style: AppTypography.subheadline(
             context,
             color: highlight
-                ? SwiftColors.accent(context)
-                : SwiftColors.label(context),
+                ? AppColors.accent(context)
+                : AppColors.label(context),
             weight: FontWeight.w600,
           ).copyWith(
             fontSize: 14,
@@ -426,9 +426,9 @@ class _TokenMetricColumn extends StatelessWidget {
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: SwiftTypography.caption(
+          style: AppTypography.caption(
             context,
-            color: SwiftColors.labelSecondary(context),
+            color: AppColors.labelSecondary(context),
           ).copyWith(fontSize: 11),
         ),
       ],

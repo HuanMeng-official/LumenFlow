@@ -39,9 +39,9 @@ class ChatMobileFloatingTopBar extends StatelessWidget {
     final fontFallback =
         cjkFontFallbackForLocale(Localizations.maybeLocaleOf(context));
 
-    final leadingPill = SwiftMaterialSurface(
-      tier: SwiftMaterialTier.elevated,
-      radius: SwiftRadius.pill,
+    final leadingPill = AppSurface(
+      tier: AppSurfaceTier.elevated,
+      radius: AppRadius.pill,
       showBorder: true,
       showShadow: true,
       child: SizedBox(
@@ -49,26 +49,26 @@ class ChatMobileFloatingTopBar extends StatelessWidget {
         height: 40,
         child: Center(
           child: canPop
-              ? const SwiftBackButton()
-              : SwiftButton(
+              ? const AppBackButton()
+              : AppButton(
                   icon: CupertinoIcons.chat_bubble_2_fill,
                   iconSize: 19,
                   compact: true,
-                  tintColor: SwiftColors.accent(context),
+                  tintColor: AppColors.accent(context),
                   onPressed: onOpenConversationList,
                 ),
         ),
       ),
     );
 
-    final middlePill = SwiftMaterialSurface(
-      tier: SwiftMaterialTier.elevated,
-      radius: SwiftRadius.pill,
+    final middlePill = AppSurface(
+      tier: AppSurfaceTier.elevated,
+      radius: AppRadius.pill,
       showBorder: true,
       showShadow: true,
-      child: SwiftPressable(
+      child: AppPressable(
         onPressed: onShowModelSelector,
-        radius: SwiftRadius.pill,
+        radius: AppRadius.pill,
         pressedScale: 0.96,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
         child: Column(
@@ -84,7 +84,7 @@ class ChatMobileFloatingTopBar extends StatelessWidget {
                 fontWeight: FontWeight.w600,
                 height: 1.2,
                 fontFamilyFallback: fontFallback,
-                color: SwiftColors.label(context),
+                color: AppColors.label(context),
               ),
             ),
             if (currentModel.isNotEmpty)
@@ -100,7 +100,7 @@ class ChatMobileFloatingTopBar extends StatelessWidget {
                         fontSize: 10.5,
                         height: 1.2,
                         fontWeight: FontWeight.w500,
-                        color: SwiftColors.labelSecondary(context),
+                        color: AppColors.labelSecondary(context),
                       ),
                     ),
                   ),
@@ -108,7 +108,7 @@ class ChatMobileFloatingTopBar extends StatelessWidget {
                   Icon(
                     CupertinoIcons.chevron_down,
                     size: 9.5,
-                    color: SwiftColors.labelTertiary(context),
+                    color: AppColors.labelTertiary(context),
                   ),
                 ],
               ),
@@ -117,9 +117,9 @@ class ChatMobileFloatingTopBar extends StatelessWidget {
       ),
     );
 
-    final trailingPill = SwiftMaterialSurface(
-      tier: SwiftMaterialTier.elevated,
-      radius: SwiftRadius.pill,
+    final trailingPill = AppSurface(
+      tier: AppSurfaceTier.elevated,
+      radius: AppRadius.pill,
       showBorder: true,
       showShadow: true,
       padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
@@ -128,31 +128,31 @@ class ChatMobileFloatingTopBar extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SwiftButton(
+            AppButton(
               icon: CupertinoIcons.search,
               iconSize: 16.5,
               compact: true,
               padding: const EdgeInsets.all(5.5),
               tintColor: !hasMessages
-                  ? SwiftColors.labelTertiary(context)
-                  : SwiftColors.label(context),
+                  ? AppColors.labelTertiary(context)
+                  : AppColors.label(context),
               onPressed: !hasMessages ? null : onOpenMessageSearch,
             ),
             if (hasConversation)
-              SwiftButton(
+              AppButton(
                 icon: CupertinoIcons.square_stack_3d_up_fill,
                 iconSize: 16.5,
                 compact: true,
                 padding: const EdgeInsets.all(5.5),
-                tintColor: SwiftColors.label(context),
+                tintColor: AppColors.label(context),
                 onPressed: onOpenMemoryViewer,
               ),
-            SwiftButton(
+            AppButton(
               icon: CupertinoIcons.ellipsis,
               iconSize: 16.5,
               compact: true,
               padding: const EdgeInsets.all(5.5),
-              tintColor: SwiftColors.label(context),
+              tintColor: AppColors.label(context),
               onPressed: onShowMoreOptions,
             ),
           ],
@@ -160,8 +160,8 @@ class ChatMobileFloatingTopBar extends StatelessWidget {
       ),
     );
 
-    return SwiftGlassLayer(
-      tier: SwiftMaterialTier.elevated,
+    return AppGlassLayer(
+      tier: AppSurfaceTier.elevated,
       showShadow: true,
       backerColor: backerColor,
       child: Padding(
@@ -207,7 +207,7 @@ class ChatDesktopTopBar extends StatelessWidget {
   final VoidCallback onOpenMessageSearch;
   final VoidCallback onToggleInspector;
   final ValueChanged<BuildContext> onShowMoreOptions;
-  final List<SwiftPopoverItem>? moreOptionsItems;
+  final List<AppPopoverItem>? moreOptionsItems;
   final Color? backerColor;
 
   @override
@@ -216,8 +216,8 @@ class ChatDesktopTopBar extends StatelessWidget {
     final fontFallback =
         cjkFontFallbackForLocale(Localizations.maybeLocaleOf(context));
 
-    return SwiftGlassLayer(
-      tier: SwiftMaterialTier.elevated,
+    return AppGlassLayer(
+      tier: AppSurfaceTier.elevated,
       showShadow: true,
       backerColor: backerColor,
       child: Padding(
@@ -225,9 +225,9 @@ class ChatDesktopTopBar extends StatelessWidget {
         child: Row(
           children: [
             if (leadingWidget != null) ...[
-              SwiftMaterialSurface(
-                tier: SwiftMaterialTier.elevated,
-                radius: SwiftRadius.pill,
+              AppSurface(
+                tier: AppSurfaceTier.elevated,
+                radius: AppRadius.pill,
                 showBorder: true,
                 showShadow: true,
                 padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 3),
@@ -238,15 +238,15 @@ class ChatDesktopTopBar extends StatelessWidget {
             Expanded(
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: SwiftMaterialSurface(
-                  tier: SwiftMaterialTier.elevated,
-                  radius: SwiftRadius.pill,
+                child: AppSurface(
+                  tier: AppSurfaceTier.elevated,
+                  radius: AppRadius.pill,
                   showBorder: true,
                   showShadow: true,
                   child: Builder(
-                    builder: (anchorContext) => SwiftPressable(
+                    builder: (anchorContext) => AppPressable(
                       onPressed: () => onShowModelSelector(anchorContext),
-                      radius: SwiftRadius.pill,
+                      radius: AppRadius.pill,
                       pressedScale: 0.98,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 14,
@@ -264,7 +264,7 @@ class ChatDesktopTopBar extends StatelessWidget {
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
                                 fontFamilyFallback: fontFallback,
-                                color: SwiftColors.label(context),
+                                color: AppColors.label(context),
                               ),
                             ),
                           ),
@@ -277,7 +277,7 @@ class ChatDesktopTopBar extends StatelessWidget {
                                 '·',
                                 style: TextStyle(
                                   fontSize: 14,
-                                  color: SwiftColors.labelTertiary(context),
+                                  color: AppColors.labelTertiary(context),
                                 ),
                               ),
                             ),
@@ -289,7 +289,7 @@ class ChatDesktopTopBar extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w500,
-                                  color: SwiftColors.labelSecondary(context),
+                                  color: AppColors.labelSecondary(context),
                                 ),
                               ),
                             ),
@@ -297,7 +297,7 @@ class ChatDesktopTopBar extends StatelessWidget {
                             Icon(
                               CupertinoIcons.chevron_down,
                               size: 11,
-                              color: SwiftColors.labelTertiary(context),
+                              color: AppColors.labelTertiary(context),
                             ),
                           ],
                         ],
@@ -308,59 +308,59 @@ class ChatDesktopTopBar extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 10),
-            SwiftMaterialSurface(
-              tier: SwiftMaterialTier.elevated,
-              radius: SwiftRadius.pill,
+            AppSurface(
+              tier: AppSurfaceTier.elevated,
+              radius: AppRadius.pill,
               showBorder: true,
               showShadow: true,
               padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SwiftButton(
+                  AppButton(
                     icon: CupertinoIcons.search,
                     iconSize: 16,
                     compact: true,
                     tintColor: !hasMessages
-                        ? SwiftColors.labelTertiary(context)
-                        : SwiftColors.label(context),
+                        ? AppColors.labelTertiary(context)
+                        : AppColors.label(context),
                     onPressed: !hasMessages ? null : onOpenMessageSearch,
                   ),
                   const SizedBox(width: 2),
-                  SwiftButton(
+                  AppButton(
                     icon: CupertinoIcons.sidebar_right,
                     iconSize: 16,
                     compact: true,
-                    radius: SwiftRadius.pill,
+                    radius: AppRadius.pill,
                     style: inspectorOpen
-                        ? SwiftButtonStyle.tinted
-                        : SwiftButtonStyle.plain,
+                        ? AppButtonStyle.tinted
+                        : AppButtonStyle.plain,
                     tintColor: inspectorOpen
-                        ? SwiftColors.accent(context)
-                        : SwiftColors.label(context),
+                        ? AppColors.accent(context)
+                        : AppColors.label(context),
                     onPressed: onToggleInspector,
                   ),
                   const SizedBox(width: 2),
                   if (moreOptionsItems != null)
-                    SwiftGlassMenu(
+                    AppGlassMenu(
                       width: 240,
                       alignment: GlassMenuAlignment.topRight,
                       items: moreOptionsItems!,
-                      triggerBuilder: (menuContext, toggle) => SwiftButton(
+                      triggerBuilder: (menuContext, toggle) => AppButton(
                         icon: CupertinoIcons.ellipsis,
                         iconSize: 17,
                         compact: true,
-                        tintColor: SwiftColors.label(menuContext),
+                        tintColor: AppColors.label(menuContext),
                         onPressed: toggle,
                       ),
                     )
                   else
                     Builder(
-                      builder: (anchorContext) => SwiftButton(
+                      builder: (anchorContext) => AppButton(
                         icon: CupertinoIcons.ellipsis,
                         iconSize: 17,
                         compact: true,
-                        tintColor: SwiftColors.label(context),
+                        tintColor: AppColors.label(context),
                         onPressed: () => onShowMoreOptions(anchorContext),
                       ),
                     ),

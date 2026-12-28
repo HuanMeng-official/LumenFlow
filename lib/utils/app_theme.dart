@@ -1,7 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart' as material;
 
-import '../design_system/tokens/swift_tokens.dart';
+import '../design_system/tokens/tokens.dart';
 
 /// 预设应用主题色（同时针对浅色/深色画布与白色前景对比度调校）。
 enum AppAccentColor {
@@ -145,51 +145,51 @@ abstract final class AppTokens {
       CupertinoTheme.of(context).brightness == Brightness.dark;
 
   /// 主阅读/对话画布背景
-  static Color bg(BuildContext context) => SwiftColors.canvas(context);
+  static Color bg(BuildContext context) => AppColors.canvas(context);
 
   /// 设置与检视分组底层背景（iOS/macOS systemGroupedBackground）
   static Color groupedBg(BuildContext context) =>
-      SwiftColors.groupedCanvas(context);
+      AppColors.groupedCanvas(context);
 
   /// 桌面端侧栏与输入框底色
   static Color sidebarBg(BuildContext context) =>
-      SwiftColors.sidebarOpaque(context);
+      AppColors.sidebarOpaque(context);
 
   /// 分组卡片 / 弹出浮层表面
   static Color elevatedSurface(BuildContext context) =>
-      SwiftColors.surface(context);
+      AppColors.surface(context);
 
   /// 次级填充（搜索框、分段底层）
-  static Color fill(BuildContext context) => SwiftColors.fill(context);
+  static Color fill(BuildContext context) => AppColors.fill(context);
 
   /// 极轻悬浮 / 内嵌输入框底色
-  static Color fillSoft(BuildContext context) => SwiftColors.fillSoft(context);
+  static Color fillSoft(BuildContext context) => AppColors.fillSoft(context);
 
   /// 侧栏列表选中态高亮
   static Color rowActive(BuildContext context) =>
-      SwiftColors.accentFill(context);
+      AppColors.accentFill(context);
 
   /// 0.5px 细分隔线
-  static Color separator(BuildContext context) => SwiftColors.hairline(context);
+  static Color separator(BuildContext context) => AppColors.hairline(context);
 
   /// 主文本 / 次文本 / 弱文本
-  static Color label(BuildContext context) => SwiftColors.label(context);
+  static Color label(BuildContext context) => AppColors.label(context);
 
   static Color labelSecondary(BuildContext context) =>
-      SwiftColors.labelSecondary(context);
+      AppColors.labelSecondary(context);
 
   static Color labelTertiary(BuildContext context) =>
-      SwiftColors.labelTertiary(context);
+      AppColors.labelTertiary(context);
 
   /// 主强调色与功能色
-  static Color accent(BuildContext context) => SwiftColors.accent(context);
+  static Color accent(BuildContext context) => AppColors.accent(context);
 
   static Color accentSoft(BuildContext context) =>
-      SwiftColors.accentFill(context);
+      AppColors.accentFill(context);
 
-  static Color green(BuildContext context) => SwiftColors.green(context);
+  static Color green(BuildContext context) => AppColors.green(context);
 
-  static Color red(BuildContext context) => SwiftColors.red(context);
+  static Color red(BuildContext context) => AppColors.red(context);
 
   // 4px 间距比例尺
   static const double space4 = 4;

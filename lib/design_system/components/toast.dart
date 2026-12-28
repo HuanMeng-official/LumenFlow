@@ -3,13 +3,13 @@ import 'dart:async';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
-import '../motion/swift_haptics.dart';
-import '../motion/swift_spring.dart';
-import '../tokens/swift_tokens.dart';
-import 'swift_material_surface.dart';
+import '../motion/haptics.dart';
+import '../motion/spring.dart';
+import '../tokens/tokens.dart';
+import 'surface.dart';
 
 /// 轻量液态玻璃提示条语义风格。
-enum SwiftToastTone {
+enum AppToastTone {
   info,
   success,
   error,
@@ -17,18 +17,18 @@ enum SwiftToastTone {
 
 /// 标记局部 Toast 水平居中区域（如桌面端分栏布局中的右侧聊天主区）。
 ///
-/// 子树内调用 [showSwiftToast] 时会自动以该区域的水平边界居中定位，
+/// 子树内调用 [showAppToast] 时会自动以该区域的水平边界居中定位，
 /// 避免因左侧边栏或右侧抽屉导致提示胶囊视觉偏离。
-class SwiftToastScope extends StatefulWidget {
+class AppToastScope extends StatefulWidget {
   final Widget child;
 
-  const SwiftToastScope({super.key, required this.child});
+  const AppToastScope({super.key, required this.child});
 
   @override
-  State<SwiftToastScope> createState() => _SwiftToastScopeState();
+  State<AppToastScope> createState() => _AppToastScopeState();
 }
 
-class _SwiftToastScopeState extends State<SwiftToastScope> {
+class _AppToastScopeState extends State<AppToastScope> {
   Rect? resolveBoundsInOverlay(RenderBox overlayBox) {
     final renderObject = context.findRenderObject();
     if (renderObject is! RenderBox || !renderObject.hasSize) return null;
@@ -41,30 +41,30 @@ class _SwiftToastScopeState extends State<SwiftToastScope> {
 
   @override
   Widget build(BuildContext context) {
-    return _InheritedSwiftToastScope(
+    return _InheritedAppToastScope(
       scopeState: this,
       child: widget.child,
     );
   }
 }
 
-class _InheritedSwiftToastScope extends InheritedWidget {
-  final _SwiftToastScopeState scopeState;
+class _InheritedAppToastScope extends InheritedWidget {
+  final _AppToastScopeState scopeState;
 
-  const _InheritedSwiftToastScope({
+  const _InheritedAppToastScope({
     required this.scopeState,
     required super.child,
   });
 
-  static _SwiftToastScopeState? maybeOf(BuildContext context) {
+  static _AppToastScopeState? maybeOf(BuildContext context) {
     return context
-        .getElementForInheritedWidgetOfExactType<_InheritedSwiftToastScope>()
+        .getElementForInheritedWidgetOfExactType<_InheritedAppToastScope>()
         ?.widget
-        .let((w) => (w as _InheritedSwiftToastScope).scopeState);
+        .let((w) => (w as _InheritedAppToastScope).scopeState);
   }
 
   @override
-  bool updateShouldNotify(covariant _InheritedSwiftToastScope oldWidget) =>
+  bool updateShouldNotify(covariant _InheritedAppToastScope oldWidget) =>
       scopeState != oldWidget.scopeState;
 }
 
@@ -77,12 +77,12 @@ VoidCallback? _activeToastDismiss;
 
 /// 在当前区域顶部居中展示一条自动消失的液态玻璃轻提示胶囊，不阻塞用户点击或滚动。
 ///
-/// 若调用点位于 [SwiftToastScope] 内，则相对该区域水平居中；否则相对全屏居中。
+/// 若调用点位于 [AppToastScope] 内，则相对该区域水平居中；否则相对全屏居中。
 /// 连续调用时会自动替换上一条提示，避免多条重叠。
-void showSwiftToast(
+void showAppToast(
   BuildContext context, {
   required String message,
-  SwiftToastTone tone = SwiftToastTone.info,
+  AppToastTone tone = AppToastTone.info,
   IconData? icon,
   Duration duration = const Duration(milliseconds: 1800),
 }) {
@@ -91,7 +91,7 @@ void showSwiftToast(
 
   double? anchorLeft;
   double? anchorRight;
-  final scopeState = _InheritedSwiftToastScope.maybeOf(context);
+  final scopeState = _InheritedAppToastScope.maybeOf(context);
   final overlayBox = overlay.context.findRenderObject();
   if (scopeState != null && overlayBox is RenderBox && overlayBox.hasSize) {
     final bounds = scopeState.resolveBoundsInOverlay(overlayBox);
@@ -109,10 +109,10 @@ void showSwiftToast(
   _activeToastEntry?.remove();
   _activeToastEntry = null;
 
-  if (tone == SwiftToastTone.success) {
-    SwiftHaptics.selection();
-  } else if (tone == SwiftToastTone.error) {
-    SwiftHaptics.medium();
+  if (tone == AppToastTone.success) {
+    AppHaptics.selection();
+  } else if (tone == AppToastTone.error) {
+    AppHaptics.medium();
   }
 
   late final OverlayEntry entry;
@@ -129,7 +129,7 @@ void showSwiftToast(
   }
 
   entry = OverlayEntry(
-    builder: (overlayContext) => _SwiftToastOverlay(
+    builder: (overlayContext) => _AppToastOverlay(
       message: message,
       tone: tone,
       icon: icon,
@@ -149,9 +149,9 @@ void showSwiftToast(
   overlay.insert(entry);
 }
 
-class _SwiftToastOverlay extends StatefulWidget {
+class _AppToastOverlay extends StatefulWidget {
   final String message;
-  final SwiftToastTone tone;
+  final AppToastTone tone;
   final IconData? icon;
   final Duration duration;
   final double? anchorLeft;
@@ -159,7 +159,7 @@ class _SwiftToastOverlay extends StatefulWidget {
   final ValueChanged<VoidCallback> onRegisterDismiss;
   final VoidCallback onDismissed;
 
-  const _SwiftToastOverlay({
+  const _AppToastOverlay({
     required this.message,
     required this.tone,
     required this.icon,
@@ -171,10 +171,10 @@ class _SwiftToastOverlay extends StatefulWidget {
   });
 
   @override
-  State<_SwiftToastOverlay> createState() => _SwiftToastOverlayState();
+  State<_AppToastOverlay> createState() => _AppToastOverlayState();
 }
 
-class _SwiftToastOverlayState extends State<_SwiftToastOverlay>
+class _AppToastOverlayState extends State<_AppToastOverlay>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final _ClampedToastAnimation _materializeAnimation;
@@ -194,8 +194,8 @@ class _SwiftToastOverlayState extends State<_SwiftToastOverlay>
       if (!mounted) return;
       _controller.animateSpringTo(
         1.0,
-        spring: SwiftSpring.snappy,
-        reducedMotion: SwiftMotion.reduced(context),
+        spring: AppSpring.snappy,
+        reducedMotion: AppMotion.reduced(context),
       );
       _dismissTimer = Timer(widget.duration, _startDismiss);
     });
@@ -213,7 +213,7 @@ class _SwiftToastOverlayState extends State<_SwiftToastOverlay>
     _dismissing = true;
     _dismissTimer?.cancel();
     _dismissTimer = null;
-    final reduced = SwiftMotion.reduced(context);
+    final reduced = AppMotion.reduced(context);
     try {
       await _controller.animateTo(
         0.0,
@@ -241,16 +241,16 @@ class _SwiftToastOverlayState extends State<_SwiftToastOverlay>
     final IconData resolvedIcon;
     final Color iconColor;
     switch (widget.tone) {
-      case SwiftToastTone.success:
+      case AppToastTone.success:
         resolvedIcon = widget.icon ?? CupertinoIcons.checkmark_circle_fill;
-        iconColor = SwiftColors.green(context);
-      case SwiftToastTone.error:
+        iconColor = AppColors.green(context);
+      case AppToastTone.error:
         resolvedIcon =
             widget.icon ?? CupertinoIcons.exclamationmark_circle_fill;
-        iconColor = SwiftColors.red(context);
-      case SwiftToastTone.info:
+        iconColor = AppColors.red(context);
+      case AppToastTone.info:
         resolvedIcon = widget.icon ?? CupertinoIcons.info_circle_fill;
-        iconColor = SwiftColors.accent(context);
+        iconColor = AppColors.accent(context);
     }
 
     return Positioned(
@@ -277,10 +277,10 @@ class _SwiftToastOverlayState extends State<_SwiftToastOverlay>
               contentSigma: 3.5,
               child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 380),
-              child: SwiftMaterialSurface(
-                key: const ValueKey('swift_toast_pill'),
-                tier: SwiftMaterialTier.elevated,
-                radius: SwiftRadius.pill,
+              child: AppSurface(
+                key: const ValueKey('app_toast_pill'),
+                tier: AppSurfaceTier.elevated,
+                radius: AppRadius.pill,
                 showBorder: true,
                 showShadow: true,
                 padding: const EdgeInsets.symmetric(
@@ -297,9 +297,9 @@ class _SwiftToastOverlayState extends State<_SwiftToastOverlay>
                         widget.message,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: SwiftTypography.subheadline(
+                        style: AppTypography.subheadline(
                           context,
-                          color: SwiftColors.label(context),
+                          color: AppColors.label(context),
                           weight: FontWeight.w500,
                         ).copyWith(fontSize: 13.5, height: 1.3),
                       ),

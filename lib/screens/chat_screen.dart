@@ -410,7 +410,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       force: force,
       isMounted: () => mounted,
       isGenerating: () => _session.isGenerating,
-      isReducedMotion: () => mounted && SwiftMotion.reduced(context),
+      isReducedMotion: () => mounted && AppMotion.reduced(context),
     );
   }
 
@@ -456,7 +456,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             isMounted: () => mounted,
             onFallbackSetState: () => setState(() {}),
             isGenerating: () => _session.isGenerating,
-            isReducedMotion: () => mounted && SwiftMotion.reduced(context),
+            isReducedMotion: () => mounted && AppMotion.reduced(context),
           );
         },
         onFinishStreamingUi: (message, {required bool isCurrent}) {
@@ -668,16 +668,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   // 导航、菜单、模型选择与 Handoff
   void _showConfigurationDialog() {
     final l10n = AppLocalizations.of(context)!;
-    showSwiftAlertDialog<void>(
+    showAppAlertDialog<void>(
       context: context,
       title: l10n.needConfiguration,
       message: l10n.configureAPIPrompt,
       actions: [
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.cancel,
           onPressed: () => Navigator.pop(context),
         ),
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.goToSettings,
           isDefault: true,
           onPressed: () {
@@ -752,7 +752,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final snapshot = List<Message>.from(_session.messages);
     final String? messageId;
     if (useWideLayout(MediaQuery.sizeOf(context))) {
-      messageId = await showSwiftModalWindow<String>(
+      messageId = await showAppModalWindow<String>(
         context: context,
         title: l10n.searchMessages,
         maxWidth: 640,
@@ -849,12 +849,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         await manager.pushConversationToHost(conv.id, l10n);
       }
       if (!mounted) return;
-      await showSwiftAlertDialog<void>(
+      await showAppAlertDialog<void>(
         context: context,
         title: l10n.phoneLinkSendHandoff,
         message: l10n.phoneLinkHandoffSent,
         actions: [
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.ok,
             isDefault: true,
             onPressed: () => Navigator.pop(context),
@@ -863,12 +863,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       );
     } catch (e) {
       if (!mounted) return;
-      await showSwiftAlertDialog<void>(
+      await showAppAlertDialog<void>(
         context: context,
         title: l10n.error,
         message: e.toString(),
         actions: [
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.ok,
             isDefault: true,
             onPressed: () => Navigator.pop(context),
@@ -890,7 +890,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
     final chatBody = Builder(
       builder: (innerContext) {
-        final isDark = SwiftColors.isDark(innerContext);
+        final isDark = AppColors.isDark(innerContext);
         final mediaPadding = MediaQuery.paddingOf(innerContext);
         final topInset = widget.embedded ? 62.0 : (mediaPadding.top + 58.0);
         final bottomReserve = (isWide ? 136.0 : 128.0) + mediaPadding.bottom;
@@ -1120,21 +1120,21 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(child: SwiftToastScope(child: chatBody)),
+            Expanded(child: AppToastScope(child: chatBody)),
             AnimatedSize(
-              duration: SwiftMotion.reduced(context)
+              duration: AppMotion.reduced(context)
                   ? Duration.zero
-                  : SwiftSpring.smooth.approximateDuration,
-              curve: SwiftSpring.smooth.approximateCurve,
+                  : AppSpring.smooth.approximateDuration,
+              curve: AppSpring.smooth.approximateCurve,
               alignment: Alignment.centerLeft,
               child: _inspectorOpen
                   ? SizedBox(
                       width: 362,
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(4, 10, 10, 10),
-                        child: SwiftMaterialSurface(
-                          tier: SwiftMaterialTier.sidebar,
-                          radius: SwiftRadius.lg,
+                        child: AppSurface(
+                          tier: AppSurfaceTier.sidebar,
+                          radius: AppRadius.lg,
                           showBorder: true,
                           showShadow: true,
                           child: ChatInspectorDrawer(
@@ -1169,7 +1169,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
 
     return CupertinoPageScaffold(
-      backgroundColor: SwiftColors.canvas(context),
+      backgroundColor: AppColors.canvas(context),
       child: chatBody,
     );
   }

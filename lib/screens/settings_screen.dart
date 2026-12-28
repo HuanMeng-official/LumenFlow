@@ -68,9 +68,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final profile = _userProfile;
 
     return CupertinoPageScaffold(
-      backgroundColor: SwiftColors.groupedCanvas(context),
+      backgroundColor: AppColors.groupedCanvas(context),
       child: DecoratedBox(
-        decoration: SwiftColors.atmosphericDecoration(context),
+        decoration: AppColors.atmosphericDecoration(context),
         child: Builder(
           builder: (innerContext) => ListView(
             padding: MediaQuery.paddingOf(innerContext) +
@@ -80,7 +80,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
                 child: Text(
                   l10n.settings,
-                  style: SwiftTypography.largeTitle(context).copyWith(
+                  style: AppTypography.largeTitle(context).copyWith(
                     fontSize: 32,
                     letterSpacing: -0.6,
                   ),
@@ -89,7 +89,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               SettingsSection(
               title: '',
               children: [
-                SwiftPressable(
+                AppPressable(
                   onPressed: () => _pushScreen(
                     UserProfileScreen(previousPageTitle: l10n.settings),
                   ),
@@ -109,13 +109,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           width: 52,
                           height: 52,
                           decoration: BoxDecoration(
-                            color: SwiftColors.fill(context),
+                            color: AppColors.fill(context),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
                             CupertinoIcons.person_fill,
                             size: 26,
-                            color: SwiftColors.labelSecondary(context),
+                            color: AppColors.labelSecondary(context),
                           ),
                         ),
                       const SizedBox(width: 14),
@@ -129,7 +129,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   : l10n.userProfile,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: SwiftTypography.headline(context)
+                              style: AppTypography.headline(context)
                                   .copyWith(fontSize: 17),
                             ),
                             const SizedBox(height: 2),
@@ -137,7 +137,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               l10n.userProfileSummarySubtitle,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: SwiftTypography.footnote(context),
+                              style: AppTypography.footnote(context),
                             ),
                           ],
                         ),
@@ -145,7 +145,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       Icon(
                         CupertinoIcons.chevron_right,
                         size: 15,
-                        color: SwiftColors.labelTertiary(context),
+                        color: AppColors.labelTertiary(context),
                       ),
                     ],
                   ),

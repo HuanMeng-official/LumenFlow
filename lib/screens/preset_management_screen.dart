@@ -121,16 +121,16 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
 
   Future<void> _showMobilePlusMenu(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
-    final action = await showSwiftActionSheet<String>(
+    final action = await showAppActionSheet<String>(
       context: context,
       title: l10n.characters,
       actions: [
-        SwiftActionSheetAction(
+        AppActionSheetAction(
           label: l10n.studioCreateCharacterCard,
           isDefault: true,
           onPressed: () => Navigator.pop(context, 'create'),
         ),
-        SwiftActionSheetAction(
+        AppActionSheetAction(
           label: l10n.studioImportCharacterCard,
           onPressed: () => Navigator.pop(context, 'import'),
         ),
@@ -247,22 +247,22 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
   Widget _filterChip(String label, bool selected, VoidCallback onTap) {
     return Padding(
       padding: const EdgeInsets.only(right: 6),
-      child: SwiftPressable(
+      child: AppPressable(
         onPressed: onTap,
         pressedScale: 0.94,
-        radius: SwiftRadius.pill,
+        radius: AppRadius.pill,
         enableHaptic: true,
         backgroundColor: selected
-            ? SwiftColors.accentFill(context)
-            : SwiftColors.fill(context),
+            ? AppColors.accentFill(context)
+            : AppColors.fill(context),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         child: Text(
           label,
-          style: SwiftTypography.caption(
+          style: AppTypography.caption(
             context,
             color: selected
-                ? SwiftColors.accent(context)
-                : SwiftColors.labelSecondary(context),
+                ? AppColors.accent(context)
+                : AppColors.labelSecondary(context),
             tabularFigures: false,
           ).copyWith(
             fontSize: 12,
@@ -371,7 +371,7 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
     }
 
     final body = _isLoading
-        ? const Center(child: SwiftLoadingIndicator())
+        ? const Center(child: AppLoadingIndicator())
         : _errorMessage != null
             ? Center(
                 child: Padding(
@@ -397,9 +397,9 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
     }
 
     return CupertinoPageScaffold(
-      backgroundColor: SwiftColors.groupedCanvas(context),
+      backgroundColor: AppColors.groupedCanvas(context),
       child: DecoratedBox(
-        decoration: SwiftColors.atmosphericDecoration(context),
+        decoration: AppColors.atmosphericDecoration(context),
         child: Builder(
           builder: (innerContext) {
             final topPadding = MediaQuery.paddingOf(innerContext).top;
@@ -407,7 +407,7 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
               children: [
                 Positioned.fill(
                   child: _isLoading
-                      ? const Center(child: SwiftLoadingIndicator())
+                      ? const Center(child: AppLoadingIndicator())
                       : _errorMessage != null
                           ? Center(
                               child: Padding(
@@ -416,7 +416,7 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
                                   _errorMessage!,
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
-                                    color: SwiftColors.labelSecondary(
+                                    color: AppColors.labelSecondary(
                                       innerContext,
                                     ),
                                   ),
@@ -435,20 +435,20 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
                 Positioned(
                   top: topPadding + 8,
                   right: 16,
-                  child: SwiftMaterialSurface(
-                    tier: SwiftMaterialTier.elevated,
-                    radius: SwiftRadius.pill,
+                  child: AppSurface(
+                    tier: AppSurfaceTier.elevated,
+                    radius: AppRadius.pill,
                     showBorder: true,
                     showShadow: true,
                     child: SizedBox(
                       width: 40,
                       height: 40,
                       child: Center(
-                        child: SwiftButton(
+                        child: AppButton(
                           icon: CupertinoIcons.plus,
                           iconSize: 19,
                           compact: true,
-                          tintColor: SwiftColors.accent(innerContext),
+                          tintColor: AppColors.accent(innerContext),
                           onPressed: () => _showMobilePlusMenu(innerContext),
                         ),
                       ),
@@ -472,7 +472,7 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
     required bool hasActiveFilter,
   }) {
     if (_isLoading) {
-      return const Center(child: SwiftLoadingIndicator());
+      return const Center(child: AppLoadingIndicator());
     }
     if (_errorMessage != null) {
       return Center(
@@ -568,7 +568,7 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 1.5),
-      child: SwiftPressable(
+      child: AppPressable(
         onPressed: () {
           if (widget.onPresetSelected != null) {
             widget.onPresetSelected!(preset);
@@ -576,14 +576,14 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
             _openMobileDetail(preset);
           }
         },
-        radius: SwiftRadius.xs,
+        radius: AppRadius.xs,
         pressedScale: 0.985,
         backgroundColor: isSelected
-            ? SwiftColors.accentFill(context)
+            ? AppColors.accentFill(context)
             : CupertinoColors.transparent,
         hoverColor: isSelected
-            ? SwiftColors.accentFill(context)
-            : SwiftColors.hoverFill(context),
+            ? AppColors.accentFill(context)
+            : AppColors.hoverFill(context),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         child: Row(
           children: [
@@ -607,16 +607,16 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
                                 : FontWeight.w500,
                             fontFamilyFallback: fontFallback,
                             color: preset.isBroken
-                                ? SwiftColors.labelTertiary(context)
+                                ? AppColors.labelTertiary(context)
                                 : (isSelected
-                                    ? SwiftColors.accent(context)
-                                    : SwiftColors.label(context)),
+                                    ? AppColors.accent(context)
+                                    : AppColors.label(context)),
                           ),
                         ),
                       ),
                       if (preset.hasGrowth) ...[
                         const SizedBox(width: 5),
-                        SwiftBadge(label: l10n.growthBadgeLabel),
+                        AppBadge(label: l10n.growthBadgeLabel),
                       ],
                     ],
                   ),
@@ -629,7 +629,7 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
                       style: TextStyle(
                         fontSize: 11.5,
                         fontFamilyFallback: fontFallback,
-                        color: SwiftColors.labelSecondary(context),
+                        color: AppColors.labelSecondary(context),
                       ),
                     ),
                   ],
@@ -659,7 +659,7 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
               padding: EdgeInsets.fromLTRB(20, mediaPadding.top + 12, 72, 6),
               child: Text(
                 l10n.characters,
-                style: SwiftTypography.largeTitle(context).copyWith(
+                style: AppTypography.largeTitle(context).copyWith(
                   fontSize: 32,
                   letterSpacing: -0.6,
                 ),
@@ -797,19 +797,19 @@ class _PortraitPresetCard extends StatelessWidget {
     final fontFallback =
         cjkFontFallbackForLocale(Localizations.maybeLocaleOf(context));
 
-    final isDark = SwiftColors.isDark(context);
+    final isDark = AppColors.isDark(context);
 
     return RepaintBoundary(
-      child: SwiftPressable(
+      child: AppPressable(
         onPressed: onTap,
-        radius: SwiftRadius.lg,
+        radius: AppRadius.lg,
         pressedScale: 0.975,
         enableHaptic: true,
         child: DecoratedBox(
           decoration: ShapeDecoration(
-            color: SwiftColors.surface(context),
+            color: AppColors.surface(context),
             shape: RoundedSuperellipseBorder(
-              borderRadius: BorderRadius.circular(SwiftRadius.lg),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
               side: BorderSide(
                 color: isDark
                     ? const Color(0xFFFFFFFF).withValues(alpha: 0.12)
@@ -828,13 +828,13 @@ class _PortraitPresetCard extends StatelessWidget {
                   ],
           ),
           child: ClipRSuperellipse(
-            borderRadius: BorderRadius.circular(SwiftRadius.lg),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
                   child: Container(
-                    color: SwiftColors.fillSoft(context),
+                    color: AppColors.fillSoft(context),
                     child: illustration != null
                         ? Image(
                             image: illustration,
@@ -875,13 +875,13 @@ class _PortraitPresetCard extends StatelessWidget {
                             fontWeight: FontWeight.w600,
                             fontFamilyFallback: fontFallback,
                             color: preset.isBroken
-                                ? SwiftColors.labelTertiary(context)
-                                : SwiftColors.label(context),
+                                ? AppColors.labelTertiary(context)
+                                : AppColors.label(context),
                           ),
                         ),
                       ),
                       if (preset.hasGrowth) ...[
-                        SwiftBadge(label: l10n.growthBadgeLabel),
+                        AppBadge(label: l10n.growthBadgeLabel),
                         if (preset.language != null) const SizedBox(width: 5),
                       ],
                       if (preset.language != null)
@@ -890,7 +890,7 @@ class _PortraitPresetCard extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 10.5,
                             fontWeight: FontWeight.w600,
-                            color: SwiftColors.labelTertiary(context),
+                            color: AppColors.labelTertiary(context),
                           ),
                         ),
                     ],
@@ -913,8 +913,8 @@ class _PortraitPresetCard extends StatelessWidget {
                       height: 1.35,
                       fontFamilyFallback: fontFallback,
                       color: preset.isBroken
-                          ? SwiftColors.red(context)
-                          : SwiftColors.labelSecondary(context),
+                          ? AppColors.red(context)
+                          : AppColors.labelSecondary(context),
                     ),
                   ),
                 ],

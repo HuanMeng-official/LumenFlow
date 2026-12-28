@@ -366,16 +366,16 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
     _saveDebounce?.cancel();
     _saveDebounce = null;
     final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showSwiftAlertDialog<bool>(
+    final confirmed = await showAppAlertDialog<bool>(
       context: context,
       title: l10n.deletePlatform,
       message: l10n.deletePlatformConfirm(platform.name),
       actions: [
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.cancel,
           onPressed: () => Navigator.pop(context, false),
         ),
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.delete,
           isDestructive: true,
           onPressed: () => Navigator.pop(context, true),
@@ -411,12 +411,12 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
       return;
     }
 
-    await showSwiftActionSheet<void>(
+    await showAppActionSheet<void>(
       context: context,
       title: l10n.defaultModelLabel,
       actions: [
         for (final model in models)
-          SwiftActionSheetAction(
+          AppActionSheetAction(
             isDefault: model == platform.defaultModel,
             onPressed: () {
               Navigator.pop(context);
@@ -426,8 +426,8 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
               model,
               style: TextStyle(
                 color: model == platform.defaultModel
-                    ? SwiftColors.accent(context)
-                    : SwiftColors.label(context),
+                    ? AppColors.accent(context)
+                    : AppColors.label(context),
                 fontWeight: model == platform.defaultModel
                     ? FontWeight.w600
                     : FontWeight.w400,
@@ -441,12 +441,12 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
 
   void _showNotice(String title, String message) {
     final l10n = AppLocalizations.of(context)!;
-    showSwiftAlertDialog<void>(
+    showAppAlertDialog<void>(
       context: context,
       title: title,
       message: message,
       actions: [
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.ok,
           isDefault: true,
           onPressed: () => Navigator.pop(context),
@@ -468,7 +468,7 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
         title: l10n.providersAndModels,
         previousPageTitle: widget.previousPageTitle,
         embedded: widget.embedded,
-        child: const Center(child: SwiftLoadingIndicator()),
+        child: const Center(child: AppLoadingIndicator()),
       );
     }
 
@@ -513,7 +513,7 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                         SizedBox(
                           width: tileWidth,
                           height: 44,
-                          child: SwiftPressable(
+                          child: AppPressable(
                             onPressed: () {
                               final defaults = AIPlatform.createDefaultPlatform(
                                 _newPlatformType,
@@ -528,12 +528,12 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                             radius: 11,
                             enableHaptic: true,
                             backgroundColor: _isAddingPlatform
-                                ? SwiftColors.accentFill(context)
-                                : SwiftColors.fillSoft(context),
+                                ? AppColors.accentFill(context)
+                                : AppColors.fillSoft(context),
                             borderSide: BorderSide(
                               color: _isAddingPlatform
-                                  ? SwiftColors.accent(context)
-                                  : SwiftColors.hairline(context),
+                                  ? AppColors.accent(context)
+                                  : AppColors.hairline(context),
                               width: _isAddingPlatform ? 1.0 : 0.5,
                             ),
                             padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -543,7 +543,7 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                                 Icon(
                                   CupertinoIcons.add,
                                   size: 16,
-                                  color: SwiftColors.accent(context),
+                                  color: AppColors.accent(context),
                                 ),
                                 const SizedBox(width: 6),
                                 Flexible(
@@ -551,9 +551,9 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                                     l10n.addPlatform,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: SwiftTypography.subheadline(
+                                    style: AppTypography.subheadline(
                                       context,
-                                      color: SwiftColors.accent(context),
+                                      color: AppColors.accent(context),
                                       weight: FontWeight.w500,
                                     ).copyWith(fontSize: 13),
                                   ),
@@ -576,7 +576,7 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
             SettingsSection(
               title: '${selected.name} · ${l10n.apiType}',
               children: [
-                SwiftPressable(
+                AppPressable(
                   onPressed: selected.id == _currentPlatformId
                       ? null
                       : () => _setActivePlatform(selected),
@@ -591,14 +591,14 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                       Expanded(
                         child: Text(
                           l10n.enablePlatform,
-                          style: SwiftTypography.body(context).copyWith(
+                          style: AppTypography.body(context).copyWith(
                             fontSize: 15.5,
                             fontWeight: FontWeight.w500,
                             height: 1.32,
                           ),
                         ),
                       ),
-                      SwiftToggle(
+                      AppToggle(
                         value: selected.id == _currentPlatformId,
                         onChanged: (value) {
                           if (value) _setActivePlatform(selected);
@@ -636,12 +636,12 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                   onChanged: (_) => _schedulePlatformSave(),
                 ),
                 if (_platforms.length > 1)
-                  SwiftPressable(
+                  AppPressable(
                     onPressed: () => _deletePlatform(selected),
                     pressedScale: 0.992,
                     radius: 0,
                     enableHaptic: true,
-                    hoverColor: SwiftColors.red(context).withValues(alpha: 0.08),
+                    hoverColor: AppColors.red(context).withValues(alpha: 0.08),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 13,
@@ -650,9 +650,9 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                       alignment: Alignment.centerLeft,
                       child: Text(
                         l10n.deletePlatform,
-                        style: SwiftTypography.body(
+                        style: AppTypography.body(
                           context,
-                          color: SwiftColors.red(context),
+                          color: AppColors.red(context),
                         ).copyWith(fontSize: 15.5),
                       ),
                     ),
@@ -663,7 +663,7 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
             SettingsSection(
               title: l10n.availableModels,
               children: [
-                SwiftPressable(
+                AppPressable(
                   onPressed: () => _pickDefaultModel(selected),
                   pressedScale: 0.992,
                   radius: 0,
@@ -676,7 +676,7 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                     children: [
                       Text(
                         l10n.defaultModelLabel,
-                        style: SwiftTypography.body(context).copyWith(
+                        style: AppTypography.body(context).copyWith(
                           fontSize: 15.5,
                           fontWeight: FontWeight.w500,
                           height: 1.32,
@@ -698,9 +698,9 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                                   textAlign: TextAlign.right,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: SwiftTypography.subheadline(
+                                  style: AppTypography.subheadline(
                                     context,
-                                    color: SwiftColors.label(context),
+                                    color: AppColors.label(context),
                                     weight: FontWeight.w500,
                                   ),
                                 ),
@@ -709,7 +709,7 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                               Icon(
                                 CupertinoIcons.chevron_up_chevron_down,
                                 size: 14,
-                                color: SwiftColors.labelSecondary(context),
+                                color: AppColors.labelSecondary(context),
                               ),
                             ],
                           ),
@@ -719,7 +719,7 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                   ),
                 ),
                 for (final model in selected.availableModels)
-                  SwiftPressable(
+                  AppPressable(
                     onPressed: () => _setDefaultModel(selected, model),
                     pressedScale: 0.994,
                     radius: 0,
@@ -735,11 +735,11 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                             model,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: SwiftTypography.subheadline(
+                            style: AppTypography.subheadline(
                               context,
                               color: model == selected.defaultModel
-                                  ? SwiftColors.accent(context)
-                                  : SwiftColors.label(context),
+                                  ? AppColors.accent(context)
+                                  : AppColors.label(context),
                               weight: model == selected.defaultModel
                                   ? FontWeight.w600
                                   : FontWeight.w400,
@@ -747,11 +747,11 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                           ),
                         ),
                         if (selected.availableModels.length > 1)
-                          SwiftButton(
+                          AppButton(
                             icon: CupertinoIcons.minus_circle,
                             iconSize: 17.5,
                             compact: true,
-                            tintColor: SwiftColors.red(context),
+                            tintColor: AppColors.red(context),
                             onPressed: () => _removeModel(selected, model),
                           ),
                       ],
@@ -765,10 +765,10 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                       Row(
                         children: [
                           Expanded(
-                            child: SwiftTextField(
+                            child: AppTextField(
                               controller: _customModelController,
                               placeholder: l10n.modelPlaceholder,
-                              radius: SwiftRadius.pill,
+                              radius: AppRadius.pill,
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 14,
                                 vertical: 9,
@@ -777,10 +777,10 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                             ),
                           ),
                           const SizedBox(width: 8),
-                          SwiftButton(
+                          AppButton(
                             label: l10n.add,
-                            style: SwiftButtonStyle.filled,
-                            radius: SwiftRadius.pill,
+                            style: AppButtonStyle.filled,
+                            radius: AppRadius.pill,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 16,
                               vertical: 9,
@@ -790,29 +790,29 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                         ],
                       ),
                       const SizedBox(height: 10),
-                      SwiftButton(
-                        style: SwiftButtonStyle.tinted,
-                        radius: SwiftRadius.pill,
+                      AppButton(
+                        style: AppButtonStyle.tinted,
+                        radius: AppRadius.pill,
                         padding: const EdgeInsets.symmetric(vertical: 9),
                         onPressed: _isRefreshingModels
                             ? null
                             : () => _refreshModels(selected),
                         child: _isRefreshingModels
-                            ? const SwiftLoadingIndicator()
+                            ? const AppLoadingIndicator()
                             : Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Icon(
                                     CupertinoIcons.refresh,
                                     size: 14.5,
-                                    color: SwiftColors.accent(context),
+                                    color: AppColors.accent(context),
                                   ),
                                   const SizedBox(width: 6),
                                   Text(
                                     l10n.refreshModels,
-                                    style: SwiftTypography.subheadline(
+                                    style: AppTypography.subheadline(
                                       context,
-                                      color: SwiftColors.accent(context),
+                                      color: AppColors.accent(context),
                                       weight: FontWeight.w500,
                                     ),
                                   ),
@@ -890,7 +890,7 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
             runSpacing: 8,
             children: [
               for (final type in _availablePlatformTypes)
-                SwiftPressable(
+                AppPressable(
                   onPressed: () {
                     final defaults = AIPlatform.createDefaultPlatform(type);
                     setState(() {
@@ -903,12 +903,12 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                   radius: 10,
                   enableHaptic: true,
                   backgroundColor: _newPlatformType == type
-                      ? SwiftColors.accentFill(context)
-                      : SwiftColors.fillSoft(context),
+                      ? AppColors.accentFill(context)
+                      : AppColors.fillSoft(context),
                   borderSide: BorderSide(
                     color: _newPlatformType == type
-                        ? SwiftColors.accent(context)
-                        : SwiftColors.hairline(context),
+                        ? AppColors.accent(context)
+                        : AppColors.hairline(context),
                     width: _newPlatformType == type ? 1.0 : 0.5,
                   ),
                   padding: const EdgeInsets.all(8),
@@ -919,8 +919,8 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
                       _svgPathForType(type),
                       colorFilter: ColorFilter.mode(
                         _newPlatformType == type
-                            ? SwiftColors.accent(context)
-                            : SwiftColors.label(context),
+                            ? AppColors.accent(context)
+                            : AppColors.label(context),
                         BlendMode.srcIn,
                       ),
                     ),
@@ -951,20 +951,20 @@ class _ProvidersModelsScreenState extends State<ProvidersModelsScreen> {
           child: Row(
             children: [
               Expanded(
-                child: SwiftButton(
+                child: AppButton(
                   label: l10n.cancel,
-                  style: SwiftButtonStyle.glass,
-                  radius: SwiftRadius.pill,
+                  style: AppButtonStyle.glass,
+                  radius: AppRadius.pill,
                   padding: const EdgeInsets.symmetric(vertical: 11),
                   onPressed: () => setState(() => _isAddingPlatform = false),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: SwiftButton(
+                child: AppButton(
                   label: l10n.addPlatform,
-                  style: SwiftButtonStyle.filled,
-                  radius: SwiftRadius.pill,
+                  style: AppButtonStyle.filled,
+                  radius: AppRadius.pill,
                   padding: const EdgeInsets.symmetric(vertical: 11),
                   onPressed: _createNewPlatform,
                 ),
@@ -997,25 +997,25 @@ class _PlatformGridChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = isSelected
-        ? SwiftColors.accent(context)
-        : SwiftColors.label(context);
-    final idleBg = SwiftColors.fillSoft(context);
-    final idleBorder = SwiftColors.hairline(context);
+        ? AppColors.accent(context)
+        : AppColors.label(context);
+    final idleBg = AppColors.fillSoft(context);
+    final idleBorder = AppColors.hairline(context);
 
     return SizedBox(
       width: width,
       height: 44,
-      child: SwiftPressable(
+      child: AppPressable(
         onPressed: onTap,
         pressedScale: 0.96,
         radius: 11,
         enableHaptic: true,
         backgroundColor: isSelected
-            ? SwiftColors.accentFill(context)
+            ? AppColors.accentFill(context)
             : idleBg,
         borderSide: BorderSide(
           color: isSelected
-              ? SwiftColors.accent(context)
+              ? AppColors.accent(context)
               : idleBorder,
           width: isSelected ? 1.1 : 0.5,
         ),
@@ -1036,7 +1036,7 @@ class _PlatformGridChip extends StatelessWidget {
                 platform.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: SwiftTypography.subheadline(
+                style: AppTypography.subheadline(
                   context,
                   color: fg,
                   weight: isSelected ? FontWeight.w600 : FontWeight.w500,
@@ -1047,7 +1047,7 @@ class _PlatformGridChip extends StatelessWidget {
               Icon(
                 CupertinoIcons.checkmark_alt_circle_fill,
                 size: 14,
-                color: SwiftColors.green(context),
+                color: AppColors.green(context),
               ),
           ],
         ),

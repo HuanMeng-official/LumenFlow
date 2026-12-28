@@ -120,13 +120,13 @@ Future<ToolApprovalDecision> _showToolApprovalDialog({
   }
 
   try {
-    final decision = await showSwiftAlertDialog<ToolApprovalDecision>(
+    final decision = await showAppAlertDialog<ToolApprovalDecision>(
       context: context,
       title: title,
       barrierDismissible: false,
       content: content,
       actions: [
-        SwiftDialogAction(
+        AppDialogAction(
           label: allowOnceLabel,
           isDefault: !isDestructive,
           isDestructive: isDestructive,
@@ -136,14 +136,14 @@ Future<ToolApprovalDecision> _showToolApprovalDialog({
           },
         ),
         if (allowForConversationLabel != null)
-          SwiftDialogAction(
+          AppDialogAction(
             label: allowForConversationLabel,
             onPressed: () {
               dialogOpen = false;
               Navigator.pop(context, ToolApprovalDecision.allowForConversation);
             },
           ),
-        SwiftDialogAction(
+        AppDialogAction(
           label: denyLabel,
           onPressed: () {
             dialogOpen = false;
@@ -173,10 +173,10 @@ class _ShellApprovalContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = SwiftColors.labelSecondary(context);
-    final label = SwiftColors.label(context);
-    final accent = SwiftColors.accent(context);
-    final danger = SwiftColors.red(context);
+    final muted = AppColors.labelSecondary(context);
+    final label = AppColors.label(context);
+    final accent = AppColors.accent(context);
+    final danger = AppColors.red(context);
     final isDestructive = request.isDestructive;
 
     return Column(
@@ -206,7 +206,7 @@ class _ShellApprovalContent extends StatelessWidget {
                 ),
                 child: Text(
                   l10n.mcpApprovalRiskDestructive,
-                  style: SwiftTypography.caption(
+                  style: AppTypography.caption(
                     context,
                     color: danger,
                     tabularFigures: false,
@@ -235,7 +235,7 @@ class _ShellApprovalContent extends StatelessWidget {
           isDestructive
               ? l10n.mcpApprovalDestructiveWarning
               : l10n.shellApprovalWarning,
-          style: SwiftTypography.caption(
+          style: AppTypography.caption(
             context,
             color: isDestructive ? danger : muted,
             tabularFigures: false,
@@ -257,14 +257,14 @@ class _McpApprovalContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = SwiftColors.labelSecondary(context);
-    final label = SwiftColors.label(context);
-    final accent = SwiftColors.accent(context);
-    final danger = SwiftColors.red(context);
+    final muted = AppColors.labelSecondary(context);
+    final label = AppColors.label(context);
+    final accent = AppColors.accent(context);
+    final danger = AppColors.red(context);
 
     final badgeColor = request.isDestructive
         ? danger
-        : (request.isReadOnly ? SwiftColors.green(context) : accent);
+        : (request.isReadOnly ? AppColors.green(context) : accent);
     final badgeLabel = request.isDestructive
         ? l10n.mcpApprovalRiskDestructive
         : (request.isReadOnly
@@ -295,13 +295,13 @@ class _McpApprovalContent extends StatelessWidget {
             const SizedBox(width: 6),
             Text(
               l10n.mcpApprovalToolLabel,
-              style: SwiftTypography.footnote(context, color: muted),
+              style: AppTypography.footnote(context, color: muted),
             ),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
                 _sanitizeVisibleApprovalText(request.toolName),
-                style: SwiftTypography.footnote(
+                style: AppTypography.footnote(
                   context,
                   color: label,
                 ).copyWith(fontWeight: FontWeight.w600),
@@ -317,7 +317,7 @@ class _McpApprovalContent extends StatelessWidget {
               ),
               child: Text(
                 badgeLabel,
-                style: SwiftTypography.caption(
+                style: AppTypography.caption(
                   context,
                   color: badgeColor,
                   tabularFigures: false,
@@ -336,7 +336,7 @@ class _McpApprovalContent extends StatelessWidget {
           request.isDestructive
               ? l10n.mcpApprovalDestructiveWarning
               : l10n.mcpApprovalWarning,
-          style: SwiftTypography.caption(
+          style: AppTypography.caption(
             context,
             color: request.isDestructive ? danger : muted,
             tabularFigures: false,
@@ -358,13 +358,13 @@ class _ComputerUseApprovalContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = SwiftColors.labelSecondary(context);
-    final label = SwiftColors.label(context);
-    final accent = SwiftColors.accent(context);
-    final danger = SwiftColors.red(context);
+    final muted = AppColors.labelSecondary(context);
+    final label = AppColors.label(context);
+    final accent = AppColors.accent(context);
+    final danger = AppColors.red(context);
     final badgeColor = request.isHighRisk
         ? danger
-        : (request.isReadOnly ? SwiftColors.green(context) : accent);
+        : (request.isReadOnly ? AppColors.green(context) : accent);
     final badgeLabel = request.isHighRisk
         ? l10n.mcpApprovalRiskDestructive
         : (request.isReadOnly
@@ -395,13 +395,13 @@ class _ComputerUseApprovalContent extends StatelessWidget {
             const SizedBox(width: 6),
             Text(
               l10n.computerUseApprovalActionLabel,
-              style: SwiftTypography.footnote(context, color: muted),
+              style: AppTypography.footnote(context, color: muted),
             ),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
                 _sanitizeVisibleApprovalText(request.summary),
-                style: SwiftTypography.footnote(
+                style: AppTypography.footnote(
                   context,
                   color: label,
                 ).copyWith(fontWeight: FontWeight.w600),
@@ -417,7 +417,7 @@ class _ComputerUseApprovalContent extends StatelessWidget {
               ),
               child: Text(
                 badgeLabel,
-                style: SwiftTypography.caption(
+                style: AppTypography.caption(
                   context,
                   color: badgeColor,
                   tabularFigures: false,
@@ -436,7 +436,7 @@ class _ComputerUseApprovalContent extends StatelessWidget {
           request.isHighRisk
               ? l10n.mcpApprovalDestructiveWarning
               : l10n.computerUseApprovalWarning,
-          style: SwiftTypography.caption(
+          style: AppTypography.caption(
             context,
             color: request.isHighRisk ? danger : muted,
             tabularFigures: false,
@@ -468,7 +468,7 @@ class _ApprovalMetaRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = SwiftColors.labelSecondary(context);
+    final muted = AppColors.labelSecondary(context);
     return Row(
       crossAxisAlignment: maxLines > 1
           ? CrossAxisAlignment.start
@@ -478,16 +478,16 @@ class _ApprovalMetaRow extends StatelessWidget {
         const SizedBox(width: 6),
         Text(
           label,
-          style: SwiftTypography.footnote(context, color: muted),
+          style: AppTypography.footnote(context, color: muted),
         ),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             value,
             style: (boldValue
-                    ? SwiftTypography.footnote(context, color: valueColor)
+                    ? AppTypography.footnote(context, color: valueColor)
                           .copyWith(fontWeight: FontWeight.w600)
-                    : SwiftTypography.caption(
+                    : AppTypography.caption(
                         context,
                         color: valueColor,
                         tabularFigures: false,
@@ -512,10 +512,10 @@ class _ApprovalCodeBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = SwiftColors.labelSecondary(context);
-    final label = SwiftColors.label(context);
-    final fillSoft = SwiftColors.fillSoft(context);
-    final hairline = SwiftColors.hairline(context);
+    final muted = AppColors.labelSecondary(context);
+    final label = AppColors.label(context);
+    final fillSoft = AppColors.fillSoft(context);
+    final hairline = AppColors.hairline(context);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -523,7 +523,7 @@ class _ApprovalCodeBox extends StatelessWidget {
       children: [
         Text(
           header,
-          style: SwiftTypography.caption(context, color: muted).copyWith(
+          style: AppTypography.caption(context, color: muted).copyWith(
             fontWeight: FontWeight.w600,
           ),
         ),

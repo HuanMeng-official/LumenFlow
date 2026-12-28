@@ -28,17 +28,17 @@ class ImagePreviewScreen extends StatelessWidget {
         bytes: bytes,
       );
       if (!context.mounted || result.isCancelled) return;
-      showSwiftToast(
+      showAppToast(
         context,
         message: l10n.exportSaved,
-        tone: SwiftToastTone.success,
+        tone: AppToastTone.success,
       );
     } catch (_) {
       if (!context.mounted) return;
-      showSwiftToast(
+      showAppToast(
         context,
         message: l10n.saveFailed,
-        tone: SwiftToastTone.error,
+        tone: AppToastTone.error,
       );
     }
   }
@@ -62,12 +62,12 @@ class ImagePreviewScreen extends StatelessWidget {
                   Icon(
                     CupertinoIcons.exclamationmark_triangle,
                     size: 48,
-                    color: SwiftColors.red(context),
+                    color: AppColors.red(context),
                   ),
                   const SizedBox(height: 16),
                   Text(
                     l10n.unableToLoadImage,
-                    style: SwiftTypography.body(context),
+                    style: AppTypography.body(context),
                   ),
                 ],
               ),
@@ -88,14 +88,14 @@ class ImagePreviewScreen extends StatelessWidget {
           Positioned(
             right: 16,
             bottom: 16,
-            child: SwiftMaterialSurface(
-              tier: SwiftMaterialTier.elevated,
-              radius: SwiftRadius.pill,
+            child: AppSurface(
+              tier: AppSurfaceTier.elevated,
+              radius: AppRadius.pill,
               showBorder: true,
               showShadow: true,
-              child: SwiftPressable(
+              child: AppPressable(
                 onPressed: () => _saveImage(context),
-                radius: SwiftRadius.pill,
+                radius: AppRadius.pill,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 14,
                   vertical: 9,
@@ -106,14 +106,14 @@ class ImagePreviewScreen extends StatelessWidget {
                     Icon(
                       CupertinoIcons.arrow_down_to_line,
                       size: 14.5,
-                      color: SwiftColors.label(context),
+                      color: AppColors.label(context),
                     ),
                     const SizedBox(width: 6),
                     Text(
                       l10n.save,
-                      style: SwiftTypography.body(
+                      style: AppTypography.body(
                         context,
-                        color: SwiftColors.label(context),
+                        color: AppColors.label(context),
                       ).copyWith(fontSize: 13.5, fontWeight: FontWeight.w500),
                     ),
                   ],
@@ -126,27 +126,27 @@ class ImagePreviewScreen extends StatelessWidget {
     }
 
     return CupertinoPageScaffold(
-      backgroundColor: SwiftColors.groupedCanvas(context),
-      navigationBar: buildSwiftNavigationBar(
+      backgroundColor: AppColors.groupedCanvas(context),
+      navigationBar: buildAppNavigationBar(
         context,
         middle: Text(l10n.imagePreview),
-        leading: SwiftButton(
+        leading: AppButton(
           icon: CupertinoIcons.xmark,
           iconSize: 16,
           compact: true,
-          tintColor: SwiftColors.label(context),
+          tintColor: AppColors.label(context),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        trailing: SwiftButton(
+        trailing: AppButton(
           icon: CupertinoIcons.arrow_down_to_line,
           iconSize: 16,
           compact: true,
-          tintColor: SwiftColors.label(context),
+          tintColor: AppColors.label(context),
           onPressed: () => _saveImage(context),
         ),
       ),
       child: DecoratedBox(
-        decoration: SwiftColors.atmosphericDecoration(context),
+        decoration: AppColors.atmosphericDecoration(context),
         child: viewer,
       ),
     );

@@ -34,15 +34,15 @@ class PresetMetadataFields extends StatelessWidget {
     required TextEditingController controller,
     required String placeholder,
   }) {
-    return SwiftTextField(
+    return AppTextField(
       controller: controller,
       placeholder: placeholder,
       radius: 12,
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
-      style: SwiftTypography.body(context).copyWith(fontSize: 14.5),
-      placeholderStyle: SwiftTypography.body(
+      style: AppTypography.body(context).copyWith(fontSize: 14.5),
+      placeholderStyle: AppTypography.body(
         context,
-        color: SwiftColors.labelTertiary(context),
+        color: AppColors.labelTertiary(context),
       ).copyWith(fontSize: 14.5),
     );
   }
@@ -50,7 +50,7 @@ class PresetMetadataFields extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final muted = SwiftColors.labelSecondary(context);
+    final muted = AppColors.labelSecondary(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -81,7 +81,7 @@ class PresetMetadataFields extends StatelessWidget {
         const SizedBox(height: 14),
         Text(
           l10n.presetIconLabel,
-          style: SwiftTypography.footnote(context).copyWith(
+          style: AppTypography.footnote(context).copyWith(
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -91,18 +91,18 @@ class PresetMetadataFields extends StatelessWidget {
           runSpacing: 8,
           children: [
             for (final iconName in presetIconNames)
-              SwiftPressable(
+              AppPressable(
                 onPressed: () => onIconChanged(iconName),
                 pressedScale: 0.90,
-                radius: SwiftRadius.pill,
+                radius: AppRadius.pill,
                 enableHaptic: true,
                 backgroundColor: selectedIcon == iconName
-                    ? SwiftColors.accentFill(context)
-                    : SwiftColors.fillSoft(context),
+                    ? AppColors.accentFill(context)
+                    : AppColors.fillSoft(context),
                 borderSide: BorderSide(
                   color: selectedIcon == iconName
-                      ? SwiftColors.accent(context)
-                      : SwiftColors.hairline(context),
+                      ? AppColors.accent(context)
+                      : AppColors.hairline(context),
                   width: selectedIcon == iconName ? 1.0 : 0.5,
                 ),
                 child: SizedBox(
@@ -112,7 +112,7 @@ class PresetMetadataFields extends StatelessWidget {
                     presetIconForName(iconName),
                     size: 17,
                     color: selectedIcon == iconName
-                        ? SwiftColors.accent(context)
+                        ? AppColors.accent(context)
                         : muted,
                   ),
                 ),
@@ -122,7 +122,7 @@ class PresetMetadataFields extends StatelessWidget {
         const SizedBox(height: 14),
         Text(
           l10n.presetLanguageLabel,
-          style: SwiftTypography.footnote(context).copyWith(
+          style: AppTypography.footnote(context).copyWith(
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -145,18 +145,18 @@ class PresetMetadataFields extends StatelessWidget {
               'ar',
               'lzh',
             ])
-              SwiftPressable(
+              AppPressable(
                 onPressed: () => onLanguageChanged(locale),
                 pressedScale: 0.94,
-                radius: SwiftRadius.pill,
+                radius: AppRadius.pill,
                 enableHaptic: true,
                 backgroundColor: language == locale
-                    ? SwiftColors.accentFill(context)
-                    : SwiftColors.fillSoft(context),
+                    ? AppColors.accentFill(context)
+                    : AppColors.fillSoft(context),
                 borderSide: BorderSide(
                   color: language == locale
-                      ? SwiftColors.accent(context)
-                      : SwiftColors.hairline(context),
+                      ? AppColors.accent(context)
+                      : AppColors.hairline(context),
                   width: language == locale ? 1.0 : 0.5,
                 ),
                 padding: const EdgeInsets.symmetric(
@@ -165,10 +165,10 @@ class PresetMetadataFields extends StatelessWidget {
                 ),
                 child: Text(
                   locale ?? l10n.presetLanguageAny,
-                  style: SwiftTypography.caption(
+                  style: AppTypography.caption(
                     context,
                     color: language == locale
-                        ? SwiftColors.accent(context)
+                        ? AppColors.accent(context)
                         : muted,
                     tabularFigures: false,
                   ).copyWith(

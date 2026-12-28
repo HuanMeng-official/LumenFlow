@@ -92,7 +92,7 @@ class _GlobalMemoryScreenState extends State<GlobalMemoryScreen> {
       case GlobalMemoryCategory.constraint:
         return CupertinoColors.systemOrange.resolveFrom(context);
       case GlobalMemoryCategory.other:
-        return SwiftColors.labelSecondary(context);
+        return AppColors.labelSecondary(context);
     }
   }
 
@@ -124,7 +124,7 @@ class _GlobalMemoryScreenState extends State<GlobalMemoryScreen> {
           if (showHeaderRow) ...[
             Row(
               children: [
-                SwiftButton(
+                AppButton(
                   label: l10n.cancel,
                   compact: true,
                   onPressed: () => Navigator.pop(modalContext, false),
@@ -133,14 +133,14 @@ class _GlobalMemoryScreenState extends State<GlobalMemoryScreen> {
                   child: Text(
                     title,
                     textAlign: TextAlign.center,
-                    style: SwiftTypography.headline(modalContext),
+                    style: AppTypography.headline(modalContext),
                   ),
                 ),
-                SwiftButton(
+                AppButton(
                   label: l10n.save,
                   compact: true,
-                  style: SwiftButtonStyle.filled,
-                  radius: SwiftRadius.pill,
+                  style: AppButtonStyle.filled,
+                  radius: AppRadius.pill,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
                     vertical: 6,
@@ -156,9 +156,9 @@ class _GlobalMemoryScreenState extends State<GlobalMemoryScreen> {
           ],
           Text(
             l10n.globalMemoryCategoryLabel,
-            style: SwiftTypography.footnote(
+            style: AppTypography.footnote(
               modalContext,
-              color: SwiftColors.labelSecondary(modalContext),
+              color: AppColors.labelSecondary(modalContext),
             ).copyWith(fontWeight: FontWeight.w500),
           ),
           const SizedBox(height: 8),
@@ -176,7 +176,7 @@ class _GlobalMemoryScreenState extends State<GlobalMemoryScreen> {
             ],
           ),
           const SizedBox(height: 14),
-          SwiftTextField(
+          AppTextField(
             controller: controller,
             placeholder: l10n.globalMemoryContentPlaceholder,
             minLines: 4,
@@ -189,10 +189,10 @@ class _GlobalMemoryScreenState extends State<GlobalMemoryScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                SwiftButton(
+                AppButton(
                   label: l10n.cancel,
-                  style: SwiftButtonStyle.tinted,
-                  radius: SwiftRadius.pill,
+                  style: AppButtonStyle.tinted,
+                  radius: AppRadius.pill,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 8,
@@ -200,10 +200,10 @@ class _GlobalMemoryScreenState extends State<GlobalMemoryScreen> {
                   onPressed: () => Navigator.pop(modalContext, false),
                 ),
                 const SizedBox(width: 10),
-                SwiftButton(
+                AppButton(
                   label: l10n.save,
-                  style: SwiftButtonStyle.filled,
-                  radius: SwiftRadius.pill,
+                  style: AppButtonStyle.filled,
+                  radius: AppRadius.pill,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 18,
                     vertical: 8,
@@ -224,7 +224,7 @@ class _GlobalMemoryScreenState extends State<GlobalMemoryScreen> {
     String text = '';
     try {
       saved = isWide
-          ? await showSwiftModalWindow<bool>(
+          ? await showAppModalWindow<bool>(
               context: context,
               title: title,
               maxWidth: 480,
@@ -243,7 +243,7 @@ class _GlobalMemoryScreenState extends State<GlobalMemoryScreen> {
                 );
               },
             )
-          : await showSwiftSheet<bool>(
+          : await showAppSheet<bool>(
               context: context,
               builder: (sheetContext) {
                 return StatefulBuilder(
@@ -282,16 +282,16 @@ class _GlobalMemoryScreenState extends State<GlobalMemoryScreen> {
 
   Future<void> _confirmDelete(GlobalMemoryEntry entry) async {
     final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showSwiftAlertDialog<bool>(
+    final confirmed = await showAppAlertDialog<bool>(
       context: context,
       title: l10n.delete,
       message: l10n.globalMemoryDeleteConfirm,
       actions: [
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.cancel,
           onPressed: () => Navigator.pop(context, false),
         ),
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.delete,
           isDestructive: true,
           onPressed: () => Navigator.pop(context, true),
@@ -306,16 +306,16 @@ class _GlobalMemoryScreenState extends State<GlobalMemoryScreen> {
 
   Future<void> _confirmClearAll() async {
     final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showSwiftAlertDialog<bool>(
+    final confirmed = await showAppAlertDialog<bool>(
       context: context,
       title: l10n.globalMemoryClearAll,
       message: l10n.globalMemoryClearConfirm,
       actions: [
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.cancel,
           onPressed: () => Navigator.pop(context, false),
         ),
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.delete,
           isDestructive: true,
           onPressed: () => Navigator.pop(context, true),
@@ -341,12 +341,12 @@ class _GlobalMemoryScreenState extends State<GlobalMemoryScreen> {
       final message = result.changed
           ? l10n.globalMemoryDeduplicateDone(result.updated, result.deleted)
           : l10n.globalMemoryDeduplicateNoChange;
-      await showSwiftAlertDialog<void>(
+      await showAppAlertDialog<void>(
         context: context,
         title: l10n.globalMemoryDeduplicate,
         message: message,
         actions: [
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.ok,
             isDefault: true,
             onPressed: () => Navigator.pop(context),
@@ -355,14 +355,14 @@ class _GlobalMemoryScreenState extends State<GlobalMemoryScreen> {
       );
     } catch (error) {
       if (!mounted) return;
-      await showSwiftAlertDialog<void>(
+      await showAppAlertDialog<void>(
         context: context,
         title: l10n.globalMemoryDeduplicate,
         message: l10n.globalMemoryDeduplicateFailed(
           error.toString().replaceFirst('Exception: ', ''),
         ),
         actions: [
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.ok,
             isDefault: true,
             onPressed: () => Navigator.pop(context),
@@ -387,7 +387,7 @@ class _GlobalMemoryScreenState extends State<GlobalMemoryScreen> {
       previousPageTitle: widget.previousPageTitle,
       embedded: widget.embedded,
       child: _isLoading
-          ? const Center(child: SwiftLoadingIndicator())
+          ? const Center(child: AppLoadingIndicator())
           : Builder(
               builder: (innerCtx) => ListView(
                 padding:
@@ -414,7 +414,7 @@ class _GlobalMemoryScreenState extends State<GlobalMemoryScreen> {
                                 label:
                                     '${l10n.globalMemoryCategoryAll} (${_entries.length})',
                                 selected: _filterCategory == null,
-                                accentColor: SwiftColors.accent(context),
+                                accentColor: AppColors.accent(context),
                                 onTap: () =>
                                     setState(() => _filterCategory = null),
                               ),
@@ -433,23 +433,23 @@ class _GlobalMemoryScreenState extends State<GlobalMemoryScreen> {
                             spacing: 8,
                             runSpacing: 8,
                             children: [
-                              SwiftButton(
+                              AppButton(
                                 label: l10n.globalMemoryAdd,
                                 icon: CupertinoIcons.add,
                                 iconSize: 14,
                                 compact: true,
-                                style: SwiftButtonStyle.filled,
-                                radius: SwiftRadius.pill,
+                                style: AppButtonStyle.filled,
+                                radius: AppRadius.pill,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 14,
                                   vertical: 8,
                                 ),
                                 onPressed: () => _openEditor(),
                               ),
-                              SwiftButton(
-                                style: SwiftButtonStyle.tinted,
+                              AppButton(
+                                style: AppButtonStyle.tinted,
                                 compact: true,
-                                radius: SwiftRadius.pill,
+                                radius: AppRadius.pill,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 14,
                                   vertical: 8,
@@ -462,7 +462,7 @@ class _GlobalMemoryScreenState extends State<GlobalMemoryScreen> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     if (_isDeduplicating)
-                                      const SwiftLoadingIndicator(
+                                      const AppLoadingIndicator(
                                         size: 14,
                                         strokeWidth: 2,
                                       )
@@ -471,19 +471,19 @@ class _GlobalMemoryScreenState extends State<GlobalMemoryScreen> {
                                         CupertinoIcons.sparkles,
                                         size: 14,
                                         color: _entries.length <= 1
-                                            ? SwiftColors.labelTertiary(context)
-                                            : SwiftColors.accent(context),
+                                            ? AppColors.labelTertiary(context)
+                                            : AppColors.accent(context),
                                       ),
                                     const SizedBox(width: 6),
                                     Text(
                                       _isDeduplicating
                                           ? l10n.globalMemoryDeduplicating
                                           : l10n.globalMemoryDeduplicate,
-                                      style: SwiftTypography.subheadline(
+                                      style: AppTypography.subheadline(
                                         context,
                                         color: _entries.length <= 1
-                                            ? SwiftColors.labelTertiary(context)
-                                            : SwiftColors.accent(context),
+                                            ? AppColors.labelTertiary(context)
+                                            : AppColors.accent(context),
                                         weight: FontWeight.w500,
                                       ).copyWith(fontSize: 13),
                                     ),
@@ -491,13 +491,13 @@ class _GlobalMemoryScreenState extends State<GlobalMemoryScreen> {
                                 ),
                               ),
                               if (_entries.isNotEmpty)
-                                SwiftButton(
+                                AppButton(
                                   label: l10n.globalMemoryClearAll,
                                   icon: CupertinoIcons.trash,
                                   iconSize: 14,
                                   compact: true,
-                                  style: SwiftButtonStyle.destructive,
-                                  radius: SwiftRadius.pill,
+                                  style: AppButtonStyle.destructive,
+                                  radius: AppRadius.pill,
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 14,
                                     vertical: 8,
@@ -526,20 +526,20 @@ class _GlobalMemoryScreenState extends State<GlobalMemoryScreen> {
                             Icon(
                               CupertinoIcons.sparkles,
                               size: 40,
-                              color: SwiftColors.labelTertiary(context),
+                              color: AppColors.labelTertiary(context),
                             ),
                             const SizedBox(height: 12),
                             Text(
                               l10n.globalMemoryEmptyTitle,
-                              style: SwiftTypography.headline(context),
+                              style: AppTypography.headline(context),
                               textAlign: TextAlign.center,
                             ),
                             const SizedBox(height: 6),
                             Text(
                               l10n.globalMemoryEmptyDesc,
-                              style: SwiftTypography.footnote(
+                              style: AppTypography.footnote(
                                 context,
-                                color: SwiftColors.labelSecondary(context),
+                                color: AppColors.labelSecondary(context),
                               ).copyWith(height: 1.45),
                               textAlign: TextAlign.center,
                             ),
@@ -591,25 +591,25 @@ class _CategoryChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SwiftPressable(
+    return AppPressable(
       onPressed: onTap,
-      radius: SwiftRadius.pill,
+      radius: AppRadius.pill,
       pressedScale: 0.96,
       backgroundColor: selected
           ? accentColor.withValues(alpha: 0.16)
-          : SwiftColors.fillSoft(context),
+          : AppColors.fillSoft(context),
       borderSide: BorderSide(
         color: selected
             ? accentColor.withValues(alpha: 0.65)
-            : SwiftColors.hairline(context),
+            : AppColors.hairline(context),
         width: selected ? 1.0 : 0.6,
       ),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       child: Text(
         label,
-        style: SwiftTypography.caption(
+        style: AppTypography.caption(
           context,
-          color: selected ? accentColor : SwiftColors.labelSecondary(context),
+          color: selected ? accentColor : AppColors.labelSecondary(context),
         ).copyWith(
           fontSize: 12.5,
           fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
@@ -640,7 +640,7 @@ class _GlobalMemoryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SwiftPressable(
+    return AppPressable(
       onPressed: onEdit,
       radius: 0,
       pressedScale: 0.994,
@@ -664,11 +664,11 @@ class _GlobalMemoryRow extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: categoryColor.withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(SwiftRadius.pill),
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
                       ),
                       child: Text(
                         categoryLabel,
-                        style: SwiftTypography.caption(
+                        style: AppTypography.caption(
                           context,
                           color: categoryColor,
                         ).copyWith(fontSize: 11, fontWeight: FontWeight.w600),
@@ -676,9 +676,9 @@ class _GlobalMemoryRow extends StatelessWidget {
                     ),
                     Text(
                       '$sourceLabel · $dateText',
-                      style: SwiftTypography.caption(
+                      style: AppTypography.caption(
                         context,
-                        color: SwiftColors.labelTertiary(context),
+                        color: AppColors.labelTertiary(context),
                       ).copyWith(fontSize: 11),
                     ),
                   ],
@@ -686,7 +686,7 @@ class _GlobalMemoryRow extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   entry.content,
-                  style: SwiftTypography.body(context).copyWith(
+                  style: AppTypography.body(context).copyWith(
                     fontSize: 14.5,
                     height: 1.4,
                   ),
@@ -695,12 +695,12 @@ class _GlobalMemoryRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 6),
-          SwiftButton(
+          AppButton(
             icon: CupertinoIcons.trash,
             iconSize: 16,
             compact: true,
             padding: const EdgeInsets.all(6),
-            tintColor: SwiftColors.red(context),
+            tintColor: AppColors.red(context),
             onPressed: onDelete,
           ),
         ],

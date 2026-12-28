@@ -149,8 +149,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   Widget _buildAvatarFramePicker(BuildContext context, AppLocalizations l10n) {
     final profile = _userProfile!;
     final selectedFrame = profile.avatarFrame;
-    final accent = SwiftColors.accent(context);
-    final isDark = SwiftColors.isDark(context);
+    final accent = AppColors.accent(context);
+    final isDark = AppColors.isDark(context);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
@@ -165,7 +165,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   children: [
                     Text(
                       l10n.avatarFrame,
-                      style: SwiftTypography.body(context).copyWith(
+                      style: AppTypography.body(context).copyWith(
                         fontSize: 15.5,
                         fontWeight: FontWeight.w500,
                         height: 1.32,
@@ -174,7 +174,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     const SizedBox(height: 2),
                     Text(
                       l10n.avatarFrameSubtitle,
-                      style: SwiftTypography.footnote(context).copyWith(
+                      style: AppTypography.footnote(context).copyWith(
                         fontSize: 12.5,
                       ),
                     ),
@@ -184,7 +184,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               const SizedBox(width: 10),
               Text(
                 _avatarFrameLabel(l10n, selectedFrame),
-                style: SwiftTypography.subheadline(
+                style: AppTypography.subheadline(
                   context,
                   color: accent,
                   weight: FontWeight.w500,
@@ -241,15 +241,15 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             : const Color(0xFF000000).withValues(alpha: 0.028));
     final borderColor = selected
         ? accent.withValues(alpha: isDark ? 0.78 : 0.65)
-        : SwiftColors.hairline(context);
+        : AppColors.hairline(context);
 
     return SizedBox(
       width: width,
-      child: SwiftPressable(
+      child: AppPressable(
         key: ValueKey('avatar_frame_option_${frame.id}'),
         onPressed: () => _onAvatarFrameChanged(frame),
         pressedScale: 0.95,
-        radius: SwiftRadius.md,
+        radius: AppRadius.md,
         enableHaptic: true,
         backgroundColor: bgColor,
         borderSide: BorderSide(
@@ -273,9 +273,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: SwiftTypography.caption(
+              style: AppTypography.caption(
                 context,
-                color: selected ? accent : SwiftColors.labelSecondary(context),
+                color: selected ? accent : AppColors.labelSecondary(context),
                 tabularFigures: false,
               ).copyWith(
                 fontSize: 11.5,
@@ -355,11 +355,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     final cameraAvailable =
         !isIosSimulator && _imagePicker.supportsImageSource(ImageSource.camera);
 
-    showSwiftActionSheet<void>(
+    showAppActionSheet<void>(
       context: context,
       title: l10n.selectAvatar,
       actions: [
-        SwiftActionSheetAction(
+        AppActionSheetAction(
           label: l10n.selectFromGallery,
           onPressed: () {
             Navigator.pop(context);
@@ -367,7 +367,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           },
         ),
         if (cameraAvailable)
-          SwiftActionSheetAction(
+          AppActionSheetAction(
             label: l10n.takePhoto,
             onPressed: () {
               Navigator.pop(context);
@@ -376,7 +376,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           ),
         if ((_userProfile?.avatarPath?.isNotEmpty ?? false) ||
             (_userProfile?.avatarEmoji?.isNotEmpty ?? false))
-          SwiftActionSheetAction(
+          AppActionSheetAction(
             label: l10n.clear,
             isDestructive: true,
             onPressed: () {
@@ -391,12 +391,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
 
   void _showErrorDialog(String title, String message) {
     final l10n = AppLocalizations.of(context)!;
-    showSwiftAlertDialog<void>(
+    showAppAlertDialog<void>(
       context: context,
       title: title,
       message: message,
       actions: [
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.ok,
           isDefault: true,
           onPressed: () => Navigator.pop(context),
@@ -414,7 +414,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         title: l10n.userProfile,
         previousPageTitle: widget.previousPageTitle,
         embedded: widget.embedded,
-        child: const Center(child: SwiftLoadingIndicator()),
+        child: const Center(child: AppLoadingIndicator()),
       );
     }
 
@@ -431,20 +431,20 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           Center(
             child: Column(
               children: [
-                SwiftPressable(
+                AppPressable(
                   onPressed: _showAvatarOptions,
                   pressedScale: 0.94,
-                  radius: SwiftRadius.pill,
+                  radius: AppRadius.pill,
                   enableHaptic: true,
                   padding: const EdgeInsets.all(14),
                   child: AvatarWidget(userProfile: _userProfile!, size: 88),
                 ),
                 const SizedBox(height: 4),
-                SwiftButton(
+                AppButton(
                   label: l10n.tapToChangeAvatar,
                   compact: true,
-                  style: SwiftButtonStyle.tinted,
-                  radius: SwiftRadius.pill,
+                  style: AppButtonStyle.tinted,
+                  radius: AppRadius.pill,
                   onPressed: _showAvatarOptions,
                 ),
               ],
@@ -498,15 +498,15 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     const SizedBox(width: 12),
                     SizedBox(
                       width: 152,
-                      child: SwiftSegmentedControl<String>(
+                      child: AppSegmentedControl<String>(
                         selected: (_gender == 'male' || _gender == 'female')
                             ? _gender
                             : null,
                         height: 34,
-                        radius: SwiftRadius.pill,
+                        radius: AppRadius.pill,
                         items: [
-                          SwiftSegmentItem(value: 'male', label: l10n.male),
-                          SwiftSegmentItem(value: 'female', label: l10n.female),
+                          AppSegmentItem(value: 'male', label: l10n.male),
+                          AppSegmentItem(value: 'female', label: l10n.female),
                         ],
                         onChanged: _onGenderChanged,
                       ),
@@ -527,7 +527,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         children: [
                           Text(
                             l10n.birthday,
-                            style: SwiftTypography.body(context).copyWith(
+                            style: AppTypography.body(context).copyWith(
                               fontSize: 15.5,
                               fontWeight: FontWeight.w500,
                               height: 1.32,
@@ -536,14 +536,14 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           const SizedBox(height: 2),
                           Text(
                             l10n.birthdayHint,
-                            style: SwiftTypography.footnote(context)
+                            style: AppTypography.footnote(context)
                                 .copyWith(fontSize: 12.5),
                           ),
                         ],
                       ),
                     ),
                     const SizedBox(width: 12),
-                    SwiftDatePicker(
+                    AppDatePicker(
                       initialDateTime: _birthday ?? defaultBirthday,
                       minimumDate: DateTime(1900),
                       maximumDate: now,

@@ -103,19 +103,19 @@ class _ChatInputState extends State<ChatInput> {
     } on VoicePermissionDeniedException {
       _ownsVoiceRecording = false;
       if (!mounted) return;
-      showSwiftToast(
+      showAppToast(
         context,
         message: l10n.voiceMicPermissionDenied,
-        tone: SwiftToastTone.error,
+        tone: AppToastTone.error,
         duration: const Duration(milliseconds: 3000),
       );
     } catch (e) {
       _ownsVoiceRecording = false;
       if (!mounted) return;
-      showSwiftToast(
+      showAppToast(
         context,
         message: e.toString(),
-        tone: SwiftToastTone.error,
+        tone: AppToastTone.error,
       );
     }
   }
@@ -128,10 +128,10 @@ class _ChatInputState extends State<ChatInput> {
       _ownsVoiceRecording = false;
       if (!mounted) return;
       if (text.isEmpty) {
-        showSwiftToast(
+        showAppToast(
           context,
           message: l10n.voiceTestAsrEmpty,
-          tone: SwiftToastTone.info,
+          tone: AppToastTone.info,
         );
         return;
       }
@@ -153,10 +153,10 @@ class _ChatInputState extends State<ChatInput> {
     } catch (e) {
       _ownsVoiceRecording = false;
       if (!mounted) return;
-      showSwiftToast(
+      showAppToast(
         context,
         message: e.toString(),
-        tone: SwiftToastTone.error,
+        tone: AppToastTone.error,
       );
     }
   }
@@ -222,14 +222,14 @@ class _ChatInputState extends State<ChatInput> {
 
   void _handlePresetTap(AppLocalizations l10n, PromptPreset preset) {
     if (preset.isBroken) {
-      showSwiftAlertDialog<void>(
+      showAppAlertDialog<void>(
         context: context,
         title: preset.name,
         message: l10n.presetBrokenReason(
           preset.brokenReason ?? l10n.presetBrokenLabel,
         ),
         actions: [
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.ok,
             isDefault: true,
             onPressed: () => Navigator.pop(context),
@@ -244,10 +244,10 @@ class _ChatInputState extends State<ChatInput> {
     }
   }
 
-  List<SwiftPopoverItem> _buildPresetPopoverItems(AppLocalizations l10n) {
+  List<AppPopoverItem> _buildPresetPopoverItems(AppLocalizations l10n) {
     return [
       for (final preset in widget.presets)
-        SwiftPopoverItem(
+        AppPopoverItem(
           label: preset.isBroken
               ? '${preset.name} (${l10n.presetBrokenLabel})'
               : preset.name,
@@ -259,7 +259,7 @@ class _ChatInputState extends State<ChatInput> {
           onTap: () => _handlePresetTap(l10n, preset),
         ),
       if (widget.promptPresetEnabled)
-        SwiftPopoverItem(
+        AppPopoverItem(
           label: l10n.closePresetMode,
           icon: CupertinoIcons.xmark_circle,
           isDestructive: true,
@@ -276,7 +276,7 @@ class _ChatInputState extends State<ChatInput> {
     final l10n = AppLocalizations.of(context)!;
 
     if (anchorContext != null && useWideLayout(MediaQuery.sizeOf(context))) {
-      showSwiftPopoverMenu(
+      showAppPopoverMenu(
         anchorContext: anchorContext,
         preferAbove: true,
         width: 260,
@@ -285,14 +285,14 @@ class _ChatInputState extends State<ChatInput> {
       return;
     }
 
-    final primaryColor = SwiftColors.accent(context);
-    showSwiftActionSheet<void>(
+    final primaryColor = AppColors.accent(context);
+    showAppActionSheet<void>(
       context: context,
       title: l10n.selectPresetRole,
       message: l10n.selectPresetRoleMessage,
       actions: [
         for (final preset in widget.presets)
-          SwiftActionSheetAction(
+          AppActionSheetAction(
             onPressed: () {
               Navigator.pop(context);
               _handlePresetTap(l10n, preset);
@@ -321,7 +321,7 @@ class _ChatInputState extends State<ChatInput> {
                                 fontWeight: FontWeight.w500,
                                 color: preset.isBroken
                                     ? CupertinoColors.systemGrey2
-                                    : SwiftColors.label(context),
+                                    : AppColors.label(context),
                               ),
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -333,7 +333,7 @@ class _ChatInputState extends State<ChatInput> {
                                 preset.author,
                                 style: TextStyle(
                                   fontSize: 13,
-                                  color: SwiftColors.labelSecondary(context),
+                                  color: AppColors.labelSecondary(context),
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -350,7 +350,7 @@ class _ChatInputState extends State<ChatInput> {
                           fontSize: 13,
                           color: preset.isBroken
                               ? CupertinoColors.systemGrey2
-                              : SwiftColors.labelSecondary(context),
+                              : AppColors.labelSecondary(context),
                         ),
                       ),
                       if (preset.isBroken)
@@ -358,7 +358,7 @@ class _ChatInputState extends State<ChatInput> {
                           l10n.presetBrokenLabel,
                           style: TextStyle(
                             fontSize: 12,
-                            color: SwiftColors.red(context),
+                            color: AppColors.red(context),
                           ),
                         ),
                     ],
@@ -375,7 +375,7 @@ class _ChatInputState extends State<ChatInput> {
             ),
           ),
         if (widget.promptPresetEnabled)
-          SwiftActionSheetAction(
+          AppActionSheetAction(
             label: l10n.closePresetMode,
             isDestructive: true,
             onPressed: () {
@@ -407,12 +407,12 @@ class _ChatInputState extends State<ChatInput> {
 
   void _showErrorDialog(String title, String message) {
     final l10n = AppLocalizations.of(context)!;
-    showSwiftAlertDialog<void>(
+    showAppAlertDialog<void>(
       context: context,
       title: title,
       message: message,
       actions: [
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.ok,
           isDefault: true,
           onPressed: () => Navigator.pop(context),
@@ -423,16 +423,16 @@ class _ChatInputState extends State<ChatInput> {
 
   Future<bool> _showWarningDialog(String title, String message) async {
     final l10n = AppLocalizations.of(context)!;
-    final result = await showSwiftAlertDialog<bool>(
+    final result = await showAppAlertDialog<bool>(
       context: context,
       title: title,
       message: message,
       actions: [
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.cancel,
           onPressed: () => Navigator.pop(context, false),
         ),
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.continueAction,
           isDefault: true,
           onPressed: () => Navigator.pop(context, true),
@@ -558,7 +558,7 @@ class _ChatInputState extends State<ChatInput> {
     if (!_canSend || _isSending) return;
 
     if (widget.isGenerating) {
-      SwiftHaptics.medium();
+      AppHaptics.medium();
       // 正在生成时，点击按钮停止生成
       if (widget.onStopGenerating != null) {
         widget.onStopGenerating!();
@@ -568,7 +568,7 @@ class _ChatInputState extends State<ChatInput> {
 
     _isSending = true;
     try {
-      SwiftHaptics.light();
+      AppHaptics.light();
 
       // 发送前校验角色预设；不可用时中止并保留输入框草稿。
       if (widget.promptPresetEnabled &&
@@ -615,17 +615,17 @@ class _ChatInputState extends State<ChatInput> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 AnimatedSize(
-                  duration: SwiftMotion.reduced(context)
+                  duration: AppMotion.reduced(context)
                       ? Duration.zero
-                      : SwiftSpring.smooth.approximateDuration,
-                  curve: SwiftSpring.smooth.approximateCurve,
+                      : AppSpring.smooth.approximateDuration,
+                  curve: AppSpring.smooth.approximateCurve,
                   alignment: Alignment.bottomLeft,
                   child: _attachments.isEmpty
                       ? const SizedBox.shrink()
                       : Padding(
                           padding: const EdgeInsets.only(bottom: 8),
-                          child: SwiftGlassLayer(
-                            tier: SwiftMaterialTier.elevated,
+                          child: AppGlassLayer(
+                            tier: AppSurfaceTier.elevated,
                             showShadow: true,
                             backerColor: widget.backerColor,
                             child: Wrap(
@@ -647,14 +647,14 @@ class _ChatInputState extends State<ChatInput> {
                           ),
                         ),
                 ),
-                SwiftMaterialSurface(
-                  tier: SwiftMaterialTier.elevated,
+                AppSurface(
+                  tier: AppSurfaceTier.elevated,
                   radius: 26,
                   showShadow: true,
                   backerColor: widget.backerColor,
                   borderWidth: _isFocused ? 1.2 : 0.75,
                   borderColorOverride: _isFocused
-                      ? SwiftColors.accentBorder(context)
+                      ? AppColors.accentBorder(context)
                       : null,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -679,13 +679,13 @@ class _ChatInputState extends State<ChatInput> {
                           fontSize: 15.5,
                           height: 1.4,
                           fontFamilyFallback: fontFallback,
-                          color: SwiftColors.labelTertiary(context),
+                          color: AppColors.labelTertiary(context),
                         ),
                         style: TextStyle(
                           fontSize: 15.5,
                           height: 1.45,
                           fontFamilyFallback: fontFallback,
-                          color: SwiftColors.label(context),
+                          color: AppColors.label(context),
                         ),
                         cursorColor: accent,
                       ),
@@ -699,13 +699,13 @@ class _ChatInputState extends State<ChatInput> {
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    SwiftPressable(
+                                    AppPressable(
                                       onPressed:
                                           widget.enabled ? _pickFile : null,
                                       pressedScale: 0.90,
                                       // 与外层 radius: 26、左右边距 10 严格同心（26 - 10 = 16）
-                                      radius: SwiftRadius.concentric(26, 10),
-                                      backgroundColor: SwiftColors.fill(context),
+                                      radius: AppRadius.concentric(26, 10),
+                                      backgroundColor: AppColors.fill(context),
                                       enableHaptic: true,
                                       child: SizedBox(
                                         width: 30,
@@ -714,10 +714,10 @@ class _ChatInputState extends State<ChatInput> {
                                           CupertinoIcons.plus,
                                           size: 16,
                                           color: widget.enabled
-                                              ? SwiftColors.labelSecondary(
+                                              ? AppColors.labelSecondary(
                                                   context,
                                                 )
-                                              : SwiftColors.labelTertiary(
+                                              : AppColors.labelTertiary(
                                                   context,
                                                 ),
                                         ),
@@ -764,11 +764,11 @@ class _ChatInputState extends State<ChatInput> {
     return Semantics(
       button: true,
       label: l10n.voiceInputStartTooltip,
-      child: SwiftPressable(
+      child: AppPressable(
         onPressed: widget.enabled ? _startVoiceInput : null,
         pressedScale: 0.90,
         radius: 16,
-        backgroundColor: SwiftColors.fill(context),
+        backgroundColor: AppColors.fill(context),
         enableHaptic: true,
         child: SizedBox(
           width: 32,
@@ -777,8 +777,8 @@ class _ChatInputState extends State<ChatInput> {
             CupertinoIcons.mic_fill,
             size: 15.5,
             color: widget.enabled
-                ? SwiftColors.labelSecondary(context)
-                : SwiftColors.labelTertiary(context),
+                ? AppColors.labelSecondary(context)
+                : AppColors.labelTertiary(context),
           ),
         ),
       ),
@@ -795,9 +795,9 @@ class _ChatInputState extends State<ChatInput> {
       return Container(
         height: 32,
         padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: SwiftShape.decoration(
+        decoration: AppShape.decoration(
           radius: 16,
-          color: SwiftColors.accentFill(context),
+          color: AppColors.accentFill(context),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -806,7 +806,7 @@ class _ChatInputState extends State<ChatInput> {
             const SizedBox(width: 7),
             Text(
               l10n.voiceInputTranscribing,
-              style: SwiftTypography.footnote(
+              style: AppTypography.footnote(
                 context,
                 color: accent,
               ).copyWith(fontWeight: FontWeight.w600),
@@ -823,9 +823,9 @@ class _ChatInputState extends State<ChatInput> {
         Container(
           height: 32,
           padding: const EdgeInsets.symmetric(horizontal: 10),
-          decoration: SwiftShape.decoration(
+          decoration: AppShape.decoration(
             radius: 16,
-            color: SwiftColors.red(context).withValues(alpha: 0.14),
+            color: AppColors.red(context).withValues(alpha: 0.14),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -834,7 +834,7 @@ class _ChatInputState extends State<ChatInput> {
                 width: 7,
                 height: 7,
                 decoration: BoxDecoration(
-                  color: SwiftColors.red(context),
+                  color: AppColors.red(context),
                   shape: BoxShape.circle,
                 ),
               ),
@@ -843,9 +843,9 @@ class _ChatInputState extends State<ChatInput> {
                 l10n.voiceInputRecording(
                   _formatVoiceDuration(recState.duration),
                 ),
-                style: SwiftTypography.footnote(
+                style: AppTypography.footnote(
                   context,
-                  color: SwiftColors.red(context),
+                  color: AppColors.red(context),
                   tabularFigures: true,
                 ).copyWith(fontWeight: FontWeight.w600),
               ),
@@ -855,7 +855,7 @@ class _ChatInputState extends State<ChatInput> {
                 height: 4,
                 alignment: Alignment.centerLeft,
                 decoration: BoxDecoration(
-                  color: SwiftColors.red(context).withValues(alpha: 0.2),
+                  color: AppColors.red(context).withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(2),
                 ),
                 child: AnimatedContainer(
@@ -863,7 +863,7 @@ class _ChatInputState extends State<ChatInput> {
                   width: barWidth,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: SwiftColors.red(context),
+                    color: AppColors.red(context),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -872,11 +872,11 @@ class _ChatInputState extends State<ChatInput> {
           ),
         ),
         const SizedBox(width: 6),
-        SwiftPressable(
+        AppPressable(
           onPressed: _cancelVoiceInput,
           pressedScale: 0.90,
           radius: 16,
-          backgroundColor: SwiftColors.fill(context),
+          backgroundColor: AppColors.fill(context),
           enableHaptic: true,
           child: SizedBox(
             width: 32,
@@ -884,12 +884,12 @@ class _ChatInputState extends State<ChatInput> {
             child: Icon(
               CupertinoIcons.xmark,
               size: 14.5,
-              color: SwiftColors.labelSecondary(context),
+              color: AppColors.labelSecondary(context),
             ),
           ),
         ),
         const SizedBox(width: 6),
-        SwiftPressable(
+        AppPressable(
           onPressed: _finishVoiceInput,
           pressedScale: 0.90,
           radius: 16,
@@ -911,25 +911,25 @@ class _ChatInputState extends State<ChatInput> {
 
   Widget _buildSendMorphButton(BuildContext context, Color accent) {
     final generating = widget.isGenerating;
-    final reduced = SwiftMotion.reduced(context);
+    final reduced = AppMotion.reduced(context);
     final bg = _canSend
-        ? (generating ? SwiftColors.red(context) : accent)
-        : SwiftColors.fill(context);
+        ? (generating ? AppColors.red(context) : accent)
+        : AppColors.fill(context);
     final fg =
-        _canSend ? CupertinoColors.white : SwiftColors.labelTertiary(context);
+        _canSend ? CupertinoColors.white : AppColors.labelTertiary(context);
 
-    return SwiftPressable(
+    return AppPressable(
       onPressed: _canSend ? _sendMessage : null,
       pressedScale: 0.88,
       radius: generating ? 10 : 16,
       child: AnimatedContainer(
         duration: reduced
             ? Duration.zero
-            : SwiftSpring.bouncy.approximateDuration,
-        curve: SwiftSpring.bouncy.approximateCurve,
+            : AppSpring.bouncy.approximateDuration,
+        curve: AppSpring.bouncy.approximateCurve,
         width: 32,
         height: 32,
-        decoration: SwiftShape.decoration(
+        decoration: AppShape.decoration(
           radius: generating ? 10 : 16,
           color: bg,
         ),
@@ -961,19 +961,19 @@ class _ChatInputState extends State<ChatInput> {
   Widget _buildThinkingPill(BuildContext context, AppLocalizations l10n) {
     final active = widget.thinkingMode;
     final fgColor = !widget.enabled
-        ? SwiftColors.labelTertiary(context)
+        ? AppColors.labelTertiary(context)
         : (active
-            ? SwiftColors.accent(context)
-            : SwiftColors.labelSecondary(context));
+            ? AppColors.accent(context)
+            : AppColors.labelSecondary(context));
 
-    return SwiftPressable(
+    return AppPressable(
       onPressed: widget.enabled && widget.onThinkingModeChanged != null
           ? () => widget.onThinkingModeChanged!(!widget.thinkingMode)
           : null,
       pressedScale: 0.94,
-      radius: SwiftRadius.concentric(26, 10),
+      radius: AppRadius.concentric(26, 10),
       backgroundColor:
-          active ? SwiftColors.accentFill(context) : SwiftColors.fillSoft(context),
+          active ? AppColors.accentFill(context) : AppColors.fillSoft(context),
       enableHaptic: true,
       padding: const EdgeInsets.symmetric(horizontal: 11),
       child: SizedBox(
@@ -989,7 +989,7 @@ class _ChatInputState extends State<ChatInput> {
             const SizedBox(width: 5),
             Text(
               l10n.deepThinking,
-              style: SwiftTypography.footnote(
+              style: AppTypography.footnote(
                 context,
                 color: fgColor,
               ).copyWith(
@@ -1007,17 +1007,17 @@ class _ChatInputState extends State<ChatInput> {
         widget.promptPresetEnabled && widget.currentPresetId.isNotEmpty;
     final unavailable = active && widget.currentPresetUnavailable;
     final fgColor = !widget.enabled
-        ? SwiftColors.labelTertiary(context)
+        ? AppColors.labelTertiary(context)
         : unavailable
-            ? SwiftColors.red(context)
+            ? AppColors.red(context)
             : (active
-                ? SwiftColors.accent(context)
-                : SwiftColors.labelSecondary(context));
+                ? AppColors.accent(context)
+                : AppColors.labelSecondary(context));
     final bgColor = unavailable
-        ? SwiftColors.red(context).withValues(alpha: 0.14)
+        ? AppColors.red(context).withValues(alpha: 0.14)
         : (active
-            ? SwiftColors.accentFill(context)
-            : SwiftColors.fillSoft(context));
+            ? AppColors.accentFill(context)
+            : AppColors.fillSoft(context));
     final label = active
         ? (unavailable
             ? l10n.presetUnavailableBadge
@@ -1025,10 +1025,10 @@ class _ChatInputState extends State<ChatInput> {
         : l10n.rolePlay;
 
     Widget buildPill(VoidCallback? onPressed) {
-      return SwiftPressable(
+      return AppPressable(
         onPressed: onPressed,
         pressedScale: 0.95,
-        radius: SwiftRadius.concentric(26, 10),
+        radius: AppRadius.concentric(26, 10),
         backgroundColor: bgColor,
         enableHaptic: true,
         padding: const EdgeInsets.symmetric(horizontal: 11),
@@ -1046,7 +1046,7 @@ class _ChatInputState extends State<ChatInput> {
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: SwiftTypography.footnote(
+                    style: AppTypography.footnote(
                       context,
                       color: fgColor,
                     ).copyWith(
@@ -1066,7 +1066,7 @@ class _ChatInputState extends State<ChatInput> {
     if (widget.enabled &&
         widget.presets.isNotEmpty &&
         useWideLayout(MediaQuery.sizeOf(context))) {
-      return SwiftGlassMenu(
+      return AppGlassMenu(
         width: 260,
         alignment: GlassMenuAlignment.bottomLeft,
         items: _buildPresetPopoverItems(l10n),

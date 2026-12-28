@@ -68,12 +68,12 @@ class StudioMetaTab extends StatelessWidget {
     } catch (e) {
       if (!context.mounted) return;
       final l10n = AppLocalizations.of(context)!;
-      await showSwiftAlertDialog<void>(
+      await showAppAlertDialog<void>(
         context: context,
         title: l10n.error,
         message: e.toString(),
         actions: [
-          SwiftDialogAction(
+          AppDialogAction(
             label: l10n.ok,
             isDefault: true,
             onPressed: () => Navigator.pop(context),
@@ -204,16 +204,16 @@ class _ImageAssetCard extends StatelessWidget {
       height: 96,
       decoration: BoxDecoration(
         shape: circular ? BoxShape.circle : BoxShape.rectangle,
-        borderRadius: circular ? null : BorderRadius.circular(SwiftRadius.sm),
+        borderRadius: circular ? null : BorderRadius.circular(AppRadius.sm),
         border: Border.all(
-          color: SwiftColors.hairline(context),
+          color: AppColors.hairline(context),
           width: 0.8,
         ),
       ),
       child: Icon(
         circular ? CupertinoIcons.person_crop_circle : CupertinoIcons.photo,
         size: 32,
-        color: SwiftColors.labelTertiary(context),
+        color: AppColors.labelTertiary(context),
       ),
     );
   }
@@ -223,15 +223,15 @@ class _ImageAssetCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: SwiftColors.fillSoft(context),
-        borderRadius: BorderRadius.circular(SwiftRadius.md),
-        border: Border.all(color: SwiftColors.hairline(context), width: 0.5),
+        color: AppColors.fillSoft(context),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.hairline(context), width: 0.5),
       ),
       child: Column(
         children: [
           Text(
             title,
-            style: SwiftTypography.subheadline(context, weight: FontWeight.w600),
+            style: AppTypography.subheadline(context, weight: FontWeight.w600),
           ),
           const SizedBox(height: 2),
           Text(
@@ -239,9 +239,9 @@ class _ImageAssetCard extends StatelessWidget {
             textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: SwiftTypography.caption(
+            style: AppTypography.caption(
               context,
-              color: SwiftColors.labelSecondary(context),
+              color: AppColors.labelSecondary(context),
               tabularFigures: true,
             ),
           ),
@@ -252,7 +252,7 @@ class _ImageAssetCard extends StatelessWidget {
               child: imageBytes != null
                   ? ClipRRect(
                       borderRadius: BorderRadius.circular(
-                        circular ? 60 : SwiftRadius.sm,
+                        circular ? 60 : AppRadius.sm,
                       ),
                       child: Image.memory(
                         imageBytes!,
@@ -272,19 +272,19 @@ class _ImageAssetCard extends StatelessWidget {
             spacing: 6,
             runSpacing: 6,
             children: [
-              SwiftButton(
+              AppButton(
                 compact: true,
                 label: pickLabel,
-                style: SwiftButtonStyle.tinted,
-                radius: SwiftRadius.pill,
+                style: AppButtonStyle.tinted,
+                radius: AppRadius.pill,
                 onPressed: onPick,
               ),
               if (onClear != null)
-                SwiftButton(
+                AppButton(
                   compact: true,
                   icon: CupertinoIcons.trash,
                   iconSize: 14,
-                  tintColor: SwiftColors.red(context),
+                  tintColor: AppColors.red(context),
                   onPressed: onClear,
                 ),
             ],

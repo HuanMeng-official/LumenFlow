@@ -2,21 +2,21 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
-import '../motion/swift_haptics.dart';
-import '../motion/swift_spring.dart';
-import '../tokens/swift_shape.dart';
-import '../tokens/swift_tokens.dart';
-import 'swift_controls.dart';
-import 'swift_material_surface.dart';
-import 'swift_pressable.dart';
+import '../motion/haptics.dart';
+import '../motion/spring.dart';
+import '../tokens/shape.dart';
+import '../tokens/tokens.dart';
+import 'controls.dart';
+import 'surface.dart';
+import 'pressable.dart';
 
 /// 通用连续曲率超椭圆卡片容器（带 0.5px 暗色镜面高光描边 / 亮色发丝边）。
 ///
-/// 在 Liquid Glass 作用域（[SwiftGlassScope]）内遵循「写字台玻璃板扁平化」原则：
+/// 在 Liquid Glass 作用域（[AppGlassScope]）内遵循「写字台玻璃板扁平化」原则：
 /// - 不可点击的只读卡片（onPressed == null 且未显式指定 color / borderColor）默认压扁在玻璃平面上，
 ///   去除冗余卡片背景与边框，避免「玻璃里套一堆玻璃卡片」；
 /// - 可点击卡片（onPressed != null）保留半透明凹槽与镜面描边，一眼区分可交互热区。
-class SwiftCard extends StatelessWidget {
+class AppCard extends StatelessWidget {
   final Widget child;
   final double radius;
   final EdgeInsetsGeometry? padding;
@@ -27,10 +27,10 @@ class SwiftCard extends StatelessWidget {
   final bool flattenInGlass;
   final VoidCallback? onPressed;
 
-  const SwiftCard({
+  const AppCard({
     super.key,
     required this.child,
-    this.radius = SwiftRadius.sm,
+    this.radius = AppRadius.sm,
     this.padding,
     this.margin,
     this.color,
@@ -42,8 +42,8 @@ class SwiftCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = SwiftColors.isDark(context);
-    final inGlass = SwiftGlassScope.of(context);
+    final isDark = AppColors.isDark(context);
+    final inGlass = AppGlassScope.of(context);
     final flatten = inGlass &&
         flattenInGlass &&
         onPressed == null &&
@@ -61,30 +61,30 @@ class SwiftCard extends StatelessWidget {
     }
 
     final bg = color ??
-        (inGlass ? SwiftGlassScope.cardFill(context) : SwiftColors.surface(context));
+        (inGlass ? AppGlassScope.cardFill(context) : AppColors.surface(context));
     final border = borderColor ??
         (inGlass
-            ? SwiftGlassScope.cardBorder(context)
+            ? AppGlassScope.cardBorder(context)
             : (isDark
-                ? SwiftColors.specularRim(context)
-                : SwiftColors.hairline(context)));
+                ? AppColors.specularRim(context)
+                : AppColors.hairline(context)));
 
     Widget content = DecoratedBox(
-      decoration: SwiftShape.decoration(
+      decoration: AppShape.decoration(
         radius: radius,
         color: bg,
         side: showBorder
             ? BorderSide(color: border, width: 0.5)
             : BorderSide.none,
       ),
-      child: SwiftSquircleClip(
+      child: AppSquircleClip(
         radius: radius,
         child: padding != null ? Padding(padding: padding!, child: child) : child,
       ),
     );
 
     if (onPressed != null) {
-      content = SwiftPressable(
+      content = AppPressable(
         onPressed: onPressed,
         radius: radius,
         pressedScale: 0.985,
@@ -101,7 +101,7 @@ class SwiftCard extends StatelessWidget {
 }
 
 /// 通用 SwiftUI 列表行（带桌面 Hover 高亮、按压物理缩放、超椭圆裁切与移动端震动）。
-class SwiftListRow extends StatelessWidget {
+class AppListRow extends StatelessWidget {
   final Widget? leading;
   final Widget title;
   final Widget? subtitle;
@@ -112,7 +112,7 @@ class SwiftListRow extends StatelessWidget {
   final double radius;
   final EdgeInsetsGeometry padding;
 
-  const SwiftListRow({
+  const AppListRow({
     super.key,
     this.leading,
     required this.title,
@@ -156,27 +156,27 @@ class SwiftListRow extends StatelessWidget {
     if (onPressed == null && onLongPress == null) {
       return Container(
         padding: padding,
-        decoration: SwiftShape.decoration(
+        decoration: AppShape.decoration(
           radius: radius,
           color: selected
-              ? SwiftColors.accentFill(context)
+              ? AppColors.accentFill(context)
               : CupertinoColors.transparent,
         ),
         child: rowContent,
       );
     }
 
-    return SwiftPressable(
+    return AppPressable(
       onPressed: onPressed,
       onLongPress: onLongPress,
       radius: radius,
       pressedScale: radius > 0 ? 0.985 : 0.994,
       enableHaptic: onPressed != null,
       backgroundColor:
-          selected ? SwiftColors.accentFill(context) : CupertinoColors.transparent,
+          selected ? AppColors.accentFill(context) : CupertinoColors.transparent,
       hoverColor: selected
-          ? SwiftColors.accentFill(context)
-          : SwiftColors.hoverFill(context),
+          ? AppColors.accentFill(context)
+          : AppColors.hoverFill(context),
       padding: padding,
       child: rowContent,
     );
@@ -184,13 +184,13 @@ class SwiftListRow extends StatelessWidget {
 }
 
 /// 语义小胶囊徽标（如模型能力标签、计数、状态提示）。
-class SwiftBadge extends StatelessWidget {
+class AppBadge extends StatelessWidget {
   final String label;
   final IconData? icon;
   final Color? color;
   final Color? backgroundColor;
 
-  const SwiftBadge({
+  const AppBadge({
     super.key,
     required this.label,
     this.icon,
@@ -200,13 +200,13 @@ class SwiftBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = color ?? SwiftColors.accent(context);
+    final fg = color ?? AppColors.accent(context);
     final bg = backgroundColor ??
-        fg.withValues(alpha: SwiftColors.isDark(context) ? 0.18 : 0.11);
+        fg.withValues(alpha: AppColors.isDark(context) ? 0.18 : 0.11);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
-      decoration: SwiftShape.decoration(
+      decoration: AppShape.decoration(
         radius: 6.5,
         color: bg,
       ),
@@ -221,7 +221,7 @@ class SwiftBadge extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: SwiftTypography.caption(
+            style: AppTypography.caption(
               context,
               color: fg,
               tabularFigures: true,
@@ -234,23 +234,23 @@ class SwiftBadge extends StatelessWidget {
 }
 
 /// 纯图标返回按钮（无上一页标题文字，保留物理按压反馈与移动端触觉）。
-class SwiftBackButton extends StatelessWidget {
+class AppBackButton extends StatelessWidget {
   final VoidCallback? onPressed;
 
-  const SwiftBackButton({super.key, this.onPressed});
+  const AppBackButton({super.key, this.onPressed});
 
   @override
   Widget build(BuildContext context) {
-    return SwiftPressable(
+    return AppPressable(
       onPressed: onPressed ?? () => Navigator.of(context).maybePop(),
       pressedScale: 0.88,
-      radius: SwiftRadius.pill,
+      radius: AppRadius.pill,
       enableHaptic: true,
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
       child: Icon(
         CupertinoIcons.chevron_back,
         size: 22,
-        color: SwiftColors.accent(context),
+        color: AppColors.accent(context),
       ),
     );
   }
@@ -262,7 +262,7 @@ class SwiftBackButton extends StatelessWidget {
 /// 1. 左侧返回钮、中间标题与右侧操作区各自包裹于真实折射 Liquid Glass 悬浮胶囊中；
 /// 2. shouldFullyObstruct 恒为 false，列表与内容可全出血滚至屏幕顶端并从胶囊之间及背后透出折射；
 /// 3. 始终仅显示纯 < 返回图标，不显示冗长上一页文字。
-class SwiftGlassNavigationBar extends StatelessWidget
+class AppGlassNavigationBar extends StatelessWidget
     implements ObstructingPreferredSizeWidget {
   final Widget? leading;
   final Widget? middle;
@@ -270,7 +270,7 @@ class SwiftGlassNavigationBar extends StatelessWidget
   final bool automaticallyImplyLeading;
   final bool? wrapTrailingInGlass;
 
-  const SwiftGlassNavigationBar({
+  const AppGlassNavigationBar({
     super.key,
     this.leading,
     this.middle,
@@ -287,16 +287,16 @@ class SwiftGlassNavigationBar extends StatelessWidget
 
   @override
   Widget build(BuildContext context) {
-    final isDark = SwiftColors.isDark(context);
+    final isDark = AppColors.isDark(context);
     final topPadding = MediaQuery.paddingOf(context).top;
     final shouldShowBack = leading == null &&
         automaticallyImplyLeading &&
         (ModalRoute.of(context)?.impliesAppBarDismissal ?? false);
 
     final Widget? leadingSlot = leading != null
-        ? SwiftMaterialSurface(
-            tier: SwiftMaterialTier.elevated,
-            radius: SwiftRadius.pill,
+        ? AppSurface(
+            tier: AppSurfaceTier.elevated,
+            radius: AppRadius.pill,
             showBorder: true,
             showShadow: true,
             child: ConstrainedBox(
@@ -305,28 +305,28 @@ class SwiftGlassNavigationBar extends StatelessWidget
             ),
           )
         : (shouldShowBack
-            ? SwiftMaterialSurface(
-                tier: SwiftMaterialTier.elevated,
-                radius: SwiftRadius.pill,
+            ? AppSurface(
+                tier: AppSurfaceTier.elevated,
+                radius: AppRadius.pill,
                 showBorder: true,
                 showShadow: true,
                 child: const SizedBox(
                   width: 40,
                   height: 40,
-                  child: Center(child: SwiftBackButton()),
+                  child: Center(child: AppBackButton()),
                 ),
               )
             : null);
 
     final Widget? middleSlot = middle != null
-        ? SwiftMaterialSurface(
-            tier: SwiftMaterialTier.elevated,
-            radius: SwiftRadius.pill,
+        ? AppSurface(
+            tier: AppSurfaceTier.elevated,
+            radius: AppRadius.pill,
             showBorder: true,
             showShadow: true,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: DefaultTextStyle(
-              style: SwiftTypography.headline(context).copyWith(
+              style: AppTypography.headline(context).copyWith(
                 fontSize: 15.5,
                 fontWeight: FontWeight.w600,
               ),
@@ -342,16 +342,16 @@ class SwiftGlassNavigationBar extends StatelessWidget
      * 外圈不再套一层玻璃边框；纯图标或次级文本操作才包裹于液态玻璃胶囊内。
      */
     final bool shouldWrapTrailing = wrapTrailingInGlass ??
-        !(trailing is SwiftButton &&
-            ((trailing! as SwiftButton).style == SwiftButtonStyle.filled ||
-                (trailing! as SwiftButton).style ==
-                    SwiftButtonStyle.destructive));
+        !(trailing is AppButton &&
+            ((trailing! as AppButton).style == AppButtonStyle.filled ||
+                (trailing! as AppButton).style ==
+                    AppButtonStyle.destructive));
 
     final Widget? trailingSlot = trailing != null
         ? (shouldWrapTrailing
-            ? SwiftMaterialSurface(
-                tier: SwiftMaterialTier.elevated,
-                radius: SwiftRadius.pill,
+            ? AppSurface(
+                tier: AppSurfaceTier.elevated,
+                radius: AppRadius.pill,
                 showBorder: true,
                 showShadow: true,
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
@@ -398,12 +398,12 @@ class SwiftGlassNavigationBar extends StatelessWidget
           padding: EdgeInsets.fromLTRB(12, topPadding + 6, 12, 6),
           child: SizedBox(
             height: 42.0,
-            child: SwiftGlassLayer(
-              tier: SwiftMaterialTier.elevated,
+            child: AppGlassLayer(
+              tier: AppSurfaceTier.elevated,
               showShadow: true,
               child: IconTheme.merge(
                 data: IconThemeData(
-                  color: SwiftColors.label(context),
+                  color: AppColors.label(context),
                   size: 20,
                 ),
                 child: NavigationToolbar(
@@ -424,7 +424,7 @@ class SwiftGlassNavigationBar extends StatelessWidget
 /// 统一的 Apple Vibrancy 磨砂半透明导航栏工厂。
 ///
 /// 始终只显示纯 < 返回图标（不显示「< 设置」「< 对话记录」等冗长上一页文字）。
-ObstructingPreferredSizeWidget buildSwiftNavigationBar(
+ObstructingPreferredSizeWidget buildAppNavigationBar(
   BuildContext context, {
   Widget? leading,
   Widget? middle,
@@ -433,7 +433,7 @@ ObstructingPreferredSizeWidget buildSwiftNavigationBar(
   bool automaticallyImplyLeading = true,
   bool? wrapTrailingInGlass,
 }) {
-  return SwiftGlassNavigationBar(
+  return AppGlassNavigationBar(
     leading: leading,
     middle: middle,
     trailing: trailing,
@@ -447,7 +447,7 @@ ObstructingPreferredSizeWidget buildSwiftNavigationBar(
 /// 避免纯白实体输入框贴在毛玻璃上显得突兀：
 /// 1. 采用半透明微凹槽填充（亮色白玻璃 38% / 暗色黑玻璃 26%）+ 0.5px 细边框；
 /// 2. 聚焦时平滑过渡为柔和强调色细边，字号与内边距紧凑贴合原生 iOS Alert 比例。
-class SwiftDialogTextField extends StatefulWidget {
+class AppDialogTextField extends StatefulWidget {
   final TextEditingController controller;
   final String? placeholder;
   final bool autofocus;
@@ -460,7 +460,7 @@ class SwiftDialogTextField extends StatefulWidget {
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
 
-  const SwiftDialogTextField({
+  const AppDialogTextField({
     super.key,
     required this.controller,
     this.placeholder,
@@ -476,10 +476,10 @@ class SwiftDialogTextField extends StatefulWidget {
   });
 
   @override
-  State<SwiftDialogTextField> createState() => _SwiftDialogTextFieldState();
+  State<AppDialogTextField> createState() => _AppDialogTextFieldState();
 }
 
-class _SwiftDialogTextFieldState extends State<SwiftDialogTextField> {
+class _AppDialogTextFieldState extends State<AppDialogTextField> {
   final FocusNode _focusNode = FocusNode();
 
   @override
@@ -490,7 +490,7 @@ class _SwiftDialogTextFieldState extends State<SwiftDialogTextField> {
 
   @override
   Widget build(BuildContext context) {
-    return SwiftTextField(
+    return AppTextField(
       controller: widget.controller,
       focusNode: _focusNode,
       autofocus: widget.autofocus,
@@ -505,13 +505,13 @@ class _SwiftDialogTextFieldState extends State<SwiftDialogTextField> {
       onSubmitted: widget.onSubmitted,
       radius: 12,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-      style: SwiftTypography.body(context).copyWith(
+      style: AppTypography.body(context).copyWith(
         fontSize: 14.5,
         height: 1.35,
       ),
-      placeholderStyle: SwiftTypography.body(
+      placeholderStyle: AppTypography.body(
         context,
-        color: SwiftColors.labelTertiary(context),
+        color: AppColors.labelTertiary(context),
       ).copyWith(
         fontSize: 14.5,
         height: 1.35,
@@ -521,13 +521,13 @@ class _SwiftDialogTextFieldState extends State<SwiftDialogTextField> {
 }
 
 /// SwiftUI / iOS 原生风格弹窗操作项
-class SwiftDialogAction {
+class AppDialogAction {
   final String label;
   final VoidCallback? onPressed;
   final bool isDefault;
   final bool isDestructive;
 
-  const SwiftDialogAction({
+  const AppDialogAction({
     required this.label,
     this.onPressed,
     this.isDefault = false,
@@ -541,16 +541,16 @@ class SwiftDialogAction {
 /// 1. 270px 经典宽度（含自定义输入内容时放宽至 296px）、14px 连续超椭圆磨砂材质；
 /// 2. 正文区与操作区由 0.5px 贯穿发丝线分隔，双按钮由 0.5px 竖线平分、44px 满格纯文字点击反馈；
 /// 3. iOS 标志性的 1.10 → 1.0 弹簧落定入场动画 + Esc 快捷关闭。
-Future<T?> showSwiftAlertDialog<T>({
+Future<T?> showAppAlertDialog<T>({
   required BuildContext context,
   required String title,
   String? message,
   Widget? content,
-  required List<SwiftDialogAction> actions,
+  required List<AppDialogAction> actions,
   bool barrierDismissible = true,
 }) {
   return Navigator.of(context, rootNavigator: false).push<T>(
-    _SwiftAlertRoute<T>(
+    _AppAlertRoute<T>(
       title: title,
       message: message,
       content: content,
@@ -560,15 +560,15 @@ Future<T?> showSwiftAlertDialog<T>({
   );
 }
 
-class _SwiftAlertRoute<T> extends PopupRoute<T> {
+class _AppAlertRoute<T> extends PopupRoute<T> {
   final String title;
   final String? message;
   final Widget? content;
-  final List<SwiftDialogAction> actions;
+  final List<AppDialogAction> actions;
   @override
   final bool barrierDismissible;
 
-  _SwiftAlertRoute({
+  _AppAlertRoute({
     required this.title,
     required this.message,
     required this.content,
@@ -594,7 +594,7 @@ class _SwiftAlertRoute<T> extends PopupRoute<T> {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
   ) {
-    return _SwiftAlertOverlay(
+    return _AppAlertOverlay(
       routeAnimation: animation,
       title: title,
       message: message,
@@ -605,15 +605,15 @@ class _SwiftAlertRoute<T> extends PopupRoute<T> {
   }
 }
 
-class _SwiftAlertOverlay extends StatefulWidget {
+class _AppAlertOverlay extends StatefulWidget {
   final Animation<double> routeAnimation;
   final String title;
   final String? message;
   final Widget? content;
-  final List<SwiftDialogAction> actions;
+  final List<AppDialogAction> actions;
   final bool barrierDismissible;
 
-  const _SwiftAlertOverlay({
+  const _AppAlertOverlay({
     required this.routeAnimation,
     required this.title,
     required this.message,
@@ -623,10 +623,10 @@ class _SwiftAlertOverlay extends StatefulWidget {
   });
 
   @override
-  State<_SwiftAlertOverlay> createState() => _SwiftAlertOverlayState();
+  State<_AppAlertOverlay> createState() => _AppAlertOverlayState();
 }
 
-class _SwiftAlertOverlayState extends State<_SwiftAlertOverlay>
+class _AppAlertOverlayState extends State<_AppAlertOverlay>
     with SingleTickerProviderStateMixin {
   late final AnimationController _springController;
 
@@ -638,8 +638,8 @@ class _SwiftAlertOverlayState extends State<_SwiftAlertOverlay>
       if (!mounted) return;
       _springController.animateSpringTo(
         1.0,
-        spring: SwiftSpring.snappy,
-        reducedMotion: SwiftMotion.reduced(context),
+        spring: AppSpring.snappy,
+        reducedMotion: AppMotion.reduced(context),
       );
     });
   }
@@ -650,7 +650,7 @@ class _SwiftAlertOverlayState extends State<_SwiftAlertOverlay>
     super.dispose();
   }
 
-  List<SwiftDialogAction> _orderedActions() {
+  List<AppDialogAction> _orderedActions() {
     final list = widget.actions;
     if (list.length <= 1) return list;
     // iOS 26 / macOS 26 上下胶囊确认弹窗约定：主要/危险操作胶囊置顶，取消/次要胶囊置底。
@@ -718,12 +718,12 @@ class _SwiftAlertOverlayState extends State<_SwiftAlertOverlay>
                               32)
                           .clamp(160.0, double.infinity),
                 ),
-                child: SwiftMaterialSurface(
-                  tier: SwiftMaterialTier.elevated,
+                child: AppSurface(
+                  tier: AppSurfaceTier.elevated,
                   radius: 32,
                   showBorder: true,
                   showShadow: true,
-                  child: SwiftGlassScope(
+                  child: AppGlassScope(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -738,7 +738,7 @@ class _SwiftAlertOverlayState extends State<_SwiftAlertOverlay>
                                 Text(
                                   widget.title,
                                   textAlign: TextAlign.start,
-                                  style: SwiftTypography.headline(context)
+                                  style: AppTypography.headline(context)
                                       .copyWith(
                                         fontSize: 17.5,
                                         fontWeight: FontWeight.w700,
@@ -752,9 +752,9 @@ class _SwiftAlertOverlayState extends State<_SwiftAlertOverlay>
                                   Text(
                                     widget.message!,
                                     textAlign: TextAlign.start,
-                                    style: SwiftTypography.subheadline(
+                                    style: AppTypography.subheadline(
                                       context,
-                                      color: SwiftColors.labelSecondary(
+                                      color: AppColors.labelSecondary(
                                         context,
                                       ),
                                     ).copyWith(fontSize: 14, height: 1.42),
@@ -779,7 +779,7 @@ class _SwiftAlertOverlayState extends State<_SwiftAlertOverlay>
                                     i < orderedActions.length;
                                     i++) ...[
                                   if (i > 0) const SizedBox(height: 8),
-                                  _SwiftAlertActionPill(
+                                  _AppAlertActionPill(
                                     action: orderedActions[i],
                                     prominentSingle:
                                         orderedActions.length == 1,
@@ -802,18 +802,18 @@ class _SwiftAlertOverlayState extends State<_SwiftAlertOverlay>
   }
 }
 
-class _SwiftAlertActionPill extends StatelessWidget {
-  final SwiftDialogAction action;
+class _AppAlertActionPill extends StatelessWidget {
+  final AppDialogAction action;
   final bool prominentSingle;
 
-  const _SwiftAlertActionPill({
+  const _AppAlertActionPill({
     required this.action,
     required this.prominentSingle,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isDark = SwiftColors.isDark(context);
+    final isDark = AppColors.isDark(context);
     final isDestructive = action.isDestructive;
     final isPrimary = !isDestructive && (action.isDefault || prominentSingle);
 
@@ -822,18 +822,18 @@ class _SwiftAlertActionPill extends StatelessWidget {
     final BorderSide? border;
 
     if (isDestructive) {
-      bg = SwiftColors.red(context);
+      bg = AppColors.red(context);
       fg = CupertinoColors.white;
       border = null;
     } else if (isPrimary) {
-      bg = SwiftColors.accent(context);
+      bg = AppColors.accent(context);
       fg = CupertinoColors.white;
       border = null;
     } else {
       bg = isDark
           ? const Color(0xFFFFFFFF).withValues(alpha: 0.11)
           : const Color(0xFF000000).withValues(alpha: 0.06);
-      fg = SwiftColors.label(context);
+      fg = AppColors.label(context);
       border = BorderSide(
         color: isDark
             ? const Color(0xFFFFFFFF).withValues(alpha: 0.14)
@@ -842,16 +842,16 @@ class _SwiftAlertActionPill extends StatelessWidget {
       );
     }
 
-    return SwiftPressable(
+    return AppPressable(
       onPressed: () {
         if (isDestructive) {
-          SwiftHaptics.medium();
+          AppHaptics.medium();
         } else {
-          SwiftHaptics.selection();
+          AppHaptics.selection();
         }
         action.onPressed?.call();
       },
-      radius: SwiftRadius.pill,
+      radius: AppRadius.pill,
       pressedScale: 0.97,
       backgroundColor: bg,
       borderSide: border,
@@ -864,7 +864,7 @@ class _SwiftAlertActionPill extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
-            style: SwiftTypography.body(context, color: fg).copyWith(
+            style: AppTypography.body(context, color: fg).copyWith(
               fontSize: 16,
               height: 1.25,
               fontWeight: FontWeight.w600,
@@ -877,14 +877,14 @@ class _SwiftAlertActionPill extends StatelessWidget {
 }
 
 /// 原生 iOS / SwiftUI 磨砂底部操作菜单项。
-class SwiftActionSheetAction {
+class AppActionSheetAction {
   final String? label;
   final Widget? child;
   final VoidCallback? onPressed;
   final bool isDefault;
   final bool isDestructive;
 
-  const SwiftActionSheetAction({
+  const AppActionSheetAction({
     this.label,
     this.child,
     this.onPressed,
@@ -895,21 +895,21 @@ class SwiftActionSheetAction {
 
 /// 原生 iOS 风格 Vibrancy 磨砂底部操作表（替代陈旧发灰的 CupertinoActionSheet）。
 ///
-/// 采用与 showSwiftAlertDialog 完全一致的 Apple 玻璃光学材质：
+/// 采用与 showAppAlertDialog 完全一致的 Apple 玻璃光学材质：
 /// 1. 轻盈 24% 遮罩 + 鲜活度提亮实时毛玻璃 + 镜面高光亮边 + 0.5px 贯穿发丝分割线；
-/// 2. 独立底部取消玻璃胶囊 + SwiftSpring.snappy 底部弹簧滑入 + Esc 快捷关闭。
-Future<T?> showSwiftActionSheet<T>({
+/// 2. 独立底部取消玻璃胶囊 + AppSpring.snappy 底部弹簧滑入 + Esc 快捷关闭。
+Future<T?> showAppActionSheet<T>({
   required BuildContext context,
   String? title,
   String? message,
   Widget? header,
-  required List<SwiftActionSheetAction> actions,
+  required List<AppActionSheetAction> actions,
   String? cancelLabel,
   VoidCallback? onCancel,
   bool barrierDismissible = true,
 }) {
   return Navigator.of(context, rootNavigator: false).push<T>(
-    _SwiftActionSheetRoute<T>(
+    _AppActionSheetRoute<T>(
       title: title,
       message: message,
       header: header,
@@ -921,17 +921,17 @@ Future<T?> showSwiftActionSheet<T>({
   );
 }
 
-class _SwiftActionSheetRoute<T> extends PopupRoute<T> {
+class _AppActionSheetRoute<T> extends PopupRoute<T> {
   final String? title;
   final String? message;
   final Widget? header;
-  final List<SwiftActionSheetAction> actions;
+  final List<AppActionSheetAction> actions;
   final String? cancelLabel;
   final VoidCallback? onCancel;
   @override
   final bool barrierDismissible;
 
-  _SwiftActionSheetRoute({
+  _AppActionSheetRoute({
     required this.title,
     required this.message,
     required this.header,
@@ -959,7 +959,7 @@ class _SwiftActionSheetRoute<T> extends PopupRoute<T> {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
   ) {
-    return _SwiftActionSheetOverlay(
+    return _AppActionSheetOverlay(
       routeAnimation: animation,
       title: title,
       message: message,
@@ -972,17 +972,17 @@ class _SwiftActionSheetRoute<T> extends PopupRoute<T> {
   }
 }
 
-class _SwiftActionSheetOverlay extends StatefulWidget {
+class _AppActionSheetOverlay extends StatefulWidget {
   final Animation<double> routeAnimation;
   final String? title;
   final String? message;
   final Widget? header;
-  final List<SwiftActionSheetAction> actions;
+  final List<AppActionSheetAction> actions;
   final String? cancelLabel;
   final VoidCallback? onCancel;
   final bool barrierDismissible;
 
-  const _SwiftActionSheetOverlay({
+  const _AppActionSheetOverlay({
     required this.routeAnimation,
     required this.title,
     required this.message,
@@ -994,11 +994,11 @@ class _SwiftActionSheetOverlay extends StatefulWidget {
   });
 
   @override
-  State<_SwiftActionSheetOverlay> createState() =>
-      _SwiftActionSheetOverlayState();
+  State<_AppActionSheetOverlay> createState() =>
+      _AppActionSheetOverlayState();
 }
 
-class _SwiftActionSheetOverlayState extends State<_SwiftActionSheetOverlay>
+class _AppActionSheetOverlayState extends State<_AppActionSheetOverlay>
     with SingleTickerProviderStateMixin {
   late final AnimationController _springController;
 
@@ -1010,8 +1010,8 @@ class _SwiftActionSheetOverlayState extends State<_SwiftActionSheetOverlay>
       if (!mounted) return;
       _springController.animateSpringTo(
         1.0,
-        spring: SwiftSpring.snappy,
-        reducedMotion: SwiftMotion.reduced(context),
+        spring: AppSpring.snappy,
+        reducedMotion: AppMotion.reduced(context),
       );
     });
   }
@@ -1024,7 +1024,7 @@ class _SwiftActionSheetOverlayState extends State<_SwiftActionSheetOverlay>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = SwiftColors.isDark(context);
+    final isDark = AppColors.isDark(context);
     final screenHeight = MediaQuery.sizeOf(context).height;
     final dividerColor = isDark
         ? const Color(0xFFFFFFFF).withValues(alpha: 0.16)
@@ -1073,19 +1073,19 @@ class _SwiftActionSheetOverlayState extends State<_SwiftActionSheetOverlay>
                     alignment: Alignment.bottomCenter,
                     scaleFrom: 1.0,
                     contentSigma: 4.0,
-                    child: SwiftGlassLayer(
-                      tier: SwiftMaterialTier.elevated,
+                    child: AppGlassLayer(
+                      tier: AppSurfaceTier.elevated,
                       showShadow: true,
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                      SwiftMaterialSurface(
-                        tier: SwiftMaterialTier.elevated,
+                      AppSurface(
+                        tier: AppSurfaceTier.elevated,
                         radius: 30,
                         showBorder: true,
                         showShadow: true,
-                        child: SwiftGlassScope(
+                        child: AppGlassScope(
                           child: ConstrainedBox(
                             constraints: BoxConstraints(
                               maxHeight:
@@ -1113,10 +1113,10 @@ class _SwiftActionSheetOverlayState extends State<_SwiftActionSheetOverlay>
                                             Text(
                                               widget.title!,
                                               textAlign: TextAlign.center,
-                                              style: SwiftTypography.footnote(
+                                              style: AppTypography.footnote(
                                                 context,
                                                 color:
-                                                    SwiftColors.labelSecondary(
+                                                    AppColors.labelSecondary(
                                                   context,
                                                 ),
                                               ).copyWith(
@@ -1132,10 +1132,10 @@ class _SwiftActionSheetOverlayState extends State<_SwiftActionSheetOverlay>
                                             Text(
                                               widget.message!,
                                               textAlign: TextAlign.center,
-                                              style: SwiftTypography.footnote(
+                                              style: AppTypography.footnote(
                                                 context,
                                                 color:
-                                                    SwiftColors.labelSecondary(
+                                                    AppColors.labelSecondary(
                                                   context,
                                                 ),
                                               ).copyWith(
@@ -1169,7 +1169,7 @@ class _SwiftActionSheetOverlayState extends State<_SwiftActionSheetOverlay>
                                       i < widget.actions.length;
                                       i++) ...[
                                     if (i > 0) const SizedBox(height: 4),
-                                    _SwiftActionSheetCell(
+                                    _AppActionSheetCell(
                                       action: widget.actions[i],
                                     ),
                                   ],
@@ -1181,15 +1181,15 @@ class _SwiftActionSheetOverlayState extends State<_SwiftActionSheetOverlay>
                       ),
                       if (widget.cancelLabel != null) ...[
                         const SizedBox(height: 10),
-                        SwiftMaterialSurface(
-                          tier: SwiftMaterialTier.elevated,
-                          radius: SwiftRadius.pill,
+                        AppSurface(
+                          tier: AppSurfaceTier.elevated,
+                          radius: AppRadius.pill,
                           showBorder: true,
                           showShadow: true,
                           padding: const EdgeInsets.all(4),
-                          child: _SwiftActionSheetCell(
+                          child: _AppActionSheetCell(
                             isCancel: true,
-                            action: SwiftActionSheetAction(
+                            action: AppActionSheetAction(
                               label: widget.cancelLabel!,
                               isDefault: true,
                               onPressed: widget.onCancel ??
@@ -1212,11 +1212,11 @@ class _SwiftActionSheetOverlayState extends State<_SwiftActionSheetOverlay>
   }
 }
 
-class _SwiftActionSheetCell extends StatelessWidget {
-  final SwiftActionSheetAction action;
+class _AppActionSheetCell extends StatelessWidget {
+  final AppActionSheetAction action;
   final bool isCancel;
 
-  const _SwiftActionSheetCell({
+  const _AppActionSheetCell({
     required this.action,
     this.isCancel = false,
   });
@@ -1224,30 +1224,30 @@ class _SwiftActionSheetCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color textColor = action.isDestructive
-        ? SwiftColors.red(context)
+        ? AppColors.red(context)
         : (isCancel
-            ? SwiftColors.label(context)
+            ? AppColors.label(context)
             : (action.isDefault
-                ? SwiftColors.accent(context)
-                : SwiftColors.label(context)));
+                ? AppColors.accent(context)
+                : AppColors.label(context)));
 
-    return SwiftPressable(
+    return AppPressable(
       onPressed: () {
         if (action.isDestructive) {
-          SwiftHaptics.medium();
+          AppHaptics.medium();
         } else {
-          SwiftHaptics.selection();
+          AppHaptics.selection();
         }
         action.onPressed?.call();
       },
-      radius: isCancel ? SwiftRadius.pill : SwiftRadius.concentric(30, 10),
+      radius: isCancel ? AppRadius.pill : AppRadius.concentric(30, 10),
       pressedScale: 0.975,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 22),
         child: Center(
           child: DefaultTextStyle(
-            style: SwiftTypography.body(context, color: textColor).copyWith(
+            style: AppTypography.body(context, color: textColor).copyWith(
               fontSize: 16.5,
               height: 1.25,
               fontWeight: (action.isDefault || isCancel)

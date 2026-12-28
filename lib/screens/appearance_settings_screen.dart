@@ -198,12 +198,12 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
 
   void _showRestartDialog() {
     final l10n = AppLocalizations.of(context)!;
-    showSwiftAlertDialog<void>(
+    showAppAlertDialog<void>(
       context: context,
       title: l10n.languageChanged,
       message: l10n.restartAppToApplyLanguage,
       actions: [
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.ok,
           isDefault: true,
           onPressed: () => Navigator.pop(context),
@@ -287,12 +287,12 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
       }
     } catch (e) {
       if (mounted) {
-        showSwiftAlertDialog<void>(
+        showAppAlertDialog<void>(
           context: context,
           title: l10n.error,
           message: l10n.selectImageFailed,
           actions: [
-            SwiftDialogAction(
+            AppDialogAction(
               label: l10n.ok,
               isDefault: true,
               onPressed: () => Navigator.pop(context),
@@ -306,16 +306,16 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
   Future<void> _clearBackgroundImage() async {
     final l10n = AppLocalizations.of(context)!;
 
-    final confirmed = await showSwiftAlertDialog<bool>(
+    final confirmed = await showAppAlertDialog<bool>(
       context: context,
       title: l10n.clearBackgroundImage,
       message: l10n.clearBackgroundImageConfirm,
       actions: [
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.cancel,
           onPressed: () => Navigator.pop(context, false),
         ),
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.delete,
           isDestructive: true,
           onPressed: () => Navigator.pop(context, true),
@@ -362,7 +362,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
         title: l10n.appearanceAndLanguage,
         previousPageTitle: widget.previousPageTitle,
         embedded: widget.embedded,
-        child: const Center(child: SwiftLoadingIndicator()),
+        child: const Center(child: AppLoadingIndicator()),
       );
     }
 
@@ -430,16 +430,16 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
                         const SizedBox(width: 12),
                         SizedBox(
                           width: 156,
-                          child: SwiftSegmentedControl<String>(
+                          child: AppSegmentedControl<String>(
                             selected: currentMode,
                             height: 34,
-                            radius: SwiftRadius.pill,
+                            radius: AppRadius.pill,
                             items: [
-                              SwiftSegmentItem(
+                              AppSegmentItem(
                                 value: 'light',
                                 label: l10n.lightMode,
                               ),
-                              SwiftSegmentItem(
+                              AppSegmentItem(
                                 value: 'dark',
                                 label: l10n.darkMode,
                               ),
@@ -490,10 +490,10 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
                 icon: CupertinoIcons.photo,
                 onTap: _handleSelectBackgroundImage,
                 trailing: _backgroundImagePath.isNotEmpty
-                    ? SwiftButton(
+                    ? AppButton(
                         label: l10n.clear,
                         compact: true,
-                        style: SwiftButtonStyle.destructive,
+                        style: AppButtonStyle.destructive,
                         onPressed: _handleClearBackgroundImage,
                       )
                     : null,
@@ -617,7 +617,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
                   const SizedBox(width: 12),
                   Text(
                     selectedLabel,
-                    style: SwiftTypography.subheadline(
+                    style: AppTypography.subheadline(
                       context,
                       color: AppTokens.labelSecondary(context),
                       weight: FontWeight.w500,
@@ -646,13 +646,13 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
     required bool selected,
     required double size,
   }) {
-    final isDark = SwiftColors.isDark(context);
+    final isDark = AppColors.isDark(context);
     final innerDotSize = size * 0.34;
-    return SwiftPressable(
+    return AppPressable(
       key: ValueKey('accent_color_${preset.id}'),
       semanticLabel: label,
       pressedScale: 0.88,
-      radius: SwiftRadius.pill,
+      radius: AppRadius.pill,
       enableHaptic: true,
       padding: const EdgeInsets.all(3),
       hoverColor: color.withValues(alpha: isDark ? 0.22 : 0.14),
@@ -740,10 +740,10 @@ class _LanguageDropdownTileState extends State<_LanguageDropdownTile> {
     'lzh': '文言',
   };
 
-  List<SwiftPopoverItem> _buildLanguageItems() {
+  List<AppPopoverItem> _buildLanguageItems() {
     return [
       for (final entry in _options.entries)
-        SwiftPopoverItem(
+        AppPopoverItem(
           label: entry.value,
           selected: widget.value == entry.key,
           isDividerBefore: entry.key == 'lzh',
@@ -765,13 +765,13 @@ class _LanguageDropdownTileState extends State<_LanguageDropdownTile> {
       return;
     }
 
-    await showSwiftActionSheet<void>(
+    await showAppActionSheet<void>(
       context: context,
       title: widget.title,
       message: widget.subtitle,
       actions: [
         for (final entry in _options.entries)
-          SwiftActionSheetAction(
+          AppActionSheetAction(
             isDefault: widget.value == entry.key,
             onPressed: () {
               Navigator.pop(context);
@@ -781,8 +781,8 @@ class _LanguageDropdownTileState extends State<_LanguageDropdownTile> {
               entry.value,
               style: TextStyle(
                 color: widget.value == entry.key
-                    ? SwiftColors.accent(context)
-                    : SwiftColors.label(context),
+                    ? AppColors.accent(context)
+                    : AppColors.label(context),
               ),
             ),
           ),
@@ -797,20 +797,20 @@ class _LanguageDropdownTileState extends State<_LanguageDropdownTile> {
     final useWide = useWideLayout(MediaQuery.sizeOf(context));
 
     Widget buildValuePill(VoidCallback? onPressed) {
-      return SwiftPressable(
+      return AppPressable(
         onPressed: onPressed,
-        radius: SwiftRadius.pill,
+        radius: AppRadius.pill,
         pressedScale: 0.96,
-        backgroundColor: SwiftColors.fillSoft(context),
+        backgroundColor: AppColors.fillSoft(context),
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               currentLabel,
-              style: SwiftTypography.subheadline(
+              style: AppTypography.subheadline(
                 context,
-                color: SwiftColors.label(context),
+                color: AppColors.label(context),
                 weight: FontWeight.w500,
               ),
             ),
@@ -818,14 +818,14 @@ class _LanguageDropdownTileState extends State<_LanguageDropdownTile> {
             Icon(
               CupertinoIcons.chevron_up_chevron_down,
               size: 13.5,
-              color: SwiftColors.labelSecondary(context),
+              color: AppColors.labelSecondary(context),
             ),
           ],
         ),
       );
     }
 
-    return SwiftPressable(
+    return AppPressable(
       onPressed: widget.onChanged != null ? _pickLanguage : null,
       pressedScale: 0.992,
       radius: 0,
@@ -839,7 +839,7 @@ class _LanguageDropdownTileState extends State<_LanguageDropdownTile> {
               children: [
                 Text(
                   widget.title,
-                  style: SwiftTypography.body(context).copyWith(
+                  style: AppTypography.body(context).copyWith(
                     fontSize: 15.5,
                     fontWeight: FontWeight.w500,
                     height: 1.32,
@@ -849,7 +849,7 @@ class _LanguageDropdownTileState extends State<_LanguageDropdownTile> {
                   const SizedBox(height: 2),
                   Text(
                     widget.subtitle!,
-                    style: SwiftTypography.footnote(context)
+                    style: AppTypography.footnote(context)
                         .copyWith(fontSize: 12.5),
                   ),
                 ],
@@ -858,7 +858,7 @@ class _LanguageDropdownTileState extends State<_LanguageDropdownTile> {
           ),
           const SizedBox(width: 12),
           if (useWide && widget.onChanged != null)
-            SwiftGlassMenu(
+            AppGlassMenu(
               controller: _menuController,
               width: 210,
               alignment: GlassMenuAlignment.topRight,

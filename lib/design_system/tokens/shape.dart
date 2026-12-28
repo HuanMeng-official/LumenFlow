@@ -4,7 +4,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 ///
 /// 基于 Flutter 原生 RoundedSuperellipseBorder 与 ClipRSuperellipse，
 /// 替代生硬的圆弧 BorderRadius.circular。
-abstract final class SwiftShape {
+abstract final class AppShape {
   /// 构造统一半径的超椭圆边框形状。
   static RoundedSuperellipseBorder squircle(
     double radius, {
@@ -53,13 +53,13 @@ abstract final class SwiftShape {
 }
 
 /// 使用超椭圆路径裁切子组件。
-class SwiftSquircleClip extends StatelessWidget {
+class AppSquircleClip extends StatelessWidget {
   final double radius;
   final BorderRadiusGeometry? borderRadius;
   final Clip clipBehavior;
   final Widget child;
 
-  const SwiftSquircleClip({
+  const AppSquircleClip({
     super.key,
     this.radius = 12,
     this.borderRadius,

@@ -117,7 +117,7 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
     final l10n = AppLocalizations.of(context)!;
     final memory = _memory;
     final body = _isLoading
-        ? const Center(child: SwiftLoadingIndicator())
+        ? const Center(child: AppLoadingIndicator())
         : widget.roleplayMode
         ? _buildRoleplay(
             context,
@@ -139,27 +139,27 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
     }
 
     return CupertinoPageScaffold(
-      backgroundColor: SwiftColors.groupedCanvas(context),
-      navigationBar: buildSwiftNavigationBar(
+      backgroundColor: AppColors.groupedCanvas(context),
+      navigationBar: buildAppNavigationBar(
         context,
         middle: Text(
           widget.roleplayMode
               ? l10n.memoryViewerRoleplayTitle
               : l10n.memoryViewerTitle,
         ),
-        trailing: SwiftButton(
+        trailing: AppButton(
           icon: CupertinoIcons.refresh,
           iconSize: 18,
           compact: true,
-          tintColor: SwiftColors.accent(context),
+          tintColor: AppColors.accent(context),
           onPressed: _isLoading ? null : _reload,
         ),
       ),
       child: DecoratedBox(
-        decoration: SwiftColors.atmosphericDecoration(context),
+        decoration: AppColors.atmosphericDecoration(context),
         child: Builder(
           builder: (innerContext) => _isLoading
-            ? const Center(child: SwiftLoadingIndicator())
+            ? const Center(child: AppLoadingIndicator())
             : widget.roleplayMode
                 ? _buildRoleplay(
                     innerContext,
@@ -428,12 +428,12 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
       return;
     }
 
-    await showSwiftActionSheet<void>(
+    await showAppActionSheet<void>(
       context: context,
       title: l10n.growthSwitchStageTitle,
       actions: [
         for (final stage in config.stages)
-          SwiftActionSheetAction(
+          AppActionSheetAction(
             isDefault: stage.id == currentStage.id,
             label: '${stage.name}'
                 '${stage.isEnding ? ' · ${l10n.growthEndingBadge}' : ''}'
@@ -455,16 +455,16 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
     RoleplayMemory currentRoleplay,
   ) async {
     final targetConversationId = widget.conversationId;
-    final confirmed = await showSwiftAlertDialog<bool>(
+    final confirmed = await showAppAlertDialog<bool>(
       context: context,
       title: l10n.growthResetTitle,
       message: l10n.growthResetConfirm,
       actions: [
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.cancel,
           onPressed: () => Navigator.pop(context, false),
         ),
-        SwiftDialogAction(
+        AppDialogAction(
           label: l10n.confirm,
           isDestructive: true,
           onPressed: () => Navigator.pop(context, true),
@@ -1262,7 +1262,7 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
                 ),
               ),
               const SizedBox(width: 12),
-              SwiftToggle(
+              AppToggle(
                 value: roleplay.growthLocked,
                 onChanged: (value) {
                   final next = CharacterGrowthEngine.setGrowthLocked(
@@ -1283,12 +1283,12 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
             margin: const EdgeInsets.symmetric(vertical: 8),
             color: separator,
           ),
-          SwiftPressable(
+          AppPressable(
             onPressed: () => _confirmResetGrowth(context, l10n, config, roleplay),
             pressedScale: 0.985,
             radius: 8,
             enableHaptic: true,
-            hoverColor: SwiftColors.red(context).withValues(alpha: 0.08),
+            hoverColor: AppColors.red(context).withValues(alpha: 0.08),
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
             child: Row(
               children: [
@@ -1296,7 +1296,7 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
                   l10n.growthResetAction,
                   style: TextStyle(
                     fontSize: 14.5,
-                    color: SwiftColors.red(context),
+                    color: AppColors.red(context),
                     fontFamilyFallback: fallback,
                   ),
                 ),
@@ -1316,8 +1316,8 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
     final fallback = cjkFontFallbackForLocale(
       Localizations.maybeLocaleOf(context),
     );
-    return SwiftCard(
-      radius: SwiftRadius.md,
+    return AppCard(
+      radius: AppRadius.md,
       margin: const EdgeInsets.only(bottom: 12),
       padding: EdgeInsets.all(widget.embedded ? 13 : 16),
       child: Column(
@@ -1345,12 +1345,12 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
     required List<(String, String)> rows,
     required List<String> fallback,
   }) {
-    final secondary = SwiftColors.labelSecondary(context);
-    final labelColor = SwiftColors.label(context);
-    final separator = SwiftColors.hairline(context);
+    final secondary = AppColors.labelSecondary(context);
+    final labelColor = AppColors.label(context);
+    final separator = AppColors.hairline(context);
 
-    return SwiftCard(
-      radius: SwiftRadius.md,
+    return AppCard(
+      radius: AppRadius.md,
       margin: const EdgeInsets.only(bottom: 12),
       padding: EdgeInsets.symmetric(
         horizontal: widget.embedded ? 14 : 16,
@@ -1568,7 +1568,7 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
     final fallback = cjkFontFallbackForLocale(
       Localizations.maybeLocaleOf(context),
     );
-    final inGlass = SwiftGlassScope.of(context);
+    final inGlass = AppGlassScope.of(context);
 
     // 位于液态玻璃侧栏内时遵循扁平平面排版：去卡片壳，以 8 / 22 pt 留白与轻发丝分隔建立层级。
     if (inGlass) {
@@ -1583,7 +1583,7 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
                 letterSpacing: 0.1,
-                color: SwiftColors.labelSecondary(context),
+                color: AppColors.labelSecondary(context),
                 fontFamilyFallback: fallback,
               ),
             ),
@@ -1592,7 +1592,7 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
             const SizedBox(height: 16),
             Container(
               height: 0.5,
-              color: SwiftColors.hairline(context),
+              color: AppColors.hairline(context),
             ),
           ],
         ),
@@ -1616,8 +1616,8 @@ class _MemoryViewerScreenState extends State<MemoryViewerScreen> {
               ),
             ),
           ),
-          SwiftCard(
-            radius: SwiftRadius.sm,
+          AppCard(
+            radius: AppRadius.sm,
             padding: const EdgeInsets.all(14),
             child: child,
           ),

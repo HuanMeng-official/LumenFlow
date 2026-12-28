@@ -27,26 +27,26 @@ class SettingsPageScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final groupedBg = SwiftColors.groupedCanvas(context);
+    final groupedBg = AppColors.groupedCanvas(context);
 
     if (!embedded) {
       return CupertinoPageScaffold(
         backgroundColor: groupedBg,
-        navigationBar: buildSwiftNavigationBar(
+        navigationBar: buildAppNavigationBar(
           context,
           middle: Text(title),
           trailing: trailing,
           wrapTrailingInGlass: wrapTrailingInGlass,
         ),
         child: DecoratedBox(
-          decoration: SwiftColors.atmosphericDecoration(context),
+          decoration: AppColors.atmosphericDecoration(context),
           child: child,
         ),
       );
     }
 
     final inModal = ModalRoute.of(context) is PopupRoute;
-    final inGlass = SwiftGlassScope.of(context);
+    final inGlass = AppGlassScope.of(context);
     final headerHeight = inGlass ? 54.0 : 52.0;
     final mediaQuery = MediaQuery.of(context);
     final embeddedMediaQuery = mediaQuery.copyWith(
@@ -67,7 +67,7 @@ class SettingsPageScaffold extends StatelessWidget {
             : groupedBg.withValues(alpha: 0.86),
         border: Border(
           bottom: BorderSide(
-            color: SwiftColors.hairline(context),
+            color: AppColors.hairline(context),
             width: 0.5,
           ),
         ),
@@ -77,7 +77,7 @@ class SettingsPageScaffold extends StatelessWidget {
           Expanded(
             child: Text(
               embeddedTitle ?? title,
-              style: SwiftTypography.title2(context).copyWith(
+              style: AppTypography.title2(context).copyWith(
                 fontSize: inModal ? 18 : 16.5,
                 fontWeight: FontWeight.w700,
                 letterSpacing: -0.3,
@@ -113,8 +113,8 @@ class SettingsPageScaffold extends StatelessWidget {
             top: 0,
             left: 0,
             right: 0,
-            child: SwiftMaterialSurface(
-              tier: SwiftMaterialTier.regular,
+            child: AppSurface(
+              tier: AppSurfaceTier.regular,
               radius: 0,
               showBorder: false,
               colorOverride: groupedBg.withValues(alpha: 0.78),

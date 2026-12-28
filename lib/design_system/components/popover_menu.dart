@@ -6,14 +6,14 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/scheduler.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
-import '../motion/swift_haptics.dart';
-import '../tokens/swift_tokens.dart';
+import '../motion/haptics.dart';
+import '../tokens/tokens.dart';
 
 export 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
     show GlassMenuAlignment, GlassMenuController;
 
 /// SwiftUI Popover 菜单项定义。
-class SwiftPopoverItem {
+class AppPopoverItem {
   final String label;
   final String? subtitle;
   final IconData? icon;
@@ -22,7 +22,7 @@ class SwiftPopoverItem {
   final bool isDividerBefore;
   final VoidCallback onTap;
 
-  const SwiftPopoverItem({
+  const AppPopoverItem({
     required this.label,
     required this.onTap,
     this.subtitle,
@@ -38,7 +38,7 @@ class SwiftPopoverItem {
 /// [GlassQuality.premium] 下启用。由于弹出菜单/日历为瞬态单层（同时最多 1 个且关闭即销毁），
 /// 在支持 FragmentShader 的 Impeller 平台（含 Windows / macOS / iOS / Android）
 /// 直接启用 premium，确保默认即可呈现完整的原生液体剥离与回融动效。
-GlassQuality resolveSwiftMenuMorphQuality(BuildContext context) {
+GlassQuality resolveAppMenuMorphQuality(BuildContext context) {
   if (GlassAccessibilityData.of(context).reduceTransparency) {
     return GlassQuality.minimal;
   }
@@ -48,14 +48,14 @@ GlassQuality resolveSwiftMenuMorphQuality(BuildContext context) {
   return GlassQuality.standard;
 }
 
-/// 将 [SwiftPopoverItem] 列表转换为原生 [GlassMenuItem] / [GlassMenuDivider]。
-List<Widget> _buildSwiftGlassMenuItems(
+/// 将 [AppPopoverItem] 列表转换为原生 [GlassMenuItem] / [GlassMenuDivider]。
+List<Widget> _buildAppGlassMenuItems(
   BuildContext context,
-  List<SwiftPopoverItem> items,
+  List<AppPopoverItem> items,
 ) {
-  final accent = SwiftColors.accent(context);
-  final labelColor = SwiftColors.label(context);
-  final secondaryColor = SwiftColors.labelSecondary(context);
+  final accent = AppColors.accent(context);
+  final labelColor = AppColors.label(context);
+  final secondaryColor = AppColors.labelSecondary(context);
 
   final menuWidgets = <Widget>[];
   for (final item in items) {
@@ -63,7 +63,7 @@ List<Widget> _buildSwiftGlassMenuItems(
       menuWidgets.add(const GlassMenuDivider(height: 9));
     }
     final fg = item.isDestructive
-        ? SwiftColors.red(context)
+        ? AppColors.red(context)
         : (item.selected ? accent : labelColor);
     menuWidgets.add(
       GlassMenuItem(
@@ -79,12 +79,12 @@ List<Widget> _buildSwiftGlassMenuItems(
         height: (item.subtitle != null && item.subtitle!.isNotEmpty)
             ? 48.0
             : 40.0,
-        titleStyle: SwiftTypography.subheadline(
+        titleStyle: AppTypography.subheadline(
           context,
           color: fg,
           weight: item.selected ? FontWeight.w600 : FontWeight.w500,
         ),
-        subtitleStyle: SwiftTypography.caption(
+        subtitleStyle: AppTypography.caption(
           context,
           color: secondaryColor,
         ),
@@ -92,7 +92,7 @@ List<Widget> _buildSwiftGlassMenuItems(
             ? Icon(CupertinoIcons.checkmark, size: 14.5, color: accent)
             : null,
         onTap: () {
-          SwiftHaptics.selection();
+          AppHaptics.selection();
           item.onTap();
         },
       ),
@@ -108,8 +108,8 @@ List<Widget> _buildSwiftGlassMenuItems(
 /// 1. 打开首帧自动隐藏原按钮，由 Blob A 真实胶囊收缩成水滴并通过 SDF Metaball 液桥
 ///    剥离出菜单本体（零重影）；
 /// 2. 关闭时菜单回缩成水滴与 Blob A 二次融合，再无缝交接回原按钮并附带物理反冲与水平回弹。
-class SwiftGlassMenu extends StatelessWidget {
-  final List<SwiftPopoverItem> items;
+class AppGlassMenu extends StatelessWidget {
+  final List<AppPopoverItem> items;
   final Widget Function(BuildContext context, VoidCallback toggleMenu)
       triggerBuilder;
   final double width;
@@ -117,7 +117,7 @@ class SwiftGlassMenu extends StatelessWidget {
   final bool useRootOverlay;
   final GlassMenuController? controller;
 
-  const SwiftGlassMenu({
+  const AppGlassMenu({
     super.key,
     required this.items,
     required this.triggerBuilder,
@@ -129,10 +129,10 @@ class SwiftGlassMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = SwiftColors.isDark(context);
+    final isDark = AppColors.isDark(context);
     final reduceTransparency =
         GlassAccessibilityData.of(context).reduceTransparency;
-    final quality = resolveSwiftMenuMorphQuality(context);
+    final quality = resolveAppMenuMorphQuality(context);
 
     return GlassMenu(
       controller: controller,
@@ -146,11 +146,11 @@ class SwiftGlassMenu extends StatelessWidget {
       autoAdjustToScreen: true,
       useRootOverlay: useRootOverlay,
       opaqueColor:
-          reduceTransparency ? SwiftColors.elevatedOpaque(context) : null,
+          reduceTransparency ? AppColors.elevatedOpaque(context) : null,
       selectionColor: isDark
           ? const Color(0x28FFFFFF)
           : const Color(0x16000000),
-      items: _buildSwiftGlassMenuItems(context, items),
+      items: _buildAppGlassMenuItems(context, items),
       triggerBuilder: triggerBuilder,
     );
   }
@@ -162,9 +162,9 @@ class SwiftGlassMenu extends StatelessWidget {
 ///    关闭时水滴原路回融进锚点并带物理反冲；
 /// 2. 自带 iOS 27 滑动高亮胶囊、触碰镜面光晕、果冻拉扯与 Esc 快捷关闭；
 /// 3. 通过独立 [OverlayEntry] 承载，点击菜单项弹出新弹窗时绝不发生路由栈冲突。
-Future<void> showSwiftPopoverMenu({
+Future<void> showAppPopoverMenu({
   required BuildContext anchorContext,
-  required List<SwiftPopoverItem> items,
+  required List<AppPopoverItem> items,
   double width = 240,
   bool alignRight = false,
   bool preferAbove = false,
@@ -206,7 +206,7 @@ Future<void> showSwiftPopoverMenu({
   }
 
   entry = OverlayEntry(
-    builder: (overlayContext) => _SwiftGlassMenuHost(
+    builder: (overlayContext) => _AppGlassMenuHost(
       anchorRect: offset & anchorSize,
       width: width,
       alignment: alignment,
@@ -219,14 +219,14 @@ Future<void> showSwiftPopoverMenu({
   return completer.future;
 }
 
-class _SwiftGlassMenuHost extends StatefulWidget {
+class _AppGlassMenuHost extends StatefulWidget {
   final Rect anchorRect;
   final double width;
   final GlassMenuAlignment alignment;
-  final List<SwiftPopoverItem> items;
+  final List<AppPopoverItem> items;
   final VoidCallback onFinished;
 
-  const _SwiftGlassMenuHost({
+  const _AppGlassMenuHost({
     required this.anchorRect,
     required this.width,
     required this.alignment,
@@ -235,10 +235,10 @@ class _SwiftGlassMenuHost extends StatefulWidget {
   });
 
   @override
-  State<_SwiftGlassMenuHost> createState() => _SwiftGlassMenuHostState();
+  State<_AppGlassMenuHost> createState() => _AppGlassMenuHostState();
 }
 
-class _SwiftGlassMenuHostState extends State<_SwiftGlassMenuHost>
+class _AppGlassMenuHostState extends State<_AppGlassMenuHost>
     with SingleTickerProviderStateMixin {
   final GlassMenuController _controller = GlassMenuController();
   late final Ticker _closeWatcher;
@@ -298,11 +298,11 @@ class _SwiftGlassMenuHostState extends State<_SwiftGlassMenuHost>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = SwiftColors.isDark(context);
+    final isDark = AppColors.isDark(context);
     final reduceTransparency =
         GlassAccessibilityData.of(context).reduceTransparency;
-    final quality = resolveSwiftMenuMorphQuality(context);
-    final menuWidgets = _buildSwiftGlassMenuItems(context, widget.items);
+    final quality = resolveAppMenuMorphQuality(context);
+    final menuWidgets = _buildAppGlassMenuItems(context, widget.items);
 
     final anchorWidth = widget.anchorRect.width.clamp(32.0, widget.width);
     final anchorHeight = widget.anchorRect.height.clamp(32.0, 56.0);
@@ -343,7 +343,7 @@ class _SwiftGlassMenuHostState extends State<_SwiftGlassMenuHost>
             menuPadding: const EdgeInsets.all(12),
             autoAdjustToScreen: true,
             opaqueColor:
-                reduceTransparency ? SwiftColors.elevatedOpaque(context) : null,
+                reduceTransparency ? AppColors.elevatedOpaque(context) : null,
             selectionColor: isDark
                 ? const Color(0x28FFFFFF)
                 : const Color(0x16000000),

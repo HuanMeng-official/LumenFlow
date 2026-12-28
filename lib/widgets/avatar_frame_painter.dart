@@ -2,8 +2,8 @@ import 'dart:math' as math;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 
-import '../design_system/motion/swift_spring.dart';
-import '../design_system/tokens/swift_tokens.dart';
+import '../design_system/motion/spring.dart';
+import '../design_system/tokens/tokens.dart';
 import '../models/avatar_frame.dart';
 
 /// 为任意圆形头像叠加纯 Flutter 矢量动态头像框。
@@ -77,7 +77,7 @@ class _AvatarFrameDecorationState extends State<AvatarFrameDecoration>
     final shouldAnimate =
         widget.frame.isAnimated &&
         widget.animate &&
-        !SwiftMotion.reduced(context);
+        !AppMotion.reduced(context);
     _syncController(shouldAnimate);
   }
 
@@ -87,7 +87,7 @@ class _AvatarFrameDecorationState extends State<AvatarFrameDecoration>
     final shouldAnimate =
         widget.frame.isAnimated &&
         widget.animate &&
-        !SwiftMotion.reduced(context);
+        !AppMotion.reduced(context);
     _syncController(shouldAnimate);
   }
 
@@ -107,8 +107,8 @@ class _AvatarFrameDecorationState extends State<AvatarFrameDecoration>
       );
     }
 
-    final isDark = SwiftColors.isDark(context);
-    final accent = SwiftColors.accent(context);
+    final isDark = AppColors.isDark(context);
+    final accent = AppColors.accent(context);
     final size = widget.size;
     /*
      * 头像内缩留出精致的环状边框与微隙，外层总尺寸仍精确保持 size × size，
