@@ -3834,4 +3834,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get webSearchEngineBochaName => 'Bocha';
+
+  @override
+  String get exportData => 'データをエクスポート';
+
+  @override
+  String get exportDataDesc => '完全バックアップまたはアプリ設定をエクスポート';
+
+  @override
+  String get importData => 'データをインポート';
+
+  @override
+  String get importDataDesc => '完全バックアップから復元または設定をインポート';
 }

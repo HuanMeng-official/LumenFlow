@@ -389,7 +389,10 @@ class _StudioWorldInfoTabState extends State<StudioWorldInfoTab> {
         bytes: utf8.encode(jsonText),
       );
       if (result.isCancelled || !mounted) return;
-      await _showDialog(l10n.presetExportSuccess, result.filePath);
+      await _showDialog(
+        l10n.presetExportSuccess,
+        result.formatSavedMessage(l10n),
+      );
     } catch (e) {
       await _showDialog(l10n.error, e.toString());
     }

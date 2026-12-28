@@ -1902,5 +1902,9 @@
   "aiResponseCompletedNotification": "智械答文已畢",
   "webSearchEngineBaiduName": "百度",
   "webSearchEngineSogouName": "搜狗",
-  "webSearchEngineBochaName": "博查 (Bocha)"
+  "webSearchEngineBochaName": "博查 (Bocha)",
+  "exportData": "匯出卷帙",
+  "exportDataDesc": "匯出完整備份或應用設置",
+  "importData": "匯入卷帙",
+  "importDataDesc": "自完整備份復原或匯入設置"
 }

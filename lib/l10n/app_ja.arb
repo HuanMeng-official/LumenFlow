@@ -1902,5 +1902,9 @@
   "aiResponseCompletedNotification": "AI の応答が完了しました",
   "webSearchEngineBaiduName": "Baidu",
   "webSearchEngineSogouName": "Sogou",
-  "webSearchEngineBochaName": "Bocha"
+  "webSearchEngineBochaName": "Bocha",
+  "exportData": "データをエクスポート",
+  "exportDataDesc": "完全バックアップまたはアプリ設定をエクスポート",
+  "importData": "データをインポート",
+  "importDataDesc": "完全バックアップから復元または設定をインポート"
 }

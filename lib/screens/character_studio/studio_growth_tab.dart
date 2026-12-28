@@ -197,7 +197,7 @@ class _StudioGrowthTabState extends State<StudioGrowthTab> {
       await showAppAlertDialog<void>(
         context: context,
         title: l10n.presetExportSuccess,
-        message: result.filePath,
+        message: result.formatSavedMessage(l10n),
         actions: [
           AppDialogAction(
             label: l10n.ok,

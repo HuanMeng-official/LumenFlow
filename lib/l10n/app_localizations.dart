@@ -7279,6 +7279,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bocha'**
   String get webSearchEngineBochaName;
+
+  /// No description provided for @exportData.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Data'**
+  String get exportData;
+
+  /// No description provided for @exportDataDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Export a full backup or app settings'**
+  String get exportDataDesc;
+
+  /// No description provided for @importData.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Data'**
+  String get importData;
+
+  /// No description provided for @importDataDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from a full backup or import settings'**
+  String get importDataDesc;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -602,7 +602,10 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
         bytes: bytes,
       );
       if (result.isCancelled || !mounted) return;
-      await _showAlert(l10n.presetExportSuccess, result.filePath);
+      await _showAlert(
+        l10n.presetExportSuccess,
+        result.formatSavedMessage(l10n),
+      );
     } catch (e) {
       if (mounted) {
         await _showAlert(l10n.studioExportFailedTitle, e.toString());
@@ -637,7 +640,10 @@ class _CharacterStudioScreenState extends State<CharacterStudioScreen> {
         bytes: utf8.encode(content),
       );
       if (result.isCancelled || !mounted) return;
-      await _showAlert(l10n.presetExportSuccess, result.filePath);
+      await _showAlert(
+        l10n.presetExportSuccess,
+        result.formatSavedMessage(l10n),
+      );
     } catch (e) {
       if (mounted) {
         await _showAlert(l10n.studioExportFailedTitle, e.toString());

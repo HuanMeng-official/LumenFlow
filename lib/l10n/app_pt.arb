@@ -2011,5 +2011,9 @@
   "aiResponseCompletedNotification": "Resposta da IA concluída",
   "webSearchEngineBaiduName": "Baidu",
   "webSearchEngineSogouName": "Sogou",
-  "webSearchEngineBochaName": "Bocha"
+  "webSearchEngineBochaName": "Bocha",
+  "exportData": "Exportar dados",
+  "exportDataDesc": "Exportar backup completo ou configurações do aplicativo",
+  "importData": "Importar dados",
+  "importDataDesc": "Restaurar de um backup completo ou importar configurações"
 }

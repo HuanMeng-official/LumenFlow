@@ -1902,5 +1902,9 @@
   "aiResponseCompletedNotification": "AI 응답이 완료되었습니다",
   "webSearchEngineBaiduName": "Baidu",
   "webSearchEngineSogouName": "Sogou",
-  "webSearchEngineBochaName": "Bocha"
+  "webSearchEngineBochaName": "Bocha",
+  "exportData": "데이터 내보내기",
+  "exportDataDesc": "전체 백업 또는 앱 설정 내보내기",
+  "importData": "데이터 가져오기",
+  "importDataDesc": "전체 백업 복원 또는 앱 설정 가져오기"
 }

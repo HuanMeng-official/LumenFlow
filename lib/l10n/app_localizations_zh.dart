@@ -3834,4 +3834,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get webSearchEngineBochaName => '博查 (Bocha)';
+
+  @override
+  String get exportData => '导出数据';
+
+  @override
+  String get exportDataDesc => '导出完整数据备份或应用设置';
+
+  @override
+  String get importData => '导入数据';
+
+  @override
+  String get importDataDesc => '从完整备份恢复或导入应用设置';
 }

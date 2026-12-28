@@ -2011,5 +2011,9 @@
   "aiResponseCompletedNotification": "اكتمل رد الذكاء الاصطناعي",
   "webSearchEngineBaiduName": "Baidu",
   "webSearchEngineSogouName": "Sogou",
-  "webSearchEngineBochaName": "Bocha"
+  "webSearchEngineBochaName": "Bocha",
+  "exportData": "تصدير البيانات",
+  "exportDataDesc": "تصدير نسخة احتياطية كاملة أو إعدادات التطبيق",
+  "importData": "استيراد البيانات",
+  "importDataDesc": "الاستعادة من نسخة احتياطية كاملة أو استيراد الإعدادات"
 }

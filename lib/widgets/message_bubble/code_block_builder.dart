@@ -256,7 +256,10 @@ class _CodeBlockWithCopyButtonState extends State<_CodeBlockWithCopyButton> {
         bytes: utf8.encode(widget.codeContent),
       );
       if (result.isCancelled || !mounted) return;
-      _showActionAlert(l10n.downloadCodeSuccess, result.filePath);
+      _showActionAlert(
+        l10n.downloadCodeSuccess,
+        result.formatSavedMessage(l10n),
+      );
     } catch (error) {
       if (mounted) {
         _showActionAlert(l10n.downloadCodeFailed, error.toString());

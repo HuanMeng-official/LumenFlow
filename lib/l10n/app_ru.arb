@@ -2011,5 +2011,9 @@
   "aiResponseCompletedNotification": "Ответ ИИ завершён",
   "webSearchEngineBaiduName": "Baidu",
   "webSearchEngineSogouName": "Sogou",
-  "webSearchEngineBochaName": "Bocha"
+  "webSearchEngineBochaName": "Bocha",
+  "exportData": "Экспорт данных",
+  "exportDataDesc": "Экспорт полной резервной копии или настроек приложения",
+  "importData": "Импорт данных",
+  "importDataDesc": "Восстановление из полной резервной копии или импорт настроек"
 }

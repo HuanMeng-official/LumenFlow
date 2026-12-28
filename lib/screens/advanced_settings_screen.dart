@@ -302,7 +302,7 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
       if (mounted) {
         final String content;
         if (result.locationType == 'saved') {
-          content = l10n.exportSaved;
+          content = result.formatSavedMessage(l10n);
         } else {
           final String locationName;
           switch (result.locationType) {
@@ -492,7 +492,7 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
       if (mounted) {
         final String content;
         if (result.locationType == 'saved') {
-          content = l10n.exportSaved;
+          content = result.formatSavedMessage(l10n);
         } else {
           final String locationName;
           switch (result.locationType) {
@@ -653,6 +653,72 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
     }
   }
 
+  Future<void> _showExportDataSheet() async {
+    if (_isExportingFullBackup ||
+        _isRestoringFullBackup ||
+        _isSettingsArchiveBusy) {
+      return;
+    }
+    final l10n = AppLocalizations.of(context)!;
+    final choice = await showAppActionSheet<_DataTransferScope>(
+      context: context,
+      title: l10n.exportData,
+      message: l10n.exportFullBackupDesc,
+      actions: [
+        AppActionSheetAction(
+          label: l10n.exportFullBackup,
+          onPressed: () =>
+              Navigator.pop(context, _DataTransferScope.fullBackup),
+        ),
+        AppActionSheetAction(
+          label: l10n.exportSettings,
+          onPressed: () => Navigator.pop(context, _DataTransferScope.settings),
+        ),
+      ],
+      cancelLabel: l10n.cancel,
+    );
+    if (!mounted || choice == null) return;
+    switch (choice) {
+      case _DataTransferScope.fullBackup:
+        await _exportFullBackup();
+      case _DataTransferScope.settings:
+        await _exportSettings();
+    }
+  }
+
+  Future<void> _showImportDataSheet() async {
+    if (_isExportingFullBackup ||
+        _isRestoringFullBackup ||
+        _isSettingsArchiveBusy) {
+      return;
+    }
+    final l10n = AppLocalizations.of(context)!;
+    final choice = await showAppActionSheet<_DataTransferScope>(
+      context: context,
+      title: l10n.importData,
+      message: l10n.importFullBackupDesc,
+      actions: [
+        AppActionSheetAction(
+          label: l10n.importFullBackup,
+          onPressed: () =>
+              Navigator.pop(context, _DataTransferScope.fullBackup),
+        ),
+        AppActionSheetAction(
+          label: l10n.importSettings,
+          onPressed: () => Navigator.pop(context, _DataTransferScope.settings),
+        ),
+      ],
+      cancelLabel: l10n.cancel,
+    );
+    if (!mounted || choice == null) return;
+    switch (choice) {
+      case _DataTransferScope.fullBackup:
+        await _importFullBackup();
+      case _DataTransferScope.settings:
+        await _importSettings();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -693,30 +759,20 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
             title: l10n.dataManagement,
             children: [
               SettingsActionTile(
-                icon: CupertinoIcons.archivebox,
-                title: l10n.exportFullBackup,
+                icon: CupertinoIcons.arrow_down_doc,
+                title: l10n.exportData,
                 subtitle: _isExportingFullBackup
                     ? l10n.fullBackupInProgress
-                    : l10n.exportFullBackupDesc,
-                onTap: _exportFullBackup,
-              ),
-              SettingsActionTile(
-                icon: CupertinoIcons.arrow_counterclockwise_circle,
-                title: l10n.importFullBackup,
-                subtitle: _isRestoringFullBackup
-                    ? l10n.fullBackupRestoring
-                    : l10n.importFullBackupDesc,
-                onTap: _importFullBackup,
-              ),
-              SettingsActionTile(
-                icon: CupertinoIcons.arrow_down_doc,
-                title: l10n.exportSettings,
-                onTap: _exportSettings,
+                    : l10n.exportDataDesc,
+                onTap: _showExportDataSheet,
               ),
               SettingsActionTile(
                 icon: CupertinoIcons.arrow_up_doc,
-                title: l10n.importSettings,
-                onTap: _importSettings,
+                title: l10n.importData,
+                subtitle: _isRestoringFullBackup
+                    ? l10n.fullBackupRestoring
+                    : l10n.importDataDesc,
+                onTap: _showImportDataSheet,
               ),
             ],
           ),
@@ -741,6 +797,8 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
     );
   }
 }
+
+enum _DataTransferScope { fullBackup, settings }
 
 class _SetPassphraseDialogBody extends StatefulWidget {
   const _SetPassphraseDialogBody({

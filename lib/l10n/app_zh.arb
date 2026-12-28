@@ -2002,5 +2002,9 @@
   "aiResponseCompletedNotification": "AI 回复已完成",
   "webSearchEngineBaiduName": "百度",
   "webSearchEngineSogouName": "搜狗",
-  "webSearchEngineBochaName": "博查 (Bocha)"
+  "webSearchEngineBochaName": "博查 (Bocha)",
+  "exportData": "导出数据",
+  "exportDataDesc": "导出完整数据备份或应用设置",
+  "importData": "导入数据",
+  "importDataDesc": "从完整备份恢复或导入应用设置"
 }

@@ -4,6 +4,7 @@ import '../../design_system/design_system.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/conversation.dart';
 import '../../services/conversation_service.dart';
+import '../../utils/file_save_utils.dart';
 
 /// 弹出导出格式选择表单，并在用户选择后执行导出与保存提示。
 void showChatExportFormatSheet({
@@ -144,7 +145,10 @@ Future<void> exportChatConversation({
     if (context.mounted) {
       final String content;
       if (locationType == 'saved') {
-        content = l10n.exportSaved;
+        content = SaveExportResult(
+          filePath: filePath,
+          locationType: locationType,
+        ).formatSavedMessage(l10n);
       } else {
         String locationName;
         switch (locationType) {

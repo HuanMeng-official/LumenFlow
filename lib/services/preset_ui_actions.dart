@@ -292,7 +292,7 @@ class PresetUiActions {
           await showMessage(
             context,
             title: l10n.presetExportSuccess,
-            message: result.filePath,
+            message: result.formatSavedMessage(l10n),
           );
         }
         return;
@@ -320,7 +320,7 @@ class PresetUiActions {
         await showMessage(
           context,
           title: l10n.presetExportSuccess,
-          message: result.filePath,
+          message: result.formatSavedMessage(l10n),
         );
       }
     } catch (error) {

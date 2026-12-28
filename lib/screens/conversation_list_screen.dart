@@ -11,6 +11,7 @@ import '../models/conversation.dart';
 import '../services/conversation_service.dart';
 import '../services/preset_repository.dart';
 import '../utils/app_theme.dart';
+import '../utils/file_save_utils.dart';
 import '../utils/import_file_picker.dart';
 import '../utils/lumenflow_error_messages.dart';
 import '../utils/platform_utils.dart';
@@ -1303,7 +1304,10 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
       if (mounted) {
         final String content;
         if (locationType == 'saved') {
-          content = l10n.exportSaved;
+          content = SaveExportResult(
+            filePath: filePath,
+            locationType: locationType,
+          ).formatSavedMessage(l10n);
         } else {
           // 根据位置类型获取本地化的目录名称
           String locationName;

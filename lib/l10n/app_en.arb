@@ -2032,5 +2032,9 @@
   "aiResponseCompletedNotification": "AI response completed",
   "webSearchEngineBaiduName": "Baidu",
   "webSearchEngineSogouName": "Sogou",
-  "webSearchEngineBochaName": "Bocha"
+  "webSearchEngineBochaName": "Bocha",
+  "exportData": "Export Data",
+  "exportDataDesc": "Export a full backup or app settings",
+  "importData": "Import Data",
+  "importDataDesc": "Restore from a full backup or import settings"
 }

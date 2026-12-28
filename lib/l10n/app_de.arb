@@ -2011,5 +2011,9 @@
   "aiResponseCompletedNotification": "KI-Antwort abgeschlossen",
   "webSearchEngineBaiduName": "Baidu",
   "webSearchEngineSogouName": "Sogou",
-  "webSearchEngineBochaName": "Bocha"
+  "webSearchEngineBochaName": "Bocha",
+  "exportData": "Daten exportieren",
+  "exportDataDesc": "Vollständiges Backup oder App-Einstellungen exportieren",
+  "importData": "Daten importieren",
+  "importDataDesc": "Aus vollständigem Backup wiederherstellen oder Einstellungen importieren"
 }

@@ -3834,4 +3834,16 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get webSearchEngineBochaName => 'Bocha';
+
+  @override
+  String get exportData => '데이터 내보내기';
+
+  @override
+  String get exportDataDesc => '전체 백업 또는 앱 설정 내보내기';
+
+  @override
+  String get importData => '데이터 가져오기';
+
+  @override
+  String get importDataDesc => '전체 백업 복원 또는 앱 설정 가져오기';
 }

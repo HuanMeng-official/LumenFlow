@@ -3834,4 +3834,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get webSearchEngineBochaName => 'Bocha';
+
+  @override
+  String get exportData => 'Экспорт данных';
+
+  @override
+  String get exportDataDesc => 'Экспорт полной резервной копии или настроек приложения';
+
+  @override
+  String get importData => 'Импорт данных';
+
+  @override
+  String get importDataDesc => 'Восстановление из полной резервной копии или импорт настроек';
 }
