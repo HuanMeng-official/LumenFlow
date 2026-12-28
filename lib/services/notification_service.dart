@@ -101,6 +101,7 @@ class NotificationService {
   Future<void> showAIResponseCompleted(
     String content, {
     String? conversationTitle,
+    String fallbackPreview = 'AI response completed',
   }) async {
     if (!_isInitialized) {
       return;
@@ -114,7 +115,7 @@ class NotificationService {
     // 获取内容预览（按 Unicode 码点截断最多 100 字，避免截断 Emoji 代理对）
     String preview = content.trim();
     if (preview.isEmpty) {
-      preview = 'AI 回复已完成';
+      preview = fallbackPreview;
     } else if (preview.runes.length > 100) {
       preview = '${String.fromCharCodes(preview.runes.take(97))}...';
     }

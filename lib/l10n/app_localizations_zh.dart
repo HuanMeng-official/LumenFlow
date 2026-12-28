@@ -3771,4 +3771,67 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get voiceTestTtsSupertonicFallbackHint => 'Supertonic 3 不支持中文，已自动切换英文示例试听；如需中文朗读请下载 Matcha ZH/EN';
+
+  @override
+  String get exportNoConversationAvailable => '当前暂无可导出的对话';
+
+  @override
+  String get exportBackupDataEmpty => '备份数据为空，无法导出';
+
+  @override
+  String get exportSettingsDataEmpty => '设置数据为空，无法导出';
+
+  @override
+  String exportUnsupportedFormat(String format) {
+    return '不支持的导出格式：$format';
+  }
+
+  @override
+  String get exportAttachmentNotFound => '文件未找到';
+
+  @override
+  String get exportImageTooLargeOmitted => '图片文件过大，已省略预览';
+
+  @override
+  String get exportImageLoadFailed => '图片加载失败';
+
+  @override
+  String get exportContentPreviewFailed => '内容预览失败';
+
+  @override
+  String get exportDocumentFile => '文档文件';
+
+  @override
+  String exportTypedFile(String type) {
+    return '$type文件';
+  }
+
+  @override
+  String get exportFileReadFailed => '文件读取失败';
+
+  @override
+  String get apiEmptyResponseError => 'API 未返回任何响应内容';
+
+  @override
+  String get mcpDiscoveringTools => '正在发现 MCP 工具...';
+
+  @override
+  String mcpPartialConnectionFailure(String errors) {
+    return '部分 MCP 服务器连接失败：$errors';
+  }
+
+  @override
+  String get mcpNoAvailableTools => 'MCP 服务器没有可用工具';
+
+  @override
+  String get aiResponseCompletedNotification => 'AI 回复已完成';
+
+  @override
+  String get webSearchEngineBaiduName => '百度';
+
+  @override
+  String get webSearchEngineSogouName => '搜狗';
+
+  @override
+  String get webSearchEngineBochaName => '博查 (Bocha)';
 }

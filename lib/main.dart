@@ -231,7 +231,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         final brightness = appBrightness.value;
         final accent = appAccentColor.value;
         return CupertinoApp(
-          title: '流光',
+          onGenerateTitle: (context) =>
+              AppLocalizations.of(context)?.appTitle ?? 'LumenFlow',
           localizationsDelegates: const [
             AppLocalizations.delegate,
 

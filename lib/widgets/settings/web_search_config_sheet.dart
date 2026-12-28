@@ -113,15 +113,13 @@ class _WebSearchConfigContentState extends State<_WebSearchConfigContent> {
   }
 
   String _engineTitle(AppLocalizations l10n, WebSearchEngineType engine) {
-    final isChinese =
-        l10n.localeName == 'zh' || l10n.localeName == 'lzh';
     switch (engine) {
       case WebSearchEngineType.baidu:
-        return isChinese ? '百度' : 'Baidu';
+        return l10n.webSearchEngineBaiduName;
       case WebSearchEngineType.sogou:
-        return isChinese ? '搜狗' : 'Sogou';
+        return l10n.webSearchEngineSogouName;
       case WebSearchEngineType.bocha:
-        return isChinese ? '博查 (Bocha)' : 'Bocha';
+        return l10n.webSearchEngineBochaName;
       default:
         return engine.displayName;
     }

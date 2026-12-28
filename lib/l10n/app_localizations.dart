@@ -7165,6 +7165,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Supertonic 3 does not support Chinese; previewing in English. Download Matcha ZH/EN for Chinese speech.'**
   String get voiceTestTtsSupertonicFallbackHint;
+
+  /// No description provided for @exportNoConversationAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No conversation available to export'**
+  String get exportNoConversationAvailable;
+
+  /// No description provided for @exportBackupDataEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup data is empty and cannot be exported'**
+  String get exportBackupDataEmpty;
+
+  /// No description provided for @exportSettingsDataEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings data is empty and cannot be exported'**
+  String get exportSettingsDataEmpty;
+
+  /// No description provided for @exportUnsupportedFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsupported export format: {format}'**
+  String exportUnsupportedFormat(String format);
+
+  /// No description provided for @exportAttachmentNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'File not found'**
+  String get exportAttachmentNotFound;
+
+  /// No description provided for @exportImageTooLargeOmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Image is too large; preview omitted'**
+  String get exportImageTooLargeOmitted;
+
+  /// No description provided for @exportImageLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load image'**
+  String get exportImageLoadFailed;
+
+  /// No description provided for @exportContentPreviewFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to preview content'**
+  String get exportContentPreviewFailed;
+
+  /// No description provided for @exportDocumentFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Document file'**
+  String get exportDocumentFile;
+
+  /// No description provided for @exportTypedFile.
+  ///
+  /// In en, this message translates to:
+  /// **'{type} file'**
+  String exportTypedFile(String type);
+
+  /// No description provided for @exportFileReadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to read file'**
+  String get exportFileReadFailed;
+
+  /// No description provided for @apiEmptyResponseError.
+  ///
+  /// In en, this message translates to:
+  /// **'The API returned no response content'**
+  String get apiEmptyResponseError;
+
+  /// No description provided for @mcpDiscoveringTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Discovering MCP tools...'**
+  String get mcpDiscoveringTools;
+
+  /// No description provided for @mcpPartialConnectionFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Some MCP servers failed to connect: {errors}'**
+  String mcpPartialConnectionFailure(String errors);
+
+  /// No description provided for @mcpNoAvailableTools.
+  ///
+  /// In en, this message translates to:
+  /// **'No tools available on MCP servers'**
+  String get mcpNoAvailableTools;
+
+  /// No description provided for @aiResponseCompletedNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'AI response completed'**
+  String get aiResponseCompletedNotification;
+
+  /// No description provided for @webSearchEngineBaiduName.
+  ///
+  /// In en, this message translates to:
+  /// **'Baidu'**
+  String get webSearchEngineBaiduName;
+
+  /// No description provided for @webSearchEngineSogouName.
+  ///
+  /// In en, this message translates to:
+  /// **'Sogou'**
+  String get webSearchEngineSogouName;
+
+  /// No description provided for @webSearchEngineBochaName.
+  ///
+  /// In en, this message translates to:
+  /// **'Bocha'**
+  String get webSearchEngineBochaName;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

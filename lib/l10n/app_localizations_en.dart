@@ -3771,4 +3771,67 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get voiceTestTtsSupertonicFallbackHint => 'Supertonic 3 does not support Chinese; previewing in English. Download Matcha ZH/EN for Chinese speech.';
+
+  @override
+  String get exportNoConversationAvailable => 'No conversation available to export';
+
+  @override
+  String get exportBackupDataEmpty => 'Backup data is empty and cannot be exported';
+
+  @override
+  String get exportSettingsDataEmpty => 'Settings data is empty and cannot be exported';
+
+  @override
+  String exportUnsupportedFormat(String format) {
+    return 'Unsupported export format: $format';
+  }
+
+  @override
+  String get exportAttachmentNotFound => 'File not found';
+
+  @override
+  String get exportImageTooLargeOmitted => 'Image is too large; preview omitted';
+
+  @override
+  String get exportImageLoadFailed => 'Failed to load image';
+
+  @override
+  String get exportContentPreviewFailed => 'Failed to preview content';
+
+  @override
+  String get exportDocumentFile => 'Document file';
+
+  @override
+  String exportTypedFile(String type) {
+    return '$type file';
+  }
+
+  @override
+  String get exportFileReadFailed => 'Failed to read file';
+
+  @override
+  String get apiEmptyResponseError => 'The API returned no response content';
+
+  @override
+  String get mcpDiscoveringTools => 'Discovering MCP tools...';
+
+  @override
+  String mcpPartialConnectionFailure(String errors) {
+    return 'Some MCP servers failed to connect: $errors';
+  }
+
+  @override
+  String get mcpNoAvailableTools => 'No tools available on MCP servers';
+
+  @override
+  String get aiResponseCompletedNotification => 'AI response completed';
+
+  @override
+  String get webSearchEngineBaiduName => 'Baidu';
+
+  @override
+  String get webSearchEngineSogouName => 'Sogou';
+
+  @override
+  String get webSearchEngineBochaName => 'Bocha';
 }

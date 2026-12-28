@@ -3771,4 +3771,67 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get voiceTestTtsSupertonicFallbackHint => 'Supertonic 3 は中国語非対応のため英語で試聴します。中国語読み上げには Matcha ZH/EN をご利用ください。';
+
+  @override
+  String get exportNoConversationAvailable => 'エクスポート可能な会話がありません';
+
+  @override
+  String get exportBackupDataEmpty => 'バックアップデータが空のためエクスポートできません';
+
+  @override
+  String get exportSettingsDataEmpty => '設定データが空のためエクスポートできません';
+
+  @override
+  String exportUnsupportedFormat(String format) {
+    return '未対応のエクスポート形式です: $format';
+  }
+
+  @override
+  String get exportAttachmentNotFound => 'ファイルが見つかりません';
+
+  @override
+  String get exportImageTooLargeOmitted => '画像が大きすぎるためプレビューを省略しました';
+
+  @override
+  String get exportImageLoadFailed => '画像の読み込みに失敗しました';
+
+  @override
+  String get exportContentPreviewFailed => 'コンテンツのプレビューに失敗しました';
+
+  @override
+  String get exportDocumentFile => 'ドキュメントファイル';
+
+  @override
+  String exportTypedFile(String type) {
+    return '$typeファイル';
+  }
+
+  @override
+  String get exportFileReadFailed => 'ファイルの読み込みに失敗しました';
+
+  @override
+  String get apiEmptyResponseError => 'API から応答が返されませんでした';
+
+  @override
+  String get mcpDiscoveringTools => 'MCP ツールを検出中...';
+
+  @override
+  String mcpPartialConnectionFailure(String errors) {
+    return '一部の MCP サーバーへの接続に失敗しました: $errors';
+  }
+
+  @override
+  String get mcpNoAvailableTools => 'MCP サーバーに利用可能なツールがありません';
+
+  @override
+  String get aiResponseCompletedNotification => 'AI の応答が完了しました';
+
+  @override
+  String get webSearchEngineBaiduName => 'Baidu';
+
+  @override
+  String get webSearchEngineSogouName => 'Sogou';
+
+  @override
+  String get webSearchEngineBochaName => 'Bocha';
 }

@@ -665,7 +665,7 @@ class AIService {
       if (supportsTools) {
         final servers = await _settingsService.getMcpServers();
         if (servers.any((server) => server.enabled)) {
-          yield {'type': 'tool_status', 'message': '正在发现 MCP 工具...'};
+          yield {'type': 'tool_status', 'message': l10n.mcpDiscoveringTools};
         }
 
         final manager = await raceWithCancellation(
@@ -675,10 +675,12 @@ class AIService {
         if (manager != null && manager.errors.isNotEmpty) {
           yield {
             'type': 'tool_status',
-            'message': '部分 MCP 服务器连接失败: ${manager.errors.values.join('; ')}',
+            'message': l10n.mcpPartialConnectionFailure(
+              manager.errors.values.join('; '),
+            ),
           };
         } else if (manager != null && manager.tools.isEmpty) {
-          yield {'type': 'tool_status', 'message': 'MCP 服务器没有可用工具'};
+          yield {'type': 'tool_status', 'message': l10n.mcpNoAvailableTools};
         }
 
         final calculatorEnabled = await _settingsService

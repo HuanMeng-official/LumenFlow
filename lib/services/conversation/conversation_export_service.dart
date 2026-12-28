@@ -405,7 +405,7 @@ class ConversationExportService {
         conversationFileName = 'conversation.json';
         break;
       default:
-        throw Exception('不支持的导出格式: $format');
+        throw Exception(l10n.exportUnsupportedFormat(format));
     }
 
     final conversationBytes = utf8.encode(conversationContent);
@@ -688,7 +688,7 @@ class ConversationExportService {
                   style: pw.TextStyle(fontSize: 11, color: PdfColors.grey),
                 ),
                 pw.Text(
-                  '文件未找到',
+                  l10n.exportAttachmentNotFound,
                   style: pw.TextStyle(fontSize: 10, color: PdfColors.red),
                 ),
               ],
@@ -705,7 +705,11 @@ class ConversationExportService {
           const maxPdfImageBytes = 25 * 1024 * 1024;
           if (file.lengthSync() > maxPdfImageBytes) {
             attachmentWidgets.add(
-              _buildFileInfoWidget(attachment, l10n, '图片文件过大，已省略预览'),
+              _buildFileInfoWidget(
+                attachment,
+                l10n,
+                l10n.exportImageTooLargeOmitted,
+              ),
             );
             continue;
           }
@@ -736,7 +740,7 @@ class ConversationExportService {
             );
           } catch (_) {
             attachmentWidgets.add(
-              _buildFileInfoWidget(attachment, l10n, '图片加载失败'),
+              _buildFileInfoWidget(attachment, l10n, l10n.exportImageLoadFailed),
             );
           }
         } else if (attachment.type == AttachmentType.document) {
@@ -797,12 +801,16 @@ class ConversationExportService {
               );
             } catch (_) {
               attachmentWidgets.add(
-                _buildFileInfoWidget(attachment, l10n, '内容预览失败'),
+                _buildFileInfoWidget(
+                  attachment,
+                  l10n,
+                  l10n.exportContentPreviewFailed,
+                ),
               );
             }
           } else {
             attachmentWidgets.add(
-              _buildFileInfoWidget(attachment, l10n, '文档文件'),
+              _buildFileInfoWidget(attachment, l10n, l10n.exportDocumentFile),
             );
           }
         } else {
@@ -810,13 +818,13 @@ class ConversationExportService {
             _buildFileInfoWidget(
               attachment,
               l10n,
-              '${attachment.type.toString().split('.').last}文件',
+              l10n.exportTypedFile(attachment.type.name),
             ),
           );
         }
       } catch (_) {
         attachmentWidgets.add(
-          _buildFileInfoWidget(attachment, l10n, '文件读取失败'),
+          _buildFileInfoWidget(attachment, l10n, l10n.exportFileReadFailed),
         );
       }
     }

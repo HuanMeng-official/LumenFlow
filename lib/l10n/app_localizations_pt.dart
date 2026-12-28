@@ -3771,4 +3771,67 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get voiceTestTtsSupertonicFallbackHint => 'Supertonic 3 não suporta chinês; reproduzindo em inglês. Baixe Matcha ZH/EN para chinês.';
+
+  @override
+  String get exportNoConversationAvailable => 'Nenhuma conversa disponível para exportar';
+
+  @override
+  String get exportBackupDataEmpty => 'Os dados de backup estão vazios e não podem ser exportados';
+
+  @override
+  String get exportSettingsDataEmpty => 'Os dados de configurações estão vazios e não podem ser exportados';
+
+  @override
+  String exportUnsupportedFormat(String format) {
+    return 'Formato de exportação não suportado: $format';
+  }
+
+  @override
+  String get exportAttachmentNotFound => 'Arquivo não encontrado';
+
+  @override
+  String get exportImageTooLargeOmitted => 'Imagem grande demais; pré-visualização omitida';
+
+  @override
+  String get exportImageLoadFailed => 'Falha ao carregar imagem';
+
+  @override
+  String get exportContentPreviewFailed => 'Falha na pré-visualização do conteúdo';
+
+  @override
+  String get exportDocumentFile => 'Arquivo de documento';
+
+  @override
+  String exportTypedFile(String type) {
+    return 'Arquivo $type';
+  }
+
+  @override
+  String get exportFileReadFailed => 'Falha ao ler o arquivo';
+
+  @override
+  String get apiEmptyResponseError => 'A API não retornou nenhum conteúdo de resposta';
+
+  @override
+  String get mcpDiscoveringTools => 'Descobrindo ferramentas MCP...';
+
+  @override
+  String mcpPartialConnectionFailure(String errors) {
+    return 'Falha ao conectar a alguns servidores MCP: $errors';
+  }
+
+  @override
+  String get mcpNoAvailableTools => 'Nenhuma ferramenta disponível nos servidores MCP';
+
+  @override
+  String get aiResponseCompletedNotification => 'Resposta da IA concluída';
+
+  @override
+  String get webSearchEngineBaiduName => 'Baidu';
+
+  @override
+  String get webSearchEngineSogouName => 'Sogou';
+
+  @override
+  String get webSearchEngineBochaName => 'Bocha';
 }

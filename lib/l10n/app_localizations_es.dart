@@ -3771,4 +3771,67 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get voiceTestTtsSupertonicFallbackHint => 'Supertonic 3 no admite chino; reproduciendo muestra en inglés. Descarga Matcha ZH/EN para voz en chino.';
+
+  @override
+  String get exportNoConversationAvailable => 'No hay ninguna conversación disponible para exportar';
+
+  @override
+  String get exportBackupDataEmpty => 'Los datos de copia de seguridad están vacíos y no se pueden exportar';
+
+  @override
+  String get exportSettingsDataEmpty => 'Los datos de configuración están vacíos y no se pueden exportar';
+
+  @override
+  String exportUnsupportedFormat(String format) {
+    return 'Formato de exportación no compatible: $format';
+  }
+
+  @override
+  String get exportAttachmentNotFound => 'Archivo no encontrado';
+
+  @override
+  String get exportImageTooLargeOmitted => 'La imagen es demasiado grande; se omitió la vista previa';
+
+  @override
+  String get exportImageLoadFailed => 'Error al cargar la imagen';
+
+  @override
+  String get exportContentPreviewFailed => 'Error al previsualizar el contenido';
+
+  @override
+  String get exportDocumentFile => 'Archivo de documento';
+
+  @override
+  String exportTypedFile(String type) {
+    return 'Archivo $type';
+  }
+
+  @override
+  String get exportFileReadFailed => 'Error al leer el archivo';
+
+  @override
+  String get apiEmptyResponseError => 'La API no devolvió ningún contenido de respuesta';
+
+  @override
+  String get mcpDiscoveringTools => 'Buscando herramientas MCP...';
+
+  @override
+  String mcpPartialConnectionFailure(String errors) {
+    return 'Error al conectar con algunos servidores MCP: $errors';
+  }
+
+  @override
+  String get mcpNoAvailableTools => 'No hay herramientas disponibles en los servidores MCP';
+
+  @override
+  String get aiResponseCompletedNotification => 'Respuesta de IA completada';
+
+  @override
+  String get webSearchEngineBaiduName => 'Baidu';
+
+  @override
+  String get webSearchEngineSogouName => 'Sogou';
+
+  @override
+  String get webSearchEngineBochaName => 'Bocha';
 }

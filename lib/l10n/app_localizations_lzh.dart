@@ -3771,4 +3771,67 @@ class AppLocalizationsLzh extends AppLocalizations {
 
   @override
   String get voiceTestTtsSupertonicFallbackHint => 'Supertonic 3 未通華語，已改以英語試聽；欲誦中文請備 Matcha ZH/EN';
+
+  @override
+  String get exportNoConversationAvailable => '今無可匯出之對話';
+
+  @override
+  String get exportBackupDataEmpty => '備份卷帙為空，無以匯出';
+
+  @override
+  String get exportSettingsDataEmpty => '設置錄冊為空，無以匯出';
+
+  @override
+  String exportUnsupportedFormat(String format) {
+    return '未支援之匯出制式：$format';
+  }
+
+  @override
+  String get exportAttachmentNotFound => '未覓得此卷';
+
+  @override
+  String get exportImageTooLargeOmitted => '畫卷過鉅，已略預覽';
+
+  @override
+  String get exportImageLoadFailed => '畫卷載入未成';
+
+  @override
+  String get exportContentPreviewFailed => '文意預覽未成';
+
+  @override
+  String get exportDocumentFile => '文書卷帙';
+
+  @override
+  String exportTypedFile(String type) {
+    return '$type卷帙';
+  }
+
+  @override
+  String get exportFileReadFailed => '卷帙讀取未成';
+
+  @override
+  String get apiEmptyResponseError => '介面未返隻字回應';
+
+  @override
+  String get mcpDiscoveringTools => '正探尋 MCP 器用…';
+
+  @override
+  String mcpPartialConnectionFailure(String errors) {
+    return '部分 MCP 伺服器接續未成：$errors';
+  }
+
+  @override
+  String get mcpNoAvailableTools => 'MCP 伺服器無可用之器';
+
+  @override
+  String get aiResponseCompletedNotification => '智械答文已畢';
+
+  @override
+  String get webSearchEngineBaiduName => '百度';
+
+  @override
+  String get webSearchEngineSogouName => '搜狗';
+
+  @override
+  String get webSearchEngineBochaName => '博查 (Bocha)';
 }

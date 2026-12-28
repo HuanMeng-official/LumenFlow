@@ -396,6 +396,7 @@ class ChatSendPipeline {
           await notificationService.showAIResponseCompleted(
             message.content,
             conversationTitle: titleAtSend,
+            fallbackPreview: l10n.aiResponseCompletedNotification,
           );
         }
         if (!ui.isMounted() || session.isDisposed) return;
@@ -475,7 +476,7 @@ class ChatSendPipeline {
       },
       errorContentBuilder: (error) =>
           '${l10n.errorPrefix}: ${error.toString().replaceAll('Exception: ', '')}',
-      emptyResponseContent: '${l10n.errorPrefix}：API 未返回任何响应内容',
+      emptyResponseContent: '${l10n.errorPrefix}: ${l10n.apiEmptyResponseError}',
     );
 
     if (!isStillActiveSession()) {

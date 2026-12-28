@@ -3771,4 +3771,67 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get voiceTestTtsSupertonicFallbackHint => 'Supertonic 3 ne prend pas en charge le chinois ; aperçu en anglais. Téléchargez Matcha ZH/EN pour le chinois.';
+
+  @override
+  String get exportNoConversationAvailable => 'Aucune conversation disponible à exporter';
+
+  @override
+  String get exportBackupDataEmpty => 'Les données de sauvegarde sont vides et ne peuvent pas être exportées';
+
+  @override
+  String get exportSettingsDataEmpty => 'Les données de paramètres sont vides et ne peuvent pas être exportées';
+
+  @override
+  String exportUnsupportedFormat(String format) {
+    return 'Format d\'exportation non pris en charge : $format';
+  }
+
+  @override
+  String get exportAttachmentNotFound => 'Fichier introuvable';
+
+  @override
+  String get exportImageTooLargeOmitted => 'Image trop volumineuse ; aperçu omis';
+
+  @override
+  String get exportImageLoadFailed => 'Échec du chargement de l\'image';
+
+  @override
+  String get exportContentPreviewFailed => 'Échec de l\'aperçu du contenu';
+
+  @override
+  String get exportDocumentFile => 'Fichier document';
+
+  @override
+  String exportTypedFile(String type) {
+    return 'Fichier $type';
+  }
+
+  @override
+  String get exportFileReadFailed => 'Échec de la lecture du fichier';
+
+  @override
+  String get apiEmptyResponseError => 'L\'API n\'a renvoyé aucun contenu';
+
+  @override
+  String get mcpDiscoveringTools => 'Découverte des outils MCP...';
+
+  @override
+  String mcpPartialConnectionFailure(String errors) {
+    return 'Échec de connexion à certains serveurs MCP : $errors';
+  }
+
+  @override
+  String get mcpNoAvailableTools => 'Aucun outil disponible sur les serveurs MCP';
+
+  @override
+  String get aiResponseCompletedNotification => 'Réponse de l\'IA terminée';
+
+  @override
+  String get webSearchEngineBaiduName => 'Baidu';
+
+  @override
+  String get webSearchEngineSogouName => 'Sogou';
+
+  @override
+  String get webSearchEngineBochaName => 'Bocha';
 }

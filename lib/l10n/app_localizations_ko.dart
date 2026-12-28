@@ -3771,4 +3771,67 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get voiceTestTtsSupertonicFallbackHint => 'Supertonic 3는 중국어를 지원하지 않아 영어로 미리듣기합니다. 중국어 읽기는 Matcha ZH/EN을 설치해 주세요.';
+
+  @override
+  String get exportNoConversationAvailable => '내보낼 수 있는 대화가 없습니다';
+
+  @override
+  String get exportBackupDataEmpty => '백업 데이터가 비어 있어 내보낼 수 없습니다';
+
+  @override
+  String get exportSettingsDataEmpty => '설정 데이터가 비어 있어 내보낼 수 없습니다';
+
+  @override
+  String exportUnsupportedFormat(String format) {
+    return '지원하지 않는 내보내기 형식: $format';
+  }
+
+  @override
+  String get exportAttachmentNotFound => '파일을 찾을 수 없습니다';
+
+  @override
+  String get exportImageTooLargeOmitted => '이미지 크기가 너무 커서 미리보기를 생략했습니다';
+
+  @override
+  String get exportImageLoadFailed => '이미지를 불러오지 못했습니다';
+
+  @override
+  String get exportContentPreviewFailed => '내용 미리보기에 실패했습니다';
+
+  @override
+  String get exportDocumentFile => '문서 파일';
+
+  @override
+  String exportTypedFile(String type) {
+    return '$type 파일';
+  }
+
+  @override
+  String get exportFileReadFailed => '파일을 읽지 못했습니다';
+
+  @override
+  String get apiEmptyResponseError => 'API에서 응답 내용을 반환하지 않았습니다';
+
+  @override
+  String get mcpDiscoveringTools => 'MCP 도구 검색 중...';
+
+  @override
+  String mcpPartialConnectionFailure(String errors) {
+    return '일부 MCP 서버 연결 실패: $errors';
+  }
+
+  @override
+  String get mcpNoAvailableTools => 'MCP 서버에 사용 가능한 도구가 없습니다';
+
+  @override
+  String get aiResponseCompletedNotification => 'AI 응답이 완료되었습니다';
+
+  @override
+  String get webSearchEngineBaiduName => 'Baidu';
+
+  @override
+  String get webSearchEngineSogouName => 'Sogou';
+
+  @override
+  String get webSearchEngineBochaName => 'Bocha';
 }

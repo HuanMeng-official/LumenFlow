@@ -285,7 +285,7 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
         passphrase: passphrase,
       );
       if (backup.bytes.isEmpty) {
-        throw Exception('备份数据为空，无法导出');
+        throw Exception(l10n.exportBackupDataEmpty);
       }
 
       final fileName =
@@ -478,7 +478,7 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
         passphrase: passphrase,
       );
       if (bytes.isEmpty) {
-        throw Exception('设置数据为空，无法导出');
+        throw Exception(l10n.exportSettingsDataEmpty);
       }
 
       final fileName =

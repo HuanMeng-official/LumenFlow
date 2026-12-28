@@ -3771,4 +3771,67 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get voiceTestTtsSupertonicFallbackHint => 'Supertonic 3 unterstützt kein Chinesisch; Vorschau auf Englisch. Lade Matcha ZH/EN für Chinesisch herunter.';
+
+  @override
+  String get exportNoConversationAvailable => 'Keine Unterhaltung zum Exportieren verfügbar';
+
+  @override
+  String get exportBackupDataEmpty => 'Sicherungsdaten sind leer und können nicht exportiert werden';
+
+  @override
+  String get exportSettingsDataEmpty => 'Einstellungsdaten sind leer und können nicht exportiert werden';
+
+  @override
+  String exportUnsupportedFormat(String format) {
+    return 'Nicht unterstütztes Exportformat: $format';
+  }
+
+  @override
+  String get exportAttachmentNotFound => 'Datei nicht gefunden';
+
+  @override
+  String get exportImageTooLargeOmitted => 'Bild ist zu groß; Vorschau ausgelassen';
+
+  @override
+  String get exportImageLoadFailed => 'Bild konnte nicht geladen werden';
+
+  @override
+  String get exportContentPreviewFailed => 'Inhaltsvorschau fehlgeschlagen';
+
+  @override
+  String get exportDocumentFile => 'Dokumentdatei';
+
+  @override
+  String exportTypedFile(String type) {
+    return '$type-Datei';
+  }
+
+  @override
+  String get exportFileReadFailed => 'Datei konnte nicht gelesen werden';
+
+  @override
+  String get apiEmptyResponseError => 'Die API hat keine Antwortinhalte zurückgegeben';
+
+  @override
+  String get mcpDiscoveringTools => 'MCP-Werkzeuge werden gesucht...';
+
+  @override
+  String mcpPartialConnectionFailure(String errors) {
+    return 'Verbindung zu einigen MCP-Servern fehlgeschlagen: $errors';
+  }
+
+  @override
+  String get mcpNoAvailableTools => 'Keine Werkzeuge auf MCP-Servern verfügbar';
+
+  @override
+  String get aiResponseCompletedNotification => 'KI-Antwort abgeschlossen';
+
+  @override
+  String get webSearchEngineBaiduName => 'Baidu';
+
+  @override
+  String get webSearchEngineSogouName => 'Sogou';
+
+  @override
+  String get webSearchEngineBochaName => 'Bocha';
 }

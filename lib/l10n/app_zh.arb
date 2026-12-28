@@ -1962,5 +1962,45 @@
   "voiceMicPermissionDenied": "无法获取麦克风权限，请在系统设置中允许 LumenFlow 访问麦克风。",
   "voiceTestTtsDesc": "合成并播放一段本地示例语音，验证当前音色与语速",
   "voiceTestAsrDesc": "录制一段简短语音并在本机离线转写为文字",
-  "voiceTestTtsSupertonicFallbackHint": "Supertonic 3 不支持中文，已自动切换英文示例试听；如需中文朗读请下载 Matcha ZH/EN"
+  "voiceTestTtsSupertonicFallbackHint": "Supertonic 3 不支持中文，已自动切换英文示例试听；如需中文朗读请下载 Matcha ZH/EN",
+  "exportNoConversationAvailable": "当前暂无可导出的对话",
+  "exportBackupDataEmpty": "备份数据为空，无法导出",
+  "exportSettingsDataEmpty": "设置数据为空，无法导出",
+  "exportUnsupportedFormat": "不支持的导出格式：{format}",
+  "@exportUnsupportedFormat": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "exportAttachmentNotFound": "文件未找到",
+  "exportImageTooLargeOmitted": "图片文件过大，已省略预览",
+  "exportImageLoadFailed": "图片加载失败",
+  "exportContentPreviewFailed": "内容预览失败",
+  "exportDocumentFile": "文档文件",
+  "exportTypedFile": "{type}文件",
+  "@exportTypedFile": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "exportFileReadFailed": "文件读取失败",
+  "apiEmptyResponseError": "API 未返回任何响应内容",
+  "mcpDiscoveringTools": "正在发现 MCP 工具...",
+  "mcpPartialConnectionFailure": "部分 MCP 服务器连接失败：{errors}",
+  "@mcpPartialConnectionFailure": {
+    "placeholders": {
+      "errors": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpNoAvailableTools": "MCP 服务器没有可用工具",
+  "aiResponseCompletedNotification": "AI 回复已完成",
+  "webSearchEngineBaiduName": "百度",
+  "webSearchEngineSogouName": "搜狗",
+  "webSearchEngineBochaName": "博查 (Bocha)"
 }

@@ -1992,5 +1992,45 @@
   "voiceMicPermissionDenied": "Microphone permission denied. Please allow microphone access in system settings.",
   "voiceTestTtsDesc": "Synthesize and play a short offline voice sample",
   "voiceTestAsrDesc": "Record a short clip and transcribe it locally on device",
-  "voiceTestTtsSupertonicFallbackHint": "Supertonic 3 does not support Chinese; previewing in English. Download Matcha ZH/EN for Chinese speech."
+  "voiceTestTtsSupertonicFallbackHint": "Supertonic 3 does not support Chinese; previewing in English. Download Matcha ZH/EN for Chinese speech.",
+  "exportNoConversationAvailable": "No conversation available to export",
+  "exportBackupDataEmpty": "Backup data is empty and cannot be exported",
+  "exportSettingsDataEmpty": "Settings data is empty and cannot be exported",
+  "exportUnsupportedFormat": "Unsupported export format: {format}",
+  "@exportUnsupportedFormat": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "exportAttachmentNotFound": "File not found",
+  "exportImageTooLargeOmitted": "Image is too large; preview omitted",
+  "exportImageLoadFailed": "Failed to load image",
+  "exportContentPreviewFailed": "Failed to preview content",
+  "exportDocumentFile": "Document file",
+  "exportTypedFile": "{type} file",
+  "@exportTypedFile": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "exportFileReadFailed": "Failed to read file",
+  "apiEmptyResponseError": "The API returned no response content",
+  "mcpDiscoveringTools": "Discovering MCP tools...",
+  "mcpPartialConnectionFailure": "Some MCP servers failed to connect: {errors}",
+  "@mcpPartialConnectionFailure": {
+    "placeholders": {
+      "errors": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpNoAvailableTools": "No tools available on MCP servers",
+  "aiResponseCompletedNotification": "AI response completed",
+  "webSearchEngineBaiduName": "Baidu",
+  "webSearchEngineSogouName": "Sogou",
+  "webSearchEngineBochaName": "Bocha"
 }

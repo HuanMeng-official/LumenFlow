@@ -85,7 +85,7 @@ Future<void> exportChatConversation({
     showAppAlertDialog<void>(
       context: context,
       title: l10n.exportConversationFailed,
-      message: '当前暂无可导出的对话',
+      message: l10n.exportNoConversationAvailable,
       actions: [
         AppDialogAction(
           label: l10n.ok,

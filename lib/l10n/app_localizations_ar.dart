@@ -3771,4 +3771,67 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get voiceTestTtsSupertonicFallbackHint => 'لا يدعم Supertonic 3 الصينية؛ جارٍ المعاينة بالإنجليزية. نزّل Matcha ZH/EN للصينية.';
+
+  @override
+  String get exportNoConversationAvailable => 'لا توجد محادثة متاحة للتصدير';
+
+  @override
+  String get exportBackupDataEmpty => 'بيانات النسخ الاحتياطي فارغة ولا يمكن تصديرها';
+
+  @override
+  String get exportSettingsDataEmpty => 'بيانات الإعدادات فارغة ولا يمكن تصديرها';
+
+  @override
+  String exportUnsupportedFormat(String format) {
+    return 'تنسيق تصدير غير مدعوم: $format';
+  }
+
+  @override
+  String get exportAttachmentNotFound => 'الملف غير موجود';
+
+  @override
+  String get exportImageTooLargeOmitted => 'الصورة كبيرة جداً؛ تم تخطي المعاينة';
+
+  @override
+  String get exportImageLoadFailed => 'فشل تحميل الصورة';
+
+  @override
+  String get exportContentPreviewFailed => 'فشل معاينة المحتوى';
+
+  @override
+  String get exportDocumentFile => 'ملف مستند';
+
+  @override
+  String exportTypedFile(String type) {
+    return 'ملف $type';
+  }
+
+  @override
+  String get exportFileReadFailed => 'فشل قراءة الملف';
+
+  @override
+  String get apiEmptyResponseError => 'لم يُرجع API أي محتوى استجابة';
+
+  @override
+  String get mcpDiscoveringTools => 'جارٍ اكتشاف أدوات MCP...';
+
+  @override
+  String mcpPartialConnectionFailure(String errors) {
+    return 'فشل الاتصال ببعض خوادم MCP: $errors';
+  }
+
+  @override
+  String get mcpNoAvailableTools => 'لا توجد أدوات متاحة على خوادم MCP';
+
+  @override
+  String get aiResponseCompletedNotification => 'اكتمل رد الذكاء الاصطناعي';
+
+  @override
+  String get webSearchEngineBaiduName => 'Baidu';
+
+  @override
+  String get webSearchEngineSogouName => 'Sogou';
+
+  @override
+  String get webSearchEngineBochaName => 'Bocha';
 }
