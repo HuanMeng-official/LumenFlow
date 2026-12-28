@@ -4,8 +4,8 @@
 #
 # Usage:  ./build.sh
 #
-# Injects the build date so the About page can show a real build timestamp
-# instead of a value derived from runtime DateTime.now().
+# Injects the app version (from pubspec.yaml) and build date via --dart-define
+# so runtime code does not need to bundle pubspec.yaml or guess build dates.
 #
 # Note: iOS and macOS builds require a macOS host, and Linux builds require a
 # Linux host -- they cannot be cross-compiled. The script checks the host up
@@ -17,6 +17,11 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 build_date="$(date +%F)"
+app_version="$(sed -nE 's/^[[:space:]]*version:[[:space:]]*([^+[:space:]#]+).*$/\1/p' pubspec.yaml | head -n 1)"
+if [ -z "$app_version" ]; then
+    echo "Error: failed to read version from pubspec.yaml" >&2
+    exit 1
+fi
 host="$(uname -s)"
 
 require_host() {
@@ -38,14 +43,14 @@ do
     case "$target" in
         "Linux")
             require_host "Linux" "Linux"
-            echo "Building Linux (release), BUILD_DATE=$build_date"
-            flutter build linux --release --dart-define=BUILD_DATE="$build_date"
+            echo "Building Linux (release), APP_VERSION=$app_version, BUILD_DATE=$build_date"
+            flutter build linux --release --dart-define=APP_VERSION="$app_version" --dart-define=BUILD_DATE="$build_date"
             break
             ;;
         "macOS")
             require_host "Darwin" "macOS"
-            echo "Building macOS (release), BUILD_DATE=$build_date"
-            flutter build macos --release --dart-define=BUILD_DATE="$build_date"
+            echo "Building macOS (release), APP_VERSION=$app_version, BUILD_DATE=$build_date"
+            flutter build macos --release --dart-define=APP_VERSION="$app_version" --dart-define=BUILD_DATE="$build_date"
 
             release_dir="build/macos/Build/Products/Release"
             app_path="$release_dir/LumenFlow.app"
@@ -75,8 +80,8 @@ do
             ;;
         "iOS (Unsigned .ipa)")
             require_host "Darwin" "iOS"
-            echo "Building iOS (release, no codesign), BUILD_DATE=$build_date"
-            flutter build ios --no-codesign --release --dart-define=BUILD_DATE="$build_date"
+            echo "Building iOS (release, no codesign), APP_VERSION=$app_version, BUILD_DATE=$build_date"
+            flutter build ios --no-codesign --release --dart-define=APP_VERSION="$app_version" --dart-define=BUILD_DATE="$build_date"
 
             app_path="build/ios/iphoneos/Runner.app"
             ipa_dir="build/ios/ipa"
@@ -105,18 +110,18 @@ do
             ;;
         "iOS (Signed .ipa)")
             require_host "Darwin" "iOS"
-            echo "Building iOS (release, signed ipa), BUILD_DATE=$build_date"
-            flutter build ipa --dart-define=BUILD_DATE="$build_date"
+            echo "Building iOS (release, signed ipa), APP_VERSION=$app_version, BUILD_DATE=$build_date"
+            flutter build ipa --dart-define=APP_VERSION="$app_version" --dart-define=BUILD_DATE="$build_date"
             break
             ;;
         "Android")
-            echo "Building Android universal APK (release), BUILD_DATE=$build_date"
-            flutter build apk --release --dart-define=BUILD_DATE="$build_date"
+            echo "Building Android universal APK (release), APP_VERSION=$app_version, BUILD_DATE=$build_date"
+            flutter build apk --release --dart-define=APP_VERSION="$app_version" --dart-define=BUILD_DATE="$build_date"
             mv build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/app-universal-release.apk
             mv build/app/outputs/flutter-apk/app-release.apk.sha1 build/app/outputs/flutter-apk/app-universal-release.apk.sha1
 
-            echo "Building Android split APKs (release), BUILD_DATE=$build_date"
-            flutter build apk --release --split-per-abi --dart-define=BUILD_DATE="$build_date"
+            echo "Building Android split APKs (release), APP_VERSION=$app_version, BUILD_DATE=$build_date"
+            flutter build apk --release --split-per-abi --dart-define=APP_VERSION="$app_version" --dart-define=BUILD_DATE="$build_date"
             break
             ;;
         *)

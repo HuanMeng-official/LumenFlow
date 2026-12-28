@@ -53,7 +53,8 @@ class _AboutScreenState extends State<AboutScreen> {
       child: FutureBuilder<Map<String, String>>(
         future: _versionInfo,
         builder: (context, snapshot) {
-          final version = snapshot.data?['version'] ?? '1.0.5';
+          final version =
+              snapshot.data?['version'] ?? VersionService.currentAppVersion;
           final buildDate = snapshot.data?['buildDate'] ?? '';
 
           return ListView(

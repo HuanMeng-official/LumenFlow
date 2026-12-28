@@ -1,10 +1,20 @@
-import 'dart:convert';
 import 'dart:io';
-import 'package:flutter/services.dart' show rootBundle;
 
 /// 版本信息服务，用于获取应用版本和构建信息
 class VersionService {
-  static const String _versionFallback = '1.0.5';
+  VersionService({this.appVersionOverride, this.buildDateOverride});
+
+  /// 默认应用版本号（仅在直接 `flutter run` 或未通过构建脚本注入 `--dart-define=APP_VERSION=...` 时回退使用）。
+  static const String defaultAppVersion = '4.2.0';
+
+  /*
+   * 应用版本号，由构建脚本通过 --dart-define=APP_VERSION=x.y.z 注入。
+   *
+   * 避免将完整 pubspec.yaml 作为运行时资产打入安装包；
+   * 若注入值携带 +buildNumber 后缀（如 4.2.0+420），自动剥离构建号。
+   */
+  static const String _injectedAppVersion =
+      String.fromEnvironment('APP_VERSION', defaultValue: '');
 
   /*
    * 构建日期，由构建脚本通过 --dart-define=BUILD_DATE=yyyy-MM-dd 注入。
@@ -19,30 +29,32 @@ class VersionService {
   static const String _injectedBuildDate =
       String.fromEnvironment('BUILD_DATE', defaultValue: '');
 
+  final String? appVersionOverride;
+  final String? buildDateOverride;
+
   // 构建日期缓存，避免重复读取可执行文件状态
   String? _cachedBuildDate;
 
-  /// 获取应用版本号
-  /// 从pubspec.yaml文件中读取版本信息
-  /// 如果读取失败，返回默认版本号
-  Future<String> getAppVersion() async {
-    try {
-      // 读取pubspec.yaml文件内容
-      final pubspecContent = await rootBundle.loadString('pubspec.yaml');
-
-      // 解析版本号
-      for (final line in LineSplitter.split(pubspecContent)) {
-        if (line.trim().startsWith('version:')) {
-          final version = line.split(':')[1].trim();
-          // 移除构建号（+后面的部分）
-          return version.split('+').first;
-        }
-      }
-    } catch (e) {
-      // 如果读取失败，返回默认值
+  /// 解析并规范化版本号：去除空白与 `+buildNumber` 后缀，为空时回退至 [defaultAppVersion]。
+  static String resolveAppVersion(String rawVersion) {
+    final trimmed = rawVersion.trim();
+    if (trimmed.isEmpty) {
+      return defaultAppVersion;
     }
+    final withoutBuild = trimmed.split('+').first.trim();
+    return withoutBuild.isNotEmpty ? withoutBuild : defaultAppVersion;
+  }
 
-    return _versionFallback;
+  /// 当前编译期解析后的应用版本号。
+  static String get currentAppVersion => resolveAppVersion(_injectedAppVersion);
+
+  /// 获取应用版本号
+  Future<String> getAppVersion() async {
+    final override = appVersionOverride;
+    if (override != null) {
+      return resolveAppVersion(override);
+    }
+    return currentAppVersion;
   }
 
   /// 获取构建日期
@@ -52,8 +64,9 @@ class VersionService {
       return _cachedBuildDate!;
     }
 
-    _cachedBuildDate = _injectedBuildDate.isNotEmpty
-        ? _injectedBuildDate
+    final injected = (buildDateOverride ?? _injectedBuildDate).trim();
+    _cachedBuildDate = injected.isNotEmpty
+        ? injected
         : await _buildDateFromExecutable();
 
     return _cachedBuildDate!;

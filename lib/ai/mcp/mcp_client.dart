@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../../services/version_service.dart';
 import '../contracts/ai_error.dart';
 import '../contracts/ai_tool.dart';
 import '../contracts/cancellation_token.dart';
@@ -34,8 +35,9 @@ class McpClient implements McpConnection {
     http.Client? client,
     this.timeout = const Duration(seconds: 20),
     this.clientName = defaultClientName,
-    this.clientVersion = defaultClientVersion,
-  }) : _ownsClient = client == null,
+    String? clientVersion,
+  }) : clientVersion = clientVersion ?? VersionService.currentAppVersion,
+       _ownsClient = client == null,
        _client = client ?? http.Client();
 
   final McpServerConfig config;
@@ -46,7 +48,7 @@ class McpClient implements McpConnection {
   final http.Client _client;
 
   static const String defaultClientName = 'LumenFlow';
-  static const String defaultClientVersion = '3.2.0';
+  static String get defaultClientVersion => VersionService.currentAppVersion;
 
   static const String latestProtocolVersion = '2026-07-28';
   static const String latestStatefulProtocolVersion = '2025-11-25';

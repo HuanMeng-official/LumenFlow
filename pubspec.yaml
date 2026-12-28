@@ -67,7 +67,6 @@ flutter:
     - assets/collection_code.png
     - assets/platform/
     - assets/image/
-    - pubspec.yaml
   fonts:
     - family: NotoSansSC
       fonts:
