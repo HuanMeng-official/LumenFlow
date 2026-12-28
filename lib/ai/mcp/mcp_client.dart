@@ -673,7 +673,7 @@ class McpClient implements McpConnection {
     }
 
     final map = response.cast<String, dynamic>();
-    final error = map['error'];
+    final Object? error = map['error'];
     if (error != null) {
       throw _parseJsonRpcError(error);
     }

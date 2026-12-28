@@ -2474,7 +2474,7 @@ class _ConversationDbEngine {
       final decoded = jsonDecode(raw);
       if (decoded is! List) return const [];
       return decoded
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((value) => MemoryFact.fromJson(value.cast<String, dynamic>()))
           .toList();
     } catch (_) {
@@ -2488,7 +2488,7 @@ class _ConversationDbEngine {
       final decoded = jsonDecode(raw);
       if (decoded is! List) return const [];
       return decoded
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map(
             (value) => RejectedProposal.fromJson(value.cast<String, dynamic>()),
           )

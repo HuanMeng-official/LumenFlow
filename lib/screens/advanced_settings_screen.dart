@@ -137,7 +137,7 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
     }
     Navigator.push(
       context,
-      CupertinoPageRoute(
+      CupertinoPageRoute<void>(
         builder: (context) => AboutScreen(
           previousPageTitle: l10n.notificationsDataAbout,
         ),
@@ -159,7 +159,7 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
     }
     Navigator.push(
       context,
-      CupertinoPageRoute(
+      CupertinoPageRoute<void>(
         builder: (context) => CreditsScreen(
           previousPageTitle: l10n.notificationsDataAbout,
         ),
@@ -318,7 +318,7 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
           content = l10n.exportLocation(locationName, result.filePath);
         }
 
-        showAppAlertDialog<void>(
+        await showAppAlertDialog<void>(
           context: context,
           title: l10n.exportSuccess,
           message: content,
@@ -333,7 +333,7 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
       }
     } catch (e) {
       if (mounted) {
-        showAppAlertDialog<void>(
+        await showAppAlertDialog<void>(
           context: context,
           title: l10n.exportFailed,
           message: l10n.exportError(e.toString()),
@@ -418,7 +418,7 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
           await _loadSettings();
 
           if (mounted) {
-            showAppAlertDialog<void>(
+            await showAppAlertDialog<void>(
               context: context,
               title: l10n.importSuccess,
               message: l10n.fullBackupRestored(
@@ -443,7 +443,7 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
     } catch (e) {
       if (mounted) {
         final l10n = AppLocalizations.of(context)!;
-        showAppAlertDialog<void>(
+        await showAppAlertDialog<void>(
           context: context,
           title: l10n.importFailed,
           message: l10n.importError(lumenflowErrorMessage(e, l10n)),
@@ -508,7 +508,7 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
           content = l10n.exportLocation(locationName, result.filePath);
         }
 
-        showAppAlertDialog<void>(
+        await showAppAlertDialog<void>(
           context: context,
           title: l10n.exportSuccess,
           message: content,
@@ -523,7 +523,7 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
       }
     } catch (e) {
       if (mounted) {
-        showAppAlertDialog<void>(
+        await showAppAlertDialog<void>(
           context: context,
           title: l10n.exportFailed,
           message: l10n.exportError(e.toString()),
@@ -608,7 +608,7 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
             await _loadSettings();
 
             if (mounted) {
-              showAppAlertDialog<void>(
+              await showAppAlertDialog<void>(
                 context: context,
                 title: l10n.importSuccess,
                 message: l10n.settingsImported,
@@ -631,7 +631,7 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen>
     } catch (e) {
       if (mounted) {
         final l10n = AppLocalizations.of(context)!;
-        showAppAlertDialog<void>(
+        await showAppAlertDialog<void>(
           context: context,
           title: l10n.importFailed,
           message: l10n.importError(lumenflowErrorMessage(e, l10n)),

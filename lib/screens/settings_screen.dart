@@ -57,9 +57,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _pushScreen(Widget screen) async {
     await Navigator.of(context).push(
-      CupertinoPageRoute(builder: (_) => screen),
+      CupertinoPageRoute<void>(builder: (_) => screen),
     );
-    _loadProfile();
+    await _loadProfile();
   }
 
   @override

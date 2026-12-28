@@ -58,14 +58,15 @@ class _MobileHomeShellState extends State<MobileHomeShell>
     final manager = PhoneLinkManager.instance;
     await manager.initialize();
     if (!mounted) return;
-    _handoffSub?.cancel();
+    await _handoffSub?.cancel();
+    await _liveSyncSub?.cancel();
+    await _syncSub?.cancel();
+    if (!mounted) return;
     _handoffSub = manager.incomingHandoffStream.listen(_onIncomingHandoff);
-    _liveSyncSub?.cancel();
     _liveSyncSub = manager.liveConversationUpdateStream.listen((_) {
       _conversationService.clearCache();
       _refreshConversations();
     });
-    _syncSub?.cancel();
     _syncSub = manager.incomingSyncStream.listen((_) {
       _conversationService.clearCache();
       _refreshConversations();

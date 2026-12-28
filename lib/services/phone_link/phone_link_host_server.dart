@@ -1823,11 +1823,8 @@ class PhoneLinkHostServer {
       chunkFlushTimer?.cancel();
       chunkFlushTimer = null;
       removeCancel();
-      final sub = streamSub;
+      unawaited(streamSub?.cancel().catchError((Object _) {}));
       streamSub = null;
-      if (sub != null) {
-        unawaited(sub.cancel().catchError((Object _) {}));
-      }
       if (identical(_activeRemoteRuns[runKey]?.token, cancelToken)) {
         _activeRemoteRuns.remove(runKey);
       }

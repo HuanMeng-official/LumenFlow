@@ -902,11 +902,11 @@ class _MathElementBuilder extends MarkdownElementBuilder {
   @override
   Widget? visitElementAfterWithContext(
     BuildContext context,
-    dynamic element,
+    md.Element element,
     TextStyle? preferredStyle,
     TextStyle? parentStyle,
   ) {
-    final tex = (element.textContent as String).trim();
+    final tex = element.textContent.trim();
     if (tex.isEmpty) return null;
 
     final style = parentStyle ?? preferredStyle;
@@ -966,11 +966,11 @@ class _SvgBlockBuilder extends MarkdownElementBuilder {
   @override
   Widget? visitElementAfterWithContext(
     BuildContext context,
-    dynamic element,
+    md.Element element,
     TextStyle? preferredStyle,
     TextStyle? parentStyle,
   ) {
-    final rawSvg = (element.textContent as String?)?.trim() ?? '';
+    final rawSvg = element.textContent.trim();
     final sanitized = SvgSanitizer.sanitize(rawSvg);
     if (sanitized == null) return null;
     return _buildSanitizedSvgWidget(sanitized);

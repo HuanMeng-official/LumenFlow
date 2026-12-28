@@ -29,7 +29,7 @@ class CodeBlockBuilder extends MarkdownElementBuilder {
   @override
   Widget? visitElementAfterWithContext(
     BuildContext context,
-    dynamic element,
+    md.Element element,
     TextStyle? preferredStyle,
     TextStyle? parentStyle,
   ) {
@@ -68,35 +68,24 @@ class CodeBlockBuilder extends MarkdownElementBuilder {
     );
   }
 
-  String _getElementTextContent(dynamic element) {
-    try {
-      if (element is Map<String, dynamic>) {
-        return element['textContent']?.toString() ?? '';
-      }
-      return (element.textContent as String?) ?? '';
-    } catch (_) {
-      return '';
-    }
+  String _getElementTextContent(md.Element element) {
+    return element.textContent;
   }
 
-  String _getLanguage(dynamic element) {
-    try {
-      final children = element.children;
-      if (children is List) {
-        for (final child in children) {
-          if (child is! md.Element || child.tag != 'code') continue;
-          final className = child.attributes['class'];
-          if (className == null) continue;
-          final match = RegExp(
-            r'(?:language|lang)-([\w+#.-]+)',
-          ).firstMatch(className);
-          if (match != null) {
-            return _normalizeLanguage(match.group(1)!);
-          }
+  String _getLanguage(md.Element element) {
+    final children = element.children;
+    if (children != null) {
+      for (final child in children) {
+        if (child is! md.Element || child.tag != 'code') continue;
+        final className = child.attributes['class'];
+        if (className == null) continue;
+        final match = RegExp(
+          r'(?:language|lang)-([\w+#.-]+)',
+        ).firstMatch(className);
+        if (match != null) {
+          return _normalizeLanguage(match.group(1)!);
         }
       }
-    } catch (_) {
-      // Fall through to plain text.
     }
     return 'plaintext';
   }
@@ -135,11 +124,11 @@ class SvgBlockBuilder extends MarkdownElementBuilder {
   @override
   Widget? visitElementAfterWithContext(
     BuildContext context,
-    dynamic element,
+    md.Element element,
     TextStyle? preferredStyle,
     TextStyle? parentStyle,
   ) {
-    final rawSvg = (element.textContent as String?)?.trim() ?? '';
+    final rawSvg = element.textContent.trim();
     if (rawSvg.isEmpty) return null;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),

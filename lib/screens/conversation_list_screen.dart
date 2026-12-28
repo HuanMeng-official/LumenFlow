@@ -46,7 +46,7 @@ class ConversationListController {
 }
 
 class ConversationListScreen extends StatefulWidget {
-  final Function(String? conversationId) onConversationSelected;
+  final void Function(String? conversationId) onConversationSelected;
   final Future<void> Function(String conversationId)? onBeforeDeleteConversation;
   final bool embedded;
   final bool compact;
@@ -243,7 +243,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
       await _loadConversations();
 
       if (!mounted) return;
-      showAppAlertDialog<void>(
+      await showAppAlertDialog<void>(
         context: context,
         title: l10n.importSuccess,
         message: l10n.conversationImportSuccess,
@@ -257,7 +257,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
       );
     } catch (e) {
       if (!mounted) return;
-      showAppAlertDialog<void>(
+      await showAppAlertDialog<void>(
         context: context,
         title: l10n.conversationImportFailed,
         message: lumenflowErrorMessage(e, l10n),
@@ -1320,7 +1320,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
           content = l10n.exportLocation(locationName, filePath);
         }
 
-        showAppAlertDialog<void>(
+        await showAppAlertDialog<void>(
           context: context,
           title: l10n.exportConversationSuccess,
           message: content,
@@ -1335,7 +1335,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
       }
     } catch (e) {
       if (mounted) {
-        showAppAlertDialog<void>(
+        await showAppAlertDialog<void>(
           context: context,
           title: l10n.exportConversationFailed,
           message: l10n.exportConversationError(e.toString()),

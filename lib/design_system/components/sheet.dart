@@ -180,10 +180,12 @@ class _AppSheetContainerState extends State<_AppSheetContainer>
         final popped = await Navigator.of(context).maybePop();
         if (!popped && mounted) {
           _dismissing = false;
-          _fractionController.animateSpringTo(
-            lowest,
-            spring: AppSpring.interactive,
-            reducedMotion: AppMotion.reduced(context),
+          unawaited(
+            _fractionController.animateSpringTo(
+              lowest,
+              spring: AppSpring.interactive,
+              reducedMotion: AppMotion.reduced(context),
+            ),
           );
         }
       }());

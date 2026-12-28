@@ -427,7 +427,7 @@ class MemoryService {
     } finally {
       gate.complete();
       if (identical(_locks[conversationId], gate.future)) {
-        _locks.remove(conversationId);
+        unawaited(_locks.remove(conversationId));
       }
     }
   }

@@ -82,7 +82,7 @@ Future<void> exportChatConversation({
 }) async {
   final l10n = AppLocalizations.of(context)!;
   if (conversation == null) {
-    showAppAlertDialog<void>(
+    await showAppAlertDialog<void>(
       context: context,
       title: l10n.exportConversationFailed,
       message: l10n.exportNoConversationAvailable,
@@ -160,7 +160,7 @@ Future<void> exportChatConversation({
         content = l10n.exportLocation(locationName, filePath);
       }
 
-      showAppAlertDialog<void>(
+      await showAppAlertDialog<void>(
         context: context,
         title: l10n.exportConversationSuccess,
         message: content,
@@ -175,7 +175,7 @@ Future<void> exportChatConversation({
     }
   } catch (e) {
     if (context.mounted) {
-      showAppAlertDialog<void>(
+      await showAppAlertDialog<void>(
         context: context,
         title: l10n.exportConversationFailed,
         message: l10n.exportConversationError(e.toString()),

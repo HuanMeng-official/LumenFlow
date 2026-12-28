@@ -116,7 +116,7 @@ class ConversationMemory {
       emotionalState: json['emotionalState'] as String? ?? '',
       facts: rawFacts is List
           ? rawFacts
-                .whereType<Map>()
+                .whereType<Map<Object?, Object?>>()
                 .map(
                   (value) =>
                       MemoryFact.fromJson(value.cast<String, dynamic>()),
@@ -125,7 +125,7 @@ class ConversationMemory {
           : const [],
       rejected: rawRejected is List
           ? rawRejected
-                .whereType<Map>()
+                .whereType<Map<Object?, Object?>>()
                 .map(
                   (value) =>
                       RejectedProposal.fromJson(value.cast<String, dynamic>()),

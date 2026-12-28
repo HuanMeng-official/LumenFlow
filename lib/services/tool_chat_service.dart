@@ -167,9 +167,9 @@ class ToolChatService {
       if (!streamFinished) {
         token.cancel();
       }
-      final sub = innerSubscription;
+      final cancelFuture = innerSubscription?.cancel();
       innerSubscription = null;
-      return sub?.cancel();
+      return cancelFuture;
     };
 
     return controller.stream;

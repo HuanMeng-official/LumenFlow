@@ -426,7 +426,7 @@ class OpenAiImagesApiClient {
   Future<({String base64Data, String mimeType})?> _downloadImageUrl(
     http.Client client,
     String rawUrl,
-    dynamic token, {
+    CancellationToken? token, {
     String requestEndpoint = '',
   }) async {
     var currentUri = Uri.tryParse(rawUrl.trim());

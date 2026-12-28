@@ -18,19 +18,19 @@ import 'preset_unavailable_dialog.dart';
 import 'voice_model_prompt.dart';
 
 class ChatInput extends StatefulWidget {
-  final Function(String, List<Attachment>) onSendMessage;
-  final Function()? onStopGenerating;
-  final Function(List<Attachment>)? onAttachmentsSelected;
+  final void Function(String, List<Attachment>) onSendMessage;
+  final void Function()? onStopGenerating;
+  final void Function(List<Attachment>)? onAttachmentsSelected;
   final bool enabled;
   final bool thinkingMode;
-  final Function(bool)? onThinkingModeChanged;
+  final void Function(bool)? onThinkingModeChanged;
   final bool promptPresetEnabled;
-  final Function(bool)? onPromptPresetEnabledChanged;
+  final void Function(bool)? onPromptPresetEnabledChanged;
   final String currentPresetId;
-  final Function(String)? onPresetSelected;
+  final void Function(String)? onPresetSelected;
   final List<PromptPreset> presets;
   final bool currentPresetUnavailable;
-  final Function()? onShowModelSelector;
+  final void Function()? onShowModelSelector;
   final String currentModelName;
   final bool isGenerating;
   final Color? backerColor;

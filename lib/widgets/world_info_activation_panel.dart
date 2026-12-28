@@ -155,8 +155,7 @@ class ActivatedWorldInfoEntryCard extends StatelessWidget {
     final meta = <String>[
       worldInfoCategoryLabel(entry.category, l10n),
       worldInfoMatchLabel(entry.match, l10n),
-      '${worldInfoPositionLabel(entry.position, l10n)}'
-          '${entry.position == 'at_depth' ? ' ${entry.depth}' : ''}',
+      '${worldInfoPositionLabel(entry.position, l10n)}${entry.position == 'at_depth' ? ' ${entry.depth}' : ''}',
       '${l10n.worldInfoEntryPriorityLabel} ${entry.priority}',
       if (entry.tags.isNotEmpty) entry.tags.map((t) => '#$t').join(' '),
       if (entry.group.trim().isNotEmpty)

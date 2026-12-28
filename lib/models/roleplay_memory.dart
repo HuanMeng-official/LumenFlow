@@ -319,7 +319,7 @@ class RoleplayMemory {
           (json['customNickname'] ?? json['custom_nickname']) as String? ?? '',
       milestones: rawMilestones is List
           ? rawMilestones
-                .whereType<Map>()
+                .whereType<Map<Object?, Object?>>()
                 .map(
                   (item) => GrowthMilestone.fromJson(
                     item.cast<String, dynamic>(),

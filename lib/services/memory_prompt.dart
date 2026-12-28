@@ -302,8 +302,7 @@ String _buildGrowthPromptSection(
       '阶段说明：${_escapePromptTags(stage.summary.trim())}',
     if (roleplay?.growthLocked == true)
       '注意：用户已锁定自动成长，请保持 intimacy、custom_metrics 不变，且 triggered_transitions 返回空数组 []。',
-    '内置轴 intimacy（展示名：$intimacyName）：当前=$currentIntimacy，范围=0..100，本次建议增幅不超过 +${config.maxIntimacyGain}、降幅不超过 -${config.maxIntimacyLoss}。'
-        '${config.intimacyDescription.trim().isEmpty ? '' : '语义：${_escapePromptTags(config.intimacyDescription.trim())}'}',
+    '内置轴 intimacy（展示名：$intimacyName）：当前=$currentIntimacy，范围=0..100，本次建议增幅不超过 +${config.maxIntimacyGain}、降幅不超过 -${config.maxIntimacyLoss}。${config.intimacyDescription.trim().isEmpty ? '' : '语义：${_escapePromptTags(config.intimacyDescription.trim())}'}',
   ];
 
   if (config.metrics.isNotEmpty) {

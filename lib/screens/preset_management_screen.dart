@@ -324,7 +324,7 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
 
   void _openMobileDetail(PromptPreset preset) {
     Navigator.of(context, rootNavigator: true).push(
-      CupertinoPageRoute(
+      CupertinoPageRoute<void>(
         builder: (_) => PresetDetailPage(
           preset: preset,
           onStartChat: widget.onStartChatWithPreset == null

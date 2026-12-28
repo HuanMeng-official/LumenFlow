@@ -553,7 +553,7 @@ class PhoneLinkManager extends ChangeNotifier {
         return;
       }
       final list = decoded
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((m) => PairedClientDevice.fromJson(m.cast<String, dynamic>()))
           .where((d) => d.deviceId.isNotEmpty && d.authToken.isNotEmpty)
           .toList(growable: false);

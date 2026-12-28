@@ -131,11 +131,8 @@ class BackgroundComputeWorker {
       ready.completeError(error);
     }
     _isolate = null;
-    final sub = _responseSub;
+    unawaited(_responseSub?.cancel());
     _responseSub = null;
-    if (sub != null) {
-      unawaited(sub.cancel());
-    }
     _responsePort?.close();
     _responsePort = null;
     _exitPort?.close();

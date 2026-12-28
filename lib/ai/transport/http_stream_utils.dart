@@ -73,11 +73,8 @@ Future<String> readBoundedUtf8Stream(
   void fail(Object error, [StackTrace? stackTrace]) {
     if (completer.isCompleted) return;
     cleanup();
-    final sub = subscription;
+    unawaited(subscription?.cancel().catchError((Object _) {}));
     subscription = null;
-    if (sub != null) {
-      unawaited(sub.cancel().catchError((Object _) {}));
-    }
     completer.completeError(error, stackTrace);
   }
 

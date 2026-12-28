@@ -287,7 +287,7 @@ class MessageAttachmentCard extends StatelessWidget {
       return;
     }
     Navigator.of(context).push(
-      CupertinoPageRoute(
+      CupertinoPageRoute<void>(
         builder: (context) => ImagePreviewScreen(imagePath: filePath),
       ),
     );

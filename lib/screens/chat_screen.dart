@@ -290,7 +290,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final manager = PhoneLinkManager.instance;
     await manager.initialize();
     if (!mounted) return;
-    _liveSyncSub?.cancel();
+    await _liveSyncSub?.cancel();
+    if (!mounted) return;
     _liveSyncSub = manager.liveConversationUpdateStream.listen(
       _onLiveConversationUpdate,
     );
@@ -697,7 +698,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
     await Navigator.push(
       context,
-      CupertinoPageRoute(builder: (context) => const SettingsScreen()),
+      CupertinoPageRoute<void>(builder: (context) => const SettingsScreen()),
     );
     if (!mounted) return;
     await _checkConfiguration();
@@ -714,7 +715,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       return;
     }
     await Navigator.of(context, rootNavigator: true).push(
-      CupertinoPageRoute(builder: (_) => const AppearanceSettingsScreen()),
+      CupertinoPageRoute<void>(
+        builder: (_) => const AppearanceSettingsScreen(),
+      ),
     );
     if (!mounted) return;
     await _loadBackgroundSettings();
@@ -723,7 +726,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   Future<void> _openConversationList() async {
     await Navigator.push(
       context,
-      CupertinoPageRoute(
+      CupertinoPageRoute<void>(
         builder: (context) => ConversationListScreen(
           service: _conversationService,
           selectedConversationId: _session.currentConversation?.id,
@@ -781,7 +784,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final conversation = _session.currentConversation;
     if (conversation == null) return;
     Navigator.of(context).push(
-      CupertinoPageRoute(
+      CupertinoPageRoute<void>(
         builder: (_) => MemoryViewerScreen(
           conversationId: conversation.id,
           conversationService: _conversationService,

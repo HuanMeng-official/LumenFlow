@@ -287,7 +287,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen>
       }
     } catch (e) {
       if (mounted) {
-        showAppAlertDialog<void>(
+        await showAppAlertDialog<void>(
           context: context,
           title: l10n.error,
           message: l10n.selectImageFailed,

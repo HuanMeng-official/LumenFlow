@@ -45,7 +45,7 @@ List<String> _extractIdList(dynamic rawList) {
     throw Exception('API returned invalid format');
   }
   return rawList
-      .whereType<Map>()
+      .whereType<Map<Object?, Object?>>()
       .map((m) => m['id'])
       .whereType<String>()
       .where((id) => id.isNotEmpty)
@@ -108,12 +108,12 @@ Future<List<String>> fetchPlatformModelsFromApi(AIPlatform platform) async {
           'deep-research',
         ];
         return modelsData
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .where((m) {
               final name = m['name'];
               if (name is! String || name.isEmpty) return false;
               final rawMethods = m['supportedGenerationMethods'];
-              final methods = rawMethods is List ? rawMethods : const [];
+              final methods = rawMethods is List ? rawMethods : const <Object?>[];
               if (!methods.contains('generateContent') &&
                   !methods.contains('interactions') &&
                   !methods.contains('predict')) {

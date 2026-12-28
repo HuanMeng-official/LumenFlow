@@ -161,13 +161,13 @@ class ChatMessageListView extends StatelessWidget {
   final String? activeStageId;
   final String assistantName;
   final bool autoExpandThinking;
-  final Function(Message) onEdit;
-  final Function(Message) onRegenerate;
-  final Function(Message) onResubmit;
-  final Function(Message, int) onVariantChanged;
-  final Function(Message) onDelete;
-  final Function(Message) onContinue;
-  final Function(Message) onFork;
+  final void Function(Message) onEdit;
+  final void Function(Message) onRegenerate;
+  final void Function(Message) onResubmit;
+  final void Function(Message, int) onVariantChanged;
+  final void Function(Message) onDelete;
+  final void Function(Message) onContinue;
+  final void Function(Message) onFork;
   final VoidCallback onTakeControl;
 
   @override

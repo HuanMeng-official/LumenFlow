@@ -37,13 +37,13 @@ class MessageBubble extends StatefulWidget {
   final String? activeStageId;
   final String? assistantName;
   final bool autoExpandThinking;
-  final Function(Message message)? onEdit;
-  final Function(Message message)? onRegenerate;
-  final Function(Message message)? onResubmit;
-  final Function(Message message, int index)? onVariantChanged;
-  final Function(Message message)? onDelete;
-  final Function(Message message)? onContinue;
-  final Function(Message message)? onFork;
+  final void Function(Message message)? onEdit;
+  final void Function(Message message)? onRegenerate;
+  final void Function(Message message)? onResubmit;
+  final void Function(Message message, int index)? onVariantChanged;
+  final void Function(Message message)? onDelete;
+  final void Function(Message message)? onContinue;
+  final void Function(Message message)? onFork;
   final VoidCallback? onTakeControl;
 
   const MessageBubble({

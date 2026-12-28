@@ -86,15 +86,15 @@ class Message {
     final toolCallsJson = json['toolCalls'] as List? ?? [];
 
     return Message(
-      id: json['id'],
-      content: json['content'],
-      reasoningContent: json['reasoningContent'],
+      id: json['id'] as String,
+      content: json['content'] as String,
+      reasoningContent: json['reasoningContent'] as String?,
       reasoningDurationMs: _parseReasoningDurationMs(
         json['reasoningDurationMs'],
       ),
       tokenUsage: TokenUsage.fromJson(json['tokenUsage']),
-      isUser: json['isUser'],
-      timestamp: DateTime.parse(json['timestamp']),
+      isUser: json['isUser'] as bool,
+      timestamp: DateTime.parse(json['timestamp'] as String),
       status: _parseMessageStatus(json['status']),
       attachments: attachmentsJson
           .map((a) => Attachment.fromJson((a as Map).cast<String, dynamic>()))
