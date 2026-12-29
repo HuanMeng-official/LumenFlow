@@ -3957,4 +3957,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get dropFilesToAttachTitle => 'Solte arquivos para anexar';
+
+  @override
+  String get builtinLocation => 'Localização e geocodificação';
+
+  @override
+  String get builtinLocationDesc => 'Obter a localização atual via permissão do sistema (com fallback de IP direto sem proxy) e converter nomes de locais em coordenadas';
 }

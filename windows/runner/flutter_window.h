@@ -7,6 +7,7 @@
 #include <memory>
 
 #include "desktop_transfer_helper.h"
+#include "device_location_helper.h"
 #include "win32_window.h"
 
 // A window that does nothing but host a Flutter view.
@@ -32,6 +33,9 @@ class FlutterWindow : public Win32Window {
 
   // Native clipboard image/file paste and OLE drag-and-drop bridge.
   std::unique_ptr<DesktopTransferHelper> desktop_transfer_helper_;
+
+  // Native Windows OS location permission bridge.
+  std::unique_ptr<DeviceLocationHelper> device_location_helper_;
 };
 
 #endif  // RUNNER_FLUTTER_WINDOW_H_

@@ -32,6 +32,8 @@
 	<string>用于本地离线语音识别（ASR）与实时语音对话。</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>用于在局域网内连接电脑端 LumenFlow，实现数据同步、远程代理与对话接力。</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>用于获取当前大致地理位置，以便在对话中查询本地天气、时区等信息。</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>用于选择头像或聊天背景图片。</string>
 	<key>UIApplicationSceneManifest</key>

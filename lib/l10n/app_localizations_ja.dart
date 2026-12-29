@@ -3957,4 +3957,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dropFilesToAttachTitle => 'ドロップしてファイルを添付';
+
+  @override
+  String get builtinLocation => '位置情報・ジオコーディング';
+
+  @override
+  String get builtinLocationDesc => 'OSの位置情報権限で現在地を取得（利用不可時はプロキシ経由しない直接IP測位にフォールバック）、地名と緯度経度を相互変換';
 }

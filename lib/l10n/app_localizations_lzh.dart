@@ -3957,4 +3957,10 @@ class AppLocalizationsLzh extends AppLocalizations {
 
   @override
   String get dropFilesToAttachTitle => '釋手以添附件';
+
+  @override
+  String get builtinLocation => '所在與經緯';
+
+  @override
+  String get builtinLocationDesc => '經系統定位權限取今所在（弗得則以直連 IP 推之），兼通地名與經緯互譯';
 }

@@ -1,10 +1,13 @@
 import CFNetwork
 import Cocoa
+import CoreLocation
 import FlutterMacOS
 
 class MainFlutterWindow: NSWindow {
   private var systemProxyChannel: FlutterMethodChannel?
   private var desktopTransferChannel: FlutterMethodChannel?
+  private var deviceLocationChannel: FlutterMethodChannel?
+  private lazy var deviceLocationHelper = MacDeviceLocationHelper()
 
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
@@ -41,6 +44,24 @@ class MainFlutterWindow: NSWindow {
     }
     desktopTransferChannel = transferChannel
     registerForDraggedTypes([.fileURL])
+
+    let locationChannel = FlutterMethodChannel(
+      name: "me.huanmeng.lumenflow/device_location",
+      binaryMessenger: messenger
+    )
+    locationChannel.setMethodCallHandler { [weak self] call, result in
+      if call.method == "getCurrentPosition" {
+        let args = call.arguments as? [String: Any]
+        let timeoutMs = (args?["timeoutMs"] as? NSNumber)?.doubleValue ?? 10000.0
+        self?.deviceLocationHelper.requestLocation(
+          timeoutSeconds: max(2.0, min(20.0, timeoutMs / 1000.0)),
+          completion: result
+        )
+      } else {
+        result(FlutterMethodNotImplemented)
+      }
+    }
+    deviceLocationChannel = locationChannel
 
     super.awakeFromNib()
   }
@@ -143,5 +164,109 @@ class MainFlutterWindow: NSWindow {
       return "[\(trimmed)]:\(port)"
     }
     return "\(trimmed):\(port)"
+  }
+}
+
+private final class MacDeviceLocationHelper: NSObject, CLLocationManagerDelegate {
+  private let manager = CLLocationManager()
+  private var pendingResult: FlutterResult?
+  private var timeoutWorkItem: DispatchWorkItem?
+
+  override init() {
+    super.init()
+    manager.delegate = self
+    manager.desiredAccuracy = kCLLocationAccuracyKilometer
+  }
+
+  func requestLocation(timeoutSeconds: TimeInterval, completion: @escaping FlutterResult) {
+    DispatchQueue.main.async { [weak self] in
+      guard let self = self else { return }
+      if self.pendingResult != nil {
+        completion(["status": "unavailable", "reason": "Another location request is already in progress"])
+        return
+      }
+      guard CLLocationManager.locationServicesEnabled() else {
+        completion(["status": "disabled", "reason": "System location services are turned off"])
+        return
+      }
+
+      self.pendingResult = completion
+      let workItem = DispatchWorkItem { [weak self] in
+        self?.finish(["status": "timeout", "reason": "Timed out waiting for macOS CoreLocation fix"])
+      }
+      self.timeoutWorkItem = workItem
+      DispatchQueue.main.asyncAfter(deadline: .now() + timeoutSeconds, execute: workItem)
+
+      self.handleAuthorization(self.currentAuthorizationStatus())
+    }
+  }
+
+  private func currentAuthorizationStatus() -> CLAuthorizationStatus {
+    if #available(macOS 11.0, *) {
+      return manager.authorizationStatus
+    }
+    return CLLocationManager.authorizationStatus()
+  }
+
+  private func handleAuthorization(_ status: CLAuthorizationStatus) {
+    switch status {
+    case .notDetermined:
+      if #available(macOS 10.15, *) {
+        manager.requestWhenInUseAuthorization()
+      } else {
+        manager.startUpdatingLocation()
+      }
+    case .authorizedAlways, .authorized:
+      if let cached = manager.location,
+         abs(cached.timestamp.timeIntervalSinceNow) < 900,
+         cached.horizontalAccuracy >= 0 {
+        finishWithLocation(cached)
+        return
+      }
+      manager.requestLocation()
+    case .denied, .restricted:
+      finish(["status": "denied", "reason": "User denied location permission"])
+    @unknown default:
+      finish(["status": "unavailable", "reason": "Unknown authorization status"])
+    }
+  }
+
+  func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+    guard pendingResult != nil else { return }
+    let status = currentAuthorizationStatus()
+    if status != .notDetermined {
+      handleAuthorization(status)
+    }
+  }
+
+  func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+    guard let location = locations.last else { return }
+    manager.stopUpdatingLocation()
+    finishWithLocation(location)
+  }
+
+  func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+    manager.stopUpdatingLocation()
+    let clError = error as? CLError
+    let status = (clError?.code == .denied) ? "denied" : "unavailable"
+    finish(["status": status, "reason": error.localizedDescription])
+  }
+
+  private func finishWithLocation(_ location: CLLocation) {
+    finish([
+      "status": "ok",
+      "latitude": location.coordinate.latitude,
+      "longitude": location.coordinate.longitude,
+      "accuracyMeters": max(0.0, location.horizontalAccuracy),
+      "provider": "macos_core_location",
+    ])
+  }
+
+  private func finish(_ payload: [String: Any]) {
+    timeoutWorkItem?.cancel()
+    timeoutWorkItem = nil
+    guard let completion = pendingResult else { return }
+    pendingResult = nil
+    completion(payload)
   }
 }

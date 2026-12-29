@@ -2142,5 +2142,7 @@
       }
     }
   },
-  "dropFilesToAttachTitle": "Drop files to attach"
+  "dropFilesToAttachTitle": "Drop files to attach",
+  "builtinLocation": "Location & Geocoding",
+  "builtinLocationDesc": "Get current location via OS permission (with direct no-proxy IP fallback) and convert between place names and coordinates"
 }

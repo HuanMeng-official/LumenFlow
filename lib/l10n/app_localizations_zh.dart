@@ -3957,4 +3957,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dropFilesToAttachTitle => '松开以添加附件';
+
+  @override
+  String get builtinLocation => '位置与地理编码';
+
+  @override
+  String get builtinLocationDesc => '通过系统定位权限获取当前位置（不可用时回退直连 IP 定位），并支持地名与经纬度互转';
 }

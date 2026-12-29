@@ -26,6 +26,8 @@
 	<string>$(PRODUCT_COPYRIGHT)</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>LumenFlow uses local network access for Phone Link pairing, conversation sync, and LAN AI services.</string>
+	<key>NSLocationUsageDescription</key>
+	<string>LumenFlow uses your approximate location when requested in chat (for example, to check local weather or timezones).</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>LumenFlow uses the microphone for local offline speech recognition (ASR) and voice chat.</string>
 	<key>NSMainNibFile</key>

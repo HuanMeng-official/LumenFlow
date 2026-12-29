@@ -9,6 +9,7 @@ import '../ai/tools/builtin_currency_convert_tool.dart';
 import '../ai/tools/builtin_date_math_tool.dart';
 import '../ai/tools/builtin_global_memory_tool.dart';
 import '../ai/tools/builtin_image_generation_tool.dart';
+import '../ai/tools/builtin_location_tool.dart';
 import '../ai/tools/builtin_lunar_calendar_tool.dart';
 import '../ai/tools/builtin_memory_note_tool.dart';
 import '../ai/tools/builtin_memory_recall_tool.dart';
@@ -123,6 +124,13 @@ ToolCallPresentation describeToolCall(
         title: l10n.builtinCurrencyConvert,
         summary: _formatCurrencySummary(args),
         icon: CupertinoIcons.money_dollar_circle,
+        showsRawNameInDetails: true,
+      );
+    case BuiltInLocationTool.toolName:
+      return ToolCallPresentation(
+        title: l10n.builtinLocation,
+        summary: _formatLocationSummary(args),
+        icon: CupertinoIcons.location_fill,
         showsRawNameInDetails: true,
       );
     case BuiltInTextCompareTool.toolName:
@@ -287,6 +295,17 @@ String? _formatCurrencySummary(Map<String, dynamic> args) {
   if (from == null || to == null) return null;
   final prefix = amount != null ? '$amount ' : '';
   return _truncate('$prefix$from → $to');
+}
+
+String? _formatLocationSummary(Map<String, dynamic> args) {
+  final query = _stringArg(args, 'query');
+  if (query != null) return _truncate(query);
+  final lat = _stringArg(args, 'latitude');
+  final lon = _stringArg(args, 'longitude');
+  if (lat != null && lon != null) {
+    return _truncate('$lat, $lon');
+  }
+  return _truncate(_stringArg(args, 'action'));
 }
 
 String? _formatDateMathSummary(Map<String, dynamic> args) {

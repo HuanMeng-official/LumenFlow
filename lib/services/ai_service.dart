@@ -22,6 +22,7 @@ import '../ai/tools/builtin_currency_convert_tool.dart';
 import '../ai/tools/builtin_date_math_tool.dart';
 import '../ai/tools/builtin_global_memory_tool.dart';
 import '../ai/tools/builtin_image_generation_tool.dart';
+import '../ai/tools/builtin_location_tool.dart';
 import '../ai/tools/builtin_lunar_calendar_tool.dart';
 import '../ai/tools/builtin_memory_note_tool.dart';
 import '../ai/tools/builtin_memory_recall_tool.dart';
@@ -110,6 +111,7 @@ class AIService {
     required bool dateMathEnabled,
     required bool unitConvertEnabled,
     bool currencyConvertEnabled = true,
+    bool locationEnabled = true,
     required bool lunarCalendarEnabled,
     bool userProfileEnabled = true,
     bool webSearchEnabled = false,
@@ -151,6 +153,7 @@ class AIService {
       if (dateMathEnabled) BuiltInDateMathTool(),
       if (unitConvertEnabled) BuiltInUnitConvertTool(),
       if (currencyConvertEnabled) BuiltInCurrencyConvertTool(),
+      if (locationEnabled) BuiltInLocationTool(),
       if (lunarCalendarEnabled) BuiltInLunarCalendarTool(),
       if (userProfileEnabled) BuiltInUserProfileTool(),
       if (webSearchEnabled) ...[
@@ -693,6 +696,8 @@ class AIService {
             .getBuiltinUnitConvertEnabled();
         final currencyConvertEnabled = await _settingsService
             .getBuiltinCurrencyConvertEnabled();
+        final locationEnabled = await _settingsService
+            .getBuiltinLocationEnabled();
         final lunarCalendarEnabled = await _settingsService
             .getBuiltinLunarCalendarEnabled();
         final userProfileEnabled = await _settingsService
@@ -739,6 +744,7 @@ class AIService {
           dateMathEnabled: dateMathEnabled,
           unitConvertEnabled: unitConvertEnabled,
           currencyConvertEnabled: currencyConvertEnabled,
+          locationEnabled: locationEnabled,
           lunarCalendarEnabled: lunarCalendarEnabled,
           userProfileEnabled: userProfileEnabled,
           webSearchEnabled: webSearchEnabled,

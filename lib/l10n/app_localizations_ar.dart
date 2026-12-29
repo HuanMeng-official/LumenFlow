@@ -3957,4 +3957,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dropFilesToAttachTitle => 'أفلت الملفات لإرفاقها';
+
+  @override
+  String get builtinLocation => 'الموقع والترميز الجغرافي';
+
+  @override
+  String get builtinLocationDesc => 'جلب الموقع الحالي بإذن النظام (مع بديل IP مباشر دون بروكسي) والتحويل بين أسماء الأماكن والإحداثيات';
 }

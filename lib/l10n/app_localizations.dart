@@ -7489,6 +7489,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Drop files to attach'**
   String get dropFilesToAttachTitle;
+
+  /// No description provided for @builtinLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location & Geocoding'**
+  String get builtinLocation;
+
+  /// No description provided for @builtinLocationDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Get current location via OS permission (with direct no-proxy IP fallback) and convert between place names and coordinates'**
+  String get builtinLocationDesc;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

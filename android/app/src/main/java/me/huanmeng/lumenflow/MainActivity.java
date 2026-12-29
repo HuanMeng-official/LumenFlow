@@ -10,5 +10,6 @@ public class MainActivity extends FlutterActivity {
         flutterEngine.getPlugins().add(new me.huanmeng.lumenflow.LiveUpdatePlugin());
         flutterEngine.getPlugins().add(new me.huanmeng.lumenflow.BackgroundExecutionPlugin());
         flutterEngine.getPlugins().add(new me.huanmeng.lumenflow.SystemProxyPlugin());
+        flutterEngine.getPlugins().add(new me.huanmeng.lumenflow.DeviceLocationPlugin());
     }
 }

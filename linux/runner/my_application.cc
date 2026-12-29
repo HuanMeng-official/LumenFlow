@@ -11,6 +11,7 @@ struct _MyApplication {
   GtkApplication parent_instance;
   char** dart_entrypoint_arguments;
   FlMethodChannel* desktop_transfer_channel;
+  FlMethodChannel* device_location_channel;
   gboolean is_dragging_files;
 };
 
@@ -140,6 +141,188 @@ static void on_view_drag_data_received(GtkWidget* /*widget*/,
   }
 }
 
+struct LinuxLocationResult {
+  gchar* status;
+  gchar* reason;
+  gboolean has_coords;
+  gdouble latitude;
+  gdouble longitude;
+  gdouble accuracy;
+};
+
+static void linux_location_result_free(gpointer ptr) {
+  auto* res = static_cast<LinuxLocationResult*>(ptr);
+  if (!res) return;
+  g_free(res->status);
+  g_free(res->reason);
+  g_free(res);
+}
+
+static void query_geoclue2_thread_func(GTask* task,
+                                       gpointer /*source_object*/,
+                                       gpointer /*task_data*/,
+                                       GCancellable* /*cancellable*/) {
+  auto* res = g_new0(LinuxLocationResult, 1);
+  res->status = g_strdup("unavailable");
+
+  g_autoptr(GError) error = nullptr;
+  g_autoptr(GDBusConnection) bus =
+      g_bus_get_sync(G_BUS_TYPE_SYSTEM, nullptr, &error);
+  if (!bus) {
+    res->reason = g_strdup(error ? error->message : "System D-Bus unavailable");
+    g_task_return_pointer(task, res, linux_location_result_free);
+    return;
+  }
+
+  g_autoptr(GVariant) client_ret = g_dbus_connection_call_sync(
+      bus, "org.freedesktop.GeoClue2", "/org/freedesktop/GeoClue2/Manager",
+      "org.freedesktop.GeoClue2.Manager", "GetClient", nullptr,
+      G_VARIANT_TYPE("(o)"), G_DBUS_CALL_FLAGS_NONE, 3000, nullptr, &error);
+  if (!client_ret) {
+    res->reason = g_strdup(error ? error->message : "GeoClue2 unavailable");
+    g_task_return_pointer(task, res, linux_location_result_free);
+    return;
+  }
+
+  const gchar* client_path = nullptr;
+  g_variant_get(client_ret, "(&o)", &client_path);
+
+  g_dbus_connection_call_sync(
+      bus, "org.freedesktop.GeoClue2", client_path,
+      "org.freedesktop.DBus.Properties", "Set",
+      g_variant_new("(ssv)", "org.freedesktop.GeoClue2.Client", "DesktopId",
+                    g_variant_new_string("me.huanmeng.lumenflow")),
+      nullptr, G_DBUS_CALL_FLAGS_NONE, 2000, nullptr, nullptr);
+
+  // RequestedAccuracyLevel = 4 (CITY)
+  g_dbus_connection_call_sync(
+      bus, "org.freedesktop.GeoClue2", client_path,
+      "org.freedesktop.DBus.Properties", "Set",
+      g_variant_new("(ssv)", "org.freedesktop.GeoClue2.Client",
+                    "RequestedAccuracyLevel", g_variant_new_uint32(4)),
+      nullptr, G_DBUS_CALL_FLAGS_NONE, 2000, nullptr, nullptr);
+
+  g_clear_error(&error);
+  g_autoptr(GVariant) start_ret = g_dbus_connection_call_sync(
+      bus, "org.freedesktop.GeoClue2", client_path,
+      "org.freedesktop.GeoClue2.Client", "Start", nullptr, nullptr,
+      G_DBUS_CALL_FLAGS_NONE, 3000, nullptr, &error);
+  if (!start_ret) {
+    g_free(res->status);
+    res->status = g_strdup("denied");
+    res->reason = g_strdup(error ? error->message : "GeoClue2 Start failed");
+    g_task_return_pointer(task, res, linux_location_result_free);
+    return;
+  }
+
+  g_autofree gchar* location_path = nullptr;
+  for (int attempt = 0; attempt < 30; ++attempt) {
+    g_autoptr(GVariant) loc_prop = g_dbus_connection_call_sync(
+        bus, "org.freedesktop.GeoClue2", client_path,
+        "org.freedesktop.DBus.Properties", "Get",
+        g_variant_new("(ss)", "org.freedesktop.GeoClue2.Client", "Location"),
+        G_VARIANT_TYPE("(v)"), G_DBUS_CALL_FLAGS_NONE, 2000, nullptr, nullptr);
+    if (loc_prop) {
+      g_autoptr(GVariant) inner = nullptr;
+      g_variant_get(loc_prop, "(v)", &inner);
+      if (inner && g_variant_is_of_type(inner, G_VARIANT_TYPE_OBJECT_PATH)) {
+        const gchar* path_str = g_variant_get_string(inner, nullptr);
+        if (path_str && g_strcmp0(path_str, "/") != 0) {
+          location_path = g_strdup(path_str);
+          break;
+        }
+      }
+    }
+    g_usleep(150000);
+  }
+
+  if (location_path) {
+    g_autoptr(GVariant) props_ret = g_dbus_connection_call_sync(
+        bus, "org.freedesktop.GeoClue2", location_path,
+        "org.freedesktop.DBus.Properties", "GetAll",
+        g_variant_new("(s)", "org.freedesktop.GeoClue2.Location"),
+        G_VARIANT_TYPE("(a{sv})"), G_DBUS_CALL_FLAGS_NONE, 2000, nullptr,
+        nullptr);
+    if (props_ret) {
+      g_autoptr(GVariant) dict = g_variant_get_child_value(props_ret, 0);
+      gdouble lat = 0.0;
+      gdouble lon = 0.0;
+      gdouble acc = 0.0;
+      if (g_variant_lookup(dict, "Latitude", "d", &lat) &&
+          g_variant_lookup(dict, "Longitude", "d", &lon)) {
+        g_variant_lookup(dict, "Accuracy", "d", &acc);
+        g_free(res->status);
+        res->status = g_strdup("ok");
+        res->has_coords = TRUE;
+        res->latitude = lat;
+        res->longitude = lon;
+        res->accuracy = acc;
+      }
+    }
+  } else {
+    g_free(res->status);
+    res->status = g_strdup("timeout");
+    res->reason = g_strdup("Timed out waiting for GeoClue2 location");
+  }
+
+  g_dbus_connection_call_sync(
+      bus, "org.freedesktop.GeoClue2", client_path,
+      "org.freedesktop.GeoClue2.Client", "Stop", nullptr, nullptr,
+      G_DBUS_CALL_FLAGS_NONE, 1000, nullptr, nullptr);
+
+  g_task_return_pointer(task, res, linux_location_result_free);
+}
+
+static void on_geoclue2_task_complete(GObject* /*source*/,
+                                      GAsyncResult* async_result,
+                                      gpointer user_data) {
+  g_autoptr(FlMethodCall) method_call = FL_METHOD_CALL(user_data);
+  auto* res = static_cast<LinuxLocationResult*>(
+      g_task_propagate_pointer(G_TASK(async_result), nullptr));
+
+  g_autoptr(FlValue) map = fl_value_new_map();
+  if (res) {
+    fl_value_set_string_take(
+        map, "status", fl_value_new_string(res->status ? res->status : "unavailable"));
+    if (res->has_coords) {
+      fl_value_set_string_take(map, "latitude",
+                               fl_value_new_float(res->latitude));
+      fl_value_set_string_take(map, "longitude",
+                               fl_value_new_float(res->longitude));
+      fl_value_set_string_take(map, "accuracyMeters",
+                               fl_value_new_float(res->accuracy));
+      fl_value_set_string_take(map, "provider",
+                               fl_value_new_string("linux_geoclue2"));
+    } else if (res->reason) {
+      fl_value_set_string_take(map, "reason", fl_value_new_string(res->reason));
+    }
+    linux_location_result_free(res);
+  } else {
+    fl_value_set_string_take(map, "status", fl_value_new_string("unavailable"));
+  }
+
+  g_autoptr(FlMethodResponse) response =
+      FL_METHOD_RESPONSE(fl_method_success_response_new(map));
+  fl_method_call_respond(method_call, response, nullptr);
+}
+
+static void device_location_method_call_cb(FlMethodChannel* /*channel*/,
+                                           FlMethodCall* method_call,
+                                           gpointer /*user_data*/) {
+  const gchar* method = fl_method_call_get_name(method_call);
+  if (g_strcmp0(method, "getCurrentPosition") != 0) {
+    g_autoptr(FlMethodResponse) response =
+        FL_METHOD_RESPONSE(fl_method_not_implemented_response_new());
+    fl_method_call_respond(method_call, response, nullptr);
+    return;
+  }
+
+  g_autoptr(GTask) task =
+      g_task_new(nullptr, nullptr, on_geoclue2_task_complete,
+                 g_object_ref(method_call));
+  g_task_run_in_thread(task, query_geoclue2_thread_func);
+}
+
 // Called when first Flutter frame received.
 static void first_frame_cb(MyApplication* self, FlView* view) {
   gtk_widget_show(gtk_widget_get_toplevel(GTK_WIDGET(view)));
@@ -220,6 +403,14 @@ static void my_application_activate(GApplication* application) {
   g_signal_connect(view, "drag-data-received",
                    G_CALLBACK(on_view_drag_data_received), self);
 
+  g_clear_object(&self->device_location_channel);
+  self->device_location_channel = fl_method_channel_new(
+      fl_engine_get_binary_messenger(fl_view_get_engine(view)),
+      "me.huanmeng.lumenflow/device_location", FL_METHOD_CODEC(codec));
+  fl_method_channel_set_method_call_handler(
+      self->device_location_channel, device_location_method_call_cb, self,
+      nullptr);
+
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }
 
@@ -266,6 +457,7 @@ static void my_application_shutdown(GApplication* application) {
 static void my_application_dispose(GObject* object) {
   MyApplication* self = MY_APPLICATION(object);
   g_clear_object(&self->desktop_transfer_channel);
+  g_clear_object(&self->device_location_channel);
   g_clear_pointer(&self->dart_entrypoint_arguments, g_strfreev);
   G_OBJECT_CLASS(my_application_parent_class)->dispose(object);
 }

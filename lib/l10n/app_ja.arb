@@ -1958,5 +1958,7 @@
       }
     }
   },
-  "dropFilesToAttachTitle": "ドロップしてファイルを添付"
+  "dropFilesToAttachTitle": "ドロップしてファイルを添付",
+  "builtinLocation": "位置情報・ジオコーディング",
+  "builtinLocationDesc": "OSの位置情報権限で現在地を取得（利用不可時はプロキシ経由しない直接IP測位にフォールバック）、地名と緯度経度を相互変換"
 }

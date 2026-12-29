@@ -1958,5 +1958,7 @@
       }
     }
   },
-  "dropFilesToAttachTitle": "Suelta archivos para adjuntar"
+  "dropFilesToAttachTitle": "Suelta archivos para adjuntar",
+  "builtinLocation": "Ubicación y geocodificación",
+  "builtinLocationDesc": "Obtén la ubicación actual con permiso del sistema (con respaldo de IP directa sin proxy) y convierte entre lugares y coordenadas"
 }

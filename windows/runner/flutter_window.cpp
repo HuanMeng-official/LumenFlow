@@ -30,6 +30,8 @@ bool FlutterWindow::OnCreate() {
   desktop_transfer_helper_ = std::make_unique<DesktopTransferHelper>(
       flutter_controller_->view()->GetNativeWindow(),
       flutter_controller_->engine()->messenger());
+  device_location_helper_ = std::make_unique<DeviceLocationHelper>(
+      GetHandle(), flutter_controller_->engine()->messenger());
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
     this->Show();
@@ -44,6 +46,7 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  device_location_helper_.reset();
   desktop_transfer_helper_.reset();
 
   if (flutter_controller_) {

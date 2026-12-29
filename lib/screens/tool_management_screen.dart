@@ -60,6 +60,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
   bool _builtinUnitConvert = SettingsService.defaultBuiltinUnitConvertEnabled;
   bool _builtinCurrencyConvert =
       SettingsService.defaultBuiltinCurrencyConvertEnabled;
+  bool _builtinLocation = SettingsService.defaultBuiltinLocationEnabled;
   bool _builtinLunarCalendar =
       SettingsService.defaultBuiltinLunarCalendarEnabled;
   bool _builtinUserProfile = SettingsService.defaultBuiltinUserProfileEnabled;
@@ -88,6 +89,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
     if (_builtinTextTools) count++;
     if (_builtinUnitConvert) count++;
     if (_builtinCurrencyConvert) count++;
+    if (_builtinLocation) count++;
     if (_builtinUserProfile) count++;
     return count;
   }
@@ -145,6 +147,8 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
         await _settingsService.getBuiltinUnitConvertEnabled();
     final builtinCurrencyConvert =
         await _settingsService.getBuiltinCurrencyConvertEnabled();
+    final builtinLocation =
+        await _settingsService.getBuiltinLocationEnabled();
     final builtinLunarCalendar =
         await _settingsService.getBuiltinLunarCalendarEnabled();
     final builtinUserProfile =
@@ -174,6 +178,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
       _builtinDateMath = builtinDateMath;
       _builtinUnitConvert = builtinUnitConvert;
       _builtinCurrencyConvert = builtinCurrencyConvert;
+      _builtinLocation = builtinLocation;
       _builtinLunarCalendar = builtinLunarCalendar;
       _builtinUserProfile = builtinUserProfile;
       _builtinWebSearch = builtinWebSearch;
@@ -1212,7 +1217,7 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
                     AppBadge(
                       label: l10n.toolsEnabledCount(
                         _enabledBasicUtilityCount,
-                        8,
+                        9,
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -1288,6 +1293,15 @@ class _ToolManagementScreenState extends State<ToolManagementScreen> {
                   onChanged: (v) async {
                     setState(() => _builtinCurrencyConvert = v);
                     await _settingsService.setBuiltinCurrencyConvertEnabled(v);
+                  },
+                ),
+                SettingsSwitchTile(
+                  title: l10n.builtinLocation,
+                  value: _builtinLocation,
+                  subtitle: l10n.builtinLocationDesc,
+                  onChanged: (v) async {
+                    setState(() => _builtinLocation = v);
+                    await _settingsService.setBuiltinLocationEnabled(v);
                   },
                 ),
                 SettingsSwitchTile(

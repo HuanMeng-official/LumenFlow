@@ -99,6 +99,8 @@ class SettingsService {
       SettingsDefaults.builtinUnitConvertEnabled;
   static const bool defaultBuiltinCurrencyConvertEnabled =
       SettingsDefaults.builtinCurrencyConvertEnabled;
+  static const bool defaultBuiltinLocationEnabled =
+      SettingsDefaults.builtinLocationEnabled;
   static const bool defaultBuiltinLunarCalendarEnabled =
       SettingsDefaults.builtinLunarCalendarEnabled;
   static const bool defaultBuiltinUserProfileEnabled =
@@ -467,6 +469,14 @@ class SettingsService {
 
   Future<void> setBuiltinCurrencyConvertEnabled(bool enabled) =>
       _setBool(SettingsKeys.builtinCurrencyConvert, enabled);
+
+  Future<bool> getBuiltinLocationEnabled() => _getBool(
+    SettingsKeys.builtinLocation,
+    defaultBuiltinLocationEnabled,
+  );
+
+  Future<void> setBuiltinLocationEnabled(bool enabled) =>
+      _setBool(SettingsKeys.builtinLocation, enabled);
 
   Future<bool> getBuiltinLunarCalendarEnabled() => _getBool(
     SettingsKeys.builtinLunarCalendar,

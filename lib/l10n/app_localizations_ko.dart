@@ -3957,4 +3957,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get dropFilesToAttachTitle => '파일을 놓아 첨부';
+
+  @override
+  String get builtinLocation => '위치 및 지오코딩';
+
+  @override
+  String get builtinLocationDesc => 'OS 위치 권한으로 현재 위치 가져오기(불가 시 프록시 미경유 직접 IP 위치로 폴백) 및 지명과 좌표 상호 변환';
 }

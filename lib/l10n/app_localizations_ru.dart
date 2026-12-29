@@ -3957,4 +3957,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get dropFilesToAttachTitle => 'Отпустите файлы, чтобы прикрепить';
+
+  @override
+  String get builtinLocation => 'Геолокация и геокодирование';
+
+  @override
+  String get builtinLocationDesc => 'Определение текущего местоположения через системное разрешение (с резервом по прямому IP без прокси) и перевод названий мест в координаты';
 }

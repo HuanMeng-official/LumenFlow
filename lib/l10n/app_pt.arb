@@ -2067,5 +2067,7 @@
       }
     }
   },
-  "dropFilesToAttachTitle": "Solte arquivos para anexar"
+  "dropFilesToAttachTitle": "Solte arquivos para anexar",
+  "builtinLocation": "Localização e geocodificação",
+  "builtinLocationDesc": "Obter a localização atual via permissão do sistema (com fallback de IP direto sem proxy) e converter nomes de locais em coordenadas"
 }

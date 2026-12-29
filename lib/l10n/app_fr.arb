@@ -2067,5 +2067,7 @@
       }
     }
   },
-  "dropFilesToAttachTitle": "Déposez des fichiers à joindre"
+  "dropFilesToAttachTitle": "Déposez des fichiers à joindre",
+  "builtinLocation": "Localisation et géocodage",
+  "builtinLocationDesc": "Obtenir la position actuelle via l’autorisation système (avec repli IP direct sans proxy) et convertir lieux et coordonnées"
 }
