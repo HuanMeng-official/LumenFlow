@@ -145,7 +145,7 @@ flutter::EncodableMap DeviceLocationHelper::QueryLocationBlocking(
   HStringReference class_id(
       RuntimeClass_Windows_Devices_Geolocation_Geolocator);
 
-  // 1. Check / request modern Windows 10/11 system location permission.
+  // 1. Check / request modern Windows 10/11 system location permission (allow 30s for user prompt).
   ComPtr<IGeolocatorStatics> statics;
   if (SUCCEEDED(::RoGetActivationFactory(class_id.Get(),
                                          IID_PPV_ARGS(&statics))) &&
@@ -153,7 +153,7 @@ flutter::EncodableMap DeviceLocationHelper::QueryLocationBlocking(
     ComPtr<IAsyncOperation<GeolocationAccessStatus>> access_op;
     if (SUCCEEDED(statics->RequestAccessAsync(&access_op)) && access_op) {
       AsyncStatus access_async_status = AsyncStatus::Error;
-      if (!WaitForAsyncOperation(access_op.Get(), timeout_ms, alive_flag,
+      if (!WaitForAsyncOperation(access_op.Get(), 30000, alive_flag,
                                  &access_async_status)) {
         return MakeErrorResult("timeout",
                                "Timed out waiting for Windows location access");
@@ -191,9 +191,20 @@ flutter::EncodableMap DeviceLocationHelper::QueryLocationBlocking(
 
   geolocator->put_DesiredAccuracy(PositionAccuracy_Default);
 
+  // Accept up to 15-minute cached Windows location for fast response.
+  ABI::Windows::Foundation::TimeSpan max_age{};
+  max_age.Duration = 15LL * 60LL * 10000000LL;  // 15 minutes in 100ns ticks
+  ABI::Windows::Foundation::TimeSpan win_timeout{};
+  win_timeout.Duration = static_cast<INT64>(timeout_ms) * 10000LL;
+
   ComPtr<IAsyncOperation<ABI::Windows::Devices::Geolocation::Geoposition*>>
       pos_op;
-  if (FAILED(geolocator->GetGeopositionAsync(&pos_op)) || !pos_op) {
+  HRESULT pos_hr = geolocator->GetGeopositionAsyncWithAgeAndTimeout(
+      max_age, win_timeout, &pos_op);
+  if (FAILED(pos_hr) || !pos_op) {
+    pos_hr = geolocator->GetGeopositionAsync(&pos_op);
+  }
+  if (FAILED(pos_hr) || !pos_op) {
     return MakeErrorResult("unavailable",
                            "Failed to start Windows location query");
   }

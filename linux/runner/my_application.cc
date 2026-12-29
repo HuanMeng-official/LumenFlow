@@ -206,7 +206,7 @@ static void query_geoclue2_thread_func(GTask* task,
   g_autoptr(GVariant) start_ret = g_dbus_connection_call_sync(
       bus, "org.freedesktop.GeoClue2", client_path,
       "org.freedesktop.GeoClue2.Client", "Start", nullptr, nullptr,
-      G_DBUS_CALL_FLAGS_NONE, 3000, nullptr, &error);
+      G_DBUS_CALL_FLAGS_NONE, 30000, nullptr, &error);
   if (!start_ret) {
     g_free(res->status);
     res->status = g_strdup("denied");
@@ -216,7 +216,7 @@ static void query_geoclue2_thread_func(GTask* task,
   }
 
   g_autofree gchar* location_path = nullptr;
-  for (int attempt = 0; attempt < 30; ++attempt) {
+  for (int attempt = 0; attempt < 60; ++attempt) {
     g_autoptr(GVariant) loc_prop = g_dbus_connection_call_sync(
         bus, "org.freedesktop.GeoClue2", client_path,
         "org.freedesktop.DBus.Properties", "Get",

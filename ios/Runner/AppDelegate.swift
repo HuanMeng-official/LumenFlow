@@ -169,6 +169,7 @@ import UserNotifications
 private final class IosDeviceLocationHelper: NSObject, CLLocationManagerDelegate {
   private let manager = CLLocationManager()
   private var pendingResult: FlutterResult?
+  private var pendingTimeoutSeconds: TimeInterval = 10.0
   private var timeoutWorkItem: DispatchWorkItem?
 
   override init() {
@@ -181,8 +182,7 @@ private final class IosDeviceLocationHelper: NSObject, CLLocationManagerDelegate
     DispatchQueue.main.async { [weak self] in
       guard let self = self else { return }
       if self.pendingResult != nil {
-        completion(["status": "unavailable", "reason": "Another location request is already in progress"])
-        return
+        self.finish(["status": "unavailable", "reason": "Superseded by a newer location request"])
       }
       guard CLLocationManager.locationServicesEnabled() else {
         completion(["status": "disabled", "reason": "System location services are turned off"])
@@ -190,14 +190,25 @@ private final class IosDeviceLocationHelper: NSObject, CLLocationManagerDelegate
       }
 
       self.pendingResult = completion
-      let workItem = DispatchWorkItem { [weak self] in
-        self?.finish(["status": "timeout", "reason": "Timed out waiting for CoreLocation fix"])
-      }
-      self.timeoutWorkItem = workItem
-      DispatchQueue.main.asyncAfter(deadline: .now() + timeoutSeconds, execute: workItem)
-
+      self.pendingTimeoutSeconds = timeoutSeconds
       self.handleAuthorization(self.currentAuthorizationStatus())
     }
+  }
+
+  private func scheduleTimeout(seconds: TimeInterval, reason: String) {
+    timeoutWorkItem?.cancel()
+    let workItem = DispatchWorkItem { [weak self] in
+      guard let self = self else { return }
+      if let stale = self.manager.location,
+         abs(stale.timestamp.timeIntervalSinceNow) < 86400,
+         stale.horizontalAccuracy >= 0 {
+        self.finishWithLocation(stale)
+        return
+      }
+      self.finish(["status": "timeout", "reason": reason])
+    }
+    timeoutWorkItem = workItem
+    DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: workItem)
   }
 
   private func currentAuthorizationStatus() -> CLAuthorizationStatus {
@@ -210,6 +221,8 @@ private final class IosDeviceLocationHelper: NSObject, CLLocationManagerDelegate
   private func handleAuthorization(_ status: CLAuthorizationStatus) {
     switch status {
     case .notDetermined:
+      // 留足 30 秒等待用户在系统定位弹窗中点击授权
+      scheduleTimeout(seconds: 30.0, reason: "Timed out waiting for iOS location permission")
       manager.requestWhenInUseAuthorization()
     case .authorizedWhenInUse, .authorizedAlways:
       if let cached = manager.location,
@@ -218,6 +231,7 @@ private final class IosDeviceLocationHelper: NSObject, CLLocationManagerDelegate
         finishWithLocation(cached)
         return
       }
+      scheduleTimeout(seconds: pendingTimeoutSeconds, reason: "Timed out waiting for CoreLocation fix")
       manager.requestLocation()
     case .denied, .restricted:
       finish(["status": "denied", "reason": "User denied location permission"])
@@ -242,12 +256,16 @@ private final class IosDeviceLocationHelper: NSObject, CLLocationManagerDelegate
   }
 
   func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-    guard let location = locations.last else { return }
+    guard let location = locations.last, location.horizontalAccuracy >= 0 else { return }
     finishWithLocation(location)
   }
 
   func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
     let clError = error as? CLError
+    // locationUnknown 属于临时性未出点，忽略并等待后续定位结果或超时兜底
+    if clError?.code == .locationUnknown {
+      return
+    }
     let status = (clError?.code == .denied) ? "denied" : "unavailable"
     finish(["status": status, "reason": error.localizedDescription])
   }

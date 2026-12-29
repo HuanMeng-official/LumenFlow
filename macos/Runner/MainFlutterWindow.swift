@@ -170,6 +170,7 @@ class MainFlutterWindow: NSWindow {
 private final class MacDeviceLocationHelper: NSObject, CLLocationManagerDelegate {
   private let manager = CLLocationManager()
   private var pendingResult: FlutterResult?
+  private var pendingTimeoutSeconds: TimeInterval = 10.0
   private var timeoutWorkItem: DispatchWorkItem?
 
   override init() {
@@ -182,8 +183,7 @@ private final class MacDeviceLocationHelper: NSObject, CLLocationManagerDelegate
     DispatchQueue.main.async { [weak self] in
       guard let self = self else { return }
       if self.pendingResult != nil {
-        completion(["status": "unavailable", "reason": "Another location request is already in progress"])
-        return
+        self.finish(["status": "unavailable", "reason": "Superseded by a newer location request"])
       }
       guard CLLocationManager.locationServicesEnabled() else {
         completion(["status": "disabled", "reason": "System location services are turned off"])
@@ -191,14 +191,26 @@ private final class MacDeviceLocationHelper: NSObject, CLLocationManagerDelegate
       }
 
       self.pendingResult = completion
-      let workItem = DispatchWorkItem { [weak self] in
-        self?.finish(["status": "timeout", "reason": "Timed out waiting for macOS CoreLocation fix"])
-      }
-      self.timeoutWorkItem = workItem
-      DispatchQueue.main.asyncAfter(deadline: .now() + timeoutSeconds, execute: workItem)
-
+      self.pendingTimeoutSeconds = timeoutSeconds
       self.handleAuthorization(self.currentAuthorizationStatus())
     }
+  }
+
+  private func scheduleTimeout(seconds: TimeInterval, reason: String) {
+    timeoutWorkItem?.cancel()
+    let workItem = DispatchWorkItem { [weak self] in
+      guard let self = self else { return }
+      self.manager.stopUpdatingLocation()
+      if let stale = self.manager.location,
+         abs(stale.timestamp.timeIntervalSinceNow) < 86400,
+         stale.horizontalAccuracy >= 0 {
+        self.finishWithLocation(stale)
+        return
+      }
+      self.finish(["status": "timeout", "reason": reason])
+    }
+    timeoutWorkItem = workItem
+    DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: workItem)
   }
 
   private func currentAuthorizationStatus() -> CLAuthorizationStatus {
@@ -211,6 +223,7 @@ private final class MacDeviceLocationHelper: NSObject, CLLocationManagerDelegate
   private func handleAuthorization(_ status: CLAuthorizationStatus) {
     switch status {
     case .notDetermined:
+      scheduleTimeout(seconds: 30.0, reason: "Timed out waiting for macOS location permission")
       if #available(macOS 10.15, *) {
         manager.requestWhenInUseAuthorization()
       } else {
@@ -223,7 +236,9 @@ private final class MacDeviceLocationHelper: NSObject, CLLocationManagerDelegate
         finishWithLocation(cached)
         return
       }
-      manager.requestLocation()
+      scheduleTimeout(seconds: pendingTimeoutSeconds, reason: "Timed out waiting for macOS CoreLocation fix")
+      // macOS 上 startUpdatingLocation 比单次 requestLocation 出点更快更稳
+      manager.startUpdatingLocation()
     case .denied, .restricted:
       finish(["status": "denied", "reason": "User denied location permission"])
     @unknown default:
@@ -240,14 +255,17 @@ private final class MacDeviceLocationHelper: NSObject, CLLocationManagerDelegate
   }
 
   func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-    guard let location = locations.last else { return }
+    guard let location = locations.last, location.horizontalAccuracy >= 0 else { return }
     manager.stopUpdatingLocation()
     finishWithLocation(location)
   }
 
   func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-    manager.stopUpdatingLocation()
     let clError = error as? CLError
+    if clError?.code == .locationUnknown {
+      return
+    }
+    manager.stopUpdatingLocation()
     let status = (clError?.code == .denied) ? "denied" : "unavailable"
     finish(["status": status, "reason": error.localizedDescription])
   }

@@ -330,7 +330,7 @@ class BuiltInLocationTool implements CancellableToolExecutor {
             'TUN/VPN routing may still affect IP accuracy.',
         'cached': false,
       };
-      _currentCache = _CachedLocationEntry(payload: payload, fetchedAt: _clock());
+      // 不缓存 IP 回退结果，确保用户刚授予系统定位权限或开启 GPS 后重试立刻重新尝试系统定位。
       return payload;
     }
 

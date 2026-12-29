@@ -62,7 +62,8 @@ class DeviceLocationService {
           .invokeMapMethod<String, Object?>('getCurrentPosition', <String, Object?>{
             'timeoutMs': timeout.inMilliseconds,
           })
-          .timeout(timeout + const Duration(seconds: 2));
+          // 留足时间让用户在系统定位权限弹窗中点击授权，再等待定位超时
+          .timeout(timeout + const Duration(seconds: 30));
 
       if (raw == null || raw.isEmpty) {
         return const DeviceLocationResult(

@@ -13,6 +13,7 @@ import android.os.Bundle
 import android.os.CancellationSignal
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import io.flutter.embedding.engine.plugins.FlutterPlugin
@@ -36,6 +37,7 @@ class DeviceLocationPlugin :
     private val mainHandler = Handler(Looper.getMainLooper())
     private var pendingResult: MethodChannel.Result? = null
     private var pendingTimeoutMs: Long = 10_000L
+    private var activeCleanup: (() -> Unit)? = null
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         applicationContext = binding.applicationContext
@@ -81,16 +83,16 @@ class DeviceLocationPlugin :
             return
         }
         val timeoutMs = (call.argument<Number>("timeoutMs")?.toLong() ?: 10_000L)
-            .coerceIn(2_000L, 20_000L)
+            .coerceIn(3_000L, 25_000L)
 
+        // 若上一次请求残留未结束，先清理并替换，避免后续永远被锁死
         if (pendingResult != null) {
-            result.success(
+            completePending(
                 mapOf(
                     "status" to "unavailable",
-                    "reason" to "Another location request is already in progress",
+                    "reason" to "Superseded by a newer location request",
                 ),
             )
-            return
         }
 
         val context = applicationContext
@@ -107,7 +109,7 @@ class DeviceLocationPlugin :
         pendingResult = result
         pendingTimeoutMs = timeoutMs
 
-        if (hasLocationPermission(context)) {
+        if (hasAnyLocationPermission(context)) {
             fetchCurrentLocation(context, timeoutMs)
             return
         }
@@ -123,9 +125,14 @@ class DeviceLocationPlugin :
             return
         }
 
+        // 同时申请 COARSE + FINE：Android 12+ 会在同一系统弹窗里允许用户自由选择「大致」或「精确」，
+        // 只要授予任意一项即可继续定位。
         ActivityCompat.requestPermissions(
             currentActivity,
-            arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION),
+            arrayOf(
+                Manifest.permission.ACCESS_COARSE_LOCATION,
+                Manifest.permission.ACCESS_FINE_LOCATION,
+            ),
             REQUEST_LOCATION_PERMISSION,
         )
     }
@@ -140,7 +147,7 @@ class DeviceLocationPlugin :
         }
         val context = applicationContext
         val granted = grantResults.any { it == PackageManager.PERMISSION_GRANTED } ||
-            (context != null && hasLocationPermission(context))
+            (context != null && hasAnyLocationPermission(context))
         if (!granted || context == null) {
             completePending(
                 mapOf(
@@ -154,16 +161,20 @@ class DeviceLocationPlugin :
         return true
     }
 
-    private fun hasLocationPermission(context: Context): Boolean {
-        return ContextCompat.checkSelfPermission(
+    private fun hasCoarsePermission(context: Context): Boolean =
+        ContextCompat.checkSelfPermission(
             context,
             Manifest.permission.ACCESS_COARSE_LOCATION,
-        ) == PackageManager.PERMISSION_GRANTED ||
-            ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.ACCESS_FINE_LOCATION,
-            ) == PackageManager.PERMISSION_GRANTED
-    }
+        ) == PackageManager.PERMISSION_GRANTED
+
+    private fun hasFinePermission(context: Context): Boolean =
+        ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_FINE_LOCATION,
+        ) == PackageManager.PERMISSION_GRANTED
+
+    private fun hasAnyLocationPermission(context: Context): Boolean =
+        hasCoarsePermission(context) || hasFinePermission(context)
 
     @SuppressLint("MissingPermission")
     private fun fetchCurrentLocation(context: Context, timeoutMs: Long) {
@@ -189,14 +200,20 @@ class DeviceLocationPlugin :
         }
 
         // 1. 优先复用 15 分钟内的新鲜缓存位置，秒级返回
-        val freshLastKnown = findFreshLastKnownLocation(manager)
+        val freshLastKnown = findBestLastKnownLocation(manager, maxAgeMs = 15 * 60 * 1000L)
         if (freshLastKnown != null) {
             completeWithLocation(freshLastKnown)
             return
         }
 
-        val provider = pickBestEnabledProvider(manager)
-        if (provider == null) {
+        // 2. 收集全部可用定位提供者并发竞速（解决国产 ROM 上单一 fused 返回 null 或室内 GPS 超时问题）
+        val providers = collectEnabledProviders(manager, allowGps = hasFinePermission(context))
+        if (providers.isEmpty()) {
+            val staleFallback = findBestLastKnownLocation(manager, maxAgeMs = 24 * 60 * 60 * 1000L)
+            if (staleFallback != null) {
+                completeWithLocation(staleFallback)
+                return
+            }
             completePending(
                 mapOf(
                     "status" to "disabled",
@@ -206,113 +223,155 @@ class DeviceLocationPlugin :
             return
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            val cancelSignal = CancellationSignal()
-            val timeoutTask = Runnable {
-                cancelSignal.cancel()
-                completePending(
-                    mapOf(
-                        "status" to "timeout",
-                        "reason" to "Timed out waiting for Android location fix",
-                    ),
-                )
-            }
-            mainHandler.postDelayed(timeoutTask, timeoutMs)
-            try {
-                manager.getCurrentLocation(
-                    provider,
-                    cancelSignal,
-                    context.mainExecutor,
-                ) { location ->
-                    mainHandler.removeCallbacks(timeoutTask)
-                    if (location != null) {
-                        completeWithLocation(location)
-                    } else {
-                        completePending(
-                            mapOf(
-                                "status" to "unavailable",
-                                "reason" to "Location provider returned null",
-                            ),
-                        )
-                    }
+        val cancelSignals = mutableListOf<CancellationSignal>()
+        val listeners = mutableListOf<LocationListener>()
+        val failureNotes = mutableListOf<String>()
+        var remaining = providers.size
+        var settled = false
+
+        fun cleanupAll() {
+            for (signal in cancelSignals) {
+                try {
+                    signal.cancel()
+                } catch (_: Throwable) {
                 }
-            } catch (e: Throwable) {
-                mainHandler.removeCallbacks(timeoutTask)
-                completePending(
-                    mapOf(
-                        "status" to "unavailable",
-                        "reason" to (e.message ?: "Location request failed"),
-                    ),
-                )
             }
-            return
+            cancelSignals.clear()
+            for (listener in listeners) {
+                try {
+                    manager.removeUpdates(listener)
+                } catch (_: Throwable) {
+                }
+            }
+            listeners.clear()
         }
 
-        // Android 10 (API 29) 兼容路径
-        var listener: LocationListener? = null
+        fun finishWithFallbackOrError(defaultStatus: String, defaultReason: String) {
+            if (settled) return
+            settled = true
+            cleanupAll()
+            // 所有实时提供者均无结果时，再尝试 24 小时内的最近一次系统已知位置
+            val fallbackLastKnown = findBestLastKnownLocation(manager, maxAgeMs = 24 * 60 * 60 * 1000L)
+            if (fallbackLastKnown != null) {
+                completeWithLocation(fallbackLastKnown)
+                return
+            }
+            val detail = if (failureNotes.isNotEmpty()) {
+                "$defaultReason (${failureNotes.joinToString("; ")})"
+            } else {
+                defaultReason
+            }
+            completePending(
+                mapOf(
+                    "status" to defaultStatus,
+                    "reason" to detail,
+                ),
+            )
+        }
+
         val timeoutTask = Runnable {
-            listener?.let {
-                try {
-                    manager.removeUpdates(it)
-                } catch (_: Throwable) {
-                }
-            }
-            completePending(
-                mapOf(
-                    "status" to "timeout",
-                    "reason" to "Timed out waiting for Android location fix",
-                ),
+            finishWithFallbackOrError(
+                defaultStatus = "timeout",
+                defaultReason = "Timed out waiting for Android location fix",
             )
         }
-        listener = object : LocationListener {
-            override fun onLocationChanged(location: Location) {
-                mainHandler.removeCallbacks(timeoutTask)
-                try {
-                    manager.removeUpdates(this)
-                } catch (_: Throwable) {
-                }
-                completeWithLocation(location)
-            }
 
-            @Deprecated("Deprecated in Java")
-            override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
-            override fun onProviderEnabled(provider: String) {}
-            override fun onProviderDisabled(provider: String) {}
-        }
-        mainHandler.postDelayed(timeoutTask, timeoutMs)
-        try {
-            @Suppress("DEPRECATION")
-            manager.requestSingleUpdate(provider, listener, Looper.getMainLooper())
-        } catch (e: Throwable) {
+        activeCleanup = {
+            settled = true
             mainHandler.removeCallbacks(timeoutTask)
-            completePending(
-                mapOf(
-                    "status" to "unavailable",
-                    "reason" to (e.message ?: "Location request failed"),
-                ),
-            )
+            cleanupAll()
+        }
+
+        mainHandler.postDelayed(timeoutTask, timeoutMs)
+
+        fun onProviderResult(provider: String, location: Location?, errorMessage: String?) {
+            if (settled) return
+            if (location != null) {
+                settled = true
+                mainHandler.removeCallbacks(timeoutTask)
+                cleanupAll()
+                completeWithLocation(location)
+                return
+            }
+            failureNotes.add("$provider:${errorMessage ?: "null"}")
+            remaining--
+            if (remaining <= 0) {
+                mainHandler.removeCallbacks(timeoutTask)
+                finishWithFallbackOrError(
+                    defaultStatus = "unavailable",
+                    defaultReason = "All Android location providers returned no fix",
+                )
+            }
+        }
+
+        for (provider in providers) {
+            if (settled) break
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val signal = CancellationSignal()
+                cancelSignals.add(signal)
+                try {
+                    manager.getCurrentLocation(
+                        provider,
+                        signal,
+                        context.mainExecutor,
+                    ) { location ->
+                        onProviderResult(provider, location, null)
+                    }
+                } catch (e: Throwable) {
+                    onProviderResult(provider, null, e.message ?: e.javaClass.simpleName)
+                }
+            } else {
+                val listener = object : LocationListener {
+                    override fun onLocationChanged(location: Location) {
+                        onProviderResult(provider, location, null)
+                    }
+
+                    @Deprecated("Deprecated in Java")
+                    override fun onStatusChanged(p: String?, status: Int, extras: Bundle?) {}
+                    override fun onProviderEnabled(p: String) {}
+                    override fun onProviderDisabled(p: String) {}
+                }
+                listeners.add(listener)
+                try {
+                    @Suppress("DEPRECATION")
+                    manager.requestSingleUpdate(provider, listener, Looper.getMainLooper())
+                } catch (e: Throwable) {
+                    onProviderResult(provider, null, e.message ?: e.javaClass.simpleName)
+                }
+            }
         }
     }
 
     @SuppressLint("MissingPermission")
-    private fun findFreshLastKnownLocation(manager: LocationManager): Location? {
-        val now = System.currentTimeMillis()
-        val maxAgeMs = 15 * 60 * 1000L
+    private fun findBestLastKnownLocation(
+        manager: LocationManager,
+        maxAgeMs: Long,
+    ): Location? {
+        val nowWall = System.currentTimeMillis()
+        val nowElapsedNanos = SystemClock.elapsedRealtimeNanos()
         var best: Location? = null
-        val candidates = buildList {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                add(LocationManager.FUSED_PROVIDER)
-            }
-            add(LocationManager.NETWORK_PROVIDER)
-            add(LocationManager.GPS_PROVIDER)
-            add(LocationManager.PASSIVE_PROVIDER)
+        var bestAgeMs = Long.MAX_VALUE
+
+        val candidates = linkedSetOf<String>()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            candidates.add(LocationManager.FUSED_PROVIDER)
         }
+        candidates.add(LocationManager.NETWORK_PROVIDER)
+        candidates.add(LocationManager.GPS_PROVIDER)
+        candidates.add(LocationManager.PASSIVE_PROVIDER)
+        try {
+            candidates.addAll(manager.allProviders)
+        } catch (_: Throwable) {
+        }
+
         for (provider in candidates) {
             try {
                 val loc = manager.getLastKnownLocation(provider) ?: continue
-                if (now - loc.time > maxAgeMs) continue
-                if (best == null || loc.time > best.time) {
+                val ageMs = computeLocationAgeMs(loc, nowWall, nowElapsedNanos)
+                if (ageMs < 0 || ageMs > maxAgeMs) continue
+                if (best == null || ageMs < bestAgeMs) {
                     best = loc
+                    bestAgeMs = ageMs
                 }
             } catch (_: Throwable) {
             }
@@ -320,23 +379,38 @@ class DeviceLocationPlugin :
         return best
     }
 
-    private fun pickBestEnabledProvider(manager: LocationManager): String? {
-        val candidates = buildList {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                add(LocationManager.FUSED_PROVIDER)
-            }
-            add(LocationManager.NETWORK_PROVIDER)
-            add(LocationManager.GPS_PROVIDER)
+    private fun computeLocationAgeMs(
+        loc: Location,
+        nowWallMs: Long,
+        nowElapsedNanos: Long,
+    ): Long {
+        val elapsedNanos = loc.elapsedRealtimeNanos
+        if (elapsedNanos > 0L && nowElapsedNanos >= elapsedNanos) {
+            return (nowElapsedNanos - elapsedNanos) / 1_000_000L
         }
-        for (provider in candidates) {
+        return (nowWallMs - loc.time).coerceAtLeast(0L)
+    }
+
+    private fun collectEnabledProviders(
+        manager: LocationManager,
+        allowGps: Boolean,
+    ): List<String> {
+        val ordered = linkedSetOf<String>()
+        // 优先把 NETWORK_PROVIDER 放在前面（室内最稳），并与 FUSED / GPS 并发竞速
+        ordered.add(LocationManager.NETWORK_PROVIDER)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            ordered.add(LocationManager.FUSED_PROVIDER)
+        }
+        if (allowGps) {
+            ordered.add(LocationManager.GPS_PROVIDER)
+        }
+        return ordered.filter { provider ->
             try {
-                if (manager.isProviderEnabled(provider)) {
-                    return provider
-                }
+                manager.isProviderEnabled(provider)
             } catch (_: Throwable) {
+                false
             }
         }
-        return null
     }
 
     private fun completeWithLocation(location: Location) {
@@ -352,6 +426,8 @@ class DeviceLocationPlugin :
     }
 
     private fun completePending(payload: Map<String, Any?>) {
+        activeCleanup?.invoke()
+        activeCleanup = null
         val result = pendingResult ?: return
         pendingResult = null
         mainHandler.post {
