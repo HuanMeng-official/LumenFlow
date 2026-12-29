@@ -3963,4 +3963,10 @@ class AppLocalizationsLzh extends AppLocalizations {
 
   @override
   String get builtinLocationDesc => '經系統定位權限取今所在（弗得則以直連 IP 推之），兼通地名與經緯互譯';
+
+  @override
+  String get builtinWeather => '天時陰晴';
+
+  @override
+  String get builtinWeatherDesc => '藉 MET Norway 察寰宇即時陰晴及九日預報（通城名、經緯或今所在）';
 }

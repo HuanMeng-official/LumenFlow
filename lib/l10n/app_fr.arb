@@ -2069,5 +2069,7 @@
   },
   "dropFilesToAttachTitle": "Déposez des fichiers à joindre",
   "builtinLocation": "Localisation et géocodage",
-  "builtinLocationDesc": "Obtenir la position actuelle via l’autorisation système (avec repli IP direct sans proxy) et convertir lieux et coordonnées"
+  "builtinLocationDesc": "Obtenir la position actuelle via l’autorisation système (avec repli IP direct sans proxy) et convertir lieux et coordonnées",
+  "builtinWeather": "Prévisions météo",
+  "builtinWeatherDesc": "Consulter la météo en temps réel et les prévisions jusqu’à 9 jours via MET Norway (ville, coordonnées ou position actuelle)"
 }

@@ -3963,4 +3963,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get builtinLocationDesc => 'Определение текущего местоположения через системное разрешение (с резервом по прямому IP без прокси) и перевод названий мест в координаты';
+
+  @override
+  String get builtinWeather => 'Прогноз погоды';
+
+  @override
+  String get builtinWeatherDesc => 'Текущая погода и прогноз до 9 дней по всему миру через MET Norway (по городу, координатам или текущему местоположению)';
 }

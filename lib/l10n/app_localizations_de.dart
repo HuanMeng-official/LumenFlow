@@ -3963,4 +3963,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get builtinLocationDesc => 'Aktuellen Standort per Systemberechtigung abrufen (mit direktem IP-Fallback ohne Proxy) und Ortsnamen in Koordinaten umwandeln';
+
+  @override
+  String get builtinWeather => 'Wettervorhersage';
+
+  @override
+  String get builtinWeatherDesc => 'Aktuelles Wetter und bis zu 9-Tage-Vorhersagen weltweit über MET Norway abrufen (Ortsname, Koordinaten oder aktueller Standort)';
 }

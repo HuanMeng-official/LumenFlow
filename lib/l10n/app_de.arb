@@ -2069,5 +2069,7 @@
   },
   "dropFilesToAttachTitle": "Dateien zum Anhängen ablegen",
   "builtinLocation": "Standort & Geokodierung",
-  "builtinLocationDesc": "Aktuellen Standort per Systemberechtigung abrufen (mit direktem IP-Fallback ohne Proxy) und Ortsnamen in Koordinaten umwandeln"
+  "builtinLocationDesc": "Aktuellen Standort per Systemberechtigung abrufen (mit direktem IP-Fallback ohne Proxy) und Ortsnamen in Koordinaten umwandeln",
+  "builtinWeather": "Wettervorhersage",
+  "builtinWeatherDesc": "Aktuelles Wetter und bis zu 9-Tage-Vorhersagen weltweit über MET Norway abrufen (Ortsname, Koordinaten oder aktueller Standort)"
 }

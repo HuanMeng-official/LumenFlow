@@ -3963,4 +3963,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get builtinLocationDesc => 'جلب الموقع الحالي بإذن النظام (مع بديل IP مباشر دون بروكسي) والتحويل بين أسماء الأماكن والإحداثيات';
+
+  @override
+  String get builtinWeather => 'توقعات الطقس';
+
+  @override
+  String get builtinWeatherDesc => 'الاستعلام عن الطقس الفوري وتوقعات حتى 9 أيام عالمياً عبر MET Norway (بالمدينة أو الإحداثيات أو الموقع الحالي)';
 }

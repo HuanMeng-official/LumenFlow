@@ -2069,5 +2069,7 @@
   },
   "dropFilesToAttachTitle": "Solte arquivos para anexar",
   "builtinLocation": "Localização e geocodificação",
-  "builtinLocationDesc": "Obter a localização atual via permissão do sistema (com fallback de IP direto sem proxy) e converter nomes de locais em coordenadas"
+  "builtinLocationDesc": "Obter a localização atual via permissão do sistema (com fallback de IP direto sem proxy) e converter nomes de locais em coordenadas",
+  "builtinWeather": "Previsão do tempo",
+  "builtinWeatherDesc": "Consultar o clima atual e previsões de até 9 dias no mundo todo via MET Norway (cidade, coordenadas ou localização atual)"
 }

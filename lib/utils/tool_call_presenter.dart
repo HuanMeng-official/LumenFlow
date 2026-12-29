@@ -11,6 +11,7 @@ import '../ai/tools/builtin_global_memory_tool.dart';
 import '../ai/tools/builtin_image_generation_tool.dart';
 import '../ai/tools/builtin_location_tool.dart';
 import '../ai/tools/builtin_lunar_calendar_tool.dart';
+import '../ai/tools/builtin_weather_tool.dart';
 import '../ai/tools/builtin_memory_note_tool.dart';
 import '../ai/tools/builtin_memory_recall_tool.dart';
 import '../ai/tools/builtin_computer_use_tool.dart';
@@ -131,6 +132,13 @@ ToolCallPresentation describeToolCall(
         title: l10n.builtinLocation,
         summary: _formatLocationSummary(args),
         icon: CupertinoIcons.location_fill,
+        showsRawNameInDetails: true,
+      );
+    case BuiltInWeatherTool.toolName:
+      return ToolCallPresentation(
+        title: l10n.builtinWeather,
+        summary: _formatWeatherSummary(args),
+        icon: CupertinoIcons.cloud_sun_fill,
         showsRawNameInDetails: true,
       );
     case BuiltInTextCompareTool.toolName:
@@ -306,6 +314,17 @@ String? _formatLocationSummary(Map<String, dynamic> args) {
     return _truncate('$lat, $lon');
   }
   return _truncate(_stringArg(args, 'action'));
+}
+
+String? _formatWeatherSummary(Map<String, dynamic> args) {
+  final location = _stringArg(args, 'location');
+  if (location != null) return _truncate(location);
+  final lat = _stringArg(args, 'latitude');
+  final lon = _stringArg(args, 'longitude');
+  if (lat != null && lon != null) {
+    return _truncate('$lat, $lon');
+  }
+  return null;
 }
 
 String? _formatDateMathSummary(Map<String, dynamic> args) {

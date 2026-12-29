@@ -3963,4 +3963,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get builtinLocationDesc => '通过系统定位权限获取当前位置（不可用时回退直连 IP 定位），并支持地名与经纬度互转';
+
+  @override
+  String get builtinWeather => '天气预报';
+
+  @override
+  String get builtinWeatherDesc => '通过 MET Norway 查询全球实时天气与未来 9 天预报（支持城市名、经纬度或当前位置）';
 }

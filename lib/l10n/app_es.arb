@@ -1960,5 +1960,7 @@
   },
   "dropFilesToAttachTitle": "Suelta archivos para adjuntar",
   "builtinLocation": "Ubicación y geocodificación",
-  "builtinLocationDesc": "Obtén la ubicación actual con permiso del sistema (con respaldo de IP directa sin proxy) y convierte entre lugares y coordenadas"
+  "builtinLocationDesc": "Obtén la ubicación actual con permiso del sistema (con respaldo de IP directa sin proxy) y convierte entre lugares y coordenadas",
+  "builtinWeather": "Pronóstico del tiempo",
+  "builtinWeatherDesc": "Consulta el clima actual y pronósticos de hasta 9 días en todo el mundo con MET Norway (ciudad, coordenadas o ubicación actual)"
 }

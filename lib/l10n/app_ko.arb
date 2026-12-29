@@ -1960,5 +1960,7 @@
   },
   "dropFilesToAttachTitle": "파일을 놓아 첨부",
   "builtinLocation": "위치 및 지오코딩",
-  "builtinLocationDesc": "OS 위치 권한으로 현재 위치 가져오기(불가 시 프록시 미경유 직접 IP 위치로 폴백) 및 지명과 좌표 상호 변환"
+  "builtinLocationDesc": "OS 위치 권한으로 현재 위치 가져오기(불가 시 프록시 미경유 직접 IP 위치로 폴백) 및 지명과 좌표 상호 변환",
+  "builtinWeather": "날씨 예보",
+  "builtinWeatherDesc": "MET Norway를 통해 전 세계 실시간 날씨와 최대 9일 예보 조회(도시명, 좌표 또는 현재 위치 지원)"
 }

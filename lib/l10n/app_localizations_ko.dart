@@ -3963,4 +3963,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get builtinLocationDesc => 'OS 위치 권한으로 현재 위치 가져오기(불가 시 프록시 미경유 직접 IP 위치로 폴백) 및 지명과 좌표 상호 변환';
+
+  @override
+  String get builtinWeather => '날씨 예보';
+
+  @override
+  String get builtinWeatherDesc => 'MET Norway를 통해 전 세계 실시간 날씨와 최대 9일 예보 조회(도시명, 좌표 또는 현재 위치 지원)';
 }

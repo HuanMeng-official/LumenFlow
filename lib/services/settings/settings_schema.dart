@@ -44,6 +44,7 @@ abstract final class SettingsKeys {
   static const String builtinCurrencyConvert =
       'builtin_currency_convert_enabled';
   static const String builtinLocation = 'builtin_location_enabled';
+  static const String builtinWeather = 'builtin_weather_enabled';
   static const String builtinLunarCalendar = 'builtin_lunar_calendar_enabled';
   static const String builtinUserProfile = 'builtin_user_profile_enabled';
   static const String builtinWebSearch = 'builtin_web_search_enabled';
@@ -108,6 +109,7 @@ abstract final class SettingsDefaults {
   static const bool builtinUnitConvertEnabled = true;
   static const bool builtinCurrencyConvertEnabled = true;
   static const bool builtinLocationEnabled = true;
+  static const bool builtinWeatherEnabled = true;
   static const bool builtinLunarCalendarEnabled = true;
   static const bool builtinUserProfileEnabled = true;
   static const bool builtinWebSearchEnabled = true;
@@ -244,6 +246,10 @@ abstract final class SettingsSchema {
     ScalarSettingSpec.bool(
       SettingsKeys.builtinLocation,
       SettingsDefaults.builtinLocationEnabled,
+    ),
+    ScalarSettingSpec.bool(
+      SettingsKeys.builtinWeather,
+      SettingsDefaults.builtinWeatherEnabled,
     ),
     ScalarSettingSpec.bool(
       SettingsKeys.builtinLunarCalendar,

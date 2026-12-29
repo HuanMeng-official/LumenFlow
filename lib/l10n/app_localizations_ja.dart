@@ -3963,4 +3963,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get builtinLocationDesc => 'OSの位置情報権限で現在地を取得（利用不可時はプロキシ経由しない直接IP測位にフォールバック）、地名と緯度経度を相互変換';
+
+  @override
+  String get builtinWeather => '天気予報';
+
+  @override
+  String get builtinWeatherDesc => 'MET Norway経由で世界各地の現在の天気と最大9日間の予報を取得（都市名・緯度経度・現在地に対応）';
 }

@@ -7501,6 +7501,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Get current location via OS permission (with direct no-proxy IP fallback) and convert between place names and coordinates'**
   String get builtinLocationDesc;
+
+  /// No description provided for @builtinWeather.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather Forecast'**
+  String get builtinWeather;
+
+  /// No description provided for @builtinWeatherDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Query real-time weather and up to 9-day forecasts worldwide via MET Norway (supports city names, coordinates, or current location)'**
+  String get builtinWeatherDesc;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

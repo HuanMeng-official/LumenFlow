@@ -3963,4 +3963,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get builtinLocationDesc => 'Obter a localização atual via permissão do sistema (com fallback de IP direto sem proxy) e converter nomes de locais em coordenadas';
+
+  @override
+  String get builtinWeather => 'Previsão do tempo';
+
+  @override
+  String get builtinWeatherDesc => 'Consultar o clima atual e previsões de até 9 dias no mundo todo via MET Norway (cidade, coordenadas ou localização atual)';
 }

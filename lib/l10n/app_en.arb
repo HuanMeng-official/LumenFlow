@@ -2144,5 +2144,7 @@
   },
   "dropFilesToAttachTitle": "Drop files to attach",
   "builtinLocation": "Location & Geocoding",
-  "builtinLocationDesc": "Get current location via OS permission (with direct no-proxy IP fallback) and convert between place names and coordinates"
+  "builtinLocationDesc": "Get current location via OS permission (with direct no-proxy IP fallback) and convert between place names and coordinates",
+  "builtinWeather": "Weather Forecast",
+  "builtinWeatherDesc": "Query real-time weather and up to 9-day forecasts worldwide via MET Norway (supports city names, coordinates, or current location)"
 }
