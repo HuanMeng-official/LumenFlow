@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart';
 
 import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
@@ -62,7 +64,9 @@ class ChatInput extends StatefulWidget {
 class _ChatInputState extends State<ChatInput> {
   final TextEditingController _controller = TextEditingController();
   final ScrollController _scrollController = ScrollController();
-  final FocusNode _focusNode = FocusNode();
+  late final FocusNode _focusNode = FocusNode(
+    onKeyEvent: _handleInputKeyEvent,
+  );
   final FileService _fileService = FileService();
   final VoiceInputService _voiceInput = VoiceInputService.instance;
   bool _canSend = false;
@@ -171,6 +175,49 @@ class _ChatInputState extends State<ChatInput> {
     if (mounted && nextFocused != _isFocused) {
       setState(() => _isFocused = nextFocused);
     }
+  }
+
+  KeyEventResult _handleInputKeyEvent(FocusNode node, KeyEvent event) {
+    if (!isDesktopTargetPlatform) {
+      return KeyEventResult.ignored;
+    }
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    final isEnter =
+        event.logicalKey == LogicalKeyboardKey.enter ||
+        event.logicalKey == LogicalKeyboardKey.numpadEnter;
+    if (!isEnter) {
+      return KeyEventResult.ignored;
+    }
+
+    // 输入法组词（CJK IME 候选确认）期间放行回车，避免误发消息。
+    final composing = _controller.value.composing;
+    if (composing.isValid && !composing.isCollapsed) {
+      return KeyEventResult.ignored;
+    }
+
+    final keyboard = HardwareKeyboard.instance;
+    if (keyboard.isShiftPressed) {
+      // Shift+Enter 换行：交给多行 CupertinoTextField 执行默认换行。
+      return KeyEventResult.ignored;
+    }
+    if (keyboard.isControlPressed ||
+        keyboard.isMetaPressed ||
+        keyboard.isAltPressed) {
+      return KeyEventResult.ignored;
+    }
+
+    // 长按 Enter 触发的 KeyRepeat 直接吞掉，避免发送清空后又落入多余换行符。
+    if (event is KeyRepeatEvent) {
+      return KeyEventResult.handled;
+    }
+
+    // 桌面端纯 Enter 发送（生成中或空内容时消费事件，不插入空行也不误停生成）。
+    if (!widget.isGenerating && _canSend && !_isSending) {
+      unawaited(_sendMessage());
+    }
+    return KeyEventResult.handled;
   }
 
   void _onTextChanged() {

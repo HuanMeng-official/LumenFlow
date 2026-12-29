@@ -1,5 +1,18 @@
 import 'dart:ui' show Size;
 
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
+
+/// 当前是否运行在桌面平台（Windows / macOS / Linux）。
+bool get isDesktopTargetPlatform =>
+    defaultTargetPlatform == TargetPlatform.windows ||
+    defaultTargetPlatform == TargetPlatform.macOS ||
+    defaultTargetPlatform == TargetPlatform.linux;
+
+/// 当前是否运行在 macOS（用于区分 Cmd 与 Ctrl 快捷键修饰键）。
+bool get isAppleDesktopTargetPlatform =>
+    defaultTargetPlatform == TargetPlatform.macOS;
+
 /// 大号平板/桌面宽屏使用两栏布局。
 bool useWideLayout(Size size) =>
     size.width >= 800 && size.shortestSide >= 600;

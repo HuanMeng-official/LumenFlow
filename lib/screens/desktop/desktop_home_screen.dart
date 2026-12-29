@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/services.dart';
 
 import '../../controllers/chat_screen_controller.dart';
 import '../../design_system/design_system.dart';
@@ -15,6 +16,7 @@ import '../../services/preset_repository.dart';
 import '../../services/preset_ui_actions.dart';
 import '../../services/user_service.dart';
 import '../../utils/conversation_utils.dart';
+import '../../utils/platform_utils.dart';
 import '../../widgets/desktop/sidebar_footer.dart';
 import '../../widgets/preset_detail_view.dart';
 import '../chat_screen.dart';
@@ -24,7 +26,12 @@ import 'desktop_settings_screen.dart';
 
 /// 桌面端两栏工作区（macOS NavigationSplitView 风格：可弹簧折叠的 264px 侧栏 + 主舞台）。
 class DesktopHomeScreen extends StatefulWidget {
-  const DesktopHomeScreen({super.key});
+  const DesktopHomeScreen({
+    super.key,
+    this.conversationService,
+  });
+
+  final ConversationService? conversationService;
 
   @override
   State<DesktopHomeScreen> createState() => _DesktopHomeScreenState();
@@ -35,7 +42,8 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
   final ChatScreenController _chatController = ChatScreenController();
   final ConversationListController _conversationListController =
       ConversationListController();
-  final ConversationService _conversationService = ConversationService();
+  late final ConversationService _conversationService =
+      widget.conversationService ?? ConversationService();
   final PresetRepository _presetRepository = PresetRepository.instance;
   final UserService _userService = UserService();
 
@@ -45,6 +53,7 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
 
   int _sidebarTab = 0; // 0: 对话, 1: 角色预设
   bool _sidebarOpen = true;
+  bool _isSettingsOpen = false;
   String? _currentConversationId;
   String? _selectedPresetId;
   int _sidebarRefreshToken = 0;
@@ -64,8 +73,52 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
     _presetRepository.ensureLoaded();
     UserService.profileNotifier.addListener(_onUserProfileChanged);
     FullBackupService.restoreRevision.addListener(_onFullBackupRestored);
+    HardwareKeyboard.instance.addHandler(_handleDesktopKeyEvent);
     _loadUserProfile();
     unawaited(_initPhoneLink());
+  }
+
+  bool _handleDesktopKeyEvent(KeyEvent event) {
+    if (!mounted || !isDesktopTargetPlatform) {
+      return false;
+    }
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return false;
+    }
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) {
+      return false;
+    }
+
+    final keyboard = HardwareKeyboard.instance;
+    if (keyboard.isShiftPressed || keyboard.isAltPressed) {
+      return false;
+    }
+    final isApple = isAppleDesktopTargetPlatform;
+    final hasPrimaryModifier = isApple
+        ? (keyboard.isMetaPressed && !keyboard.isControlPressed)
+        : (keyboard.isControlPressed && !keyboard.isMetaPressed);
+    if (!hasPrimaryModifier) {
+      return false;
+    }
+
+    if (event.logicalKey == LogicalKeyboardKey.comma) {
+      if (event is KeyDownEvent && !_isSettingsOpen) {
+        unawaited(_openSettings());
+      }
+      return true;
+    }
+
+    if (event.logicalKey == LogicalKeyboardKey.keyT) {
+      if (event is KeyDownEvent) {
+        if (_sidebarTab != 0) {
+          setState(() => _sidebarTab = 0);
+        }
+        unawaited(_conversationListController.createNewConversation());
+      }
+      return true;
+    }
+
+    return false;
   }
 
   void _onFullBackupRestored() {
@@ -154,6 +207,7 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
 
   @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_handleDesktopKeyEvent);
     _handoffSub?.cancel();
     _liveSyncSub?.cancel();
     _syncSub?.cancel();
@@ -288,16 +342,22 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
   Future<void> _openSettings({
     DesktopSettingsCategory initialCategory = DesktopSettingsCategory.providers,
   }) async {
-    await showAppModalWindow<void>(
-      context: context,
-      maxWidth: 940,
-      maxHeight: 660,
-      showCloseButton: true,
-      builder: (_) => DesktopSettingsScreen(
-        initialCategory: initialCategory,
-        inModal: true,
-      ),
-    );
+    if (_isSettingsOpen) return;
+    _isSettingsOpen = true;
+    try {
+      await showAppModalWindow<void>(
+        context: context,
+        maxWidth: 940,
+        maxHeight: 660,
+        showCloseButton: true,
+        builder: (_) => DesktopSettingsScreen(
+          initialCategory: initialCategory,
+          inModal: true,
+        ),
+      );
+    } finally {
+      _isSettingsOpen = false;
+    }
     _chatController.refreshConfiguration();
     final profile = await _userService.getUserProfile();
     if (!mounted) return;
@@ -536,6 +596,7 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
                         embedded: true,
                         compact: true,
                         showEmbeddedHeader: false,
+                        service: _conversationService,
                         controller: _conversationListController,
                         refreshToken: _sidebarRefreshToken,
                         selectedConversationId: _currentConversationId,
