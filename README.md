@@ -40,7 +40,7 @@
 - **Embedded cross-platform runtime**: embeds sherpa-onnx natively in a dedicated background Isolate across all 5 platforms, with strict thread quotas (VAD fixed at 1 thread; ASR / TTS bounded to 2–4 threads to avoid scheduling onto efficiency cores).
 - **Local voice input (ASR)**: captures 16 kHz mono PCM directly into Float32, paired with resident Silero VAD and Whisper Small chunked transcription.
 - **Multilingual read-aloud (TTS)**: automatically routes per sentence — **Matcha ZH/EN** for Chinese and mixed English text (with lexicon-aware compound and acronym handling) and **Supertonic 3 (INT8)** for 31 other languages; releases the previous session before loading a new model to avoid dual-model memory spikes; strict single-sentence inference split by punctuation, playing one sentence while prefetching the next in the background.
-- **In-app Model Manager**: one-tap switching between accelerated China mirrors and official sources, automatic mirror fallback, HTTP Range resume, offline archive/folder import, and quick voice/mic tests.
+- **In-app Model Manager**: one-tap switching between accelerated China mirrors and official sources, automatic mirror fallback, SHA-256 integrity verification, safe `If-Range` resume, offline archive/folder import, and quick voice/mic tests.
 
 ### Image Generation
 
@@ -53,7 +53,7 @@
 | Capability | Summary |
 | --- | --- |
 | **Web Search & Fetch** | Configurable 13 engines: 6 direct (Bing, Baidu, DuckDuckGo, Yahoo, Sogou, Wikipedia) and 7 API / custom backends (Google Custom Search, Serper, Tavily, Brave Search, Exa, Bocha, SearXNG), merged by ranking with clean page extraction. |
-| **Built-in Utilities** | Time, date math, lunar calendar, calculator, text diff & stats, unit conversion, currency rates (UnionPay / Visa / Mastercard), user profile, and attachment reader. |
+| **Built-in Utilities** | Time, date math, lunar calendar, calculator, text diff & stats, unit conversion, currency rates (UnionPay / Visa / Mastercard), location & geocoding (OS location permission with direct no-proxy IP fallback), MET Norway weather forecasts, user profile, and attachment reader. |
 | **AI Skills** | Import standalone `SKILL.md` files or `.zip` / `.skill` bundles; models load instructions and reference docs on demand. |
 | **Terminal Shell** | Desktop-only (PowerShell 7+ & Git Bash on Windows; bash / zsh / sh on macOS and Linux). |
 | **Computer Use** | Desktop-only screen capture and mouse/keyboard control (Windows, macOS with CJK input, Linux X11 & Wayland) with a live in-chat preview card and one-tap **Take control**. |
@@ -79,7 +79,7 @@ All terminal commands, Computer Use actions, and external MCP calls require user
 
 - **Fast local storage**: background SQLite database with full-text search, paginated long conversations, and local caching for generated images and desktop previews.
 - **Encrypted credentials & backups**: API keys, search engine keys, and MCP headers are stored in OS secure storage (Keychain / DPAPI / Keystore / libsecret). Export chats as TXT, JSON, PDF, or `.lumenflow`, or create passphrase-encrypted full backups. See the [format specification](./LumenFlowFormatSpecification.md).
-- **Adaptive Liquid Glass UI**: light, dark, and system themes with 8 accent colors, 4 animated avatar frames, responsive desktop two-column layout, Markdown math & code highlighting, local notifications, and Android Live Updates.
+- **Adaptive Liquid Glass UI & Desktop Ergonomics**: light, dark, and system themes with 8 accent colors, 4 animated avatar frames, responsive desktop two-column layout, desktop keyboard shortcuts (`Enter` send, `Shift+Enter` newline, `Ctrl/Cmd+T` new chat, `Ctrl/Cmd+,` settings), clipboard image/file paste (`Ctrl/Cmd+V`), drag-and-drop attachments, Markdown math & code highlighting, local notifications, and Android Live Updates.
 - **11 languages**: 简体中文, English, 日本語, 한국어, Deutsch, Español, Français, Português, Русский, العربية, 文言文.
 
 ## Default Platforms
@@ -168,11 +168,13 @@ Application source: [MIT](./LICENSE). Bundled Noto Sans SC fonts: SIL OFL 1.1 ([
 
 ## Acknowledgments
 
-- [Flutter](https://flutter.dev/), `cupertino_ui`, `material_ui`, and [`liquid_glass_widgets`](https://pub.dev/packages/liquid_glass_widgets)
-- [`sherpa-onnx`](https://github.com/k2-fsa/sherpa-onnx) and [ONNX Runtime](https://onnxruntime.ai/)
-- AI providers: OpenAI, Anthropic, Google, DeepSeek, Moonshot, MiniMax, Zhipu, SiliconFlow, Xiaomi, xAI, OpenRouter, LM Studio
+- [Flutter](https://flutter.dev/), [cupertino_ui](https://pub.dev/packages/cupertino_ui), [material_ui](https://pub.dev/packages/material_ui), and [liquid_glass_widgets](https://pub.dev/packages/liquid_glass_widgets)
+- [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) and [ONNX Runtime](https://onnxruntime.ai/)
+- AI providers: [OpenAI](https://openai.com/), [Anthropic](https://www.anthropic.com/), [Google](https://ai.google.dev/), [DeepSeek](https://www.deepseek.com/), [Moonshot](https://www.moonshot.cn/), [MiniMax](https://www.minimax.io/), [Zhipu](https://open.bigmodel.cn/), [SiliconFlow](https://www.siliconflow.com/), [Xiaomi MiMo](https://xiaomimimo.com/), [SpaceXSI](https://x.ai/), [OpenRouter](https://openrouter.ai/), [LM Studio](https://lmstudio.ai/)
 - [Noto Sans SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC) (OFL 1.1), [Cupertino Icons](https://pub.dev/packages/cupertino_icons)
 - [Model Context Protocol](https://modelcontextprotocol.io/)
+- Weather, geocoding & location data: [MET Norway](https://api.met.no/) (CC BY 4.0), [Open-Meteo](https://open-meteo.com/), [OpenStreetMap Nominatim](https://nominatim.openstreetmap.org/), [BigDataCloud](https://www.bigdatacloud.com/), [Photon](https://photon.komoot.io/), [GeoJS](https://www.geojs.io/), [ipwho.is](https://ipwho.is/), and [ipinfo.io](https://ipinfo.io/)
+- Exchange rate data: [daily-exchange-rates](https://github.com/cary17/daily-exchange-rates) (aggregating official daily rates from [UnionPay](https://www.unionpayintl.com/), [Visa](https://www.visa.com/), and [Mastercard](https://www.mastercard.com/))
 
 ## Sponsor
 

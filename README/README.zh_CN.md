@@ -40,7 +40,7 @@
 - **内嵌跨平台运行时**：五端原生内嵌 sherpa-onnx 并运行于独立后台 Isolate；严格分配线程配额（VAD 固定 1 线程，ASR / TTS 限制 2–4 线程防止调度至能效小核）。
 - **离线语音输入（ASR）**：录音端直采 16 kHz 单声道 PCM 实时转 Float32，配合常驻 Silero VAD 与 Whisper Small 分段转写拼接。
 - **多语种离线朗读（TTS）**：自动按句路由——中文与中英混排走 **Matcha ZH/EN**（内置词典感知的英文复合词/缩写拆读），其余 31 门外语走 **Supertonic 3 (INT8)**；跨语种切换时先释放旧 Session 再加载新模型避免双模型占内存；严格单句推理，按标点切短句，播一句同时后台预合成下一句。
-- **应用内模型管理**：提供国内加速镜像与官方源一键切换、多源自动回退、HTTP Range 断点续传、离线导入压缩包/目录及快速试听/录音测试。
+- **应用内模型管理**：提供国内加速镜像与官方源一键切换、多源自动回退、SHA-256 完整性校验、带 `If-Range` 保护的断点续传、离线导入压缩包/目录及快速试听/录音测试。
 
 ### 图像生成
 
@@ -53,7 +53,7 @@
 | 能力 | 说明 |
 | --- | --- |
 | **网页搜索与抓取** | 支持自由启停与配置 13 种引擎：6 种免密钥直连（Bing、百度、DuckDuckGo、Yahoo、搜狗、Wikipedia）与 7 种接口及自定义实例（Google Custom Search、Serper、Tavily、Brave Search、Exa、博查、SearXNG），并发检索融合并提取干净正文。 |
-| **内置常用工具** | 当前时间、日期计算、农历换算、计算器、文本对比与统计、单位换算、三卡组织汇率换算、用户资料与附件读取。 |
+| **内置常用工具** | 当前时间、日期计算、农历换算、计算器、文本对比与统计、单位换算、三卡组织汇率换算、位置与地理编码（系统定位权限优先，支持直连 IP 兜底）、MET Norway 全球天气预报、用户资料与附件读取。 |
 | **AI 技能（Skills）** | 支持导入独立 `SKILL.md` 或 `.zip` / `.skill` 技能包，模型按需加载指令与参考文档。 |
 | **桌面终端命令** | 仅桌面端可用（Windows 支持 PowerShell 7+ 与 Git Bash；macOS / Linux 支持 bash / zsh / sh）。 |
 | **桌面控制（Computer Use）** | 仅桌面端可用，支持屏幕观察与键鼠自动化（覆盖 Windows、macOS 及 Linux X11 / Wayland），聊天内实时展示桌面预览卡片，支持多步回放与一键接管。 |
@@ -79,7 +79,7 @@
 
 - **流畅本地存储**：独立后台 SQLite 引擎与全文检索，支持长对话分页加载、历史编辑重生成及生成图/预览图本地管理。
 - **加密凭据与整库备份**：平台密钥、搜索引擎密钥与 MCP 请求头统一存入系统级加密存储；支持导出 TXT、JSON、PDF 与 `.lumenflow`，以及口令加密的整库一键备份与恢复。参见[格式规范](./LumenFlow格式解析.md)。
-- **液态玻璃视觉体验**：浅色 / 深色 / 跟随系统主题、8 种主题色、4 款动态头像框、桌面端自适应双栏布局、Markdown 数学公式与代码高亮、本地通知与 Android Live Update。
+- **液态玻璃与桌面端交互体验**：浅色 / 深色 / 跟随系统主题、8 种主题色、4 款动态头像框、桌面端自适应双栏布局、桌面快捷键（`Enter` 发送、`Shift+Enter` 换行、`Ctrl/Cmd+T` 新建对话、`Ctrl/Cmd+,` 设置）、剪贴板直接贴图/贴文件（`Ctrl/Cmd+V`）、文件拖拽上传、Markdown 数学公式与代码高亮、本地通知与 Android Live Update。
 - **11 种界面语言**：简体中文、English、日本語、한국어、Deutsch、Español、Français、Português、Русский、العربية、文言文。
 
 ## 默认平台
@@ -168,11 +168,13 @@ Android 发布签名读取自 `android/key.properties`。
 
 ## 致谢
 
-- [Flutter](https://flutter.dev/)、`cupertino_ui`、`material_ui` 与 [`liquid_glass_widgets`](https://pub.dev/packages/liquid_glass_widgets)
-- [`sherpa-onnx`](https://github.com/k2-fsa/sherpa-onnx) 与 [ONNX Runtime](https://onnxruntime.ai/)
-- AI 平台：OpenAI、Anthropic、Google、DeepSeek、月之暗面、MiniMax、智谱、硅基流动、小米、xAI、OpenRouter、LM Studio
+- [Flutter](https://flutter.dev/)、[cupertino_ui](https://pub.dev/packages/cupertino_ui)、[material_ui](https://pub.dev/packages/material_ui) 与 [liquid_glass_widgets](https://pub.dev/packages/liquid_glass_widgets)
+- [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) 与 [ONNX Runtime](https://onnxruntime.ai/)
+- AI 平台：[OpenAI](https://openai.com/)、[Anthropic](https://www.anthropic.com/)、[Google](https://ai.google.dev/)、[DeepSeek](https://www.deepseek.com/)、[月之暗面](https://www.moonshot.cn/)、[MiniMax](https://www.minimaxi.com/)、[智谱](https://open.bigmodel.cn/)、[硅基流动](https://siliconflow.cn/)、[小米 MiMo](https://xiaomimimo.com/)、[SpaceXSI](https://x.ai/)、[OpenRouter](https://openrouter.ai/)、[LM Studio](https://lmstudio.ai/)
 - [Noto Sans SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC)（OFL 1.1）、[Cupertino Icons](https://pub.dev/packages/cupertino_icons)
 - [Model Context Protocol](https://modelcontextprotocol.io/)
+- 天气与地理定位数据：[MET Norway](https://api.met.no/)（CC BY 4.0）、[Open-Meteo](https://open-meteo.com/)、[OpenStreetMap Nominatim](https://nominatim.openstreetmap.org/)、[BigDataCloud](https://www.bigdatacloud.com/)、[Photon](https://photon.komoot.io/)、[GeoJS](https://www.geojs.io/)、[ipwho.is](https://ipwho.is/) 与 [ipinfo.io](https://ipinfo.io/)
+- 汇率数据：[daily-exchange-rates](https://github.com/cary17/daily-exchange-rates)（聚合自[银联](https://www.unionpayintl.com/)、[Visa](https://www.visa.com/) 与 [Mastercard](https://www.mastercard.com/) 官方每日汇率）
 
 ## 赞助
 
