@@ -479,30 +479,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get features => 'Features';
 
   @override
-  String get intelligentConversation => 'Intelligent Conversation';
-
-  @override
-  String get intelligentConversationDesc => 'Natural language conversations across multiple leading AI models';
-
-  @override
-  String get fileProcessing => 'File Processing';
-
-  @override
-  String get fileProcessingDesc => 'Upload and analyze images, documents, and other file attachments';
-
-  @override
-  String get historyRecords => 'History Records';
-
-  @override
-  String get historyRecordsDesc => 'Local conversation persistence with multi-turn context memory';
-
-  @override
-  String get customSettings => 'Custom Settings';
-
-  @override
-  String get customSettingsDesc => 'Flexible API configuration, appearance themes, and personalization';
-
-  @override
   String get licenses => 'Licenses';
 
   @override
@@ -3920,4 +3896,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phoneLinkManualFieldsRequired => 'Please enter the desktop IP address and 6-digit pairing code.';
+
+  @override
+  String get aboutSourceCode => 'Source Code';
+
+  @override
+  String get aboutFeatureMultiModel => 'Multi-Model & Multimodal Chat';
+
+  @override
+  String get aboutFeatureMultiModelDesc => '13 AI platforms across 4 protocols with deep thinking, file attachments, and Mermaid / SVG rendering';
+
+  @override
+  String get aboutFeatureOfflineVoice => 'Offline Local Voice';
+
+  @override
+  String get aboutFeatureOfflineVoiceDesc => 'Built-in ONNX Runtime with Whisper speech-to-text and multilingual Matcha / Supertonic read-aloud';
+
+  @override
+  String get aboutFeatureToolsAndImage => 'Agent Tools, Image Gen & MCP';
+
+  @override
+  String get aboutFeatureToolsAndImageDesc => '13-engine web search, cloud & ComfyUI image generation, Skills, MCP servers, and desktop terminal / Computer Use';
+
+  @override
+  String get aboutFeatureMemoryRoleplay => 'Long-Term Memory & Role-Play';
+
+  @override
+  String get aboutFeatureMemoryRoleplayDesc => 'Rolling conversation summaries, global cross-chat memory, Character Card Studio, World Info, and growth stages';
+
+  @override
+  String get aboutFeaturePhoneLink => 'Phone Link (LAN Continuity)';
+
+  @override
+  String get aboutFeaturePhoneLinkDesc => 'End-to-end encrypted local Wi-Fi pairing for real-time cross-device chat, full sync, and remote desktop tools';
+
+  @override
+  String get aboutFeatureLocalFirst => 'Local-First & Encrypted Security';
+
+  @override
+  String get aboutFeatureLocalFirstDesc => 'Background SQLite full-text search, OS-encrypted credentials, passphrase-protected full backups, and 11 languages';
+
+  @override
+  String get viewAllLicenses => 'View All Open Source Licenses';
+
+  @override
+  String get searchLicensesPlaceholder => 'Search packages';
+
+  @override
+  String licenseEntryCount(int count) {
+    return '$count licenses';
+  }
+
+  @override
+  String get noMatchingLicenses => 'No matching packages found';
 }

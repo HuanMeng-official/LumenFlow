@@ -195,14 +195,6 @@
   "buildDate": "Fecha de compilación",
   "developer": "Desarrollador",
   "features": "Funcionalidades",
-  "intelligentConversation": "Conversación inteligente",
-  "intelligentConversationDesc": "Conversaciones en lenguaje natural con múltiples modelos de IA",
-  "fileProcessing": "Procesamiento de archivos",
-  "fileProcessingDesc": "Carga y analiza imágenes, documentos y otros archivos adjuntos",
-  "historyRecords": "Registros de historial",
-  "historyRecordsDesc": "Almacenamiento local automático del historial con memoria de contexto multiturno",
-  "customSettings": "Ajustes personalizados",
-  "customSettingsDesc": "Configuración flexible de parámetros de API, apariencia y opciones de personalización",
   "licenses": "Licencias",
   "sponsor": "Patrocinar",
   "sponsorDesc": "Si esta aplicación te resulta útil, escanea el código para apoyar su desarrollo y mantenimiento",
@@ -1933,5 +1925,29 @@
   },
   "searchModelsPlaceholder": "Buscar modelos",
   "phoneLinkHostIpLabel": "Dirección IP del host",
-  "phoneLinkManualFieldsRequired": "Introduce la dirección IP del escritorio y el código de emparejamiento de 6 dígitos."
+  "phoneLinkManualFieldsRequired": "Introduce la dirección IP del escritorio y el código de emparejamiento de 6 dígitos.",
+  "aboutSourceCode": "Código fuente",
+  "aboutFeatureMultiModel": "Chat multimodelo y multimodal",
+  "aboutFeatureMultiModelDesc": "13 plataformas de IA en 4 protocolos con razonamiento profundo, adjuntos y renderizado Mermaid / SVG",
+  "aboutFeatureOfflineVoice": "Voz local sin conexión",
+  "aboutFeatureOfflineVoiceDesc": "ONNX Runtime integrado con dictado Whisper y lectura multilingüe Matcha / Supertonic sin conexión",
+  "aboutFeatureToolsAndImage": "Herramientas Agent, imágenes y MCP",
+  "aboutFeatureToolsAndImageDesc": "Búsqueda web con 13 motores, generación de imágenes en nube y ComfyUI, Skills, servidores MCP, terminal y Computer Use",
+  "aboutFeatureMemoryRoleplay": "Memoria a largo plazo y rol",
+  "aboutFeatureMemoryRoleplayDesc": "Resúmenes continuos, memoria global entre chats, Estudio de Tarjetas de Personaje, World Info y etapas de crecimiento",
+  "aboutFeaturePhoneLink": "Phone Link (continuidad LAN)",
+  "aboutFeaturePhoneLinkDesc": "Emparejamiento Wi-Fi cifrado de extremo a extremo para continuar chats en tiempo real, sincronización completa y control remoto",
+  "aboutFeatureLocalFirst": "Local-first y seguridad cifrada",
+  "aboutFeatureLocalFirstDesc": "Búsqueda de texto completo en SQLite en segundo plano, credenciales cifradas por el sistema, copias cifradas y 11 idiomas",
+  "viewAllLicenses": "Ver todas las licencias de código abierto",
+  "searchLicensesPlaceholder": "Buscar paquetes",
+  "licenseEntryCount": "{count} licencias",
+  "@licenseEntryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noMatchingLicenses": "No se encontraron paquetes coincidentes"
 }

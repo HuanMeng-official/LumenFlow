@@ -479,30 +479,6 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get features => '妙用諸端';
 
   @override
-  String get intelligentConversation => '慧心清言';
-
-  @override
-  String get intelligentConversationDesc => '可與諸般法象作雅言之會';
-
-  @override
-  String get fileProcessing => '案牘披閱';
-
-  @override
-  String get fileProcessingDesc => '能納丹青、卷宗諸般文檔';
-
-  @override
-  String get historyRecords => '起居舊錄';
-
-  @override
-  String get historyRecordsDesc => '自存對語往來，通曉前言後語';
-
-  @override
-  String get customSettings => '隨心規度';
-
-  @override
-  String get customSettingsDesc => '樞機、設色、諸般巧思皆可自專';
-
-  @override
   String get licenses => '開源文牒';
 
   @override
@@ -3920,4 +3896,57 @@ class AppLocalizationsLzh extends AppLocalizations {
 
   @override
   String get phoneLinkManualFieldsRequired => '請填案端 IP 址及六位配對碼';
+
+  @override
+  String get aboutSourceCode => '開源之庫';
+
+  @override
+  String get aboutFeatureMultiModel => '眾模多態清談';
+
+  @override
+  String get aboutFeatureMultiModelDesc => '通十三平臺、四種規約，兼深度思辨、諸式附件解析，暨 Mermaid 與 SVG 繪圖';
+
+  @override
+  String get aboutFeatureOfflineVoice => '離線本機語音';
+
+  @override
+  String get aboutFeatureOfflineVoiceDesc => '內置 ONNX Runtime，支援 Whisper 聽音成文，及 Matcha / Supertonic 諸語誦讀';
+
+  @override
+  String get aboutFeatureToolsAndImage => '智械、繪影與 MCP';
+
+  @override
+  String get aboutFeatureToolsAndImageDesc => '備十三網索、雲端及 ComfyUI 繪影、技藝囊、MCP 伺器，暨案頭終端與控屏之術';
+
+  @override
+  String get aboutFeatureMemoryRoleplay => '長談追憶與扮角';
+
+  @override
+  String get aboutFeatureMemoryRoleplayDesc => '自動卷軸撮要、跨談通憶、角卡工坊、詞觸世界書及成長階次';
+
+  @override
+  String get aboutFeaturePhoneLink => '掌機聯攜（局域協同）';
+
+  @override
+  String get aboutFeaturePhoneLinkDesc => '局域網端對端密配，案頭掌機實時續談、全庫同步，並可遙驅案頭諸器';
+
+  @override
+  String get aboutFeatureLocalFirst => '本機為先與加密守秘';
+
+  @override
+  String get aboutFeatureLocalFirstDesc => '後臺 SQLite 全文檢索、系統密鑰護持、口令加密整庫備份，兼通十一語言';
+
+  @override
+  String get viewAllLicenses => '覽全部開源許可';
+
+  @override
+  String get searchLicensesPlaceholder => '檢索組件名';
+
+  @override
+  String licenseEntryCount(int count) {
+    return '$count 則許可';
+  }
+
+  @override
+  String get noMatchingLicenses => '未見相合之開源組件';
 }

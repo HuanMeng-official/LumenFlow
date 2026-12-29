@@ -479,30 +479,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get features => 'Funcionalidades';
 
   @override
-  String get intelligentConversation => 'Conversación inteligente';
-
-  @override
-  String get intelligentConversationDesc => 'Conversaciones en lenguaje natural con múltiples modelos de IA';
-
-  @override
-  String get fileProcessing => 'Procesamiento de archivos';
-
-  @override
-  String get fileProcessingDesc => 'Carga y analiza imágenes, documentos y otros archivos adjuntos';
-
-  @override
-  String get historyRecords => 'Registros de historial';
-
-  @override
-  String get historyRecordsDesc => 'Almacenamiento local automático del historial con memoria de contexto multiturno';
-
-  @override
-  String get customSettings => 'Ajustes personalizados';
-
-  @override
-  String get customSettingsDesc => 'Configuración flexible de parámetros de API, apariencia y opciones de personalización';
-
-  @override
   String get licenses => 'Licencias';
 
   @override
@@ -3920,4 +3896,57 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get phoneLinkManualFieldsRequired => 'Introduce la dirección IP del escritorio y el código de emparejamiento de 6 dígitos.';
+
+  @override
+  String get aboutSourceCode => 'Código fuente';
+
+  @override
+  String get aboutFeatureMultiModel => 'Chat multimodelo y multimodal';
+
+  @override
+  String get aboutFeatureMultiModelDesc => '13 plataformas de IA en 4 protocolos con razonamiento profundo, adjuntos y renderizado Mermaid / SVG';
+
+  @override
+  String get aboutFeatureOfflineVoice => 'Voz local sin conexión';
+
+  @override
+  String get aboutFeatureOfflineVoiceDesc => 'ONNX Runtime integrado con dictado Whisper y lectura multilingüe Matcha / Supertonic sin conexión';
+
+  @override
+  String get aboutFeatureToolsAndImage => 'Herramientas Agent, imágenes y MCP';
+
+  @override
+  String get aboutFeatureToolsAndImageDesc => 'Búsqueda web con 13 motores, generación de imágenes en nube y ComfyUI, Skills, servidores MCP, terminal y Computer Use';
+
+  @override
+  String get aboutFeatureMemoryRoleplay => 'Memoria a largo plazo y rol';
+
+  @override
+  String get aboutFeatureMemoryRoleplayDesc => 'Resúmenes continuos, memoria global entre chats, Estudio de Tarjetas de Personaje, World Info y etapas de crecimiento';
+
+  @override
+  String get aboutFeaturePhoneLink => 'Phone Link (continuidad LAN)';
+
+  @override
+  String get aboutFeaturePhoneLinkDesc => 'Emparejamiento Wi-Fi cifrado de extremo a extremo para continuar chats en tiempo real, sincronización completa y control remoto';
+
+  @override
+  String get aboutFeatureLocalFirst => 'Local-first y seguridad cifrada';
+
+  @override
+  String get aboutFeatureLocalFirstDesc => 'Búsqueda de texto completo en SQLite en segundo plano, credenciales cifradas por el sistema, copias cifradas y 11 idiomas';
+
+  @override
+  String get viewAllLicenses => 'Ver todas las licencias de código abierto';
+
+  @override
+  String get searchLicensesPlaceholder => 'Buscar paquetes';
+
+  @override
+  String licenseEntryCount(int count) {
+    return '$count licencias';
+  }
+
+  @override
+  String get noMatchingLicenses => 'No se encontraron paquetes coincidentes';
 }

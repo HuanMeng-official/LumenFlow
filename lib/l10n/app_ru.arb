@@ -235,14 +235,6 @@
   "buildDate": "Дата сборки",
   "developer": "Разработчик",
   "features": "Возможности",
-  "intelligentConversation": "Интеллектуальные диалоги",
-  "intelligentConversationDesc": "Общение на естественном языке с ведущими ИИ-моделями",
-  "fileProcessing": "Обработка файлов",
-  "fileProcessingDesc": "Загрузка и анализ изображений, документов и других вложений",
-  "historyRecords": "История диалогов",
-  "historyRecordsDesc": "Локальное хранение диалогов с поддержкой многоходового контекста",
-  "customSettings": "Гибкая настройка",
-  "customSettingsDesc": "Настройка параметров API, тем оформления и персонализации",
   "licenses": "Лицензии",
   "sponsor": "Поддержать проект",
   "sponsorDesc": "Если приложение оказалось полезным, отсканируйте код, чтобы поддержать дальнейшую разработку и сопровождение",
@@ -2042,5 +2034,29 @@
   },
   "searchModelsPlaceholder": "Поиск моделей",
   "phoneLinkHostIpLabel": "IP-адрес хоста",
-  "phoneLinkManualFieldsRequired": "Введите IP-адрес компьютера и 6-значный код сопряжения."
+  "phoneLinkManualFieldsRequired": "Введите IP-адрес компьютера и 6-значный код сопряжения.",
+  "aboutSourceCode": "Исходный код",
+  "aboutFeatureMultiModel": "Мультимодельный и мультимодальный чат",
+  "aboutFeatureMultiModelDesc": "13 ИИ-платформ по 4 протоколам: глубокое мышление, вложения и рендеринг диаграмм Mermaid / SVG",
+  "aboutFeatureOfflineVoice": "Офлайн-голос на устройстве",
+  "aboutFeatureOfflineVoiceDesc": "Встроенный ONNX Runtime: голосовой ввод Whisper и многоязычная офлайн-озвучка Matcha / Supertonic",
+  "aboutFeatureToolsAndImage": "Инструменты агента, изображения и MCP",
+  "aboutFeatureToolsAndImageDesc": "Веб-поиск по 13 движкам, генерация изображений в облаке и ComfyUI, навыки, серверы MCP, терминал и Computer Use",
+  "aboutFeatureMemoryRoleplay": "Долговременная память и ролевая игра",
+  "aboutFeatureMemoryRoleplayDesc": "Скользящие сводки, глобальная память между чатами, Студия карточек персонажей, World Info и этапы развития",
+  "aboutFeaturePhoneLink": "Phone Link (связь по LAN)",
+  "aboutFeaturePhoneLinkDesc": "Сквозное шифрование в локальной Wi-Fi сети для продолжения чата в реальном времени, полной синхронизации и удалённых инструментов",
+  "aboutFeatureLocalFirst": "Локальное хранение и шифрование",
+  "aboutFeatureLocalFirstDesc": "Фоновый полнотекстовый поиск SQLite, системное шифрование ключей, защищённые паролем резервные копии и 11 языков",
+  "viewAllLicenses": "Все лицензии с открытым исходным кодом",
+  "searchLicensesPlaceholder": "Поиск пакетов",
+  "licenseEntryCount": "Лицензий: {count}",
+  "@licenseEntryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noMatchingLicenses": "Подходящие пакеты не найдены"
 }

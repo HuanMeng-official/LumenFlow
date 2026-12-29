@@ -479,30 +479,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get features => '기능';
 
   @override
-  String get intelligentConversation => '지능형 대화';
-
-  @override
-  String get intelligentConversationDesc => '다양한 주요 AI 모델과 자연스러운 대화 지원';
-
-  @override
-  String get fileProcessing => '파일 처리';
-
-  @override
-  String get fileProcessingDesc => '이미지, 문서 등 다양한 형식의 첨부 파일 업로드 및 분석';
-
-  @override
-  String get historyRecords => '대화 기록';
-
-  @override
-  String get historyRecordsDesc => '대화 기록을 로컬에 자동 저장하고 다중 턴 맥락 기억 지원';
-
-  @override
-  String get customSettings => '사용자 정의 설정';
-
-  @override
-  String get customSettingsDesc => 'API 매개변수, 테마 및 개인화 옵션 유연하게 구성';
-
-  @override
   String get licenses => '라이선스';
 
   @override
@@ -3920,4 +3896,57 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get phoneLinkManualFieldsRequired => '데스크톱 IP 주소와 6자리 페어링 코드를 입력하세요';
+
+  @override
+  String get aboutSourceCode => '소스 코드';
+
+  @override
+  String get aboutFeatureMultiModel => '멀티 모델 및 멀티모달 대화';
+
+  @override
+  String get aboutFeatureMultiModelDesc => '4개 프로토콜의 13개 AI 플랫폼 지원, 깊은 사고, 파일 첨부 분석 및 Mermaid / SVG 렌더링 제공';
+
+  @override
+  String get aboutFeatureOfflineVoice => '오프라인 로컬 음성';
+
+  @override
+  String get aboutFeatureOfflineVoiceDesc => '내장 ONNX Runtime으로 Whisper 음성 입력 및 Matcha / Supertonic 다국어 오프라인 음성 읽기 지원';
+
+  @override
+  String get aboutFeatureToolsAndImage => '에이전트 도구, 이미지 생성 및 MCP';
+
+  @override
+  String get aboutFeatureToolsAndImageDesc => '13개 엔진 웹 검색, 클라우드 및 ComfyUI 이미지 생성, Skills, MCP 서버, 데스크톱 터미널 및 화면 제어 지원';
+
+  @override
+  String get aboutFeatureMemoryRoleplay => '장기 기억 및 롤플레이';
+
+  @override
+  String get aboutFeatureMemoryRoleplayDesc => '자동 롤링 요약, 대화 간 전역 기억, 캐릭터 카드 스튜디오, 월드 정보 및 성장 단계 지원';
+
+  @override
+  String get aboutFeaturePhoneLink => 'Phone Link (LAN 연동)';
+
+  @override
+  String get aboutFeaturePhoneLinkDesc => '로컬 Wi-Fi 종단간 암호화 페어링으로 실시간 대화 이어가기, 전체 동기화 및 원격 데스크톱 도구 실행 지원';
+
+  @override
+  String get aboutFeatureLocalFirst => '로컬 우선 및 암호화 보안';
+
+  @override
+  String get aboutFeatureLocalFirstDesc => '백그라운드 SQLite 전문 검색, OS 암호화 자격 증명 저장, 암호 보호 전체 백업 및 11개 언어 지원';
+
+  @override
+  String get viewAllLicenses => '모든 오픈소스 라이선스 보기';
+
+  @override
+  String get searchLicensesPlaceholder => '패키지 검색';
+
+  @override
+  String licenseEntryCount(int count) {
+    return '라이선스 $count개';
+  }
+
+  @override
+  String get noMatchingLicenses => '일치하는 패키지가 없습니다';
 }

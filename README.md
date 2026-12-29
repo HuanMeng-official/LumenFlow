@@ -156,7 +156,7 @@ No distribution certificates are included.
 ### Notes
 
 - Bundled CJK fonts add roughly 21 MB of source assets (compressed in release builds).
-- Windows and Linux use a tuned 2D glass renderer by default; enable *Premium 3D Liquid Glass* in Appearance settings on capable GPUs.
+- All platforms use the unified standard Liquid Glass renderer for balanced visuals and smooth performance, and automatically respect the system Reduce Transparency setting.
 
 ## Contributing
 

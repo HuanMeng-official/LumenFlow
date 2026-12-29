@@ -1010,54 +1010,6 @@ abstract class AppLocalizations {
   /// **'Features'**
   String get features;
 
-  /// No description provided for @intelligentConversation.
-  ///
-  /// In en, this message translates to:
-  /// **'Intelligent Conversation'**
-  String get intelligentConversation;
-
-  /// No description provided for @intelligentConversationDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Natural language conversations across multiple leading AI models'**
-  String get intelligentConversationDesc;
-
-  /// No description provided for @fileProcessing.
-  ///
-  /// In en, this message translates to:
-  /// **'File Processing'**
-  String get fileProcessing;
-
-  /// No description provided for @fileProcessingDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Upload and analyze images, documents, and other file attachments'**
-  String get fileProcessingDesc;
-
-  /// No description provided for @historyRecords.
-  ///
-  /// In en, this message translates to:
-  /// **'History Records'**
-  String get historyRecords;
-
-  /// No description provided for @historyRecordsDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Local conversation persistence with multi-turn context memory'**
-  String get historyRecordsDesc;
-
-  /// No description provided for @customSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'Custom Settings'**
-  String get customSettings;
-
-  /// No description provided for @customSettingsDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Flexible API configuration, appearance themes, and personalization'**
-  String get customSettingsDesc;
-
   /// No description provided for @licenses.
   ///
   /// In en, this message translates to:
@@ -7423,6 +7375,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please enter the desktop IP address and 6-digit pairing code.'**
   String get phoneLinkManualFieldsRequired;
+
+  /// No description provided for @aboutSourceCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Source Code'**
+  String get aboutSourceCode;
+
+  /// No description provided for @aboutFeatureMultiModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Multi-Model & Multimodal Chat'**
+  String get aboutFeatureMultiModel;
+
+  /// No description provided for @aboutFeatureMultiModelDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'13 AI platforms across 4 protocols with deep thinking, file attachments, and Mermaid / SVG rendering'**
+  String get aboutFeatureMultiModelDesc;
+
+  /// No description provided for @aboutFeatureOfflineVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline Local Voice'**
+  String get aboutFeatureOfflineVoice;
+
+  /// No description provided for @aboutFeatureOfflineVoiceDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in ONNX Runtime with Whisper speech-to-text and multilingual Matcha / Supertonic read-aloud'**
+  String get aboutFeatureOfflineVoiceDesc;
+
+  /// No description provided for @aboutFeatureToolsAndImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent Tools, Image Gen & MCP'**
+  String get aboutFeatureToolsAndImage;
+
+  /// No description provided for @aboutFeatureToolsAndImageDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'13-engine web search, cloud & ComfyUI image generation, Skills, MCP servers, and desktop terminal / Computer Use'**
+  String get aboutFeatureToolsAndImageDesc;
+
+  /// No description provided for @aboutFeatureMemoryRoleplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-Term Memory & Role-Play'**
+  String get aboutFeatureMemoryRoleplay;
+
+  /// No description provided for @aboutFeatureMemoryRoleplayDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Rolling conversation summaries, global cross-chat memory, Character Card Studio, World Info, and growth stages'**
+  String get aboutFeatureMemoryRoleplayDesc;
+
+  /// No description provided for @aboutFeaturePhoneLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Link (LAN Continuity)'**
+  String get aboutFeaturePhoneLink;
+
+  /// No description provided for @aboutFeaturePhoneLinkDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'End-to-end encrypted local Wi-Fi pairing for real-time cross-device chat, full sync, and remote desktop tools'**
+  String get aboutFeaturePhoneLinkDesc;
+
+  /// No description provided for @aboutFeatureLocalFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Local-First & Encrypted Security'**
+  String get aboutFeatureLocalFirst;
+
+  /// No description provided for @aboutFeatureLocalFirstDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Background SQLite full-text search, OS-encrypted credentials, passphrase-protected full backups, and 11 languages'**
+  String get aboutFeatureLocalFirstDesc;
+
+  /// No description provided for @viewAllLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'View All Open Source Licenses'**
+  String get viewAllLicenses;
+
+  /// No description provided for @searchLicensesPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Search packages'**
+  String get searchLicensesPlaceholder;
+
+  /// No description provided for @licenseEntryCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} licenses'**
+  String licenseEntryCount(int count);
+
+  /// No description provided for @noMatchingLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching packages found'**
+  String get noMatchingLicenses;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

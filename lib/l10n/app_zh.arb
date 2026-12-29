@@ -205,14 +205,6 @@
   "buildDate": "构建日期",
   "developer": "开发者",
   "features": "功能特性",
-  "intelligentConversation": "智能对话",
-  "intelligentConversationDesc": "支持接入多种主流 AI 模型，提供流畅的自然语言对话体验",
-  "fileProcessing": "文件处理",
-  "fileProcessingDesc": "支持图片、文档等多种格式附件的上传与解析",
-  "historyRecords": "历史记录",
-  "historyRecordsDesc": "自动本地持久化保存对话历史，支持多轮上下文记忆",
-  "customSettings": "自定义设置",
-  "customSettingsDesc": "灵活配置 API 参数、界面外观及个性化选项",
   "licenses": "开源许可",
   "sponsor": "赞助",
   "sponsorDesc": "若本应用对您有所帮助，欢迎扫码赞助以支持持续开发与维护",
@@ -2087,5 +2079,29 @@
   },
   "searchModelsPlaceholder": "搜索模型",
   "phoneLinkHostIpLabel": "主机 IP 地址",
-  "phoneLinkManualFieldsRequired": "请输入桌面端 IP 地址与 6 位配对码"
+  "phoneLinkManualFieldsRequired": "请输入桌面端 IP 地址与 6 位配对码",
+  "aboutSourceCode": "开源仓库",
+  "aboutFeatureMultiModel": "多模型与多模态对话",
+  "aboutFeatureMultiModelDesc": "支持 13 个 AI 平台与 4 种协议，涵盖深度思考、多格式附件解析及 Mermaid / SVG 富媒体渲染",
+  "aboutFeatureOfflineVoice": "本地离线语音",
+  "aboutFeatureOfflineVoiceDesc": "内嵌 ONNX Runtime，支持 Whisper 离线语音输入与 Matcha / Supertonic 多语种消息朗读",
+  "aboutFeatureToolsAndImage": "Agent 工具、生图与 MCP",
+  "aboutFeatureToolsAndImageDesc": "支持 13 引擎网页搜索、云端与 ComfyUI 生图、技能包、MCP 服务器及桌面终端与桌面控制",
+  "aboutFeatureMemoryRoleplay": "长对话记忆与角色扮演",
+  "aboutFeatureMemoryRoleplayDesc": "自动滚动摘要、跨对话全局记忆、角色卡工作室、关键词世界书与角色成长阶段",
+  "aboutFeaturePhoneLink": "手机连接（局域网协同）",
+  "aboutFeaturePhoneLinkDesc": "局域网端到端加密配对，支持桌面与手机实时续聊、全量同步及远程桌面工具执行",
+  "aboutFeatureLocalFirst": "本地优先与加密安全",
+  "aboutFeatureLocalFirstDesc": "后台 SQLite 全文检索、系统级凭据加密、口令加密整库备份，以及 11 种界面语言",
+  "viewAllLicenses": "查看全部开源许可",
+  "searchLicensesPlaceholder": "搜索组件名称",
+  "licenseEntryCount": "{count} 项许可",
+  "@licenseEntryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noMatchingLicenses": "未找到匹配的开源组件"
 }

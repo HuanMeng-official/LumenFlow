@@ -235,14 +235,6 @@
   "buildDate": "Data de compilação",
   "developer": "Desenvolvedor",
   "features": "Recursos",
-  "intelligentConversation": "Conversa inteligente",
-  "intelligentConversationDesc": "Conversas em linguagem natural com diversos modelos de IA de ponta",
-  "fileProcessing": "Processamento de arquivos",
-  "fileProcessingDesc": "Envie e analise imagens, documentos e outros anexos",
-  "historyRecords": "Registros de histórico",
-  "historyRecordsDesc": "Armazenamento local de conversas com memória de contexto em múltiplos turnos",
-  "customSettings": "Configurações personalizadas",
-  "customSettingsDesc": "Configuração flexível de API, temas de aparência e personalização",
   "licenses": "Licenças",
   "sponsor": "Patrocinar",
   "sponsorDesc": "Se este app for útil para você, escaneie o código para apoiar o desenvolvimento e a manutenção contínuos",
@@ -2042,5 +2034,29 @@
   },
   "searchModelsPlaceholder": "Pesquisar modelos",
   "phoneLinkHostIpLabel": "Endereço IP do host",
-  "phoneLinkManualFieldsRequired": "Digite o endereço IP do computador e o código de pareamento de 6 dígitos."
+  "phoneLinkManualFieldsRequired": "Digite o endereço IP do computador e o código de pareamento de 6 dígitos.",
+  "aboutSourceCode": "Código-fonte",
+  "aboutFeatureMultiModel": "Chat multimodelo e multimodal",
+  "aboutFeatureMultiModelDesc": "13 plataformas de IA em 4 protocolos com raciocínio profundo, anexos e renderização Mermaid / SVG",
+  "aboutFeatureOfflineVoice": "Voz local offline",
+  "aboutFeatureOfflineVoiceDesc": "ONNX Runtime integrado com ditado Whisper e leitura multilíngue Matcha / Supertonic totalmente offline",
+  "aboutFeatureToolsAndImage": "Ferramentas Agent, imagem e MCP",
+  "aboutFeatureToolsAndImageDesc": "Busca web com 13 mecanismos, geração de imagens na nuvem e ComfyUI, Skills, servidores MCP, terminal e Computer Use",
+  "aboutFeatureMemoryRoleplay": "Memória longa e role-play",
+  "aboutFeatureMemoryRoleplayDesc": "Resumos contínuos, memória global entre conversas, Estúdio de Personagens, World Info e estágios de evolução",
+  "aboutFeaturePhoneLink": "Phone Link (continuidade LAN)",
+  "aboutFeaturePhoneLinkDesc": "Pareamento Wi-Fi criptografado de ponta a ponta para continuar conversas em tempo real, sincronizar tudo e usar ferramentas do PC",
+  "aboutFeatureLocalFirst": "Local-first e segurança criptografada",
+  "aboutFeatureLocalFirstDesc": "Busca de texto completo em SQLite em segundo plano, credenciais criptografadas pelo sistema, backups protegidos e 11 idiomas",
+  "viewAllLicenses": "Ver todas as licenças de código aberto",
+  "searchLicensesPlaceholder": "Pesquisar pacotes",
+  "licenseEntryCount": "{count} licenças",
+  "@licenseEntryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noMatchingLicenses": "Nenhum pacote encontrado"
 }

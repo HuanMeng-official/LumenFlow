@@ -235,14 +235,6 @@
   "buildDate": "Build Date",
   "developer": "Developer",
   "features": "Features",
-  "intelligentConversation": "Intelligent Conversation",
-  "intelligentConversationDesc": "Natural language conversations across multiple leading AI models",
-  "fileProcessing": "File Processing",
-  "fileProcessingDesc": "Upload and analyze images, documents, and other file attachments",
-  "historyRecords": "History Records",
-  "historyRecordsDesc": "Local conversation persistence with multi-turn context memory",
-  "customSettings": "Custom Settings",
-  "customSettingsDesc": "Flexible API configuration, appearance themes, and personalization",
   "licenses": "Licenses",
   "sponsor": "Sponsor",
   "sponsorDesc": "If you find this app helpful, scan the code to support ongoing development and maintenance",
@@ -2117,5 +2109,29 @@
   },
   "searchModelsPlaceholder": "Search models",
   "phoneLinkHostIpLabel": "Host IP Address",
-  "phoneLinkManualFieldsRequired": "Please enter the desktop IP address and 6-digit pairing code."
+  "phoneLinkManualFieldsRequired": "Please enter the desktop IP address and 6-digit pairing code.",
+  "aboutSourceCode": "Source Code",
+  "aboutFeatureMultiModel": "Multi-Model & Multimodal Chat",
+  "aboutFeatureMultiModelDesc": "13 AI platforms across 4 protocols with deep thinking, file attachments, and Mermaid / SVG rendering",
+  "aboutFeatureOfflineVoice": "Offline Local Voice",
+  "aboutFeatureOfflineVoiceDesc": "Built-in ONNX Runtime with Whisper speech-to-text and multilingual Matcha / Supertonic read-aloud",
+  "aboutFeatureToolsAndImage": "Agent Tools, Image Gen & MCP",
+  "aboutFeatureToolsAndImageDesc": "13-engine web search, cloud & ComfyUI image generation, Skills, MCP servers, and desktop terminal / Computer Use",
+  "aboutFeatureMemoryRoleplay": "Long-Term Memory & Role-Play",
+  "aboutFeatureMemoryRoleplayDesc": "Rolling conversation summaries, global cross-chat memory, Character Card Studio, World Info, and growth stages",
+  "aboutFeaturePhoneLink": "Phone Link (LAN Continuity)",
+  "aboutFeaturePhoneLinkDesc": "End-to-end encrypted local Wi-Fi pairing for real-time cross-device chat, full sync, and remote desktop tools",
+  "aboutFeatureLocalFirst": "Local-First & Encrypted Security",
+  "aboutFeatureLocalFirstDesc": "Background SQLite full-text search, OS-encrypted credentials, passphrase-protected full backups, and 11 languages",
+  "viewAllLicenses": "View All Open Source Licenses",
+  "searchLicensesPlaceholder": "Search packages",
+  "licenseEntryCount": "{count} licenses",
+  "@licenseEntryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noMatchingLicenses": "No matching packages found"
 }

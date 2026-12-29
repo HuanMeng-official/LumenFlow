@@ -479,30 +479,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get features => 'Возможности';
 
   @override
-  String get intelligentConversation => 'Интеллектуальные диалоги';
-
-  @override
-  String get intelligentConversationDesc => 'Общение на естественном языке с ведущими ИИ-моделями';
-
-  @override
-  String get fileProcessing => 'Обработка файлов';
-
-  @override
-  String get fileProcessingDesc => 'Загрузка и анализ изображений, документов и других вложений';
-
-  @override
-  String get historyRecords => 'История диалогов';
-
-  @override
-  String get historyRecordsDesc => 'Локальное хранение диалогов с поддержкой многоходового контекста';
-
-  @override
-  String get customSettings => 'Гибкая настройка';
-
-  @override
-  String get customSettingsDesc => 'Настройка параметров API, тем оформления и персонализации';
-
-  @override
   String get licenses => 'Лицензии';
 
   @override
@@ -3920,4 +3896,57 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get phoneLinkManualFieldsRequired => 'Введите IP-адрес компьютера и 6-значный код сопряжения.';
+
+  @override
+  String get aboutSourceCode => 'Исходный код';
+
+  @override
+  String get aboutFeatureMultiModel => 'Мультимодельный и мультимодальный чат';
+
+  @override
+  String get aboutFeatureMultiModelDesc => '13 ИИ-платформ по 4 протоколам: глубокое мышление, вложения и рендеринг диаграмм Mermaid / SVG';
+
+  @override
+  String get aboutFeatureOfflineVoice => 'Офлайн-голос на устройстве';
+
+  @override
+  String get aboutFeatureOfflineVoiceDesc => 'Встроенный ONNX Runtime: голосовой ввод Whisper и многоязычная офлайн-озвучка Matcha / Supertonic';
+
+  @override
+  String get aboutFeatureToolsAndImage => 'Инструменты агента, изображения и MCP';
+
+  @override
+  String get aboutFeatureToolsAndImageDesc => 'Веб-поиск по 13 движкам, генерация изображений в облаке и ComfyUI, навыки, серверы MCP, терминал и Computer Use';
+
+  @override
+  String get aboutFeatureMemoryRoleplay => 'Долговременная память и ролевая игра';
+
+  @override
+  String get aboutFeatureMemoryRoleplayDesc => 'Скользящие сводки, глобальная память между чатами, Студия карточек персонажей, World Info и этапы развития';
+
+  @override
+  String get aboutFeaturePhoneLink => 'Phone Link (связь по LAN)';
+
+  @override
+  String get aboutFeaturePhoneLinkDesc => 'Сквозное шифрование в локальной Wi-Fi сети для продолжения чата в реальном времени, полной синхронизации и удалённых инструментов';
+
+  @override
+  String get aboutFeatureLocalFirst => 'Локальное хранение и шифрование';
+
+  @override
+  String get aboutFeatureLocalFirstDesc => 'Фоновый полнотекстовый поиск SQLite, системное шифрование ключей, защищённые паролем резервные копии и 11 языков';
+
+  @override
+  String get viewAllLicenses => 'Все лицензии с открытым исходным кодом';
+
+  @override
+  String get searchLicensesPlaceholder => 'Поиск пакетов';
+
+  @override
+  String licenseEntryCount(int count) {
+    return 'Лицензий: $count';
+  }
+
+  @override
+  String get noMatchingLicenses => 'Подходящие пакеты не найдены';
 }

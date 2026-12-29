@@ -479,30 +479,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get features => 'Fonctionnalités';
 
   @override
-  String get intelligentConversation => 'Conversation intelligente';
-
-  @override
-  String get intelligentConversationDesc => 'Conversations en langage naturel avec plusieurs modèles d’IA de premier plan';
-
-  @override
-  String get fileProcessing => 'Traitement de fichiers';
-
-  @override
-  String get fileProcessingDesc => 'Importer et analyser des images, des documents et d’autres pièces jointes';
-
-  @override
-  String get historyRecords => 'Historique des échanges';
-
-  @override
-  String get historyRecordsDesc => 'Persistance locale des conversations avec mémoire contextuelle multi-tours';
-
-  @override
-  String get customSettings => 'Réglages personnalisés';
-
-  @override
-  String get customSettingsDesc => 'Configuration API flexible, thèmes d’apparence et personnalisation';
-
-  @override
   String get licenses => 'Licences';
 
   @override
@@ -3920,4 +3896,57 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get phoneLinkManualFieldsRequired => 'Veuillez saisir l\'adresse IP du bureau et le code d\'appairage à 6 chiffres.';
+
+  @override
+  String get aboutSourceCode => 'Code source';
+
+  @override
+  String get aboutFeatureMultiModel => 'Chat multi-modèles et multimodal';
+
+  @override
+  String get aboutFeatureMultiModelDesc => '13 plateformes d’IA sur 4 protocoles avec réflexion approfondie, pièces jointes et rendu Mermaid / SVG';
+
+  @override
+  String get aboutFeatureOfflineVoice => 'Voix locale hors ligne';
+
+  @override
+  String get aboutFeatureOfflineVoiceDesc => 'ONNX Runtime intégré avec dictée Whisper et lecture vocale multilingue Matcha / Supertonic hors ligne';
+
+  @override
+  String get aboutFeatureToolsAndImage => 'Outils Agent, images et MCP';
+
+  @override
+  String get aboutFeatureToolsAndImageDesc => 'Recherche web à 13 moteurs, génération d’images cloud et ComfyUI, Skills, serveurs MCP, terminal et Computer Use';
+
+  @override
+  String get aboutFeatureMemoryRoleplay => 'Mémoire longue et jeu de rôle';
+
+  @override
+  String get aboutFeatureMemoryRoleplayDesc => 'Résumés glissants, mémoire globale inter-chats, Studio de fiches de personnage, World Info et paliers d’évolution';
+
+  @override
+  String get aboutFeaturePhoneLink => 'Phone Link (continuité LAN)';
+
+  @override
+  String get aboutFeaturePhoneLinkDesc => 'Appairage Wi-Fi chiffré de bout en bout pour reprendre un chat en direct, tout synchroniser et piloter les outils du PC';
+
+  @override
+  String get aboutFeatureLocalFirst => 'Local-first et sécurité chiffrée';
+
+  @override
+  String get aboutFeatureLocalFirstDesc => 'Recherche plein texte SQLite en arrière-plan, identifiants chiffrés par l’OS, sauvegardes protégées et 11 langues';
+
+  @override
+  String get viewAllLicenses => 'Voir toutes les licences open source';
+
+  @override
+  String get searchLicensesPlaceholder => 'Rechercher un paquet';
+
+  @override
+  String licenseEntryCount(int count) {
+    return '$count licences';
+  }
+
+  @override
+  String get noMatchingLicenses => 'Aucun paquet correspondant';
 }

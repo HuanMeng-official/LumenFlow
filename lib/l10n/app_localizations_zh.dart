@@ -479,30 +479,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get features => '功能特性';
 
   @override
-  String get intelligentConversation => '智能对话';
-
-  @override
-  String get intelligentConversationDesc => '支持接入多种主流 AI 模型，提供流畅的自然语言对话体验';
-
-  @override
-  String get fileProcessing => '文件处理';
-
-  @override
-  String get fileProcessingDesc => '支持图片、文档等多种格式附件的上传与解析';
-
-  @override
-  String get historyRecords => '历史记录';
-
-  @override
-  String get historyRecordsDesc => '自动本地持久化保存对话历史，支持多轮上下文记忆';
-
-  @override
-  String get customSettings => '自定义设置';
-
-  @override
-  String get customSettingsDesc => '灵活配置 API 参数、界面外观及个性化选项';
-
-  @override
   String get licenses => '开源许可';
 
   @override
@@ -3920,4 +3896,57 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get phoneLinkManualFieldsRequired => '请输入桌面端 IP 地址与 6 位配对码';
+
+  @override
+  String get aboutSourceCode => '开源仓库';
+
+  @override
+  String get aboutFeatureMultiModel => '多模型与多模态对话';
+
+  @override
+  String get aboutFeatureMultiModelDesc => '支持 13 个 AI 平台与 4 种协议，涵盖深度思考、多格式附件解析及 Mermaid / SVG 富媒体渲染';
+
+  @override
+  String get aboutFeatureOfflineVoice => '本地离线语音';
+
+  @override
+  String get aboutFeatureOfflineVoiceDesc => '内嵌 ONNX Runtime，支持 Whisper 离线语音输入与 Matcha / Supertonic 多语种消息朗读';
+
+  @override
+  String get aboutFeatureToolsAndImage => 'Agent 工具、生图与 MCP';
+
+  @override
+  String get aboutFeatureToolsAndImageDesc => '支持 13 引擎网页搜索、云端与 ComfyUI 生图、技能包、MCP 服务器及桌面终端与桌面控制';
+
+  @override
+  String get aboutFeatureMemoryRoleplay => '长对话记忆与角色扮演';
+
+  @override
+  String get aboutFeatureMemoryRoleplayDesc => '自动滚动摘要、跨对话全局记忆、角色卡工作室、关键词世界书与角色成长阶段';
+
+  @override
+  String get aboutFeaturePhoneLink => '手机连接（局域网协同）';
+
+  @override
+  String get aboutFeaturePhoneLinkDesc => '局域网端到端加密配对，支持桌面与手机实时续聊、全量同步及远程桌面工具执行';
+
+  @override
+  String get aboutFeatureLocalFirst => '本地优先与加密安全';
+
+  @override
+  String get aboutFeatureLocalFirstDesc => '后台 SQLite 全文检索、系统级凭据加密、口令加密整库备份，以及 11 种界面语言';
+
+  @override
+  String get viewAllLicenses => '查看全部开源许可';
+
+  @override
+  String get searchLicensesPlaceholder => '搜索组件名称';
+
+  @override
+  String licenseEntryCount(int count) {
+    return '$count 项许可';
+  }
+
+  @override
+  String get noMatchingLicenses => '未找到匹配的开源组件';
 }

@@ -48,7 +48,7 @@ class SettingsSearchEntry {
 
 /// 构建当前语言环境下的全量设置搜索索引。
 ///
-/// [includeDesktopOnly] 为 false 时过滤桌面专属能力关键词（如 Shell / Computer Use / 3D 液态玻璃），
+/// [includeDesktopOnly] 为 false 时过滤桌面专属能力关键词（如 Shell / Computer Use），
 /// 避免移动端搜出不存在的开关。
 List<SettingsSearchEntry> buildSettingsSearchCatalog(
   AppLocalizations l10n, {
@@ -203,10 +203,12 @@ List<SettingsSearchEntry> buildSettingsSearchCatalog(
         l10n.importSettings,
         l10n.credits,
         l10n.about,
+        l10n.licenses,
         'backup',
         'export',
         'import',
         'version',
+        'license',
       ],
     ),
   ];

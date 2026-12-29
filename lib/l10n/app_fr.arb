@@ -235,14 +235,6 @@
   "buildDate": "Date de compilation",
   "developer": "Développeur",
   "features": "Fonctionnalités",
-  "intelligentConversation": "Conversation intelligente",
-  "intelligentConversationDesc": "Conversations en langage naturel avec plusieurs modèles d’IA de premier plan",
-  "fileProcessing": "Traitement de fichiers",
-  "fileProcessingDesc": "Importer et analyser des images, des documents et d’autres pièces jointes",
-  "historyRecords": "Historique des échanges",
-  "historyRecordsDesc": "Persistance locale des conversations avec mémoire contextuelle multi-tours",
-  "customSettings": "Réglages personnalisés",
-  "customSettingsDesc": "Configuration API flexible, thèmes d’apparence et personnalisation",
   "licenses": "Licences",
   "sponsor": "Soutenir le projet",
   "sponsorDesc": "Si cette application vous est utile, scannez le code pour soutenir son développement et sa maintenance",
@@ -2042,5 +2034,29 @@
   },
   "searchModelsPlaceholder": "Rechercher des modèles",
   "phoneLinkHostIpLabel": "Adresse IP de l'hôte",
-  "phoneLinkManualFieldsRequired": "Veuillez saisir l'adresse IP du bureau et le code d'appairage à 6 chiffres."
+  "phoneLinkManualFieldsRequired": "Veuillez saisir l'adresse IP du bureau et le code d'appairage à 6 chiffres.",
+  "aboutSourceCode": "Code source",
+  "aboutFeatureMultiModel": "Chat multi-modèles et multimodal",
+  "aboutFeatureMultiModelDesc": "13 plateformes d’IA sur 4 protocoles avec réflexion approfondie, pièces jointes et rendu Mermaid / SVG",
+  "aboutFeatureOfflineVoice": "Voix locale hors ligne",
+  "aboutFeatureOfflineVoiceDesc": "ONNX Runtime intégré avec dictée Whisper et lecture vocale multilingue Matcha / Supertonic hors ligne",
+  "aboutFeatureToolsAndImage": "Outils Agent, images et MCP",
+  "aboutFeatureToolsAndImageDesc": "Recherche web à 13 moteurs, génération d’images cloud et ComfyUI, Skills, serveurs MCP, terminal et Computer Use",
+  "aboutFeatureMemoryRoleplay": "Mémoire longue et jeu de rôle",
+  "aboutFeatureMemoryRoleplayDesc": "Résumés glissants, mémoire globale inter-chats, Studio de fiches de personnage, World Info et paliers d’évolution",
+  "aboutFeaturePhoneLink": "Phone Link (continuité LAN)",
+  "aboutFeaturePhoneLinkDesc": "Appairage Wi-Fi chiffré de bout en bout pour reprendre un chat en direct, tout synchroniser et piloter les outils du PC",
+  "aboutFeatureLocalFirst": "Local-first et sécurité chiffrée",
+  "aboutFeatureLocalFirstDesc": "Recherche plein texte SQLite en arrière-plan, identifiants chiffrés par l’OS, sauvegardes protégées et 11 langues",
+  "viewAllLicenses": "Voir toutes les licences open source",
+  "searchLicensesPlaceholder": "Rechercher un paquet",
+  "licenseEntryCount": "{count} licences",
+  "@licenseEntryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noMatchingLicenses": "Aucun paquet correspondant"
 }

@@ -195,14 +195,6 @@
   "buildDate": "ビルド日",
   "developer": "開発者",
   "features": "機能",
-  "intelligentConversation": "インテリジェント会話",
-  "intelligentConversationDesc": "複数の主要 AI モデルに対応し、自然な対話体験を提供",
-  "fileProcessing": "ファイル処理",
-  "fileProcessingDesc": "画像やドキュメントなど、多様な添付ファイルのアップロードと解析に対応",
-  "historyRecords": "履歴記録",
-  "historyRecordsDesc": "会話履歴をローカルに自動保存し、複数ターンのコンテキストメモリに対応",
-  "customSettings": "カスタム設定",
-  "customSettingsDesc": "API パラメータ、外観テーマ、各種個人設定を柔軟にカスタマイズ可能",
   "licenses": "ライセンス",
   "sponsor": "スポンサー",
   "sponsorDesc": "本アプリがお役に立ちましたら、コードをスキャンして継続的な開発・保守をご支援いただけますと幸いです",
@@ -1933,5 +1925,29 @@
   },
   "searchModelsPlaceholder": "モデルを検索",
   "phoneLinkHostIpLabel": "ホスト IP アドレス",
-  "phoneLinkManualFieldsRequired": "デスクトップの IP アドレスと 6 桁のペアリングコードを入力してください"
+  "phoneLinkManualFieldsRequired": "デスクトップの IP アドレスと 6 桁のペアリングコードを入力してください",
+  "aboutSourceCode": "ソースコード",
+  "aboutFeatureMultiModel": "マルチモデル＆マルチモーダル対話",
+  "aboutFeatureMultiModelDesc": "13のAIプラットフォームと4プロトコルに対応。深い思考、添付ファイル解析、Mermaid / SVG描画を搭載",
+  "aboutFeatureOfflineVoice": "オフラインローカル音声",
+  "aboutFeatureOfflineVoiceDesc": "ONNX Runtimeを内蔵し、Whisper音声入力とMatcha / Supertonicによる多言語オフライン読み上げを実現",
+  "aboutFeatureToolsAndImage": "Agentツール・画像生成・MCP",
+  "aboutFeatureToolsAndImageDesc": "13エンジンWeb検索、クラウド＆ComfyUI画像生成、Skills、MCPサーバー、デスクトップ端末と画面操作に対応",
+  "aboutFeatureMemoryRoleplay": "長期記憶＆ロールプレイ",
+  "aboutFeatureMemoryRoleplayDesc": "自動ローリング要約、チャット横断グローバル記憶、キャラクターカードスタジオ、ワールド情報、成長ステージを搭載",
+  "aboutFeaturePhoneLink": "Phone Link（LAN連携）",
+  "aboutFeaturePhoneLinkDesc": "ローカルWi-Fiでのエンドツーエンド暗号化ペアリングにより、リアルタイム継続チャット・完全同期・リモート実行が可能",
+  "aboutFeatureLocalFirst": "ローカルファースト＆暗号化保護",
+  "aboutFeatureLocalFirstDesc": "バックグラウンドSQLite全文検索、OS暗号化資格情報保存、パスフレーズ保護フルバックアップ、11言語に対応",
+  "viewAllLicenses": "すべてのオープンソースライセンスを表示",
+  "searchLicensesPlaceholder": "パッケージ名を検索",
+  "licenseEntryCount": "{count} 件のライセンス",
+  "@licenseEntryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noMatchingLicenses": "一致するパッケージが見つかりません"
 }

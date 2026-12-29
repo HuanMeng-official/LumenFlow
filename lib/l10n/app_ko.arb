@@ -195,14 +195,6 @@
   "buildDate": "빌드 날짜",
   "developer": "개발자",
   "features": "기능",
-  "intelligentConversation": "지능형 대화",
-  "intelligentConversationDesc": "다양한 주요 AI 모델과 자연스러운 대화 지원",
-  "fileProcessing": "파일 처리",
-  "fileProcessingDesc": "이미지, 문서 등 다양한 형식의 첨부 파일 업로드 및 분석",
-  "historyRecords": "대화 기록",
-  "historyRecordsDesc": "대화 기록을 로컬에 자동 저장하고 다중 턴 맥락 기억 지원",
-  "customSettings": "사용자 정의 설정",
-  "customSettingsDesc": "API 매개변수, 테마 및 개인화 옵션 유연하게 구성",
   "licenses": "라이선스",
   "sponsor": "후원",
   "sponsorDesc": "앱이 도움이 되셨다면 코드를 스캔해 지속적인 개발과 유지 보수를 후원할 수 있습니다.",
@@ -1933,5 +1925,29 @@
   },
   "searchModelsPlaceholder": "모델 검색",
   "phoneLinkHostIpLabel": "호스트 IP 주소",
-  "phoneLinkManualFieldsRequired": "데스크톱 IP 주소와 6자리 페어링 코드를 입력하세요"
+  "phoneLinkManualFieldsRequired": "데스크톱 IP 주소와 6자리 페어링 코드를 입력하세요",
+  "aboutSourceCode": "소스 코드",
+  "aboutFeatureMultiModel": "멀티 모델 및 멀티모달 대화",
+  "aboutFeatureMultiModelDesc": "4개 프로토콜의 13개 AI 플랫폼 지원, 깊은 사고, 파일 첨부 분석 및 Mermaid / SVG 렌더링 제공",
+  "aboutFeatureOfflineVoice": "오프라인 로컬 음성",
+  "aboutFeatureOfflineVoiceDesc": "내장 ONNX Runtime으로 Whisper 음성 입력 및 Matcha / Supertonic 다국어 오프라인 음성 읽기 지원",
+  "aboutFeatureToolsAndImage": "에이전트 도구, 이미지 생성 및 MCP",
+  "aboutFeatureToolsAndImageDesc": "13개 엔진 웹 검색, 클라우드 및 ComfyUI 이미지 생성, Skills, MCP 서버, 데스크톱 터미널 및 화면 제어 지원",
+  "aboutFeatureMemoryRoleplay": "장기 기억 및 롤플레이",
+  "aboutFeatureMemoryRoleplayDesc": "자동 롤링 요약, 대화 간 전역 기억, 캐릭터 카드 스튜디오, 월드 정보 및 성장 단계 지원",
+  "aboutFeaturePhoneLink": "Phone Link (LAN 연동)",
+  "aboutFeaturePhoneLinkDesc": "로컬 Wi-Fi 종단간 암호화 페어링으로 실시간 대화 이어가기, 전체 동기화 및 원격 데스크톱 도구 실행 지원",
+  "aboutFeatureLocalFirst": "로컬 우선 및 암호화 보안",
+  "aboutFeatureLocalFirstDesc": "백그라운드 SQLite 전문 검색, OS 암호화 자격 증명 저장, 암호 보호 전체 백업 및 11개 언어 지원",
+  "viewAllLicenses": "모든 오픈소스 라이선스 보기",
+  "searchLicensesPlaceholder": "패키지 검색",
+  "licenseEntryCount": "라이선스 {count}개",
+  "@licenseEntryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noMatchingLicenses": "일치하는 패키지가 없습니다"
 }

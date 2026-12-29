@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -7,8 +8,11 @@ import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
 import '../services/version_service.dart';
 import '../utils/app_theme.dart';
+import '../widgets/settings/settings_detail_nav_scope.dart';
+import '../widgets/settings/settings_navigation_tile.dart';
 import '../widgets/settings/settings_page_scaffold.dart';
 import '../widgets/settings/settings_section.dart';
+import 'open_source_licenses_screen.dart';
 
 /// 关于页面（原生 Apple 分组列表样式，适配桌面与移动端）。
 class AboutScreen extends StatefulWidget {
@@ -35,11 +39,41 @@ class _AboutScreenState extends State<AboutScreen> {
     _versionInfo = _versionService.getVersionInfo();
   }
 
-  Future<void> _openDeveloperLink() async {
-    final url = Uri.parse('https://github.com/HuanMeng-official');
+  static const String _developerUrl = 'https://github.com/HuanMeng-official';
+  static const String _repositoryUrl =
+      'https://github.com/HuanMeng-official/LumenFlow';
+
+  Future<void> _openExternalLink(String rawUrl) async {
+    final url = Uri.parse(rawUrl);
     if (await canLaunchUrl(url)) {
       await launchUrl(url, mode: LaunchMode.externalApplication);
     }
+  }
+
+  void _openAllLicenses(BuildContext context, AppLocalizations l10n) {
+    final detailNav = SettingsDetailNavScope.maybeOf(context);
+    if (widget.embedded && detailNav != null) {
+      unawaited(
+        detailNav.pushSubPage<void>(
+          OpenSourceLicensesScreen(
+            embedded: true,
+            previousPageTitle: l10n.about,
+          ),
+          parentTitle: l10n.about,
+        ),
+      );
+      return;
+    }
+
+    unawaited(
+      Navigator.of(context).push<void>(
+        CupertinoPageRoute<void>(
+          builder: (_) => OpenSourceLicensesScreen(
+            previousPageTitle: l10n.about,
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -66,7 +100,18 @@ class _AboutScreenState extends State<AboutScreen> {
                   _buildInfoRow(context, l10n.version, version),
                   if (buildDate.isNotEmpty)
                     _buildInfoRow(context, l10n.buildDate, buildDate),
-                  _buildDeveloperRow(context, l10n.developer, '幻梦official'),
+                  _buildExternalLinkRow(
+                    context,
+                    l10n.aboutSourceCode,
+                    'GitHub',
+                    onTap: () => _openExternalLink(_repositoryUrl),
+                  ),
+                  _buildExternalLinkRow(
+                    context,
+                    l10n.developer,
+                    '幻梦official',
+                    onTap: () => _openExternalLink(_developerUrl),
+                  ),
                 ],
               ),
               SettingsSection(
@@ -74,27 +119,39 @@ class _AboutScreenState extends State<AboutScreen> {
                 children: [
                   _buildFeatureRow(
                     context,
-                    title: l10n.intelligentConversation,
-                    description: l10n.intelligentConversationDesc,
+                    title: l10n.aboutFeatureMultiModel,
+                    description: l10n.aboutFeatureMultiModelDesc,
                     icon: CupertinoIcons.chat_bubble_2_fill,
                   ),
                   _buildFeatureRow(
                     context,
-                    title: l10n.fileProcessing,
-                    description: l10n.fileProcessingDesc,
-                    icon: CupertinoIcons.folder_fill,
+                    title: l10n.aboutFeatureOfflineVoice,
+                    description: l10n.aboutFeatureOfflineVoiceDesc,
+                    icon: CupertinoIcons.waveform,
                   ),
                   _buildFeatureRow(
                     context,
-                    title: l10n.historyRecords,
-                    description: l10n.historyRecordsDesc,
-                    icon: CupertinoIcons.clock_fill,
+                    title: l10n.aboutFeatureToolsAndImage,
+                    description: l10n.aboutFeatureToolsAndImageDesc,
+                    icon: CupertinoIcons.wrench_fill,
                   ),
                   _buildFeatureRow(
                     context,
-                    title: l10n.customSettings,
-                    description: l10n.customSettingsDesc,
-                    icon: CupertinoIcons.slider_horizontal_3,
+                    title: l10n.aboutFeatureMemoryRoleplay,
+                    description: l10n.aboutFeatureMemoryRoleplayDesc,
+                    icon: CupertinoIcons.sparkles,
+                  ),
+                  _buildFeatureRow(
+                    context,
+                    title: l10n.aboutFeaturePhoneLink,
+                    description: l10n.aboutFeaturePhoneLinkDesc,
+                    icon: CupertinoIcons.device_phone_portrait,
+                  ),
+                  _buildFeatureRow(
+                    context,
+                    title: l10n.aboutFeatureLocalFirst,
+                    description: l10n.aboutFeatureLocalFirstDesc,
+                    icon: CupertinoIcons.lock_shield_fill,
                   ),
                 ],
               ),
@@ -102,12 +159,33 @@ class _AboutScreenState extends State<AboutScreen> {
                 title: l10n.licenses,
                 children: [
                   _buildLicenseRow(context, 'Flutter', 'BSD 3-Clause License'),
-                  _buildLicenseRow(context, 'Cupertino Icons', 'MIT License'),
-                  _buildLicenseRow(context, 'HTTP', 'Apache License 2.0'),
                   _buildLicenseRow(
                     context,
-                    'Shared Preferences',
+                    'liquid_glass_widgets',
+                    'MIT License',
+                  ),
+                  _buildLicenseRow(
+                    context,
+                    'sherpa_onnx',
                     'Apache License 2.0',
+                  ),
+                  _buildLicenseRow(context, 'sqlite3', 'MIT License'),
+                  _buildLicenseRow(
+                    context,
+                    'flutter_secure_storage',
+                    'BSD 3-Clause License',
+                  ),
+                  _buildLicenseRow(
+                    context,
+                    'cryptography',
+                    'Apache License 2.0',
+                  ),
+                  _buildLicenseRow(context, 'flutter_svg', 'MIT License'),
+                  _buildLicenseRow(context, 'Noto Sans SC', 'SIL OFL 1.1'),
+                  SettingsNavigationTile(
+                    title: l10n.viewAllLicenses,
+                    icon: CupertinoIcons.doc_text,
+                    onTap: () => _openAllLicenses(context, l10n),
                   ),
                 ],
               ),
@@ -239,13 +317,18 @@ class _AboutScreenState extends State<AboutScreen> {
     );
   }
 
-  Widget _buildDeveloperRow(BuildContext context, String title, String value) {
+  Widget _buildExternalLinkRow(
+    BuildContext context,
+    String title,
+    String value, {
+    required VoidCallback onTap,
+  }) {
     final fontFallback =
         cjkFontFallbackForLocale(Localizations.maybeLocaleOf(context));
     final accent = AppTokens.accent(context);
 
     return AppPressable(
-      onPressed: _openDeveloperLink,
+      onPressed: onTap,
       pressedScale: 0.992,
       radius: 0,
       enableHaptic: true,
@@ -351,21 +434,30 @@ class _AboutScreenState extends State<AboutScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            library,
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w500,
-              color: AppTokens.label(context),
+          Expanded(
+            child: Text(
+              library,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+                color: AppTokens.label(context),
+              ),
             ),
           ),
-          Text(
-            license,
-            style: TextStyle(
-              fontSize: 13,
-              color: AppTokens.labelSecondary(context),
+          const SizedBox(width: 12),
+          Flexible(
+            child: Text(
+              license,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                fontSize: 13,
+                color: AppTokens.labelSecondary(context),
+              ),
             ),
           ),
         ],

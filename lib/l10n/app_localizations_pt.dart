@@ -479,30 +479,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get features => 'Recursos';
 
   @override
-  String get intelligentConversation => 'Conversa inteligente';
-
-  @override
-  String get intelligentConversationDesc => 'Conversas em linguagem natural com diversos modelos de IA de ponta';
-
-  @override
-  String get fileProcessing => 'Processamento de arquivos';
-
-  @override
-  String get fileProcessingDesc => 'Envie e analise imagens, documentos e outros anexos';
-
-  @override
-  String get historyRecords => 'Registros de histórico';
-
-  @override
-  String get historyRecordsDesc => 'Armazenamento local de conversas com memória de contexto em múltiplos turnos';
-
-  @override
-  String get customSettings => 'Configurações personalizadas';
-
-  @override
-  String get customSettingsDesc => 'Configuração flexível de API, temas de aparência e personalização';
-
-  @override
   String get licenses => 'Licenças';
 
   @override
@@ -3920,4 +3896,57 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get phoneLinkManualFieldsRequired => 'Digite o endereço IP do computador e o código de pareamento de 6 dígitos.';
+
+  @override
+  String get aboutSourceCode => 'Código-fonte';
+
+  @override
+  String get aboutFeatureMultiModel => 'Chat multimodelo e multimodal';
+
+  @override
+  String get aboutFeatureMultiModelDesc => '13 plataformas de IA em 4 protocolos com raciocínio profundo, anexos e renderização Mermaid / SVG';
+
+  @override
+  String get aboutFeatureOfflineVoice => 'Voz local offline';
+
+  @override
+  String get aboutFeatureOfflineVoiceDesc => 'ONNX Runtime integrado com ditado Whisper e leitura multilíngue Matcha / Supertonic totalmente offline';
+
+  @override
+  String get aboutFeatureToolsAndImage => 'Ferramentas Agent, imagem e MCP';
+
+  @override
+  String get aboutFeatureToolsAndImageDesc => 'Busca web com 13 mecanismos, geração de imagens na nuvem e ComfyUI, Skills, servidores MCP, terminal e Computer Use';
+
+  @override
+  String get aboutFeatureMemoryRoleplay => 'Memória longa e role-play';
+
+  @override
+  String get aboutFeatureMemoryRoleplayDesc => 'Resumos contínuos, memória global entre conversas, Estúdio de Personagens, World Info e estágios de evolução';
+
+  @override
+  String get aboutFeaturePhoneLink => 'Phone Link (continuidade LAN)';
+
+  @override
+  String get aboutFeaturePhoneLinkDesc => 'Pareamento Wi-Fi criptografado de ponta a ponta para continuar conversas em tempo real, sincronizar tudo e usar ferramentas do PC';
+
+  @override
+  String get aboutFeatureLocalFirst => 'Local-first e segurança criptografada';
+
+  @override
+  String get aboutFeatureLocalFirstDesc => 'Busca de texto completo em SQLite em segundo plano, credenciais criptografadas pelo sistema, backups protegidos e 11 idiomas';
+
+  @override
+  String get viewAllLicenses => 'Ver todas as licenças de código aberto';
+
+  @override
+  String get searchLicensesPlaceholder => 'Pesquisar pacotes';
+
+  @override
+  String licenseEntryCount(int count) {
+    return '$count licenças';
+  }
+
+  @override
+  String get noMatchingLicenses => 'Nenhum pacote encontrado';
 }

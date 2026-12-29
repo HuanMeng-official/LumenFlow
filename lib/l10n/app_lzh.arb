@@ -195,14 +195,6 @@
   "buildDate": "鳩工之日",
   "developer": "營造匠人",
   "features": "妙用諸端",
-  "intelligentConversation": "慧心清言",
-  "intelligentConversationDesc": "可與諸般法象作雅言之會",
-  "fileProcessing": "案牘披閱",
-  "fileProcessingDesc": "能納丹青、卷宗諸般文檔",
-  "historyRecords": "起居舊錄",
-  "historyRecordsDesc": "自存對語往來，通曉前言後語",
-  "customSettings": "隨心規度",
-  "customSettingsDesc": "樞機、設色、諸般巧思皆可自專",
   "licenses": "開源文牒",
   "sponsor": "賜金",
   "sponsorDesc": "若覺此器堪用，幸掃符籙賜金以助營造",
@@ -1933,5 +1925,29 @@
   },
   "searchModelsPlaceholder": "尋模型",
   "phoneLinkHostIpLabel": "主機 IP 址",
-  "phoneLinkManualFieldsRequired": "請填案端 IP 址及六位配對碼"
+  "phoneLinkManualFieldsRequired": "請填案端 IP 址及六位配對碼",
+  "aboutSourceCode": "開源之庫",
+  "aboutFeatureMultiModel": "眾模多態清談",
+  "aboutFeatureMultiModelDesc": "通十三平臺、四種規約，兼深度思辨、諸式附件解析，暨 Mermaid 與 SVG 繪圖",
+  "aboutFeatureOfflineVoice": "離線本機語音",
+  "aboutFeatureOfflineVoiceDesc": "內置 ONNX Runtime，支援 Whisper 聽音成文，及 Matcha / Supertonic 諸語誦讀",
+  "aboutFeatureToolsAndImage": "智械、繪影與 MCP",
+  "aboutFeatureToolsAndImageDesc": "備十三網索、雲端及 ComfyUI 繪影、技藝囊、MCP 伺器，暨案頭終端與控屏之術",
+  "aboutFeatureMemoryRoleplay": "長談追憶與扮角",
+  "aboutFeatureMemoryRoleplayDesc": "自動卷軸撮要、跨談通憶、角卡工坊、詞觸世界書及成長階次",
+  "aboutFeaturePhoneLink": "掌機聯攜（局域協同）",
+  "aboutFeaturePhoneLinkDesc": "局域網端對端密配，案頭掌機實時續談、全庫同步，並可遙驅案頭諸器",
+  "aboutFeatureLocalFirst": "本機為先與加密守秘",
+  "aboutFeatureLocalFirstDesc": "後臺 SQLite 全文檢索、系統密鑰護持、口令加密整庫備份，兼通十一語言",
+  "viewAllLicenses": "覽全部開源許可",
+  "searchLicensesPlaceholder": "檢索組件名",
+  "licenseEntryCount": "{count} 則許可",
+  "@licenseEntryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noMatchingLicenses": "未見相合之開源組件"
 }

@@ -479,30 +479,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get features => 'الميزات';
 
   @override
-  String get intelligentConversation => 'محادثات ذكية';
-
-  @override
-  String get intelligentConversationDesc => 'محادثات طبيعية سلسة عبر مجموعة من أبرز نماذج الذكاء الاصطناعي';
-
-  @override
-  String get fileProcessing => 'معالجة الملفات';
-
-  @override
-  String get fileProcessingDesc => 'رفع الصور والمستندات ومرفقات الملفات الأخرى وتحليلها';
-
-  @override
-  String get historyRecords => 'سجل المحادثات';
-
-  @override
-  String get historyRecordsDesc => 'حفظ محلي دائم للمحادثات مع ذاكرة سياقية متعددة الجولات';
-
-  @override
-  String get customSettings => 'إعدادات مخصصة';
-
-  @override
-  String get customSettingsDesc => 'ضبط مرن لمعاملات API ومظهر الواجهة وخيارات التخصيص';
-
-  @override
   String get licenses => 'التراخيص';
 
   @override
@@ -3920,4 +3896,57 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get phoneLinkManualFieldsRequired => 'يرجى إدخال عنوان IP لسطح المكتب ورمز الاقتران المكون من 6 أرقام.';
+
+  @override
+  String get aboutSourceCode => 'الشيفرة المصدرية';
+
+  @override
+  String get aboutFeatureMultiModel => 'دردشة متعددة النماذج والوسائط';
+
+  @override
+  String get aboutFeatureMultiModelDesc => '13 منصة ذكاء اصطناعي عبر 4 بروتوكولات مع التفكير العميق والمرفقات وعرض رسوم Mermaid وSVG';
+
+  @override
+  String get aboutFeatureOfflineVoice => 'صوت محلي دون إنترنت';
+
+  @override
+  String get aboutFeatureOfflineVoiceDesc => 'محرك ONNX Runtime مدمج للتحويل الصوتي عبر Whisper والقراءة متعددة اللغات عبر Matcha وSupertonic دون إنترنت';
+
+  @override
+  String get aboutFeatureToolsAndImage => 'أدوات الوكيل وتوليد الصور وMCP';
+
+  @override
+  String get aboutFeatureToolsAndImageDesc => 'بحث ويب بـ 13 محركاً وتوليد صور سحابي وعبر ComfyUI ومهارات وخوادم MCP وطرفية سطح المكتب والتحكم بالشاشة';
+
+  @override
+  String get aboutFeatureMemoryRoleplay => 'الذاكرة طويلة المدى وتقمص الأدوار';
+
+  @override
+  String get aboutFeatureMemoryRoleplayDesc => 'ملخصات متجددة وذاكرة عامة عبر المحادثات واستوديو بطاقات الشخصيات ومعلومات العالم ومراحل التطور';
+
+  @override
+  String get aboutFeaturePhoneLink => 'ربط الهاتف (الشبكة المحلية)';
+
+  @override
+  String get aboutFeaturePhoneLinkDesc => 'اقتران مشفر طرفاً لطرف عبر Wi-Fi لمتابعة المحادثات فورياً والمزامنة الكاملة وتشغيل أدوات سطح المكتب عن بُعد';
+
+  @override
+  String get aboutFeatureLocalFirst => 'أولوية محلية وأمان مشفر';
+
+  @override
+  String get aboutFeatureLocalFirstDesc => 'بحث نصي كامل عبر SQLite في الخلفية وتشفير مفاتيح النظام ونسخ احتياطي مشفر بعبارة مرور و11 لغة';
+
+  @override
+  String get viewAllLicenses => 'عرض جميع تراخيص المصدر المفتوح';
+
+  @override
+  String get searchLicensesPlaceholder => 'ابحث عن الحزم';
+
+  @override
+  String licenseEntryCount(int count) {
+    return '$count تراخيص';
+  }
+
+  @override
+  String get noMatchingLicenses => 'لم يتم العثور على حزم مطابقة';
 }

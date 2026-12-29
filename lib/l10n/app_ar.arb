@@ -235,14 +235,6 @@
   "buildDate": "تاريخ البناء",
   "developer": "المطور",
   "features": "الميزات",
-  "intelligentConversation": "محادثات ذكية",
-  "intelligentConversationDesc": "محادثات طبيعية سلسة عبر مجموعة من أبرز نماذج الذكاء الاصطناعي",
-  "fileProcessing": "معالجة الملفات",
-  "fileProcessingDesc": "رفع الصور والمستندات ومرفقات الملفات الأخرى وتحليلها",
-  "historyRecords": "سجل المحادثات",
-  "historyRecordsDesc": "حفظ محلي دائم للمحادثات مع ذاكرة سياقية متعددة الجولات",
-  "customSettings": "إعدادات مخصصة",
-  "customSettingsDesc": "ضبط مرن لمعاملات API ومظهر الواجهة وخيارات التخصيص",
   "licenses": "التراخيص",
   "sponsor": "الدعم والرعاية",
   "sponsorDesc": "إذا وجدت هذا التطبيق مفيداً، امسح الرمز لدعم استمرار التطوير والصيانة",
@@ -2042,5 +2034,29 @@
   },
   "searchModelsPlaceholder": "البحث عن النماذج",
   "phoneLinkHostIpLabel": "عنوان IP للمضيف",
-  "phoneLinkManualFieldsRequired": "يرجى إدخال عنوان IP لسطح المكتب ورمز الاقتران المكون من 6 أرقام."
+  "phoneLinkManualFieldsRequired": "يرجى إدخال عنوان IP لسطح المكتب ورمز الاقتران المكون من 6 أرقام.",
+  "aboutSourceCode": "الشيفرة المصدرية",
+  "aboutFeatureMultiModel": "دردشة متعددة النماذج والوسائط",
+  "aboutFeatureMultiModelDesc": "13 منصة ذكاء اصطناعي عبر 4 بروتوكولات مع التفكير العميق والمرفقات وعرض رسوم Mermaid وSVG",
+  "aboutFeatureOfflineVoice": "صوت محلي دون إنترنت",
+  "aboutFeatureOfflineVoiceDesc": "محرك ONNX Runtime مدمج للتحويل الصوتي عبر Whisper والقراءة متعددة اللغات عبر Matcha وSupertonic دون إنترنت",
+  "aboutFeatureToolsAndImage": "أدوات الوكيل وتوليد الصور وMCP",
+  "aboutFeatureToolsAndImageDesc": "بحث ويب بـ 13 محركاً وتوليد صور سحابي وعبر ComfyUI ومهارات وخوادم MCP وطرفية سطح المكتب والتحكم بالشاشة",
+  "aboutFeatureMemoryRoleplay": "الذاكرة طويلة المدى وتقمص الأدوار",
+  "aboutFeatureMemoryRoleplayDesc": "ملخصات متجددة وذاكرة عامة عبر المحادثات واستوديو بطاقات الشخصيات ومعلومات العالم ومراحل التطور",
+  "aboutFeaturePhoneLink": "ربط الهاتف (الشبكة المحلية)",
+  "aboutFeaturePhoneLinkDesc": "اقتران مشفر طرفاً لطرف عبر Wi-Fi لمتابعة المحادثات فورياً والمزامنة الكاملة وتشغيل أدوات سطح المكتب عن بُعد",
+  "aboutFeatureLocalFirst": "أولوية محلية وأمان مشفر",
+  "aboutFeatureLocalFirstDesc": "بحث نصي كامل عبر SQLite في الخلفية وتشفير مفاتيح النظام ونسخ احتياطي مشفر بعبارة مرور و11 لغة",
+  "viewAllLicenses": "عرض جميع تراخيص المصدر المفتوح",
+  "searchLicensesPlaceholder": "ابحث عن الحزم",
+  "licenseEntryCount": "{count} تراخيص",
+  "@licenseEntryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noMatchingLicenses": "لم يتم العثور على حزم مطابقة"
 }

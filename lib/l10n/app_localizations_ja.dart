@@ -479,30 +479,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get features => '機能';
 
   @override
-  String get intelligentConversation => 'インテリジェント会話';
-
-  @override
-  String get intelligentConversationDesc => '複数の主要 AI モデルに対応し、自然な対話体験を提供';
-
-  @override
-  String get fileProcessing => 'ファイル処理';
-
-  @override
-  String get fileProcessingDesc => '画像やドキュメントなど、多様な添付ファイルのアップロードと解析に対応';
-
-  @override
-  String get historyRecords => '履歴記録';
-
-  @override
-  String get historyRecordsDesc => '会話履歴をローカルに自動保存し、複数ターンのコンテキストメモリに対応';
-
-  @override
-  String get customSettings => 'カスタム設定';
-
-  @override
-  String get customSettingsDesc => 'API パラメータ、外観テーマ、各種個人設定を柔軟にカスタマイズ可能';
-
-  @override
   String get licenses => 'ライセンス';
 
   @override
@@ -3920,4 +3896,57 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get phoneLinkManualFieldsRequired => 'デスクトップの IP アドレスと 6 桁のペアリングコードを入力してください';
+
+  @override
+  String get aboutSourceCode => 'ソースコード';
+
+  @override
+  String get aboutFeatureMultiModel => 'マルチモデル＆マルチモーダル対話';
+
+  @override
+  String get aboutFeatureMultiModelDesc => '13のAIプラットフォームと4プロトコルに対応。深い思考、添付ファイル解析、Mermaid / SVG描画を搭載';
+
+  @override
+  String get aboutFeatureOfflineVoice => 'オフラインローカル音声';
+
+  @override
+  String get aboutFeatureOfflineVoiceDesc => 'ONNX Runtimeを内蔵し、Whisper音声入力とMatcha / Supertonicによる多言語オフライン読み上げを実現';
+
+  @override
+  String get aboutFeatureToolsAndImage => 'Agentツール・画像生成・MCP';
+
+  @override
+  String get aboutFeatureToolsAndImageDesc => '13エンジンWeb検索、クラウド＆ComfyUI画像生成、Skills、MCPサーバー、デスクトップ端末と画面操作に対応';
+
+  @override
+  String get aboutFeatureMemoryRoleplay => '長期記憶＆ロールプレイ';
+
+  @override
+  String get aboutFeatureMemoryRoleplayDesc => '自動ローリング要約、チャット横断グローバル記憶、キャラクターカードスタジオ、ワールド情報、成長ステージを搭載';
+
+  @override
+  String get aboutFeaturePhoneLink => 'Phone Link（LAN連携）';
+
+  @override
+  String get aboutFeaturePhoneLinkDesc => 'ローカルWi-Fiでのエンドツーエンド暗号化ペアリングにより、リアルタイム継続チャット・完全同期・リモート実行が可能';
+
+  @override
+  String get aboutFeatureLocalFirst => 'ローカルファースト＆暗号化保護';
+
+  @override
+  String get aboutFeatureLocalFirstDesc => 'バックグラウンドSQLite全文検索、OS暗号化資格情報保存、パスフレーズ保護フルバックアップ、11言語に対応';
+
+  @override
+  String get viewAllLicenses => 'すべてのオープンソースライセンスを表示';
+
+  @override
+  String get searchLicensesPlaceholder => 'パッケージ名を検索';
+
+  @override
+  String licenseEntryCount(int count) {
+    return '$count 件のライセンス';
+  }
+
+  @override
+  String get noMatchingLicenses => '一致するパッケージが見つかりません';
 }

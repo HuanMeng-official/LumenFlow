@@ -235,14 +235,6 @@
   "buildDate": "Build-Datum",
   "developer": "Entwickler",
   "features": "Funktionen",
-  "intelligentConversation": "Intelligente Gespräche",
-  "intelligentConversationDesc": "Natürliche Sprachdialoge mit mehreren führenden KI-Modellen",
-  "fileProcessing": "Dateiverarbeitung",
-  "fileProcessingDesc": "Bilder, Dokumente und weitere Dateianhänge hochladen und analysieren",
-  "historyRecords": "Gesprächsverlauf",
-  "historyRecordsDesc": "Lokale Speicherung mit mehrstufigem Kontextgedächtnis",
-  "customSettings": "Individuelle Einstellungen",
-  "customSettingsDesc": "Flexible API-Konfiguration, Erscheinungsbild und Personalisierung",
   "licenses": "Lizenzen",
   "sponsor": "Unterstützen",
   "sponsorDesc": "Wenn Ihnen diese App hilft, können Sie die Weiterentwicklung und Pflege per Code-Scan unterstützen",
@@ -2042,5 +2034,29 @@
   },
   "searchModelsPlaceholder": "Modelle suchen",
   "phoneLinkHostIpLabel": "Host-IP-Adresse",
-  "phoneLinkManualFieldsRequired": "Bitte geben Sie die Desktop-IP-Adresse und den 6-stelligen Kopplungscode ein."
+  "phoneLinkManualFieldsRequired": "Bitte geben Sie die Desktop-IP-Adresse und den 6-stelligen Kopplungscode ein.",
+  "aboutSourceCode": "Quellcode",
+  "aboutFeatureMultiModel": "Multi-Modell- & Multimodaler Chat",
+  "aboutFeatureMultiModelDesc": "13 KI-Plattformen über 4 Protokolle mit tiefem Denken, Dateianhängen und Mermaid-/SVG-Darstellung",
+  "aboutFeatureOfflineVoice": "Lokale Offline-Sprache",
+  "aboutFeatureOfflineVoiceDesc": "Integrierte ONNX Runtime mit Whisper-Spracheingabe und mehrsprachiger Matcha-/Supertonic-Sprachausgabe",
+  "aboutFeatureToolsAndImage": "Agent-Tools, Bildgenerierung & MCP",
+  "aboutFeatureToolsAndImageDesc": "Websuche über 13 Engines, Cloud- & ComfyUI-Bildgenerierung, Skills, MCP-Server sowie Desktop-Terminal & Computer Use",
+  "aboutFeatureMemoryRoleplay": "Langzeitgedächtnis & Rollenspiel",
+  "aboutFeatureMemoryRoleplayDesc": "Rollierende Zusammenfassungen, globales Gedächtnis, Charakterkarten-Studio, Weltwissen und Entwicklungsstufen",
+  "aboutFeaturePhoneLink": "Phone Link (LAN-Kopplung)",
+  "aboutFeaturePhoneLinkDesc": "Ende-zu-Ende-verschlüsselte WLAN-Kopplung für Echtzeit-Weiterführung, Vollsynchronisierung und Desktop-Tools",
+  "aboutFeatureLocalFirst": "Local-First & Verschlüsselung",
+  "aboutFeatureLocalFirstDesc": "SQLite-Volltextsuche im Hintergrund, OS-verschlüsselte Zugangsdaten, passwortgeschützte Backups und 11 Sprachen",
+  "viewAllLicenses": "Alle Open-Source-Lizenzen anzeigen",
+  "searchLicensesPlaceholder": "Pakete suchen",
+  "licenseEntryCount": "{count} Lizenzen",
+  "@licenseEntryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noMatchingLicenses": "Keine passenden Pakete gefunden"
 }

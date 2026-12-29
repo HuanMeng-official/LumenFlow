@@ -479,30 +479,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get features => 'Funktionen';
 
   @override
-  String get intelligentConversation => 'Intelligente Gespräche';
-
-  @override
-  String get intelligentConversationDesc => 'Natürliche Sprachdialoge mit mehreren führenden KI-Modellen';
-
-  @override
-  String get fileProcessing => 'Dateiverarbeitung';
-
-  @override
-  String get fileProcessingDesc => 'Bilder, Dokumente und weitere Dateianhänge hochladen und analysieren';
-
-  @override
-  String get historyRecords => 'Gesprächsverlauf';
-
-  @override
-  String get historyRecordsDesc => 'Lokale Speicherung mit mehrstufigem Kontextgedächtnis';
-
-  @override
-  String get customSettings => 'Individuelle Einstellungen';
-
-  @override
-  String get customSettingsDesc => 'Flexible API-Konfiguration, Erscheinungsbild und Personalisierung';
-
-  @override
   String get licenses => 'Lizenzen';
 
   @override
@@ -3920,4 +3896,57 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get phoneLinkManualFieldsRequired => 'Bitte geben Sie die Desktop-IP-Adresse und den 6-stelligen Kopplungscode ein.';
+
+  @override
+  String get aboutSourceCode => 'Quellcode';
+
+  @override
+  String get aboutFeatureMultiModel => 'Multi-Modell- & Multimodaler Chat';
+
+  @override
+  String get aboutFeatureMultiModelDesc => '13 KI-Plattformen über 4 Protokolle mit tiefem Denken, Dateianhängen und Mermaid-/SVG-Darstellung';
+
+  @override
+  String get aboutFeatureOfflineVoice => 'Lokale Offline-Sprache';
+
+  @override
+  String get aboutFeatureOfflineVoiceDesc => 'Integrierte ONNX Runtime mit Whisper-Spracheingabe und mehrsprachiger Matcha-/Supertonic-Sprachausgabe';
+
+  @override
+  String get aboutFeatureToolsAndImage => 'Agent-Tools, Bildgenerierung & MCP';
+
+  @override
+  String get aboutFeatureToolsAndImageDesc => 'Websuche über 13 Engines, Cloud- & ComfyUI-Bildgenerierung, Skills, MCP-Server sowie Desktop-Terminal & Computer Use';
+
+  @override
+  String get aboutFeatureMemoryRoleplay => 'Langzeitgedächtnis & Rollenspiel';
+
+  @override
+  String get aboutFeatureMemoryRoleplayDesc => 'Rollierende Zusammenfassungen, globales Gedächtnis, Charakterkarten-Studio, Weltwissen und Entwicklungsstufen';
+
+  @override
+  String get aboutFeaturePhoneLink => 'Phone Link (LAN-Kopplung)';
+
+  @override
+  String get aboutFeaturePhoneLinkDesc => 'Ende-zu-Ende-verschlüsselte WLAN-Kopplung für Echtzeit-Weiterführung, Vollsynchronisierung und Desktop-Tools';
+
+  @override
+  String get aboutFeatureLocalFirst => 'Local-First & Verschlüsselung';
+
+  @override
+  String get aboutFeatureLocalFirstDesc => 'SQLite-Volltextsuche im Hintergrund, OS-verschlüsselte Zugangsdaten, passwortgeschützte Backups und 11 Sprachen';
+
+  @override
+  String get viewAllLicenses => 'Alle Open-Source-Lizenzen anzeigen';
+
+  @override
+  String get searchLicensesPlaceholder => 'Pakete suchen';
+
+  @override
+  String licenseEntryCount(int count) {
+    return '$count Lizenzen';
+  }
+
+  @override
+  String get noMatchingLicenses => 'Keine passenden Pakete gefunden';
 }
