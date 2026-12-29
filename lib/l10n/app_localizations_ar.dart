@@ -3957,7 +3957,4 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dropFilesToAttachTitle => 'أفلت الملفات لإرفاقها';
-
-  @override
-  String get dropFilesToAttachSubtitle => 'يدعم الصور وملفات PDF والمستندات وملفات الشيفرة';
 }

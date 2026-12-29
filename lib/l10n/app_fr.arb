@@ -2067,6 +2067,5 @@
       }
     }
   },
-  "dropFilesToAttachTitle": "Déposez des fichiers à joindre",
-  "dropFilesToAttachSubtitle": "Prend en charge images, PDF, documents et fichiers de code"
+  "dropFilesToAttachTitle": "Déposez des fichiers à joindre"
 }

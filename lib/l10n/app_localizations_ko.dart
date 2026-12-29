@@ -3957,7 +3957,4 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get dropFilesToAttachTitle => '파일을 놓아 첨부';
-
-  @override
-  String get dropFilesToAttachSubtitle => '이미지, PDF, 문서 및 코드 파일 지원';
 }

@@ -2067,6 +2067,5 @@
       }
     }
   },
-  "dropFilesToAttachTitle": "Solte arquivos para anexar",
-  "dropFilesToAttachSubtitle": "Compatível com imagens, PDFs, documentos e arquivos de código"
+  "dropFilesToAttachTitle": "Solte arquivos para anexar"
 }

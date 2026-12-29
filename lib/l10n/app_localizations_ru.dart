@@ -3957,7 +3957,4 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get dropFilesToAttachTitle => 'Отпустите файлы, чтобы прикрепить';
-
-  @override
-  String get dropFilesToAttachSubtitle => 'Поддерживаются изображения, PDF, документы и файлы кода';
 }

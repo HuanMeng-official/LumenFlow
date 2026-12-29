@@ -3957,7 +3957,4 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dropFilesToAttachTitle => '松开以添加附件';
-
-  @override
-  String get dropFilesToAttachSubtitle => '支持图片、PDF、文档与代码文件';
 }

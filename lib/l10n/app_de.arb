@@ -2067,6 +2067,5 @@
       }
     }
   },
-  "dropFilesToAttachTitle": "Dateien zum Anhängen ablegen",
-  "dropFilesToAttachSubtitle": "Unterstützt Bilder, PDFs, Dokumente und Code-Dateien"
+  "dropFilesToAttachTitle": "Dateien zum Anhängen ablegen"
 }

@@ -1958,6 +1958,5 @@
       }
     }
   },
-  "dropFilesToAttachTitle": "Suelta archivos para adjuntar",
-  "dropFilesToAttachSubtitle": "Admite imágenes, PDF, documentos y archivos de código"
+  "dropFilesToAttachTitle": "Suelta archivos para adjuntar"
 }

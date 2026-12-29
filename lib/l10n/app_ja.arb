@@ -1958,6 +1958,5 @@
       }
     }
   },
-  "dropFilesToAttachTitle": "ドロップしてファイルを添付",
-  "dropFilesToAttachSubtitle": "画像・PDF・ドキュメント・コードファイルに対応"
+  "dropFilesToAttachTitle": "ドロップしてファイルを添付"
 }

@@ -3957,7 +3957,4 @@ class AppLocalizationsLzh extends AppLocalizations {
 
   @override
   String get dropFilesToAttachTitle => '釋手以添附件';
-
-  @override
-  String get dropFilesToAttachSubtitle => '通繪影、PDF、文牘及代碼諸卷';
 }

@@ -956,15 +956,93 @@ class _ChatInputState extends State<ChatInput> {
                           ),
                         ),
                 ),
-                AppSurface(
-                  tier: AppSurfaceTier.elevated,
-                  radius: 26,
-                  showShadow: true,
-                  backerColor: widget.backerColor,
-                  borderWidth: _isFocused ? 1.2 : 0.75,
-                  borderColorOverride: _isFocused
-                      ? AppColors.accentBorder(context)
-                      : null,
+                ValueListenableBuilder<bool>(
+                  valueListenable:
+                      DesktopTransferService.instance.isDraggingFilesNotifier,
+                  builder: (context, isDragging, inputContent) {
+                    final showDropOverlay =
+                        isDragging &&
+                        isDesktopTargetPlatform &&
+                        _isChatRouteActive();
+                    return AppSurface(
+                      tier: AppSurfaceTier.elevated,
+                      radius: 26,
+                      showShadow: true,
+                      backerColor: widget.backerColor,
+                      borderWidth: showDropOverlay
+                          ? 1.5
+                          : (_isFocused ? 1.2 : 0.75),
+                      borderColorOverride: showDropOverlay
+                          ? accent
+                          : (_isFocused
+                              ? AppColors.accentBorder(context)
+                              : null),
+                      child: Stack(
+                        children: [
+                          inputContent!,
+                          if (showDropOverlay)
+                            Positioned.fill(
+                              child: IgnorePointer(
+                                child: AppSquircleClip(
+                                  radius: 26,
+                                  child: ColoredBox(
+                                    color: Color.alphaBlend(
+                                      accent.withValues(alpha: 0.08),
+                                      AppColors.surface(
+                                        context,
+                                      ).withValues(alpha: 0.92),
+                                    ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 20,
+                                        vertical: 12,
+                                      ),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Container(
+                                            width: 34,
+                                            height: 34,
+                                            decoration: AppShape.decoration(
+                                              radius: 10,
+                                              color: AppColors.accentFill(
+                                                context,
+                                              ),
+                                            ),
+                                            child: Icon(
+                                              CupertinoIcons.cloud_upload,
+                                              size: 18,
+                                              color: accent,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 12),
+                                          Flexible(
+                                            child: Text(
+                                              l10n.dropFilesToAttachTitle,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: AppTypography.headline(
+                                                context,
+                                              ).copyWith(
+                                                fontSize: 15,
+                                                fontWeight: FontWeight.w600,
+                                                fontFamilyFallback:
+                                                    fontFallback,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    );
+                  },
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [

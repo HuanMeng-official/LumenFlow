@@ -3957,7 +3957,4 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get dropFilesToAttachTitle => 'Déposez des fichiers à joindre';
-
-  @override
-  String get dropFilesToAttachSubtitle => 'Prend en charge images, PDF, documents et fichiers de code';
 }
