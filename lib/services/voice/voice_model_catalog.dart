@@ -10,17 +10,23 @@ enum VoiceArchiveFormat { tarBz2, rawFile }
 
 enum VoiceDownloadSource { modelScope, github }
 
-/// 随主模型包一同下载到模型目录内的配套单文件（例如 ZipVoice 的 Vocos 声码器与英文词典）。
+/// 随主模型包一同下载到模型目录内的配套单文件（例如 Whisper 的 decoder/tokens 或 Matcha 的 Vocos 声码器与英文词典）。
 class VoiceModelExtraFile {
   const VoiceModelExtraFile({
     required this.fileName,
     required this.downloadUrls,
     required this.estimatedBytes,
+    this.sha256Digests = const <String>{},
   });
 
   final String fileName;
   final Map<VoiceDownloadSource, List<String>> downloadUrls;
   final int estimatedBytes;
+
+  /// 官方允许的小写十六进制 SHA-256 校验摘要集合（为空表示未固定摘要）。
+  final Set<String> sha256Digests;
+
+  bool get hasPinnedDigest => sha256Digests.isNotEmpty;
 
   List<String> downloadUrlsFor(VoiceDownloadSource source) {
     final candidates = downloadUrls[source];
@@ -44,6 +50,7 @@ class VoiceModelSpec {
     required this.requiredFiles,
     this.requiredDirs = const <String>[],
     this.extraFiles = const <VoiceModelExtraFile>[],
+    this.sha256Digests = const <String>{},
     this.rawFileName,
     this.asrType,
     this.ttsType,
@@ -60,10 +67,15 @@ class VoiceModelSpec {
   final List<String> requiredFiles;
   final List<String> requiredDirs;
   final List<VoiceModelExtraFile> extraFiles;
+
+  /// 主下载文件（归档或单文件）官方允许的小写十六进制 SHA-256 校验摘要集合。
+  final Set<String> sha256Digests;
   final String? rawFileName;
   final SherpaAsrModelType? asrType;
   final SherpaTtsModelType? ttsType;
   final bool isRecommended;
+
+  bool get hasPinnedDigest => sha256Digests.isNotEmpty;
 
   List<String> downloadUrlsFor(VoiceDownloadSource source) {
     final candidates = downloadUrls[source];
@@ -271,6 +283,9 @@ class VoiceModelCatalog {
         'https://huggingface.co/csukuangfj/sherpa-onnx-whisper-small/resolve/main/small-encoder.int8.onnx',
       ],
     },
+    sha256Digests: <String>{
+      '4cbe7b22fa9026b843b60a68640c747de05bafb1a11b57edc0e66c232d9f33a9',
+    },
     extraFiles: <VoiceModelExtraFile>[
       VoiceModelExtraFile(
         fileName: 'small-decoder.int8.onnx',
@@ -282,6 +297,9 @@ class VoiceModelCatalog {
           VoiceDownloadSource.github: <String>[
             'https://huggingface.co/csukuangfj/sherpa-onnx-whisper-small/resolve/main/small-decoder.int8.onnx',
           ],
+        },
+        sha256Digests: <String>{
+          'acad50b5c782696e91b55914cc5ab4f756f1532f76e22aa6fc615f39fb69a8ee',
         },
         estimatedBytes: 262226114,
       ),
@@ -295,6 +313,9 @@ class VoiceModelCatalog {
           VoiceDownloadSource.github: <String>[
             'https://huggingface.co/csukuangfj/sherpa-onnx-whisper-small/resolve/main/small-tokens.txt',
           ],
+        },
+        sha256Digests: <String>{
+          'b34b360dbb493e781e479794586d661700670d65564001f23024971d1f2fa126',
         },
         estimatedBytes: 816730,
       ),
@@ -336,6 +357,9 @@ class VoiceModelCatalog {
         'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/matcha-icefall-zh-en.tar.bz2',
       ],
     },
+    sha256Digests: <String>{
+      '271b804af570400d3bcdcb53bf6e53cc9f75180ee763b9f13eb5eaf2b0d086ef',
+    },
     extraFiles: <VoiceModelExtraFile>[
       VoiceModelExtraFile(
         fileName: 'vocos-16khz-univ.onnx',
@@ -348,6 +372,9 @@ class VoiceModelCatalog {
           VoiceDownloadSource.github: <String>[
             'https://github.com/k2-fsa/sherpa-onnx/releases/download/vocoder-models/vocos-16khz-univ.onnx',
           ],
+        },
+        sha256Digests: <String>{
+          'b599142a1fb8ff03de3e84ac35ff537c619e56f4267a6fe894851a42844acf9e',
         },
         estimatedBytes: 53882848,
       ),
@@ -362,6 +389,9 @@ class VoiceModelCatalog {
           VoiceDownloadSource.github: <String>[
             'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/lexicon-en-us.txt',
           ],
+        },
+        sha256Digests: <String>{
+          '8b67ae549a465eee78f92ecb74644ad90c3c58ce65f19c68baf85878a10ef73a',
         },
         estimatedBytes: 6305773,
       ),
@@ -393,6 +423,9 @@ class VoiceModelCatalog {
       VoiceDownloadSource.github: <String>[
         'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2',
       ],
+    },
+    sha256Digests: <String>{
+      '82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427',
     },
     estimatedBytes: 128774318,
     supportedLanguages: <String>[
@@ -434,6 +467,12 @@ class VoiceModelCatalog {
       VoiceDownloadSource.github: <String>[
         'https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad_v5.onnx',
       ],
+    },
+    sha256Digests: <String>{
+      // ModelScope pengzhendong/silero-vad silero_vad.onnx (2,327,524 B)
+      '2623a2953f6ff3d2c1e61740c6cdb7168133479b267dfef114a4a3cc5bdd788f',
+      // GitHub k2-fsa/sherpa-onnx asr-models silero_vad_v5.onnx (2,313,101 B)
+      '6b99cbfd39246b6706f98ec13c7c50c6b299181f2474fa05cbc8046acc274396',
     },
     estimatedBytes: 2327524,
     supportedLanguages: <String>['all'],

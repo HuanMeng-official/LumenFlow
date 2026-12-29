@@ -1949,5 +1949,13 @@
       }
     }
   },
-  "noMatchingLicenses": "一致するパッケージが見つかりません"
+  "noMatchingLicenses": "一致するパッケージが見つかりません",
+  "voiceModelIntegrityFailed": "モデル「{name}」の整合性検証に失敗しました。破損キャッシュを削除しましたので、再試行するかダウンロード元を切り替えてください。",
+  "@voiceModelIntegrityFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

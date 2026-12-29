@@ -2058,5 +2058,13 @@
       }
     }
   },
-  "noMatchingLicenses": "Nenhum pacote encontrado"
+  "noMatchingLicenses": "Nenhum pacote encontrado",
+  "voiceModelIntegrityFailed": "Falha na verificação de integridade de \"{name}\". O cache corrompido foi limpo; tente novamente ou altere a origem do download.",
+  "@voiceModelIntegrityFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

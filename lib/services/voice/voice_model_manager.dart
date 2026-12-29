@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 
 import 'package:archive/archive_io.dart';
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
@@ -56,14 +58,97 @@ class VoiceModelCancelledException implements Exception {
   String toString() => 'Voice model download cancelled';
 }
 
+/// 模型文件完整性或传输校验失败（如 SHA-256 摘要不匹配、被劫持为 HTML 页或 Range 偏移异常）。
+class VoiceModelIntegrityException implements Exception {
+  const VoiceModelIntegrityException(
+    this.message, {
+    this.fileName,
+    this.expectedDigests = const <String>{},
+    this.actualDigest,
+    this.uri,
+  });
+
+  final String message;
+  final String? fileName;
+  final Set<String> expectedDigests;
+  final String? actualDigest;
+  final Uri? uri;
+
+  @override
+  String toString() => 'VoiceModelIntegrityException: $message';
+}
+
+class _PartResumeMeta {
+  const _PartResumeMeta({
+    required this.url,
+    this.etag,
+    this.lastModified,
+    this.totalBytes,
+  });
+
+  final String url;
+  final String? etag;
+  final String? lastModified;
+  final int? totalBytes;
+
+  /// RFC 9110 §13.1.5：`If-Range` 仅允许强 ETag（不能以 `W/` 开头）或 HTTP-date。
+  String? get ifRangeHeaderValue {
+    final tag = etag?.trim();
+    if (tag != null && tag.isNotEmpty && !tag.startsWith('W/')) {
+      return tag;
+    }
+    final modified = lastModified?.trim();
+    if (modified != null && modified.isNotEmpty) {
+      return modified;
+    }
+    return null;
+  }
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    'url': url,
+    if (etag != null) 'etag': etag,
+    if (lastModified != null) 'lastModified': lastModified,
+    if (totalBytes != null) 'totalBytes': totalBytes,
+  };
+
+  static _PartResumeMeta? fromJson(Object? decoded) {
+    if (decoded is! Map) return null;
+    final url = decoded['url'];
+    if (url is! String || url.isEmpty) return null;
+    final etag = decoded['etag'];
+    final lastModified = decoded['lastModified'];
+    final totalBytes = decoded['totalBytes'];
+    return _PartResumeMeta(
+      url: url,
+      etag: etag is String ? etag : null,
+      lastModified: lastModified is String ? lastModified : null,
+      totalBytes: totalBytes is int ? totalBytes : null,
+    );
+  }
+}
+
+class _ParsedContentRange {
+  const _ParsedContentRange({
+    required this.start,
+    required this.end,
+    this.total,
+  });
+
+  final int start;
+  final int end;
+  final int? total;
+}
+
 /// 本地语音模型下载、流式解压、手动导入、完整性校验与磁盘生命周期管理器。
 ///
 /// 安全与稳定性保障：
-/// 1. 下载直接流式写入 `.part` 临时文件并支持 HTTP Range 断点续传与即时取消；
-/// 2. `.tar.bz2` 采用 `BZip2Decoder.decodeLazy` + `TarDecoder.decodeStream` 在后台 Isolate
+/// 1. 下载直接流式写入 `.part` 临时文件，配套 `.part.meta.json` 与 `If-Range` / `Content-Range`
+///    断点续传校验、HTML 误响应拦截与 `Content-Length` 截断检测；
+/// 2. 官方模型源下载后在后台 Isolate 流式计算 SHA-256 摘要，校验失败自动清理坏包并回退下一镜像；
+/// 3. `.tar.bz2` 采用 `BZip2Decoder.decodeLazy` + `TarDecoder.decodeStream` 在后台 Isolate
 ///    逐文件流式落盘（零中间 `.tar` 临时文件，杜绝移动端数百 MB 内存峰值）；
-/// 3. 解压严格拦截符号链接、绝对路径、`..` 路径穿越、文件数量超限与解压炸弹；
-/// 4. 先解压到隔离暂存目录并校验全部必需权重/目录齐全后再原子切换为正式目录。
+/// 4. 解压严格拦截符号链接、绝对路径、`..` 路径穿越、文件数量超限与解压炸弹；
+/// 5. 先解压到隔离暂存目录并校验全部必需权重/目录齐全后再原子切换为正式目录。
 class VoiceModelManager {
   VoiceModelManager._({
     Future<String> Function()? modelsRootDirProvider,
@@ -169,11 +254,19 @@ class VoiceModelManager {
     return results;
   }
 
+  /// 在后台 Isolate 中以恒定内存（256 KB 分块）流式计算文件的小写十六进制 SHA-256 摘要。
+  static Future<String> computeFileSha256(File file) {
+    return Isolate.run(() => _computeFileSha256Sync(file.path));
+  }
+
   /// 从指定镜像源（或自定义 URL）流式下载、校验并安装模型。
+  ///
+  /// [verifySha256] 默认对官方目录下载自动启用（使用 [customUrl] 时默认关闭，除非显式传 `true`）。
   Future<VoiceModelInstallStatus> downloadModel(
     VoiceModelSpec spec, {
     VoiceDownloadSource source = VoiceDownloadSource.modelScope,
     String? customUrl,
+    bool? verifySha256,
     void Function(VoiceModelDownloadProgress progress)? onProgress,
     CancellationToken? cancellationToken,
   }) async {
@@ -195,17 +288,18 @@ class VoiceModelManager {
       onProgress?.call(progress);
     }
 
+    final hasCustomUrl = customUrl != null && customUrl.trim().isNotEmpty;
+    final shouldVerifySha256 = verifySha256 ?? !hasCustomUrl;
+
     try {
       if (effectiveToken.isCancelled) {
         throw const VoiceModelCancelledException();
       }
-      final candidateUrls = (customUrl != null && customUrl.trim().isNotEmpty)
+      final candidateUrls = hasCustomUrl
           ? <String>[customUrl.trim()]
           : spec.downloadUrlsFor(source);
 
-      final hasExtras =
-          (customUrl == null || customUrl.trim().isEmpty) &&
-          spec.extraFiles.isNotEmpty;
+      final hasExtras = !hasCustomUrl && spec.extraFiles.isNotEmpty;
       final aggregateTotal = hasExtras ? spec.estimatedBytes : null;
       var completedFileBytes = 0;
 
@@ -226,6 +320,10 @@ class VoiceModelManager {
       await _downloadWithMirrorFallback(
         candidateUrls: candidateUrls,
         partFile: partFile,
+        displayFileName: spec.rawFileName ?? '${spec.id}.tar.bz2',
+        expectedSha256s: shouldVerifySha256
+            ? spec.sha256Digests
+            : const <String>{},
         onProgress: reportPartProgress,
         cancellationToken: effectiveToken,
       );
@@ -238,7 +336,7 @@ class VoiceModelManager {
       }
 
       // 若该模型声明了配套附加文件（例如 Whisper 的 decoder/tokens 或 Matcha 的 vocos/lexicon），
-      // 顺带流式下载至临时目录并在安装阶段合入同一模型文件夹。
+      // 顺带流式下载、校验并合入同一模型文件夹。
       final extraPartFiles = <String, File>{};
       if (hasExtras) {
         for (final extra in spec.extraFiles) {
@@ -251,6 +349,10 @@ class VoiceModelManager {
           await _downloadWithMirrorFallback(
             candidateUrls: extra.downloadUrlsFor(source),
             partFile: extraPart,
+            displayFileName: extra.fileName,
+            expectedSha256s: shouldVerifySha256
+                ? extra.sha256Digests
+                : const <String>{},
             onProgress: reportPartProgress,
             cancellationToken: effectiveToken,
           );
@@ -277,18 +379,10 @@ class VoiceModelManager {
         onProgress: reportProgress,
       );
 
-      // 安装成功后清理全部下载临时包
-      if (await partFile.exists()) {
-        try {
-          await partFile.delete();
-        } catch (_) {}
-      }
+      // 安装成功后清理全部下载临时包与断点元数据
+      await _deletePartAndMeta(partFile);
       for (final extraPart in extraPartFiles.values) {
-        if (await extraPart.exists()) {
-          try {
-            await extraPart.delete();
-          } catch (_) {}
-        }
+        await _deletePartAndMeta(extraPart);
       }
 
       reportProgress(
@@ -301,15 +395,14 @@ class VoiceModelManager {
 
       return await inspectModel(spec);
     } on VoiceModelCancelledException {
-      // 保留 .part 文件以便下次点击支持 Range 断点续传
+      // 保留 .part 与 .meta.json 以便下次点击支持带 If-Range 的安全断点续传
       rethrow;
     } on FormatException {
       // 归档损坏或内容缺失时清理 .part，避免下次重试继续复用坏包
-      if (await partFile.exists()) {
-        try {
-          await partFile.delete();
-        } catch (_) {}
-      }
+      await _deletePartAndMeta(partFile);
+      rethrow;
+    } on VoiceModelIntegrityException {
+      await _deletePartAndMeta(partFile);
       rethrow;
     } finally {
       _activeTokens.remove(spec.id);
@@ -324,9 +417,12 @@ class VoiceModelManager {
   }
 
   /// 从本地已下载的 `.tar.bz2` 归档或单个 `.onnx` 文件直接导入模型（无网络离线导入）。
+  ///
+  /// 传入 [verifySha256] 为 `true` 时会按目录固定摘要校验归档完整性。
   Future<VoiceModelInstallStatus> importLocalArchive(
     VoiceModelSpec spec,
     File archiveFile, {
+    bool verifySha256 = false,
     void Function(VoiceModelDownloadProgress progress)? onProgress,
   }) async {
     _assertSafeModelId(spec.id);
@@ -347,6 +443,14 @@ class VoiceModelManager {
     }
 
     try {
+      if (verifySha256 && spec.hasPinnedDigest) {
+        await _verifyFileSha256(
+          file: archiveFile,
+          expectedDigests: spec.sha256Digests,
+          fileName: p.basename(archiveFile.path),
+          onProgress: reportProgress,
+        );
+      }
       reportProgress(
         const VoiceModelDownloadProgress(
           phase: VoiceModelTransferPhase.extracting,
@@ -449,20 +553,12 @@ class VoiceModelManager {
       await targetDir.delete(recursive: true);
     }
     final partFile = File(p.join(rootDir, '.${spec.id}.download.part'));
-    if (await partFile.exists()) {
-      try {
-        await partFile.delete();
-      } catch (_) {}
-    }
+    await _deletePartAndMeta(partFile);
     for (final extra in spec.extraFiles) {
       final extraPart = File(
         p.join(rootDir, '.${spec.id}.${extra.fileName}.download.part'),
       );
-      if (await extraPart.exists()) {
-        try {
-          await extraPart.delete();
-        } catch (_) {}
-      }
+      await _deletePartAndMeta(extraPart);
     }
   }
 
@@ -527,10 +623,99 @@ class VoiceModelManager {
     );
   }
 
-  // 内部下载、流式解压与原子切换
+  static File _metaFileFor(File partFile) => File('${partFile.path}.meta.json');
+
+  static Future<_PartResumeMeta?> _readResumeMeta(File partFile) async {
+    final metaFile = _metaFileFor(partFile);
+    if (!await metaFile.exists()) return null;
+    try {
+      final raw = await metaFile.readAsString();
+      return _PartResumeMeta.fromJson(jsonDecode(raw));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<void> _writeResumeMeta(
+    File partFile,
+    _PartResumeMeta meta,
+  ) async {
+    try {
+      await _metaFileFor(partFile).writeAsString(jsonEncode(meta.toJson()));
+    } catch (_) {}
+  }
+
+  static Future<void> _deletePartAndMeta(File partFile) async {
+    if (await partFile.exists()) {
+      try {
+        await partFile.delete();
+      } catch (_) {}
+    }
+    final metaFile = _metaFileFor(partFile);
+    if (await metaFile.exists()) {
+      try {
+        await metaFile.delete();
+      } catch (_) {}
+    }
+  }
+
+  static bool _expectsBinaryPayload({
+    required String fileName,
+    required Uri uri,
+  }) {
+    final lowerName = fileName.toLowerCase();
+    final lowerPath = uri.path.toLowerCase();
+    const binarySuffixes = <String>[
+      '.onnx',
+      '.tar.bz2',
+      '.tbz2',
+      '.bz2',
+      '.tar',
+      '.bin',
+    ];
+    return binarySuffixes.any(
+      (ext) => lowerName.endsWith(ext) || lowerPath.endsWith(ext),
+    );
+  }
+
+  Future<void> _verifyFileSha256({
+    required File file,
+    required Set<String> expectedDigests,
+    required String fileName,
+    Uri? uri,
+    void Function(VoiceModelDownloadProgress progress)? onProgress,
+  }) async {
+    if (expectedDigests.isEmpty) return;
+
+    onProgress?.call(
+      const VoiceModelDownloadProgress(
+        phase: VoiceModelTransferPhase.verifying,
+        receivedBytes: 0,
+      ),
+    );
+
+    final actualDigest = (await computeFileSha256(file)).toLowerCase();
+    final normalizedExpected = expectedDigests
+        .map((d) => d.trim().toLowerCase())
+        .where((d) => d.isNotEmpty)
+        .toSet();
+    if (!normalizedExpected.contains(actualDigest)) {
+      throw VoiceModelIntegrityException(
+        'SHA-256 mismatch for $fileName (actual: $actualDigest)',
+        fileName: fileName,
+        expectedDigests: normalizedExpected,
+        actualDigest: actualDigest,
+        uri: uri,
+      );
+    }
+  }
+
+  // 内部下载、流式校验、解压与原子切换
   Future<void> _downloadWithMirrorFallback({
     required List<String> candidateUrls,
     required File partFile,
+    required String displayFileName,
+    Set<String> expectedSha256s = const <String>{},
     void Function(VoiceModelDownloadProgress progress)? onProgress,
     CancellationToken? cancellationToken,
   }) async {
@@ -547,29 +732,62 @@ class VoiceModelManager {
         throw FormatException('Unsupported download URL scheme: ${uri.scheme}');
       }
 
-      if (i > 0 && await partFile.exists()) {
-        try {
-          await partFile.delete();
-        } catch (_) {}
+      if (i > 0) {
+        await _deletePartAndMeta(partFile);
       }
 
-      try {
-        await _downloadToFile(
-          uri: uri,
-          targetFile: partFile,
-          onProgress: onProgress,
-          cancellationToken: cancellationToken,
-        );
-        downloaded = true;
-        break;
-      } on VoiceModelCancelledException {
-        rethrow;
-      } catch (error, stack) {
-        lastError = error;
-        lastStack = stack;
-        if (i + 1 >= candidateUrls.length) {
+      var retriedCleanForThisMirror = false;
+      while (true) {
+        final hadPreexistingPart =
+            await partFile.exists() && await partFile.length() > 0;
+        try {
+          await _downloadToFile(
+            uri: uri,
+            targetFile: partFile,
+            displayFileName: displayFileName,
+            onProgress: onProgress,
+            cancellationToken: cancellationToken,
+          );
+          if (cancellationToken?.isCancelled ?? false) {
+            throw const VoiceModelCancelledException();
+          }
+          await _verifyFileSha256(
+            file: partFile,
+            expectedDigests: expectedSha256s,
+            fileName: displayFileName,
+            uri: uri,
+            onProgress: onProgress,
+          );
+          downloaded = true;
+          break;
+        } on VoiceModelCancelledException {
           rethrow;
+        } on VoiceModelIntegrityException catch (error, stack) {
+          // 校验不通过必须立即清理损坏或被篡改的 .part 与元数据
+          await _deletePartAndMeta(partFile);
+          // 若本次是复用旧 .part 续传触发校验失败，先在当前镜像从 0 完整重下一次
+          if (hadPreexistingPart && !retriedCleanForThisMirror) {
+            retriedCleanForThisMirror = true;
+            continue;
+          }
+          lastError = error;
+          lastStack = stack;
+          if (i + 1 >= candidateUrls.length) {
+            rethrow;
+          }
+          break;
+        } catch (error, stack) {
+          lastError = error;
+          lastStack = stack;
+          if (i + 1 >= candidateUrls.length) {
+            rethrow;
+          }
+          break;
         }
+      }
+
+      if (downloaded) {
+        break;
       }
     }
 
@@ -581,6 +799,7 @@ class VoiceModelManager {
   Future<void> _downloadToFile({
     required Uri uri,
     required File targetFile,
+    required String displayFileName,
     void Function(VoiceModelDownloadProgress progress)? onProgress,
     CancellationToken? cancellationToken,
     bool allowRangeRetry = true,
@@ -589,6 +808,15 @@ class VoiceModelManager {
     var existingBytes = 0;
     if (await targetFile.exists()) {
       existingBytes = await targetFile.length();
+    }
+    var resumeMeta = existingBytes > 0 ? await _readResumeMeta(targetFile) : null;
+    if (existingBytes > 0 &&
+        resumeMeta != null &&
+        resumeMeta.url != uri.toString()) {
+      // 防止跨镜像/跨 URL 拼接出损坏的混合文件
+      await _deletePartAndMeta(targetFile);
+      existingBytes = 0;
+      resumeMeta = null;
     }
 
     final client = _httpClientFactory();
@@ -615,6 +843,10 @@ class VoiceModelManager {
       request.maxRedirects = 8;
       if (existingBytes > 0) {
         request.headers.set(HttpHeaders.rangeHeader, 'bytes=$existingBytes-');
+        final ifRange = resumeMeta?.ifRangeHeaderValue;
+        if (ifRange != null) {
+          request.headers.set(HttpHeaders.ifRangeHeader, ifRange);
+        }
       }
       final response = await request.close();
 
@@ -658,73 +890,138 @@ class VoiceModelManager {
           );
         }
 
-        var received = isPartial ? existingBytes : 0;
-        final contentLength = response.contentLength;
-        final totalBytes = contentLength > 0
-            ? (isPartial ? existingBytes + contentLength : contentLength)
-            : null;
-
-        sink = targetFile.openWrite(
-          mode: isPartial ? FileMode.append : FileMode.writeOnly,
-        );
-
-        final completer = Completer<void>();
-        activeCompleter = completer;
-        var lastEmitMs = 0;
-        var hasEmittedChunk = false;
-        final sw = Stopwatch()..start();
-
-        void emitProgress({bool force = false}) {
-          if (onProgress == null) return;
-          final nowMs = sw.elapsedMilliseconds;
-          if (!force && nowMs - lastEmitMs < 80) return;
-          lastEmitMs = nowMs;
-          onProgress(
-            VoiceModelDownloadProgress(
-              phase: VoiceModelTransferPhase.downloading,
-              receivedBytes: received,
-              totalBytes: totalBytes,
-            ),
+        // 拦截镜像站或代理返回 200 HTML 错误页冒充二进制权重/压缩包
+        final mimeType = response.headers.contentType?.mimeType.toLowerCase();
+        if (_expectsBinaryPayload(fileName: displayFileName, uri: uri) &&
+            (mimeType == 'text/html' || mimeType == 'application/xhtml+xml')) {
+          await response.drain<void>();
+          throw VoiceModelIntegrityException(
+            'Unexpected HTML response ($mimeType) while downloading $displayFileName',
+            fileName: displayFileName,
+            uri: uri,
           );
         }
 
-        emitProgress(force: true);
+        final contentLength = response.contentLength;
+        int? totalBytes;
 
-        responseSub = response.listen(
-          (chunk) {
-            if (cancellationToken?.isCancelled ?? false) {
-              if (!completer.isCompleted) {
-                completer.completeError(const VoiceModelCancelledException());
-              }
-              unawaited(responseSub?.cancel());
-              return;
+        if (isPartial) {
+          final parsedRange = _parseContentRange(
+            response.headers.value(HttpHeaders.contentRangeHeader),
+          );
+          final rangeStartMismatch =
+              parsedRange == null || parsedRange.start != existingBytes;
+          final rangeTotalMismatch =
+              parsedRange?.total != null &&
+              resumeMeta?.totalBytes != null &&
+              parsedRange!.total != resumeMeta!.totalBytes;
+          if (rangeStartMismatch || rangeTotalMismatch) {
+            await response.drain<void>();
+            if (allowRangeRetry) {
+              shouldRestartWithoutRange = true;
+            } else {
+              throw VoiceModelIntegrityException(
+                'Invalid Content-Range while resuming $displayFileName',
+                fileName: displayFileName,
+                uri: uri,
+              );
             }
-            sink!.add(chunk);
-            received += chunk.length;
-            final isFirstChunk = !hasEmittedChunk && received > 0;
-            if (isFirstChunk) hasEmittedChunk = true;
-            emitProgress(force: isFirstChunk);
-          },
-          onError: (Object error, StackTrace stackTrace) {
-            if (!completer.isCompleted) {
+          } else {
+            totalBytes = parsedRange.total ??
+                (contentLength > 0 ? existingBytes + contentLength : null);
+          }
+        } else {
+          totalBytes = contentLength >= 0 ? contentLength : null;
+        }
+
+        if (!shouldRestartWithoutRange) {
+          final responseEtag = response.headers.value(HttpHeaders.etagHeader);
+          final responseLastModified = response.headers.value(
+            HttpHeaders.lastModifiedHeader,
+          );
+          await _writeResumeMeta(
+            targetFile,
+            _PartResumeMeta(
+              url: uri.toString(),
+              etag: responseEtag ?? (isPartial ? resumeMeta?.etag : null),
+              lastModified: responseLastModified ??
+                  (isPartial ? resumeMeta?.lastModified : null),
+              totalBytes: totalBytes ??
+                  (isPartial ? resumeMeta?.totalBytes : null),
+            ),
+          );
+
+          var received = isPartial ? existingBytes : 0;
+
+          sink = targetFile.openWrite(
+            mode: isPartial ? FileMode.append : FileMode.writeOnly,
+          );
+
+          final completer = Completer<void>();
+          activeCompleter = completer;
+          var lastEmitMs = 0;
+          var hasEmittedChunk = false;
+          final sw = Stopwatch()..start();
+
+          void emitProgress({bool force = false}) {
+            if (onProgress == null) return;
+            final nowMs = sw.elapsedMilliseconds;
+            if (!force && nowMs - lastEmitMs < 80) return;
+            lastEmitMs = nowMs;
+            onProgress(
+              VoiceModelDownloadProgress(
+                phase: VoiceModelTransferPhase.downloading,
+                receivedBytes: received,
+                totalBytes: totalBytes,
+              ),
+            );
+          }
+
+          emitProgress(force: true);
+
+          responseSub = response.listen(
+            (chunk) {
               if (cancellationToken?.isCancelled ?? false) {
-                completer.completeError(const VoiceModelCancelledException());
-              } else {
-                completer.completeError(error, stackTrace);
+                if (!completer.isCompleted) {
+                  completer.completeError(const VoiceModelCancelledException());
+                }
+                unawaited(responseSub?.cancel());
+                return;
               }
-            }
-          },
-          onDone: () {
-            emitProgress(force: true);
-            if (!completer.isCompleted) {
-              completer.complete();
-            }
-          },
-          cancelOnError: true,
-        );
+              sink!.add(chunk);
+              received += chunk.length;
+              final isFirstChunk = !hasEmittedChunk && received > 0;
+              if (isFirstChunk) hasEmittedChunk = true;
+              emitProgress(force: isFirstChunk);
+            },
+            onError: (Object error, StackTrace stackTrace) {
+              if (!completer.isCompleted) {
+                if (cancellationToken?.isCancelled ?? false) {
+                  completer.completeError(const VoiceModelCancelledException());
+                } else {
+                  completer.completeError(error, stackTrace);
+                }
+              }
+            },
+            onDone: () {
+              emitProgress(force: true);
+              if (!completer.isCompleted) {
+                completer.complete();
+              }
+            },
+            cancelOnError: true,
+          );
 
-        await completer.future;
-        await sink.flush();
+          await completer.future;
+          await sink.flush();
+
+          if (totalBytes != null && received != totalBytes) {
+            throw HttpException(
+              'Incomplete download for $displayFileName: expected $totalBytes bytes, received $received bytes',
+              uri: uri,
+            );
+          }
+        }
       }
     } catch (e) {
       if (cancellationToken?.isCancelled ?? false) {
@@ -743,19 +1040,31 @@ class VoiceModelManager {
     }
 
     if (shouldRestartWithoutRange) {
-      if (await targetFile.exists()) {
-        try {
-          await targetFile.delete();
-        } catch (_) {}
-      }
+      await _deletePartAndMeta(targetFile);
       await _downloadToFile(
         uri: uri,
         targetFile: targetFile,
+        displayFileName: displayFileName,
         onProgress: onProgress,
         cancellationToken: cancellationToken,
         allowRangeRetry: false,
       );
     }
+  }
+
+  static _ParsedContentRange? _parseContentRange(String? header) {
+    if (header == null) return null;
+    final match = RegExp(
+      r'^bytes\s+(\d+)-(\d+)/(\d+|\*)$',
+      caseSensitive: false,
+    ).firstMatch(header.trim());
+    if (match == null) return null;
+    final start = int.tryParse(match.group(1)!);
+    final end = int.tryParse(match.group(2)!);
+    if (start == null || end == null || end < start) return null;
+    final totalToken = match.group(3)!;
+    final total = totalToken == '*' ? null : int.tryParse(totalToken);
+    return _ParsedContentRange(start: start, end: end, total: total);
   }
 
   static int? _parseContentRangeTotal(String? header) {
@@ -1048,6 +1357,45 @@ class VoiceModelManager {
       }
     }
   }
+}
+
+/// 顶层函数供 `Isolate.run` 调用：以 256 KB 分块流式计算文件的小写十六进制 SHA-256 摘要。
+String _computeFileSha256Sync(String filePath) {
+  final sink = _DigestSink();
+  final input = sha256.startChunkedConversion(sink);
+  final raf = File(filePath).openSync(mode: FileMode.read);
+  try {
+    final buffer = Uint8List(256 * 1024);
+    while (true) {
+      final bytesRead = raf.readIntoSync(buffer);
+      if (bytesRead <= 0) break;
+      input.add(
+        bytesRead == buffer.length
+            ? buffer
+            : Uint8List.sublistView(buffer, 0, bytesRead),
+      );
+    }
+    input.close();
+    final digest = sink.value;
+    if (digest == null) {
+      throw StateError('Failed to compute SHA-256 digest for $filePath');
+    }
+    return digest.toString().toLowerCase();
+  } finally {
+    raf.closeSync();
+  }
+}
+
+class _DigestSink implements Sink<Digest> {
+  Digest? value;
+
+  @override
+  void add(Digest data) {
+    value = data;
+  }
+
+  @override
+  void close() {}
 }
 
 /// 顶层函数供 `Isolate.run` 调用：低内存流式解压 `.tar.bz2`，严格拦截路径穿越与符号链接。

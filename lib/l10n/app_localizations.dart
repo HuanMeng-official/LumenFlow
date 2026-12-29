@@ -7477,6 +7477,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No matching packages found'**
   String get noMatchingLicenses;
+
+  /// No description provided for @voiceModelIntegrityFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Model integrity check failed for \"{name}\". Corrupted cache has been cleared; please retry or switch download source.'**
+  String voiceModelIntegrityFailed(String name);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

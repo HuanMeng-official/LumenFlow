@@ -2133,5 +2133,13 @@
       }
     }
   },
-  "noMatchingLicenses": "No matching packages found"
+  "noMatchingLicenses": "No matching packages found",
+  "voiceModelIntegrityFailed": "Model integrity check failed for \"{name}\". Corrupted cache has been cleared; please retry or switch download source.",
+  "@voiceModelIntegrityFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

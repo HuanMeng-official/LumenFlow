@@ -3949,4 +3949,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noMatchingLicenses => 'لم يتم العثور على حزم مطابقة';
+
+  @override
+  String voiceModelIntegrityFailed(String name) {
+    return 'فشل التحقق من سلامة النموذج \"$name\". تم مسح ذاكرة التخزين المؤقت التالفة؛ يرجى إعادة المحاولة أو تغيير مصدر التنزيل.';
+  }
 }

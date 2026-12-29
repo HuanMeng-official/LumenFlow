@@ -3949,4 +3949,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get noMatchingLicenses => '일치하는 패키지가 없습니다';
+
+  @override
+  String voiceModelIntegrityFailed(String name) {
+    return '\"$name\" 모델 무결성 검증에 실패했습니다. 손상된 캐시를 정리했으니 다시 시도하거나 다운로드 소스를 변경해 주세요.';
+  }
 }

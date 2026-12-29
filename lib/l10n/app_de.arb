@@ -2058,5 +2058,13 @@
       }
     }
   },
-  "noMatchingLicenses": "Keine passenden Pakete gefunden"
+  "noMatchingLicenses": "Keine passenden Pakete gefunden",
+  "voiceModelIntegrityFailed": "Integritätsprüfung für „{name}“ fehlgeschlagen. Beschädigter Cache wurde gelöscht; bitte erneut versuchen oder Quelle wechseln.",
+  "@voiceModelIntegrityFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

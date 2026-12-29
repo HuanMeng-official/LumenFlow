@@ -3949,4 +3949,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get noMatchingLicenses => 'Подходящие пакеты не найдены';
+
+  @override
+  String voiceModelIntegrityFailed(String name) {
+    return 'Проверка целостности модели «$name» не пройдена. Повреждённый кэш очищен; повторите попытку или смените источник загрузки.';
+  }
 }

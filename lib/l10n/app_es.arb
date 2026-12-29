@@ -1949,5 +1949,13 @@
       }
     }
   },
-  "noMatchingLicenses": "No se encontraron paquetes coincidentes"
+  "noMatchingLicenses": "No se encontraron paquetes coincidentes",
+  "voiceModelIntegrityFailed": "Error en la verificación de integridad de \"{name}\". Se limpió la caché dañada; vuelve a intentarlo o cambia el origen de descarga.",
+  "@voiceModelIntegrityFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

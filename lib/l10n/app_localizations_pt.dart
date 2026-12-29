@@ -3949,4 +3949,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get noMatchingLicenses => 'Nenhum pacote encontrado';
+
+  @override
+  String voiceModelIntegrityFailed(String name) {
+    return 'Falha na verificação de integridade de \"$name\". O cache corrompido foi limpo; tente novamente ou altere a origem do download.';
+  }
 }

@@ -3949,4 +3949,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get noMatchingLicenses => 'Aucun paquet correspondant';
+
+  @override
+  String voiceModelIntegrityFailed(String name) {
+    return 'Échec de la vérification d’intégrité de « $name ». Le cache corrompu a été nettoyé ; veuillez réessayer ou changer de source.';
+  }
 }

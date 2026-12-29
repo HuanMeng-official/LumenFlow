@@ -3949,4 +3949,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get noMatchingLicenses => 'Keine passenden Pakete gefunden';
+
+  @override
+  String voiceModelIntegrityFailed(String name) {
+    return 'Integritätsprüfung für „$name“ fehlgeschlagen. Beschädigter Cache wurde gelöscht; bitte erneut versuchen oder Quelle wechseln.';
+  }
 }

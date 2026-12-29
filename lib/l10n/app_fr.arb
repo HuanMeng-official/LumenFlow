@@ -2058,5 +2058,13 @@
       }
     }
   },
-  "noMatchingLicenses": "Aucun paquet correspondant"
+  "noMatchingLicenses": "Aucun paquet correspondant",
+  "voiceModelIntegrityFailed": "Échec de la vérification d’intégrité de « {name} ». Le cache corrompu a été nettoyé ; veuillez réessayer ou changer de source.",
+  "@voiceModelIntegrityFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

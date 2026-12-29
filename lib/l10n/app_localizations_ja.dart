@@ -3949,4 +3949,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get noMatchingLicenses => '一致するパッケージが見つかりません';
+
+  @override
+  String voiceModelIntegrityFailed(String name) {
+    return 'モデル「$name」の整合性検証に失敗しました。破損キャッシュを削除しましたので、再試行するかダウンロード元を切り替えてください。';
+  }
 }

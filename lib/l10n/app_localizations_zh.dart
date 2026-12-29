@@ -3949,4 +3949,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get noMatchingLicenses => '未找到匹配的开源组件';
+
+  @override
+  String voiceModelIntegrityFailed(String name) {
+    return '模型「$name」完整性校验未通过，已清理损坏缓存，请重试或切换下载源。';
+  }
 }

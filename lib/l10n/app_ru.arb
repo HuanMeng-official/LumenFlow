@@ -2058,5 +2058,13 @@
       }
     }
   },
-  "noMatchingLicenses": "Подходящие пакеты не найдены"
+  "noMatchingLicenses": "Подходящие пакеты не найдены",
+  "voiceModelIntegrityFailed": "Проверка целостности модели «{name}» не пройдена. Повреждённый кэш очищен; повторите попытку или смените источник загрузки.",
+  "@voiceModelIntegrityFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

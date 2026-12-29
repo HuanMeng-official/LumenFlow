@@ -2058,5 +2058,13 @@
       }
     }
   },
-  "noMatchingLicenses": "لم يتم العثور على حزم مطابقة"
+  "noMatchingLicenses": "لم يتم العثور على حزم مطابقة",
+  "voiceModelIntegrityFailed": "فشل التحقق من سلامة النموذج \"{name}\". تم مسح ذاكرة التخزين المؤقت التالفة؛ يرجى إعادة المحاولة أو تغيير مصدر التنزيل.",
+  "@voiceModelIntegrityFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

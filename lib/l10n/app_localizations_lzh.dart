@@ -3949,4 +3949,9 @@ class AppLocalizationsLzh extends AppLocalizations {
 
   @override
   String get noMatchingLicenses => '未見相合之開源組件';
+
+  @override
+  String voiceModelIntegrityFailed(String name) {
+    return '模型「$name」完整校驗未過，已清毀損緩存，請重試或更易來源。';
+  }
 }

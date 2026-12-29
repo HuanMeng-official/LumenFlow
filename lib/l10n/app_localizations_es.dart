@@ -3949,4 +3949,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get noMatchingLicenses => 'No se encontraron paquetes coincidentes';
+
+  @override
+  String voiceModelIntegrityFailed(String name) {
+    return 'Error en la verificación de integridad de \"$name\". Se limpió la caché dañada; vuelve a intentarlo o cambia el origen de descarga.';
+  }
 }

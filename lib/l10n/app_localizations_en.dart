@@ -3949,4 +3949,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noMatchingLicenses => 'No matching packages found';
+
+  @override
+  String voiceModelIntegrityFailed(String name) {
+    return 'Model integrity check failed for \"$name\". Corrupted cache has been cleared; please retry or switch download source.';
+  }
 }

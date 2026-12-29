@@ -170,6 +170,14 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
         message: l10n.voiceModelDownloadCancelled,
         tone: AppToastTone.info,
       );
+    } on VoiceModelIntegrityException {
+      if (!mounted) return;
+      showAppToast(
+        context,
+        message: l10n.voiceModelIntegrityFailed(spec.name),
+        tone: AppToastTone.error,
+        duration: const Duration(milliseconds: 4200),
+      );
     } catch (e) {
       if (!mounted) return;
       showAppToast(
@@ -203,6 +211,14 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
         message: l10n.voiceModelDownloadComplete(spec.name),
         tone: AppToastTone.success,
       );
+    } on VoiceModelIntegrityException {
+      if (!mounted) return;
+      showAppToast(
+        context,
+        message: l10n.voiceModelIntegrityFailed(spec.name),
+        tone: AppToastTone.error,
+        duration: const Duration(milliseconds: 4200),
+      );
     } catch (e) {
       if (!mounted) return;
       showAppToast(
@@ -229,6 +245,14 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
         context,
         message: l10n.voiceModelDownloadComplete(spec.name),
         tone: AppToastTone.success,
+      );
+    } on VoiceModelIntegrityException {
+      if (!mounted) return;
+      showAppToast(
+        context,
+        message: l10n.voiceModelIntegrityFailed(spec.name),
+        tone: AppToastTone.error,
+        duration: const Duration(milliseconds: 4200),
       );
     } catch (e) {
       if (!mounted) return;
