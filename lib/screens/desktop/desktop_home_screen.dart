@@ -670,6 +670,7 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
                         excluding: _sidebarTab != 0,
                         child: ChatScreen(
                           embedded: true,
+                          acceptDesktopDrop: _sidebarTab == 0,
                           controller: _chatController,
                           leadingDesktopWidget: _sidebarOpen
                               ? null

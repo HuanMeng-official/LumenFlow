@@ -10,9 +10,135 @@
 struct _MyApplication {
   GtkApplication parent_instance;
   char** dart_entrypoint_arguments;
+  FlMethodChannel* desktop_transfer_channel;
+  gboolean is_dragging_files;
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
+
+static FlValue* extract_local_paths_from_uris(gchar** uris) {
+  if (!uris) return nullptr;
+  g_autoptr(FlValue) list = fl_value_new_list();
+  for (gsize i = 0; uris[i] != nullptr; ++i) {
+    g_autofree gchar* filename = g_filename_from_uri(uris[i], nullptr, nullptr);
+    if (filename && filename[0] != '\0') {
+      fl_value_append_take(list, fl_value_new_string(filename));
+    }
+  }
+  if (fl_value_get_length(list) == 0) {
+    return nullptr;
+  }
+  return fl_value_ref(list);
+}
+
+static void desktop_transfer_method_call_cb(FlMethodChannel* /*channel*/,
+                                            FlMethodCall* method_call,
+                                            gpointer /*user_data*/) {
+  const gchar* method = fl_method_call_get_name(method_call);
+  if (g_strcmp0(method, "readClipboardAttachments") != 0) {
+    g_autoptr(FlMethodResponse) response =
+        FL_METHOD_RESPONSE(fl_method_not_implemented_response_new());
+    fl_method_call_respond(method_call, response, nullptr);
+    return;
+  }
+
+  GtkClipboard* clipboard = gtk_clipboard_get(GDK_SELECTION_CLIPBOARD);
+  g_autoptr(FlValue) result_value = nullptr;
+
+  if (clipboard) {
+    // 1. 优先读取文件管理器复制的本地文件 URI
+    gchar** uris = gtk_clipboard_wait_for_uris(clipboard);
+    if (uris) {
+      FlValue* files = extract_local_paths_from_uris(uris);
+      g_strfreev(uris);
+      if (files) {
+        result_value = fl_value_new_map();
+        fl_value_set_string_take(result_value, "files", files);
+      }
+    }
+
+    // 2. 读取剪贴板截图/图片并编码为 PNG
+    if (!result_value) {
+      g_autoptr(GdkPixbuf) pixbuf = gtk_clipboard_wait_for_image(clipboard);
+      if (pixbuf) {
+        gchar* buffer = nullptr;
+        gsize buffer_size = 0;
+        if (gdk_pixbuf_save_to_buffer(pixbuf, &buffer, &buffer_size, "png",
+                                      nullptr, nullptr) &&
+            buffer && buffer_size > 0) {
+          result_value = fl_value_new_map();
+          fl_value_set_string_take(
+              result_value, "imageBytes",
+              fl_value_new_uint8_list(
+                  reinterpret_cast<const uint8_t*>(buffer), buffer_size));
+          fl_value_set_string_take(result_value, "imageExtension",
+                                   fl_value_new_string("png"));
+        }
+        g_free(buffer);
+      }
+    }
+  }
+
+  g_autoptr(FlMethodResponse) response =
+      FL_METHOD_RESPONSE(fl_method_success_response_new(result_value));
+  fl_method_call_respond(method_call, response, nullptr);
+}
+
+static gboolean on_view_drag_motion(GtkWidget* /*widget*/,
+                                    GdkDragContext* /*context*/,
+                                    gint /*x*/,
+                                    gint /*y*/,
+                                    guint /*time*/,
+                                    gpointer user_data) {
+  MyApplication* self = MY_APPLICATION(user_data);
+  if (!self->is_dragging_files && self->desktop_transfer_channel) {
+    self->is_dragging_files = TRUE;
+    fl_method_channel_invoke_method(self->desktop_transfer_channel,
+                                    "onDragEntered", nullptr, nullptr, nullptr,
+                                    nullptr);
+  }
+  return FALSE;
+}
+
+static void on_view_drag_leave(GtkWidget* /*widget*/,
+                               GdkDragContext* /*context*/,
+                               guint /*time*/,
+                               gpointer user_data) {
+  MyApplication* self = MY_APPLICATION(user_data);
+  if (self->is_dragging_files && self->desktop_transfer_channel) {
+    self->is_dragging_files = FALSE;
+    fl_method_channel_invoke_method(self->desktop_transfer_channel,
+                                    "onDragExited", nullptr, nullptr, nullptr,
+                                    nullptr);
+  }
+}
+
+static void on_view_drag_data_received(GtkWidget* /*widget*/,
+                                       GdkDragContext* /*context*/,
+                                       gint /*x*/,
+                                       gint /*y*/,
+                                       GtkSelectionData* data,
+                                       guint /*info*/,
+                                       guint /*time*/,
+                                       gpointer user_data) {
+  MyApplication* self = MY_APPLICATION(user_data);
+  self->is_dragging_files = FALSE;
+  if (!self->desktop_transfer_channel) return;
+
+  gchar** uris = gtk_selection_data_get_uris(data);
+  g_autoptr(FlValue) files = extract_local_paths_from_uris(uris);
+  g_strfreev(uris);
+
+  if (files) {
+    fl_method_channel_invoke_method(self->desktop_transfer_channel,
+                                    "onFilesDropped", files, nullptr, nullptr,
+                                    nullptr);
+  } else {
+    fl_method_channel_invoke_method(self->desktop_transfer_channel,
+                                    "onDragExited", nullptr, nullptr, nullptr,
+                                    nullptr);
+  }
+}
 
 // Called when first Flutter frame received.
 static void first_frame_cb(MyApplication* self, FlView* view) {
@@ -75,6 +201,25 @@ static void my_application_activate(GApplication* application) {
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
 
+  g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
+  g_clear_object(&self->desktop_transfer_channel);
+  self->desktop_transfer_channel = fl_method_channel_new(
+      fl_engine_get_binary_messenger(fl_view_get_engine(view)),
+      "me.huanmeng.lumenflow/desktop_transfer", FL_METHOD_CODEC(codec));
+  fl_method_channel_set_method_call_handler(
+      self->desktop_transfer_channel, desktop_transfer_method_call_cb, self,
+      nullptr);
+
+  static GtkTargetEntry kDropTargets[] = {
+      {const_cast<gchar*>("text/uri-list"), 0, 0},
+  };
+  gtk_drag_dest_set(GTK_WIDGET(view), GTK_DEST_DEFAULT_ALL, kDropTargets, 1,
+                    GDK_ACTION_COPY);
+  g_signal_connect(view, "drag-motion", G_CALLBACK(on_view_drag_motion), self);
+  g_signal_connect(view, "drag-leave", G_CALLBACK(on_view_drag_leave), self);
+  g_signal_connect(view, "drag-data-received",
+                   G_CALLBACK(on_view_drag_data_received), self);
+
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }
 
@@ -120,6 +265,7 @@ static void my_application_shutdown(GApplication* application) {
 // Implements GObject::dispose.
 static void my_application_dispose(GObject* object) {
   MyApplication* self = MY_APPLICATION(object);
+  g_clear_object(&self->desktop_transfer_channel);
   g_clear_pointer(&self->dart_entrypoint_arguments, g_strfreev);
   G_OBJECT_CLASS(my_application_parent_class)->dispose(object);
 }

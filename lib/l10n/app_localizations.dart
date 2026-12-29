@@ -7483,6 +7483,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Model integrity check failed for \"{name}\". Corrupted cache has been cleared; please retry or switch download source.'**
   String voiceModelIntegrityFailed(String name);
+
+  /// No description provided for @dropFilesToAttachTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop files to attach'**
+  String get dropFilesToAttachTitle;
+
+  /// No description provided for @dropFilesToAttachSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Supports images, PDFs, documents, and code files'**
+  String get dropFilesToAttachSubtitle;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

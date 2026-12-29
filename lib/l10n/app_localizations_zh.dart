@@ -3954,4 +3954,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String voiceModelIntegrityFailed(String name) {
     return '模型「$name」完整性校验未通过，已清理损坏缓存，请重试或切换下载源。';
   }
+
+  @override
+  String get dropFilesToAttachTitle => '松开以添加附件';
+
+  @override
+  String get dropFilesToAttachSubtitle => '支持图片、PDF、文档与代码文件';
 }

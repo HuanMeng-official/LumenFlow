@@ -3954,4 +3954,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String voiceModelIntegrityFailed(String name) {
     return 'Integritätsprüfung für „$name“ fehlgeschlagen. Beschädigter Cache wurde gelöscht; bitte erneut versuchen oder Quelle wechseln.';
   }
+
+  @override
+  String get dropFilesToAttachTitle => 'Dateien zum Anhängen ablegen';
+
+  @override
+  String get dropFilesToAttachSubtitle => 'Unterstützt Bilder, PDFs, Dokumente und Code-Dateien';
 }

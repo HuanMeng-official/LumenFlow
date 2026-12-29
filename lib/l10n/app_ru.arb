@@ -2066,5 +2066,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "dropFilesToAttachTitle": "Отпустите файлы, чтобы прикрепить",
+  "dropFilesToAttachSubtitle": "Поддерживаются изображения, PDF, документы и файлы кода"
 }

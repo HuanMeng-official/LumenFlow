@@ -3954,4 +3954,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String voiceModelIntegrityFailed(String name) {
     return 'فشل التحقق من سلامة النموذج \"$name\". تم مسح ذاكرة التخزين المؤقت التالفة؛ يرجى إعادة المحاولة أو تغيير مصدر التنزيل.';
   }
+
+  @override
+  String get dropFilesToAttachTitle => 'أفلت الملفات لإرفاقها';
+
+  @override
+  String get dropFilesToAttachSubtitle => 'يدعم الصور وملفات PDF والمستندات وملفات الشيفرة';
 }

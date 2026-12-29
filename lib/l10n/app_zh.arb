@@ -2111,5 +2111,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "dropFilesToAttachTitle": "松开以添加附件",
+  "dropFilesToAttachSubtitle": "支持图片、PDF、文档与代码文件"
 }

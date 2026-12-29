@@ -2066,5 +2066,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "dropFilesToAttachTitle": "أفلت الملفات لإرفاقها",
+  "dropFilesToAttachSubtitle": "يدعم الصور وملفات PDF والمستندات وملفات الشيفرة"
 }

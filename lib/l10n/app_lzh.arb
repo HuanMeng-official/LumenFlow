@@ -1957,5 +1957,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "dropFilesToAttachTitle": "釋手以添附件",
+  "dropFilesToAttachSubtitle": "通繪影、PDF、文牘及代碼諸卷"
 }

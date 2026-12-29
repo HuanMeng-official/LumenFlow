@@ -3954,4 +3954,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String voiceModelIntegrityFailed(String name) {
     return '\"$name\" 모델 무결성 검증에 실패했습니다. 손상된 캐시를 정리했으니 다시 시도하거나 다운로드 소스를 변경해 주세요.';
   }
+
+  @override
+  String get dropFilesToAttachTitle => '파일을 놓아 첨부';
+
+  @override
+  String get dropFilesToAttachSubtitle => '이미지, PDF, 문서 및 코드 파일 지원';
 }

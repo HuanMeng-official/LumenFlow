@@ -20,6 +20,7 @@ import '../services/background_execution_service.dart';
 import '../services/chat_roleplay_memory_coordinator.dart';
 import '../services/conversation_service.dart';
 import '../services/cross_chat_recall_service.dart';
+import '../services/desktop_transfer_service.dart';
 import '../services/global_memory_service.dart';
 import '../services/live_update_service.dart';
 import '../services/notification_service.dart';
@@ -69,6 +70,7 @@ class ChatScreen extends StatefulWidget {
     this.previousPageTitle,
     this.conversationService,
     this.leadingDesktopWidget,
+    this.acceptDesktopDrop = true,
   });
 
   /// 桌面嵌入模式：不渲染移动端导航栏。
@@ -86,6 +88,9 @@ class ChatScreen extends StatefulWidget {
 
   /// 桌面端顶栏左侧可选插槽（例如侧栏收起时的展开按钮）。
   final Widget? leadingDesktopWidget;
+
+  /// 桌面端当前聊天页是否处于前台可接收文件拖拽/剪贴板贴图状态。
+  final bool acceptDesktopDrop;
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
@@ -1107,10 +1112,82 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                       isGenerating:
                           _session.isGenerating || _session.isPreparingSend,
                       backerColor: wallpaperBackerColor,
+                      acceptDesktopDrop: widget.acceptDesktopDrop,
                     ),
                   ],
                 ),
               ),
+              if (isDesktopTargetPlatform && widget.acceptDesktopDrop)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: ValueListenableBuilder<bool>(
+                      valueListenable: DesktopTransferService
+                          .instance
+                          .isDraggingFilesNotifier,
+                      builder: (overlayContext, isDragging, _) {
+                        final canAccept =
+                            isDragging &&
+                            (ModalRoute.of(overlayContext)?.isCurrent ??
+                                true) &&
+                            (_session.isConfigured ||
+                                PhoneLinkManager
+                                    .instance
+                                    .isRemoteExecutionActive);
+                        if (!canAccept) {
+                          return const SizedBox.shrink();
+                        }
+                        final l10n = AppLocalizations.of(overlayContext)!;
+                        final accent = AppColors.accent(overlayContext);
+                        return ColoredBox(
+                          color: accent.withValues(alpha: 0.08),
+                          child: Center(
+                            child: AppSurface(
+                              tier: AppSurfaceTier.elevated,
+                              radius: AppRadius.xl,
+                              showBorder: true,
+                              showShadow: true,
+                              borderWidth: 1.4,
+                              borderColorOverride: AppColors.accentBorder(
+                                overlayContext,
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 32,
+                                vertical: 24,
+                              ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    CupertinoIcons.cloud_upload,
+                                    size: 40,
+                                    color: accent,
+                                  ),
+                                  const SizedBox(height: 12),
+                                  Text(
+                                    l10n.dropFilesToAttachTitle,
+                                    style: AppTypography.headline(
+                                      overlayContext,
+                                    ).copyWith(
+                                      fontSize: 16.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    l10n.dropFilesToAttachSubtitle,
+                                    style: AppTypography.footnote(
+                                      overlayContext,
+                                    ).copyWith(fontSize: 13),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
             ],
           ),
         );

@@ -2141,5 +2141,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "dropFilesToAttachTitle": "Drop files to attach",
+  "dropFilesToAttachSubtitle": "Supports images, PDFs, documents, and code files"
 }

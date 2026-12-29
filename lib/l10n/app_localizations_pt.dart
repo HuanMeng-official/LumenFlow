@@ -3954,4 +3954,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String voiceModelIntegrityFailed(String name) {
     return 'Falha na verificação de integridade de \"$name\". O cache corrompido foi limpo; tente novamente ou altere a origem do download.';
   }
+
+  @override
+  String get dropFilesToAttachTitle => 'Solte arquivos para anexar';
+
+  @override
+  String get dropFilesToAttachSubtitle => 'Compatível com imagens, PDFs, documentos e arquivos de código';
 }

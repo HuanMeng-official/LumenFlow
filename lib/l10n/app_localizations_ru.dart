@@ -3954,4 +3954,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String voiceModelIntegrityFailed(String name) {
     return 'Проверка целостности модели «$name» не пройдена. Повреждённый кэш очищен; повторите попытку или смените источник загрузки.';
   }
+
+  @override
+  String get dropFilesToAttachTitle => 'Отпустите файлы, чтобы прикрепить';
+
+  @override
+  String get dropFilesToAttachSubtitle => 'Поддерживаются изображения, PDF, документы и файлы кода';
 }

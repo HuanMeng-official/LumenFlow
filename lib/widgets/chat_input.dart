@@ -4,9 +4,11 @@ import 'dart:io';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
+import 'package:path/path.dart' as p;
 
 import '../design_system/design_system.dart';
 import '../l10n/app_localizations.dart';
+import '../services/desktop_transfer_service.dart';
 import '../services/file_service.dart';
 import '../services/ai_service.dart';
 import '../services/voice/voice_input_service.dart';
@@ -36,6 +38,7 @@ class ChatInput extends StatefulWidget {
   final String currentModelName;
   final bool isGenerating;
   final Color? backerColor;
+  final bool acceptDesktopDrop;
 
   const ChatInput({
     super.key,
@@ -55,6 +58,7 @@ class ChatInput extends StatefulWidget {
     this.currentModelName = '',
     this.isGenerating = false,
     this.backerColor,
+    this.acceptDesktopDrop = true,
   });
 
   @override
@@ -72,7 +76,9 @@ class _ChatInputState extends State<ChatInput> {
   bool _canSend = false;
   bool _isFocused = false;
   bool _ownsVoiceRecording = false;
+  bool _isPasting = false;
   List<Attachment> _attachments = [];
+  StreamSubscription<List<String>>? _droppedFilesSub;
 
   @override
   void initState() {
@@ -81,6 +87,9 @@ class _ChatInputState extends State<ChatInput> {
     _controller.addListener(_onTextChanged);
     _focusNode.addListener(_onFocusChanged);
     _voiceInput.stateNotifier.addListener(_onVoiceStateChanged);
+    _droppedFilesSub = DesktopTransferService.instance.droppedFilesStream
+        .listen(_handleDroppedFiles);
+    HardwareKeyboard.instance.addHandler(_handleGlobalPasteKeyEvent);
   }
 
   void _onVoiceStateChanged() {
@@ -177,6 +186,125 @@ class _ChatInputState extends State<ChatInput> {
     }
   }
 
+  bool _isPasteShortcut(KeyEvent event) {
+    if (event.logicalKey != LogicalKeyboardKey.keyV) return false;
+    final keyboard = HardwareKeyboard.instance;
+    if (keyboard.isShiftPressed || keyboard.isAltPressed) return false;
+    return isAppleDesktopTargetPlatform
+        ? (keyboard.isMetaPressed && !keyboard.isControlPressed)
+        : (keyboard.isControlPressed && !keyboard.isMetaPressed);
+  }
+
+  bool _isChatRouteActive() {
+    if (!mounted || !widget.enabled || !widget.acceptDesktopDrop) {
+      return false;
+    }
+    return ModalRoute.of(context)?.isCurrent ?? true;
+  }
+
+  void _handleDroppedFiles(List<String> paths) {
+    if (!isDesktopTargetPlatform || !_isChatRouteActive() || paths.isEmpty) {
+      return;
+    }
+    unawaited(_attachFilePaths(paths));
+  }
+
+  bool _handleGlobalPasteKeyEvent(KeyEvent event) {
+    if (!isDesktopTargetPlatform || !_isChatRouteActive()) {
+      return false;
+    }
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return false;
+    }
+    if (!_isPasteShortcut(event)) {
+      return false;
+    }
+    // 输入框本身已获焦时由 _handleInputKeyEvent 处理，避免重复触发。
+    if (_focusNode.hasFocus) {
+      return false;
+    }
+    // 其他文本输入控件（例如侧栏搜索框）获焦时放行。
+    final primaryFocus = FocusManager.instance.primaryFocus;
+    final focusedContext = primaryFocus?.context;
+    if (focusedContext != null &&
+        (focusedContext.widget is EditableText ||
+            focusedContext.findAncestorWidgetOfExactType<EditableText>() !=
+                null)) {
+      return false;
+    }
+    if (event is KeyRepeatEvent) {
+      return true;
+    }
+    unawaited(_performUnfocusedClipboardAttachmentPaste());
+    return true;
+  }
+
+  Future<void> _performUnfocusedClipboardAttachmentPaste() async {
+    if (_isPasting || !_isChatRouteActive()) return;
+    _isPasting = true;
+    try {
+      final payload =
+          await DesktopTransferService.instance.readClipboardAttachments();
+      if (!mounted || payload == null || !payload.hasData) return;
+      if (payload.hasFiles) {
+        await _attachFilePaths(payload.filePaths);
+      } else if (payload.hasImage) {
+        await _attachClipboardImage(
+          payload.imageBytes!,
+          payload.imageExtension,
+        );
+      }
+    } finally {
+      _isPasting = false;
+    }
+  }
+
+  Future<void> _performSmartPaste() async {
+    if (_isPasting || !mounted || !widget.enabled) return;
+    _isPasting = true;
+    try {
+      if (isDesktopTargetPlatform) {
+        final payload =
+            await DesktopTransferService.instance.readClipboardAttachments();
+        if (!mounted) return;
+        if (payload != null && payload.hasData) {
+          if (payload.hasFiles) {
+            await _attachFilePaths(payload.filePaths);
+          } else if (payload.hasImage) {
+            await _attachClipboardImage(
+              payload.imageBytes!,
+              payload.imageExtension,
+            );
+          }
+          return;
+        }
+      }
+
+      final data = await Clipboard.getData(Clipboard.kTextPlain);
+      if (!mounted) return;
+      final pastedText = data?.text;
+      if (pastedText == null || pastedText.isEmpty) return;
+
+      final value = _controller.value;
+      final text = value.text;
+      final selection = value.selection;
+      final start = selection.isValid
+          ? selection.start.clamp(0, text.length)
+          : text.length;
+      final end = selection.isValid
+          ? selection.end.clamp(0, text.length)
+          : text.length;
+      final nextText = text.replaceRange(start, end, pastedText);
+      final nextOffset = start + pastedText.length;
+      _controller.value = TextEditingValue(
+        text: nextText,
+        selection: TextSelection.collapsed(offset: nextOffset),
+      );
+    } finally {
+      _isPasting = false;
+    }
+  }
+
   KeyEventResult _handleInputKeyEvent(FocusNode node, KeyEvent event) {
     if (!isDesktopTargetPlatform) {
       return KeyEventResult.ignored;
@@ -184,6 +312,14 @@ class _ChatInputState extends State<ChatInput> {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
+
+    if (_isPasteShortcut(event)) {
+      if (event is KeyDownEvent) {
+        unawaited(_performSmartPaste());
+      }
+      return KeyEventResult.handled;
+    }
+
     final isEnter =
         event.logicalKey == LogicalKeyboardKey.enter ||
         event.logicalKey == LogicalKeyboardKey.numpadEnter;
@@ -494,97 +630,223 @@ class _ChatInputState extends State<ChatInput> {
 
     try {
       final files = await FilePicker.pickFiles(type: FileType.any);
+      if (files.isEmpty) return;
 
-      if (files.isNotEmpty) {
-        int totalSize = _attachments.fold<int>(
-          0,
-          (sum, att) => sum + (att.fileSize ?? 0),
+      final entries = <({File file, String displayName})>[];
+      for (final platformFile in files) {
+        final rawPath = platformFile.path;
+        if (rawPath != null && rawPath.isNotEmpty) {
+          entries.add((file: File(rawPath), displayName: platformFile.name));
+        }
+      }
+      await _attachLocalFileEntries(entries);
+    } catch (e) {
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
+      if (l10n != null) {
+        _showErrorDialog(
+          l10n.selectFileFailed,
+          l10n.selectFileFailedMessage(
+            e.toString().replaceAll('Exception: ', ''),
+          ),
         );
-        final oversizedFiles = <String>[];
+      }
+    }
+  }
 
-        for (final platformFile in files) {
-          if (platformFile.path != null) {
-            final file = File(platformFile.path!);
-            if (await file.exists()) {
-              final stat = await file.stat();
-              totalSize += stat.size;
+  Future<void> _attachFilePaths(List<String> paths) async {
+    if (!widget.enabled || paths.isEmpty) return;
+    final entries = <({File file, String displayName})>[];
+    for (final rawPath in paths) {
+      final trimmed = rawPath.trim();
+      if (trimmed.isEmpty) continue;
+      final file = File(trimmed);
+      if (await file.exists()) {
+        entries.add((file: file, displayName: p.basename(trimmed)));
+      }
+    }
+    await _attachLocalFileEntries(entries);
+  }
 
-              if (stat.size > AIService.maxFileSizeForBase64) {
-                oversizedFiles.add(
-                  '${platformFile.name} (${_formatFileSize(stat.size)})',
-                );
-              }
-            }
-          }
-        }
+  Future<void> _attachLocalFileEntries(
+    List<({File file, String displayName})> entries,
+  ) async {
+    if (!mounted || !widget.enabled) return;
+    if (entries.isEmpty) {
+      final l10n = AppLocalizations.of(context);
+      if (l10n != null) {
+        _showErrorDialog(l10n.noValidFiles, l10n.noValidFilesMessage);
+      }
+      return;
+    }
 
-        if (totalSize > AIService.maxTotalAttachmentsSize) {
-          if (!mounted) return;
-          final l10n = AppLocalizations.of(context);
-          if (l10n != null) {
-            _showErrorDialog(
-              l10n.fileTooLarge,
-              l10n.fileTooLargeMessage(
-                _formatFileSize(totalSize),
-                _formatFileSize(AIService.maxTotalAttachmentsSize),
-              ),
+    try {
+      int totalSize = _attachments.fold<int>(
+        0,
+        (sum, att) => sum + (att.fileSize ?? 0),
+      );
+      final oversizedFiles = <String>[];
+      final validEntries = <({File file, String displayName})>[];
+
+      for (final entry in entries) {
+        if (await entry.file.exists()) {
+          final stat = await entry.file.stat();
+          if (stat.type != FileSystemEntityType.file) continue;
+          validEntries.add(entry);
+          totalSize += stat.size;
+
+          if (stat.size > AIService.maxFileSizeForBase64) {
+            oversizedFiles.add(
+              '${entry.displayName} (${_formatFileSize(stat.size)})',
             );
-          }
-          return;
-        }
-
-        if (oversizedFiles.isNotEmpty) {
-          if (!mounted) return;
-          final l10n = AppLocalizations.of(context);
-          if (l10n != null) {
-            final proceed = await _showWarningDialog(
-              l10n.fileTooLargeWarning,
-              l10n.fileTooLargeWarningMessage(
-                _formatFileSize(AIService.maxFileSizeForBase64),
-                oversizedFiles.join('\n'),
-              ),
-            );
-            if (!proceed) {
-              return;
-            }
-          }
-        }
-
-        final attachments = <Attachment>[];
-
-        for (final platformFile in files) {
-          if (platformFile.path != null) {
-            final file = File(platformFile.path!);
-            try {
-              final attachment = await _fileService.saveFileAndCreateAttachment(
-                file,
-                displayName: platformFile.name,
-              );
-              if (attachment != null) {
-                attachments.add(attachment);
-              }
-            } catch (_) {
-              // Skip files that cannot be saved.
-            }
-          }
-        }
-
-        if (!mounted) return;
-        if (attachments.isNotEmpty) {
-          final newAttachments = List<Attachment>.from(_attachments)
-            ..addAll(attachments);
-          _updateAttachments(newAttachments);
-
-          if (widget.onAttachmentsSelected != null) {
-            widget.onAttachmentsSelected!(attachments);
-          }
-        } else {
-          final l10n = AppLocalizations.of(context);
-          if (l10n != null) {
-            _showErrorDialog(l10n.noValidFiles, l10n.noValidFilesMessage);
           }
         }
       }
+
+      if (validEntries.isEmpty) {
+        if (!mounted) return;
+        final l10n = AppLocalizations.of(context);
+        if (l10n != null) {
+          _showErrorDialog(l10n.noValidFiles, l10n.noValidFilesMessage);
+        }
+        return;
+      }
+
+      if (totalSize > AIService.maxTotalAttachmentsSize) {
+        if (!mounted) return;
+        final l10n = AppLocalizations.of(context);
+        if (l10n != null) {
+          _showErrorDialog(
+            l10n.fileTooLarge,
+            l10n.fileTooLargeMessage(
+              _formatFileSize(totalSize),
+              _formatFileSize(AIService.maxTotalAttachmentsSize),
+            ),
+          );
+        }
+        return;
+      }
+
+      if (oversizedFiles.isNotEmpty) {
+        if (!mounted) return;
+        final l10n = AppLocalizations.of(context);
+        if (l10n != null) {
+          final proceed = await _showWarningDialog(
+            l10n.fileTooLargeWarning,
+            l10n.fileTooLargeWarningMessage(
+              _formatFileSize(AIService.maxFileSizeForBase64),
+              oversizedFiles.join('\n'),
+            ),
+          );
+          if (!proceed) {
+            return;
+          }
+        }
+      }
+
+      final attachments = <Attachment>[];
+      for (final entry in validEntries) {
+        try {
+          final attachment = await _fileService.saveFileAndCreateAttachment(
+            entry.file,
+            displayName: entry.displayName,
+          );
+          if (attachment != null) {
+            attachments.add(attachment);
+          }
+        } catch (_) {
+          // Skip files that cannot be saved.
+        }
+      }
+
+      if (!mounted) return;
+      if (attachments.isNotEmpty) {
+        final newAttachments = List<Attachment>.from(_attachments)
+          ..addAll(attachments);
+        _updateAttachments(newAttachments);
+        widget.onAttachmentsSelected?.call(attachments);
+        _focusNode.requestFocus();
+      } else {
+        final l10n = AppLocalizations.of(context);
+        if (l10n != null) {
+          _showErrorDialog(l10n.noValidFiles, l10n.noValidFilesMessage);
+        }
+      }
+    } catch (e) {
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
+      if (l10n != null) {
+        _showErrorDialog(
+          l10n.selectFileFailed,
+          l10n.selectFileFailedMessage(
+            e.toString().replaceAll('Exception: ', ''),
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _attachClipboardImage(
+    Uint8List imageBytes,
+    String extension,
+  ) async {
+    if (!mounted || !widget.enabled || imageBytes.isEmpty) return;
+
+    try {
+      final totalSize =
+          _attachments.fold<int>(0, (sum, att) => sum + (att.fileSize ?? 0)) +
+          imageBytes.length;
+
+      if (totalSize > AIService.maxTotalAttachmentsSize) {
+        final l10n = AppLocalizations.of(context);
+        if (l10n != null) {
+          _showErrorDialog(
+            l10n.fileTooLarge,
+            l10n.fileTooLargeMessage(
+              _formatFileSize(totalSize),
+              _formatFileSize(AIService.maxTotalAttachmentsSize),
+            ),
+          );
+        }
+        return;
+      }
+
+      final safeExt = extension.replaceAll(RegExp(r'[^a-zA-Z0-9]'), '');
+      final resolvedExt = safeExt.isEmpty ? 'png' : safeExt.toLowerCase();
+      final now = DateTime.now();
+      String two(int v) => v.toString().padLeft(2, '0');
+      final fileName =
+          'clipboard_${now.year}${two(now.month)}${two(now.day)}_'
+          '${two(now.hour)}${two(now.minute)}${two(now.second)}.$resolvedExt';
+
+      if (imageBytes.length > AIService.maxFileSizeForBase64) {
+        final l10n = AppLocalizations.of(context);
+        if (l10n != null) {
+          final proceed = await _showWarningDialog(
+            l10n.fileTooLargeWarning,
+            l10n.fileTooLargeWarningMessage(
+              _formatFileSize(AIService.maxFileSizeForBase64),
+              '$fileName (${_formatFileSize(imageBytes.length)})',
+            ),
+          );
+          if (!proceed || !mounted) return;
+        }
+      }
+
+      final savedPath = await _fileService.saveAttachmentBytes(
+        imageBytes,
+        fileName,
+      );
+      final attachment = await _fileService.createAttachmentFromFile(
+        File(savedPath),
+        displayName: fileName,
+      );
+      if (!mounted) return;
+      final newAttachments = List<Attachment>.from(_attachments)
+        ..add(attachment);
+      _updateAttachments(newAttachments);
+      widget.onAttachmentsSelected?.call(<Attachment>[attachment]);
+      _focusNode.requestFocus();
     } catch (e) {
       if (!mounted) return;
       final l10n = AppLocalizations.of(context);
@@ -735,6 +997,33 @@ class _ChatInputState extends State<ChatInput> {
                           color: AppColors.label(context),
                         ),
                         cursorColor: accent,
+                        contextMenuBuilder: isDesktopTargetPlatform
+                            ? (ctx, editableTextState) {
+                                final items = editableTextState
+                                    .contextMenuButtonItems
+                                    .map(
+                                      (item) =>
+                                          item.type ==
+                                              ContextMenuButtonType.paste
+                                          ? ContextMenuButtonItem(
+                                              onPressed: () {
+                                                editableTextState.hideToolbar();
+                                                unawaited(_performSmartPaste());
+                                              },
+                                              label: item.label,
+                                              type: item.type,
+                                            )
+                                          : item,
+                                    )
+                                    .toList(growable: false);
+                                return CupertinoAdaptiveTextSelectionToolbar
+                                    .buttonItems(
+                                  anchors:
+                                      editableTextState.contextMenuAnchors,
+                                  buttonItems: items,
+                                );
+                              }
+                            : null,
                       ),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(10, 0, 10, 9),
@@ -1130,6 +1419,8 @@ class _ChatInputState extends State<ChatInput> {
 
   @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_handleGlobalPasteKeyEvent);
+    _droppedFilesSub?.cancel();
     _voiceInput.stateNotifier.removeListener(_onVoiceStateChanged);
     if (_ownsVoiceRecording && _voiceInput.state.isRecording) {
       _voiceInput.cancelRecording();

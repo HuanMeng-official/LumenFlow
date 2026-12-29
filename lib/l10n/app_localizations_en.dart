@@ -3954,4 +3954,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String voiceModelIntegrityFailed(String name) {
     return 'Model integrity check failed for \"$name\". Corrupted cache has been cleared; please retry or switch download source.';
   }
+
+  @override
+  String get dropFilesToAttachTitle => 'Drop files to attach';
+
+  @override
+  String get dropFilesToAttachSubtitle => 'Supports images, PDFs, documents, and code files';
 }
