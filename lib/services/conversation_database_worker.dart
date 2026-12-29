@@ -428,6 +428,9 @@ class _ConversationDbEngine {
         return _remapAttachmentPaths(args[0] as String);
       case 'remap_preview_paths':
         return _remapComputerUsePreviewPaths(args[0] as String);
+      case 'rebuild_fts_indexes':
+        _rebuildFtsIndexes();
+        return null;
       case 'get_global_memory_count':
         return _openDb
                 .select('SELECT COUNT(*) as count FROM global_memories')
@@ -1592,8 +1595,53 @@ class _ConversationDbEngine {
     }
   }
 
-  void _deleteConversation(String conversationId) {
-    final db = _openDb;
+  void _rebuildFtsIndexes([Database? targetDb]) {
+    final db = targetDb ?? _openDb;
+    try {
+      final existingTables = db
+          .select(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('conversations_fts', 'messages_fts')",
+          )
+          .map((row) => row['name'] as String)
+          .toSet();
+      if (!existingTables.contains('conversations_fts') &&
+          !existingTables.contains('messages_fts')) {
+        return;
+      }
+      db.execute('BEGIN IMMEDIATE TRANSACTION');
+      try {
+        if (existingTables.contains('conversations_fts')) {
+          db.execute(
+            "INSERT INTO conversations_fts(conversations_fts) VALUES('rebuild')",
+          );
+        }
+        if (existingTables.contains('messages_fts')) {
+          db.execute(
+            "INSERT INTO messages_fts(messages_fts) VALUES('rebuild')",
+          );
+        }
+        db.execute('COMMIT');
+      } catch (_) {
+        _tryRollback(db);
+        rethrow;
+      }
+    } catch (_) {
+      // 若底层 SQLite 不支持 FTS5，跳过重建并维持 LIKE 回退检索。
+    }
+  }
+
+  void _dropFtsTriggers(Database db) {
+    for (final name in kLumenFlowFts5Triggers.keys) {
+      try {
+        db.execute('DROP TRIGGER IF EXISTS $name');
+      } catch (_) {
+        // 忽略单个触发器清理失败。
+      }
+    }
+    _fts5Enabled = false;
+  }
+
+  void _executeDeleteConversationTx(Database db, String conversationId) {
     db.execute('BEGIN IMMEDIATE TRANSACTION');
     try {
       db.execute(
@@ -1617,6 +1665,31 @@ class _ConversationDbEngine {
       db.execute('COMMIT');
     } catch (_) {
       _tryRollback(db);
+      rethrow;
+    }
+  }
+
+  void _deleteConversation(String conversationId) {
+    final db = _openDb;
+    try {
+      _executeDeleteConversationTx(db, conversationId);
+    } on SqliteException catch (error) {
+      final msg = error.message.toLowerCase();
+      if (msg.contains('unsafe use of virtual table')) {
+        // 旧版系统 SQLite 在 trusted_schema = OFF 下禁止触发器写 FTS5 虚表：降级移除触发器后重试删除。
+        _dropFtsTriggers(db);
+        _executeDeleteConversationTx(db, conversationId);
+        return;
+      }
+      if (msg.contains('malformed') ||
+          msg.contains('corrupt') ||
+          msg.contains('vtab') ||
+          msg.contains('fts')) {
+        // 跨设备恢复或历史库 FTS5 索引漂移时自动重建 FTS5 索引并重试删除。
+        _rebuildFtsIndexes(db);
+        _executeDeleteConversationTx(db, conversationId);
+        return;
+      }
       rethrow;
     }
   }
@@ -2057,6 +2130,17 @@ class _ConversationDbEngine {
     final snapshotFile = File(p.join(tempDir.path, 'conversations.db'));
     try {
       db.execute('VACUUM INTO ?', [snapshotFile.path]);
+      // VACUUM INTO 可能压缩无 INTEGER PRIMARY KEY 表的隐式 rowid；立即在快照库内重建 FTS5 保持对齐。
+      Database? snapDb;
+      try {
+        snapDb = sqlite3.open(snapshotFile.path);
+        snapDb.execute('PRAGMA journal_mode = DELETE');
+        _rebuildFtsIndexes(snapDb);
+      } catch (_) {
+        // 忽略快照 FTS5 重建异常，恢复端还会再次执行 rebuildFtsIndexes。
+      } finally {
+        snapDb?.close();
+      }
       final bytes = snapshotFile.readAsBytesSync();
       return TransferableTypedData.fromList(<Uint8List>[bytes]);
     } finally {

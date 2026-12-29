@@ -31,6 +31,7 @@ class PresetUiActions {
   }) async {
     if (!context.mounted) return;
     final l10n = AppLocalizations.of(context)!;
+    final rootNav = Navigator.of(context, rootNavigator: true);
     await showAppAlertDialog<void>(
       context: context,
       title: title,
@@ -39,7 +40,7 @@ class PresetUiActions {
         AppDialogAction(
           label: l10n.ok,
           isDefault: true,
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => rootNav.pop(),
         ),
       ],
     );
@@ -339,6 +340,7 @@ class PresetUiActions {
     PromptPreset preset,
   ) async {
     final l10n = AppLocalizations.of(context)!;
+    final rootNav = Navigator.of(context, rootNavigator: true);
     final confirmed = await showAppAlertDialog<bool>(
       context: context,
       title: l10n.deletePresetDialogTitle,
@@ -346,12 +348,12 @@ class PresetUiActions {
       actions: [
         AppDialogAction(
           label: l10n.cancel,
-          onPressed: () => Navigator.pop(context, false),
+          onPressed: () => rootNav.pop(false),
         ),
         AppDialogAction(
           label: l10n.delete,
           isDestructive: true,
-          onPressed: () => Navigator.pop(context, true),
+          onPressed: () => rootNav.pop(true),
         ),
       ],
     );

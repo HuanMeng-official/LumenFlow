@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter/painting.dart' show PaintingBinding;
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
@@ -118,6 +119,9 @@ class FullBackupService {
   final Future<void> Function() _onPresetsReload;
 
   static Future<void> _operationTail = Future<void>.value();
+
+  /// 整库恢复完成版本号：供移动端/桌面端外壳监听并立即刷新会话列表与当前聊天状态。
+  static final ValueNotifier<int> restoreRevision = ValueNotifier<int>(0);
 
   static Future<T> _serialized<T>(Future<T> Function() action) {
     final completer = Completer<T>();
@@ -383,8 +387,9 @@ class FullBackupService {
           }
         });
 
-        // 重新打开数据库（自动触发 Schema 迁移）并重映射跨设备附件与 Computer Use 预览路径。
+        // 重新打开数据库（自动触发 Schema 迁移）、重建 FTS5 索引并重映射跨设备附件与预览路径。
         await _database.ensureReady();
+        await _database.rebuildFtsIndexes();
         final attachmentsDirPath = p.join(appDataDir.path, 'attachments');
         await _database.remapAttachmentPaths(attachmentsDirPath);
         final previewsDirPath = p.join(appDataDir.path, 'computer_use_previews');
@@ -467,6 +472,7 @@ class FullBackupService {
       // 清空内存缓存与 Flutter 图像缓存，避免恢复同名头像/背景文件后继续命中旧纹理。
       _conversationService.clearCache();
       _evictFlutterImageCache();
+      restoreRevision.value++;
       try {
         await _onPresetsReload();
       } catch (_) {

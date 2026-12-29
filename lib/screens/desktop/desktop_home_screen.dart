@@ -63,8 +63,22 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
     _presetRepository.addListener(_onPresetsChanged);
     _presetRepository.ensureLoaded();
     UserService.profileNotifier.addListener(_onUserProfileChanged);
+    FullBackupService.restoreRevision.addListener(_onFullBackupRestored);
     _loadUserProfile();
     unawaited(_initPhoneLink());
+  }
+
+  void _onFullBackupRestored() {
+    if (!mounted) return;
+    unawaited(
+      _onIncomingFullSync(
+        const FullBackupRestoreResult(
+          conversationCount: 0,
+          globalMemoryCount: 0,
+          restoredFileCount: 0,
+        ),
+      ),
+    );
   }
 
   Future<void> _initPhoneLink() async {
@@ -135,7 +149,7 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
       _userProfile = profile;
       _sidebarRefreshToken++;
     });
-    await _handleConversationSelected(null);
+    await _handleConversationSelected(null, forceReload: true);
   }
 
   @override
@@ -146,6 +160,7 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
     _sidebarController.dispose();
     _presetRepository.removeListener(_onPresetsChanged);
     UserService.profileNotifier.removeListener(_onUserProfileChanged);
+    FullBackupService.restoreRevision.removeListener(_onFullBackupRestored);
     super.dispose();
   }
 
@@ -214,18 +229,29 @@ class _DesktopHomeScreenState extends State<DesktopHomeScreen>
     await _chatController.clearCurrentConversation(onlyIfId: conversationId);
   }
 
-  Future<void> _handleConversationSelected(String? conversationId) async {
+  Future<void> _handleConversationSelected(
+    String? conversationId, {
+    bool forceReload = false,
+  }) async {
     if (conversationId != null) {
-      await _chatController.openConversation(conversationId);
+      await _chatController.openConversation(
+        conversationId,
+        forceReload: forceReload,
+      );
       return;
     }
 
-    final conversations = await _conversationService.loadConversations();
+    final conversations = await _conversationService.loadConversations(
+      forceReload: forceReload,
+    );
     final nextConversation = mostRecentlyUpdatedConversation(conversations);
     if (nextConversation == null) {
       await _chatController.clearCurrentConversation();
     } else {
-      await _chatController.openConversation(nextConversation.id);
+      await _chatController.openConversation(
+        nextConversation.id,
+        forceReload: forceReload,
+      );
     }
   }
 

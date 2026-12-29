@@ -55,7 +55,14 @@ class _MobileHomeShellState extends State<MobileHomeShell>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    FullBackupService.restoreRevision.addListener(_onFullBackupRestored);
     unawaited(_initPhoneLink());
+  }
+
+  void _onFullBackupRestored() {
+    if (!mounted) return;
+    _conversationService.clearCache();
+    _refreshConversations();
   }
 
   @override
@@ -136,6 +143,7 @@ class _MobileHomeShellState extends State<MobileHomeShell>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    FullBackupService.restoreRevision.removeListener(_onFullBackupRestored);
     _handoffSub?.cancel();
     _liveSyncSub?.cancel();
     _syncSub?.cancel();

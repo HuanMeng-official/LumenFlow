@@ -1093,6 +1093,7 @@ class _PresetDetailPageState extends State<PresetDetailPage> {
 
   Future<void> _showMoreMenu() async {
     final l10n = AppLocalizations.of(context)!;
+    final rootNav = Navigator.of(context, rootNavigator: true);
     await showAppActionSheet<void>(
       context: context,
       actions: [
@@ -1100,7 +1101,7 @@ class _PresetDetailPageState extends State<PresetDetailPage> {
           AppActionSheetAction(
             label: l10n.editPreset,
             onPressed: () {
-              Navigator.pop(context);
+              rootNav.pop();
               widget.onEdit!(context, _preset);
             },
           ),
@@ -1108,7 +1109,7 @@ class _PresetDetailPageState extends State<PresetDetailPage> {
           AppActionSheetAction(
             label: l10n.presetDuplicate,
             onPressed: () {
-              Navigator.pop(context);
+              rootNav.pop();
               widget.onDuplicate!(context, _preset);
             },
           ),
@@ -1116,7 +1117,7 @@ class _PresetDetailPageState extends State<PresetDetailPage> {
           AppActionSheetAction(
             label: l10n.presetExport,
             onPressed: () {
-              Navigator.pop(context);
+              rootNav.pop();
               widget.onExport!(context, _preset);
             },
           ),
@@ -1125,7 +1126,7 @@ class _PresetDetailPageState extends State<PresetDetailPage> {
             label: l10n.delete,
             isDestructive: true,
             onPressed: () async {
-              Navigator.pop(context);
+              rootNav.pop();
               final deleted = await widget.onDelete!(context, _preset);
               if (deleted && mounted) {
                 Navigator.of(context).pop();

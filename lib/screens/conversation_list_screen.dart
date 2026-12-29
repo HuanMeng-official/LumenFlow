@@ -123,11 +123,11 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
     super.dispose();
   }
 
-  Future<void> _loadConversations() async {
+  Future<void> _loadConversations({bool forceReload = false}) async {
     final generation = ++_loadGeneration;
     final query = _searchQuery.trim();
     final conversations = query.isEmpty
-        ? await _conversationService.loadConversations()
+        ? await _conversationService.loadConversations(forceReload: forceReload)
         : await _conversationService.searchConversations(query);
     final currentId = await _conversationService.getCurrentConversationId();
 
@@ -200,6 +200,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
 
       Future<bool> confirmPresetImport(String name) async {
         if (!mounted) return false;
+        final rootNav = Navigator.of(context, rootNavigator: true);
         final confirmed = await showAppAlertDialog<bool>(
           context: context,
           title: l10n.importPresetSnapshotTitle,
@@ -207,12 +208,12 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
           actions: [
             AppDialogAction(
               label: l10n.cancel,
-              onPressed: () => Navigator.pop(context, false),
+              onPressed: () => rootNav.pop(false),
             ),
             AppDialogAction(
               label: l10n.importButton,
               isDefault: true,
-              onPressed: () => Navigator.pop(context, true),
+              onPressed: () => rootNav.pop(true),
             ),
           ],
         );
@@ -244,6 +245,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
       await _loadConversations();
 
       if (!mounted) return;
+      final rootNav = Navigator.of(context, rootNavigator: true);
       await showAppAlertDialog<void>(
         context: context,
         title: l10n.importSuccess,
@@ -252,12 +254,13 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
           AppDialogAction(
             label: l10n.ok,
             isDefault: true,
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => rootNav.pop(),
           ),
         ],
       );
     } catch (e) {
       if (!mounted) return;
+      final rootNav = Navigator.of(context, rootNavigator: true);
       await showAppAlertDialog<void>(
         context: context,
         title: l10n.conversationImportFailed,
@@ -266,7 +269,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
           AppDialogAction(
             label: l10n.ok,
             isDefault: true,
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => rootNav.pop(),
           ),
         ],
       );
@@ -303,6 +306,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
 
   Future<void> _deleteConversation(Conversation conversation) async {
     final l10n = AppLocalizations.of(context)!;
+    final rootNav = Navigator.of(context, rootNavigator: true);
     final confirmed = await showAppAlertDialog<bool>(
       context: context,
       title: l10n.deleteConversation,
@@ -310,12 +314,12 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
       actions: [
         AppDialogAction(
           label: l10n.cancel,
-          onPressed: () => Navigator.pop(context, false),
+          onPressed: () => rootNav.pop(false),
         ),
         AppDialogAction(
           label: l10n.delete,
           isDestructive: true,
-          onPressed: () => Navigator.pop(context, true),
+          onPressed: () => rootNav.pop(true),
         ),
       ],
     );
@@ -323,11 +327,23 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
     final activeId = widget.selectedConversationId ?? _currentConversationId;
     final wasCurrent =
         conversation.id == activeId || conversation.id == _currentConversationId;
-    // 删库前先通知宿主：若聊天区正在展示该会话，立即中止流式生成并清空界面，避免旧流向已删会话回写。
-    await widget.onBeforeDeleteConversation?.call(conversation.id);
-    await _conversationService.deleteConversation(conversation.id);
+    try {
+      // 删库前先通知宿主：若聊天区正在展示该会话，立即中止流式生成并清空界面，避免旧流向已删会话回写。
+      await widget.onBeforeDeleteConversation?.call(conversation.id);
+      await _conversationService.deleteConversation(conversation.id);
+    } catch (e) {
+      debugPrint('删除对话失败 (${conversation.id}): $e');
+      if (mounted) {
+        showAppToast(
+          context,
+          message: e.toString(),
+          tone: AppToastTone.error,
+        );
+      }
+      return;
+    }
     if (!mounted) return;
-    await _loadConversations();
+    await _loadConversations(forceReload: true);
     if (!mounted) return;
     if (wasCurrent) {
       // 删库完成后再通知宿主切换到剩余最近对话，或保持右侧空白态。
@@ -350,6 +366,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
     );
 
     try {
+      final rootNav = Navigator.of(context, rootNavigator: true);
       final saved = await showAppAlertDialog<bool>(
         context: context,
         title: l10n.editConversationTitle,
@@ -357,17 +374,17 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
           controller: controller,
           autofocus: true,
           placeholder: l10n.enterConversationTitle,
-          onSubmitted: (_) => Navigator.pop(context, true),
+          onSubmitted: (_) => rootNav.pop(true),
         ),
         actions: [
           AppDialogAction(
             label: l10n.cancel,
-            onPressed: () => Navigator.pop(context, false),
+            onPressed: () => rootNav.pop(false),
           ),
           AppDialogAction(
             label: l10n.save,
             isDefault: true,
-            onPressed: () => Navigator.pop(context, true),
+            onPressed: () => rootNav.pop(true),
           ),
         ],
       );
@@ -1091,6 +1108,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
 
     final primaryColor = AppColors.accent(context);
     final destructiveColor = AppColors.red(context);
+    final rootNav = Navigator.of(context, rootNavigator: true);
     showAppActionSheet<void>(
       context: context,
       title: conversation.title,
@@ -1105,7 +1123,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
             ],
           ),
           onPressed: () {
-            Navigator.pop(context);
+            rootNav.pop();
             _editConversationTitle(conversation);
           },
         ),
@@ -1129,7 +1147,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
             ],
           ),
           onPressed: () {
-            Navigator.pop(context);
+            rootNav.pop();
             _togglePinned(conversation);
           },
         ),
@@ -1147,7 +1165,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
             ],
           ),
           onPressed: () {
-            Navigator.pop(context);
+            rootNav.pop();
             _showExportFormatDialog(conversation);
           },
         ),
@@ -1166,7 +1184,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
             ],
           ),
           onPressed: () {
-            Navigator.pop(context);
+            rootNav.pop();
             _deleteConversation(conversation);
           },
         ),
@@ -1177,9 +1195,10 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
 
   void _showExportFormatDialog(Conversation conversation) {
     final l10n = AppLocalizations.of(context)!;
+    final rootNav = Navigator.of(context, rootNavigator: true);
     var includePresetCard = false;
     void export(String format) {
-      Navigator.pop(context);
+      rootNav.pop();
       _exportConversation(
         conversation,
         format,
@@ -1324,6 +1343,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
           content = l10n.exportLocation(locationName, filePath);
         }
 
+        final rootNav = Navigator.of(context, rootNavigator: true);
         await showAppAlertDialog<void>(
           context: context,
           title: l10n.exportConversationSuccess,
@@ -1332,13 +1352,14 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
             AppDialogAction(
               label: l10n.ok,
               isDefault: true,
-              onPressed: () => Navigator.pop(context),
+              onPressed: () => rootNav.pop(),
             ),
           ],
         );
       }
     } catch (e) {
       if (mounted) {
+        final rootNav = Navigator.of(context, rootNavigator: true);
         await showAppAlertDialog<void>(
           context: context,
           title: l10n.exportConversationFailed,
@@ -1347,7 +1368,7 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
             AppDialogAction(
               label: l10n.ok,
               isDefault: true,
-              onPressed: () => Navigator.pop(context),
+              onPressed: () => rootNav.pop(),
             ),
           ],
         );

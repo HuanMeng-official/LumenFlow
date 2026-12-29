@@ -121,6 +121,7 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
 
   Future<void> _showMobilePlusMenu(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
+    final rootNav = Navigator.of(context, rootNavigator: true);
     final action = await showAppActionSheet<String>(
       context: context,
       title: l10n.characters,
@@ -128,11 +129,11 @@ class _PresetManagementScreenState extends State<PresetManagementScreen> {
         AppActionSheetAction(
           label: l10n.studioCreateCharacterCard,
           isDefault: true,
-          onPressed: () => Navigator.pop(context, 'create'),
+          onPressed: () => rootNav.pop('create'),
         ),
         AppActionSheetAction(
           label: l10n.studioImportCharacterCard,
-          onPressed: () => Navigator.pop(context, 'import'),
+          onPressed: () => rootNav.pop('import'),
         ),
       ],
       cancelLabel: l10n.cancel,

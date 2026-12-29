@@ -903,6 +903,13 @@ class ConversationDatabase {
     });
   }
 
+  /// 重建 FTS5 全文检索索引（用于整库恢复后对齐外部内容表的 rowid）。
+  Future<void> rebuildFtsIndexes() {
+    return _synchronized(() async {
+      await _invoke<void>('rebuild_fts_indexes');
+    });
+  }
+
   /// 整库恢复后，将 attachments.file_path 中来自源设备的绝对路径重映射为当前设备的附件目录路径。
   Future<int> remapAttachmentPaths(String targetAttachmentsDirPath) {
     return _synchronized(() async {
