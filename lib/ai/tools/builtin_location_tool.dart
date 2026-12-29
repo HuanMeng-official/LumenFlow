@@ -38,7 +38,7 @@ class BuiltInLocationTool implements CancellableToolExecutor {
     this.client,
     this.directIpClient,
     DeviceLocationService? deviceLocationService,
-    this.timeout = const Duration(seconds: 6),
+    this.timeout = const Duration(seconds: 12),
     this.currentLocationCacheTtl = const Duration(minutes: 5),
     this.geocodeCacheTtl = const Duration(hours: 24),
     DateTime Function()? clock,
@@ -615,42 +615,96 @@ class BuiltInLocationTool implements CancellableToolExecutor {
     final effectiveClient = client ?? http.Client();
     final ownsClient = client == null;
     try {
-      final uri = Uri.https(
-        'nominatim.openstreetmap.org',
-        '/reverse',
-        <String, String>{
-          'lat': roundedLat.toString(),
-          'lon': roundedLon.toString(),
-          'format': 'jsonv2',
-          'addressdetails': '1',
-          'accept-language': language,
-        },
-      );
-      final jsonMap = await _getJsonObject(
-        httpClient: effectiveClient,
-        uri: uri,
-        cancellationToken: cancellationToken,
-      );
-      final parsed = _parseNominatimItem(jsonMap);
-      if (parsed == null) {
-        throw const AIError(
-          type: AIErrorType.invalidResponse,
-          message: 'Reverse geocoding returned no place information.',
-        );
+      // 逆地理编码三源自动回退：BigDataCloud（CDN 免 Key）→ OSM Nominatim → Photon (Komoot)
+      final providers = <({
+        String name,
+        Uri uri,
+        Map<String, Object?>? Function(Object? decoded) parser,
+      })>[
+        (
+          name: 'bigdatacloud',
+          uri: Uri.https(
+            'api.bigdatacloud.net',
+            '/data/reverse-geocode-client',
+            <String, String>{
+              'latitude': roundedLat.toString(),
+              'longitude': roundedLon.toString(),
+              'localityLanguage': language,
+            },
+          ),
+          parser: (decoded) =>
+              decoded is Map ? _parseBigDataCloudItem(decoded) : null,
+        ),
+        (
+          name: 'osm_nominatim',
+          uri: Uri.https(
+            'nominatim.openstreetmap.org',
+            '/reverse',
+            <String, String>{
+              'lat': roundedLat.toString(),
+              'lon': roundedLon.toString(),
+              'format': 'jsonv2',
+              'addressdetails': '1',
+              'accept-language': language,
+            },
+          ),
+          parser: (decoded) =>
+              decoded is Map ? _parseNominatimItem(decoded) : null,
+        ),
+        (
+          name: 'photon_komoot',
+          uri: Uri.https(
+            'photon.komoot.io',
+            '/reverse',
+            <String, String>{
+              'lat': roundedLat.toString(),
+              'lon': roundedLon.toString(),
+            },
+          ),
+          parser: (decoded) =>
+              decoded is Map ? _parsePhotonReverseItem(decoded) : null,
+        ),
+      ];
+
+      final errors = <String>[];
+      for (final provider in providers) {
+        cancellationToken?.throwIfCancelled();
+        try {
+          final decoded = await _getJsonAny(
+            httpClient: effectiveClient,
+            uri: provider.uri,
+            cancellationToken: cancellationToken,
+          );
+          final parsed = provider.parser(decoded);
+          if (parsed != null) {
+            final payload = <String, Object?>{
+              'action': 'reverse',
+              'provider': provider.name,
+              ...parsed,
+              'latitude': roundedLat,
+              'longitude': roundedLon,
+              'cached': false,
+            };
+            _reverseCache[cacheKey] = _CachedLocationEntry(
+              payload: payload,
+              fetchedAt: _clock(),
+            );
+            return payload;
+          }
+          errors.add('${provider.name}: empty result');
+        } on AIError catch (e) {
+          if (e.type == AIErrorType.cancelled) rethrow;
+          errors.add('${provider.name}: ${e.message}');
+        } catch (e) {
+          errors.add('${provider.name}: $e');
+        }
       }
-      final payload = <String, Object?>{
-        'action': 'reverse',
-        'provider': 'osm_nominatim',
-        ...parsed,
-        'latitude': roundedLat,
-        'longitude': roundedLon,
-        'cached': false,
-      };
-      _reverseCache[cacheKey] = _CachedLocationEntry(
-        payload: payload,
-        fetchedAt: _clock(),
+
+      throw AIError(
+        type: AIErrorType.network,
+        message:
+            'Reverse geocoding failed across all providers (${errors.join('; ')})',
       );
-      return payload;
     } finally {
       if (ownsClient) {
         effectiveClient.close();
@@ -724,6 +778,69 @@ class BuiltInLocationTool implements CancellableToolExecutor {
       'country_code': ?countryCode,
       'latitude': _roundCoord(lat),
       'longitude': _roundCoord(lon),
+      'display_name': ?displayName,
+    };
+  }
+
+  static Map<String, Object?>? _parseBigDataCloudItem(
+    Map<dynamic, dynamic> raw,
+  ) {
+    final city = _nonEmptyString(raw['city']) ?? _nonEmptyString(raw['locality']);
+    final district = _nonEmptyString(raw['locality']);
+    final region = _nonEmptyString(raw['principalSubdivision']);
+    final country = _nonEmptyString(raw['countryName']);
+    final countryCode = _nonEmptyString(raw['countryCode'])?.toUpperCase();
+    if (city == null && region == null && country == null) {
+      return null;
+    }
+    final displayName = _joinPlaceParts([
+      if (district != null && district != city) district,
+      city,
+      region,
+      country,
+    ]);
+    final name = city ?? region ?? country;
+    return <String, Object?>{
+      'name': ?name,
+      'city': ?city,
+      if (district != null && district != city) 'district': district,
+      'region': ?region,
+      'country': ?country,
+      'country_code': ?countryCode,
+      'display_name': ?displayName,
+    };
+  }
+
+  static Map<String, Object?>? _parsePhotonReverseItem(
+    Map<dynamic, dynamic> raw,
+  ) {
+    final features = raw['features'];
+    if (features is! List || features.isEmpty) return null;
+    final first = features.first;
+    if (first is! Map) return null;
+    final props = first['properties'];
+    if (props is! Map) return null;
+
+    final city =
+        _nonEmptyString(props['city']) ??
+        _nonEmptyString(props['county']) ??
+        _nonEmptyString(props['locality']);
+    final district = _nonEmptyString(props['district']);
+    final region = _nonEmptyString(props['state']);
+    final country = _nonEmptyString(props['country']);
+    final countryCode = _nonEmptyString(props['countrycode'])?.toUpperCase();
+    final name = _nonEmptyString(props['name']) ?? city ?? region ?? country;
+    if (city == null && region == null && country == null && name == null) {
+      return null;
+    }
+    final displayName = _joinPlaceParts([district, city, region, country]);
+    return <String, Object?>{
+      'name': ?name,
+      'city': ?city,
+      'district': ?district,
+      'region': ?region,
+      'country': ?country,
+      'country_code': ?countryCode,
       'display_name': ?displayName,
     };
   }
@@ -850,6 +967,10 @@ class BuiltInLocationTool implements CancellableToolExecutor {
           return 'zh';
         }
       }
+    }
+    final sysLocale = Platform.localeName.split(RegExp(r'[-_]')).first.toLowerCase();
+    if (RegExp(r'^[a-z]{2,3}$').hasMatch(sysLocale)) {
+      return sysLocale == 'lzh' ? 'zh' : sysLocale;
     }
     return 'en';
   }
