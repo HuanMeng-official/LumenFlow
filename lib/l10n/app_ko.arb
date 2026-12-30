@@ -1661,6 +1661,7 @@
   "webSearchEngineBraveDesc": "독립 색인 기반 개인정보 보호 검색 API",
   "webSearchEngineExaDesc": "기술 문서 및 의미 검색용 API",
   "webSearchEngineBochaDesc": "중국어 콘텐츠에 최적화된 검색 API",
+  "webSearchEngineKeenableDesc": "페이지 발췌를 반환하는 검색 API, Google 맞춤 검색의 선택적 대안",
   "webSearchEngineSearxngDesc": "자체 호스팅 또는 지정된 SearXNG 인스턴스에 연결",
   "comfyUiServerUrlLabel": "서버 주소",
   "comfyUiServerUrlPlaceholder": "http://127.0.0.1:8188",

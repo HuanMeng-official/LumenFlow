@@ -1770,6 +1770,7 @@
   "webSearchEngineBraveDesc": "واجهة بحث تراعي الخصوصية بفهرس مستقل",
   "webSearchEngineExaDesc": "واجهة بحث دلالي للوثائق التقنية والأبحاث",
   "webSearchEngineBochaDesc": "واجهة بحث محسّنة للمحتوى الصيني",
+  "webSearchEngineKeenableDesc": "واجهة بحث تعرض مقتطفات الصفحات؛ بديل اختياري لبحث Google المخصّص",
   "webSearchEngineSearxngDesc": "الاتصال بمثيل SearXNG مستضاف ذاتياً أو مخصّص",
   "comfyUiServerUrlLabel": "عنوان الخادم",
   "comfyUiServerUrlPlaceholder": "http://127.0.0.1:8188",

@@ -184,6 +184,8 @@ class _WebSearchConfigContentState extends State<_WebSearchConfigContent> {
         return l10n.webSearchEngineExaDesc;
       case WebSearchEngineType.bocha:
         return l10n.webSearchEngineBochaDesc;
+      case WebSearchEngineType.keenable:
+        return l10n.webSearchEngineKeenableDesc;
       case WebSearchEngineType.searxng:
         return l10n.webSearchEngineSearxngDesc;
     }

@@ -3416,6 +3416,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get webSearchEngineBochaDesc => '중국어 콘텐츠에 최적화된 검색 API';
 
   @override
+  String get webSearchEngineKeenableDesc => '페이지 발췌를 반환하는 검색 API, Google 맞춤 검색의 선택적 대안';
+
+  @override
   String get webSearchEngineSearxngDesc => '자체 호스팅 또는 지정된 SearXNG 인스턴스에 연결';
 
   @override

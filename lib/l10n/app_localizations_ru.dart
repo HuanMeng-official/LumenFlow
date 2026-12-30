@@ -3416,6 +3416,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get webSearchEngineBochaDesc => 'Поисковый API для контента на китайском языке';
 
   @override
+  String get webSearchEngineKeenableDesc => 'Поисковый API с фрагментами страниц; необязательная замена Google Custom Search';
+
+  @override
   String get webSearchEngineSearxngDesc => 'Подключение к собственному или выбранному инстансу SearXNG';
 
   @override

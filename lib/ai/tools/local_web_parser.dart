@@ -843,6 +843,20 @@ class LocalWebParser {
     );
   }
 
+  /// Parses a Keenable search response (results[].title/url/snippet).
+  static List<LocalSearchHit> parseKeenableJson(String jsonBody) {
+    final decoded = _tryDecodeJsonMap(jsonBody);
+    final items = decoded?['results'];
+    if (items is! List) return const [];
+    return _parseJsonHitList(
+      items,
+      engine: 'keenable',
+      titleKeys: const ['title'],
+      urlKeys: const ['url'],
+      snippetKeys: const ['snippet'],
+    );
+  }
+
   /// 解析 SearXNG JSON API 响应。
   static List<LocalSearchHit> parseSearxngJson(String jsonBody) {
     final decoded = _tryDecodeJsonMap(jsonBody);
@@ -2071,6 +2085,10 @@ List<LocalSearchHit> _decodeAndParseEnginePayload(
       );
     case 'bocha':
       return LocalWebParser.parseBochaJson(
+        utf8.decode(payload.bytes, allowMalformed: true),
+      );
+    case 'keenable':
+      return LocalWebParser.parseKeenableJson(
         utf8.decode(payload.bytes, allowMalformed: true),
       );
     case 'searxng':

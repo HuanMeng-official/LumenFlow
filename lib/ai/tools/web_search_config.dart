@@ -101,6 +101,14 @@ enum WebSearchEngineType {
     preferDirectUrl: true,
     requiresApiKey: true,
   ),
+  keenable(
+    id: 'keenable',
+    displayName: 'Keenable',
+    weight: 1.25,
+    isDirect: false,
+    preferDirectUrl: true,
+    requiresApiKey: true,
+  ),
   searxng(
     id: 'searxng',
     displayName: 'SearXNG',
@@ -182,6 +190,7 @@ class WebSearchConfig {
       case WebSearchEngineType.brave:
       case WebSearchEngineType.exa:
       case WebSearchEngineType.bocha:
+      case WebSearchEngineType.keenable:
         return apiKeyFor(engine).isNotEmpty;
       case WebSearchEngineType.bing:
       case WebSearchEngineType.baidu:
