@@ -3416,6 +3416,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get webSearchEngineBochaDesc => '面向中文场景的搜索接口';
 
   @override
+  String get webSearchEngineKeenableDesc => '返回网页摘要的搜索接口，可作为 Google 自定义搜索的可选替代';
+
+  @override
   String get webSearchEngineSearxngDesc => '连接自建或指定的 SearXNG 实例';
 
   @override

@@ -3416,6 +3416,9 @@ class AppLocalizationsLzh extends AppLocalizations {
   String get webSearchEngineBochaDesc => '適於漢文語境之檢索介面';
 
   @override
+  String get webSearchEngineKeenableDesc => '回傳頁面摘要之檢索介面，可選以代 Google 自定檢索';
+
+  @override
   String get webSearchEngineSearxngDesc => '接續自建或指定之 SearXNG 實例';
 
   @override

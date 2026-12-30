@@ -3416,6 +3416,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get webSearchEngineBochaDesc => 'Search API optimized for Chinese content';
 
   @override
+  String get webSearchEngineKeenableDesc => 'Web search API with page snippets; optional alternative to Google Custom Search';
+
+  @override
   String get webSearchEngineSearxngDesc => 'Connect to a self-hosted or custom SearXNG instance';
 
   @override

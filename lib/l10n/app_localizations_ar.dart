@@ -3416,6 +3416,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get webSearchEngineBochaDesc => 'واجهة بحث محسّنة للمحتوى الصيني';
 
   @override
+  String get webSearchEngineKeenableDesc => 'واجهة بحث تعرض مقتطفات الصفحات؛ بديل اختياري لبحث Google المخصّص';
+
+  @override
   String get webSearchEngineSearxngDesc => 'الاتصال بمثيل SearXNG مستضاف ذاتياً أو مخصّص';
 
   @override

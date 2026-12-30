@@ -61,6 +61,7 @@ class LocalWebSearchClient {
       'api.search.brave.com',
       'api.exa.ai',
       'api.bochaai.com',
+      'api.keenable.ai',
     };
     final allowedOrigins = <Uri>{};
     final searxUri = Uri.tryParse(config.searxngBaseUrl.trim());
@@ -414,6 +415,26 @@ class LocalWebSearchClient {
                 'query': query,
                 'count': count,
                 'summary': true,
+              }),
+            ),
+            cancellationToken: cancellationToken,
+          );
+        case WebSearchEngineType.keenable:
+          final apiKey = config.apiKeyFor(engine);
+          if (apiKey.isEmpty) return null;
+          return await _fetchApiEngine(
+            engine,
+            method: 'POST',
+            uri: Uri.https('api.keenable.ai', '/v1/search'),
+            headers: <String, String>{
+              'X-API-Key': apiKey,
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+            },
+            bodyBytes: utf8.encode(
+              jsonEncode(<String, Object>{
+                'query': query,
+                'max_results': count,
               }),
             ),
             cancellationToken: cancellationToken,

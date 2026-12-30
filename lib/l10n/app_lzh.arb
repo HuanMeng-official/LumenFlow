@@ -1661,6 +1661,7 @@
   "webSearchEngineBraveDesc": "獨立索引且重隱私之檢索介面",
   "webSearchEngineExaDesc": "適於技術文獻與語義檢索之介面",
   "webSearchEngineBochaDesc": "適於漢文語境之檢索介面",
+  "webSearchEngineKeenableDesc": "回傳頁面摘要之檢索介面，可選以代 Google 自定檢索",
   "webSearchEngineSearxngDesc": "接續自建或指定之 SearXNG 實例",
   "comfyUiServerUrlLabel": "服務網址",
   "comfyUiServerUrlPlaceholder": "http://127.0.0.1:8188",

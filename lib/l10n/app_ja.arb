@@ -1661,6 +1661,7 @@
   "webSearchEngineBraveDesc": "独自インデックスのプライバシー検索 API",
   "webSearchEngineExaDesc": "技術資料・セマンティック検索向け API",
   "webSearchEngineBochaDesc": "中国語コンテンツ向け検索 API",
+  "webSearchEngineKeenableDesc": "ページの抜粋を返す検索 API。Google カスタム検索の任意の代替",
   "webSearchEngineSearxngDesc": "セルフホストまたは指定の SearXNG インスタンスに接続",
   "comfyUiServerUrlLabel": "サーバー URL",
   "comfyUiServerUrlPlaceholder": "http://127.0.0.1:8188",

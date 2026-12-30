@@ -1770,6 +1770,7 @@
   "webSearchEngineBraveDesc": "Independent privacy-focused search API",
   "webSearchEngineExaDesc": "Semantic search API for technical and research content",
   "webSearchEngineBochaDesc": "Search API optimized for Chinese content",
+  "webSearchEngineKeenableDesc": "Web search API with page snippets; optional alternative to Google Custom Search",
   "webSearchEngineSearxngDesc": "Connect to a self-hosted or custom SearXNG instance",
   "comfyUiServerUrlLabel": "Server URL",
   "comfyUiServerUrlPlaceholder": "http://127.0.0.1:8188",

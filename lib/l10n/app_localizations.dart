@@ -6512,6 +6512,12 @@ abstract class AppLocalizations {
   /// **'Search API optimized for Chinese content'**
   String get webSearchEngineBochaDesc;
 
+  /// No description provided for @webSearchEngineKeenableDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Web search API with page snippets; optional alternative to Google Custom Search'**
+  String get webSearchEngineKeenableDesc;
+
   /// No description provided for @webSearchEngineSearxngDesc.
   ///
   /// In en, this message translates to:

@@ -1770,6 +1770,7 @@
   "webSearchEngineBraveDesc": "Приватный поисковый API с собственным индексом",
   "webSearchEngineExaDesc": "Семантический поисковый API для технической документации и исследований",
   "webSearchEngineBochaDesc": "Поисковый API для контента на китайском языке",
+  "webSearchEngineKeenableDesc": "Поисковый API с фрагментами страниц; необязательная замена Google Custom Search",
   "webSearchEngineSearxngDesc": "Подключение к собственному или выбранному инстансу SearXNG",
   "comfyUiServerUrlLabel": "Адрес сервера",
   "comfyUiServerUrlPlaceholder": "http://127.0.0.1:8188",
