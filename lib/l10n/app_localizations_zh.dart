@@ -3969,4 +3969,53 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get builtinWeatherDesc => '通过 MET Norway 查询全球实时天气与未来 9 天预报（支持城市名、经纬度或当前位置）';
+
+  @override
+  String chatSelectionCount(int count) {
+    return '已选 $count 条';
+  }
+
+  @override
+  String get chatSelectionSelectAll => '全选';
+
+  @override
+  String get chatSelectionDeselectAll => '取消全选';
+
+  @override
+  String get chatSelectionSelectRange => '连选';
+
+  @override
+  String get chatSelectionShareImage => '生成长图';
+
+  @override
+  String get shareImagePreviewTitle => '分享长图';
+
+  @override
+  String get shareImageSaveButton => '保存图片';
+
+  @override
+  String get shareImageGenerating => '正在生成…';
+
+  @override
+  String get shareImageThemeFollow => '跟随';
+
+  @override
+  String get shareImageThemeLight => '浅色';
+
+  @override
+  String get shareImageThemeDark => '深色';
+
+  @override
+  String get shareImageShowThinking => '思考与工具';
+
+  @override
+  String get shareImageHideProfile => '隐藏个人资料';
+
+  @override
+  String get shareImageShowFooter => '顶部立绘';
+
+  @override
+  String shareImageMessageCount(int count) {
+    return '$count 条消息';
+  }
 }

@@ -109,6 +109,11 @@ class AppSegmentedControl<T> extends StatelessWidget {
       );
     }
 
+    final hasIconAndLabel = items.any(
+      (item) => item.icon != null && item.label.isNotEmpty,
+    );
+    final effectiveHeight = hasIconAndLabel && height < 42 ? 42.0 : height;
+
     return GlassSegmentedControl(
       segments: [
         for (final item in items)
@@ -127,7 +132,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
           }
         }
       },
-      height: height,
+      height: effectiveHeight,
       borderRadius: radius >= 900 ? GlassDefaults.capsuleRadius : radius,
       useOwnLayer: true,
       quality: resolveAppGlassQuality(

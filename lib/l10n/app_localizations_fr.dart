@@ -3969,4 +3969,53 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get builtinWeatherDesc => 'Consulter la météo en temps réel et les prévisions jusqu’à 9 jours via MET Norway (ville, coordonnées ou position actuelle)';
+
+  @override
+  String chatSelectionCount(int count) {
+    return '$count sélectionnés';
+  }
+
+  @override
+  String get chatSelectionSelectAll => 'Tout';
+
+  @override
+  String get chatSelectionDeselectAll => 'Aucun';
+
+  @override
+  String get chatSelectionSelectRange => 'Plage';
+
+  @override
+  String get chatSelectionShareImage => 'Image';
+
+  @override
+  String get shareImagePreviewTitle => 'Partager en image';
+
+  @override
+  String get shareImageSaveButton => 'Enregistrer l\'image';
+
+  @override
+  String get shareImageGenerating => 'Génération…';
+
+  @override
+  String get shareImageThemeFollow => 'Auto';
+
+  @override
+  String get shareImageThemeLight => 'Clair';
+
+  @override
+  String get shareImageThemeDark => 'Sombre';
+
+  @override
+  String get shareImageShowThinking => 'Réflexion et outils';
+
+  @override
+  String get shareImageHideProfile => 'Masquer le profil';
+
+  @override
+  String get shareImageShowFooter => 'Illustration d’en-tête';
+
+  @override
+  String shareImageMessageCount(int count) {
+    return '$count messages';
+  }
 }

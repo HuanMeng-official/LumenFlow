@@ -3969,4 +3969,53 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get builtinWeatherDesc => 'MET Norway経由で世界各地の現在の天気と最大9日間の予報を取得（都市名・緯度経度・現在地に対応）';
+
+  @override
+  String chatSelectionCount(int count) {
+    return '$count 件選択中';
+  }
+
+  @override
+  String get chatSelectionSelectAll => 'すべて選択';
+
+  @override
+  String get chatSelectionDeselectAll => '選択解除';
+
+  @override
+  String get chatSelectionSelectRange => '範囲選択';
+
+  @override
+  String get chatSelectionShareImage => '画像を作成';
+
+  @override
+  String get shareImagePreviewTitle => '長画像で共有';
+
+  @override
+  String get shareImageSaveButton => '画像を保存';
+
+  @override
+  String get shareImageGenerating => '生成中…';
+
+  @override
+  String get shareImageThemeFollow => '自動';
+
+  @override
+  String get shareImageThemeLight => 'ライト';
+
+  @override
+  String get shareImageThemeDark => 'ダーク';
+
+  @override
+  String get shareImageShowThinking => '思考とツール';
+
+  @override
+  String get shareImageHideProfile => 'プロフィール非表示';
+
+  @override
+  String get shareImageShowFooter => 'ヘッダーイラスト';
+
+  @override
+  String shareImageMessageCount(int count) {
+    return '$count 件のメッセージ';
+  }
 }

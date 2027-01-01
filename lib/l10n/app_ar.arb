@@ -2071,5 +2071,34 @@
   "builtinLocation": "الموقع والترميز الجغرافي",
   "builtinLocationDesc": "جلب الموقع الحالي بإذن النظام (مع بديل IP مباشر دون بروكسي) والتحويل بين أسماء الأماكن والإحداثيات",
   "builtinWeather": "توقعات الطقس",
-  "builtinWeatherDesc": "الاستعلام عن الطقس الفوري وتوقعات حتى 9 أيام عالمياً عبر MET Norway (بالمدينة أو الإحداثيات أو الموقع الحالي)"
+  "builtinWeatherDesc": "الاستعلام عن الطقس الفوري وتوقعات حتى 9 أيام عالمياً عبر MET Norway (بالمدينة أو الإحداثيات أو الموقع الحالي)",
+  "chatSelectionCount": "تم تحديد {count}",
+  "@chatSelectionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatSelectionSelectAll": "تحديد الكل",
+  "chatSelectionDeselectAll": "إلغاء الكل",
+  "chatSelectionSelectRange": "تحديد النطاق",
+  "chatSelectionShareImage": "مشاركة صورة",
+  "shareImagePreviewTitle": "مشاركة صورة طويلة",
+  "shareImageSaveButton": "حفظ الصورة",
+  "shareImageGenerating": "جارٍ الإنشاء…",
+  "shareImageThemeFollow": "تلقائي",
+  "shareImageThemeLight": "فاتح",
+  "shareImageThemeDark": "داكن",
+  "shareImageShowThinking": "التفكير والأدوات",
+  "shareImageHideProfile": "إخفاء الملف الشخصي",
+  "shareImageShowFooter": "رسمة العنوان",
+  "shareImageMessageCount": "{count} رسائل",
+  "@shareImageMessageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

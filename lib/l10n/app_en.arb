@@ -2146,5 +2146,34 @@
   "builtinLocation": "Location & Geocoding",
   "builtinLocationDesc": "Get current location via OS permission (with direct no-proxy IP fallback) and convert between place names and coordinates",
   "builtinWeather": "Weather Forecast",
-  "builtinWeatherDesc": "Query real-time weather and up to 9-day forecasts worldwide via MET Norway (supports city names, coordinates, or current location)"
+  "builtinWeatherDesc": "Query real-time weather and up to 9-day forecasts worldwide via MET Norway (supports city names, coordinates, or current location)",
+  "chatSelectionCount": "{count} selected",
+  "@chatSelectionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatSelectionSelectAll": "Select all",
+  "chatSelectionDeselectAll": "Deselect all",
+  "chatSelectionSelectRange": "Select range",
+  "chatSelectionShareImage": "Share image",
+  "shareImagePreviewTitle": "Share Long Image",
+  "shareImageSaveButton": "Save Image",
+  "shareImageGenerating": "Generating…",
+  "shareImageThemeFollow": "Auto",
+  "shareImageThemeLight": "Light",
+  "shareImageThemeDark": "Dark",
+  "shareImageShowThinking": "Thinking & tools",
+  "shareImageHideProfile": "Hide profile",
+  "shareImageShowFooter": "Header artwork",
+  "shareImageMessageCount": "{count} messages",
+  "@shareImageMessageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

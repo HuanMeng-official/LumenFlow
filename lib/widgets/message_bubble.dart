@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/gestures.dart'
+    show DragStartBehavior, PointerDeviceKind, kSecondaryMouseButton;
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,6 +18,7 @@ import '../services/voice/voice_input_service.dart'
 import '../services/voice/voice_output_service.dart';
 import '../utils/app_theme.dart';
 import '../utils/markdown_math.dart';
+import '../utils/platform_utils.dart';
 import '../utils/reasoning_duration.dart';
 import 'avatar_widget.dart';
 import 'computer_use_preview_card.dart';
@@ -45,6 +48,10 @@ class MessageBubble extends StatefulWidget {
   final void Function(Message message)? onContinue;
   final void Function(Message message)? onFork;
   final VoidCallback? onTakeControl;
+  final bool isSelectionMode;
+  final bool isSelected;
+  final void Function(Message message)? onEnterSelectionMode;
+  final void Function(Message message)? onToggleSelection;
 
   const MessageBubble({
     super.key,
@@ -62,6 +69,10 @@ class MessageBubble extends StatefulWidget {
     this.onContinue,
     this.onFork,
     this.onTakeControl,
+    this.isSelectionMode = false,
+    this.isSelected = false,
+    this.onEnterSelectionMode,
+    this.onToggleSelection,
   });
 
   @override
@@ -75,12 +86,33 @@ class MessageBubble extends StatefulWidget {
  * 避免重复渲染 Markdown 和重新加载用户头像
  */
 class _MessageBubbleState extends State<MessageBubble>
-    with AutomaticKeepAliveClientMixin {
+    with AutomaticKeepAliveClientMixin, SingleTickerProviderStateMixin {
+  static const double _swipeTriggerDistance = 48.0;
+  static const double _swipeMaxVisualOffset = 68.0;
+  static const double _secondaryTapSlop = 12.0;
+
   bool _isReasoningExpanded = false;
   bool _userToggledReasoning = false;
   List<MessageToolCall>? _cachedToolCallsSource;
   List<ComputerUsePreviewFrame> _cachedComputerUseFrames =
       const <ComputerUsePreviewFrame>[];
+
+  late final AnimationController _swipeController;
+  double _rawSwipeDelta = 0.0;
+  bool _swipeThresholdReached = false;
+
+  bool _hasContentSelection = false;
+  bool _hasReasoningSelection = false;
+  Offset? _secondaryDownPosition;
+  bool _secondaryDownAllowed = false;
+
+  bool get _hasAnyTextSelection =>
+      _hasContentSelection || _hasReasoningSelection;
+
+  bool get _canEnterSelectionMode =>
+      !widget.isSelectionMode &&
+      widget.onEnterSelectionMode != null &&
+      widget.message.status != MessageStatus.sending;
 
   List<ComputerUsePreviewFrame> _resolveComputerUseFrames(
     List<MessageToolCall> toolCalls,
@@ -102,11 +134,141 @@ class _MessageBubbleState extends State<MessageBubble>
 
   @override
   void initState() {
+    _swipeController = AnimationController.unbounded(vsync: this, value: 0.0);
     final hasReasoningOrTools =
         (widget.message.reasoningContent?.isNotEmpty ?? false) ||
         widget.message.toolCalls.isNotEmpty;
     _isReasoningExpanded = widget.autoExpandThinking && hasReasoningOrTools;
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    _swipeController.dispose();
+    super.dispose();
+  }
+
+  double _applySwipeRubberBand(double raw) {
+    final sign = raw < 0 ? -1.0 : 1.0;
+    final abs = raw.abs();
+    if (abs <= _swipeTriggerDistance) return raw;
+    final excess = abs - _swipeTriggerDistance;
+    final damped =
+        _swipeTriggerDistance +
+        (_swipeMaxVisualOffset - _swipeTriggerDistance) *
+            (1.0 - math.exp(-excess / 64.0));
+    return sign * damped;
+  }
+
+  void _handleHorizontalDragStart(DragStartDetails details) {
+    if (!_canEnterSelectionMode) return;
+    _swipeController.stop();
+    _rawSwipeDelta = 0.0;
+    _swipeThresholdReached = false;
+  }
+
+  void _handleHorizontalDragUpdate(DragUpdateDetails details) {
+    if (!_canEnterSelectionMode) return;
+    _rawSwipeDelta += details.delta.dx;
+    _swipeController.value = _applySwipeRubberBand(_rawSwipeDelta);
+    final crossed = _rawSwipeDelta.abs() >= _swipeTriggerDistance;
+    if (crossed && !_swipeThresholdReached) {
+      _swipeThresholdReached = true;
+      AppHaptics.selection();
+    } else if (!crossed && _swipeThresholdReached) {
+      _swipeThresholdReached = false;
+    }
+  }
+
+  void _springBackSwipe({double velocity = 0.0}) {
+    final current = _swipeController.value;
+    if (current.abs() < 0.5) {
+      _swipeController.value = 0.0;
+      return;
+    }
+    if (AppMotion.reduced(context)) {
+      _swipeController.value = 0.0;
+      return;
+    }
+    _swipeController.animateWith(
+      AppSpring.snappy.simulation(from: current, to: 0.0, velocity: velocity),
+    );
+  }
+
+  void _handleHorizontalDragEnd(DragEndDetails details) {
+    final primaryVelocity = details.primaryVelocity ?? 0.0;
+    final triggered =
+        _canEnterSelectionMode &&
+        (_rawSwipeDelta.abs() >= _swipeTriggerDistance ||
+            (primaryVelocity.abs() >= 650.0 && _rawSwipeDelta.abs() >= 22.0));
+    final wasThresholdReached = _swipeThresholdReached;
+    _rawSwipeDelta = 0.0;
+    _swipeThresholdReached = false;
+    _springBackSwipe(velocity: primaryVelocity.clamp(-1200.0, 1200.0));
+    if (triggered) {
+      if (!wasThresholdReached) {
+        AppHaptics.selection();
+      }
+      widget.onEnterSelectionMode?.call(widget.message);
+    }
+  }
+
+  void _handleHorizontalDragCancel() {
+    _rawSwipeDelta = 0.0;
+    _swipeThresholdReached = false;
+    _springBackSwipe();
+  }
+
+  void _handlePointerDown(PointerDownEvent event) {
+    if (isDesktopTargetPlatform &&
+        _canEnterSelectionMode &&
+        event.kind == PointerDeviceKind.mouse &&
+        (event.buttons & kSecondaryMouseButton) != 0) {
+      _secondaryDownPosition = event.position;
+      _secondaryDownAllowed = !_hasAnyTextSelection;
+      return;
+    }
+    _secondaryDownPosition = null;
+    _secondaryDownAllowed = false;
+  }
+
+  void _handlePointerUp(PointerUpEvent event) {
+    final downPos = _secondaryDownPosition;
+    final allowed = _secondaryDownAllowed;
+    _secondaryDownPosition = null;
+    _secondaryDownAllowed = false;
+    if (!allowed || downPos == null || !_canEnterSelectionMode) return;
+    if (_hasAnyTextSelection) return;
+    if ((event.position - downPos).distance <= _secondaryTapSlop) {
+      widget.onEnterSelectionMode?.call(widget.message);
+    }
+  }
+
+  void _handlePointerCancel(PointerCancelEvent event) {
+    _secondaryDownPosition = null;
+    _secondaryDownAllowed = false;
+  }
+
+  void _updateContentSelection(bool hasSelection) {
+    if (_hasContentSelection == hasSelection) return;
+    setState(() => _hasContentSelection = hasSelection);
+  }
+
+  void _updateReasoningSelection(bool hasSelection) {
+    if (_hasReasoningSelection == hasSelection) return;
+    setState(() => _hasReasoningSelection = hasSelection);
+  }
+
+  SelectableRegionContextMenuBuilder? get _selectableContextMenuBuilder {
+    if (isDesktopTargetPlatform &&
+        _canEnterSelectionMode &&
+        !_hasAnyTextSelection) {
+      return null;
+    }
+    return (context, selectableRegionState) =>
+        AdaptiveTextSelectionToolbar.selectableRegion(
+          selectableRegionState: selectableRegionState,
+        );
   }
 
   UserProfile? get _userProfile => widget.userProfile;
@@ -243,11 +405,26 @@ class _MessageBubbleState extends State<MessageBubble>
 
     if (oldWidget.message.id != widget.message.id) {
       _userToggledReasoning = false;
+      _hasContentSelection = false;
+      _hasReasoningSelection = false;
+      _secondaryDownPosition = null;
+      _secondaryDownAllowed = false;
+      _swipeController.value = 0.0;
       _cachedToolCallsSource = null;
       _cachedComputerUseFrames = const <ComputerUsePreviewFrame>[];
       _isReasoningExpanded = widget.autoExpandThinking && hasReasoningOrTools;
       updateKeepAlive();
       return;
+    }
+
+    if (widget.isSelectionMode && !oldWidget.isSelectionMode) {
+      _hasContentSelection = false;
+      _hasReasoningSelection = false;
+      _secondaryDownPosition = null;
+      _secondaryDownAllowed = false;
+      if (_swipeController.value.abs() > 0.5) {
+        _springBackSwipe();
+      }
     }
 
     final hadReasoningOrTools =
@@ -378,6 +555,10 @@ class _MessageBubbleState extends State<MessageBubble>
                 ),
                 child: SelectableRegion(
                   selectionControls: cupertinoTextSelectionControls,
+                  onSelectionChanged: (content) => _updateReasoningSelection(
+                    content?.plainText.isNotEmpty ?? false,
+                  ),
+                  contextMenuBuilder: _selectableContextMenuBuilder,
                   child: MathMarkdownBody(
                     data: widget.message.reasoningContent!,
                     builders: {
@@ -487,6 +668,94 @@ class _MessageBubbleState extends State<MessageBubble>
     );
   }
 
+  Widget _buildSelectionCheckbox(BuildContext context) {
+    final accent = AppColors.accent(context);
+    final selected = widget.isSelected;
+    final reduced = AppMotion.reduced(context);
+
+    return AnimatedSize(
+      duration: reduced
+          ? AppMotion.reducedDuration
+          : AppSpring.snappy.approximateDuration,
+      curve: AppSpring.snappy.approximateCurve,
+      alignment: Alignment.centerLeft,
+      child: widget.isSelectionMode
+          ? Padding(
+              padding: const EdgeInsets.only(right: 10, top: 4),
+              child: AnimatedContainer(
+                duration: reduced
+                    ? AppMotion.reducedDuration
+                    : const Duration(milliseconds: 160),
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: selected ? accent : CupertinoColors.transparent,
+                  border: Border.all(
+                    color: selected
+                        ? accent
+                        : AppColors.labelTertiary(context),
+                    width: 1.6,
+                  ),
+                ),
+                child: AnimatedScale(
+                  scale: selected ? 1.0 : 0.0,
+                  duration: reduced
+                      ? AppMotion.reducedDuration
+                      : const Duration(milliseconds: 160),
+                  curve: AppSpring.snappy.approximateCurve,
+                  child: const Icon(
+                    CupertinoIcons.checkmark_alt,
+                    size: 13.5,
+                    color: CupertinoColors.white,
+                  ),
+                ),
+              ),
+            )
+          : const SizedBox.shrink(),
+    );
+  }
+
+  Widget _buildSwipeSelectionHint(BuildContext context, double offset) {
+    final abs = offset.abs();
+    if (abs <= 2.0) return const SizedBox.shrink();
+    final progress = (abs / _swipeTriggerDistance).clamp(0.0, 1.0);
+    final active = abs >= _swipeTriggerDistance;
+    final accent = AppColors.accent(context);
+
+    return Positioned.fill(
+      child: IgnorePointer(
+        child: Align(
+          alignment: offset > 0 ? Alignment.centerLeft : Alignment.centerRight,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Opacity(
+              opacity: progress,
+              child: Transform.scale(
+                scale: 0.72 + 0.28 * progress,
+                child: Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: active
+                        ? accent
+                        : accent.withValues(alpha: 0.16),
+                  ),
+                  child: Icon(
+                    CupertinoIcons.checkmark_alt,
+                    size: 15,
+                    color: active ? CupertinoColors.white : accent,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context); // 必须调用，支持 AutomaticKeepAliveClientMixin
@@ -511,235 +780,324 @@ class _MessageBubbleState extends State<MessageBubble>
         !hasRunningToolCalls;
     final computerUseFrames = _resolveComputerUseFrames(toolCalls);
 
+    final isDark = brightness == Brightness.dark;
     final selectionColor = widget.message.isUser
         ? CupertinoColors.white.withValues(alpha: 0.4)
         : AppColors.accent(context).withValues(alpha: 0.35);
 
+    final bubbleRow = AnimatedContainer(
+      duration: AppMotion.reduced(context)
+          ? AppMotion.reducedDuration
+          : const Duration(milliseconds: 160),
+      padding: widget.isSelectionMode
+          ? const EdgeInsets.symmetric(horizontal: 8, vertical: 6)
+          : const EdgeInsets.symmetric(vertical: 6),
+      decoration: widget.isSelectionMode && widget.isSelected
+          ? AppShape.decoration(
+              radius: AppRadius.lg,
+              color: AppColors.accent(context).withValues(
+                alpha: isDark ? 0.16 : 0.09,
+              ),
+            )
+          : null,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildSelectionCheckbox(context),
+          Expanded(
+            child: IgnorePointer(
+              ignoring: widget.isSelectionMode,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    mainAxisAlignment: widget.message.isUser
+                        ? MainAxisAlignment.end
+                        : MainAxisAlignment.start,
+                    crossAxisAlignment: widget.message.isUser
+                        ? CrossAxisAlignment.end
+                        : CrossAxisAlignment.start,
+                    children: [
+                      Flexible(
+                        child: Theme(
+                          data: materialTheme.copyWith(
+                            textTheme: materialTheme.textTheme.apply(
+                              fontFamilyFallback: cjkFallback,
+                            ),
+                            textSelectionTheme: TextSelectionThemeData(
+                              selectionColor: selectionColor,
+                            ),
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (!widget.message.isUser)
+                                _buildAssistantByline(context, l10n),
+                              Container(
+                                constraints: widget.message.isUser
+                                    ? BoxConstraints(
+                                        maxWidth: math.min(
+                                          MediaQuery.sizeOf(context).width *
+                                              0.75,
+                                          560,
+                                        ),
+                                      )
+                                    : null,
+                                padding: widget.message.isUser
+                                    ? const EdgeInsets.symmetric(
+                                        horizontal: 15,
+                                        vertical: 11,
+                                      )
+                                    : EdgeInsets.zero,
+                                decoration: widget.message.isUser
+                                    ? AppShape.decoration(
+                                        radius: AppTokens.radiusBubble,
+                                        gradient: LinearGradient(
+                                          begin: Alignment.topCenter,
+                                          end: Alignment.bottomCenter,
+                                          colors: [
+                                            AppColors.accent(context),
+                                            Color.lerp(
+                                              AppColors.accent(context),
+                                              const Color(0xFF000000),
+                                              0.16,
+                                            )!,
+                                          ],
+                                        ),
+                                        shadows: [
+                                          BoxShadow(
+                                            color: AppColors.accent(
+                                              context,
+                                            ).withValues(alpha: 0.22),
+                                            blurRadius: 12,
+                                            offset: const Offset(0, 4),
+                                          ),
+                                        ],
+                                      )
+                                    : null,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    if (!widget.message.isUser &&
+                                        (hasReasoning || hasToolCalls))
+                                      _buildReasoningAndToolsDisclosure(
+                                        context: context,
+                                        l10n: l10n,
+                                        brightness: brightness,
+                                        materialTheme: materialTheme,
+                                        cjkFallback: cjkFallback,
+                                        hasReasoning: hasReasoning,
+                                        hasToolCalls: hasToolCalls,
+                                        hasRunningToolCalls:
+                                            hasRunningToolCalls,
+                                        isActivelyReasoning:
+                                            isActivelyReasoning,
+                                        toolCalls: toolCalls,
+                                      ),
+                                    if (!widget.message.isUser &&
+                                        computerUseFrames.isNotEmpty)
+                                      ComputerUsePreviewCard(
+                                        frames: computerUseFrames,
+                                        isActive:
+                                            widget.message.status ==
+                                            MessageStatus.sending,
+                                        onTakeControl: widget.onTakeControl,
+                                      ),
+                                    if (widget.message.content.isNotEmpty ||
+                                        widget.message.attachments.isEmpty)
+                                      SelectableRegion(
+                                        selectionControls:
+                                            cupertinoTextSelectionControls,
+                                        onSelectionChanged: (content) =>
+                                            _updateContentSelection(
+                                              content?.plainText.isNotEmpty ??
+                                                  false,
+                                            ),
+                                        contextMenuBuilder:
+                                            _selectableContextMenuBuilder,
+                                        child: MathMarkdownBody(
+                                          data: widget.message.content,
+                                          builders: {
+                                            'pre': CodeBlockBuilder(
+                                              context,
+                                              brightness,
+                                            ),
+                                            'svgblock': SvgBlockBuilder(
+                                              context,
+                                              brightness,
+                                            ),
+                                          },
+                                          styleSheet:
+                                              buildMessageMarkdownStyleSheet(
+                                                context: context,
+                                                message: widget.message,
+                                                brightness: brightness,
+                                                materialTheme: materialTheme,
+                                                cjkFallback: cjkFallback,
+                                              ),
+                                        ),
+                                      ),
+                                    if (widget.message.attachments.isNotEmpty) ...[
+                                      if (widget.message.content.isNotEmpty)
+                                        const SizedBox(height: 8),
+                                      for (final attachment
+                                          in widget.message.attachments)
+                                        MessageAttachmentCard(
+                                          attachment: attachment,
+                                          isUser: widget.message.isUser,
+                                          brightness: brightness,
+                                        ),
+                                    ],
+                                    if (!widget.message.isUser) ...[
+                                      const SizedBox(height: 4),
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          bottom: 4,
+                                        ),
+                                        child: Text(
+                                          l10n.aiResponseDisclaimer,
+                                          style: TextStyle(
+                                            fontSize: 10,
+                                            fontStyle: FontStyle.italic,
+                                            color: brightness == Brightness.dark
+                                                ? CupertinoColors
+                                                      .systemGrey
+                                                      .darkColor
+                                                : CupertinoColors
+                                                      .systemGrey
+                                                      .color,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                    if (widget.message.isUser)
+                                      const SizedBox(height: 4),
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
+                                      children: [
+                                        Text(
+                                          DateFormat(
+                                            'HH:mm',
+                                          ).format(widget.message.timestamp),
+                                          style: TextStyle(
+                                            color: widget.message.isUser
+                                                ? CupertinoColors.white
+                                                      .withValues(alpha: 0.7)
+                                                : (brightness == Brightness.dark
+                                                      ? CupertinoColors
+                                                            .systemGrey
+                                                            .darkColor
+                                                      : CupertinoColors
+                                                            .systemGrey
+                                                            .color),
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                        if (!widget.message.isUser &&
+                                            widget.message.variants.length >
+                                                1 &&
+                                            widget.message.status !=
+                                                MessageStatus.sending) ...[
+                                          const SizedBox(width: 10),
+                                          MessageVariantControls(
+                                            message: widget.message,
+                                            brightness: brightness,
+                                            onVariantChanged:
+                                                widget.onVariantChanged != null
+                                                ? (m, i) =>
+                                                      widget.onVariantChanged!(
+                                                        m,
+                                                        i,
+                                                      )
+                                                : null,
+                                          ),
+                                        ],
+                                        if (_canReadAloud) ...[
+                                          const SizedBox(width: 6),
+                                          _buildReadAloudButton(),
+                                        ],
+                                        const SizedBox(width: 6),
+                                        _buildMessageOptionsButton(),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      if (widget.message.isUser) ...[
+                        const SizedBox(width: 8),
+                        _buildUserAvatar(context),
+                      ],
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: AppTokens.chatMaxWidth),
-        child: GestureDetector(
+        child: Listener(
           behavior: HitTestBehavior.translucent,
-          onLongPress: _showMessageMenu,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  mainAxisAlignment: widget.message.isUser
-                      ? MainAxisAlignment.end
-                      : MainAxisAlignment.start,
-                  crossAxisAlignment: widget.message.isUser
-                      ? CrossAxisAlignment.end
-                      : CrossAxisAlignment.start,
-                  children: [
-                    Flexible(
-                      child: Theme(
-                        data: materialTheme.copyWith(
-                          textTheme: materialTheme.textTheme.apply(
-                            fontFamilyFallback: cjkFallback,
-                          ),
-                          textSelectionTheme: TextSelectionThemeData(
-                            selectionColor: selectionColor,
-                          ),
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (!widget.message.isUser)
-                              _buildAssistantByline(context, l10n),
-                            Container(
-                              constraints: widget.message.isUser
-                                  ? BoxConstraints(
-                                      maxWidth: math.min(
-                                        MediaQuery.sizeOf(context).width * 0.75,
-                                        560,
-                                      ),
-                                    )
-                                  : null,
-                              padding: widget.message.isUser
-                                  ? const EdgeInsets.symmetric(
-                                      horizontal: 15,
-                                      vertical: 11,
-                                    )
-                                  : EdgeInsets.zero,
-                              decoration: widget.message.isUser
-                                  ? AppShape.decoration(
-                                      radius: AppTokens.radiusBubble,
-                                      gradient: LinearGradient(
-                                        begin: Alignment.topCenter,
-                                        end: Alignment.bottomCenter,
-                                        colors: [
-                                          AppColors.accent(context),
-                                          Color.lerp(
-                                            AppColors.accent(context),
-                                            const Color(0xFF000000),
-                                            0.16,
-                                          )!,
-                                        ],
-                                      ),
-                                      shadows: [
-                                        BoxShadow(
-                                          color: AppColors.accent(context)
-                                              .withValues(alpha: 0.22),
-                                          blurRadius: 12,
-                                          offset: const Offset(0, 4),
-                                        ),
-                                      ],
-                                    )
-                                  : null,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  if (!widget.message.isUser &&
-                                      (hasReasoning || hasToolCalls))
-                                    _buildReasoningAndToolsDisclosure(
-                                      context: context,
-                                      l10n: l10n,
-                                      brightness: brightness,
-                                      materialTheme: materialTheme,
-                                      cjkFallback: cjkFallback,
-                                      hasReasoning: hasReasoning,
-                                      hasToolCalls: hasToolCalls,
-                                      hasRunningToolCalls: hasRunningToolCalls,
-                                      isActivelyReasoning: isActivelyReasoning,
-                                      toolCalls: toolCalls,
-                                    ),
-                                  if (!widget.message.isUser &&
-                                      computerUseFrames.isNotEmpty)
-                                    ComputerUsePreviewCard(
-                                      frames: computerUseFrames,
-                                      isActive:
-                                          widget.message.status ==
-                                          MessageStatus.sending,
-                                      onTakeControl: widget.onTakeControl,
-                                    ),
-                                  if (widget.message.content.isNotEmpty ||
-                                      widget.message.attachments.isEmpty)
-                                    SelectableRegion(
-                                      selectionControls:
-                                          cupertinoTextSelectionControls,
-                                      child: MathMarkdownBody(
-                                        data: widget.message.content,
-                                        builders: {
-                                          'pre': CodeBlockBuilder(
-                                            context,
-                                            brightness,
-                                          ),
-                                          'svgblock': SvgBlockBuilder(
-                                            context,
-                                            brightness,
-                                          ),
-                                        },
-                                        styleSheet:
-                                            buildMessageMarkdownStyleSheet(
-                                              context: context,
-                                              message: widget.message,
-                                              brightness: brightness,
-                                              materialTheme: materialTheme,
-                                              cjkFallback: cjkFallback,
-                                            ),
-                                      ),
-                                    ),
-                                  if (widget.message.attachments.isNotEmpty) ...[
-                                    if (widget.message.content.isNotEmpty)
-                                      const SizedBox(height: 8),
-                                    for (final attachment
-                                        in widget.message.attachments)
-                                      MessageAttachmentCard(
-                                        attachment: attachment,
-                                        isUser: widget.message.isUser,
-                                        brightness: brightness,
-                                      ),
-                                  ],
-                                  if (!widget.message.isUser) ...[
-                                    const SizedBox(height: 4),
-                                    Padding(
-                                      padding: const EdgeInsets.only(bottom: 4),
-                                      child: Text(
-                                        l10n.aiResponseDisclaimer,
-                                        style: TextStyle(
-                                          fontSize: 10,
-                                          fontStyle: FontStyle.italic,
-                                          color: brightness == Brightness.dark
-                                              ? CupertinoColors
-                                                    .systemGrey
-                                                    .darkColor
-                                              : CupertinoColors
-                                                    .systemGrey
-                                                    .color,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                  if (widget.message.isUser)
-                                    const SizedBox(height: 4),
-                                  Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    children: [
-                                      Text(
-                                        DateFormat(
-                                          'HH:mm',
-                                        ).format(widget.message.timestamp),
-                                        style: TextStyle(
-                                          color: widget.message.isUser
-                                              ? CupertinoColors.white
-                                                    .withValues(alpha: 0.7)
-                                              : (brightness == Brightness.dark
-                                                    ? CupertinoColors
-                                                          .systemGrey
-                                                          .darkColor
-                                                    : CupertinoColors
-                                                          .systemGrey
-                                                          .color),
-                                          fontSize: 12,
-                                        ),
-                                      ),
-                                      if (!widget.message.isUser &&
-                                          widget.message.variants.length > 1 &&
-                                          widget.message.status !=
-                                              MessageStatus.sending) ...[
-                                        const SizedBox(width: 10),
-                                        MessageVariantControls(
-                                          message: widget.message,
-                                          brightness: brightness,
-                                          onVariantChanged:
-                                              widget.onVariantChanged != null
-                                              ? (m, i) =>
-                                                    widget.onVariantChanged!(
-                                                      m,
-                                                      i,
-                                                    )
-                                              : null,
-                                        ),
-                                      ],
-                                      if (_canReadAloud) ...[
-                                        const SizedBox(width: 6),
-                                        _buildReadAloudButton(),
-                                      ],
-                                      const SizedBox(width: 6),
-                                      _buildMessageOptionsButton(),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
+          onPointerDown: _handlePointerDown,
+          onPointerUp: _handlePointerUp,
+          onPointerCancel: _handlePointerCancel,
+          child: GestureDetector(
+            behavior: widget.isSelectionMode
+                ? HitTestBehavior.opaque
+                : HitTestBehavior.translucent,
+            onTap: widget.isSelectionMode
+                ? () {
+                    AppHaptics.selection();
+                    widget.onToggleSelection?.call(widget.message);
+                  }
+                : null,
+            onLongPress: widget.isSelectionMode ? null : _showMessageMenu,
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              dragStartBehavior: DragStartBehavior.down,
+              supportedDevices: const <PointerDeviceKind>{
+                PointerDeviceKind.touch,
+                PointerDeviceKind.stylus,
+                PointerDeviceKind.invertedStylus,
+              },
+              onHorizontalDragStart:
+                  _canEnterSelectionMode ? _handleHorizontalDragStart : null,
+              onHorizontalDragUpdate:
+                  _canEnterSelectionMode ? _handleHorizontalDragUpdate : null,
+              onHorizontalDragEnd:
+                  _canEnterSelectionMode ? _handleHorizontalDragEnd : null,
+              onHorizontalDragCancel:
+                  _canEnterSelectionMode ? _handleHorizontalDragCancel : null,
+              child: AnimatedBuilder(
+                animation: _swipeController,
+                child: bubbleRow,
+                builder: (context, child) {
+                  final offset = _swipeController.value;
+                  if (offset.abs() <= 0.1) return child!;
+                  return Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      _buildSwipeSelectionHint(context, offset),
+                      Transform.translate(
+                        offset: Offset(offset, 0),
+                        child: child,
                       ),
-                    ),
-                    if (widget.message.isUser) ...[
-                      const SizedBox(width: 8),
-                      _buildUserAvatar(context),
                     ],
-                  ],
-                ),
-              ],
+                  );
+                },
+              ),
             ),
           ),
         ),

@@ -1962,5 +1962,34 @@
   "builtinLocation": "位置情報・ジオコーディング",
   "builtinLocationDesc": "OSの位置情報権限で現在地を取得（利用不可時はプロキシ経由しない直接IP測位にフォールバック）、地名と緯度経度を相互変換",
   "builtinWeather": "天気予報",
-  "builtinWeatherDesc": "MET Norway経由で世界各地の現在の天気と最大9日間の予報を取得（都市名・緯度経度・現在地に対応）"
+  "builtinWeatherDesc": "MET Norway経由で世界各地の現在の天気と最大9日間の予報を取得（都市名・緯度経度・現在地に対応）",
+  "chatSelectionCount": "{count} 件選択中",
+  "@chatSelectionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatSelectionSelectAll": "すべて選択",
+  "chatSelectionDeselectAll": "選択解除",
+  "chatSelectionSelectRange": "範囲選択",
+  "chatSelectionShareImage": "画像を作成",
+  "shareImagePreviewTitle": "長画像で共有",
+  "shareImageSaveButton": "画像を保存",
+  "shareImageGenerating": "生成中…",
+  "shareImageThemeFollow": "自動",
+  "shareImageThemeLight": "ライト",
+  "shareImageThemeDark": "ダーク",
+  "shareImageShowThinking": "思考とツール",
+  "shareImageHideProfile": "プロフィール非表示",
+  "shareImageShowFooter": "ヘッダーイラスト",
+  "shareImageMessageCount": "{count} 件のメッセージ",
+  "@shareImageMessageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

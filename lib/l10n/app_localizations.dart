@@ -7513,6 +7513,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Query real-time weather and up to 9-day forecasts worldwide via MET Norway (supports city names, coordinates, or current location)'**
   String get builtinWeatherDesc;
+
+  /// No description provided for @chatSelectionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String chatSelectionCount(int count);
+
+  /// No description provided for @chatSelectionSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get chatSelectionSelectAll;
+
+  /// No description provided for @chatSelectionDeselectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Deselect all'**
+  String get chatSelectionDeselectAll;
+
+  /// No description provided for @chatSelectionSelectRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Select range'**
+  String get chatSelectionSelectRange;
+
+  /// No description provided for @chatSelectionShareImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Share image'**
+  String get chatSelectionShareImage;
+
+  /// No description provided for @shareImagePreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Long Image'**
+  String get shareImagePreviewTitle;
+
+  /// No description provided for @shareImageSaveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Image'**
+  String get shareImageSaveButton;
+
+  /// No description provided for @shareImageGenerating.
+  ///
+  /// In en, this message translates to:
+  /// **'Generating…'**
+  String get shareImageGenerating;
+
+  /// No description provided for @shareImageThemeFollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get shareImageThemeFollow;
+
+  /// No description provided for @shareImageThemeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get shareImageThemeLight;
+
+  /// No description provided for @shareImageThemeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get shareImageThemeDark;
+
+  /// No description provided for @shareImageShowThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking & tools'**
+  String get shareImageShowThinking;
+
+  /// No description provided for @shareImageHideProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide profile'**
+  String get shareImageHideProfile;
+
+  /// No description provided for @shareImageShowFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Header artwork'**
+  String get shareImageShowFooter;
+
+  /// No description provided for @shareImageMessageCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} messages'**
+  String shareImageMessageCount(int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

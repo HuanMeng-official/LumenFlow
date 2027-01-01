@@ -2071,5 +2071,34 @@
   "builtinLocation": "Localização e geocodificação",
   "builtinLocationDesc": "Obter a localização atual via permissão do sistema (com fallback de IP direto sem proxy) e converter nomes de locais em coordenadas",
   "builtinWeather": "Previsão do tempo",
-  "builtinWeatherDesc": "Consultar o clima atual e previsões de até 9 dias no mundo todo via MET Norway (cidade, coordenadas ou localização atual)"
+  "builtinWeatherDesc": "Consultar o clima atual e previsões de até 9 dias no mundo todo via MET Norway (cidade, coordenadas ou localização atual)",
+  "chatSelectionCount": "{count} selecionadas",
+  "@chatSelectionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatSelectionSelectAll": "Tudo",
+  "chatSelectionDeselectAll": "Limpar",
+  "chatSelectionSelectRange": "Intervalo",
+  "chatSelectionShareImage": "Imagem",
+  "shareImagePreviewTitle": "Compartilhar imagem longa",
+  "shareImageSaveButton": "Salvar imagem",
+  "shareImageGenerating": "Gerando…",
+  "shareImageThemeFollow": "Auto",
+  "shareImageThemeLight": "Claro",
+  "shareImageThemeDark": "Escuro",
+  "shareImageShowThinking": "Raciocínio e ferramentas",
+  "shareImageHideProfile": "Ocultar perfil",
+  "shareImageShowFooter": "Ilustração do topo",
+  "shareImageMessageCount": "{count} mensagens",
+  "@shareImageMessageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

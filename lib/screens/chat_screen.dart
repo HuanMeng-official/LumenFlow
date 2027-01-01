@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/services.dart'
+    show HardwareKeyboard, KeyDownEvent, KeyEvent, LogicalKeyboardKey;
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../ai/contracts/tool_approval.dart';
@@ -35,6 +37,7 @@ import '../widgets/chat/chat_inspector_drawer.dart';
 import '../widgets/chat/chat_message_list_view.dart';
 import '../widgets/chat/chat_model_selector_helper.dart';
 import '../widgets/chat/chat_more_options_menu.dart';
+import '../widgets/chat/chat_selection_bar.dart';
 import '../widgets/chat/chat_top_bars.dart';
 import '../widgets/chat_input.dart';
 import '../widgets/preset_unavailable_dialog.dart';
@@ -44,6 +47,7 @@ import 'conversation_list_screen.dart';
 import 'memory_viewer_screen.dart';
 import 'message_search_screen.dart';
 import 'settings_screen.dart';
+import 'share_image_preview_screen.dart';
 
 export '../widgets/chat/chat_empty_state.dart' show TypingIndicator;
 
@@ -127,6 +131,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   bool _inspectorOpen = false;
   int _inspectorTab = 0; // 0: 记忆档案, 1: 世界书
   bool _autoExpandThinking = SettingsService.autoExpandThinkingNotifier.value;
+  bool _isSelectionMode = false;
+  final Set<String> _selectedMessageIds = <String>{};
 
   @override
   void initState() {
@@ -166,6 +172,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     );
 
     WidgetsBinding.instance.addObserver(this);
+    HardwareKeyboard.instance.addHandler(_handleSelectionEscapeKey);
     _presetRepository.addListener(_onExternalChange);
     UserService.profileNotifier.addListener(_onUserProfileChanged);
     SettingsService.autoExpandThinkingNotifier.addListener(
@@ -251,8 +258,132 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _session.dispose();
     unawaited(_aiService.dispose());
     _scrollStream.dispose();
+    HardwareKeyboard.instance.removeHandler(_handleSelectionEscapeKey);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  bool _handleSelectionEscapeKey(KeyEvent event) {
+    if (!mounted || !_isSelectionMode) return false;
+    if (event is! KeyDownEvent) return false;
+    if (event.logicalKey != LogicalKeyboardKey.escape) return false;
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return false;
+    _exitSelectionMode();
+    return true;
+  }
+
+  List<Message> get _selectableMessages => _session.messages
+      .where((m) => m.status != MessageStatus.sending)
+      .toList(growable: false);
+
+  void _enterSelectionMode(Message initialMessage) {
+    if (initialMessage.status == MessageStatus.sending) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _isSelectionMode = true;
+      _selectedMessageIds
+        ..clear()
+        ..add(initialMessage.id);
+    });
+  }
+
+  void _exitSelectionMode() {
+    if (!_isSelectionMode && _selectedMessageIds.isEmpty) return;
+    setState(() {
+      _isSelectionMode = false;
+      _selectedMessageIds.clear();
+    });
+  }
+
+  void _toggleMessageSelection(Message message) {
+    if (!_isSelectionMode || message.status == MessageStatus.sending) return;
+    setState(() {
+      if (!_selectedMessageIds.remove(message.id)) {
+        _selectedMessageIds.add(message.id);
+      }
+    });
+  }
+
+  void _toggleSelectAllMessages() {
+    final selectable = _selectableMessages;
+    if (selectable.isEmpty) return;
+    final allSelected = selectable.every(
+      (m) => _selectedMessageIds.contains(m.id),
+    );
+    setState(() {
+      if (allSelected) {
+        _selectedMessageIds.clear();
+      } else {
+        _selectedMessageIds
+          ..clear()
+          ..addAll(selectable.map((m) => m.id));
+      }
+    });
+  }
+
+  bool get _canSelectRange {
+    if (_selectedMessageIds.length < 2) return false;
+    final selectable = _selectableMessages;
+    var first = -1;
+    var last = -1;
+    for (var i = 0; i < selectable.length; i++) {
+      if (_selectedMessageIds.contains(selectable[i].id)) {
+        if (first < 0) first = i;
+        last = i;
+      }
+    }
+    if (first < 0 || last - first < 2) return false;
+    for (var i = first + 1; i < last; i++) {
+      if (!_selectedMessageIds.contains(selectable[i].id)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  void _selectRangeBetweenEndpoints() {
+    final selectable = _selectableMessages;
+    var first = -1;
+    var last = -1;
+    for (var i = 0; i < selectable.length; i++) {
+      if (_selectedMessageIds.contains(selectable[i].id)) {
+        if (first < 0) first = i;
+        last = i;
+      }
+    }
+    if (first < 0 || last <= first) return;
+    setState(() {
+      for (var i = first; i <= last; i++) {
+        _selectedMessageIds.add(selectable[i].id);
+      }
+    });
+  }
+
+  Future<void> _openShareImagePreview() async {
+    final selected = _selectableMessages
+        .where((m) => _selectedMessageIds.contains(m.id))
+        .toList(growable: false);
+    if (selected.isEmpty) return;
+
+    final activePreset = _session.activePreset;
+    final activeStageId = ChatRoleplayMemoryCoordinator.activeStageIdForPreset(
+      activePreset,
+      _session.currentMemory,
+    );
+
+    await Navigator.of(context).push<void>(
+      CupertinoPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (_) => ShareImagePreviewScreen(
+          title: _session.currentTitle,
+          messages: selected,
+          userProfile: _userProfile,
+          activePreset: activePreset,
+          activeStageId: activeStageId,
+          assistantName: _session.currentModel,
+        ),
+      ),
+    );
   }
 
   // 初始化与监听
@@ -271,7 +402,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   void _onSessionChanged() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    if (_isSelectionMode) {
+      final validIds = _selectableMessages.map((m) => m.id).toSet();
+      _selectedMessageIds.removeWhere((id) => !validIds.contains(id));
+      if (validIds.isEmpty) {
+        _isSelectionMode = false;
+        _selectedMessageIds.clear();
+      }
+    }
+    setState(() {});
   }
 
   void _onExternalChange() {
@@ -368,6 +508,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     String conversationId, {
     bool forceReload = false,
   }) async {
+    _exitSelectionMode();
     final l10n = AppLocalizations.of(context)!;
     final loaded = await _session.loadConversation(
       conversationId,
@@ -380,11 +521,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _createNewConversation() async {
+    _exitSelectionMode();
     final l10n = AppLocalizations.of(context)!;
     await _session.createNewConversation(defaultTitle: l10n.newConversation);
   }
 
   Future<void> _clearToEmptyConversation({String? onlyIfId}) async {
+    _exitSelectionMode();
     final l10n = AppLocalizations.of(context)!;
     await _session.clearToEmpty(
       defaultTitle: l10n.newConversation,
@@ -975,6 +1118,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                     onContinue: _continueGeneration,
                     onFork: _forkConversation,
                     onTakeControl: _session.stopGenerating,
+                    isSelectionMode: _isSelectionMode,
+                    selectedMessageIds: _selectedMessageIds,
+                    onEnterSelectionMode: _enterSelectionMode,
+                    onToggleSelection: _toggleMessageSelection,
                   ),
                 ),
               ),
@@ -1074,44 +1221,78 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                         status: _session.memoryStatus!,
                         isWide: isWide,
                       ),
-                    ChatScrollToBottomButton(
-                      showNotifier: _scrollStream.showScrollToBottomNotifier,
-                      hasMessages: _session.messages.isNotEmpty,
-                      backerColor: wallpaperBackerColor,
-                      onPressed: () => _scrollToBottom(force: true),
-                    ),
-                    ChatInput(
-                      onSendMessage: (content, attachments) =>
-                          _sendMessage(content, attachments: attachments),
-                      onStopGenerating: _session.stopGenerating,
-                      onAttachmentsSelected: (_) async {},
-                      enabled:
-                          _session.isConfigured ||
-                          PhoneLinkManager.instance.isRemoteExecutionActive,
-                      thinkingMode: _session.thinkingMode,
-                      onThinkingModeChanged: _session.setThinkingMode,
-                      promptPresetEnabled: _session.promptPresetEnabled,
-                      onPromptPresetEnabledChanged: (enabled) {
-                        if (!enabled) _inspectorTab = 0;
-                        _session.setPromptPresetEnabled(enabled);
-                      },
-                      currentPresetId: _session.currentPresetId,
-                      onPresetSelected: (presetId) {
-                        if (_session.findPresetById(presetId)?.worldInfo ==
-                            null) {
-                          _inspectorTab = 0;
-                        }
-                        _session.selectPreset(presetId);
-                      },
-                      presets: _session.presets,
-                      currentPresetUnavailable:
-                          _session.isCurrentPresetUnavailable,
-                      onShowModelSelector: _showModelSelector,
-                      currentModelName: _session.currentModel,
-                      isGenerating:
-                          _session.isGenerating || _session.isPreparingSend,
-                      backerColor: wallpaperBackerColor,
-                      acceptDesktopDrop: widget.acceptDesktopDrop,
+                    if (!_isSelectionMode)
+                      ChatScrollToBottomButton(
+                        showNotifier: _scrollStream.showScrollToBottomNotifier,
+                        hasMessages: _session.messages.isNotEmpty,
+                        backerColor: wallpaperBackerColor,
+                        onPressed: () => _scrollToBottom(force: true),
+                      ),
+                    AnimatedSwitcher(
+                      duration: AppMotion.reduced(context)
+                          ? AppMotion.reducedDuration
+                          : AppSpring.snappy.approximateDuration,
+                      switchInCurve: AppSpring.snappy.approximateCurve,
+                      switchOutCurve: Curves.easeOut,
+                      child: _isSelectionMode
+                          ? ChatSelectionBar(
+                              key: const ValueKey('chat_selection_bar'),
+                              selectedCount: _selectedMessageIds.length,
+                              allSelected:
+                                  _selectableMessages.isNotEmpty &&
+                                  _selectableMessages.every(
+                                    (m) => _selectedMessageIds.contains(m.id),
+                                  ),
+                              canSelectRange: _canSelectRange,
+                              onCancel: _exitSelectionMode,
+                              onToggleSelectAll: _toggleSelectAllMessages,
+                              onSelectRange: _selectRangeBetweenEndpoints,
+                              onShareImage: () =>
+                                  unawaited(_openShareImagePreview()),
+                              backerColor: wallpaperBackerColor,
+                            )
+                          : ChatInput(
+                              key: const ValueKey('chat_input'),
+                              onSendMessage: (content, attachments) =>
+                                  _sendMessage(
+                                    content,
+                                    attachments: attachments,
+                                  ),
+                              onStopGenerating: _session.stopGenerating,
+                              onAttachmentsSelected: (_) async {},
+                              enabled:
+                                  _session.isConfigured ||
+                                  PhoneLinkManager
+                                      .instance
+                                      .isRemoteExecutionActive,
+                              thinkingMode: _session.thinkingMode,
+                              onThinkingModeChanged: _session.setThinkingMode,
+                              promptPresetEnabled: _session.promptPresetEnabled,
+                              onPromptPresetEnabledChanged: (enabled) {
+                                if (!enabled) _inspectorTab = 0;
+                                _session.setPromptPresetEnabled(enabled);
+                              },
+                              currentPresetId: _session.currentPresetId,
+                              onPresetSelected: (presetId) {
+                                if (_session
+                                        .findPresetById(presetId)
+                                        ?.worldInfo ==
+                                    null) {
+                                  _inspectorTab = 0;
+                                }
+                                _session.selectPreset(presetId);
+                              },
+                              presets: _session.presets,
+                              currentPresetUnavailable:
+                                  _session.isCurrentPresetUnavailable,
+                              onShowModelSelector: _showModelSelector,
+                              currentModelName: _session.currentModel,
+                              isGenerating:
+                                  _session.isGenerating ||
+                                  _session.isPreparingSend,
+                              backerColor: wallpaperBackerColor,
+                              acceptDesktopDrop: widget.acceptDesktopDrop,
+                            ),
                     ),
                   ],
                 ),
@@ -1176,9 +1357,17 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       );
     }
 
-    return CupertinoPageScaffold(
-      backgroundColor: AppColors.canvas(context),
-      child: chatBody,
+    return PopScope(
+      canPop: !_isSelectionMode,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _isSelectionMode) {
+          _exitSelectionMode();
+        }
+      },
+      child: CupertinoPageScaffold(
+        backgroundColor: AppColors.canvas(context),
+        child: chatBody,
+      ),
     );
   }
 }

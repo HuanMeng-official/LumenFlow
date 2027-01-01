@@ -141,6 +141,10 @@ class ChatMessageListView extends StatelessWidget {
     required this.onContinue,
     required this.onFork,
     required this.onTakeControl,
+    this.isSelectionMode = false,
+    this.selectedMessageIds = const <String>{},
+    this.onEnterSelectionMode,
+    this.onToggleSelection,
   });
 
   final List<Message> messages;
@@ -169,6 +173,10 @@ class ChatMessageListView extends StatelessWidget {
   final void Function(Message) onContinue;
   final void Function(Message) onFork;
   final VoidCallback onTakeControl;
+  final bool isSelectionMode;
+  final Set<String> selectedMessageIds;
+  final void Function(Message)? onEnterSelectionMode;
+  final void Function(Message)? onToggleSelection;
 
   @override
   Widget build(BuildContext context) {
@@ -238,6 +246,10 @@ class ChatMessageListView extends StatelessWidget {
                       (currentMessage.id == streamingMessageId && isGenerating)
                       ? onTakeControl
                       : null,
+                  isSelectionMode: isSelectionMode,
+                  isSelected: selectedMessageIds.contains(currentMessage.id),
+                  onEnterSelectionMode: onEnterSelectionMode,
+                  onToggleSelection: onToggleSelection,
                 );
 
                 if (message.id == streamingMessageId) {

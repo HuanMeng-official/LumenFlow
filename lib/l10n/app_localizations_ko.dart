@@ -3969,4 +3969,53 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get builtinWeatherDesc => 'MET Norway를 통해 전 세계 실시간 날씨와 최대 9일 예보 조회(도시명, 좌표 또는 현재 위치 지원)';
+
+  @override
+  String chatSelectionCount(int count) {
+    return '$count개 선택됨';
+  }
+
+  @override
+  String get chatSelectionSelectAll => '전체 선택';
+
+  @override
+  String get chatSelectionDeselectAll => '선택 해제';
+
+  @override
+  String get chatSelectionSelectRange => '범위 선택';
+
+  @override
+  String get chatSelectionShareImage => '이미지 공유';
+
+  @override
+  String get shareImagePreviewTitle => '긴 이미지 공유';
+
+  @override
+  String get shareImageSaveButton => '이미지 저장';
+
+  @override
+  String get shareImageGenerating => '생성 중…';
+
+  @override
+  String get shareImageThemeFollow => '자동';
+
+  @override
+  String get shareImageThemeLight => '라이트';
+
+  @override
+  String get shareImageThemeDark => '다크';
+
+  @override
+  String get shareImageShowThinking => '사고 및 도구';
+
+  @override
+  String get shareImageHideProfile => '프로필 숨기기';
+
+  @override
+  String get shareImageShowFooter => '상단 일러스트';
+
+  @override
+  String shareImageMessageCount(int count) {
+    return '메시지 $count개';
+  }
 }

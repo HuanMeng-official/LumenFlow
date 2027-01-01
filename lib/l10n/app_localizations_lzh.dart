@@ -3969,4 +3969,53 @@ class AppLocalizationsLzh extends AppLocalizations {
 
   @override
   String get builtinWeatherDesc => '藉 MET Norway 察寰宇即時陰晴及九日預報（通城名、經緯或今所在）';
+
+  @override
+  String chatSelectionCount(int count) {
+    return '既選 $count 條';
+  }
+
+  @override
+  String get chatSelectionSelectAll => '全選';
+
+  @override
+  String get chatSelectionDeselectAll => '盡釋';
+
+  @override
+  String get chatSelectionSelectRange => '連選';
+
+  @override
+  String get chatSelectionShareImage => '製長圖';
+
+  @override
+  String get shareImagePreviewTitle => '長圖傳閱';
+
+  @override
+  String get shareImageSaveButton => '存圖';
+
+  @override
+  String get shareImageGenerating => '方製圖…';
+
+  @override
+  String get shareImageThemeFollow => '從今';
+
+  @override
+  String get shareImageThemeLight => '素白';
+
+  @override
+  String get shareImageThemeDark => '玄墨';
+
+  @override
+  String get shareImageShowThinking => '思慮與器';
+
+  @override
+  String get shareImageHideProfile => '隱己名像';
+
+  @override
+  String get shareImageShowFooter => '首幅繪像';
+
+  @override
+  String shareImageMessageCount(int count) {
+    return '凡 $count 言';
+  }
 }

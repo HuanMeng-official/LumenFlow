@@ -2071,5 +2071,34 @@
   "builtinLocation": "Геолокация и геокодирование",
   "builtinLocationDesc": "Определение текущего местоположения через системное разрешение (с резервом по прямому IP без прокси) и перевод названий мест в координаты",
   "builtinWeather": "Прогноз погоды",
-  "builtinWeatherDesc": "Текущая погода и прогноз до 9 дней по всему миру через MET Norway (по городу, координатам или текущему местоположению)"
+  "builtinWeatherDesc": "Текущая погода и прогноз до 9 дней по всему миру через MET Norway (по городу, координатам или текущему местоположению)",
+  "chatSelectionCount": "Выбрано: {count}",
+  "@chatSelectionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatSelectionSelectAll": "Все",
+  "chatSelectionDeselectAll": "Снять",
+  "chatSelectionSelectRange": "Диапазон",
+  "chatSelectionShareImage": "Картинка",
+  "shareImagePreviewTitle": "Поделиться изображением",
+  "shareImageSaveButton": "Сохранить изображение",
+  "shareImageGenerating": "Создание…",
+  "shareImageThemeFollow": "Авто",
+  "shareImageThemeLight": "Светлая",
+  "shareImageThemeDark": "Тёмная",
+  "shareImageShowThinking": "Мысли и инструменты",
+  "shareImageHideProfile": "Скрыть профиль",
+  "shareImageShowFooter": "Иллюстрация сверху",
+  "shareImageMessageCount": "Сообщений: {count}",
+  "@shareImageMessageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

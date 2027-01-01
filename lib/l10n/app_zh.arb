@@ -2116,5 +2116,34 @@
   "builtinLocation": "位置与地理编码",
   "builtinLocationDesc": "通过系统定位权限获取当前位置（不可用时回退直连 IP 定位），并支持地名与经纬度互转",
   "builtinWeather": "天气预报",
-  "builtinWeatherDesc": "通过 MET Norway 查询全球实时天气与未来 9 天预报（支持城市名、经纬度或当前位置）"
+  "builtinWeatherDesc": "通过 MET Norway 查询全球实时天气与未来 9 天预报（支持城市名、经纬度或当前位置）",
+  "chatSelectionCount": "已选 {count} 条",
+  "@chatSelectionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatSelectionSelectAll": "全选",
+  "chatSelectionDeselectAll": "取消全选",
+  "chatSelectionSelectRange": "连选",
+  "chatSelectionShareImage": "生成长图",
+  "shareImagePreviewTitle": "分享长图",
+  "shareImageSaveButton": "保存图片",
+  "shareImageGenerating": "正在生成…",
+  "shareImageThemeFollow": "跟随",
+  "shareImageThemeLight": "浅色",
+  "shareImageThemeDark": "深色",
+  "shareImageShowThinking": "思考与工具",
+  "shareImageHideProfile": "隐藏个人资料",
+  "shareImageShowFooter": "顶部立绘",
+  "shareImageMessageCount": "{count} 条消息",
+  "@shareImageMessageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

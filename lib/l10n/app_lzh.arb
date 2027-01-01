@@ -1962,5 +1962,34 @@
   "builtinLocation": "所在與經緯",
   "builtinLocationDesc": "經系統定位權限取今所在（弗得則以直連 IP 推之），兼通地名與經緯互譯",
   "builtinWeather": "天時陰晴",
-  "builtinWeatherDesc": "藉 MET Norway 察寰宇即時陰晴及九日預報（通城名、經緯或今所在）"
+  "builtinWeatherDesc": "藉 MET Norway 察寰宇即時陰晴及九日預報（通城名、經緯或今所在）",
+  "chatSelectionCount": "既選 {count} 條",
+  "@chatSelectionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatSelectionSelectAll": "全選",
+  "chatSelectionDeselectAll": "盡釋",
+  "chatSelectionSelectRange": "連選",
+  "chatSelectionShareImage": "製長圖",
+  "shareImagePreviewTitle": "長圖傳閱",
+  "shareImageSaveButton": "存圖",
+  "shareImageGenerating": "方製圖…",
+  "shareImageThemeFollow": "從今",
+  "shareImageThemeLight": "素白",
+  "shareImageThemeDark": "玄墨",
+  "shareImageShowThinking": "思慮與器",
+  "shareImageHideProfile": "隱己名像",
+  "shareImageShowFooter": "首幅繪像",
+  "shareImageMessageCount": "凡 {count} 言",
+  "@shareImageMessageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

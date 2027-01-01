@@ -20,8 +20,9 @@ import 'rich_media_block.dart';
 class CodeBlockBuilder extends MarkdownElementBuilder {
   final BuildContext context;
   final Brightness brightness;
+  final bool staticExport;
 
-  CodeBlockBuilder(this.context, this.brightness);
+  CodeBlockBuilder(this.context, this.brightness, {this.staticExport = false});
 
   @override
   bool isBlockElement() => true;
@@ -49,6 +50,7 @@ class CodeBlockBuilder extends MarkdownElementBuilder {
         codeContent: codeContent,
         language: language,
         brightness: brightness,
+        staticExport: staticExport,
       );
     }
     if (language == 'svg' ||
@@ -58,6 +60,7 @@ class CodeBlockBuilder extends MarkdownElementBuilder {
         codeContent: codeContent,
         language: 'svg',
         brightness: brightness,
+        staticExport: staticExport,
       );
     }
 
@@ -65,6 +68,7 @@ class CodeBlockBuilder extends MarkdownElementBuilder {
       codeContent: codeContent,
       language: language,
       brightness: brightness,
+      staticExport: staticExport,
     );
   }
 
@@ -115,8 +119,9 @@ class CodeBlockBuilder extends MarkdownElementBuilder {
 class SvgBlockBuilder extends MarkdownElementBuilder {
   final BuildContext context;
   final Brightness brightness;
+  final bool staticExport;
 
-  SvgBlockBuilder(this.context, this.brightness);
+  SvgBlockBuilder(this.context, this.brightness, {this.staticExport = false});
 
   @override
   bool isBlockElement() => true;
@@ -137,6 +142,7 @@ class SvgBlockBuilder extends MarkdownElementBuilder {
         codeContent: rawSvg,
         language: 'svg',
         brightness: brightness,
+        staticExport: staticExport,
       ),
     );
   }
@@ -146,11 +152,13 @@ class _CodeBlockWithCopyButton extends StatefulWidget {
   final String codeContent;
   final String language;
   final Brightness brightness;
+  final bool staticExport;
 
   const _CodeBlockWithCopyButton({
     required this.codeContent,
     required this.language,
     required this.brightness,
+    this.staticExport = false,
   });
 
   @override
@@ -372,21 +380,23 @@ class _CodeBlockWithCopyButtonState extends State<_CodeBlockWithCopyButton> {
                         tabularFigures: false,
                       ),
                     ),
-                    const Spacer(),
-                    _buildAction(
-                      icon: _isCopied
-                          ? CupertinoIcons.checkmark_alt
-                          : CupertinoIcons.doc_on_clipboard,
-                      label: _isCopied ? l10n.copied : l10n.copyCode,
-                      onTap: _copyCodeToClipboard,
-                      color: _isCopied ? AppColors.green(context) : null,
-                    ),
-                    const SizedBox(width: 2),
-                    _buildAction(
-                      icon: CupertinoIcons.arrow_down_to_line,
-                      label: l10n.downloadCode,
-                      onTap: _downloadCode,
-                    ),
+                    if (!widget.staticExport) ...[
+                      const Spacer(),
+                      _buildAction(
+                        icon: _isCopied
+                            ? CupertinoIcons.checkmark_alt
+                            : CupertinoIcons.doc_on_clipboard,
+                        label: _isCopied ? l10n.copied : l10n.copyCode,
+                        onTap: _copyCodeToClipboard,
+                        color: _isCopied ? AppColors.green(context) : null,
+                      ),
+                      const SizedBox(width: 2),
+                      _buildAction(
+                        icon: CupertinoIcons.arrow_down_to_line,
+                        label: l10n.downloadCode,
+                        onTap: _downloadCode,
+                      ),
+                    ],
                   ],
                 ),
               ),

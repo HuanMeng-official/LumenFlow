@@ -3969,4 +3969,53 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get builtinWeatherDesc => 'Текущая погода и прогноз до 9 дней по всему миру через MET Norway (по городу, координатам или текущему местоположению)';
+
+  @override
+  String chatSelectionCount(int count) {
+    return 'Выбрано: $count';
+  }
+
+  @override
+  String get chatSelectionSelectAll => 'Все';
+
+  @override
+  String get chatSelectionDeselectAll => 'Снять';
+
+  @override
+  String get chatSelectionSelectRange => 'Диапазон';
+
+  @override
+  String get chatSelectionShareImage => 'Картинка';
+
+  @override
+  String get shareImagePreviewTitle => 'Поделиться изображением';
+
+  @override
+  String get shareImageSaveButton => 'Сохранить изображение';
+
+  @override
+  String get shareImageGenerating => 'Создание…';
+
+  @override
+  String get shareImageThemeFollow => 'Авто';
+
+  @override
+  String get shareImageThemeLight => 'Светлая';
+
+  @override
+  String get shareImageThemeDark => 'Тёмная';
+
+  @override
+  String get shareImageShowThinking => 'Мысли и инструменты';
+
+  @override
+  String get shareImageHideProfile => 'Скрыть профиль';
+
+  @override
+  String get shareImageShowFooter => 'Иллюстрация сверху';
+
+  @override
+  String shareImageMessageCount(int count) {
+    return 'Сообщений: $count';
+  }
 }

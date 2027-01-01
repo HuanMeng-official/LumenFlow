@@ -39,12 +39,14 @@ class RichMediaCodeBlock extends StatefulWidget {
     required this.codeContent,
     required this.language,
     required this.brightness,
+    this.staticExport = false,
   });
 
   final RichMediaKind kind;
   final String codeContent;
   final String language;
   final Brightness brightness;
+  final bool staticExport;
 
   @override
   State<RichMediaCodeBlock> createState() => _RichMediaCodeBlockState();
@@ -655,50 +657,56 @@ class _RichMediaCodeBlockState extends State<RichMediaCodeBlock> {
                                   ).copyWith(fontWeight: FontWeight.w500),
                                 ),
                               ),
-                              if (canPreview) ...[
+                              if (canPreview && !widget.staticExport) ...[
                                 const SizedBox(width: 8),
                                 _buildModeToggle(l10n),
                               ],
                             ],
                           ),
                         ),
-                        const SizedBox(width: 6),
-                        if (showingPreview && widget.kind == RichMediaKind.svg)
-                          _buildHeaderAction(
-                            icon: _svgDarkBackdrop
-                                ? CupertinoIcons.sun_max
-                                : CupertinoIcons.moon,
-                            tooltip: _svgDarkBackdrop
-                                ? l10n.richMediaCanvasLight
-                                : l10n.richMediaCanvasDark,
-                            onTap: () => setState(
-                              () => _svgDarkBackdrop = !_svgDarkBackdrop,
+                        if (!widget.staticExport) ...[
+                          const SizedBox(width: 6),
+                          if (showingPreview &&
+                              widget.kind == RichMediaKind.svg)
+                            _buildHeaderAction(
+                              icon: _svgDarkBackdrop
+                                  ? CupertinoIcons.sun_max
+                                  : CupertinoIcons.moon,
+                              tooltip: _svgDarkBackdrop
+                                  ? l10n.richMediaCanvasLight
+                                  : l10n.richMediaCanvasDark,
+                              onTap: () => setState(
+                                () => _svgDarkBackdrop = !_svgDarkBackdrop,
+                              ),
                             ),
-                          ),
-                        if (showingPreview)
+                          if (showingPreview)
+                            _buildHeaderAction(
+                              icon:
+                                  CupertinoIcons.arrow_up_left_arrow_down_right,
+                              label: showLabels
+                                  ? l10n.richMediaFullscreen
+                                  : null,
+                              tooltip: l10n.richMediaFullscreen,
+                              onTap: () => _openFullscreen(context),
+                            ),
                           _buildHeaderAction(
-                            icon: CupertinoIcons.arrow_up_left_arrow_down_right,
-                            label: showLabels ? l10n.richMediaFullscreen : null,
-                            tooltip: l10n.richMediaFullscreen,
-                            onTap: () => _openFullscreen(context),
+                            icon: _isCopied
+                                ? CupertinoIcons.checkmark_alt
+                                : CupertinoIcons.doc_on_clipboard,
+                            label: showLabels
+                                ? (_isCopied ? l10n.copied : l10n.copyCode)
+                                : null,
+                            tooltip: _isCopied ? l10n.copied : l10n.copyCode,
+                            onTap: _copySource,
+                            color: _isCopied ? AppColors.green(context) : null,
                           ),
-                        _buildHeaderAction(
-                          icon: _isCopied
-                              ? CupertinoIcons.checkmark_alt
-                              : CupertinoIcons.doc_on_clipboard,
-                          label: showLabels
-                              ? (_isCopied ? l10n.copied : l10n.copyCode)
-                              : null,
-                          tooltip: _isCopied ? l10n.copied : l10n.copyCode,
-                          onTap: _copySource,
-                          color: _isCopied ? AppColors.green(context) : null,
-                        ),
-                        _buildHeaderAction(
-                          icon: CupertinoIcons.arrow_down_to_line,
-                          label: showLabels ? l10n.downloadCode : null,
-                          tooltip: l10n.downloadCode,
-                          onTap: _downloadSource,
-                        ),
+                          _buildHeaderAction(
+                            icon: CupertinoIcons.arrow_down_to_line,
+                            label: showLabels ? l10n.downloadCode : null,
+                            tooltip: l10n.downloadCode,
+                            onTap: _downloadSource,
+                          ),
+                        ],
                       ],
                     );
                   },
